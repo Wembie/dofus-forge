@@ -85,6 +85,7 @@ import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
 import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
+import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
 import { useToastStore } from "@/store/toastStore.ts";
 import { buildSnapshotFromState } from "@/features/share/codec.ts";
 import { decodeOrder, encodeOrder } from "@/features/optimizer/forgeShare.ts";
@@ -1639,13 +1640,7 @@ function ForgeDialog({ onClose, orderCode }: { onClose: () => void; orderCode: s
   const ref = useRef<HTMLDivElement>(null);
   // Production's trap: only the topmost window answers Tab and Escape.
   useFocusTrap(ref, true, forge.handleClose);
-  useEffect(() => {
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = overflow;
-    };
-  }, []);
+  useBodyScrollLock(true);
   let body: ReactNode;
   if (forge.phase === "locked")
     body = (
