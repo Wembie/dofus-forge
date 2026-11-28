@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './cn'
 import { useFocusTrap } from './useFocusTrap'
+import { useBodyScrollLock } from './useBodyScrollLock'
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | 'full'
 
@@ -69,13 +70,7 @@ export function Modal({ open, onClose, title, ariaLabel, labelledBy, size = 'md'
   // Gated on shouldRender: the panel only exists a render after `open` flips.
   useFocusTrap(panelRef, open && shouldRender, onClose)
 
-  // Body scroll lock
-  useEffect(() => {
-    if (!open) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
-  }, [open])
+  useBodyScrollLock(open)
 
   if (!shouldRender) return null
 
