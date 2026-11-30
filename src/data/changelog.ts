@@ -9,17 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
-  { version: '0.4.36', date: '2026-11-29', notes: [
-    'Equipment changes are easier to spot: icons move more clearly into place and a copper outline with a soft tint briefly marks the changed slot. Reduced-motion preferences keep changes immediate',
-  ] },
-  { version: '0.4.35', date: '2026-11-29', notes: [
-    'Equipment icons settle into their slots with a soft copper accent, crossfade when replaced and fade out when removed. Slot sizes and labels stay steady in both themes and on mobile; reduced-motion preferences keep changes immediate',
-  ] },
-  { version: '0.4.34', date: '2026-11-29', notes: [
-    'Restored the existing 85%, 68% and 50% weapon conversions, with 85% selected by default. Saved builds and shared links keep their original conversion rate',
-  ] },
   { version: '0.4.33', date: '2026-11-29', notes: [
-    'Weapon conversion changes withdrawn in version 0.4.34',
+    'Equipment changes are easier to follow: icons settle into place when equipped, fade between replacements and fade out when removed. A copper outline and soft tint briefly mark the changed slot while its size and labels stay steady',
+    'Equipment transitions follow the Tinta and Mineral themes on desktop and mobile, respect reduced-motion preferences and handle rapid changes without replaying outdated effects',
   ] },
   { version: '0.4.32', date: '2026-11-28', notes: ["Fixed the build workshop randomly losing the ability to scroll (most noticeable on the equipment panel) until the page was reloaded. Two separate dialogs (the item picker modal and \"La Forjadora\") each saved and restored the page's scroll-lock independently; with two dialogs open at once, closing them in certain orders left scrolling permanently disabled. Both now share one scroll-lock counter"] },
   { version: '0.4.31', date: '2026-11-27', notes: ["Removed empty-banner gradients from the account card and gallery preview, and restored the gallery search field to its normal height when the two side filters are stacked. The existing profile card, copy, buttons and gallery are preserved"] },

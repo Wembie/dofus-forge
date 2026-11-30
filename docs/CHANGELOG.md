@@ -5,17 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
-## [0.4.36] — 2026-11-29
-- Equipment changes are easier to spot: icons move more clearly into place and a copper outline with a soft tint briefly marks the changed slot. Reduced-motion preferences keep changes immediate
-
-## [0.4.35] — 2026-11-29
-- Equipment icons settle into their slots with a soft copper accent, crossfade when replaced and fade out when removed. Slot sizes and labels stay steady in both themes and on mobile; reduced-motion preferences keep changes immediate
-
-## [0.4.34] — 2026-11-29
-- Restored the existing 85%, 68% and 50% weapon conversions, with 85% selected by default. Saved builds and shared links keep their original conversion rate
-
 ## [0.4.33] — 2026-11-29
-- Weapon conversion changes withdrawn in version 0.4.34
+- Equipment changes are easier to follow: icons settle into place when equipped, fade between replacements and fade out when removed. A copper outline and soft tint briefly mark the changed slot while its size and labels stay steady
+- Equipment transitions follow the Tinta and Mineral themes on desktop and mobile, respect reduced-motion preferences and handle rapid changes without replaying outdated effects
 
 ## [0.4.32] — 2026-11-28
 - Fixed the build workshop randomly losing the ability to scroll (most noticeable on the equipment panel) until the page was reloaded. Two separate dialogs (the item picker modal and "La Forjadora") each saved and restored the page's scroll-lock independently; with two dialogs open at once, closing them in certain orders left scrolling permanently disabled. Both now share one scroll-lock counter
