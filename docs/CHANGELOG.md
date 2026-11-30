@@ -7,6 +7,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ## [0.4.34] — 2026-11-30
 - The Forger: pro smithmagic caps for melee/ranged resistance and spell, weapon, melee and ranged damage now offer 1–5%, with 2% selected by default. Custom caps are saved and shared with the order
+- Fixed cropped Eniripsa wings in the animated character viewer and build previews. Wings stay visible when turning or moving, with steady framing throughout each animation
 
 ## [0.4.33] — 2026-11-29
 - Equipment changes are easier to follow: icons settle into place when equipped, fade between replacements and fade out when removed. A copper outline and soft tint briefly mark the changed slot while its size and labels stay steady

@@ -36,7 +36,7 @@ const RIDER_HOOK = 'carried_2_0'
 const RIDER_BONE = '2'
 const RIDER_ANIM = 'AnimStatique'
 
-/** World box the canvas frames: body, hair and swinging arms, feet on the floor line. */
+/** Default body framing; wider silhouettes get enough room for their full animation. */
 const FRAME_BOX: Box = [-64, -14, 128, 222]
 /** Breathing room around a measured scene, for the frames after the first. */
 const FIT_MARGIN = 0.14
@@ -89,12 +89,19 @@ function frameIndex(figure: Figure, elapsed: number) {
 }
 
 /**
- * Frames a scene with a companion: its first frame, padded, kept symmetric
- * around the character so turning doesn't shift it.
+ * Keeps companions centered on the character; a larger figure alone uses
+ * its complete silhouette to avoid excessive empty space beside its wings.
  */
-function fitBox(measured: Box | null, mounted: boolean): Box {
+function fitBox(measured: Box | null, mounted: boolean, centered = true): Box {
   if (!measured) return FRAME_BOX
   const [mx, my, mw, mh] = measured
+  if (!centered) {
+    const width = Math.max(FRAME_BOX[2], mw * (1 + FIT_MARGIN))
+    const padding = mh * FIT_MARGIN / 4
+    const bottom = Math.min(FRAME_BOX[1], my - padding)
+    const top = Math.max(FRAME_BOX[1] + FRAME_BOX[3], my + mh + padding)
+    return [mx + mw / 2 - width / 2, bottom, width, top - bottom]
+  }
   const half = Math.max(Math.abs(mx), Math.abs(mx + mw)) * (1 + FIT_MARGIN)
   const bottom = Math.min(FRAME_BOX[1], my - mh * FIT_MARGIN / 2)
   const top = mounted ? my + mh * (1 + FIT_MARGIN / 2) : Math.max(FRAME_BOX[1] + FRAME_BOX[3], my + mh)
@@ -167,9 +174,18 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
             if (extra?.kind === 'pet') root.hooks = { [PET_HOOK]: figureEntity(extra.figure, ef, companionProps(extra.look, look.scale)) }
             return root
           }
-          if (!extra) fitted = null
-          else if (fitted?.version !== versionRef.current) {
-            fitted = { version: versionRef.current, box: fitBox(renderer.measure([scene(0, 0)]), extra.kind === 'mount') }
+          if (fitted?.version !== versionRef.current) {
+            const measured = extra
+              ? renderer.measure([scene(0, 0)])
+              : renderer.measureAnimation(frame => [scene(frame, 0)], player.anim.frames.length)
+            const oversized = measured && (
+              measured[0] < FRAME_BOX[0] || measured[0] + measured[2] > FRAME_BOX[0] + FRAME_BOX[2] ||
+              measured[1] + measured[3] > FRAME_BOX[1] + FRAME_BOX[3]
+            )
+            fitted = {
+              version: versionRef.current,
+              box: extra || oversized ? fitBox(measured, extra?.kind === 'mount', !!extra) : FRAME_BOX,
+            }
           }
           renderer.render([scene(leadFrame, extraFrame)], fitted?.box ?? FRAME_BOX)
         }
