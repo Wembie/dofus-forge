@@ -39,16 +39,9 @@ async function loadFigure(bone: string, anim: string): Promise<Figure> {
     own: own && def.graphics ? { layer: own, names: def.graphics } : undefined,
   };
 }
-function fitBox(measured: Box | null, mounted: boolean, centered = true): Box {
+function fitBox(measured: Box | null, mounted: boolean): Box {
   if (!measured) return FRAME_BOX;
   const [mx, my, mw, mh] = measured;
-  if (!centered) {
-    const width = Math.max(FRAME_BOX[2], mw * (1 + FIT_MARGIN));
-    const padding = mh * FIT_MARGIN / 4;
-    const bottom = Math.min(FRAME_BOX[1], my - padding);
-    const top = Math.max(FRAME_BOX[1] + FRAME_BOX[3], my + mh + padding);
-    return [mx + mw / 2 - width / 2, bottom, width, top - bottom];
-  }
   const half = Math.max(Math.abs(mx), Math.abs(mx + mw)) * (1 + FIT_MARGIN);
   const bottom = Math.min(FRAME_BOX[1], my - (mh * FIT_MARGIN) / 2);
   const top = mounted
@@ -156,13 +149,8 @@ async function draw(
     document.body.append(canvas);
     renderer = new CharacterRenderer(canvas);
   }
-  const measured = renderer.measure([scene]);
-  const oversized = measured && (
-    measured[0] < FRAME_BOX[0] || measured[0] + measured[2] > FRAME_BOX[0] + FRAME_BOX[2] ||
-    measured[1] + measured[3] > FRAME_BOX[1] + FRAME_BOX[3]
-  );
-  const box = accompanied || oversized
-    ? fitBox(measured, mounted, accompanied)
+  const box = accompanied
+    ? fitBox(renderer.measure([scene]), mounted)
     : FRAME_BOX;
   const height = STILL_PIXELS / (window.devicePixelRatio || 1);
   canvas.style.height = height + "px";

@@ -374,20 +374,6 @@ export class CharacterRenderer {
     return [x0, y0, x1 - x0, y1 - y0]
   }
 
-  /** Union of every pose, measured separately to avoid retaining a full animation's geometry. */
-  measureAnimation(entitiesAt: (frame: number) => Entity[], frameCount: number): [number, number, number, number] | null {
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
-    for (let frame = 0; frame < frameCount; frame++) {
-      const box = this.measure(entitiesAt(frame))
-      if (!box) continue
-      x0 = Math.min(x0, box[0])
-      y0 = Math.min(y0, box[1])
-      x1 = Math.max(x1, box[0] + box[2])
-      y1 = Math.max(y1, box[1] + box[3])
-    }
-    return Number.isFinite(x0) ? [x0, y0, x1 - x0, y1 - y0] : null
-  }
-
   /**
    * Draws entities back to front.
    * @param bounds world box to fit: x, y (bottom), width, height
