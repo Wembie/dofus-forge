@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { EquipmentGrid } from '../EquipmentGrid.tsx'
@@ -10,6 +10,7 @@ import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   useBuildStore.getState().reset()
   useDataStore.setState({ equipment: null, loading: false })
   useForgePicks.setState({ required: [], banned: [] })
@@ -24,8 +25,10 @@ const HAT: AppItem = {
   slot: 'hat',
   effects: [],
   set_id: null,
-  image_url: null,
+  image_url: '/hat.png',
 } as AppItem
+
+const OTHER_HAT: AppItem = { ...HAT, ankama_id: 2, name: 'Other Hat', image_url: '/other-hat.png' }
 
 describe('EquipmentGrid', () => {
   beforeEach(() => {
@@ -52,5 +55,46 @@ describe('EquipmentGrid', () => {
 
     expect(fireEvent.contextMenu(slot)).toBe(false)
     expect(useForgePicks.getState().required).toEqual([])
+  })
+
+  it('keeps outgoing art briefly while removal updates the actual equipment immediately', () => {
+    vi.useFakeTimers()
+    render(<EquipmentGrid />)
+    const slot = screen.getByRole('button', { name: 'slot_hat: Test Hat' })
+    expect(slot.hasAttribute('data-change')).toBe(false)
+
+    act(() => useBuildStore.getState().unequipItem('hat'))
+    expect(useBuildStore.getState().equipped.hat).toBeUndefined()
+    expect(slot.getAttribute('aria-label')).toBe('slot_hat (empty_slot)')
+    expect(slot.querySelector('.is-leaving img')?.getAttribute('src')).toBe('/hat.png')
+    expect(slot.querySelector('.slot-art')?.getAttribute('aria-hidden')).toBe('true')
+    act(() => vi.advanceTimersByTime(180))
+    expect(slot.querySelector('.is-leaving')).toBeNull()
+    expect(slot.hasAttribute('data-change')).toBe(false)
+  })
+
+  it('replaces art, cancels obsolete exits and does not animate metadata reloads', () => {
+    vi.useFakeTimers()
+    useDataStore.setState({ equipment: [HAT, OTHER_HAT] })
+    render(<EquipmentGrid />)
+    const slot = screen.getByRole('button', { name: 'slot_hat: Test Hat' })
+
+    act(() => useBuildStore.getState().equipItem('hat', OTHER_HAT.ankama_id))
+    expect(slot.querySelector('.is-leaving img')?.getAttribute('src')).toBe('/hat.png')
+    expect(slot.querySelector('.is-current img')?.getAttribute('src')).toBe('/other-hat.png')
+    expect(slot.getAttribute('aria-label')).toBe('slot_hat: Other Hat')
+    act(() => vi.advanceTimersByTime(80))
+    act(() => useBuildStore.getState().unequipItem('hat'))
+    act(() => vi.advanceTimersByTime(60))
+    act(() => useBuildStore.getState().equipItem('hat', HAT.ankama_id))
+    act(() => vi.advanceTimersByTime(140))
+    expect(slot.getAttribute('data-change')).toBe('equip')
+    expect(slot.querySelector('.is-current img')?.getAttribute('src')).toBe('/hat.png')
+    expect(slot.querySelector('.is-leaving')).toBeNull()
+    act(() => vi.advanceTimersByTime(460))
+    expect(slot.hasAttribute('data-change')).toBe(false)
+
+    act(() => useDataStore.setState({ equipment: [{ ...HAT }, OTHER_HAT] }))
+    expect(slot.hasAttribute('data-change')).toBe(false)
   })
 })

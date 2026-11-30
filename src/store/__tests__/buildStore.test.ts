@@ -126,6 +126,18 @@ describe('build name', () => {
 })
 
 describe('applySnapshot', () => {
+  it.each([85, 68, 50])('preserves a saved %i%% conversion through loading and sharing', ratio => {
+    store().applySnapshot({
+      v: 1, c: 'iop', l: 200, a: [], s: 0, e: [],
+      wt: { weapon: { el: 'water', r: ratio } },
+    })
+    expect(store().weaponTransforms.weapon).toEqual({ element: 'water', ratio })
+    const shared = encodeBuild(store())
+    store().reset()
+    store().applySnapshot(decodeBuild(shared)!)
+    expect(store().weaponTransforms.weapon).toEqual({ element: 'water', ratio })
+  })
+
   it('a malformed snapshot is normalized instead of crashing', () => {
     expect(() => store().applySnapshot({ v: 1, c: 'iop', a: [-1] } as unknown as BuildSnapshot)).not.toThrow()
     expect(store().allocated.vitality).toBe(0)

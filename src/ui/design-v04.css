@@ -151,6 +151,20 @@ html [role=dialog] button[aria-label]{min-width:32px;min-height:32px}
 .workshop-slot.has-item.in-set{border-color:color-mix(in srgb,var(--water) 50%,var(--line))}
 .workshop-slot.has-item:hover{border-color:var(--accent)}
 .workshop-slot.is-dragover{border:2px solid var(--accent)}
+.workshop-slot .slot-art{position:relative;display:grid;flex-shrink:0;width:100%;height:100%}
+.slot-art-layer{grid-area:1/1;display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0}
+.slot-art-layer>img{display:block;width:100%;height:100%;object-fit:contain}
+.slot-change-edge{position:absolute;inset:0;z-index:1;border:1px solid var(--accent);border-radius:inherit;background:color-mix(in srgb,var(--accent) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent);pointer-events:none;animation:slot-edge-settle 600ms ease-out both}
+.workshop-slot[data-change=equip] .is-current{animation:slot-art-enter 320ms var(--ease-out) both}
+.workshop-slot[data-change=replace] .is-current{animation:slot-art-enter 240ms var(--ease-out) 80ms both}
+.workshop-slot .slot-art-layer.is-leaving{pointer-events:none;animation:slot-art-leave 100ms ease-out both}
+.workshop-slot[data-change=remove] .is-leaving{animation-duration:180ms}
+.workshop-slot[data-change=remove] .is-current{animation:slot-art-reveal 180ms ease-out both}
+@keyframes slot-art-enter{0%{opacity:0;transform:translateY(5px) scale(.9)}70%{opacity:1;transform:translateY(-1px) scale(1.025)}100%{opacity:1;transform:none}}
+@keyframes slot-art-leave{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-3px) scale(.92)}}
+@keyframes slot-art-reveal{from{opacity:0}to{opacity:1}}
+@keyframes slot-edge-settle{0%{opacity:0}18%,55%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.workshop-slot .slot-art-layer,.workshop-slot .slot-change-edge{animation:none!important}.workshop-slot .slot-art-layer.is-leaving,.workshop-slot .slot-change-edge{display:none}}
 .workshop-slot .slot-icon{display:grid;place-items:center;color:var(--muted);opacity:.45}
 .workshop-slot.has-item .slot-icon{color:var(--accent);opacity:.8}
 .slot-under{font-size:8px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);user-select:none}

@@ -7,6 +7,10 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **M23 — Transiciones del equipo con el diseño 0.4.0** (0.4.33) — entrada del icono de 320 ms con recorrido de 5 px y asentamiento desde el 90 %, borde de cobre y tinte suave durante 600 ms; reemplazo con salida de 100 ms y entrada de 240 ms tras 80 ms; retirada de 180 ms. Casillas y textos estables, panoplias sincronizadas, temas Tinta/Mineral, móvil y movimiento reducido. Los cambios rápidos cancelan la transición anterior; las cargas de datos del mismo objeto no la repiten. Revisado en navegador desde el catálogo y con pruebas de retirada e interrupción.
+
+- [x] **Conservar las conversiones de armas existentes** (0.4.33) — corrección del usuario (2026-11-29): selector 85/68/50 %, 85 % por defecto y carga de builds/enlaces sin convertir sus porcentajes automáticamente. Misma regla en el taller beta; prueba de regresión del porcentaje durante carga y compartición.
+
 - [x] **Banner vacío sin degradado y buscador de galería a su altura normal** (0.4.31) — fondo simple tanto en la tarjeta de Cuenta como en su vista previa; buscador de 44 px sin estirarse por los dos filtros laterales. Se conservan la tarjeta, los textos, los botones y la galería existentes. Ajustes agrupados en la versión 0.4.31 por petición del usuario.
 
 - [x] **Cupo de builds por racha activa y arte para administradores** (0.4.29) — una plaza adicional cada 5 días activos sobre el cupo base o por rango; rangos ilimitados conservados. Si la racha se rompe se pierde el bono, sin borrar builds ni impedir ediciones. Cuenta muestra cupo y próxima plaza, y el servidor controla fechas UTC, concurrencia y requests de varias filas. Los administradores usan todos los retratos y banners exclusivos sin esperar hitos ni inflar su récord. [Reglas y migración](DATABASE.md).
@@ -411,7 +415,7 @@ Las etapas ordenan el trabajo; no son plazos prometidos para llegar al puesto 1.
   - [ ] Tipos de arma ("sin palas / forzar arco")
 ### Forjamagia
 - [ ] **M36 — Sugerir elemento óptimo para transform de arma** — en WeaponCard, calcular daño 85% neutro para cada elemento con maestría actual y resaltar cuál conviene más
-- [ ] **M37 — Catálogo: filtrar armas transformables** — toggle "solo armas con daño neutro" en filtros del catálogo
+- [ ] **M37 — Catálogo: filtrar armas transformables** — aplazado por el usuario (2026-11-29). Filtro opcional «Solo armas transformables» para mostrar armas con una línea de ataque de daño neutro o robo de vida neutro (no confundir con el bono de estadística «+daños neutros»). Combinable con los filtros existentes de nombre, nivel, estadísticas y panoplia; cuatro idiomas y móvil. Reutilizar `canTransformWeapon`; conservar las opciones y cálculos de transformación existentes. Pendiente de implementación.
 - [ ] **M38 — Tabla comparativa de transforms** — en RuneModal/WeaponCard, mini-tabla con resultado de 4 pociones × 3 ratios simultáneamente
 
 ### Build / Share
@@ -441,7 +445,6 @@ Las etapas ordenan el trabajo; no son plazos prometidos para llegar al puesto 1.
 - [ ] **M171 — Changelog en los 4 idiomas** — pedido del usuario (2026-11-21): hoy `CHANGELOG` (`src/data/changelog.ts`) guarda `notes: string[]` en inglés plano, y `ChangelogModal.tsx:34` los imprime tal cual (`entry.notes.map(...)`) sin pasar por `t()` — cualquier usuario que no lea inglés ve el "Novedades" siempre en inglés, sin importar el idioma del sitio. Falta definir el formato: ¿`notes` pasa a ser `Record<Lang, string[]>` (4 copias por entrada, más trabajo por commit) o claves de i18n por nota (`notes: ['changelog_0_4_6_pin_feature', ...]` + agregar la traducción en los 4 `public/locales/*/translation.json`, como ya se hace con el resto del sitio)? Esto también cambiaría el flujo de commit actual: hoy cada commit `feat`/`fix` solo escribe `docs/CHANGELOG.md` + `src/data/changelog.ts` en inglés (regla de CLAUDE.md) — con este cambio tocaría traducir cada entrada a es/fr/pt en el mismo commit, o migrarlo a un paso de traducción aparte.
 - [ ] **Recortar el CSS heredado** — con 0.4.0 el CSS global pesa ~12 kB brotli (Tailwind + `index.css` viejo + sistema 0.4.0) y el presupuesto de `scripts/check-budget.mjs` subió de 10 a 16–19 kB. Quitar de `index.css` los tokens, glows, rareza y keyframes que ya no usa nada, y las utilidades Tailwind del marcado viejo, para volver a acercarse a 10 kB.
 - [ ] **Revisión completa de los temas claro y oscuro** — pedido del usuario (2026-11-19): el oscuro queda por defecto y el claro todavía tiene cosas por mejorar. Recorrer las 19 rutas, los modales y los estados (vacío, con objetos, runas, sets, Forjadora) en ambos temas: contraste, superficies que quedan blancas o planas en el claro, bordes y colores de acento, capturas de antes y después.
-- [ ] **M23 — Animaciones de equip/unequip** — transición suave al equipar un ítem en el EquipmentGrid
 - [ ] **M25 — Búsqueda global** — barra de búsqueda en header que busca ítems, sets, hechizos a la vez
 - [ ] **M41 — Fashionista (transmogrificación cosmética)** — por cada slot, elegir ítem diferente solo para apariencia visual (imagen + nombre), sin afectar stats; exportable
 
