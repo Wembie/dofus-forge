@@ -23,6 +23,16 @@ describe('share link codec', () => {
     expect(decodeBuild('nope')).toBeNull()
     expect(decodeBuild(encodeSnapshot({ v: 2 } as unknown as BuildSnapshot))).toBeNull()
   })
+
+  it.each([[85, 100], [68, 100], [50, 10], [100, 100], [10, 10]])(
+    'opens a shared %i%% weapon conversion as %i%%', (savedRatio, ratio) => {
+      const snap: BuildSnapshot = {
+        v: 1, c: 'iop', l: 200, a: [], s: 0, e: [],
+        wt: { weapon: { el: 'earth', r: savedRatio } },
+      }
+      expect(decodeBuild(encodeSnapshot(snap))!.wt).toEqual({ weapon: { el: 'earth', r: ratio } })
+    },
+  )
 })
 
 describe('share link: combat passives', () => {

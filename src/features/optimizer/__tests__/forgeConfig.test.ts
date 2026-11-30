@@ -204,7 +204,7 @@ describe('loadForgeResult', () => {
     history().clear()
     build().setClass('iop')
     build().equipItem('weapon', 1)
-    build().setWeaponTransform('weapon', { element: 'fire', ratio: 85 })
+    build().setWeaponTransform('weapon', { element: 'fire', ratio: 100 })
     build().setForjamagoName('weapon', 'Smith')
     build().equipItem('hat', 10)
     build().setRune('hat', 'Vitality', 50)

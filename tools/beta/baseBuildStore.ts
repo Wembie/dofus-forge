@@ -13,7 +13,7 @@ export type RuneMap = Record<string, number>
 
 export type WeaponTransform = {
   element: 'fire' | 'earth' | 'water' | 'air'
-  ratio:   85 | 68 | 50
+  ratio:   100 | 10
 }
 
 export type SlotId =
@@ -455,7 +455,7 @@ export const createBuildStore = (calculate: typeof recompute = recompute) => cre
       const weaponTransforms: Partial<Record<SlotId, WeaponTransform | null>> = {}
       if (snap.wt) {
         for (const [slot, v] of Object.entries(snap.wt)) {
-          if (v && (v.r === 85 || v.r === 68 || v.r === 50) &&
+          if (v && (v.r === 100 || v.r === 10) &&
               (v.el === 'fire' || v.el === 'earth' || v.el === 'water' || v.el === 'air')) {
             weaponTransforms[slot as SlotId] = { element: v.el, ratio: v.r }
           }

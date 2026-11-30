@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/test/i18n.ts'
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { AppItem } from '@/data/loaders.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { RuneModal } from '../RuneModal.tsx'
@@ -63,6 +63,21 @@ describe('impossible magesmithy', () => {
 })
 
 describe('RuneModal', () => {
+  it('defaults to full conversion and offers only the current damage ratios', () => {
+    const item = gear('weapon', [['Neutral damage', 40]])
+    render(<RuneModal slotId="weapon" item={item} onClose={() => {}} />)
+    const elements = screen.getAllByRole('button', { name: 'runes_transform_to' })
+    fireEvent.click(elements[0])
+    expect(useBuildStore.getState().weaponTransforms.weapon).toEqual({ element: 'fire', ratio: 100 })
+    const ratios = within(screen.getByRole('group', { name: 'runes_ratio' }))
+    expect(ratios.getAllByRole('button').map(button => button.textContent)).toEqual(['100 %', '10 %'])
+    fireEvent.click(ratios.getByText('10 %'))
+    fireEvent.click(elements[2])
+    expect(useBuildStore.getState().weaponTransforms.weapon).toEqual({ element: 'water', ratio: 10 })
+    fireEvent.click(screen.getByRole('button', { name: 'runes_remove_transform' }))
+    expect(useBuildStore.getState().weaponTransforms.weapon).toBeNull()
+  })
+
   it('renders as a dialog in a portal with a scrollable body', () => {
     const item = {
       ankama_id: 1,

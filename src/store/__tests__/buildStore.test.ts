@@ -131,6 +131,20 @@ describe('applySnapshot', () => {
     expect(store().allocated.vitality).toBe(0)
     expect(store().level).toBe(200)
   })
+
+  it.each([[85, 100], [68, 100], [50, 10], [100, 100], [10, 10]])(
+    'preserves the element and updates a saved %i%% conversion to %i%%', (savedRatio, ratio) => {
+      store().applySnapshot({
+        v: 1, c: 'iop', l: 200, a: [], s: 0, e: [],
+        wt: { weapon: { el: 'water', r: savedRatio } },
+      })
+      expect(store().weaponTransforms.weapon).toEqual({ element: 'water', ratio })
+      const shared = encodeBuild(store())
+      store().reset()
+      store().applySnapshot(decodeBuild(shared)!)
+      expect(store().weaponTransforms.weapon).toEqual({ element: 'water', ratio })
+    },
+  )
 })
 
 describe('applyForgeResult', () => {
@@ -154,7 +168,7 @@ describe('applyForgeResult', () => {
 
   it('resets the weapon transform and craftsman name of a slot whose item changed', () => {
     store().equipItem('weapon', WEAPON_A.ankama_id)
-    store().setWeaponTransform('weapon', { element: 'fire', ratio: 85 })
+    store().setWeaponTransform('weapon', { element: 'fire', ratio: 100 })
     store().setForjamagoName('weapon', 'Smith')
     store().applyForgeResult(result, new Set())
     expect(store().weaponTransforms.weapon).toBeNull()
