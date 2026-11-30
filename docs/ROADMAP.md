@@ -413,7 +413,7 @@ Las etapas ordenan el trabajo; no son plazos prometidos para llegar al puesto 1.
   - [ ] Tipos de arma ("sin palas / forzar arco")
 ### Forjamagia
 - [ ] **M36 — Sugerir elemento óptimo para transform de arma** — en WeaponCard, calcular daño 85% neutro para cada elemento con maestría actual y resaltar cuál conviene más
-- [ ] **M37 — Catálogo: filtrar armas transformables** — toggle "solo armas con daño neutro" en filtros del catálogo
+- [ ] **M37 — Catálogo: filtrar armas transformables** — aplazado por el usuario (2026-11-29). Filtro opcional «Solo armas transformables» para mostrar armas con una línea de ataque de daño neutro o robo de vida neutro (no confundir con el bono de estadística «+daños neutros»). Combinable con los filtros existentes de nombre, nivel, estadísticas y panoplia; cuatro idiomas y móvil. Reutilizar `canTransformWeapon`; conservar las opciones y cálculos de transformación existentes. Pendiente de implementación.
 - [ ] **M38 — Tabla comparativa de transforms** — en RuneModal/WeaponCard, mini-tabla con resultado de 4 pociones × 3 ratios simultáneamente
 
 ### Build / Share
