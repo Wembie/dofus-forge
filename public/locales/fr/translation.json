@@ -2731,5 +2731,18 @@
   "streak_build_next": "Prochaine place dans {{count}} jours actifs",
   "streak_build_rules": "Chaque tranche de 5 jours de série active ajoute une place au quota de base ou de rang. Si la série est rompue, ces places supplémentaires disparaissent ; vos builds restent sauvegardées et modifiables. Il faut être sous le quota actuel pour en créer une autre.",
   "streak_build_next_one": "Prochaine place dans 1 jour actif",
-  "streak_build_next_other": "Prochaine place dans {{count}} jours actifs"
+  "streak_build_next_other": "Prochaine place dans {{count}} jours actifs",
+  "brand_og_headline_1": "Votre prochaine",
+  "brand_og_headline_2": "aventure.",
+  "brand_og_headline_3": "Se forge ici.",
+  "brand_og_tagline": "Créez. Optimisez. Forgez. Partagez.",
+  "brand_og_forger": "La Forgeuse",
+  "brand_og_optimization": "Optimisez votre build",
+  "brand_og_magesmithy": "Forgemagie",
+  "brand_og_runes": "Runes et transcendance",
+  "brand_og_rewards": "Récompenses de série",
+  "brand_og_reward_items": "Avatars, cadres et décors",
+  "brand_og_planner": "Créateur de builds",
+  "brand_og_optimizer": "Optimiseur",
+  "brand_og_community": "Communauté"
 }

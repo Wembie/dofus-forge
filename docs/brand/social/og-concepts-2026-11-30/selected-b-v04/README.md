@@ -1,6 +1,6 @@
 # Selected B — native 0.4 product and real Dofus assets
 
-The user chose the original illustrated B composition and requested its atmosphere and depth with the 0.4.0 identity, actual game items, the Forger and streak rewards. The earlier sparse native layouts remain archived. This version keeps the selected composition, adding the user's specific Cra build rather than the rejected Iop example.
+The user chose the original illustrated B composition and requested its atmosphere and depth with the 0.4.0 identity, actual game items, the Forger and streak rewards. The earlier sparse native layouts remain archived. This version keeps the selected composition, adding the user's specific Cra build rather than the rejected Iop example. It is now applied to the public share assets and the site's default metadata, ready for the next deployment.
 
 ![Current B reconstruction](og-b-real-v04.jpg)
 
@@ -33,4 +33,12 @@ The capture uses the exact encoded build in `sources/build-encoded.txt`. It supp
 
 Rebuilding from the retained source captures needs no running server or image-generation service: run only `build.mjs`. It embeds all graphics and fonts in the HTML and exports through Chromium and Pillow. Export sizes and SHA-256 hashes are in [exports.json](exports.json).
 
-Reviewed full size and at 600px: clear headline and address, actual equipment and stats, coherent overlapping layers, legible tool captions, complete reward faces and no content hidden by the footer. Fine screenshot text is secondary at social-preview size. The current production OG assets and metadata remain unchanged for this review deliverable.
+Reviewed full size and at 600px: clear headline and address, actual equipment and stats, coherent overlapping layers, legible tool captions, complete reward faces and no content hidden by the footer. Fine screenshot text is secondary at social-preview size.
+
+## Public application
+
+`node scripts/build-brand-v04.mjs` now reproduces this selected composition for all four `public/brand/og-v04-{lang}.{jpg,png,svg}` sets and the existing `og-preview` aliases, including `public/og-preview.jpg`. The SVG files are lossless raster containers; this HTML builder is the editable source. The approved English review files remain archived unchanged.
+
+The four locales provide `brand_og_*` marketing text; the real product screenshots retain their captured English UI. Long localized headlines fit the available width. `BRAND.ogImage` and `ogImageByLang` request revision `20261130-b` so crawlers receive a new image URL after deployment. Cached social posts may still need the platform to revisit the page. Individual build, set and class previews retain their existing generation rules.
+
+For share previews only, run `node docs/brand/social/og-concepts-2026-11-30/selected-b-v04/build.mjs --apply`. This needs the retained source captures, installed Playwright/Chromium and Pillow, but no running app, game downloads or image-generation service. Transient localized HTML and 2400px masters are saved under `temp/brand-v04/selected-b/`.

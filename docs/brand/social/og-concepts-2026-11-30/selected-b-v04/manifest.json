@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "status": "User-selected B composition rebuilt for review with native v0.4 branding and actual product/game assets; production OG files remain unchanged.",
+  "status": "Selected B applied to public social cards, existing preview aliases and revisioned default metadata in all four locales; pending main deployment.",
   "reference": "docs/brand/social/og-concepts-2026-11-30/b-build-in-focus-1200x630.jpg",
   "sourceBuild": "https://dofusforge.com/es/build/753d7618-7f68-4876-a6a1-a85d1e644793",
   "buildInput": "sources/build-encoded.txt",
@@ -80,8 +80,44 @@
     "firstGeneratedBackgroundRetained": true,
     "generatedInterface": false,
     "generatedGameAssets": false,
-    "productionAssetsChanged": false,
+    "productionAssetsChanged": true,
     "toolCardBorders": "User rejected the pale Forger and magesmithy borders. Both now use Tinta #191e1c, thin #343c35 outlines and dark caption strips.",
-    "productionBuild": "pnpm build passed; zero TypeScript errors and no Vite warning messages. Source captures report zero page errors."
-  }
+    "productionBuild": "pnpm build passed; zero TypeScript errors and no Vite warning messages. Source captures report zero page errors.",
+    "publicLocalesInspected": [
+      "en",
+      "es",
+      "fr",
+      "pt"
+    ]
+  },
+  "publicExports": [
+    {
+      "language": "en",
+      "file": "public/brand/og-v04-en.jpg",
+      "url": "/brand/og-v04-en.jpg?v=20261130-b",
+      "bytes": 322966,
+      "sha256": "43590214c5a11c09f3fb6caadeacccc36d44d57fb247a71c606d6cadc8cf9a1d"
+    },
+    {
+      "language": "es",
+      "file": "public/brand/og-v04-es.jpg",
+      "url": "/brand/og-v04-es.jpg?v=20261130-b",
+      "bytes": 328479,
+      "sha256": "e0b89db734f1e70cb417089abec81c9b0738a305ca9732506eb69c187c2d5f59"
+    },
+    {
+      "language": "fr",
+      "file": "public/brand/og-v04-fr.jpg",
+      "url": "/brand/og-v04-fr.jpg?v=20261130-b",
+      "bytes": 325649,
+      "sha256": "c52ff9b2e104f7c88091d84c03781db593d56f46d3a8b38059e90e49bc6f241a"
+    },
+    {
+      "language": "pt",
+      "file": "public/brand/og-v04-pt.jpg",
+      "url": "/brand/og-v04-pt.jpg?v=20261130-b",
+      "bytes": 329625,
+      "sha256": "ea155c3c62791cca689814e26929e92497be10f1ca3ed11d849647e559baca20"
+    }
+  ]
 }

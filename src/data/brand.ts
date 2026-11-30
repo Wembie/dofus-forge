@@ -3,14 +3,16 @@
 // into public/brand/ — /brand/* is not served immutable, so a replaced file is picked up on the
 // next request. Root favicons keep their conventional names because browsers and crawlers
 // request them without reading the page.
+const ogImageByLang = (lang: 'en' | 'es' | 'fr' | 'pt') => `/brand/og-v04-${lang}.jpg?v=20261130-b`
+
 export const BRAND = {
   icon: '/brand/icon.svg',
   mark: '/brand/mark.svg',
   // Raster mark for renderers that rasterize the page or a card (html-to-image, the Worker's OG images).
   mark256: '/brand/mark-256.png',
   wordmark: '/brand/wordmark.svg',
-  ogImage: '/brand/og-v04-en.jpg',
-  ogImageByLang: (lang: 'en' | 'es' | 'fr' | 'pt') => `/brand/og-v04-${lang}.jpg`,
+  ogImage: ogImageByLang('en'),
+  ogImageByLang,
   logo512: '/brand/icon-512.png',
   favicon: {
     svg: '/favicon.svg',

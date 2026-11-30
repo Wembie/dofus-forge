@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Portada social de la Forja con el diseño 0.4.0** (0.4.34) — composición B elegida, build de Ocra indicada por el usuario, capturas reales del taller/Forjadora/forjamagia, cinco Dofus y equipo originales, recompensas de racha y bordes Tinta. Sustituye las cuatro tarjetas públicas y sus alias, con textos traducidos y nueva referencia para renovar las cachés sociales. Fuentes y reproducción en `docs/brand/social/og-concepts-2026-11-30/selected-b-v04/`.
+
 - [x] **Forjadora: exos pro de hasta 5 % con 2 % por defecto** (0.4.34) — pedido del usuario (2026-11-30): resistencias cuerpo a cuerpo/distancia y daños de hechizos, armas, cuerpo a cuerpo y distancia ofrecen 1–5 %, con 2 % por defecto. Cada línea conserva su selección al guardar o compartir el encargo; elegir 5 % en una no amplía las demás. Resistencias elementales conservan su valor inicial de 5 %. El motor recibe el presupuesto suficiente y los topes explícitos por línea; interfaz estable y beta, textos en cuatro idiomas y validación de valores importados.
 
 - [x] **M23 — Transiciones del equipo con el diseño 0.4.0** (0.4.33) — entrada del icono de 320 ms con recorrido de 5 px y asentamiento desde el 90 %, borde de cobre y tinte suave durante 600 ms; reemplazo con salida de 100 ms y entrada de 240 ms tras 80 ms; retirada de 180 ms. Casillas y textos estables, panoplias sincronizadas, temas Tinta/Mineral, móvil y movimiento reducido. Los cambios rápidos cancelan la transición anterior; las cargas de datos del mismo objeto no la repiten. Revisado en navegador desde el catálogo y con pruebas de retirada e interrupción.

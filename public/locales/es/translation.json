@@ -2731,5 +2731,18 @@
   "streak_build_next": "Próxima plaza en {{count}} días activos",
   "streak_build_rules": "Cada 5 días de racha activa obtienes una plaza adicional, sobre tu cupo base o por rango. Si la racha se rompe, pierdes esas plazas extra; tus builds se conservan y puedes editarlas. Para crear otra, debes estar por debajo de tu cupo actual.",
   "streak_build_next_one": "Próxima plaza en 1 día activo",
-  "streak_build_next_other": "Próxima plaza en {{count}} días activos"
+  "streak_build_next_other": "Próxima plaza en {{count}} días activos",
+  "brand_og_headline_1": "Tu próxima",
+  "brand_og_headline_2": "aventura.",
+  "brand_og_headline_3": "Se forja aquí.",
+  "brand_og_tagline": "Construye. Optimiza. Forja. Comparte.",
+  "brand_og_forger": "La Forjadora",
+  "brand_og_optimization": "Optimiza tu build",
+  "brand_og_magesmithy": "Forjamagia",
+  "brand_og_runes": "Runas y trascendencia",
+  "brand_og_rewards": "Premios por tu racha",
+  "brand_og_reward_items": "Avatares, marcos y escenarios",
+  "brand_og_planner": "Constructor de builds",
+  "brand_og_optimizer": "Optimizador",
+  "brand_og_community": "Comunidad"
 }
