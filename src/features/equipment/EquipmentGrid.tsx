@@ -98,6 +98,13 @@ type SlotButtonProps = {
   onDrop?:      React.DragEventHandler<HTMLDivElement>
 }
 
+type SlotTransition = {
+  item: AppItem | undefined
+  outgoing?: AppItem
+  kind?: 'equip' | 'replace' | 'remove'
+  sequence: number
+}
+
 function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slotRunes, small, size: sizeProp, wide, setName, setCount, setMax, nextBonus, tooltipSide = 'top', isDragOver, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop }: SlotButtonProps) {
   const { t }         = useTranslation()
   const forjamagoName   = useBuildStore(s => s.forjamagoNames[slotId] ?? '')
@@ -107,10 +114,29 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   const forgePinned     = useForgePicks(s => item != null && s.required.includes(item.ankama_id))
 
   const [hovered, setHovered]   = useState(false)
-  const [animating, setAnimating] = useState(false)
+  const [transition, setTransition] = useState<SlotTransition>({ item, sequence: 0 })
   const leaveRef                = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const prevItemRef             = useRef(item)
   const enter = () => { clearTimeout(leaveRef.current); setHovered(true) }
+
+  // Capture both images before the next paint; data reloads of the same item stay still.
+  if (transition.item?.ankama_id !== item?.ankama_id) {
+    setTransition({
+      item, outgoing: transition.item,
+      kind: item ? (transition.item ? 'replace' : 'equip') : 'remove',
+      sequence: transition.sequence + 1,
+    })
+  }
+
+  const { kind, sequence } = transition
+  useEffect(() => {
+    if (!kind) return
+    const timer = setTimeout(() => {
+      setTransition(current => current.sequence === sequence
+        ? { item: current.item, sequence }
+        : current)
+    }, kind === 'remove' ? 120 : 300)
+    return () => clearTimeout(timer)
+  }, [kind, sequence])
 
   // Shortcuts on a worn piece, with the pointer on it or the slot focused:
   // C change, R magesmithy, P pin for The Forger, Delete/Backspace remove.
@@ -155,15 +181,6 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   const activeRunes = Object.entries(slotRunes ?? {}).filter(([, v]) => v > 0).sort(([a], [b]) => Number(isExoticKey(b)) - Number(isExoticKey(a)))
   const slotLabel = t(slotTKey(slotId))
 
-  useEffect(() => {
-    if (item && !prevItemRef.current) {
-      setAnimating(true)
-      const tid = setTimeout(() => setAnimating(false), 240)
-      return () => clearTimeout(tid)
-    }
-    prevItemRef.current = item
-  }, [item])
-
   return (
     <div
       className="relative flex flex-col items-center gap-0.5"
@@ -186,34 +203,39 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
           useForgePicks.getState().toggleRequired(item.ankama_id)
         }}
         aria-label={`${slotLabel}${item ? `: ${item.name}` : ` (${t('empty_slot')})`}`}
-        className={['workshop-slot', wide && 'is-wide', item ? 'has-item' : 'is-empty', item && setName && 'in-set', isDragOver && 'is-dragover', animating && 'item-equip'].filter(Boolean).join(' ')}
+        className={['workshop-slot', wide && 'is-wide', item ? 'has-item' : 'is-empty', item && setName && 'in-set', isDragOver && 'is-dragover'].filter(Boolean).join(' ')}
+        data-change={kind}
         style={{ width: wide ?? px, height: px }}
       >
-        {wide ? (
-          <>
-            <span className="slot-art" style={{ width: px - 14, height: px - 14 }}>
-              {item?.image_url
-                ? <img src={item.image_url} alt="" className="w-full h-full object-contain" loading="lazy" />
+        {kind && kind !== 'remove' && <span key={`edge-${sequence}`} className="slot-change-edge" aria-hidden="true" />}
+        <span className="slot-art" style={wide ? { width: px - 14, height: px - 14 } : undefined} aria-hidden="true">
+          {transition.outgoing && (
+            <span key={`out-${sequence}`} className="slot-art-layer is-leaving">
+              {transition.outgoing.image_url
+                ? <img src={transition.outgoing.image_url} alt="" className={wide ? undefined : 'p-1.5'} />
                 : <span className="slot-icon"><SlotIcon slot={slotId} /></span>}
             </span>
-            <span className="slot-copy">
-              <small>{slotLabel}</small>
-              <span className={activeRunes.length > 0 ? 'has-runes' : undefined}>{item ? item.name : t('empty_slot')}</span>
-              {item && activeRunes.length > 0 && (
-                <span className="slot-runes" aria-hidden="true">
-                  {activeRunes.slice(0, 5).map(([stat]) => {
-                    const url = runeKeyIconUrl(stat)
-                    return url ? <img key={stat} src={url} onError={runeIconFallback(stat)} alt="" width={14} height={14} className={isExoticKey(stat) ? 'is-exotic' : undefined} /> : null
-                  })}
-                  {activeRunes.length > 5 && <em>+{activeRunes.length - 5}</em>}
-                </span>
-              )}
-            </span>
-          </>
-        ) : item?.image_url ? (
-          <img src={item.image_url} alt={item.name} className="w-full h-full object-contain p-1.5" loading="lazy" />
-        ) : (
-          <span className="slot-icon"><SlotIcon slot={slotId} /></span>
+          )}
+          <span key={`in-${sequence}`} className="slot-art-layer is-current">
+            {item?.image_url
+              ? <img src={item.image_url} alt="" className={wide ? undefined : 'p-1.5'} loading="lazy" />
+              : <span className="slot-icon"><SlotIcon slot={slotId} /></span>}
+          </span>
+        </span>
+        {wide && (
+          <span className="slot-copy">
+            <small>{slotLabel}</small>
+            <span className={activeRunes.length > 0 ? 'has-runes' : undefined}>{item ? item.name : t('empty_slot')}</span>
+            {item && activeRunes.length > 0 && (
+              <span className="slot-runes" aria-hidden="true">
+                {activeRunes.slice(0, 5).map(([stat]) => {
+                  const url = runeKeyIconUrl(stat)
+                  return url ? <img key={stat} src={url} onError={runeIconFallback(stat)} alt="" width={14} height={14} className={isExoticKey(stat) ? 'is-exotic' : undefined} /> : null
+                })}
+                {activeRunes.length > 5 && <em>+{activeRunes.length - 5}</em>}
+              </span>
+            )}
+          </span>
         )}
       </button>
 

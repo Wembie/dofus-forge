@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.35] — 2026-11-29
+- Equipment icons settle into their slots with a soft copper accent, crossfade when replaced and fade out when removed. Slot sizes and labels stay steady in both themes and on mobile; reduced-motion preferences keep changes immediate
+
 ## [0.4.34] — 2026-11-29
 - Restored the existing 85%, 68% and 50% weapon conversions, with 85% selected by default. Saved builds and shared links keep their original conversion rate
 

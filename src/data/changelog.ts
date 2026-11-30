@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.35', date: '2026-11-29', notes: [
+    'Equipment icons settle into their slots with a soft copper accent, crossfade when replaced and fade out when removed. Slot sizes and labels stay steady in both themes and on mobile; reduced-motion preferences keep changes immediate',
+  ] },
   { version: '0.4.34', date: '2026-11-29', notes: [
     'Restored the existing 85%, 68% and 50% weapon conversions, with 85% selected by default. Saved builds and shared links keep their original conversion rate',
   ] },

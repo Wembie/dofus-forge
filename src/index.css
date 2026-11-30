@@ -222,13 +222,6 @@ body {
   0%   { opacity: 1; transform: translateY(0) }
   100% { opacity: 0; transform: translateY(-28px) }
 }
-@keyframes item-equip {
-  0%   { transform: scale(0.92); opacity: 0; }
-  100% { transform: scale(1.00); opacity: 1; }
-}
-.item-equip {
-  animation: item-equip 240ms var(--ease-forge) forwards;
-}
 @keyframes tooltip-in {
   0%   { transform: scale(0.93) translateY(4px); opacity: 0; }
   100% { transform: scale(1.00) translateY(0);   opacity: 1; }
