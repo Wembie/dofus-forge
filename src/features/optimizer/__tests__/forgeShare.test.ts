@@ -43,6 +43,12 @@ describe('shared Forge orders', () => {
     expect(shared.build!.e[0]).toBe(7000)
   })
 
+  it('preserves custom pro exo caps up to 5% in a shared order', () => {
+    const config = { ...order(), proExoCaps: { spellDamagePercent: 5, rangedResistPercent: 4 } }
+    const shared = decodeOrder(encodeOrder(config, { required: [], banned: [] }, null))!
+    expect(shared.config.proExoCaps).toEqual({ spellDamagePercent: 5, rangedResistPercent: 4 })
+  })
+
   it('read the code out of a pasted link', () => {
     const code = encodeOrder(order(), { required: [], banned: [] }, null)
     expect(orderCode(`  https://dofusforge.com/es?forge=${code}  `)).toBe(code)

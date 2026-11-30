@@ -146,7 +146,7 @@ describe('pro magesmithy exos', () => {
 
   it('send a line cap for every stat of the line', () => {
     const wire = toWireConfig({ ...makeDefaultConfig(), proExo: true, proExoCaps: { resElemental: 3, spellDamagePercent: 1 } }, 96, 200)
-    expect(wire.proExoCaps).toEqual({
+    expect(wire.proExoCaps).toMatchObject({
       neutralResPercent: 3, earthResPercent: 3, fireResPercent: 3, waterResPercent: 3, airResPercent: 3, spellDamagePercent: 1,
     })
     persistConfig({ ...makeDefaultConfig(), proExoCaps: { resElemental: 3 } })
@@ -159,8 +159,35 @@ describe('pro magesmithy exos', () => {
     expect(toWireConfig({ ...makeDefaultConfig(), proExo: true, proExoLines: [] }, 96, 200).proExoMax).toBe(0)
   })
 
-  it('reach 5% resistance (weight 6) or 2% damage (weight 15) with weight 30', () => {
+  it('default to 5% elemental resistance and 2% on the other lines', () => {
     expect([6, 15].map(proValue)).toEqual([5, 2])
+    expect(toWireConfig({ ...makeDefaultConfig(), proExo: true }, 96, 200).proExoCaps).toEqual({
+      neutralResPercent: 5, earthResPercent: 5, fireResPercent: 5, waterResPercent: 5, airResPercent: 5,
+      meleeResistPercent: 2, rangedResistPercent: 2, spellDamagePercent: 2,
+      weaponDamagePercent: 2, meleeDamagePercent: 2, rangedDamagePercent: 2,
+    })
+  })
+
+  it('lets the engine reach a chosen 5% without raising the other default caps', () => {
+    const config = { ...makeDefaultConfig(), proExo: true, proExoCaps: { meleeDamagePercent: 5 } }
+    const wire = toWireConfig(config, 96, 200)
+    expect(wire.proExoWeight).toBe(75)
+    expect(wire.proExoCaps).toEqual({
+      neutralResPercent: 5, earthResPercent: 5, fireResPercent: 5, waterResPercent: 5, airResPercent: 5,
+      meleeResistPercent: 2, rangedResistPercent: 2, spellDamagePercent: 2,
+      weaponDamagePercent: 2, meleeDamagePercent: 5, rangedDamagePercent: 2,
+    })
+    persistConfig(config)
+    expect(loadSavedConfig().proExoCaps).toEqual({ meleeDamagePercent: 5 })
+  })
+
+  it('clamps saved and direct cap settings to the available 1–5% choices', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ proExoCaps: { meleeResistPercent: 9, rangedDamagePercent: 4 } }))
+    expect(loadSavedConfig().proExoCaps).toEqual({ meleeResistPercent: 5, rangedDamagePercent: 4 })
+    const wire = toWireConfig({ ...makeDefaultConfig(), proExoCaps: { spellDamagePercent: 12 } }, 96, 200)
+    expect(wire.proExoCaps.spellDamagePercent).toBe(5)
+    expect(wire.proExoCaps.earthResPercent).toBe(5)
+    expect(wire.proExoWeight).toBe(75)
   })
 
   it('remember the settings and keep only what is valid', () => {

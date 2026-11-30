@@ -301,7 +301,7 @@ describe('OptimizerModal Dofus slot kinds', () => {
 })
 
 describe('OptimizerModal pro magesmithy', () => {
-  it('shows the limit and each line, capped at what weight 30 buys', () => {
+  it('offers 1–5% on every line, defaults the six damage/resistance lines to 2% and remembers choices', () => {
     useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
     useDataStore.setState({ equipment: DOFUS, sets: [] })
     const { unmount } = render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
@@ -310,16 +310,28 @@ describe('OptimizerModal pro magesmithy', () => {
     const groups = screen.getAllByRole('radiogroup', { name: 'fg_pro_line_cap' })
     const steps = (g: HTMLElement) => within(g).getAllByRole('radio')
     expect(steps(groups[0]).map(b => b.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false', 'false', 'true'])
-    expect(groups.slice(1).map(g => steps(g).length)).toEqual([2, 2, 2, 2, 2, 2])
+    expect(groups.slice(1).map(g => steps(g).length)).toEqual([5, 5, 5, 5, 5, 5])
+    for (const group of groups.slice(1)) {
+      expect(steps(group).map(b => b.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false', 'false', 'false'])
+    }
     fireEvent.click(steps(groups[0])[2])
     expect(steps(groups[0])[2].getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(steps(groups[3])[4])
+    expect(steps(groups[3])[4].getAttribute('aria-checked')).toBe('true')
+    expect(steps(groups[4])[1].getAttribute('aria-checked')).toBe('true')
     fireEvent.click(screen.getByRole('checkbox', { name: 'stat_spell_dmg' }))
     fireEvent.change(screen.getByRole('combobox', { name: 'fg_pro_max' }), { target: { value: '4' } })
     unmount()
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!)
-    expect(saved).toMatchObject({ proExo: true, proExoMax: 4, proExoCaps: { resElemental: 3 } })
+    expect(saved).toMatchObject({ proExo: true, proExoMax: 4, proExoCaps: { resElemental: 3, spellDamagePercent: 5 } })
     expect(saved.proExoWeight).toBeUndefined()
     expect(saved.proExoLines).not.toContain('spellDamagePercent')
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    const restored = screen.getAllByRole('radiogroup', { name: 'fg_pro_line_cap' })
+    expect(steps(restored[3])[4].getAttribute('aria-checked')).toBe('true')
+    expect((steps(restored[3])[4] as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'stat_spell_dmg' }))
+    expect((steps(restored[3])[4] as HTMLButtonElement).disabled).toBe(false)
   })
 })
 
