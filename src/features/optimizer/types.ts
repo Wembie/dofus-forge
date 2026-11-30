@@ -63,7 +63,7 @@ export type OptimizerConfig = {
   proExo:              boolean
   /** Lines a pro exo may add (empty: none, the option does nothing). */
   proExoLines:         ProLine[]
-  /** Most a pro exo may add on a line (e.g. 3% resistance); unset: what the weight buys. */
+  /** Most a pro exo may add on a line (1–5%); unset: 5% elemental resistance, 2% otherwise. */
   proExoCaps:          Partial<Record<ProLine, number>>
   proExoMax:           number
   /** Whether the Forge may use legendary items (pinned and kept ones always count). */

@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.34] — 2026-11-30
+- The Forger: pro smithmagic caps for melee/ranged resistance and spell, weapon, melee and ranged damage now offer 1–5%, with 2% selected by default. Custom caps are saved and shared with the order
+
 ## [0.4.33] — 2026-11-29
 - Equipment changes are easier to follow: icons settle into place when equipped, fade between replacements and fade out when removed. A copper outline and soft tint briefly mark the changed slot while its size and labels stay steady
 - Equipment transitions follow the Tinta and Mineral themes on desktop and mobile, respect reduced-motion preferences and handle rapid changes without replaying outdated effects

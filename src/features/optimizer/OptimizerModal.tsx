@@ -45,6 +45,7 @@ import {
   CUSTOM_CAPS,
   CUSTOM_STALLS,
   DOFUS_KINDS,
+  PRO_CAP_MAX,
   PRO_LINES,
   activatedReq,
   clampLevel,
@@ -1008,7 +1009,7 @@ function Rules({ forge }: { forge: ForgeState }) {
             <h5 className="fg-pro-lines-title">{t("fg_pro_lines")}</h5>
             <ul className="fg-pro-lines">
               {PRO_LINES.map((line) => {
-                const value = proValue(line.weight);
+                const value = Math.min(config.proExoCaps[line.id] ?? proValue(line.weight), PRO_CAP_MAX);
                 const label =
                   line.id === "resElemental" ? t("fg_pro_line_res") : t(OPTIMIZER_STATS.find((s) => s.key === line.id)!.tKey);
                 return (
@@ -1034,11 +1035,11 @@ function Rules({ forge }: { forge: ForgeState }) {
                       aria-label={t("fg_pro_line_cap", { line: label })}
                       aria-disabled={!config.proExoLines.includes(line.id)}
                     >
-                      {Array.from({ length: value }, (_, i) => i + 1).map((n) => (
+                      {Array.from({ length: PRO_CAP_MAX }, (_, i) => i + 1).map((n) => (
                         <button
                           key={n}
                           role="radio"
-                          aria-checked={Math.min(config.proExoCaps[line.id] ?? value, value) === n}
+                          aria-checked={value === n}
                           aria-label={t("fg_pro_up_to", { n })}
                           disabled={!config.proExoLines.includes(line.id)}
                           onClick={() => setConfig((c) => ({ ...c, proExoCaps: { ...c.proExoCaps, [line.id]: n } }))}

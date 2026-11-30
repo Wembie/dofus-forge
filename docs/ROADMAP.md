@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Forjadora: exos pro de hasta 5 % con 2 % por defecto** (0.4.34) — pedido del usuario (2026-11-30): resistencias cuerpo a cuerpo/distancia y daños de hechizos, armas, cuerpo a cuerpo y distancia ofrecen 1–5 %, con 2 % por defecto. Cada línea conserva su selección al guardar o compartir el encargo; elegir 5 % en una no amplía las demás. Resistencias elementales conservan su valor inicial de 5 %. El motor recibe el presupuesto suficiente y los topes explícitos por línea; interfaz estable y beta, textos en cuatro idiomas y validación de valores importados.
+
 - [x] **M23 — Transiciones del equipo con el diseño 0.4.0** (0.4.33) — entrada del icono de 320 ms con recorrido de 5 px y asentamiento desde el 90 %, borde de cobre y tinte suave durante 600 ms; reemplazo con salida de 100 ms y entrada de 240 ms tras 80 ms; retirada de 180 ms. Casillas y textos estables, panoplias sincronizadas, temas Tinta/Mineral, móvil y movimiento reducido. Los cambios rápidos cancelan la transición anterior; las cargas de datos del mismo objeto no la repiten. Revisado en navegador desde el catálogo y con pruebas de retirada e interrupción.
 
 - [x] **Conservar las conversiones de armas existentes** (0.4.33) — corrección del usuario (2026-11-29): selector 85/68/50 %, 85 % por defecto y carga de builds/enlaces sin convertir sus porcentajes automáticamente. Misma regla en el taller beta; prueba de regresión del porcentaje durante carga y compartición.

@@ -23,9 +23,9 @@ function sanitizeCustom(raw: unknown): ForgeCustom {
 }
 export const DOFUS_KINDS: DofusKind[] = ['Trophy', 'Prysmaradite', 'Dofus']
 
-// The weight an exo made with regular runes reaches in practice: 5% resistance
-// (weight 6 a point) or 2% damage (weight 15).
+// Default budget: 5% elemental resistance or 2% damage / melee-ranged resistance.
 export const PRO_WEIGHT = 30
+export const PRO_CAP_MAX = 5
 export const PRO_LINES: { id: ProLine; stats: OptimizerStatKey[]; weight: number }[] = [
   { id: 'resElemental',        stats: ['neutralResPercent', 'earthResPercent', 'fireResPercent', 'waterResPercent', 'airResPercent'], weight: 6 },
   { id: 'meleeResistPercent',  stats: ['meleeResistPercent'],  weight: 15 },
@@ -36,14 +36,14 @@ export const PRO_LINES: { id: ProLine; stats: OptimizerStatKey[]; weight: number
   { id: 'rangedDamagePercent', stats: ['rangedDamagePercent'], weight: 15 },
 ]
 const PRO_LINE_IDS = PRO_LINES.map(l => l.id)
-/** The most a pro exo adds on a line weighing `lineWeight` per point. */
+/** Default cap for a line weighing `lineWeight` per point. */
 export const proValue = (lineWeight: number) => Math.floor(PRO_WEIGHT / lineWeight)
 function sanitizeProCaps(raw: unknown): Partial<Record<ProLine, number>> {
   if (!raw || typeof raw !== 'object') return {}
   const out: Partial<Record<ProLine, number>> = {}
   for (const id of PRO_LINE_IDS) {
     const v = (raw as Record<string, unknown>)[id]
-    if (typeof v === 'number' && Number.isFinite(v) && v >= 1) out[id] = Math.min(16, Math.floor(v))
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 1) out[id] = Math.min(PRO_CAP_MAX, Math.floor(v))
   }
   return out
 }
@@ -223,6 +223,9 @@ export function toWireConfig(
   picks: { required: number[]; banned: number[] } = { required: [], banned: [] },
   passiveEffects: PassiveEffects[] = [],
 ) {
+  const proLines = PRO_LINES.filter(l => config.proExoLines.includes(l.id))
+  const proCaps = sanitizeProCaps(config.proExoCaps)
+  const capFor = (line: typeof PRO_LINES[number]) => proCaps[line.id] ?? proValue(line.weight)
   return {
     stats: config.stats.filter(isActive).map(r => {
       const cap = normalizeCap(r.cap)
@@ -246,9 +249,9 @@ export function toWireConfig(
     passiveEffects,
     transcendence:       config.transcendence,
     proExoMax:           config.proExo && config.proExoLines.length ? config.proExoMax : 0,
-    proExoWeight:        PRO_WEIGHT,
-    proExoLines:         PRO_LINES.filter(l => config.proExoLines.includes(l.id)).flatMap(l => l.stats),
-    proExoCaps:          Object.fromEntries(PRO_LINES.filter(l => config.proExoCaps[l.id]).flatMap(l => l.stats.map(s => [s, config.proExoCaps[l.id]]))),
+    proExoWeight:        Math.max(PRO_WEIGHT, ...proLines.map(l => capFor(l) * l.weight)),
+    proExoLines:         proLines.flatMap(l => l.stats),
+    proExoCaps:          Object.fromEntries(proLines.flatMap(l => l.stats.map(s => [s, capFor(l)]))),
     islands,
   }
 }
