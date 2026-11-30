@@ -1,0 +1,29 @@
+[
+  {
+    "file": "a-workshop-tinta.jpg",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "bytes": 161354,
+    "sha256": "6cabdf5844b5fed801f01d5303cabc180bb464b172243b9f5249cbacfa7b01df"
+  },
+  {
+    "file": "b-character-tinta.jpg",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "bytes": 136430,
+    "sha256": "036cd939be309d8cc8de95a9555b1edac5ae73dab1dc4c10bcb3ed05581366a1"
+  },
+  {
+    "file": "c-workshop-mineral.jpg",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "bytes": 160968,
+    "sha256": "5384ca705184165fbdc7f0d1f3b1d55fa4e4422cd3b44d45bbc97935e94e5604"
+  }
+]
