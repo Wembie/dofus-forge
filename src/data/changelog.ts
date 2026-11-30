@@ -9,9 +9,11 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.34', date: '2026-11-29', notes: [
+    'Restored the existing 85%, 68% and 50% weapon conversions, with 85% selected by default. Saved builds and shared links keep their original conversion rate',
+  ] },
   { version: '0.4.33', date: '2026-11-29', notes: [
-    'Weapon elemental conversion now defaults to 100% damage, with a 10% option for reduced damage, matching DOFUS 3.7. The obsolete 68% option is removed',
-    'Older saved builds and shared links keep their chosen element and automatically use current conversion rates: 85% and 68% become 100%, while 50% becomes 10%',
+    'Weapon conversion changes withdrawn in version 0.4.34',
   ] },
   { version: '0.4.32', date: '2026-11-28', notes: ["Fixed the build workshop randomly losing the ability to scroll (most noticeable on the equipment panel) until the page was reloaded. Two separate dialogs (the item picker modal and \"La Forjadora\") each saved and restored the page's scroll-lock independently; with two dialogs open at once, closing them in certain orders left scrolling permanently disabled. Both now share one scroll-lock counter"] },
   { version: '0.4.31', date: '2026-11-27', notes: ["Removed empty-banner gradients from the account card and gallery preview, and restored the gallery search field to its normal height when the two side filters are stacked. The existing profile card, copy, buttons and gallery are preserved"] },

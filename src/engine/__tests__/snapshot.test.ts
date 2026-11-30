@@ -38,7 +38,7 @@ describe('sanitizeSnapshot', () => {
     expect(snap.g).toBe('f')
     expect(snap.r).toEqual({ hat: { Vitality: 50, 'exo:Strength': 20 } })
     expect(snap.fn).toEqual({ hat: 'Smith' })
-    expect(snap.wt).toEqual({ weapon: { el: 'fire', r: 100 } })
+    expect(snap.wt).toEqual({ weapon: { el: 'fire', r: 85 } })
   })
 
   it('keeps only real slot ids in per-slot maps (no __proto__ or junk keys)', () => {
@@ -53,21 +53,6 @@ describe('sanitizeSnapshot', () => {
 
   it('slot ids match the store order', () => {
     expect([...SNAPSHOT_SLOT_IDS]).toEqual(ALL_SLOTS)
-  })
-
-  it.each([[85, 100], [68, 100], [50, 10], [100, 100], [10, 10]])(
-    'loads a %i%% weapon conversion as %i%% under current rules', (oldRatio, ratio) => {
-      const snap = sanitizeSnapshot({ v: 1, wt: { weapon: { el: 'air', r: oldRatio } } })!
-      expect(snap.wt).toEqual({ weapon: { el: 'air', r: ratio } })
-      expect(sanitizeSnapshot(snap)).toEqual(snap)
-    },
-  )
-
-  it.each([
-    { el: 'neutral', r: 100 }, { el: 'fire', r: 99 },
-    { el: 'fire', r: '100' }, { el: 'air', r: NaN },
-  ])('drops invalid weapon conversions: %j', transform => {
-    expect(sanitizeSnapshot({ v: 1, wt: { weapon: transform } })!.wt).toBeUndefined()
   })
 })
 

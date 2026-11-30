@@ -5,9 +5,11 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.34] — 2026-11-29
+- Restored the existing 85%, 68% and 50% weapon conversions, with 85% selected by default. Saved builds and shared links keep their original conversion rate
+
 ## [0.4.33] — 2026-11-29
-- Weapon elemental conversion now defaults to 100% damage, with a 10% option for reduced damage, matching DOFUS 3.7. The obsolete 68% option is removed
-- Older saved builds and shared links keep their chosen element and automatically use current conversion rates: 85% and 68% become 100%, while 50% becomes 10%
+- Weapon conversion changes withdrawn in version 0.4.34
 
 ## [0.4.32] — 2026-11-28
 - Fixed the build workshop randomly losing the ability to scroll (most noticeable on the equipment panel) until the page was reloaded. Two separate dialogs (the item picker modal and "La Forjadora") each saved and restored the page's scroll-lock independently; with two dialogs open at once, closing them in certain orders left scrolling permanently disabled. Both now share one scroll-lock counter

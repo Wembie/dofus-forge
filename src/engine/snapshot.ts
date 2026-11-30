@@ -70,13 +70,7 @@ export function sanitizeSnapshot(raw: unknown): BuildSnapshot | null {
     if (Object.keys(names).length > 0) snap.fn = names
   }
   if (isRecord(raw.wt)) {
-    const transforms = slotEntries(raw.wt, v => {
-      if (!isRecord(v) || typeof v.el !== 'string' || !['fire', 'earth', 'water', 'air'].includes(v.el)) return null
-      // 3.1 upgraded 68% to 85%; 3.7 upgraded 85% to 100% and changed 50% to 10%.
-      const ratio = v.r === 100 || v.r === 85 || v.r === 68 ? 100
-        : v.r === 10 || v.r === 50 ? 10 : null
-      return ratio == null ? null : { el: v.el, r: ratio }
-    })
+    const transforms = slotEntries(raw.wt, v => (isRecord(v) && typeof v.el === 'string' && typeof v.r === 'number' ? { el: v.el, r: v.r } : null))
     if (Object.keys(transforms).length > 0) snap.wt = transforms
   }
   const passives = sanitizePassiveState(raw.p)

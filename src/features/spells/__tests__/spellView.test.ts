@@ -39,7 +39,7 @@ describe('weaponView', () => {
   })
 
   it('caps the critical chance at 100 and only shows a transform on weapons with a neutral line', () => {
-    const transform = { element: 'water' as const, ratio: 10 as const }
+    const transform = { element: 'water' as const, ratio: 68 as const }
     const neutral = weaponView({ weapon: VAMPIRE, stats: stats({ critChance: 95 }), transform, mastery: { active: false, normal: 0, crit: 0 } })
     expect(neutral.crit).toBe(100)
     expect(neutral.transform).toEqual(transform)

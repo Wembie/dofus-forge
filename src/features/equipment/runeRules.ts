@@ -134,9 +134,9 @@ export const exoticFirst = ([a]: [string, number], [b]: [string, number]) => Num
 
 export type TransformElement = 'fire' | 'earth' | 'water' | 'air'
 export const TRANSFORM_ELEMENTS: TransformElement[] = ['fire', 'earth', 'water', 'air']
-export const TRANSFORM_RATIOS: (100 | 10)[] = [100, 10]
+export const TRANSFORM_RATIOS: (85 | 68 | 50)[] = [85, 68, 50]
 /** Ratio a transform starts at when no ratio was chosen yet. */
-export const DEFAULT_TRANSFORM_RATIO = 100
+export const DEFAULT_TRANSFORM_RATIO = 85
 
 /**
  * A weapon can only be transformed when it has a neutral attack line, which

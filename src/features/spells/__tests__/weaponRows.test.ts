@@ -105,10 +105,10 @@ describe('weaponDamageRows', () => {
 
 describe('weaponAttackEffects elemental transform', () => {
   it('transforms a plain "Neutral damage" line into "{Element} damage"', () => {
-    const fx = weaponAttackEffects(KAISER, { element: 'fire', ratio: 100 })
+    const fx = weaponAttackEffects(KAISER, { element: 'fire', ratio: 85 })
     const neutral = fx.find(e => e.stat === 'Fire damage')
     expect(neutral).toBeDefined()
-    expect(neutral).toMatchObject({ min: 9, max: 11 })
+    expect(neutral).toMatchObject({ min: Math.floor(9 * 0.85), max: Math.floor(11 * 0.85) })
     // the other weapon lines (Damage, Water damage, Air damage, AP) stay untouched
     expect(fx.find(e => e.stat === 'Neutral damage')).toBeUndefined()
     expect(fx.find(e => e.stat === 'Water damage')).toMatchObject({ min: 9, max: 11 })
@@ -117,12 +117,12 @@ describe('weaponAttackEffects elemental transform', () => {
   it('transforms a steal-only weapon (Neutral steal, no plain Neutral damage line) — regression for Pandamonium Wand', () => {
     expect(STEAL_ONLY_WEAPON.effects.some(e => e.stat === 'Neutral damage')).toBe(false)
 
-    const fx = weaponAttackEffects(STEAL_ONLY_WEAPON, { element: 'water', ratio: 10 })
+    const fx = weaponAttackEffects(STEAL_ONLY_WEAPON, { element: 'water', ratio: 68 })
     // must still produce a transformed attack line, not silently no-op
     expect(fx.find(e => e.stat === 'Neutral steal')).toBeUndefined()
     const transformed = fx.find(e => e.stat === 'Water steal')
     expect(transformed).toBeDefined()
-    expect(transformed).toMatchObject({ min: 1, max: 2 })
+    expect(transformed).toMatchObject({ min: Math.floor(18 * 0.68), max: Math.floor(21 * 0.68) })
   })
 
   it('no transform selected leaves attack lines untouched, Neutral steal included', () => {

@@ -432,7 +432,7 @@ Entidad principal. Contiene metadatos + snapshot completo.
   "scrolls":          { "vitality": true, "strength": false },
   "runes":            { "hat": { "Vitality": 100 } },
   "forjamagoNames":   { "hat": "Sombrero épico" },
-  "weaponTransforms": { "weapon": { "element": "fire", "ratio": 100 } }
+  "weaponTransforms": { "weapon": { "element": "fire", "ratio": 85 } }
 }
 ```
 
