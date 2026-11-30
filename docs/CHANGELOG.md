@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.36] — 2026-11-29
+- Equipment changes are easier to spot: icons move more clearly into place and a copper outline with a soft tint briefly marks the changed slot. Reduced-motion preferences keep changes immediate
+
 ## [0.4.35] — 2026-11-29
 - Equipment icons settle into their slots with a soft copper accent, crossfade when replaced and fade out when removed. Slot sizes and labels stay steady in both themes and on mobile; reduced-motion preferences keep changes immediate
 

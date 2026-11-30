@@ -134,7 +134,7 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
       setTransition(current => current.sequence === sequence
         ? { item: current.item, sequence }
         : current)
-    }, kind === 'remove' ? 120 : 300)
+    }, kind === 'remove' ? 180 : 600)
     return () => clearTimeout(timer)
   }, [kind, sequence])
 

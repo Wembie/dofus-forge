@@ -7,7 +7,7 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
-- [x] **M23 — Transiciones del equipo con el diseño 0.4.0** (0.4.35) — entrada del icono de 180 ms con asentamiento del 97 al 100 % y borde de cobre suave; reemplazo con salida de 70 ms y entrada de 150 ms; retirada de 120 ms. Casillas y textos estables, panoplias sincronizadas, temas Tinta/Mineral, móvil y movimiento reducido. Los cambios rápidos cancelan la transición anterior; las cargas de datos del mismo objeto no la repiten. Revisado en navegador y con pruebas de retirada e interrupción.
+- [x] **M23 — Transiciones del equipo con el diseño 0.4.0** (0.4.35; visibilidad ajustada en 0.4.36 tras la prueba del usuario) — entrada del icono de 320 ms con recorrido de 5 px y asentamiento desde el 90 %, borde de cobre y tinte suave durante 600 ms; reemplazo con salida de 100 ms y entrada de 240 ms tras 80 ms; retirada de 180 ms. Casillas y textos estables, panoplias sincronizadas, temas Tinta/Mineral, móvil y movimiento reducido. Los cambios rápidos cancelan la transición anterior; las cargas de datos del mismo objeto no la repiten. Revisado en navegador desde el catálogo y con pruebas de retirada e interrupción.
 
 - [x] **Restaurar las conversiones de armas existentes** (0.4.34) — corrección del usuario (2026-11-29): se revierte el cambio de 0.4.33 basado en fuentes secundarias insuficientes. Selector 85/68/50 %, 85 % por defecto y carga de builds/enlaces sin convertir sus porcentajes automáticamente. Misma restauración en el taller beta; prueba de regresión del porcentaje durante carga y compartición.
 
