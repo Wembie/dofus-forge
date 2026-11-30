@@ -1,5 +1,7 @@
 # Site introduction: Open Graph proposals
 
+**Current selected composition:** [B rebuilt with the native 0.4 design, the user's Cra build, actual Dofus assets, the Forger and streak rewards](selected-b-v04/README.md). The user selected the original B's composition and illustrated atmosphere as the reference for this reconstruction.
+
 **Superseded exploration.** The user clarified that the preview must follow the 0.4.0 design and avoid an AI-generated appearance. The illustrated proposals below are archived for provenance. The current review set is [revised-v04](revised-v04/README.md), composed from native brand paths, existing fonts, actual product screenshots and unchanged game assets.
 
 Three first-generation alternatives for the site's shared-link preview, created on 2026-11-30. These are review proposals; `public/brand/og-v04-*.jpg`, `BRAND` and live metadata remain unchanged. All copy is English, matching the supplied reference.

@@ -1,5 +1,7 @@
 # Native 0.4.0 Open Graph proposals
 
+**Archived directions:** the user selected the original illustrated B composition for a reconstruction using native 0.4 branding and real assets. [Current selected B](../selected-b-v04/README.md).
+
 Current review set after the user's clarification: keep the 0.4.0 design and avoid an AI-generated appearance. No generated illustration, UI, lettering or character is used in these three compositions. The earlier generated exploration is retained in the parent directory as an archive.
 
 ![Original and the three native 0.4.0 proposals](comparison.jpg)

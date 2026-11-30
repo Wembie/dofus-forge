@@ -1,0 +1,36 @@
+# Selected B — native 0.4 product and real Dofus assets
+
+The user chose the original illustrated B composition and requested its atmosphere and depth with the 0.4.0 identity, actual game items, the Forger and streak rewards. The earlier sparse native layouts remain archived. This version keeps the selected composition, adding the user's specific Cra build rather than the rejected Iop example.
+
+![Current B reconstruction](og-b-real-v04.jpg)
+
+[1200 × 630 JPEG](og-b-real-v04.jpg) · [1200 × 630 PNG](og-b-real-v04.png) · [2400 × 1260 master](og-b-real-v04-master.png) · [600px preview](preview-600.png) · [Portable HTML source](og-b-real-v04.html)
+
+## What is real
+
+The workshop, Forger and magesmithy are fresh captures of the actual local production Worker, in English. The exact snapshot from the user's [shared Cra build](https://dofusforge.com/es/build/753d7618-7f68-4876-a6a1-a85d1e644793) supplies equipment, mount, characteristic points and runes. Its name is retained. The public build record is not edited. Item art is downloaded from the existing site image mirror, with original URLs and ids in [the asset manifest](sources/game-assets/manifest.json).
+
+The foreground uses Sylvan, Crimson, Ivory, Ochre and Turquoise Dofus, the Bony Mace and War's Fortress: all are equipped in the selected build. They are original images with placement, scale, small rotations and shadows only. No generated character, equipment, rune, Dofus, interface or lettering replaces the actual assets.
+
+The small reward teaser uses the existing Kerubim, Julith and small Ogrest profile artwork, alongside the native bronze, silver and ancestral frame geometry/styles. These are Forge-exclusive reward illustrations already offered by the site, not official Ankama art. The teaser makes no claim about a person's current streak or immediately unlocked rewards.
+
+Brand paths, Alegreya/Barlow/Source Sans fonts and Tinta/Mineral colors come from the 0.4 design system. The copper address treatment is the primary invitation; the real Cra workspace is the main product image; overlapping tool previews explain optimization and magesmithy. The reward teaser stays secondary.
+
+## Background provenance
+
+The decorative teal watercolor wall, chalk sketches and corner foliage were recovered as a clean background plate from the user-selected B with built-in `image_gen`. This preserves the specifically requested atmosphere. It is a Forge illustration, not a claimed game map. All product content, generated UI, original generated eggs, props, text and branding were removed from that plate before native composition. [Exact prompt, reference roles and review notes](manifest.json). The first generated background is retained in `sources/background-plate.png`.
+
+## Reproduce
+
+With the local Worker at `http://127.0.0.1:4173` (`pnpm preview`), run:
+
+```sh
+node docs/brand/social/og-concepts-2026-11-30/selected-b-v04/capture.mjs
+node docs/brand/social/og-concepts-2026-11-30/selected-b-v04/build.mjs
+```
+
+The capture uses the exact encoded build in `sources/build-encoded.txt`. It supplies existing local character files to Playwright and downloads only the chosen build's original item images. The Forger capture opens an example AP/MP order; the magesmithy capture shows the selected crown's existing transcendence. There are no database mutations or cloud publications. [Capture evidence](sources/capture-report.json).
+
+Rebuilding from the retained source captures needs no running server or image-generation service: run only `build.mjs`. It embeds all graphics and fonts in the HTML and exports through Chromium and Pillow. Export sizes and SHA-256 hashes are in [exports.json](exports.json).
+
+Reviewed full size and at 600px: clear headline and address, actual equipment and stats, coherent overlapping layers, legible tool captions, complete reward faces and no content hidden by the footer. Fine screenshot text is secondary at social-preview size. The current production OG assets and metadata remain unchanged for this review deliverable.

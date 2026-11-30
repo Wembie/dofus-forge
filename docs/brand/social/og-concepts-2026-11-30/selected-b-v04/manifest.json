@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-30",
+  "status": "User-selected B composition rebuilt for review with native v0.4 branding and actual product/game assets; production OG files remain unchanged.",
+  "reference": "docs/brand/social/og-concepts-2026-11-30/b-build-in-focus-1200x630.jpg",
+  "sourceBuild": "https://dofusforge.com/es/build/753d7618-7f68-4876-a6a1-a85d1e644793",
+  "buildInput": "sources/build-encoded.txt",
+  "rendering": "Native HTML/CSS in Chromium with existing site fonts, native brand SVG, real local Worker screenshots and untouched item images. Current game's equipment, allocations, runes and mount are loaded from the user's exact shared snapshot. No edit query parameter or cloud writes are used.",
+  "background": {
+    "tool": "Built-in image_gen",
+    "role": "Clean environmental background plate recovered from the user-selected illustrated B reference. The backdrop is decorative Forge artwork, not an official game location. All UI, brand lettering, items and eggs were removed from this plate before native composition.",
+    "file": "sources/background-plate.png",
+    "prompt": "Use case: precise-object-edit. Edit target: the supplied Dofus Forge marketing image. The user specifically selected THIS composition's illustrated atmosphere and wants its background retained under an exact, separately composited product advertisement. Produce ONLY a clean background plate, exact landscape ratio 1200:630. REMOVE all foreground marketing content: the DOFUS FORGE logo and name, all headline and subtitle words, URL/button, bottom feature footer, the entire tilted application panel, both illustrated parchment cards, every illustrated rune/equipment prop on those cards, and all three dragon eggs. Inpaint their former regions with a continuous believable extension of the EXISTING dark teal hand-inked watercolor stone/paper background, retaining the original texture scale, mottled ink washes, blue-green color variation, slate floor/ledge near the bottom, faint chalk equipment construction sketches in the upper middle, and the decorative leaves that frame the lower/right corners. Preserve the illustrated medium and environmental texture of the image rather than replacing it with a flat gradient. Leave almost all of the central and right area quiet for later actual UI screenshots and real game sprites, and leave the left 42 percent dark enough for large cream headlines. A small amount of the original vegetation can remain at the very bottom corners and extreme right edge only. Absolutely no text, letters, logos, buttons, badges, cards, frames, dashboard UI, characters, hands, weapons, coins, dragons, magical eggs, glowing objects or new decorative items. Do not invent any Dofus-specific art. No blur, no glossy 3D, no excessive particles, no neon. The original mottled teal wall and ink/watercolor material is the hero; the new actual Dofus and product content will be composited independently later. Return only the clean opaque background, not a finished poster.",
+    "firstGenerationRetained": true,
+    "sha256": "cbf072403389077c9dd5d18a9fd49ab8a4a4d74c22b27c233c953e30015d515b"
+  },
+  "product": {
+    "planner": "sources/planner.png",
+    "optimizer": "sources/forger.png",
+    "magesmithy": "sources/magesmithy.png",
+    "locale": "en",
+    "captureViewport": [
+      1440,
+      900
+    ],
+    "errors": "sources/capture-report.json",
+    "stats": "Actual application-computed totals. The class's default characteristic suffix remains the application's own label; it is not a claim about this build's dominant stats."
+  },
+  "gameAssets": {
+    "manifest": "sources/game-assets/manifest.json",
+    "foregroundDofus": [
+      29136,
+      694,
+      7115,
+      7754,
+      739
+    ],
+    "foregroundEquipment": [
+      31760,
+      22191
+    ],
+    "alterations": "Display scaling, placement, slight rotation and cast shadows only. No redraw, recoloring, generated game sprites or stat fabrication."
+  },
+  "rewards": {
+    "portraits": [
+      "public/avatars/exclusive/v1/kerubim.webp",
+      "public/avatars/exclusive/v1/julith.webp",
+      "public/avatars/exclusive/v1/ogrest.webp"
+    ],
+    "frameGeometry": "src/features/profile/StreakFrame.tsx",
+    "frameStyles": "src/features/profile/streakFrame.css",
+    "tiers": [
+      "bronze",
+      "silver",
+      "molten"
+    ],
+    "note": "Existing Forge-exclusive artwork, not official Ankama art. Native frame geometry and colors. No invented streak records, instant unlock claims or currency prizes."
+  },
+  "design": {
+    "tokens": "src/ui/design-v04.css",
+    "brand": "public/brand/lockup-horizontal.svg",
+    "fonts": [
+      "Alegreya",
+      "Barlow Condensed",
+      "Source Sans 3"
+    ],
+    "primaryCopy": "Your next adventure. Forged here.",
+    "supportingCopy": "Build. Optimize. Mage. Share.",
+    "rewardCopy": "Daily streak rewards — Avatars, frames & scenes",
+    "footer": [
+      "Build planner",
+      "Optimizer",
+      "Magesmithy",
+      "Community"
+    ]
+  },
+  "review": {
+    "fullSizeInspected": true,
+    "reduced600pxInspected": true,
+    "appScreenshotsInspected": true,
+    "firstGeneratedBackgroundRetained": true,
+    "generatedInterface": false,
+    "generatedGameAssets": false,
+    "productionAssetsChanged": false,
+    "toolCardBorders": "User rejected the pale Forger and magesmithy borders. Both now use Tinta #191e1c, thin #343c35 outlines and dark caption strips.",
+    "productionBuild": "pnpm build passed; zero TypeScript errors and no Vite warning messages. Source captures report zero page errors."
+  }
+}

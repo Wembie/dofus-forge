@@ -1,0 +1,114 @@
+[
+  {
+    "id": 694,
+    "name": "Crimson Dofus",
+    "source": "https://dofusforge.com/img/item/23001-128.png",
+    "file": "item-694.png",
+    "sha256": "371b504547b997f1ae510041d3b4e74fce263765c514ed49a4b87c062adb82f9"
+  },
+  {
+    "id": 739,
+    "name": "Turquoise Dofus",
+    "source": "https://dofusforge.com/img/item/23003-128.png",
+    "file": "item-739.png",
+    "sha256": "5285fa090ce52c525c3c21261f163c724d11ca694208cf7c7824888efe40c0f6"
+  },
+  {
+    "id": 7115,
+    "name": "Ivory Dofus",
+    "source": "https://dofusforge.com/img/item/23011-128.png",
+    "file": "item-7115.png",
+    "sha256": "bcdb757f25e7e305cb3aab0eff8483580947ea962fe1401d8866e3b6668e42be"
+  },
+  {
+    "id": 7754,
+    "name": "Ochre Dofus",
+    "source": "https://dofusforge.com/img/item/23012-128.png",
+    "file": "item-7754.png",
+    "sha256": "cfd06dbaefcc3ce0e24f501157b28335c6f30b60ba05d7c954b4522697f31f38"
+  },
+  {
+    "id": 12719,
+    "name": "Major Scholar",
+    "source": "https://dofusforge.com/img/item/151072-128.png",
+    "file": "item-12719.png",
+    "sha256": "a5a9c4041b0ba1c3a0407e42eb1a4f84d97b433b0f53e3082f8bb79918d422ab"
+  },
+  {
+    "id": 15746,
+    "name": "Neckross",
+    "source": "https://dofusforge.com/img/item/1263-128.png",
+    "file": "item-15746.png",
+    "sha256": "b30d6284962f76bce4a04add098c6c560738f61ec5cba3ef34431a0f41e4ce00"
+  },
+  {
+    "id": 15747,
+    "name": "Krosscape",
+    "source": "https://dofusforge.com/img/item/17333-128.png",
+    "file": "item-15747.png",
+    "sha256": "5d096ba189cbb3f1b66d9754448c88762f2567e27b9bcdf87fe10849d7b5893a"
+  },
+  {
+    "id": 17573,
+    "name": "King Playa Crown",
+    "source": "https://dofusforge.com/img/item/16491-128.png",
+    "file": "item-17573.png",
+    "sha256": "febe61ca7eb57191a3ab2206ff06166d89f8fad3196aee27974d088116cfbcad"
+  },
+  {
+    "id": 17574,
+    "name": "King Playa Signet Ring",
+    "source": "https://dofusforge.com/img/item/9313-128.png",
+    "file": "item-17574.png",
+    "sha256": "0cd62a7c636cfa61c78f764b0043169fd03b9a1c143537999576608571dc690d"
+  },
+  {
+    "id": 22189,
+    "name": "War's Treads",
+    "source": "https://dofusforge.com/img/item/11344-128.png",
+    "file": "item-22189.png",
+    "sha256": "8536623d25812d78cd0bbd842c7a88170a3c6e43c1e7b8acb105f0cbd917da1f"
+  },
+  {
+    "id": 22191,
+    "name": "War's Fortress",
+    "source": "https://dofusforge.com/img/item/82255-128.png",
+    "file": "item-22191.png",
+    "sha256": "e4c27ecfbc5f2cd47c363338e2eac5e6311bf5a7fe979e2bef1adabe9f4b137e"
+  },
+  {
+    "id": 22192,
+    "name": "War's Gauntlet",
+    "source": "https://dofusforge.com/img/item/9343-128.png",
+    "file": "item-22192.png",
+    "sha256": "805096453f0887915456d8e4cb0c1fe26dadf151bcd3c58337c1f4a83d94770b"
+  },
+  {
+    "id": 29136,
+    "name": "Sylvan Dofus",
+    "source": "https://dofusforge.com/img/item/23036-128.png",
+    "file": "item-29136.png",
+    "sha256": "b3303e3a7a3d19efaea7b70f8fb8e3d0244293e306f8d5c68bed33ef1a87ec3d"
+  },
+  {
+    "id": 31760,
+    "name": "Bony Mace",
+    "source": "https://dofusforge.com/img/item/7093-128.png",
+    "file": "item-31760.png",
+    "sha256": "2dd12bd4c80c795066a62f0d33de17ec41a28c36879445c52e4679c4573114ee"
+  },
+  {
+    "id": 31762,
+    "name": "Rhoarim Loincloth",
+    "source": "https://dofusforge.com/img/item/10358-128.png",
+    "file": "item-31762.png",
+    "sha256": "611230f0739775e1d47c49050275793f725be28a34486691c7a4cb36d42cf966"
+  },
+  {
+    "id": 33031,
+    "name": "Emerald and Orchid Dragoturkey",
+    "source": "https://dofusforge.com/img/item/97059-128.png",
+    "file": "item-33031.png",
+    "sha256": "efa039cd14626c55dfe79fcdd81818656b418d8a578ceb663aeb02f5d2ed3965"
+  }
+]

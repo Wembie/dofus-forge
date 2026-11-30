@@ -1,0 +1,72 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "snapshot": {
+    "v": 1,
+    "c": "cra",
+    "n": "OCRA FULL INTE CRI OUPI VORAZ MEGA OUPI",
+    "l": 200,
+    "g": "m",
+    "a": [
+      251,
+      0,
+      0,
+      336,
+      0,
+      0
+    ],
+    "s": 63,
+    "e": [
+      17573,
+      15747,
+      15746,
+      22192,
+      17574,
+      31762,
+      22189,
+      31760,
+      22191,
+      33031,
+      null,
+      29136,
+      694,
+      7115,
+      7754,
+      739,
+      12719
+    ],
+    "r": {
+      "hat": {
+        "exo:% Spell Damage": 1
+      },
+      "belt": {
+        "exo:% Spell Damage": 1
+      },
+      "cape": {
+        "% Spell Damage": 2
+      },
+      "boots": {
+        "% Spell Damage": 2
+      },
+      "ring1": {
+        "AP": 1
+      },
+      "ring2": {
+        "MP": 1
+      },
+      "amulet": {
+        "% Spell Damage": 2
+      },
+      "shield": {
+        "exo:% Spell Damage": 1
+      },
+      "weapon": {
+        "exo:% Spell Damage": 1
+      }
+    }
+  },
+  "pageErrors": []
+}
