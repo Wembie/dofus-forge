@@ -9,6 +9,11 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.35', date: '2026-12-01', notes: [
+    "The Forger: new damage mode. Instead of weighting stats, pick your elements and the Forger finds the piece that hits hardest with your class's spells in them, once every minimum (AP, MP, range, HP…) is met. Points, transcendence runes and pro exos are chosen for the damage too",
+    "Damage mode counts the normal hit, the critical hit, or both mixed by your real critical chance, so it decides on its own whether a critical build pays off. Any spell can be left out of the average, and each result lists every spell's normal and critical hits with its stats",
+    "Damage mode travels with shared orders; the stats search runs exactly as before",
+  ] },
   { version: '0.4.34', date: '2026-11-30', notes: [
     'Updated the website share preview in all four languages with the selected Cra build, real Dofus equipment, The Forger, magesmithy and streak rewards. New image URLs refresh previews when social crawlers revisit the page',
     'The Forger: pro smithmagic caps for melee/ranged resistance and spell, weapon, melee and ranged damage now offer 1–5%, with 2% selected by default. Custom caps are saved and shared with the order',

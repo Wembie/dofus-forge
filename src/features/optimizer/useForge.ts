@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBuildStore, ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
-import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey } from './types.ts'
+import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
+import { classElements, damageSpells, damageWire, orderSpells } from './forgeDamage.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
 import type { LogEntry } from './ForgeParts.tsx'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
@@ -238,6 +239,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const legendaryBonus  = useBuildStore(s => s.legendaryBonus)
   const equipment     = useDataStore(s => s.equipment)
   const sets          = useDataStore(s => s.sets)
+  const spellData     = useDataStore(s => s.spells)
+  const spellLang     = useDataStore(s => s.lang)
+  const loadSpells    = useDataStore(s => s.loadSpells)
   const required      = useForgePicks(s => s.required)
   const banned        = useForgePicks(s => s.banned)
   const { require: pinItem, ban: banItem } = useForgePicks.getState()
@@ -246,6 +250,24 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     () => planRequired(required, itemsById, config.lockedSlots, equipped, level),
     [required, itemsById, config.lockedSlots, equipped, level],
   )
+
+  // Damage mode reads the class's spells at the character's grade.
+  useEffect(() => {
+    if (open && selectedClass) void loadSpells(spellLang, selectedClass)
+  }, [open, selectedClass, spellLang, loadSpells])
+  const classSpells   = selectedClass ? spellData.get(selectedClass)?.spells ?? null : null
+  const damageCatalog = useMemo(() => (classSpells ? damageSpells(classSpells, level) : []), [classSpells, level])
+  const damageElements = useMemo(() => classElements(damageCatalog), [damageCatalog])
+  const damageChosen  = useMemo(() => orderSpells(damageCatalog, config.damage), [damageCatalog, config.damage])
+
+  function setDamage(patch: Partial<ForgeDamage>) {
+    setConfig(c => {
+      const next = { ...c.damage, ...patch }
+      // Turned on with nothing picked: the elements the order already pushes.
+      if (patch.on && !next.elements.length) next.elements = suggestedElements(c, damageElements)
+      return { ...c, damage: next }
+    })
+  }
 
   function terminateWorkers() {
     workersRef.current.forEach(w => w.terminate())
@@ -424,7 +446,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   function lightForge(seedBuilds: Equipped[] = [], legendaryOverride?: { id: string; value: number } | null) {
     if (!selectedClass) { setError(t('optimizer_no_class')); return }
     if (!equipment || !sets) return
-    if (!config.stats.some(isActive)) { setError(t('optimizer_no_stats')); return }
+    if (config.damage.on && !damageChosen.length) { setError(t(classSpells ? 'fg_damage_no_spells' : 'fg_damage_loading')); return }
+    if (!config.damage.on && !config.stats.some(isActive)) { setError(t('optimizer_no_stats')); return }
     if (ALL_SLOTS.every(s => config.lockedSlots.has(s))) { setError(t('optimizer_no_slots')); return }
     if (placements.some(p => p.status === 'no_slot' || p.status === 'prysmaradite')) { setError(t('optimizer_items_conflicts')); return }
     setError(null)
@@ -461,7 +484,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       ...(equipped.companion != null && excludedIds.has(equipped.companion) ? [] : legendaryForgeEffects(equipped.companion, effectiveLegendary ?? null)),
     ]
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
-    const wire = toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects)
+    const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit) : null
+    const wire = toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage)
     const base = { selectedClass, level, allocated, scrolled, equipped, runes: Object.fromEntries(Object.entries(runes).map(([slot, map]) => [slot, flattenRunes(map)])) }
     reportsRef.current = Array(count).fill(null)
     bestRef.current = { score: -Infinity, generation: 0 }
@@ -486,6 +510,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setLog([])
     addLog(t(seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
+    if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
     if (sweepRef.current) {
       const sweep = sweepRef.current
       addLog(t('optimizer_log_companion_sweep_step', { i: sweep.i + 1, n: sweep.picks.length, name: t(legendaryBonusOf(sweep.picks[sweep.i].id)!.nameKey) }), 'muted')
@@ -609,7 +634,21 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     plannerPassives,
     legendaryBonus,
     itemsById,
+    damageCatalog,
+    damageElements,
+    damageChosen,
+    setDamage,
+    spellsLoaded: classSpells != null,
   }
+}
+
+// Characteristic goals of the order, read as the elements they scale.
+const CHAR_ELEMENTS: [OptimizerStatKey, ForgeDamage['elements']][] = [
+  ['strength', ['earth', 'neutral']], ['intelligence', ['fire']], ['chance', ['water']], ['agility', ['air']],
+]
+function suggestedElements(config: OptimizerConfig, available: ForgeDamage['elements']): ForgeDamage['elements'] {
+  const wanted = new Set(CHAR_ELEMENTS.filter(([stat]) => config.stats.some(r => r.stat === stat && isActive(r))).flatMap(([, els]) => els))
+  return available.filter(e => wanted.has(e))
 }
 
 export type Forge = ReturnType<typeof useForge>

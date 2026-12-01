@@ -1597,3 +1597,101 @@ html.light .fg-dialog {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Damage mode: stats or damage, the elements and hit it averages, and each spell's hits on a piece. */
+.fg-mode {
+  margin-bottom: 4px;
+}
+.fg-damage {
+  padding: 4px 0 10px;
+}
+.fg-damage h4 {
+  margin: 8px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.fg-damage .fg-check img,
+.fg-damage-elem {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.fg-damage-spells {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.fg-damage-spells li {
+  border-bottom: 1px solid var(--subtle);
+}
+.fg-damage-spells .fg-check span {
+  flex: 1;
+  min-width: 0;
+}
+.fg-damage-spells .fg-check > img:not(.fg-damage-elem) {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+.fg-damage-hits {
+  list-style: none;
+  margin: 0;
+  padding: 4px 14px 10px;
+}
+.fg-damage-hits li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--subtle);
+  font-size: 12px;
+}
+.fg-damage-hits li.fg-muted {
+  display: block;
+  border-bottom: 0;
+  color: var(--muted);
+}
+.fg-damage-hits img,
+.fg-damage-hits i {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+.fg-damage-hits li > span:first-of-type {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fg-damage-hits b {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fg-damage-hits small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.fg-damage-hit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font: 500 13px "IBM Plex Mono";
+  white-space: nowrap;
+}
+.fg-damage-hit small {
+  font-family: "Source Sans 3", sans-serif;
+}
+.fg-damage-hit.is-crit {
+  color: var(--accent);
+}
+@media (max-width: 520px) {
+  .fg-damage-hits li {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+  }
+  .fg-damage-hit.is-crit {
+    grid-column: 3;
+  }
+}

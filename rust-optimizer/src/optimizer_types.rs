@@ -114,6 +114,57 @@ pub struct OptimizerConfig {
     /// although the weight buys 5); a stat left out takes what the weight buys.
     #[serde(default)]
     pub pro_exo_caps: HashMap<String, i64>,
+    /// Damage mode: once every minimum is met, a build scores the average
+    /// damage of these spells instead of the weighted surplus of its stats.
+    #[serde(default)]
+    pub damage: Option<DamageConfig>,
+}
+
+/// Which hit damage mode maximizes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DamageHit {
+    Normal,
+    Crit,
+    /// Normal and critical hits mixed by the build's chance to crit.
+    Expected,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DamageConfig {
+    pub hit: DamageHit,
+    pub spells: Vec<DamageSpell>,
+}
+
+/// One spell at the character's grade, reduced to its instant damage lines.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DamageSpell {
+    /// Share of the average (e.g. casts per turn).
+    #[serde(default = "default_spell_weight")]
+    pub weight: f64,
+    /// Base critical chance (%); 0: the spell never crits.
+    #[serde(default)]
+    pub crit_chance: i64,
+    /// "melee", "ranged" or "" (neither % applies).
+    #[serde(default)]
+    pub range: String,
+    pub normal: Vec<DamageLine>,
+    /// Critical lines; empty for a spell that cannot crit.
+    #[serde(default)]
+    pub crit: Vec<DamageLine>,
+}
+
+/// One damage line: its element and average base roll.
+#[derive(Debug, Clone, Deserialize)]
+pub struct DamageLine {
+    pub element: String,
+    pub base: f64,
+}
+
+fn default_spell_weight() -> f64 {
+    1.0
 }
 
 fn default_pro_weight() -> i64 {

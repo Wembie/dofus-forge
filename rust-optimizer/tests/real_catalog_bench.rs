@@ -35,7 +35,7 @@ fn forge_seeded(label: &str, stats: Vec<StatConfig>, seed: u64, transcendence: b
         locked_slots: vec![],
         assume_fully_scrolled: true,
         banned_items: vec![],
-        banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(),
+        banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None,
         transcendence,
         islands,
         prune: std::env::var("FORGE_PRUNE").map(|v| v != "0").unwrap_or(true),
@@ -207,7 +207,7 @@ fn forge_variant(label: &str, transcendence: bool, scrolled: bool, seed: u64, se
         stats: screenshot_order(),
         exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 2 },
         max_level: 200, locked_slots: vec![], assume_fully_scrolled: scrolled,
-        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), transcendence, islands: 24, prune: true,
+        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, transcendence, islands: 24, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
     let clock = Instant::now();
@@ -259,7 +259,7 @@ fn screenshot_forge(seed: u64, transcendence: bool, islands: usize) -> Forge {
         stats: screenshot_order(),
         exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 2 },
         max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
-        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), transcendence, islands, prune: true,
+        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, transcendence, islands, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
     Forge::new(config, items, sets, base, seed)
@@ -483,7 +483,7 @@ fn case2_forge(extra: bool, seed: u64, islands: usize) -> Forge {
         stats: case2_order(extra),
         exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 2 },
         max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
-        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), transcendence: true, islands, prune: true,
+        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, transcendence: true, islands, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
     Forge::new(config, items, sets, base, seed)
@@ -539,7 +539,7 @@ fn agility_forge(seed: u64, islands: usize) -> Forge {
         banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![],
         pro_exo_max: std::env::var("FORGE_PRO_MAX").ok().and_then(|v| v.parse().ok()).unwrap_or(0),
         pro_exo_weight: std::env::var("FORGE_PRO_RES").ok().and_then(|v| v.parse::<i64>().ok()).map_or(30, |r| r * 6),
-        pro_exo_lines: vec![], pro_exo_caps: HashMap::new(),
+        pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None,
         transcendence: std::env::var("FORGE_RUNES").map(|v| v != "0").unwrap_or(true), islands, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
@@ -668,7 +668,7 @@ fn order_forge(stats: Vec<StatConfig>, seed: u64, islands: usize) -> Forge {
         stats,
         exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 3 },
         max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
-        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(),
+        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None,
         transcendence: true, islands, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
@@ -834,5 +834,57 @@ fn oracle_gap() {
                 .collect();
             println!("[{name}] seed {}: run best {best:.0} at {t_best:.0}s (oracle {oracle:.0}) | {}", seed + 1, stops.join(" | "));
         }
+    }
+}
+
+// Damage mode on the real catalog: a ranged earth caster (three spells,
+// one of them melee) that must keep 12 AP / 6 MP / 6 Range. Prints the
+// throughput next to the same minimums scored by stats, and checks every
+// reported damage against the exact sheet.
+#[test]
+#[ignore]
+fn damage_mode_real_catalog() {
+    use dofus_forge_optimizer::optimizer_types::{DamageConfig, DamageHit, DamageLine, DamageSpell};
+    let gens: u64 = std::env::var("FORGE_GENS").ok().and_then(|v| v.parse().ok()).unwrap_or(60);
+    let line = |base: f64| vec![DamageLine { element: "earth".into(), base }];
+    let spell = |normal: f64, crit: f64, range: &str| DamageSpell { weight: 1.0, crit_chance: 15, range: range.into(), normal: line(normal), crit: line(crit) };
+    let minimums = vec![c("ap", 12, 500, Some(12)), c("mp", 6, 500, Some(6)), c("range", 6, 250, Some(6))];
+    for hit in [None, Some(DamageHit::Normal), Some(DamageHit::Expected), Some(DamageHit::Crit)] {
+        let items: Vec<CatalogItem> = serde_json::from_str(&std::fs::read_to_string("../public/data/en/equipment.json").unwrap()).unwrap();
+        let sets: Vec<CatalogSet> = serde_json::from_str(&std::fs::read_to_string("../public/data/en/sets.json").unwrap()).unwrap();
+        let mut stats = minimums.clone();
+        if hit.is_none() {
+            stats.extend([c("strength", 0, 5, None), c("earthDamage", 0, 25, None), c("power", 0, 5, None)]);
+        }
+        let config = OptimizerConfig {
+            stats,
+            exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 3 },
+            max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
+            banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(),
+            damage: hit.map(|hit| DamageConfig { hit, spells: vec![spell(36.0, 44.0, "ranged"), spell(28.0, 34.0, "ranged"), spell(52.0, 62.0, "melee")] }),
+            transcendence: true, islands: 24, prune: true,
+        };
+        let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
+        let mut f = Forge::new(config, items, sets, base, 1);
+        let start = Instant::now();
+        for _ in 0..gens {
+            f.run_generation();
+        }
+        let secs = start.elapsed().as_secs_f64();
+        let evals = f.report().evaluations;
+        let clock = Instant::now();
+        f.temper(3000.0, &|| clock.elapsed().as_secs_f64() * 1000.0);
+        let results = f.results();
+        for r in &results {
+            f.verify(r).unwrap_or_else(|e| panic!("{hit:?}: {e}"));
+        }
+        let r = &results[0];
+        println!(
+            "{:<10} {:>7.0} evals/s  score {:>8.1}  met {}/{}  str {} pow {} earthDmg {} crit {}% critDmg {} melee {}% ranged {}% spell {}%",
+            hit.map_or("stats".to_string(), |h| format!("{h:?}")),
+            evals as f64 / secs, r.score, r.requirements_met, r.requirements_total,
+            r.stats.strength, r.stats.power, r.stats.earth_damage, r.stats.crit_chance, r.stats.crit_damage,
+            r.stats.melee_damage_percent, r.stats.ranged_damage_percent, r.stats.spell_damage_percent,
+        );
     }
 }

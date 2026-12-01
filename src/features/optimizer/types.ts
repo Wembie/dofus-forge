@@ -37,6 +37,19 @@ export type ProLine =
   | 'resElemental' | 'meleeResistPercent' | 'rangedResistPercent'
   | 'spellDamagePercent' | 'weaponDamagePercent' | 'meleeDamagePercent' | 'rangedDamagePercent'
 
+/** The hit damage mode maximizes: normal, critical, or both mixed by the chance to crit. */
+export type DamageHit = 'normal' | 'crit' | 'expected'
+
+/** Damage mode: past every minimum, a piece scores the average damage of
+ * the class's spells in the chosen elements instead of its stats' ley. */
+export type ForgeDamage = {
+  on:       boolean
+  elements: ('neutral' | 'earth' | 'fire' | 'water' | 'air')[]
+  hit:      DamageHit
+  /** Spells (ids) the player left out of the average. */
+  excluded: number[]
+}
+
 /** What a Dofus slot can hold, by item type. */
 export type DofusKind = 'Dofus' | 'Trophy' | 'Prysmaradite'
 
@@ -70,6 +83,7 @@ export type OptimizerConfig = {
   legendary:           boolean
   /** Dofus slot kinds the Forge may not use (pinned and kept items still count). */
   excludedKinds:       DofusKind[]
+  damage:              ForgeDamage
 }
 
 export type OptimizerBuildBase = {

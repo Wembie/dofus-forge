@@ -90,6 +90,8 @@ import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
 import { useToastStore } from "@/store/toastStore.ts";
 import { buildSnapshotFromState } from "@/features/share/codec.ts";
 import { decodeOrder, encodeOrder } from "@/features/optimizer/forgeShare.ts";
+import { DAMAGE_ELEMENTS, DAMAGE_HITS, ELEMENT_ICON, spellHits } from "@/features/optimizer/forgeDamage.ts";
+import { fmtRange } from "@/features/spells/spellCalc.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
 import "./forge.css";
 
@@ -262,8 +264,128 @@ function LeyScale({ reqs }: { reqs: ForgeRequirement[] }) {
   );
 }
 
+/** What the Forge ranks pieces by: the order's stats, or the damage of the class's spells. */
+function SearchMode({ forge }: { forge: ForgeState }) {
+  const { t } = useTranslation();
+  const on = forge.config.damage.on;
+  return (
+    <div className="fg-mode">
+      <div className="fg-segment" role="radiogroup" aria-label={t("fg_mode")}>
+        <button role="radio" aria-checked={!on} onClick={() => forge.setDamage({ on: false })}>
+          {t("fg_mode_stats")}
+        </button>
+        <button role="radio" aria-checked={on} onClick={() => forge.setDamage({ on: true })}>
+          {t("fg_mode_damage")}
+        </button>
+      </div>
+      <p className="fg-lead">{t(on ? "fg_mode_damage_hint" : "fg_mode_stats_hint")}</p>
+    </div>
+  );
+}
+
+/** Damage mode: the elements whose spells it averages, the hit it counts, and the spells left out. */
+function DamageOrder({ forge }: { forge: ForgeState }) {
+  const { t } = useTranslation();
+  const { damage } = forge.config;
+  const [open, setOpen] = useState(false);
+  if (!forge.spellsLoaded) return <p className="fg-lead">{t("fg_damage_loading")}</p>;
+  const chosen = new Set(damage.elements),
+    excluded = new Set(damage.excluded),
+    touching = forge.damageCatalog.filter((s) => s.elements.some((e) => chosen.has(e)));
+  const toggleElement = (e: (typeof DAMAGE_ELEMENTS)[number]) =>
+    forge.setDamage({ elements: DAMAGE_ELEMENTS.filter((x) => (x === e ? !chosen.has(e) : chosen.has(x))) });
+  const toggleSpell = (id: number) =>
+    forge.setDamage({ excluded: excluded.has(id) ? damage.excluded.filter((x) => x !== id) : [...damage.excluded, id] });
+  return (
+    <section className="fg-damage" aria-label={t("fg_damage_title")}>
+      <h4>{t("fg_damage_elements")}</h4>
+      <div className="fg-inline" role="group" aria-label={t("fg_damage_elements")}>
+        {forge.damageElements.map((e) => (
+          <label key={e} className="fg-check">
+            <input type="checkbox" checked={chosen.has(e)} onChange={() => toggleElement(e)} />
+            <img src={statIconUrl(ELEMENT_ICON[e])} alt="" width={16} height={16} />
+            {t(`elem_${e}`)}
+          </label>
+        ))}
+      </div>
+      <h4>{t("fg_damage_hit")}</h4>
+      <div className="fg-segment" role="radiogroup" aria-label={t("fg_damage_hit")}>
+        {DAMAGE_HITS.map((h) => (
+          <button key={h} role="radio" aria-checked={damage.hit === h} onClick={() => forge.setDamage({ hit: h })}>
+            {t(`fg_damage_hit_${h}`)}
+          </button>
+        ))}
+      </div>
+      <p className="fg-lead">{t(`fg_damage_hit_${damage.hit}_hint`)}</p>
+      {touching.length === 0 ? (
+        <p className="fg-lead">{t("fg_damage_pick_element")}</p>
+      ) : (
+        <>
+          <button className="fg-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            {t("fg_damage_spells", { n: forge.damageChosen.length, total: touching.length })}
+            <ChevronDown size={14} aria-hidden="true" />
+          </button>
+          {open && (
+            <ul className="fg-damage-spells">
+              {touching.map((s) => (
+                <li key={s.spell.id}>
+                  <label className="fg-check">
+                    <input type="checkbox" checked={!excluded.has(s.spell.id)} onChange={() => toggleSpell(s.spell.id)} />
+                    {s.spell.image_url && <img src={s.spell.image_url} alt="" width={24} height={24} loading="lazy" />}
+                    <span>{s.spell.name}</span>
+                    {s.elements.map((e) => (
+                      <img key={e} className="fg-damage-elem" src={statIconUrl(ELEMENT_ICON[e])} alt={t(`elem_${e}`)} title={t(`elem_${e}`)} />
+                    ))}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Each averaged spell's exact hits with a piece's stats, strongest first. */
+function DamageHits({ forge, result, limit }: { forge: ForgeState; result: BuildResult; limit?: number }) {
+  const { t } = useTranslation();
+  const hit = forge.config.damage.hit;
+  const rows = useMemo(
+    () => forge.damageChosen.map((s) => ({ s, h: spellHits(s, result.stats, hit) })).sort((a, b) => b.h.average - a.h.average),
+    [forge.damageChosen, result.stats, hit],
+  );
+  if (!rows.length) return null;
+  const shown = limit ? rows.slice(0, limit) : rows;
+  return (
+    <ul className="fg-damage-hits" aria-label={t("fg_damage_hits")}>
+      {shown.map(({ s, h }) => (
+        <li key={s.spell.id}>
+          {s.spell.image_url ? <img src={s.spell.image_url} alt="" width={24} height={24} loading="lazy" /> : <i />}
+          <span>
+            <b>{s.spell.name}</b>
+            <small>{h.crit ? t("fg_damage_crit_pct", { n: h.critPct }) : t("fg_damage_no_crit")}</small>
+          </span>
+          <span className="fg-damage-hit">
+            <small>{t("fg_damage_normal")}</small>
+            {fmtRange(h.normal[0], h.normal[1])}
+          </span>
+          {h.crit && (
+            <span className="fg-damage-hit is-crit">
+              <small>{t("fg_damage_crit")}</small>
+              {fmtRange(h.crit[0], h.crit[1])}
+            </span>
+          )}
+        </li>
+      ))}
+      {limit != null && rows.length > limit && <li className="fg-muted">{t("fg_damage_more", { count: rows.length - limit })}</li>}
+    </ul>
+  );
+}
+
 function Goals({ forge }: { forge: ForgeState }) {
   const { t } = useTranslation();
+  const damageOn = forge.config.damage.on;
   return (
     <section className="fg-goals" aria-labelledby="fg-goals-title">
       <header className="fg-step">
@@ -277,8 +399,10 @@ function Goals({ forge }: { forge: ForgeState }) {
           {t("optimizer_clear_stats")}
         </button>
       </header>
+      <SearchMode forge={forge} />
+      {damageOn && <DamageOrder forge={forge} />}
       <p className="fg-lead">
-        <Trans i18nKey="fg_lead" components={{ b: <b /> }} />
+        <Trans i18nKey={damageOn ? "fg_damage_goals_lead" : "fg_lead"} components={{ b: <b /> }} />
       </p>
       {STAT_GROUPS.map((g) => {
         const active = g.statKeys.filter((k) => {
@@ -312,7 +436,7 @@ function Goals({ forge }: { forge: ForgeState }) {
           </div>
         );
       })}
-      <LeyScale reqs={forge.activeReqs} />
+      {!damageOn && <LeyScale reqs={forge.activeReqs} />}
     </section>
   );
 }
@@ -1112,12 +1236,15 @@ function ResultCard({
   rank,
   ribbon,
   actions = true,
+  allSpells = false,
 }: {
   forge: ForgeState;
   result: BuildResult;
   rank: number;
   ribbon?: string;
   actions?: boolean;
+  /** Damage mode: every averaged spell rather than the strongest few. */
+  allSpells?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -1131,9 +1258,11 @@ function ResultCard({
   // Only a locked slot keeps the player's own forged runes in the result.
   const forged = (slot: SlotId) =>
     forge.config.lockedSlots.has(slot) && Object.values(forge.runes[slot] ?? {}).some((v) => v > 0);
-  // Minimums always show; ley-only stats fill the rest up to six.
+  // Minimums always show; ley-only stats fill the rest up to six (not in
+  // damage mode, where the ley earns nothing).
+  const damageOn = forge.config.damage.on;
   const goals = forge.config.stats.filter((r) => r.minimum > 0).sort((a, b) => b.weight - a.weight),
-    leyOnly = forge.config.stats.filter((r) => r.minimum <= 0 && r.weight > 0).sort((a, b) => b.weight - a.weight),
+    leyOnly = damageOn ? [] : forge.config.stats.filter((r) => r.minimum <= 0 && r.weight > 0).sort((a, b) => b.weight - a.weight),
     shown = [...goals, ...leyOnly].slice(0, Math.max(6, goals.length)),
     numbers = result.stats as unknown as Record<string, number>,
     pointsLeft = result.stats.pointsBudget - result.stats.pointsSpent,
@@ -1155,8 +1284,8 @@ function ResultCard({
             {passives && ` · ${t("optimizer_with_passives")}`}
           </small>
         </span>
-        <span className="fg-quality" title={t("optimizer_quality_hint")}>
-          {t("optimizer_quality")} <b className={result.score < 0 ? "is-negative" : ""}>{group(result.score, i18n.language)}</b>
+        <span className="fg-quality" title={t(damageOn ? "fg_damage_average_hint" : "optimizer_quality_hint")}>
+          {t(damageOn ? "fg_damage_average" : "optimizer_quality")} <b className={result.score < 0 ? "is-negative" : ""}>{group(result.score, i18n.language)}</b>
         </span>
       </div>
       <div className="fg-pieces" aria-hidden="true">
@@ -1207,6 +1336,7 @@ function ResultCard({
           })}
         </dl>
       )}
+      {damageOn && <DamageHits forge={forge} result={result} limit={allSpells ? undefined : 4} />}
       <button className="fg-disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
         <ChevronDown size={15} />
         {open ? t("fg_hide_pieces") : t("fg_show_pieces", { count: pieces.length })}
@@ -1352,8 +1482,8 @@ function Forging({ forge }: { forge: ForgeState }) {
             <dt>{t("fg_tried")}</dt>
             <dd>{formatCount(forge.strikes)}</dd>
           </div>
-          <div title={t("optimizer_quality_hint")}>
-            <dt>{t("optimizer_quality")}</dt>
+          <div title={t(forge.config.damage.on ? "fg_damage_average_hint" : "optimizer_quality_hint")}>
+            <dt>{t(forge.config.damage.on ? "fg_damage_average" : "optimizer_quality")}</dt>
             <dd className={best && best.score < 0 ? "is-negative" : ""}>{best ? group(best.score, i18n.language) : "—"}</dd>
           </div>
         </dl>
@@ -1431,8 +1561,9 @@ function Forged({ forge }: { forge: ForgeState }) {
                 result={masterpiece}
                 rank={1}
                 ribbon={masterpiece.meetsRequired ? t("optimizer_masterpiece") : t("optimizer_best_piece")}
+                allSpells
               />
-              <Surplus forge={forge} result={masterpiece} />
+              {!forge.config.damage.on && <Surplus forge={forge} result={masterpiece} />}
             </div>
             {others.length > 0 && (
               <section aria-label={t("optimizer_other_pieces")}>
@@ -1610,9 +1741,11 @@ function Order({ forge, share }: { forge: ForgeState; share: OrderShareState }) 
       </div>
       <div className="fg-footer">
         <span>
-          {forge.activeReqs.length
-            ? `${t("fg_goals", { count: forge.activeReqs.length })} · ${t("fg_slots", { count: forge.activeSlots })} · ${t(`optimizer_intensity_${forge.config.intensity}`)}`
-            : t("fg_empty_order")}
+          {forge.config.damage.on
+            ? `${t("fg_damage_summary", { count: forge.damageChosen.length })} · ${t("fg_slots", { count: forge.activeSlots })} · ${t(`optimizer_intensity_${forge.config.intensity}`)}`
+            : forge.activeReqs.length
+              ? `${t("fg_goals", { count: forge.activeReqs.length })} · ${t("fg_slots", { count: forge.activeSlots })} · ${t(`optimizer_intensity_${forge.config.intensity}`)}`
+              : t("fg_empty_order")}
         </span>
         <button onClick={forge.handleClose}>{t("optimizer_cancel")}</button>
         <button
