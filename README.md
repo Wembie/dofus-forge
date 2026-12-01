@@ -92,7 +92,9 @@ Actual application captures. Open either image to inspect it at full size; the s
 
 ## The 0.4.0 redesign
 
-The whole workshop was rebuilt around the **Tinta** and **Mineral** design system: a real animated character at the center, a readable stat sheet, and consistent theming across every surface. Same build, same equipment slots, rendered before and after the migration.
+The whole app was rebuilt around the **Tinta** and **Mineral** design system: a real animated character, a readable stat sheet, and consistent theming across every surface. Real captures, same build and same community data, from before and after the migration.
+
+**The workshop**
 
 <table>
   <tr>
@@ -101,10 +103,44 @@ The whole workshop was rebuilt around the **Tinta** and **Mineral** design syste
   </tr>
   <tr>
     <td valign="top">
-      <img src="./docs/brand/readme-history/before-workshop.png" alt="The workshop before the 0.4.0 redesign: dense dark panels, flat item icons, no theme" width="100%">
+      <img src="./docs/brand/readme-history/planner-before.png" alt="The planner before the 0.4.0 redesign: dense panels, a flat character render, no grouped stats" width="100%">
     </td>
     <td valign="top">
-      <img src="./docs/brand/readme-history/after-workshop.png" alt="The workshop after the 0.4.0 redesign: animated character, Tinta theme, grouped stats and tools" width="100%">
+      <img src="./docs/brand/readme-history/planner-after.png" alt="The planner after the 0.4.0 redesign: animated character, grouped equipment and a readable sheet" width="100%">
+    </td>
+  </tr>
+</table>
+
+**A build page**
+
+<table>
+  <tr>
+    <th width="50%" align="left">Before</th>
+    <th width="50%" align="left">0.4.0</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/build-before.png" alt="A published build page before the 0.4.0 redesign" width="100%">
+    </td>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/build-after.png" alt="A published build page after the 0.4.0 redesign, with remix, likes and comments" width="100%">
+    </td>
+  </tr>
+</table>
+
+**Explore**
+
+<table>
+  <tr>
+    <th width="50%" align="left">Before</th>
+    <th width="50%" align="left">0.4.0</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/explore-before.png" alt="The Explore page before the 0.4.0 redesign, a plain grid of build cards" width="100%">
+    </td>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/explore-after.png" alt="The Explore page after the 0.4.0 redesign, with community stats, filters and sorting" width="100%">
     </td>
   </tr>
 </table>
