@@ -26,8 +26,8 @@ await page.route('**/char/**',async route=>{
  else await route.continue();
 });
 await page.route('**/img/item/**',async route=>{
- const file=icons.get(basename(new URL(route.request().url()).pathname));
- if(file)await route.fulfill({path:file,contentType:'image/png'});else await route.continue();
+ const bytes=icons.get(basename(new URL(route.request().url()).pathname));
+ if(bytes)await route.fulfill({body:bytes,contentType:'image/png'});else await route.continue();
 });
 await page.goto(base+'/en/?b='+encodeURIComponent(encoded),{waitUntil:'networkidle',timeout:60000});
 await page.locator('html[data-hydrated]').waitFor();

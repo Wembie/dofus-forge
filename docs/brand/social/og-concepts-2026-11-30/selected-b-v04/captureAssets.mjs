@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {lstatSync,readFileSync} from 'node:fs';
+import {closeSync,constants,fstatSync,openSync,readFileSync,readSync} from 'node:fs';
 import {basename,resolve} from 'node:path';
 
 const PNG_SIGNATURE=Buffer.from([137,80,78,71,13,10,26,10]);
@@ -34,11 +34,26 @@ export function loadCaptureAssets(directory,equipment,selectedIds){
       throw Error('Unexpected capture image URL for item '+id);
     }
     const path=resolve(directory,filename);
-    const info=lstatSync(path);
-    if(!info.isFile()||info.size<33||info.size>MAX_ICON_BYTES){
-      throw Error('Invalid capture image file for item '+id);
+    const descriptor=openSync(path,constants.O_RDONLY|(constants.O_NOFOLLOW??0));
+    let bytes;
+    try{
+      const info=fstatSync(descriptor);
+      if(!info.isFile()||info.size<33||info.size>MAX_ICON_BYTES){
+        throw Error('Invalid capture image file for item '+id);
+      }
+      bytes=Buffer.alloc(info.size);
+      let offset=0;
+      while(offset<bytes.length){
+        const count=readSync(descriptor,bytes,offset,bytes.length-offset,null);
+        if(count===0)throw Error('Capture image changed while reading: '+filename);
+        offset+=count;
+      }
+      if(readSync(descriptor,Buffer.alloc(1),0,1,null)!==0){
+        throw Error('Capture image changed while reading: '+filename);
+      }
+    }finally{
+      closeSync(descriptor);
     }
-    const bytes=readFileSync(path);
     if(!bytes.subarray(0,8).equals(PNG_SIGNATURE)||bytes.readUInt32BE(8)!==13||bytes.toString('ascii',12,16)!=='IHDR'){
       throw Error('Capture asset is not a PNG: '+filename);
     }
@@ -50,7 +65,7 @@ export function loadCaptureAssets(directory,equipment,selectedIds){
       throw Error('Capture image checksum mismatch: '+filename);
     }
     chosen.push(item);
-    icons.set(basename(source.pathname),path);
+    icons.set(basename(source.pathname),bytes);
   }
   return {chosen,icons};
 }

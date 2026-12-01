@@ -37,7 +37,9 @@ Validate the source images without starting the app or browser:
 node docs/brand/social/og-concepts-2026-11-30/selected-b-v04/capture.mjs --check-assets
 ```
 
-The capture-asset regression tests cover the original 16 images, missing and modified files, unsafe filenames, unexpected URLs, invalid PNG content, dimensions and oversized files:
+Each image is opened once, inspected and read through the same file descriptor, then verified in memory. Playwright receives those verified bytes rather than reopening a pathname. Bounded reads reject files that grow or truncate during reading, and descriptors close on success or failure.
+
+The capture-asset regression tests cover the original 16 images, missing and modified files, unsafe filenames, unexpected URLs, invalid PNG content, dimensions, oversized files and pathname changes before/after validation:
 
 ```sh
 pnpm exec vitest run docs/brand/social/og-concepts-2026-11-30/selected-b-v04/captureAssets.test.mjs
