@@ -41,6 +41,8 @@
 <p align="center">
   <a href="#the-workshop">The workshop</a> &nbsp; · &nbsp;
   <a href="#see-it-in-action">Screenshots</a> &nbsp; · &nbsp;
+  <a href="#the-040-redesign">Before / after</a> &nbsp; · &nbsp;
+  <a href="#brand-history">Brand history</a> &nbsp; · &nbsp;
   <a href="#run-locally">Run locally</a> &nbsp; · &nbsp;
   <a href="#development">Development</a> &nbsp; · &nbsp;
   <a href="#documentation">Documentation</a>
@@ -87,6 +89,55 @@ Available in **Spanish, English, French and Portuguese**, with **Tinta** and **M
 </table>
 
 Actual application captures. Open either image to inspect it at full size; the shown equipment is an example build.
+
+## The 0.4.0 redesign
+
+The whole workshop was rebuilt around the **Tinta** and **Mineral** design system: a real animated character at the center, a readable stat sheet, and consistent theming across every surface. Same build, same equipment slots, rendered before and after the migration.
+
+<table>
+  <tr>
+    <th width="50%" align="left">Before</th>
+    <th width="50%" align="left">0.4.0</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/before-workshop.png" alt="The workshop before the 0.4.0 redesign: dense dark panels, flat item icons, no theme" width="100%">
+    </td>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/after-workshop.png" alt="The workshop after the 0.4.0 redesign: animated character, Tinta theme, grouped stats and tools" width="100%">
+    </td>
+  </tr>
+</table>
+
+See the full design study, with every surface, dialog and state captured in both themes, in [`docs/design-v0.4`](./docs/design-v0.4).
+
+## Brand history
+
+The mark went through nine creative rounds before landing on the one shipped today. Full write-ups, rejected concepts and build scripts for every round are kept in [`docs/brand/rounds`](./docs/brand/rounds) (R1–R8) and [`docs/brand/dofus-forge`](./docs/brand/dofus-forge) (R9, the definitive identity).
+
+<table>
+  <tr>
+    <th width="33%" align="left">R8 · Molten Dofus</th>
+    <th width="33%" align="left">R9 · The Core</th>
+    <th width="34%" align="left">Current</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/logo-r8.png" alt="R8 logo: a hammered-iron Dofus egg split by glowing elemental seams around a central anvil" width="100%">
+    </td>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/logo-r9.png" alt="R9 logo: a Dofus egg built from three gold plates joined at a molten diamond core" width="100%">
+    </td>
+    <td valign="top">
+      <img src="./docs/brand/readme-history/logo-current.png" alt="Current logo: an anvil holding a faceted Dofus gem, in a single flat gold tone" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">An illustrated egg with four glowing seams and rim light — read well as art, but broke down at 16 px and needed 16 gradients.</td>
+    <td valign="top">The egg rebuilt as three flat plates around a core, following the same faceted-icon rule as the rest of the UI.</td>
+    <td valign="top">The anvil and the Dofus made explicit, as one flat silhouette: legible in any single color, at any size.</td>
+  </tr>
+</table>
 
 ## Run locally
 
