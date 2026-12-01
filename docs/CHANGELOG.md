@@ -6,6 +6,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 ---
 
 ## [0.4.34] — 2026-11-30
+- Updated the website share preview in all four languages with the selected Cra build, real Dofus equipment, The Forger, magesmithy and streak rewards. New image URLs refresh previews when social crawlers revisit the page
 - The Forger: pro smithmagic caps for melee/ranged resistance and spell, weapon, melee and ranged damage now offer 1–5%, with 2% selected by default. Custom caps are saved and shared with the order
 
 ## [0.4.33] — 2026-11-29

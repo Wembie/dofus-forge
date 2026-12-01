@@ -1,0 +1,29 @@
+[
+  {
+    "file": "og-b-real-v04-master.png",
+    "dimensions": [
+      2400,
+      1260
+    ],
+    "bytes": 2261443,
+    "sha256": "02e3653e2978d1779fdc9daafafcb2fc3bdd2387589c381835a2b9d89abbb25c"
+  },
+  {
+    "file": "og-b-real-v04.png",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "bytes": 841259,
+    "sha256": "70b4ea6a5fa27635188714921be4b1730cd2764d968192ee0d6a54b8786aaa4b"
+  },
+  {
+    "file": "og-b-real-v04.jpg",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "bytes": 322966,
+    "sha256": "43590214c5a11c09f3fb6caadeacccc36d44d57fb247a71c606d6cadc8cf9a1d"
+  }
+]

@@ -17,8 +17,9 @@ for(const size of [256,1024])await render(dir+'mark.svg',dir+`mark-${size}.png`,
 await render(dir+'icon-maskable.svg',dir+'icon-maskable-512.png',512);
 await render(dir+'lockup-horizontal.svg',dir+'lockup-horizontal-1200.png',1200);
 for(const [target,width] of [['favicon-48.png',48],['favicon-192.png',192],['favicon-512.png',512],['apple-touch-icon.png',180]])await render(dir+'icon.svg','public/'+target,width);
-for(const lang of ['en','es','fr','pt'])await render(dir+`og-v04-${lang}.svg`,dir+`og-v04-${lang}.png`,1200);
 python('--raster');
+const previews=spawnSync(process.execPath,['docs/brand/social/og-concepts-2026-11-30/selected-b-v04/build.mjs','--apply'],{stdio:'inherit'});
+if(previews.status!==0)throw Error('Selected social preview generation failed');
 const paths=JSON.parse(readFileSync('temp/brand-v04/paths.json','utf8'));
 writeFileSync('src/ui/brandMarkData.ts',`/** The workshop anvil and its flame, shared with the public brand kit. */\nexport const BRAND_MARK = ${JSON.stringify(paths,null,2)} as const\n`);
 console.log('Brand vectors, icons, favicons and four-language share previews generated.');

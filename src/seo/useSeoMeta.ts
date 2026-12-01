@@ -6,7 +6,7 @@ export type SeoLang = 'en' | 'es' | 'fr' | 'pt'
 
 export const SITE = 'https://dofusforge.com'
 export const DEFAULT_IMAGE = `${SITE}${BRAND.ogImage}`
-// One share card per language (docs/brand/dofus-forge/build.py writes them).
+// One share card per language (scripts/build-brand-v04.mjs writes them).
 export const defaultImage = (lang: SeoLang) => `${SITE}${BRAND.ogImageByLang(lang)}`
 // Every share image we serve (language cards, build and set previews) is 1200×630.
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const

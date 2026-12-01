@@ -2731,5 +2731,18 @@
   "streak_build_next": "Next slot in {{count}} active days",
   "streak_build_rules": "Every 5 active streak days adds one slot to your base or rank allowance. Breaking the streak removes those extra slots; your existing builds stay saved and editable. Creating another requires being below your current allowance.",
   "streak_build_next_one": "Next slot in 1 active day",
-  "streak_build_next_other": "Next slot in {{count}} active days"
+  "streak_build_next_other": "Next slot in {{count}} active days",
+  "brand_og_headline_1": "Your next",
+  "brand_og_headline_2": "adventure.",
+  "brand_og_headline_3": "Forged here.",
+  "brand_og_tagline": "Build. Optimize. Mage. Share.",
+  "brand_og_forger": "The Forger",
+  "brand_og_optimization": "Build optimization",
+  "brand_og_magesmithy": "Magesmithy",
+  "brand_og_runes": "Runes & transcendence",
+  "brand_og_rewards": "Daily streak rewards",
+  "brand_og_reward_items": "Avatars, frames & scenes",
+  "brand_og_planner": "Build planner",
+  "brand_og_optimizer": "Optimizer",
+  "brand_og_community": "Community"
 }

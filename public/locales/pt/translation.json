@@ -2731,5 +2731,18 @@
   "streak_build_next": "Próxima vaga em {{count}} dias ativos",
   "streak_build_rules": "A cada 5 dias de sequência ativa você ganha uma vaga além da cota base ou de cargo. Se a sequência for interrompida, essas vagas extras deixam de valer; suas builds continuam salvas e editáveis. Para criar outra, é preciso estar abaixo da cota atual.",
   "streak_build_next_one": "Próxima vaga em 1 dia ativo",
-  "streak_build_next_other": "Próxima vaga em {{count}} dias ativos"
+  "streak_build_next_other": "Próxima vaga em {{count}} dias ativos",
+  "brand_og_headline_1": "Sua próxima",
+  "brand_og_headline_2": "aventura.",
+  "brand_og_headline_3": "Forjada aqui.",
+  "brand_og_tagline": "Crie. Otimize. Forje. Compartilhe.",
+  "brand_og_forger": "A Forjadora",
+  "brand_og_optimization": "Otimize sua build",
+  "brand_og_magesmithy": "Forjamagia",
+  "brand_og_runes": "Runas e transcendência",
+  "brand_og_rewards": "Recompensas por sequência",
+  "brand_og_reward_items": "Avatares, molduras e cenários",
+  "brand_og_planner": "Planejador de builds",
+  "brand_og_optimizer": "Otimizador",
+  "brand_og_community": "Comunidade"
 }
