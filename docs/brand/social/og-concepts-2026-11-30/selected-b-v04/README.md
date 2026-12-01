@@ -8,7 +8,7 @@ The user chose the original illustrated B composition and requested its atmosphe
 
 ## What is real
 
-The workshop, Forger and magesmithy are fresh captures of the actual local production Worker, in English. The exact snapshot from the user's [shared Cra build](https://dofusforge.com/es/build/753d7618-7f68-4876-a6a1-a85d1e644793) supplies equipment, mount, characteristic points and runes. Its name is retained. The public build record is not edited. Item art is downloaded from the existing site image mirror, with original URLs and ids in [the asset manifest](sources/game-assets/manifest.json).
+The workshop, Forger and magesmithy are fresh captures of the actual local production Worker, in English. The exact snapshot from the user's [shared Cra build](https://dofusforge.com/es/build/753d7618-7f68-4876-a6a1-a85d1e644793) supplies equipment, mount, characteristic points and runes. Its name is retained. The public build record is not edited. Item art was obtained from the existing site image mirror and is checked in, with original URLs, ids and checksums in [the asset manifest](sources/game-assets/manifest.json).
 
 The foreground uses Sylvan, Crimson, Ivory, Ochre and Turquoise Dofus, the Bony Mace and War's Fortress: all are equipped in the selected build. They are original images with placement, scale, small rotations and shadows only. No generated character, equipment, rune, Dofus, interface or lettering replaces the actual assets.
 
@@ -29,7 +29,19 @@ node docs/brand/social/og-concepts-2026-11-30/selected-b-v04/capture.mjs
 node docs/brand/social/og-concepts-2026-11-30/selected-b-v04/build.mjs
 ```
 
-The capture uses the exact encoded build in `sources/build-encoded.txt`. It supplies existing local character files to Playwright and downloads only the chosen build's original item images. The Forger capture opens an example AP/MP order; the magesmithy capture shows the selected crown's existing transcendence. There are no database mutations or cloud publications. [Capture evidence](sources/capture-report.json).
+The capture uses the exact encoded build in `sources/build-encoded.txt`. It supplies existing local character files and the checked-in item images to Playwright. Before opening the browser, it verifies every selected item's id, canonical image path, PNG signature, dimensions, size and SHA-256 checksum. Missing or modified images stop the capture; the script never downloads or overwrites item assets or their manifest. Restore the versioned originals when validation fails. The Forger capture opens an example AP/MP order; the magesmithy capture shows the selected crown's existing transcendence. There are no database mutations or cloud publications. [Capture evidence](sources/capture-report.json).
+
+Validate the source images without starting the app or browser:
+
+```sh
+node docs/brand/social/og-concepts-2026-11-30/selected-b-v04/capture.mjs --check-assets
+```
+
+The capture-asset regression tests cover the original 16 images, missing and modified files, unsafe filenames, unexpected URLs, invalid PNG content, dimensions and oversized files:
+
+```sh
+pnpm exec vitest run docs/brand/social/og-concepts-2026-11-30/selected-b-v04/captureAssets.test.mjs
+```
 
 Rebuilding from the retained source captures needs no running server or image-generation service: run only `build.mjs`. It embeds all graphics and fonts in the HTML and exports through Chromium and Pillow. Export sizes and SHA-256 hashes are in [exports.json](exports.json).
 

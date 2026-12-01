@@ -2,26 +2,18 @@ import {chromium} from '@playwright/test';
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve,basename} from 'node:path';
+import {loadCaptureAssets} from './captureAssets.mjs';
 const root=resolve(fileURLToPath(new URL('../../../../../',import.meta.url)));
 const out=fileURLToPath(new URL('./sources/',import.meta.url));mkdirSync(out,{recursive:true});
 const base=process.argv[2]??'http://127.0.0.1:4173';
-const manifest=JSON.parse(readFileSync(resolve(root,'docs/design-v0.4/assets/manifest.json'),'utf8'));
-const icons=new Map(manifest.filter(x=>x.url).map(x=>[basename(x.url),resolve(root,x.file)]));
 const encoded=readFileSync(out+'build-encoded.txt','utf8').trim();
 const snap=JSON.parse(Buffer.from(encoded.slice(3),'base64url').toString('utf8'));
 const equipment=JSON.parse(readFileSync(resolve(root,'public/data/en/equipment.json'),'utf8'));
-const assetDir=out+'game-assets/';mkdirSync(assetDir,{recursive:true});
-const chosen=equipment.filter(item=>snap.e.includes(item.ankama_id));
-await Promise.all(chosen.map(async item=>{
- const target=assetDir+'item-'+item.ankama_id+'.png';
- if(!existsSync(target)){
-  const response=await fetch('https://dofusforge.com'+item.image_url);
-  if(!response.ok)throw Error('Game asset '+item.ankama_id+': '+response.status);
-  writeFileSync(target,Buffer.from(await response.arrayBuffer()));
- }
- icons.set(basename(item.image_url),target);
-}));
-writeFileSync(out+'game-assets/manifest.json',JSON.stringify(chosen.map(item=>({id:item.ankama_id,name:item.name,source:'https://dofusforge.com'+item.image_url,file:'item-'+item.ankama_id+'.png'})),null,2)+'\n');
+const {chosen,icons}=loadCaptureAssets(out+'game-assets/',equipment,snap.e);
+if(process.argv.includes('--check-assets')){
+ console.log('Verified '+icons.size+' local capture assets; no images downloaded or overwritten.');
+ process.exit(0);
+}
 const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1,colorScheme:'dark',reducedMotion:'reduce'});
 const errors=[];
