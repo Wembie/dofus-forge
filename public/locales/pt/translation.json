@@ -2556,6 +2556,8 @@
   "optimizer_log_companion_bonus": "Testando: {{name}} para o companheiro",
   "optimizer_passive_companion_winner": "Buscando — vencendo no momento: {{name}}",
   "optimizer_log_companion_sweep_step": "Testando {{i}} de {{n}}: {{name}}",
+  "optimizer_log_companion_sweep_cut": "Temperado à mão: fica com o melhor dos {{done}} de {{n}} bônus testados.",
+  "fg_sweep_progress": "Testando o bônus de companheiro {{i}} de {{n}}: {{name}}. «Temperar agora» para aqui e fica com o melhor dos testados.",
   "optimizer_log_companion_winner": "Melhor bônus de companheiro encontrado: {{name}}",
   "fg_passive_tune": "Ajustar a passiva de {{name}}",
   "fg_passive_adjusted": "ajustada",

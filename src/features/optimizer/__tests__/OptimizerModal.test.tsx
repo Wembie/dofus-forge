@@ -488,3 +488,38 @@ describe('OptimizerModal damage mode', () => {
     expect(screen.getAllByRole('textbox', { name: 'fg_min_of' }).length).toBeGreaterThan(0)
   })
 })
+
+describe('OptimizerModal companion bonus sweep', () => {
+  it('tempering by hand ends the sweep with the bonuses tried so far', () => {
+    const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: { type: string }[] }[] = []
+    class FakeWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null
+      messages: { type: string }[] = []
+      constructor() { workers.push(this) }
+      postMessage(message: { type: string }) { this.messages.push(message) }
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: { companion: 999 } })
+    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    const order = makeDefaultConfig()
+    persistConfig({
+      ...order,
+      stats: order.stats.map(r => (r.stat === 'ap' || r.stat === 'agility' ? activatedReq(r.stat) : r)),
+      companionBonusCandidates: ['bakushana.koalak', 'kwakarticho.leopena'],
+      intensity: 'custom', custom: { threads: 1, capSec: 0, stallSec: 60 },
+    })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    expect(workers).toHaveLength(1)
+    const result = { equipped: {}, stats: {}, score: 50, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 2, requirementsTotal: 2 }
+    const report = { generation: 1, evaluations: 1, bestScore: 50, results: [result] }
+    act(() => { workers[0].onmessage?.({ data: { type: 'report', report } } as MessageEvent) })
+    expect(screen.getByText('fg_sweep_progress')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_temper_now/ }))
+    expect(workers[0].messages.some(m => m.type === 'finish')).toBe(true)
+    act(() => { workers[0].onmessage?.({ data: { type: 'tempered', report } } as MessageEvent) })
+    expect(workers).toHaveLength(1)
+    expect(screen.getByText('optimizer_forged_title')).toBeTruthy()
+  })
+})

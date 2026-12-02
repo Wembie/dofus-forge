@@ -84,6 +84,7 @@ import {
 import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
+import { legendaryBonusOf } from "@/engine/petLegendary.ts";
 import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
 import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
@@ -1636,6 +1637,15 @@ function Forging({ forge }: { forge: ForgeState }) {
           </div>
         </dl>
         {forge.settled && !forge.tempering && <p className="fg-note">{t("optimizer_plateau_hint")}</p>}
+        {forge.sweepStep && (
+          <p className="fg-note" role="status">
+            {t("fg_sweep_progress", {
+              i: forge.sweepStep.i,
+              n: forge.sweepStep.n,
+              name: t(legendaryBonusOf(forge.sweepStep.id)?.nameKey ?? forge.sweepStep.id),
+            })}
+          </p>
+        )}
         <div className="fg-actions">
           <button
             onClick={forge.stoke}
@@ -1644,7 +1654,7 @@ function Forging({ forge }: { forge: ForgeState }) {
           >
             <Wind size={15} /> {t("optimizer_bellows")}
           </button>
-          <button className="primary site-primary" onClick={forge.finishForging} disabled={!best || forge.tempering}>
+          <button className="primary site-primary" onClick={() => forge.finishForging(true)} disabled={!best || forge.tempering}>
             <Anvil size={15} /> {t("optimizer_temper_now")}
           </button>
           <button onClick={forge.extinguish}>{t("optimizer_extinguish")}</button>

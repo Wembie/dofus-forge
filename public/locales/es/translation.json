@@ -2556,6 +2556,8 @@
   "optimizer_log_companion_bonus": "Probando: {{name}} para la mascota",
   "optimizer_passive_companion_winner": "Buscando — por ahora gana: {{name}}",
   "optimizer_log_companion_sweep_step": "Probando {{i}} de {{n}}: {{name}}",
+  "optimizer_log_companion_sweep_cut": "Templado a mano: se queda con el mejor de los {{done}} de {{n}} bonos probados.",
+  "fg_sweep_progress": "Probando el bono de compañero {{i}} de {{n}}: {{name}}. «Templar ahora» termina aquí y se queda con el mejor de los probados.",
   "optimizer_log_companion_winner": "Mejor bono de mascota encontrado: {{name}}",
   "fg_passive_tune": "Ajustar la pasiva de {{name}}",
   "fg_passive_adjusted": "ajustada",
