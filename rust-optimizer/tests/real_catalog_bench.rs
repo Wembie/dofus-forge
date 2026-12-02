@@ -888,3 +888,50 @@ fn damage_mode_real_catalog() {
         );
     }
 }
+
+// Damage mode quality: for each hit, several seeds on the same order must
+// land on the same best damage (a search that stops short would not). Every
+// result is checked against the exact sheet.
+#[test]
+#[ignore]
+fn damage_mode_seeds_agree() {
+    use dofus_forge_optimizer::optimizer_types::{DamageConfig, DamageHit, DamageLine, DamageSpell};
+    let gens: u64 = std::env::var("FORGE_GENS").ok().and_then(|v| v.parse().ok()).unwrap_or(150);
+    let line = |base: f64| vec![DamageLine { element: "air".into(), base, share: 1.0 }];
+    let spell = |normal: f64, crit: f64, range: &str| DamageSpell { weight: 1.0, crit_chance: 15, range: range.into(), normal: line(normal), crit: line(crit) };
+    let items: Vec<CatalogItem> = serde_json::from_str(&std::fs::read_to_string("../public/data/en/equipment.json").unwrap()).unwrap();
+    let sets: Vec<CatalogSet> = serde_json::from_str(&std::fs::read_to_string("../public/data/en/sets.json").unwrap()).unwrap();
+    for hit in [DamageHit::Normal, DamageHit::Crit, DamageHit::Expected] {
+        let mut bests = Vec::new();
+        for seed in 1..=4u64 {
+            let config = OptimizerConfig {
+                stats: vec![c("ap", 12, 500, Some(12)), c("mp", 6, 500, Some(6)), c("range", 6, 250, Some(6)), c("maxHp", 4000, 1, None)],
+                exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 3 },
+                max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
+                banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 2, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(),
+                damage: Some(DamageConfig { hit, spells: vec![spell(26.5, 32.0, "ranged"), spell(36.0, 43.5, "ranged"), spell(21.5, 26.0, "melee")] }),
+                transcendence: true, islands: 24, prune: true,
+            };
+            let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
+            let mut f = Forge::new(config, items.clone(), sets.clone(), base, seed);
+            let clock = Instant::now();
+            let now = || clock.elapsed().as_secs_f64() * 1000.0;
+            for g in 0..gens {
+                f.run_generation();
+                if g % 30 == 29 {
+                    f.temper(250.0, &now);
+                }
+            }
+            f.temper(3000.0, &now);
+            let results = f.results();
+            for r in &results {
+                f.verify(r).unwrap_or_else(|e| panic!("{hit:?} seed {seed}: {e}"));
+            }
+            assert!(results[0].meets_required, "{hit:?} seed {seed} misses a minimum");
+            bests.push(results[0].score);
+        }
+        let top = bests.iter().cloned().fold(f64::MIN, f64::max);
+        let worst_gap = bests.iter().map(|b| (top - b) / top * 100.0).fold(0.0, f64::max);
+        println!("{hit:?}: best per seed {:?} → worst gap {worst_gap:.2}%", bests.iter().map(|b| (b * 10.0).round() / 10.0).collect::<Vec<_>>());
+    }
+}

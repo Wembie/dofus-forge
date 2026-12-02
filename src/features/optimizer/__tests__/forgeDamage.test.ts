@@ -5,7 +5,7 @@ import type { AppSpell, AppSpellEffect, AppSpellLevel, ClassSpells } from '@/dat
 import type { StatBlock } from '@/engine/types.ts'
 import { calcDamage } from '@/features/spells/spellDamage.ts'
 import {
-  NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells,
+  DAMAGE_HITS, NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells,
 } from '../forgeDamage.ts'
 import { makeDefaultConfig, parseConfig, sanitizeDamage, toWireConfig } from '../forgeConfig.ts'
 import { decodeOrder, encodeOrder } from '../forgeShare.ts'
@@ -115,6 +115,15 @@ describe('damage mode: which spells', () => {
     const wire = damageWire(orderSpells(catalog, { on: true, hit: 'crit', spells: [21] }), 'crit')!
     expect(wire).toEqual({ hit: 'crit', spells: [{ weight: 1, critChance: 0, range: 'ranged', normal: [{ element: 'fire', base: 22, share: 1 }], crit: [] }] })
     expect(damageWire([], 'normal')).toBeNull()
+    for (const hit of DAMAGE_HITS) expect(damageWire(catalog, hit)!.hit).toBe(hit)
+  })
+
+  it('averages each hit mode on its own hit: normal, critical, and both by the chance to crit', () => {
+    const s = damageSpell(spell(25, 'earth', { critChance: 40, effects: [hit('earth', 20, 20)], critEffects: [hit('earth', 30, 30)] }), 200)!
+    expect(spellHits(s, NO_STATS, 'normal').average).toBe(20)
+    expect(spellHits(s, NO_STATS, 'crit').average).toBe(30)
+    expect(spellHits(s, NO_STATS, 'expected').average).toBeCloseTo(20 * 0.6 + 30 * 0.4)
+    expect(spellHits(s, stats({ critChance: 80 }), 'expected').average).toBe(30)
   })
 
   it("shows a piece's exact hits, as the spells sheet computes them", () => {
