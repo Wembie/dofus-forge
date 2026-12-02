@@ -90,6 +90,13 @@ export type AppSpellEffect = {
   max:        number
   kind:       AppSpellEffectKind
   condition?: AppSpellCondition
+  /** Hits this many turns after the cast (e.g. Persecuting Arrow's second hit), not with it. */
+  delayed?:   number
+  /** Shown in the game's tooltip only: the damage really comes from a sub-spell, a zone or a
+   * later trigger (a splash on other cells, a return hit), never as one more hit of this line. */
+  display?:   true
+  /** One random outcome among the spell's others (% as the game draws it, e.g. Topkaj). */
+  chance?:    number
   spellId?:    number
   stack?:      number
   turns?:      number
@@ -224,6 +231,20 @@ const SKIP_BUFF_IDS = new Set([
 
 type RawEffect = { effect: AppSpellEffect; mask: string }
 
+// Raw effect m_flags bit set on lines the client only displays (forClientOnly).
+const CLIENT_ONLY_FLAG = 16
+
+/** When and how a damage line lands, as the raw effect says: delayed, display-only, random. */
+function landing(e: Record<string, unknown>): Pick<AppSpellEffect, 'delayed' | 'display' | 'chance'> {
+  const delay  = Number(e.delay ?? 0)
+  const random = Number(e.random ?? 0)
+  return {
+    ...(delay > 0 ? { delayed: delay } : {}),
+    ...(Number(e.m_flags ?? 0) & CLIENT_ONLY_FLAG ? { display: true as const } : {}),
+    ...(random > 0 ? { chance: random } : {}),
+  }
+}
+
 // Deduplicate effects that are mutually exclusive alternatives (each fires on one of
 // several state conditions *e<id>/*E<id>). Keeps first representative per (element,min,max,kind).
 function deduplicateConditional(items: RawEffect[]): AppSpellEffect[] {
@@ -266,6 +287,7 @@ function extractDamageEffects(rawEffects: Record<string, unknown>[]): AppSpellEf
           max:     Number(e.diceSide),
           kind:    STEAL_IDS.has(eid) ? 'steal' : (isDoT ? 'poison' : 'damage'),
           ...(isDoT ? { turns: triggerTurns } : {}),
+          ...landing(e),
         },
         mask,
       })
@@ -278,7 +300,7 @@ function extractDamageEffects(rawEffects: Record<string, unknown>[]): AppSpellEf
     const mask = String(e.targetMask ?? '')
     if (OMNI_DMG_IDS.has(eid)) {
       const min = Number(e.diceNum)
-      if (min > 0) items.push({ effect: { element: 'neutral', min, max: Number(e.diceSide), kind: 'damage' }, mask })
+      if (min > 0) items.push({ effect: { element: 'neutral', min, max: Number(e.diceSide), kind: 'damage', ...landing(e) }, mask })
     }
   }
 

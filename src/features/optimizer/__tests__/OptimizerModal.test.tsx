@@ -436,36 +436,55 @@ describe('sharing an order', () => {
 })
 
 describe('OptimizerModal damage mode', () => {
-  const earth = { id: 1, name: 'Quake', element: 'earth', is_variant: false, image_url: null, levels: [{ grade: 6, ap: 4, minRange: 1, maxRange: 1, maxPerTurn: 2, critChance: 15, effects: [{ element: 'earth', min: 30, max: 34, kind: 'damage' }], critEffects: [{ element: 'earth', min: 36, max: 41, kind: 'damage' }] }] }
-  const fire = { id: 2, name: 'Blaze', element: 'fire', is_variant: false, image_url: null, levels: [{ grade: 6, ap: 3, minRange: 2, maxRange: 6, maxPerTurn: 3, critChance: 0, effects: [{ element: 'fire', min: 20, max: 24, kind: 'damage' }] }] }
-  afterEach(() => useDataStore.setState({ spells: new Map() }))
-
-  it('sends the spells of the chosen elements instead of asking for a stat', () => {
-    const workers: { messages: { type: string; config?: { damage: unknown } }[] }[] = []
-    class FakeWorker {
-      onmessage: ((event: MessageEvent) => void) | null = null
-      messages: { type: string }[] = []
-      constructor() { workers.push(this) }
-      postMessage(message: { type: string }) { this.messages.push(message) }
-      terminate() {}
-    }
+  const quake = { id: 1, name: 'Quake', element: 'earth', is_variant: false, image_url: null, levels: [{ grade: 6, ap: 4, minRange: 1, maxRange: 1, maxPerTurn: 2, critChance: 15, effects: [{ element: 'earth', min: 30, max: 34, kind: 'damage' }], critEffects: [{ element: 'earth', min: 36, max: 41, kind: 'damage' }] }] }
+  const gust = { id: 2, name: 'Gust', element: 'air', is_variant: false, image_url: null, levels: [{ grade: 6, ap: 3, minRange: 2, maxRange: 6, maxPerTurn: 3, critChance: 0, effects: [{ element: 'air', min: 20, max: 24, kind: 'damage' }, { element: 'air', min: 40, max: 44, kind: 'damage', delayed: 1 }] }] }
+  const workers: { messages: { type: string; config?: { damage: unknown } }[] }[] = []
+  class FakeWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null
+    messages: { type: string }[] = []
+    constructor() { workers.push(this) }
+    postMessage(message: { type: string }) { this.messages.push(message) }
+    terminate() {}
+  }
+  function open(config = makeDefaultConfig()) {
+    workers.length = 0
     vi.stubGlobal('Worker', FakeWorker)
     useBuildStore.setState({ selectedClass: 'iop', level: 200, equipped: {} })
     useDataStore.setState({
       equipment: DOFUS, sets: [],
-      spells: new Map([['iop', { classSlug: 'iop', spells: [earth, fire] }], ['common', { classSlug: 'common', spells: [] }]]) as never,
+      spells: new Map([['iop', { classSlug: 'iop', spells: [quake, gust] }], ['common', { classSlug: 'common', spells: [] }]]) as never,
     })
+    persistConfig(config)
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+  }
+  afterEach(() => useDataStore.setState({ spells: new Map() }))
+
+  it('lists every damage spell, hardest first, and sends the picked ones instead of asking for a stat', () => {
+    open()
     fireEvent.click(screen.getByRole('radio', { name: 'fg_mode_damage' }))
+    expect(screen.getByRole('tab', { name: 'fg_tab_spells' }).getAttribute('aria-selected')).toBe('true')
+    const names = screen.getAllByRole('checkbox').map(c => c.getAttribute('aria-label')).filter(n => n === 'Quake' || n === 'Gust')
+    expect(names).toEqual(['Quake', 'Gust'])
+    expect(screen.getByText(/fg_damage_extra_delayed/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
     expect(screen.getByRole('alert').textContent).toContain('fg_damage_no_spells')
-    fireEvent.click(screen.getByRole('checkbox', { name: 'elem_earth' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Quake' }))
     fireEvent.click(screen.getByRole('radio', { name: 'fg_damage_hit_crit' }))
     fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
     const init = workers[0].messages.find(m => m.type === 'init')!
     expect(init.config!.damage).toEqual({
       hit: 'crit',
-      spells: [{ weight: 1, critChance: 15, range: 'melee', normal: [{ element: 'earth', base: 32 }], crit: [{ element: 'earth', base: 38.5 }] }],
+      spells: [{ weight: 1, critChance: 15, range: 'melee', normal: [{ element: 'earth', base: 32, share: 1 }], crit: [{ element: 'earth', base: 38.5, share: 1 }] }],
     })
+  })
+
+  it('picks the spells of the elements the order plays, and keeps minimums on their own tab', () => {
+    const base = makeDefaultConfig()
+    open({ ...base, stats: base.stats.map(r => (r.stat === 'agility' || r.stat === 'ap' ? activatedReq(r.stat) : r)), damage: { on: true, hit: 'expected', spells: [] } })
+    expect((screen.getByRole('checkbox', { name: 'Gust' }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByRole('checkbox', { name: 'Quake' }) as HTMLInputElement).checked).toBe(false)
+    fireEvent.click(screen.getByRole('tab', { name: 'fg_tab_minimums' }))
+    expect(screen.queryByRole('textbox', { name: 'fg_ley_of' })).toBeNull()
+    expect(screen.getAllByRole('textbox', { name: 'fg_min_of' }).length).toBeGreaterThan(0)
   })
 })

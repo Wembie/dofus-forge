@@ -53,19 +53,17 @@ function sanitizeProLines(raw: unknown): ProLine[] {
 const intIn = (v: unknown, min: number, max: number, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v))) : fallback
 
-const DAMAGE_ELEMENT_KEYS: ForgeDamage['elements'] = ['neutral', 'earth', 'fire', 'water', 'air']
 const DAMAGE_HIT_KEYS: ForgeDamage['hit'][] = ['normal', 'crit', 'expected']
-export const defaultDamage = (): ForgeDamage => ({ on: false, elements: [], hit: 'expected', excluded: [] })
+export const defaultDamage = (): ForgeDamage => ({ on: false, hit: 'expected', spells: [] })
 
 export function sanitizeDamage(raw: unknown): ForgeDamage {
   const d = defaultDamage()
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d
   const r = raw as Record<string, unknown>
   return {
-    on:       r.on === true,
-    elements: Array.isArray(r.elements) ? DAMAGE_ELEMENT_KEYS.filter(e => (r.elements as unknown[]).includes(e)) : d.elements,
-    hit:      DAMAGE_HIT_KEYS.includes(r.hit as ForgeDamage['hit']) ? r.hit as ForgeDamage['hit'] : d.hit,
-    excluded: Array.isArray(r.excluded) ? [...new Set(r.excluded.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, 200) : d.excluded,
+    on:     r.on === true,
+    hit:    DAMAGE_HIT_KEYS.includes(r.hit as ForgeDamage['hit']) ? r.hit as ForgeDamage['hit'] : d.hit,
+    spells: Array.isArray(r.spells) ? [...new Set(r.spells.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, 200) : d.spells,
   }
 }
 

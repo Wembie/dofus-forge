@@ -32,6 +32,7 @@ export type SpellHit = {
 export type SpellEntry =
   | { kind: 'section'; section: 'discharge' }
   | { kind: 'section'; section: 'poison'; turns: number }
+  | { kind: 'section'; section: 'delayed'; turns: number }
   | { kind: 'push'; index: number; cells: number; collision: number | null }
   | { kind: 'ap' | 'mp' | 'ap_gain' | 'mp_gain'; index: number; effect: CalcedEffect }
   | { kind: 'erosion'; index: number; pct: number; turns: number }
@@ -275,7 +276,9 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
     // Descarga spells: Σ only sums the discharge (damage-kind) phase — the steal phase is
     // charging, not additive. Poison is a per-turn tick, never an instant hit, so it is
     // never folded into the instant Σ either.
-    const inSigma        = (e: { kind: string }) => e.kind !== 'poison' && (!hasDescarga || e.kind === 'damage')
+    // A delayed line (Persecuting Arrow's second hit) lands turns later, often only under a
+    // condition: never part of the hit the cast deals.
+    const inSigma        = (e: { kind: string; delayed?: number }) => e.kind !== 'poison' && !e.delayed && (!hasDescarga || e.kind === 'damage')
     const sigmaEffects   = groupDmgEffects.filter(inSigma)
     const sigmaCritGroup = critGroup.filter((_, i) => inSigma(groupDmgEffects[i] ?? { kind: '' }))
     const normal: Range  = [sigmaEffects.reduce((s, e) => s + e.calcMin, 0), sigmaEffects.reduce((s, e) => s + e.calcMax, 0)]
@@ -298,7 +301,9 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
     const entries: SpellEntry[] = []
     let descargaShown = false
     const hasNonPoison = groupEffectsInOrder.some(e => e.kind !== 'poison')
+    const hasInstant = groupEffectsInOrder.some(e => e.kind !== 'poison' && !e.delayed)
     let poisonLabelShown = false
+    let delayedLabelShown = false
     displayEffects.forEach((e, index) => {
       if (!inThisGroup(e)) return
       // Descarga separator before the first damage effect of charge+discharge spells
@@ -327,6 +332,10 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
           return
       }
       // Poison label before the first poison when there are also instant hits
+      if (hasInstant && !delayedLabelShown && e.delayed && e.kind !== 'poison') {
+        delayedLabelShown = true
+        entries.push({ kind: 'section', section: 'delayed', turns: e.delayed })
+      }
       if (hasNonPoison && !poisonLabelShown && e.kind === 'poison') {
         poisonLabelShown = true
         entries.push({ kind: 'section', section: 'poison', turns: e.turns ?? 1 })

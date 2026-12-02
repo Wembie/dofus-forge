@@ -161,9 +161,16 @@ pub struct DamageSpell {
 pub struct DamageLine {
     pub element: String,
     pub base: f64,
+    /// Odds of a random outcome (Topkaj: one of three values); 1 for a line that always hits.
+    #[serde(default = "default_share")]
+    pub share: f64,
 }
 
 fn default_spell_weight() -> f64 {
+    1.0
+}
+
+fn default_share() -> f64 {
     1.0
 }
 

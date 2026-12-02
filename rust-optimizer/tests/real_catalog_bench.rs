@@ -846,7 +846,7 @@ fn oracle_gap() {
 fn damage_mode_real_catalog() {
     use dofus_forge_optimizer::optimizer_types::{DamageConfig, DamageHit, DamageLine, DamageSpell};
     let gens: u64 = std::env::var("FORGE_GENS").ok().and_then(|v| v.parse().ok()).unwrap_or(60);
-    let line = |base: f64| vec![DamageLine { element: "earth".into(), base }];
+    let line = |base: f64| vec![DamageLine { element: "earth".into(), base, share: 1.0 }];
     let spell = |normal: f64, crit: f64, range: &str| DamageSpell { weight: 1.0, crit_chance: 15, range: range.into(), normal: line(normal), crit: line(crit) };
     let minimums = vec![c("ap", 12, 500, Some(12)), c("mp", 6, 500, Some(6)), c("range", 6, 250, Some(6))];
     for hit in [None, Some(DamageHit::Normal), Some(DamageHit::Expected), Some(DamageHit::Crit)] {

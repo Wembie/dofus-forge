@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useBuildStore, ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
-import { classElements, damageSpells, damageWire, orderSpells } from './forgeDamage.ts'
+import { damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
+import { useCombatStats } from '@/store/useCombatStats.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
 import type { LogEntry } from './ForgeParts.tsx'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
@@ -257,17 +258,24 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }, [open, selectedClass, spellLang, loadSpells])
   const classSpells   = selectedClass ? spellData.get(selectedClass)?.spells ?? null : null
   const damageCatalog = useMemo(() => (classSpells ? damageSpells(classSpells, level) : []), [classSpells, level])
-  const damageElements = useMemo(() => classElements(damageCatalog), [damageCatalog])
   const damageChosen  = useMemo(() => orderSpells(damageCatalog, config.damage), [damageCatalog, config.damage])
+  // The build as it stands: what its spells hit for now, and the elements it plays.
+  const currentStats  = useCombatStats()
+  const goalChars     = config.stats.filter(r => r.minimum > 0 || r.weight > 0).map(r => r.stat as string)
+  const played        = playedElements(goalChars, currentStats)
 
   function setDamage(patch: Partial<ForgeDamage>) {
-    setConfig(c => {
-      const next = { ...c.damage, ...patch }
-      // Turned on with nothing picked: the elements the order already pushes.
-      if (patch.on && !next.elements.length) next.elements = suggestedElements(c, damageElements)
-      return { ...c, damage: next }
-    })
+    setConfig(c => ({ ...c, damage: { ...c.damage, ...patch } }))
   }
+
+  // Damage mode with none of this class's spells picked (just turned on, a
+  // new class, an order from another class): the ones the build plays.
+  const needsPick = config.damage.on && damageCatalog.length > 0 && !damageChosen.length
+  useEffect(() => {
+    if (!needsPick) return
+    const picked = suggestedSpells(damageCatalog, played)
+    if (picked.length) setDamage({ spells: picked })
+  }, [needsPick]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function terminateWorkers() {
     workersRef.current.forEach(w => w.terminate())
@@ -635,20 +643,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     legendaryBonus,
     itemsById,
     damageCatalog,
-    damageElements,
     damageChosen,
     setDamage,
+    currentStats,
+    playedElements: played,
     spellsLoaded: classSpells != null,
   }
-}
-
-// Characteristic goals of the order, read as the elements they scale.
-const CHAR_ELEMENTS: [OptimizerStatKey, ForgeDamage['elements']][] = [
-  ['strength', ['earth', 'neutral']], ['intelligence', ['fire']], ['chance', ['water']], ['agility', ['air']],
-]
-function suggestedElements(config: OptimizerConfig, available: ForgeDamage['elements']): ForgeDamage['elements'] {
-  const wanted = new Set(CHAR_ELEMENTS.filter(([stat]) => config.stats.some(r => r.stat === stat && isActive(r))).flatMap(([, els]) => els))
-  return available.filter(e => wanted.has(e))
 }
 
 export type Forge = ReturnType<typeof useForge>

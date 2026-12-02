@@ -41,13 +41,12 @@ export type ProLine =
 export type DamageHit = 'normal' | 'crit' | 'expected'
 
 /** Damage mode: past every minimum, a piece scores the average damage of
- * the class's spells in the chosen elements instead of its stats' ley. */
+ * the chosen spells instead of its stats' ley. */
 export type ForgeDamage = {
-  on:       boolean
-  elements: ('neutral' | 'earth' | 'fire' | 'water' | 'air')[]
-  hit:      DamageHit
-  /** Spells (ids) the player left out of the average. */
-  excluded: number[]
+  on:     boolean
+  hit:    DamageHit
+  /** Spells (ids) in the average; empty: the ones the build plays, picked when the class's spells load. */
+  spells: number[]
 }
 
 /** What a Dofus slot can hold, by item type. */

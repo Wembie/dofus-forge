@@ -641,7 +641,9 @@ impl Forge {
                 Some(Target {
                     idx,
                     goal,
-                    weight: c.weight.max(0) as f64,
+                    // In damage mode every minimum is binding: a ley of 0 ("do not
+                    // pursue it") would let a piece skip it for more damage.
+                    weight: if damage.is_some() { c.weight.max(1) } else { c.weight.max(0) } as f64,
                     max,
                     absolute: c.absolute && c.max.is_some(),
                     add_power: (STR..=AGI).contains(&idx),
@@ -2695,7 +2697,7 @@ mod tests {
     }
 
     fn damage_order(hit: DamageHit, element: &str, normal: f64, crit: f64, crit_chance: i64) -> Option<DamageConfig> {
-        let line = |base| vec![DamageLine { element: element.into(), base }];
+        let line = |base| vec![DamageLine { element: element.into(), base, share: 1.0 }];
         Some(DamageConfig {
             hit,
             spells: vec![DamageSpell { weight: 1.0, crit_chance, range: String::new(), normal: line(normal), crit: if crit > 0.0 { line(crit) } else { vec![] } }],
@@ -2738,6 +2740,17 @@ mod tests {
         // 995 points: 100 + 200 + 300 for the first 300, then 4 a point.
         assert_eq!(r.allocated.intelligence, 398);
         assert_eq!(r.allocated.strength + r.allocated.chance + r.allocated.agility, 0);
+    }
+
+    #[test]
+    fn damage_mode_binds_a_minimum_even_without_a_ley() {
+        let items = vec![lvl(item(1, "hat", None, vec![effect("MP", 1)])), lvl(item(2, "hat", None, vec![effect("Earth Damage", 40)]))];
+        let mut cfg = config(vec![cond("mp", 4, 0)], &["hat"]);
+        cfg.damage = damage_order(DamageHit::Normal, "earth", 20.0, 0.0, 0);
+        let mut f = Forge::new(cfg, items, vec![], base(200), 8);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("hat"), Some(&1));
+        assert!(r.meets_required);
     }
 
     #[test]

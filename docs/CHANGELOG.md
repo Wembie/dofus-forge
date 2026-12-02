@@ -6,8 +6,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 ---
 
 ## [0.4.35] — 2026-12-01
-- The Forger: new damage mode. Instead of weighting stats, pick your elements and the Forger finds the piece that hits hardest with your class's spells in them, once every minimum (AP, MP, range, HP…) is met. Points, transcendence runes and pro exos are chosen for the damage too
-- Damage mode counts the normal hit, the critical hit, or both mixed by your real critical chance, so it decides on its own whether a critical build pays off. Any spell can be left out of the average, and each result lists every spell's normal and critical hits with its stats
+- The Forger: new damage mode. Pick the spells you hit with (a Spells tab lists all of your class's, hardest hitting first with your build, and ticks the ones your build plays) and the Forger finds the piece that deals the most with them once every minimum is met. Characteristic points, transcendence runes and the pro exos you allow are chosen for the damage
+- Damage mode counts the sure hit of each cast: delayed hits (Persecuting Arrow out of sight), poison, splash on other cells and state-only branches are shown apart, random hits (Topkaj) count their average and charge spells count uncharged. Normal, critical, or both by your real critical chance; each result shows every spell's hits next to your current build
+- Spells sheet: delayed hits (Persecuting Arrow, Sword of Judgement, Xelor's Sandglass…) show under their own label and are no longer added to the spell total
 - Damage mode travels with shared orders; the stats search runs exactly as before
 
 ## [0.4.34] — 2026-11-30

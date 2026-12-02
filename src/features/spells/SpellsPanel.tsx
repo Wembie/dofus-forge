@@ -135,7 +135,9 @@ function Group({
           <p className="sp-sub" key={entry.section}>
             {entry.section === "discharge"
               ? t("spell_discharge")
-              : t("spell_poison", { turns: entry.turns })}
+              : entry.section === "delayed"
+                ? t("spell_delayed", { turns: entry.turns })
+                : t("spell_poison", { turns: entry.turns })}
           </p>,
         );
         break;

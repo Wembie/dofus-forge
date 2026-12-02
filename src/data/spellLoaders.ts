@@ -26,6 +26,12 @@ export type AppSpellEffect = {
   max:        number
   kind:       AppSpellEffectKind
   condition?: AppSpellCondition
+  /** Lands this many turns after the cast, not with it. */
+  delayed?:   number
+  /** Tooltip-only line: the damage comes from a sub-spell, a zone or a later trigger. */
+  display?:   true
+  /** A random outcome (%), one drawn among the spell's others. */
+  chance?:    number
   // spell_buff / erosion
   spellId?:    number
   stack?:      number

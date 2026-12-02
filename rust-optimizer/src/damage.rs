@@ -84,14 +84,14 @@ impl DamageModel {
             };
             let crits = s.crit_chance > 0 && !s.crit.is_empty();
             let base_crit = if crits { s.crit_chance } else { 0 };
-            for l in s.normal.iter().filter(|l| l.base > 0.0) {
+            for l in s.normal.iter().filter(|l| l.base > 0.0 && l.share > 0.0) {
                 if let Some(k) = group(&l.element, range, base_crit) {
-                    entries.push((k, false, w, l.base));
+                    entries.push((k, false, w * l.share, l.base));
                 }
             }
-            for l in s.crit.iter().filter(|l| crits && l.base > 0.0) {
+            for l in s.crit.iter().filter(|l| crits && l.base > 0.0 && l.share > 0.0) {
                 if let Some(k) = group(&l.element, range, base_crit) {
-                    entries.push((k, true, w, l.base));
+                    entries.push((k, true, w * l.share, l.base));
                 }
             }
         }
@@ -274,7 +274,7 @@ mod tests {
     use crate::optimizer_types::{DamageLine, DamageSpell};
 
     fn line(element: &str, base: f64) -> DamageLine {
-        DamageLine { element: element.into(), base }
+        DamageLine { element: element.into(), base, share: 1.0 }
     }
     fn spell(normal: Vec<DamageLine>, crit: Vec<DamageLine>, crit_chance: i64, range: &str) -> DamageSpell {
         DamageSpell { weight: 1.0, crit_chance, range: range.into(), normal, crit }
@@ -347,6 +347,15 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn random_outcomes_count_by_their_odds() {
+        // Topkaj: 16, 19 or 22, a third each.
+        let odds = |base: f64| DamageLine { element: "fire".into(), base, share: 1.0 / 3.0 };
+        let m = DamageModel::new(&DamageConfig { hit: DamageHit::Normal, spells: vec![spell(vec![odds(16.0), odds(19.0), odds(22.0)], vec![], 0, "")] }).unwrap();
+        let pre = stats(&[("fireDamage", 9)]);
+        assert!((m.value(&pre, &[0; 6]) - (19.0 + 9.0)).abs() < 1e-9);
     }
 
     #[test]
