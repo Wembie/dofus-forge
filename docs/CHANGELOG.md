@@ -11,6 +11,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 - Spells sheet: delayed hits (Persecuting Arrow, Sword of Judgement, Xelor's Sandglass…) show under their own label and are no longer added to the spell total
 - Damage mode travels with shared orders; the stats search runs exactly as before
 - The Forger no longer counts the pet's legendary bonus nor tries a list of them: it plays no part in PvP, it counted even with passives off, and it made the same order forge differently with or without a pet worn (and, with several bonuses listed, run one full forge per bonus)
+- The Forger: characteristic points no goal or spell can use any more (say 1 point left while Agility costs 4) now go to Vitality instead of staying unspent
 
 ## [0.4.34] — 2026-11-30
 - Updated the website share preview in all four languages with the selected Cra build, real Dofus equipment, The Forger, magesmithy and streak rewards. New image URLs refresh previews when social crawlers revisit the page

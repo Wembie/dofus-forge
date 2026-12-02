@@ -1504,6 +1504,24 @@ impl Forge {
         moved
     }
 
+    // Points nothing scores any more (every goal met, the next damage point
+    // costing more than is left) go to Vitality: HP never hurts, and the
+    // sheet shows no point left over. Not when Vitality or HP has a strict
+    // cap, or a worn item asks for at most so much of either.
+    fn spend_leftover(&self, g: &[i32; NSLOT], alloc: &mut [i64; 6]) {
+        let spent: i64 = (0..6).map(|c| point_cost(CHARS[c], alloc[c])).sum();
+        let left = stat_budget(self.level) - spent;
+        if left <= 0 || self.targets.iter().any(|t| t.absolute && (t.idx == VIT || t.idx == MAXHP)) {
+            return;
+        }
+        let capped = g.iter().filter(|&&i| i >= 0).flat_map(|&i| &self.items[i as usize].conds).any(|c| {
+            matches!(c.kind, CondKind::Stat(VIT) | CondKind::Stat(MAXHP)) && matches!(c.op, b'<' | b'l' | b'=')
+        });
+        if !capped {
+            alloc[0] += left;
+        }
+    }
+
     // The greedy spend itself, from `alloc` with `spent` points used.
     fn spend(&self, pre: &Vec60, extra: &[Target], alloc: &mut [i64; 6], mut spent: i64, budget: i64) {
         let mut ch = Self::chars_of(pre, alloc);
@@ -1831,6 +1849,7 @@ impl Forge {
                 exo[s] = kind;
             }
         }
+        self.spend_leftover(g, &mut alloc);
         let ch = Self::chars_of(&pre, &alloc);
 
         let mut violation = 0.0f64;
@@ -2764,6 +2783,27 @@ mod tests {
         };
         assert_eq!(pick(DamageHit::Crit), Some(1));
         assert_eq!(pick(DamageHit::Normal), Some(2));
+    }
+
+    #[test]
+    fn points_nothing_scores_go_to_vitality() {
+        // Damage mode, air: 149 points close the 1200 HP minimum (1050 base + the
+        // hat's 1), 844 buy 361 Agility, and the last 2 buy no Agility (4 a
+        // point there): they used to stay unspent.
+        let mut hat = item(1, "hat", None, vec![effect("Vitality", 1)]);
+        hat.level = 190;
+        let mut cfg = config(vec![cond("maxHp", 1200, 1)], &["hat"]);
+        cfg.damage = damage_order(DamageHit::Normal, "air", 20.0, 0.0, 0);
+        let mut f = Forge::new(cfg, vec![hat.clone()], vec![], base(200), 4);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.allocated.agility, 361);
+        assert_eq!(r.stats.points_spent, r.stats.points_budget);
+        let mut cfg = config(vec![cond("agility", 361, 1)], &["hat"]);
+        cfg.stats[0].max = Some(361);
+        cfg.stats.push(StatConfig { stat: "maxHp".into(), goal: 0, weight: 0, max: Some(1200), absolute: true });
+        let mut f = Forge::new(cfg, vec![hat], vec![], base(200), 4);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.stats.max_hp <= 1200);
     }
 
     #[test]
