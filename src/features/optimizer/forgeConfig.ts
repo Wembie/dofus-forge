@@ -1,7 +1,7 @@
 import { ALL_SLOTS, useBuildStore, type SlotId } from '@/store/buildStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeRequirement, ForgeIntensity, ForgeCustom, OptimizerStatKey, DofusKind, ProLine, ForgeDamage } from './types.ts'
 import { OPTIMIZER_STATS, leyPreset, suggestedCap, unitValue } from './statList.ts'
-import { sanitizeOverrides, PASSIVE_MODES, sanitizeExcluded, sanitizeLegendaryCandidates, type PassiveEffects } from './forgePassives.ts'
+import { sanitizeOverrides, PASSIVE_MODES, sanitizeExcluded, type PassiveEffects } from './forgePassives.ts'
 import type { PassiveState } from '@/engine/passives.ts'
 import type { AppItem } from '@/data/loaders.ts'
 
@@ -111,7 +111,6 @@ export function makeDefaultConfig(): OptimizerConfig {
     passives:            'off',
     passiveExcluded:     [],
     passiveOverrides:    {},
-    companionBonusCandidates: [],
     intensity:           'standard',
     custom:              { ...DEFAULT_CUSTOM },
     legendary:           true,
@@ -192,7 +191,6 @@ export function parseConfig(input: unknown): OptimizerConfig {
       passives:            PASSIVE_MODES.includes(parsed.passives) ? parsed.passives : defaults.passives,
       passiveExcluded:     sanitizeExcluded(parsed.passiveExcluded),
       passiveOverrides:    sanitizeOverrides(parsed.passiveOverrides),
-      companionBonusCandidates: sanitizeLegendaryCandidates(parsed.companionBonusCandidates),
       legendary:           parsed.legendary !== false,
       proExo:              parsed.proExo === true,
       proExoLines:         sanitizeProLines(parsed.proExoLines),
@@ -261,8 +259,7 @@ export function toWireConfig(
     bannedItems:         picks.banned,
     bannedTypes:         config.excludedKinds,
     requiredItems:       picks.required,
-    // The 'off' gate is the caller's job: it must drop item passives but
-    // keep the companion's legendary bonus (not a forgeable-item assumption).
+    // The 'off' gate is the caller's job (it drops every item passive).
     passiveEffects,
     transcendence:       config.transcendence,
     proExoMax:           config.proExo && config.proExoLines.length ? config.proExoMax : 0,

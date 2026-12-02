@@ -610,8 +610,7 @@ html.light .fg-dialog {
   color: var(--muted);
   font-size: 13px;
 }
-.fg-passives > .fg-passive-sections > li,
-.fg-passive-companion {
+.fg-passives > .fg-passive-sections > li {
   margin-bottom: 8px;
   border: 1px solid var(--line);
   border-radius: 7px;

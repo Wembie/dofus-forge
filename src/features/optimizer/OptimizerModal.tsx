@@ -63,7 +63,6 @@ import {
   forgePassiveBonus,
   forgePassiveItems,
   passiveSection,
-  rankLegendaryBonuses,
   type ForgePassiveMode,
   type PassiveSection,
 } from "@/features/optimizer/forgePassives.ts";
@@ -84,8 +83,7 @@ import {
 import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
-import { legendaryBonusOf } from "@/engine/petLegendary.ts";
-import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
+import { runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
 import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
 import { useToastStore } from "@/store/toastStore.ts";
@@ -477,15 +475,20 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
   );
 }
 
-/** Average hit of the order's spells with a piece, and how far it is from the build as it stands. */
-function damageGain(forge: ForgeState, result: BuildResult): { now: number; pct: number | null } {
+/** Average hit of the order's spells with a piece, and the build as it stands (0: no build yet). */
+function damageGain(forge: ForgeState, result: BuildResult): { now: number; was: number } {
   const hit = forge.config.damage.hit;
   const spells = forge.damageChosen;
-  if (!spells.length) return { now: result.score, pct: null };
+  if (!spells.length) return { now: result.score, was: 0 };
   const mean = (stats: StatBlock) => spells.reduce((t, s) => t + spellHits(s, stats, hit).average, 0) / spells.length;
-  const now = mean(result.stats);
-  const was = forge.currentStats ? mean(forge.currentStats) : 0;
-  return { now, pct: was > 0 ? Math.round(((now - was) / was) * 100) : null };
+  return { now: mean(result.stats), was: forge.currentStats ? mean(forge.currentStats) : 0 };
+}
+
+/** The gain over the build as it stands, as a percentage (none without a build to compare). */
+function gainLabel(t: (k: string, o?: Record<string, unknown>) => string, now: number, was: number): { text: string; negative: boolean } | null {
+  if (was <= 0) return null;
+  const pct = Math.round(((now - was) / was) * 100);
+  return { text: t("fg_damage_gain", { pct: `${pct > 0 ? "+" : ""}${pct}` }), negative: pct < 0 };
 }
 
 /** The stat goals, grouped; in damage mode only their minimums and caps. */
@@ -795,13 +798,6 @@ function PassivesRule({ forge }: { forge: ForgeState }) {
   const mode = forge.config.passives,
     on = mode !== "off",
     excluded = useMemo(() => new Set(forge.config.passiveExcluded), [forge.config.passiveExcluded]);
-  const candidates = forge.config.companionBonusCandidates;
-  function toggleCandidate(id: string) {
-    const next = candidates.includes(id) ? candidates.filter((c) => c !== id) : [...candidates, id];
-    forge.setConfig((c) => ({ ...c, companionBonusCandidates: next }));
-  }
-  const [companionOpen, setCompanionOpen] = useState(false);
-  const rankedCompanionBonuses = useMemo(() => rankLegendaryBonuses(forge.activeReqs), [forge.activeReqs]);
   const sections = useMemo(() => {
     const out = new Map<PassiveSection, AppItem[]>(PASSIVE_SECTIONS.map((s) => [s, []]));
     for (const id of forgePassiveItems()) {
@@ -864,65 +860,6 @@ function PassivesRule({ forge }: { forge: ForgeState }) {
         </div>
       )}
       {on && <p>{t("fg_passive_combat_hint")}</p>}
-      {on && (
-        <div className="fg-passive-companion fg-passive-sections">
-          <div className="fg-passive-head">
-            <label className="fg-check">
-              <input
-                type="checkbox"
-                checked={candidates.length > 0}
-                ref={(el) => {
-                  if (el) el.indeterminate = candidates.length > 0 && candidates.length < rankedCompanionBonuses.length;
-                }}
-                onChange={() =>
-                  forge.setConfig((c) => ({
-                    ...c,
-                    companionBonusCandidates: candidates.length ? [] : rankedCompanionBonuses.map((r) => r.bonus.id),
-                  }))
-                }
-              />
-              <span className="sr-only">{t("optimizer_passive_companion")}</span>
-            </label>
-            <button
-              className="fg-passive-disclosure"
-              aria-expanded={companionOpen}
-              aria-controls={`${panelId}-companion`}
-              aria-label={t("optimizer_passive_companion_search")}
-              onClick={() => setCompanionOpen((o) => !o)}
-            >
-              <span>{t("optimizer_passive_companion")}</span>
-              <small>{t("fg_of", { n: candidates.length, total: rankedCompanionBonuses.length })}</small>
-              <ChevronDown size={16} aria-hidden="true" />
-            </button>
-          </div>
-          {companionOpen && (
-            <ul id={`${panelId}-companion`} className="fg-passive-items">
-              {rankedCompanionBonuses.length === 0 && <li className="fg-passive-empty">{t("fg_passive_companion_empty")}</li>}
-              {rankedCompanionBonuses.map(({ bonus, parts }) => {
-                const picked = candidates.includes(bonus.id);
-                return (
-                  <li key={bonus.id} className={`fg-passive-item${picked ? "" : " is-off"}`}>
-                    <label className="fg-check">
-                      <input type="checkbox" checked={picked} onChange={() => toggleCandidate(bonus.id)} />
-                      <img src={CROQUETTE_ICON} alt="" width={24} height={24} />
-                      <span>{t(bonus.nameKey)}</span>
-                    </label>
-                    <span className="fg-bonus">
-                      {bonusParts(parts).map((p) => (
-                        <span key={p.key} className={p.negative ? "is-negative" : ""}>
-                          <img src={statIconUrl(p.icon)} alt="" />
-                          {p.value}
-                          <span> {t(p.tKey)}</span>
-                        </span>
-                      ))}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      )}
       {on && (
         <ul className="fg-passive-sections">
           {PASSIVE_SECTIONS.map((section) => {
@@ -1403,7 +1340,8 @@ function ResultCard({
   // Minimums always show; ley-only stats fill the rest up to six (not in
   // damage mode, where the ley earns nothing).
   const damageOn = forge.config.damage.on;
-  const gain = damageOn ? damageGain(forge, result) : { now: 0, pct: null };
+  const gain = damageOn ? damageGain(forge, result) : { now: 0, was: 0 };
+  const gainText = damageOn && result.score >= 0 ? gainLabel(t, gain.now, gain.was) : null;
   const goals = forge.config.stats.filter((r) => r.minimum > 0).sort((a, b) => b.weight - a.weight),
     leyOnly = damageOn ? [] : forge.config.stats.filter((r) => r.minimum <= 0 && r.weight > 0).sort((a, b) => b.weight - a.weight),
     shown = [...goals, ...leyOnly].slice(0, Math.max(6, goals.length)),
@@ -1430,9 +1368,9 @@ function ResultCard({
         <span className="fg-quality" title={t(damageOn ? "fg_damage_average_hint" : "optimizer_quality_hint")}>
           {t(damageOn ? "fg_damage_average" : "optimizer_quality")}{" "}
           <b className={result.score < 0 ? "is-negative" : ""}>{group(damageOn && result.score >= 0 ? gain.now : result.score, i18n.language)}</b>
-          {damageOn && gain.pct != null && result.score >= 0 && (
-            <em className={gain.pct < 0 ? "is-negative" : ""} title={t("fg_damage_before_now")}>
-              {t("fg_damage_gain", { pct: `${gain.pct > 0 ? "+" : ""}${gain.pct}` })}
+          {gainText && (
+            <em className={gainText.negative ? "is-negative" : ""} title={t("fg_damage_before_now")}>
+              {gainText.text}
             </em>
           )}
         </span>
@@ -1637,15 +1575,6 @@ function Forging({ forge }: { forge: ForgeState }) {
           </div>
         </dl>
         {forge.settled && !forge.tempering && <p className="fg-note">{t("optimizer_plateau_hint")}</p>}
-        {forge.sweepStep && (
-          <p className="fg-note" role="status">
-            {t("fg_sweep_progress", {
-              i: forge.sweepStep.i,
-              n: forge.sweepStep.n,
-              name: t(legendaryBonusOf(forge.sweepStep.id)?.nameKey ?? forge.sweepStep.id),
-            })}
-          </p>
-        )}
         <div className="fg-actions">
           <button
             onClick={forge.stoke}
@@ -1654,7 +1583,7 @@ function Forging({ forge }: { forge: ForgeState }) {
           >
             <Wind size={15} /> {t("optimizer_bellows")}
           </button>
-          <button className="primary site-primary" onClick={() => forge.finishForging(true)} disabled={!best || forge.tempering}>
+          <button className="primary site-primary" onClick={() => forge.finishForging()} disabled={!best || forge.tempering}>
             <Anvil size={15} /> {t("optimizer_temper_now")}
           </button>
           <button onClick={forge.extinguish}>{t("optimizer_extinguish")}</button>
