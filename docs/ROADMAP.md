@@ -438,6 +438,7 @@ Las etapas ordenan el trabajo; no son plazos prometidos para llegar al puesto 1.
 - [ ] **M38 — Tabla comparativa de transforms** — en RuneModal/WeaponCard, mini-tabla con resultado de 4 pociones × 3 ratios simultáneamente
 
 ### Build / Share
+- [ ] **Versión de Dofus de cada build, con el diseño 0.4.0** (pedido del usuario, 2026-12-03) — mostrar la versión de creación bajo el título, junto al autor y la fecha; repetir el dato en las tarjetas compartidas por Explorar, Mis builds, perfiles y colecciones. Validado en código y SQL: `builds.game_version` existe y se escribe al publicar, pero se sobrescribe al actualizar/restaurar; `BuildRow` y las consultas no lo incluyen y los snapshots no conservan esa versión. La versión original todavía requiere persistencia propia, tratamiento honesto de builds antiguas y conexión a la UI. [Auditoría, ubicaciones, fases y criterios de cierre en el roadmap de diseño](design-v0.4/ROADMAP.md#versión-de-dofus-en-las-builds). Plan documentado; implementación pendiente. Es independiente de M169, que trata de las panoplias del catálogo.
 - [ ] **GitHub Releases 0.3.113+** — sin `gh` en esta máquina no se crearon; el changelog in-app y `docs/CHANGELOG.md` siguen siendo la referencia
 - [x] ~~M19 — OG/meta preview card~~ — resuelto por M75: el Worker de Cloudflare (`src/worker/index.ts` + `ogImage.ts`) genera la imagen de vista previa y reescribe `og:image` para los builds publicados
 - [ ] **M39 — Exportar/importar build JSON** — alternativa al URL base64, archivo .json descargable/cargable

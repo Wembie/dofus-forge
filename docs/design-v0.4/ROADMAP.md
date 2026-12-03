@@ -80,6 +80,50 @@ Regla de trabajo: el rediseño no quita funciones; solo cambia cómo se presenta
 
 `prototype/`, `captures/` y `checks/` son la referencia vigente. El archivo histórico de Figma no se mantiene ni bloquea la migración. El cierre exige revisión de las rutas locales, paridad funcional y validación con jugadores.
 
+## Versión de Dofus en las builds
+
+Pedido del usuario, 2026-12-03. **Pendiente de implementación.** Mostrar en qué versión del juego se creó una build y distinguirla de la versión de su último guardado. Mantener el lenguaje visual de 0.4.0, con sus temas Tinta/Mineral y los componentes actuales. El número 0.4.0 identifica el diseño; el dato de cada build corresponde a Dofus.
+
+### Auditoría del estado actual
+
+Validación del repositorio y sus migraciones; no se consultó el esquema ni se aplicaron cambios en producción.
+
+| Punto | Evidencia | Consecuencia |
+|---|---|---|
+| Persistencia existente | `supabase/schema.sql`: `builds.game_version` es texto obligatorio, sin valor por defecto | Ya existe un campo para la versión del juego |
+| Publicación | `src/features/publish/PublishModal.tsx` envía `DOFUS_GAME_VERSION`; `publishBuild` en `src/features/builds/api.ts` lo inserta | Se registra la versión de los datos al publicar por primera vez; no la del inicio de un borrador local |
+| Edición y restauración | `updateBuild` reemplaza `game_version`; tanto Publicar como Restaurar en `src/pages/BuildDetailPage.tsx` envían la constante actual | Ese campo representa el último guardado con el cliente, no una versión original inmutable ni una revisión dentro del juego |
+| Lectura para la UI | `BuildRow`, `ROW_COLUMNS`, `DETAIL_COLUMNS` y `LIST_COLUMNS` no incluyen `game_version` | Falta conectar el dato a las tarjetas y al detalle |
+| Historial | `build_snapshots` guarda snapshot, nombre y fecha; `20261106000000_lower_build_history_limit.sql` archiva esos datos y conserva tres entradas | No se puede reconstruir la versión original a partir del historial actual |
+| Fuente de versión | `vite.config.ts` define `__DOFUS_VERSION__` desde `public/data/version.json`; `src/data/gameVersion.ts` lo exporta | Es la versión del catálogo utilizado por la aplicación. La cabecera global de `WorkshopBar` ya muestra ese dato, pero no describe una build concreta |
+
+No se encontró en el esquema ni en las migraciones un campo independiente de versión de creación. Tampoco aparece en `BuildSnapshot`, por lo que los borradores y enlaces codificados actuales no permiten probar cuándo comenzó una build. No deducir una versión a partir de una fecha ni rellenarla con el parche global actual.
+
+### Ubicación y contenido propuestos
+
+Se revisaron las capturas existentes de detalle y tarjeta, y las composiciones actuales de `BuildDetailPage`, `BuildCard` y `BuildActivity`.
+
+| Superficie | Ubicación | Contenido y comportamiento |
+|---|---|---|
+| Detalle de build, prioridad principal | Debajo del título, en el bloque de autor y fecha (`.detail-byline`), antes de las etiquetas de juego | «Creada en Dofus X». Si cambió la versión al guardar, añadir «Último guardado: Dofus Y». En móvil, permitir una segunda línea sin recortar autor, fecha ni versión |
+| Tarjeta compartida: Explorar, Mis builds, perfil y colecciones | Línea de metadatos junto a la fecha de `BuildActivity`, con salto propio cuando falte ancho | «Creada en Dofus X» cuando se conozca. Para builds antiguas sin origen verificable, «Último guardado: Dofus Y». Mantener intacta la lectura de valoración y contadores |
+| Publicar / actualizar | Texto secundario bajo el resumen de la build, antes del formulario | «Se guardará con los datos de Dofus X». Al actualizar, explicar que la versión de creación se conserva; sin selector manual de versión |
+| Detalle con origen desconocido | El mismo bloque de metadatos | «Versión de creación no registrada» y, si existe, «Último guardado: Dofus Y». No sustituir el dato ausente por la versión global |
+
+Los ejemplos X/Y son marcadores de contenido, no valores fijos. Usar texto secundario del tema, tipografía de lectura existente y números con la tipografía de datos de 0.4.0. Evitar tratar la versión como una etiqueta PvM/PvP/elemento o como un botón. No necesita un icono nuevo ni un tooltip para entenderla. Conservar superficies planas, bordes y espaciado existentes; contraste AA en Tinta y Mineral.
+
+Una versión distinta a la del catálogo actual solo informa de la antigüedad del guardado. No significa que la build sea incompatible o que haya dejado de funcionar. Si se explica el cálculo, indicar que las cifras visibles se calculan con los datos actuales; no prometer estadísticas históricas ni un sello «verificada».
+
+### Secuencia de implementación
+
+- [x] Auditar publicación, actualización, restauración, consultas, esquema e historial; identificar la pérdida de la versión original y las ubicaciones de la UI 0.4.0.
+- [ ] **1. Persistencia de origen.** Añadir mediante migración un campo nullable de creación, por ejemplo `created_game_version`, y reflejarlo en `schema.sql`. Para nuevas publicaciones, capturarlo junto a `game_version` en la primera inserción y conservarlo mediante reglas del servidor al editar/restaurar. La creación se refiere a la primera publicación guardada en cuenta; registrar el inicio del borrador sería otro alcance. Mantener `game_version` como versión de datos del último guardado. No rellenar el origen de builds existentes sin evidencia verificable; conservar su `game_version` conocido y mostrar el estado desconocido. El remix es una nueva publicación con origen propio y mantiene el enlace a su build base. Revisar permisos de columnas y triggers existentes; no confiar solo en que React omita el campo al actualizar.
+- [ ] **2. Lectura compartida.** Incluir ambos campos en los tipos y consultas de listas/detalle; admitir origen ausente durante la transición. Evitar consultas adicionales por tarjeta. Desplegar la migración antes del cliente que consulte la columna nueva y comprobar su aplicación real. El historial actual mantiene su alcance: no mostrarle versiones de Dofus que nunca archivó.
+- [ ] **3. UI 0.4.0 e idiomas.** Implementar los textos y ubicaciones anteriores con componentes compartidos. Añadir claves con `t()` en es/en/fr/pt, incluyendo origen desconocido, último guardado y aviso de publicación. No modificar la versión global de la cabecera para simular el dato individual.
+- [ ] **4. Verificación.** Comprobar primera publicación en X, edición en Y, restauración y remix; la creación original permanece X y el último guardado pasa a Y donde corresponda. Cubrir builds antiguas con origen desconocido y ausencia de datos, además de la protección del campo frente a actualizaciones directas. Revisar detalle y tarjetas en 360/390/768/1366/1440 px, ambos temas, cuatro idiomas, zoom al 200 % y lector de pantalla. Ejecutar las pruebas pertinentes y `pnpm build`; guardar capturas de la implementación y registrar la migración aplicada antes de cerrar la tarea.
+
+**Cierre:** el usuario identifica el origen conocido desde la tarjeta y el detalle, distingue un guardado posterior y entiende cuándo el origen no se registró. Publicar, editar o restaurar no destruye ese origen. Este trabajo trata de builds de usuarios; M169 sigue pendiente por separado para la primera aparición de panoplias del catálogo.
+
 ## Criterios de release
 
 - [ ] Personaje, animaciones, efectos, ocho orientaciones, mascotas/monturas y fallback conservados.
