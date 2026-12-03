@@ -382,7 +382,8 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
     });
   const renderRow = ({ s, h }: (typeof rows)[number]) => {
     const notes = notesOf(s, stats);
-    const notesOpen = openNotes.has(s.spell.id);
+    const collapsible = s.extras.some((x) => x.kind === "charged");
+    const notesOpen = !collapsible || openNotes.has(s.spell.id);
     return (
       <li key={s.spell.id} className={chosen.has(s.spell.id) ? "is-on" : ""}>
         <label className="fg-check">
@@ -399,7 +400,7 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
               {" · "}
               {h.crit && <img src={statIconUrl("crit")} alt="" width={13} height={13} />}
               {h.crit ? t("fg_damage_crit_pct", { n: h.critPct }) : t("fg_damage_no_crit")}
-              {notes.length > 0 && (
+              {notes.length > 0 && collapsible && (
                 <button
                   type="button"
                   className="fg-damage-notes-toggle"
