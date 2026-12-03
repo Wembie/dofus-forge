@@ -1,4 +1,4 @@
-import { startTransition, useState } from "react";
+import { startTransition, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Minus, Plus, Search, X } from "lucide-react";
 import { useBuildStore, type SlotId } from "@/store/buildStore.ts";
@@ -80,6 +80,78 @@ function RuneArt({
   );
 }
 
+export function WeaponTransformControls({ slotId: slot, item }: { slotId: SlotId; item: AppItem }) {
+  const { t } = useTranslation();
+  const b = useBuildStore();
+  const transform = b.weaponTransforms[slot] ?? null;
+  const transformable = canTransformWeapon(item);
+  return (
+    <div className="runes-transform" role="group" aria-label={t("runes_transform")}>
+      <h3>
+        {t("runes_transform")}
+        {transform && transformable && (
+          <button
+            aria-label={t("runes_remove_transform")}
+            onClick={() =>
+              startTransition(() => b.setWeaponTransform(slot, null))
+            }
+          >
+            {t("weapon_transform_clear")}
+          </button>
+        )}
+      </h3>
+      {!transformable ? (
+        <p className="runes-note">{t("runes_no_neutral")}</p>
+      ) : (
+        <>
+          <div className="runes-elements">
+            {TRANSFORM_ELEMENTS.map((element) => (
+              <button
+                key={element}
+                className={element}
+                aria-label={t("runes_transform_to", { element: t(ELEMENT_NAMES[element]) })}
+                aria-pressed={transform?.element === element}
+                onClick={() =>
+                  startTransition(() =>
+                    b.setWeaponTransform(slot, {
+                      element,
+                      ratio: transform?.ratio ?? DEFAULT_TRANSFORM_RATIO,
+                    }),
+                  )
+                }
+              >
+                <img src={runeIconUrl(`transform_${element}`) ?? ""} alt="" />
+                {t(ELEMENT_NAMES[element])}
+              </button>
+            ))}
+          </div>
+          {transform && (
+            <div className="runes-ratios" role="group" aria-label={t("runes_ratio")}>
+              {TRANSFORM_RATIOS.map((ratio) => (
+                <button
+                  key={ratio}
+                  aria-label={t("runes_ratio_label", { ratio })}
+                  aria-pressed={transform.ratio === ratio}
+                  onClick={() =>
+                    startTransition(() =>
+                      b.setWeaponTransform(slot, {
+                        element: transform.element,
+                        ratio,
+                      }),
+                    )
+                  }
+                >
+                  {ratio} %
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 /**
  * Magesmithing for one equipped piece: pick a rune on the left, set how much
  * and add it; what the piece carries is on the right, together with its
@@ -89,15 +161,16 @@ export function RuneModal({
   slotId: slot,
   item,
   onClose,
+  extraTab,
 }: {
   slotId: SlotId;
   item: AppItem;
   onClose: () => void;
+  extraTab?: { label: string; content: ReactNode; locked?: boolean };
 }) {
   const { t } = useTranslation(),
     b = useBuildStore(),
     runes = b.runes[slot] ?? EMPTY,
-    transform = b.weaponTransforms[slot] ?? null,
     signature = b.forjamagoNames[slot] ?? "";
   const isCompanion = slot === "companion" && legendaryEligible(item.type);
   const forgeable = FORGEABLE_SLOTS.has(slot),
@@ -106,13 +179,14 @@ export function RuneModal({
       .filter(([, v]) => v > 0)
       .sort(exoticFirst),
     normal = entries.filter(([k]) => k !== exotic?.key),
-    weapon = slot === "weapon",
-    transformable = weapon && canTransformWeapon(item);
-  const [mode, setMode] = useState<"normal" | "exotic">("normal"),
+    weapon = slot === "weapon";
+  const [selectedMode, setMode] = useState<"normal" | "exotic" | "extra">(extraTab?.locked ? "extra" : "normal"),
     [selected, setSelected] = useState(ALL_RUNES[0]),
     [amount, setAmount] = useState<number | "">(quickValuesFor(ALL_RUNES[0])[0]),
     [query, setQuery] = useState(""),
     [focus, setFocus] = useState<string | null>(exotic?.stat ?? null);
+  const mode = extraTab?.locked ? "extra" : selectedMode;
+  const tabId = useId();
   const label = (stat: string) =>
     STAT_META[stat] ? t(STAT_META[stat].tKey) : stat;
   const n = amount === "" ? 0 : amount;
@@ -157,7 +231,7 @@ export function RuneModal({
       onClose={onClose}
       title={isCompanion ? t("legendary_title") : t("magesmithy")}
       size="4xl"
-      className="runes-dialog"
+      className={extraTab ? "runes-dialog has-extra-tab" : "runes-dialog"}
     >
       <div className="runes">
         <div className="runes-head">
@@ -169,10 +243,20 @@ export function RuneModal({
             </span>
           </p>
           {forgeable && (
-            <div className="view-switch-control" role="tablist" aria-label={t("runes_kind")}>
+            <div className="view-switch-control" role="tablist" aria-label={t("runes_kind")} onKeyDown={event => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+              const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="tab"]:not(:disabled)'));
+              const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+              const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+              tabs[next]?.focus(); tabs[next]?.click(); event.preventDefault();
+            }}>
               <button
                 role="tab"
                 aria-selected={mode === "normal"}
+                id={tabId + "-normal"}
+                aria-controls={tabId + "-panel"}
+                tabIndex={mode === "normal" ? 0 : -1}
+                disabled={extraTab?.locked}
                 onClick={() => setMode("normal")}
               >
                 {t("rune_tab_normal")} <span className="view-count">{normal.length}</span>
@@ -180,18 +264,25 @@ export function RuneModal({
               <button
                 role="tab"
                 aria-selected={mode === "exotic"}
+                id={tabId + "-exotic"}
+                aria-controls={tabId + "-panel"}
+                tabIndex={mode === "exotic" ? 0 : -1}
+                disabled={extraTab?.locked}
                 onClick={() => setMode("exotic")}
               >
                 {t("runes_transcendence")}{" "}
                 <span className="view-count">{exotic ? "1/1" : "0/1"}</span>
               </button>
+              {extraTab && <button role="tab" id={tabId + "-extra"} aria-controls={tabId + "-panel"} aria-selected={mode === "extra"} tabIndex={mode === "extra" ? 0 : -1} onClick={() => setMode("extra")}>{extraTab.label}</button>}
             </div>
           )}
         </div>
         {isCompanion ? (
           <LegendarySection />
+        ) : mode === "extra" && extraTab ? (
+          <div className="runes-extra" id={tabId + "-panel"} role="tabpanel" aria-labelledby={tabId + "-extra"}>{extraTab.content}</div>
         ) : (
-        <div className="runes-layout">
+        <div className="runes-layout" id={tabId + "-panel"} role="tabpanel" aria-labelledby={tabId + (mode === "normal" ? "-normal" : "-exotic")}>
           {mode === "normal" ? (
             <section className="runes-pick" aria-label={t("rune_picker")}>
               <label className="runes-search">
@@ -436,71 +527,7 @@ export function RuneModal({
                 <p className="runes-note">{t("runes_no_normal")}</p>
               )}
             </div>
-            {weapon && mode === "normal" && (
-              <div className="runes-transform" role="group" aria-label={t("runes_transform")}>
-                <h3>
-                  {t("runes_transform")}
-                  {transform && transformable && (
-                    <button
-                      aria-label={t("runes_remove_transform")}
-                      onClick={() =>
-                        startTransition(() => b.setWeaponTransform(slot, null))
-                      }
-                    >
-                      {t("weapon_transform_clear")}
-                    </button>
-                  )}
-                </h3>
-                {!transformable ? (
-                  <p className="runes-note">{t("runes_no_neutral")}</p>
-                ) : (
-                  <>
-                    <div className="runes-elements">
-                      {TRANSFORM_ELEMENTS.map((element) => (
-                        <button
-                          key={element}
-                          className={element}
-                          aria-label={t("runes_transform_to", { element: t(ELEMENT_NAMES[element]) })}
-                          aria-pressed={transform?.element === element}
-                          onClick={() =>
-                            startTransition(() =>
-                              b.setWeaponTransform(slot, {
-                                element,
-                                ratio: transform?.ratio ?? DEFAULT_TRANSFORM_RATIO,
-                              }),
-                            )
-                          }
-                        >
-                          <img src={runeIconUrl(`transform_${element}`) ?? ""} alt="" />
-                          {t(ELEMENT_NAMES[element])}
-                        </button>
-                      ))}
-                    </div>
-                    {transform && (
-                      <div className="runes-ratios" role="group" aria-label={t("runes_ratio")}>
-                        {TRANSFORM_RATIOS.map((ratio) => (
-                          <button
-                            key={ratio}
-                            aria-label={t("runes_ratio_label", { ratio })}
-                            aria-pressed={transform.ratio === ratio}
-                            onClick={() =>
-                              startTransition(() =>
-                                b.setWeaponTransform(slot, {
-                                  element: transform.element,
-                                  ratio,
-                                }),
-                              )
-                            }
-                          >
-                            {ratio} %
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
+            {weapon && mode === "normal" && <WeaponTransformControls slotId={slot} item={item} />}
             <label className="runes-signature">
               {t("runes_signature")}
               <input

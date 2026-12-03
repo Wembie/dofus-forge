@@ -8,6 +8,7 @@ import { itemStatEffects } from '../../src/engine/stats.ts'
 import { STAT_MAP } from '../../src/engine/statMap.ts'
 import { ELEMENTS, transformDracorune, type Dracorune, type DracoruneMap } from './dracorunes.ts'
 import { effectCaps } from './stats.ts'
+import { PRIMORDIAL_DOFUS } from './primordial.ts'
 
 type WireConfig = ReturnType<typeof toWireConfig>
 type ForgeRune = { stat: string; value: number }
@@ -105,7 +106,7 @@ export function prepareBetaCatalog(config: WireConfig, items: AppItem[], sets: A
     nextBase.equipped[slot] = add(item, selection.rune, effects, { forge_locked: true, forge_runes: [], forge_pro_runes: [] })
     nextBase.runes[slot] = {}
   }
-  return { config: { ...config, prune: false }, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets, base: nextBase, variants }
+  return { config: { ...config, prune: false }, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
 }
 
 export function normalizeBetaResult(result: BuildResult, variants: Map<number, Variant>): BetaBuildResult {

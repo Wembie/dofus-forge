@@ -1,10 +1,13 @@
-export const DOFUS_CLASSES = [
-  'cra', 'ecaflip', 'eniripsa', 'enutrof', 'eliotrope', 'feca', 'foggernaut',
-  'forgelance', 'huppermage', 'iop', 'masqueraider', 'osamodas', 'ouginak', 'pandawa',
-  'rogue', 'sacrier', 'sadida', 'sram', 'xelor',
-] as const
+import { GAME_CLASSES } from '../data/classes.generated.ts'
+
+export const DOFUS_CLASSES = GAME_CLASSES.map(row => row.id)
 
 export type DofusClass = (typeof DOFUS_CLASSES)[number]
+const CLASS_IDS: ReadonlySet<string> = new Set(DOFUS_CLASSES)
+
+export function isDofusClass(value: unknown): value is DofusClass {
+  return typeof value === 'string' && CLASS_IDS.has(value)
+}
 
 export const CHARACTERISTICS = [
   'vitality', 'wisdom', 'strength', 'intelligence', 'chance', 'agility',

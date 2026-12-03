@@ -8,7 +8,7 @@ try {
   page.on('pageerror', e => errors.push(String(e)))
   await page.goto('http://127.0.0.1:5188/beta')
   await page.locator('.beta-class select').selectOption('bellaphone')
-  await page.locator('.beta-tabs button').nth(2).click()
+  await page.locator('.beta-tabs button').nth(1).click()
   await page.locator('.beta-bellaphone .beta-controls select').first().waitFor()
   await page.waitForFunction(async () => (await import('/src/store/dataStore.ts')).useDataStore.getState().spells.get('bellaphone')?.spells.length === 44)
   const result = await page.evaluate(async () => {
@@ -31,9 +31,10 @@ try {
       power: scenarioBonus(rules, { ...DEFAULT_SCENARIO, lineage: 'crimson', aura: true }),
     }
   })
-  assert.deepEqual(result.pyro, [[[30,33]], [[25,28]], [[20,23]]])
-  assert.deepEqual(result.pyroCrit, [[[36,40]], [[30,34]], [[24,28]]])
-  assert.deepEqual(result.pyroRankOne, [[[16,19]], [[24,27]]])
+  if (process.env.BETA_AUDIT_DETAILS === '1') console.log(JSON.stringify(result))
+  assert.deepEqual(result.pyro, [[[29,32]], [[23,26]], [[18,21]]])
+  assert.deepEqual(result.pyroCrit, [[[35,38]], [[28,31]], [[22,25]]])
+  assert.deepEqual(result.pyroRankOne, [[[23,26]], [[14,17]]])
   assert.equal(result.funeral.every(r => r.length === 1), true)
   assert.equal(result.funeral[1][0][0] > result.funeral[2][0][0], true)
   assert.equal(result.fist.length, 1); assert.equal(result.barkhan.length, 1)
@@ -49,7 +50,7 @@ try {
   await page.getByRole('heading', { name: 'Crisol Escarlata', exact: true }).waitFor()
   await page.reload()
   await page.locator('.beta-class select').waitFor()
-  await page.locator('.beta-tabs button').nth(2).click()
+  await page.locator('.beta-tabs button').nth(1).click()
   await page.getByRole('heading', { name: 'Crisol Escarlata', exact: true }).waitFor()
   assert.equal(await controls.nth(1).inputValue(), '3')
   assert.equal(await page.getByLabel('Rango del definitivo (prueba manual)').inputValue(), '5')

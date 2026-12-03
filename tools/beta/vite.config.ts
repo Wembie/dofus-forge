@@ -6,7 +6,7 @@ import { existsSync, readFileSync, createReadStream } from 'node:fs'
 const root = resolve(process.cwd())
 const data = resolve(root, 'tools/beta/data')
 const languages = ['en', 'es', 'fr', 'pt']
-const required = ['version.json', 'spells-version.json', 'changes.json', 'class-names.json', 'passives.generated.ts', 'wasm/dofus_forge_optimizer.js', 'wasm/dofus_forge_optimizer_bg.wasm', ...languages.flatMap(lang => [`${lang}/dracorunes.json`, `${lang}/bellaphone-rules.json`])]
+const required = ['version.json', 'spells-version.json', 'changes.json', 'class-names.json', 'classes.generated.ts', 'passives.generated.ts', 'wasm/dofus_forge_optimizer.js', 'wasm/dofus_forge_optimizer_bg.wasm', ...[31564, 31565, 31566, 31569, 31571, 31573].map(id => `beta-runes/${id}.png`), ...languages.flatMap(lang => [`${lang}/dracorunes.json`, `${lang}/bellaphone-rules.json`])]
 if (existsSync(resolve(data, '.sync-in-progress')) || required.some(file => !existsSync(resolve(data, file)))) {
   throw new Error('Run pnpm fetch-beta before pnpm dev:beta')
 }
@@ -58,6 +58,9 @@ export default defineConfig({
       { find: '@/features/optimizer/useForge.ts', replacement: resolve(root, 'tools/beta/forge/useForge.ts') },
       { find: './useForge.ts', replacement: resolve(root, 'tools/beta/forge/useForge.ts') },
       { find: '@/lib/supabase.ts', replacement: resolve(root, 'tools/beta/noCloud.ts') },
+      { find: '@/features/passives/PassivesPanel.tsx', replacement: resolve(root, 'tools/beta/PassivesPanel.tsx') },
+      { find: '@/store/useCombatView.ts', replacement: resolve(root, 'tools/beta/combatView.ts') },
+      { find: './useCombatView.ts', replacement: resolve(root, 'tools/beta/combatView.ts') },
       { find: '@/engine/passives.ts', replacement: resolve(root, 'tools/beta/passives.ts') },
       { find: './passives.ts', replacement: resolve(root, 'tools/beta/passives.ts') },
       { find: './buildStore.ts', replacement: resolve(root, 'tools/beta/buildStore.ts') },

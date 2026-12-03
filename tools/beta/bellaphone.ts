@@ -80,3 +80,13 @@ export function projectBellaphone(spells: AppSpell[], rules: BellaphoneRules, sc
 export function scenarioBonus(rules: BellaphoneRules, scenario: Scenario): PassiveBonus {
   return scenario.aura ? rules.auras.find(a => a.lineage === scenario.lineage)?.bonus ?? {} : {}
 }
+
+export function hasPyrolysisContradiction(rules: BellaphoneRules): boolean {
+  return (rules.levels[33311] ?? []).some(level => {
+    const total = (radius: number) => level.effects.flatMap(effect => {
+      const hit = attackEffect(effect, { ...DEFAULT_SCENARIO, radius })
+      return hit ? [Math.max(hit.min, hit.max)] : []
+    }).reduce((sum, value) => sum + value, 0)
+    return total(3) > total(1)
+  })
+}

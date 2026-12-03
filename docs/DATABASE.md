@@ -5,6 +5,10 @@
 > **Estado:** Esquema actual; las migraciones incrementales están indicadas por función
 > **Repo:** público — este archivo no contiene credenciales, URLs de conexión ni API keys
 
+### Catálogo de clases oficiales — M170 (2026-12-03)
+
+Preparada `supabase/migrations/20261203000000_game_classes_catalog.sql`; **no aplicada a producción durante esta revisión**. Sustituye la lista fija de clases de `builds.class_slug` por una referencia al catálogo `game_classes`, de lectura pública y escritura reservada al proceso autorizado. Conserva las identidades actuales y permite registrar las siguientes con una actualización de datos. Aplicar una vez antes de habilitar la sincronización del workflow. [Circuito y comprobaciones](CLASS_CATALOG.md).
+
 ### Racha activa, cupo de builds y administradores — 0.4.29
 
 Aplicar `supabase/migrations/20261127030000_streak_build_capacity_and_admin_art.sql`
@@ -536,6 +540,21 @@ create table profiles (
 -- BUILDS
 -- ═══════════════════════════════════════════════════════════════
 
+create table game_classes (
+  slug text primary key check (slug ~ '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' and length(slug) <= 64),
+  breed_id integer not null unique check (breed_id between 1 and 9999)
+);
+grant all on public.game_classes to service_role;
+alter table game_classes enable row level security;
+revoke all on game_classes from anon, authenticated;
+grant select on game_classes to anon, authenticated;
+create policy game_classes_read on game_classes for select using (true);
+insert into game_classes (slug, breed_id) values
+  ('cra', 9), ('ecaflip', 6), ('eniripsa', 7), ('enutrof', 3), ('eliotrope', 16),
+  ('feca', 1), ('foggernaut', 15), ('forgelance', 20), ('huppermage', 17), ('iop', 8),
+  ('masqueraider', 14), ('osamodas', 2), ('ouginak', 18), ('pandawa', 12),
+  ('rogue', 13), ('sacrier', 11), ('sadida', 10), ('sram', 4), ('xelor', 5);
+
 create table builds (
   id              uuid primary key default gen_random_uuid(),
   user_id         uuid not null references profiles(id) on delete cascade,
@@ -543,11 +562,7 @@ create table builds (
   description     text,
   slug            text unique,
   game_version    text not null,  -- ej. '3.6.11.15' (public/data/version.json), sin default: siempre explícito
-  class_slug      text not null check (class_slug in (
-    'cra','ecaflip','eniripsa','enutrof','eliotrope','feca','foggernaut',
-    'forgelance','huppermage','iop','masqueraider','osamodas','ouginak','pandawa',
-    'rogue','sacrier','sadida','sram','xelor'
-  )),
+  class_slug      text not null references game_classes(slug),
   gender          text not null default 'male' check (gender in ('male','female')),
   level           smallint not null default 200 check (level between 1 and 200),
   visibility      build_visibility not null default 'private',
@@ -978,6 +993,8 @@ admin update" igual bloquea el update de alguien que no sea admin).
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant select on all tables in schema public to anon;
+revoke all on table public.game_classes from anon, authenticated;
+grant select on table public.game_classes to anon, authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 ```
 

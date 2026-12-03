@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { extractEffects, checkedVersion, passiveSpellRefs } from '../fetch-passives.ts'
+import { betaPassiveEffects, extractEffects, checkedVersion, passiveSpellRefs, type GeneratedEffect } from '../fetch-passives.ts'
 
 type Ref = Record<string, unknown>
 const map = (rows: Ref[]) => new Map(rows.map(r => [Number(r.id), r]))
@@ -39,6 +39,14 @@ const effects = map([
 const texts = { 1: '#1% final damage', 2: '-#1% final damage', 3: '-#1 AP', 4: '#1% Resistance', 5: 'x#1% damage sustained', 6: 'shield' }
 
 describe('fetch-passives extractEffects', () => {
+  it('uses the beta Turquoise critical-hit buff grade without changing other passives', () => {
+    const registration: GeneratedEffect = { stat: 'finalDamagePercent', value: 1, maxStack: 1, duration: 3, spell: 5952, grade: 1 }
+    const trigger = { ...registration, maxStack: 10, grade: 2 }
+    const raw = [registration, trigger]
+    expect(betaPassiveEffects(739, raw)).toEqual([trigger, registration])
+    expect(betaPassiveEffects(694, raw)).toBe(raw)
+    expect(raw).toEqual([registration, trigger])
+  })
   const out = extractEffects(100, spells, levels, effects, texts)
 
   it('follows cast-spell effects and keeps the bearer\'s stat effects, deduplicated', () => {

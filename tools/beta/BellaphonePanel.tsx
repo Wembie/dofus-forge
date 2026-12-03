@@ -5,7 +5,7 @@ import { useDataStore } from '../../src/store/dataStore.ts'
 import { useCombatStats } from '../../src/store/useCombatStats.ts'
 import { useBuildStore } from './buildStore.ts'
 import { withPassives } from './passives.ts'
-import { projectBellaphone, scenarioBonus, type BellaphoneRules, type Scenario } from './bellaphone.ts'
+import { hasPyrolysisContradiction, projectBellaphone, scenarioBonus, type BellaphoneRules, type Scenario } from './bellaphone.ts'
 import { useBellaphone } from './bellaphoneStore.ts'
 
 export function BellaphonePanel() {
@@ -54,7 +54,7 @@ export function BellaphonePanel() {
       </div>
       {aura && <details open><summary>{aura.name}</summary><p className="beta-game-description">{aura.description}</p><ul>{aura.effects.map(text => <li key={text}>{text}</li>)}</ul></details>}
       <p className="beta-notice">{t('beta_bella_limits')}</p>
-      <p>{t('beta_bella_pyro_note')}</p>
+      {hasPyrolysisContradiction(rules) && <p>{t('beta_bella_pyro_note')}</p>}
     </section>
     <SpellsPanel classSpells={spells} combatStats={stats} />
   </div>

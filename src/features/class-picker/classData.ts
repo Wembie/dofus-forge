@@ -1,4 +1,5 @@
 import type { DofusClass } from '@/engine/types.ts'
+import { GAME_CLASSES } from '../../data/classes.generated.ts'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -11,40 +12,27 @@ export type ClassInfo = {
   breed:     number   // game breed id
   imageUrl:  string   // male portrait
   imageFUrl: string   // female portrait
+  profileAvatars: boolean
 }
 
-function cls(id: DofusClass, name: string, element: Element, breed: number): ClassInfo {
-  return {
-    id,
-    name,
-    element,
-    breed,
-    imageUrl:  `${BASE}data/classes/${id}.webp`,
-    imageFUrl: `${BASE}data/classes/${id}-f.webp`,
-  }
+// Curated presentation only: a missing entry never excludes a game class.
+const PRESENTATION: Record<string, Element> = {
+  cra: 'air', ecaflip: 'fire', eniripsa: 'water', enutrof: 'fire', eliotrope: 'multi',
+  feca: 'earth', foggernaut: 'neutral', forgelance: 'earth', huppermage: 'multi', iop: 'earth',
+  masqueraider: 'earth', osamodas: 'air', ouginak: 'earth', pandawa: 'water', rogue: 'fire',
+  sacrier: 'neutral', sadida: 'earth', sram: 'air', xelor: 'air',
 }
 
-export const CLASS_DATA: ClassInfo[] = [
-  cls('cra',          'Cra',          'air',     9),
-  cls('ecaflip',      'Ecaflip',      'fire',    6),
-  cls('eniripsa',     'Eniripsa',     'water',   7),
-  cls('enutrof',      'Enutrof',      'fire',    3),
-  cls('eliotrope',    'Eliotrope',    'multi',   16),
-  cls('feca',         'Feca',         'earth',   1),
-  cls('foggernaut',   'Foggernaut',   'neutral', 15),
-  cls('forgelance',   'Forgelance',   'earth',   20),
-  cls('huppermage',   'Huppermage',   'multi',   17),
-  cls('iop',          'Iop',          'earth',   8),
-  cls('masqueraider', 'Masqueraider', 'earth',   14),
-  cls('osamodas',     'Osamodas',     'air',     2),
-  cls('ouginak',      'Ouginak',      'earth',   18),
-  cls('pandawa',      'Pandawa',      'water',   12),
-  cls('rogue',        'Rogue',        'fire',    13),
-  cls('sacrier',      'Sacrier',      'neutral', 11),
-  cls('sadida',       'Sadida',       'earth',   10),
-  cls('sram',         'Sram',         'air',     4),
-  cls('xelor',        'Xelor',        'air',     5),
-]
+export function classCatalog(rows: readonly { id: string; name: string; breed: number }[]): ClassInfo[] {
+  return rows.map(row => {
+    const curated = Object.prototype.hasOwnProperty.call(PRESENTATION, row.id)
+    const extension = curated ? 'webp' : 'png'
+    return { ...row, id: row.id as DofusClass, element: curated ? PRESENTATION[row.id] : 'multi', profileAvatars: curated,
+      imageUrl: `${BASE}data/classes/${row.id}.${extension}`, imageFUrl: `${BASE}data/classes/${row.id}-f.${extension}` }
+  })
+}
+
+export const CLASS_DATA = classCatalog(GAME_CLASSES)
 
 export const ELEMENT_COLORS: Record<Element, string> = {
   earth:   'border-forge-earth   text-forge-earth',

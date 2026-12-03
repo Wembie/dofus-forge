@@ -26,6 +26,9 @@ import { checkedVersion } from './lib/safety.ts'
 import { createGunzip } from 'node:zlib'
 import { bellaphoneRules } from './lib/bellaphone.ts'
 import { ULTIMATES } from '../tools/beta/bellaphone.ts'
+import { pathToFileURL } from 'node:url'
+import { GAME_CLASSES } from '../src/data/classes.generated.ts'
+import { CLASS_SCHEMA, gameClasses, renderClasses } from './lib/classes.ts'
 
 const LANGS    = ['en', 'es', 'fr', 'pt'] as const
 const BETA = process.argv.includes('--beta')
@@ -40,28 +43,6 @@ const ELEMENT_OF: Record<number, AppSpellElement> = {
   4: 'air',
 }
 
-const CLASS_SLUG: Record<string, string> = {
-  Feca:          'feca',
-  Osamodas:      'osamodas',
-  Enutrof:       'enutrof',
-  Sram:          'sram',
-  Xelor:         'xelor',
-  Ecaflip:       'ecaflip',
-  Eniripsa:      'eniripsa',
-  Iop:           'iop',
-  Cra:           'cra',
-  Sadida:        'sadida',
-  Sacrier:       'sacrier',
-  Pandawa:       'pandawa',
-  Rogue:         'rogue',
-  Masqueraider:  'masqueraider',
-  Foggernaut:    'foggernaut',
-  Eliotrope:     'eliotrope',
-  Huppermage:    'huppermage',
-  Ouginak:       'ouginak',
-  Forgelance:    'forgelance',
-  Bellaphone:    'bellaphone',
-}
 
 export type AppSpellElement = 'earth' | 'fire' | 'water' | 'air' | 'neutral' | 'mixed'
 
@@ -633,6 +614,7 @@ function renderEffectLabel(
 async function main() {
   const versionFile      = join(DATA_DIR, 'version.json')
   const spellVersionFile = join(DATA_DIR, 'spells-version.json')
+  const classCatalogFile = BETA ? join(DATA_DIR, 'classes.generated.ts') : join(process.cwd(), 'src/data/classes.generated.ts')
 
   let gameVersion: string
   if (existsSync(versionFile)) {
@@ -642,7 +624,7 @@ async function main() {
     gameVersion = checkedVersion(meta.version)
   }
 
-  if (!FORCE && existsSync(spellVersionFile) && (!BETA || LANGS.every(lang => existsSync(join(DATA_DIR, lang, 'bellaphone-rules.json'))))) {
+  if (!FORCE && existsSync(classCatalogFile) && readFileSync(classCatalogFile, 'utf8').includes(`"schema":${CLASS_SCHEMA},"gameVersion":"${gameVersion}","channel":"${BETA ? 'dofus3beta' : 'dofus3'}"`) && existsSync(spellVersionFile) && (!BETA || LANGS.every(lang => existsSync(join(DATA_DIR, lang, 'bellaphone-rules.json'))))) {
     const sv = (JSON.parse(readFileSync(spellVersionFile, 'utf-8')) as { gameVersion: string }).gameVersion
     if (sv === gameVersion) {
       console.log(`Spell data up to date (${gameVersion}). Pass --force to refresh.`)
@@ -746,13 +728,9 @@ async function main() {
   // Resolve breed -> classSlug using English names
   const enRaw     = await download(`${base}/en.json`)
   const enEntries = (enRaw as Record<string, unknown>).entries as Record<string, string>
-  const breedSlugMap = new Map<number, string>()
-  for (const [breedId, breed] of breeds) {
-    const name = t(enEntries, Number(breed.shortNameId as unknown))
-    const slug = CLASS_SLUG[name]
-    if (slug) breedSlugMap.set(breedId, slug)
-    else console.warn(`  Unknown breed "${name}" (id=${breedId}) — skipping`)
-  }
+  const previousClasses = BETA && existsSync(classCatalogFile) ? (await import(pathToFileURL(classCatalogFile).href)).GAME_CLASSES : GAME_CLASSES
+  const classes = gameClasses(breeds, enEntries, previousClasses)
+  const breedSlugMap = new Map(classes.map(row => [row.breed, row.id]))
 
   // Collect all needed iconIds across all classes + common spells
   const neededIconIds = new Set<number>()
@@ -934,6 +912,8 @@ async function main() {
   }
 
   writeFileSync(join(DATA_DIR, 'class-names.json'), JSON.stringify(classNames, null, 2), 'utf-8')
+  for (const row of classes) for (const lang of LANGS) if (!classNames[row.id]?.[lang]) throw new Error(`Missing class name: ${row.id}/${lang}`)
+  writeFileSync(classCatalogFile, renderClasses(classes, gameVersion, BETA ? 'dofus3beta' : 'dofus3'), 'utf-8')
   console.log(`  class-names.json written — ${Object.keys(classNames).length} classes`)
 
   writeFileSync(spellVersionFile, JSON.stringify({ gameVersion, generatedAt: new Date().toISOString() }), 'utf-8')

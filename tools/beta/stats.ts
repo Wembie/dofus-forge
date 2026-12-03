@@ -1,5 +1,6 @@
 import { computeStats as baseComputeStats } from '../../src/engine/stats.ts'
 import type { BuildInput, ItemEffect, StatBlock } from '../../src/engine/types.ts'
+import { primordialStatsInput } from './primordial.ts'
 
 export type BetaCaps = { ap: number; mp: number; range: number; summons: number }
 export type BetaStats = StatBlock & { betaCaps: BetaCaps }
@@ -29,7 +30,7 @@ export function computeStats(input: BuildInput): BetaStats {
     if (tier != null) effects.push(...set.bonuses[tier])
   }
   const betaCaps = effectCaps(effects)
-  const result = baseComputeStats(input)
+  const result = baseComputeStats(primordialStatsInput(input))
   for (const stat of Object.keys(CAP_KEYS)) delete result.unknownStats[stat]
   return { ...result, ap: Math.min(result.apRaw, betaCaps.ap), mp: Math.min(result.mpRaw, betaCaps.mp), range: Math.min(result.rangeRaw, betaCaps.range), summons: Math.min(result.summons, betaCaps.summons), betaCaps }
 }

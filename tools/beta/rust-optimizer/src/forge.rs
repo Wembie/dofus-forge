@@ -539,12 +539,20 @@ impl RuneMemo {
     }
 }
 
+struct SetGrant {
+    id: i64,
+    native: Vec60,
+    passive: Vec60,
+    effects: Vec<ItemEffect>,
+}
+
 pub struct Forge {
     items: Vec<Item>,
     catalog: Vec<CatalogItem>,
     set_data: Vec<SetData>,
     set_bonus: Vec<Vec<Vec60>>,               // [set][piece count] -> best reached tier
     set_caps: Vec<Vec<[i64; 4]>>,
+    set_grants: Vec<Option<SetGrant>>,
     set_members: Vec<Vec<(i32, Vec<usize>)>>, // [set] -> (item, free slots holding it in their pool)
     set_rank: Vec<usize>,                     // useful sets, most valuable for this order first
     alloy_pool: Vec<[i32; NSLOT]>,            // best set combinations, restart points for stalled islands
@@ -675,6 +683,10 @@ impl Forge {
 
         // Items
         let passive_by_id: HashMap<i64, &Vec<ItemEffect>> = config.passive_effects.iter().map(|p| (p.id, &p.effects)).collect();
+        let set_grants = sets.iter().enumerate().map(|(st, set)| set.dofus_id.map(|id| {
+            let effects = passive_by_id.get(&id).map(|effects| (*effects).clone()).unwrap_or_default();
+            SetGrant { id, native: set_bonus[st][2], passive: dense(&raw_effects_block(&effects, false)), effects }
+        })).collect();
         let items: Vec<Item> = catalog
             .iter()
             .map(|it| {
@@ -812,6 +824,7 @@ impl Forge {
             set_data,
             set_bonus,
             set_caps,
+            set_grants,
             set_members: vec![Vec::new(); sets.len()],
             set_rank: Vec::new(),
             alloy_pool: Vec::new(),
@@ -1554,6 +1567,16 @@ impl Forge {
         let mut max_pieces = 0usize;
         for &(st, n) in &set_counts[..set_len] {
             add_into(&mut pre, &self.set_bonus[st][n]);
+            if n >= 2 {
+                if let Some(grant) = &self.set_grants[st] {
+                    let equipped = g.iter().any(|&i| i >= 0 && self.items[i as usize].identity_id == grant.id);
+                    if equipped {
+                        for (value, bonus) in pre.iter_mut().zip(grant.native) { *value -= bonus; }
+                    } else {
+                        add_into(&mut pre, &grant.passive);
+                    }
+                }
+            }
             max_pieces = max_pieces.max(n);
         }
         for i in ELEM_DMG_FIRST..=ELEM_DMG_LAST {
@@ -2347,12 +2370,33 @@ impl Forge {
             chance: ev.alloc[4],
             agility: ev.alloc[5],
         };
+        let mut result_sets = self.set_data.clone();
+        let worn = self.worn(g, NSLOT);
+        for &(st, n) in &worn.sets[..worn.set_len] {
+            if n < 2 { continue; }
+            if let Some(grant) = &self.set_grants[st] {
+                let equipped = g.iter().any(|&i| i >= 0 && self.items[i as usize].identity_id == grant.id);
+                if equipped {
+                    let native = self.set_data[st].bonuses.get("2").cloned().unwrap_or_default();
+                    for (tier, effects) in result_sets[st].bonuses.iter_mut() {
+                        if tier.parse::<usize>().unwrap_or(0) < 2 { continue; }
+                        for effect in effects {
+                            let amount: i64 = native.iter().filter(|e| e.stat == effect.stat).map(|e| e.value()).sum();
+                            effect.min -= amount;
+                            if effect.max != 0 { effect.max -= amount; }
+                        }
+                    }
+                } else {
+                    items.push(EquippedItem { ankama_id: grant.id, effects: grant.effects.clone(), set_id: None, slot: "dofus".into() });
+                }
+            }
+        }
         let mut stats = compute_stats(&BuildInput {
             level: self.level,
             allocated: allocated.clone(),
             scrolled: self.scrolled.clone(),
             items,
-            sets: &self.set_data,
+            sets: &result_sets,
             rune_effects,
         });
         if self.item_stat_caps {
@@ -2438,6 +2482,29 @@ mod tests {
     }
 
     #[test]
+    fn primordial_native_bonus_and_passive_count_once_with_or_without_the_dofus() {
+        let catalog = vec![item(1, "hat", Some(1122), vec![]), item(2, "cape", Some(1122), vec![]), item(3, "boots", Some(1122), vec![]), item(739, "dofus", None, vec![effect("% Critical", 10)])];
+        let set = CatalogSet { dofus_id: Some(739), ankama_id: 1122, items: vec![1, 2, 3], bonuses: HashMap::from([("2".into(), vec![effect("% Critical", 10)]), ("3".into(), vec![effect("% Critical", 10), effect("AP", 1)])]) };
+        for three in [false, true] {
+            for dofus in [false, true] {
+                let mut cfg = config(vec![cond("critChance", 10, 1), cond("damage", 7, 1)], &[]);
+                cfg.transcendence = false;
+                cfg.passive_effects = vec![passive(739, vec![effect("Damage", 7)])];
+                let mut build = base(1);
+                build.equipped = HashMap::from([("hat".into(), 1), ("cape".into(), 2)]);
+                if three { build.equipped.insert("boots".into(), 3); }
+                if dofus { build.equipped.insert("dofus1".into(), 739); }
+                let forge = Forge::new(cfg, catalog.clone(), vec![set.clone()], build, 7);
+                let result = forge.to_result(&forge.fixed);
+                forge.verify(&result).unwrap();
+                assert_eq!(result.stats.crit_chance, 10);
+                assert_eq!(result.stats.damage, 7);
+                assert_eq!(result.stats.ap_raw, 6 + i64::from(three));
+            }
+        }
+    }
+
+    #[test]
     fn converted_variants_share_set_ring_uniqueness_and_bans() {
         let original = item(1, "ring", Some(9), vec![effect("Strength", 20)]);
         let mut variant = item(2, "ring", Some(9), vec![effect("Agility", 20)]);
@@ -2446,7 +2513,7 @@ mod tests {
         let mut cfg = config(vec![cond("agility", 1, 1)], &["ring1", "ring2"]);
         cfg.transcendence = false;
         cfg.prune = false;
-        let set = CatalogSet { ankama_id: 9, items: vec![1], bonuses: HashMap::new() };
+        let set = CatalogSet { dofus_id: None, ankama_id: 9, items: vec![1], bonuses: HashMap::new() };
         let forge = Forge::new(cfg.clone(), vec![original.clone(), variant.clone()], vec![set], base(1), 7);
         let mut genes = [-1; NSLOT]; genes[RING1] = 0; genes[RING2] = 1;
         assert!(!forge.valid(&genes));
@@ -2513,7 +2580,7 @@ mod tests {
         let mut hat = item(1, "hat", Some(9), vec![effect("MP", 4), effect("Range", 6), effect("Summons", 5)]);
         hat.stat_caps = Some([12, 6, 6, 6]);
         let cape = item(2, "cape", Some(9), vec![]);
-        let set = CatalogSet { ankama_id: 9, items: vec![1, 2], bonuses: HashMap::from([("2".into(), vec![effect("MP Max.", 2), effect("Range Max.", 2), effect("Summons Max.", 2)])]) };
+        let set = CatalogSet { dofus_id: None, ankama_id: 9, items: vec![1, 2], bonuses: HashMap::from([("2".into(), vec![effect("MP Max.", 2), effect("Range Max.", 2), effect("Summons Max.", 2)])]) };
         let mut b = base(1); b.equipped = HashMap::from([("hat".into(), 1), ("cape".into(), 2)]);
         let forge = Forge::new(config(vec![cond("mp", 2, 1)], &[]), vec![hat, cape], vec![set], b, 7);
         let r = &forge.results()[0];
@@ -2575,7 +2642,7 @@ mod tests {
         ];
         let mut bonuses = HashMap::new();
         bonuses.insert("2".to_string(), vec![effect("Power", 40), effect("MP", 4)]);
-        let sets = vec![CatalogSet { ankama_id: 9, items: vec![1, 2], bonuses }];
+        let sets = vec![CatalogSet { dofus_id: None, ankama_id: 9, items: vec![1, 2], bonuses }];
         let stats: Vec<StatConfig> = FIELDS.iter().map(|f| cond(f, 0, 1)).collect();
         let mut cfg = config(stats, &["hat", "cape", "ring1"]);
         cfg.transcendence = true;
@@ -2619,7 +2686,7 @@ mod tests {
         ];
         let mut bonuses = HashMap::new();
         bonuses.insert("3".to_string(), vec![effect("Vitality", 1000)]);
-        let sets = vec![CatalogSet { ankama_id: 1, items: vec![101, 102, 103], bonuses }];
+        let sets = vec![CatalogSet { dofus_id: None, ankama_id: 1, items: vec![101, 102, 103], bonuses }];
         let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "cape", "amulet"]), items, sets, base(1), 7);
         let best = &run(&mut f, 30)[0];
         assert_eq!(get_stat(&best.stats, "vitality"), 1150);
@@ -2725,7 +2792,7 @@ mod tests {
         // A set ring is worn once, so the Range ring cannot simply be doubled.
         let with_range = item(1, "ring", Some(5), vec![effect("Range", 1)]);
         let bare = item(2, "ring", None, vec![effect("Strength", 1)]);
-        let sets = vec![CatalogSet { ankama_id: 5, items: vec![1], bonuses: HashMap::new() }];
+        let sets = vec![CatalogSet { dofus_id: None, ankama_id: 5, items: vec![1], bonuses: HashMap::new() }];
         let mut cfg = config(vec![cond("range", 2, 100)], &["ring1", "ring2"]);
         cfg.exo = ExoConfig { ap: false, mp: false, range: true, only_on_ring: true, max_count: 1 };
         let mut f = Forge::new(cfg, vec![with_range, bare], sets, base(1), 9);
@@ -2955,7 +3022,7 @@ mod tests {
         let loose = item(3, "cape", None, vec![effect("Vitality", 40)]);
         let mut bonuses = HashMap::new();
         bonuses.insert("2".to_string(), vec![effect("Vitality", 500)]);
-        let sets = vec![CatalogSet { ankama_id: 77, items: vec![1, 2], bonuses }];
+        let sets = vec![CatalogSet { dofus_id: None, ankama_id: 77, items: vec![1, 2], bonuses }];
         let mut cfg = config(vec![cond("vitality", 0, 1)], &["hat", "cape"]);
         cfg.required_items = vec![1];
         let f = Forge::new(cfg, vec![pinned, partner, loose], sets, base(1), 2);
@@ -2999,7 +3066,7 @@ mod tests {
         items.iter_mut().for_each(|it| it.level = 1);
         let mut bonuses = HashMap::new();
         bonuses.insert("2".to_string(), vec![effect("Vitality", 500)]);
-        let sets = vec![CatalogSet { ankama_id: 5, items: vec![1, 2], bonuses }];
+        let sets = vec![CatalogSet { dofus_id: None, ankama_id: 5, items: vec![1, 2], bonuses }];
         let mut cfg = config(vec![cond("vitality", 0, 1)], &["hat", "cape"]);
         cfg.islands = 1;
         let mut f = Forge::new(cfg, items, sets, base(1), 4);
@@ -3109,7 +3176,7 @@ mod tests {
         items.iter_mut().for_each(|it| it.level = 1);
         let mut bonuses = HashMap::new();
         bonuses.insert("2".to_string(), vec![effect("Vitality", 1)]);
-        let sets = vec![CatalogSet { ankama_id: 9, items: vec![3], bonuses }];
+        let sets = vec![CatalogSet { dofus_id: None, ankama_id: 9, items: vec![3], bonuses }];
         let f = Forge::new(config(vec![cond("vitality", 0, 1), cond("strength", 0, 1)], &["hat", "ring1", "ring2"]), items, sets, base(1), 3);
         let ids = |s: usize| -> Vec<i64> { f.pools[s].iter().map(|&i| f.items[i as usize].ankama_id).collect() };
         assert_eq!(ids(0), vec![1, 3]);

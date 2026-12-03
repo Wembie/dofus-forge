@@ -21,6 +21,8 @@
     "fetch-passives": "tsx scripts/fetch-passives.ts",
     "fetch-legendary-pets": "tsx scripts/fetch-legendary-pets.ts",
     "fetch-images": "tsx scripts/fetch-images.ts",
+    "check:classes": "tsx scripts/check-game-classes.ts",
+    "sync-game-classes": "tsx scripts/sync-game-classes.ts",
     "sync-item-images": "tsx scripts/sync-item-images.ts",
     "og:pregenerate": "tsx scripts/og-pregenerate.ts",
     "extract-characters": "python scripts/extract-characters.py",

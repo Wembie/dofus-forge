@@ -16,7 +16,7 @@
 .beta-stats { align-self: start; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
 .beta-class { max-width: 260px; margin-bottom: 20px; }
 .beta-dracos h2, .beta-content h2 { font-size: 22px; color: var(--gold); margin-bottom: 12px; }
-.beta-rune-description { display: flex; align-items: center; gap: 16px; white-space: pre-line; margin: 18px 0; }
+.beta-rune-description { white-space: pre-line; margin: 18px 0; font-size: 13px; color: var(--ink-muted); }
 .beta-rune-description img { flex: 0 0 48px; }
 .beta-notice { padding: 12px; border-left: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); margin: 16px 0; }
 .beta-error { color: var(--fire); padding: 16px; }
@@ -41,5 +41,58 @@
 .beta-scenario-toggles label { flex-direction: row; align-items: center; }
 .beta-scenario input[type=number] { width: 90px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-panel); }
 .beta-game-description { white-space: pre-line; }
+.beta-draco-heading p { color: var(--ink-muted); font-size: 14px; line-height: 1.6; }
+.beta-draco-heading h2 { margin: 2px 0 6px; font: 600 30px 'Alegreya', serif; }
+.beta-draco-help { margin: 16px 0 22px; }
+.beta-draco-help summary { display: flex; align-items: center; gap: 8px; color: var(--gold); }
+.beta-dracos summary { cursor: pointer; }
+.beta-draco-help ol { list-style: decimal; padding: 12px 0 0 24px; font-size: 14px; line-height: 1.7; }
+.beta-draco-help p { font-size: 13px; line-height: 1.6; }
+.beta-draco-empty { border: 1px dashed var(--line); border-radius: 8px; padding: 28px 20px; }
+.beta-draco-empty h3 { color: var(--ink); margin-bottom: 6px; }
+.beta-draco-empty p { color: var(--ink-muted); }
+.beta-draco-step { min-width: 0; margin: 22px 0; padding: 0; border: 0; }
+.beta-draco-step legend, .beta-draco-preview h3 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+.beta-draco-step > label { color: var(--ink-muted); margin-bottom: 6px; }
+.beta-draco-step > select { width: 100%; }
+.beta-draco-item { display: flex; align-items: center; gap: 12px; margin-top: 14px; min-width: 0; }
+.beta-draco-item img, .beta-draco-choice img { object-fit: contain; flex-shrink: 0; }
+.beta-draco-item p, .beta-draco-applied p, .beta-draco-actions p { font-size: 12px; line-height: 1.6; color: var(--ink-muted); margin-top: 4px; }
+.beta-draco-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.beta-dracos .beta-draco-choice { position: relative; flex-direction: row; align-items: center; gap: 10px; min-height: 78px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.beta-dracos .beta-draco-choice.is-selected { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 7%, transparent); }
+.beta-draco-choice:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.beta-draco-choice span { min-width: 0; overflow-wrap: anywhere; }
+.beta-draco-choice strong { font-size: 13px; display: block; }
+.beta-draco-choice small { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+.beta-draco-choice input { accent-color: var(--gold); flex-shrink: 0; }
+.beta-draco-applied { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid var(--gold); border-radius: 8px; margin: 20px 0; }
+.beta-draco-applied svg { flex-shrink: 0; margin-top: 3px; color: var(--gold); }
+.beta-draco-applied strong { font-size: 14px; }
+.beta-draco-preview { padding-top: 18px; border-top: 1px solid var(--line); }
+.beta-draco-summary { font-size: 13px; color: var(--ink-muted); margin-bottom: 12px; }
+.beta-draco-preview > .beta-table-scroll td:last-child { color: var(--gold); font-weight: 600; }
+.beta-draco-preview td { font-variant-numeric: tabular-nums; }
+.beta-draco-preview details { font-size: 12px; color: var(--ink-muted); }
+.beta-draco-incompatible { font-size: 14px; line-height: 1.6; padding: 12px 14px; border-left: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 5%, transparent); }
+.beta-draco-actions { margin-top: 22px; }
+.beta-draco-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+.beta-dracos .beta-draco-apply { background: var(--gold); color: var(--surface-panel); border-color: var(--gold); font-weight: 600; }
+.beta-dracos .beta-draco-apply:hover { color: var(--surface-panel); filter: brightness(1.08); }
+.runes-extra { padding-top: 18px; }
+.beta-dracos label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.beta-dracos select { border: 1px solid var(--line); background: var(--surface-panel); border-radius: 6px; padding: 8px 12px; color: var(--ink); min-height: 44px; max-width: 100%; }
+.beta-dracos :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.beta-draco-intro, .beta-draco-piece-note { font-size: 13px; line-height: 1.6; color: var(--ink-muted); }
+.runes-dialog.has-extra-tab .runes-head { flex-wrap: wrap; }
+.runes-dialog.has-extra-tab .view-switch-control { max-width: 100%; flex-wrap: wrap; gap: 2px; }
+.runes-dialog.has-extra-tab .view-switch-control button { min-height: 40px; }
+@media (max-width: 540px) { .runes-dialog.has-extra-tab .view-switch-control { width: 100%; margin-left: 0; } .runes-dialog.has-extra-tab .view-switch-control button { flex: 1 1 auto; padding-inline: 9px; } }
+.beta-draco-weapon { margin: 16px 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+.beta-draco-weapon p { font-size: 13px; color: var(--ink-muted); margin: 8px 0; }
+.beta-draco-weapon label { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-size: 13px; }
+.beta-draco-weapon select { min-height: 44px; background: var(--surface-panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+@media (max-width: 540px) { .beta-draco-choices { grid-template-columns: 1fr; } .beta-draco-actions button { width: 100%; } .beta-content { padding: 16px; } }
+@media (max-width: 540px) { .beta-app .workshop-dofus-row { flex-wrap: wrap; justify-content: flex-start; } }
 @media (max-width: 900px) { .beta-app { padding: 16px; } .beta-layout { grid-template-columns: 1fr; } .beta-stats { position: static; max-height: none; } .beta-change-list { columns: 1; } }
 @media (max-width: 900px) { .beta-content .absolute.z-30.pointer-events-none { display: none; } }

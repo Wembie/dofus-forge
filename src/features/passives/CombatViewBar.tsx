@@ -9,9 +9,11 @@ import './passives.css'
 
 /** Equipped items with at least one active passive control, plus the
  * companion's legendary bonus when it's set and actually modeled. */
-function useActivePassiveCount(): number {
+function useActivePassiveCount(extraItemIds: readonly number[]): number {
   return useBuildStore(s => {
-    const items = Object.values(s.equipped).filter(id =>
+    const equipped = Object.values(s.equipped)
+    const sources = extraItemIds.length ? [...new Set([...equipped, ...extraItemIds])] : equipped
+    const items = sources.filter(id =>
       id != null && (ITEM_PASSIVES.get(id) ?? []).some(c => (s.passives[c.id] ?? 0) > 0),
     ).length
     const pick = s.equipped.companion ? s.legendaryBonus : null
@@ -32,12 +34,12 @@ function goToPassives() {
  * a passive. `showEdit` adds a shortcut to the passives panel when it is on
  * the same screen (desktop).
  */
-export function CombatViewBar({ showEdit = false }: { showEdit?: boolean }) {
+export function CombatViewBar({ showEdit = false, extraItemIds = [] }: { showEdit?: boolean; extraItemIds?: readonly number[] }) {
   const { t } = useTranslation()
   const combat = useCombatView()
   const hasPassives = useHasPassives()
-  const active = useActivePassiveCount()
-  if (!hasPassives) return null
+  const active = useActivePassiveCount(extraItemIds)
+  if (!hasPassives && !extraItemIds.some(id => ITEM_PASSIVES.has(id))) return null
 
   return (
     <section aria-label={t('combat_view_title')} className={'view-switch' + (combat ? ' is-combat' : '')}>

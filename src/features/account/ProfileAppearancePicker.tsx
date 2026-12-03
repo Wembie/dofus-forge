@@ -224,7 +224,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                     </div>
                     {tab === 'avatars' ? (
                       <div className="appearance-filters">
-                        <label><span>{t('appearance_class')}</span><select aria-label={t('appearance_class')} value={classId} onChange={e => setClassId(e.target.value)}><option value="all">{t('appearance_all_classes')}</option>{CLASS_DATA.map(c => <option key={c.id} value={c.id}>{className(c.id)}</option>)}</select></label>
+                        <label><span>{t('appearance_class')}</span><select aria-label={t('appearance_class')} value={classId} onChange={e => setClassId(e.target.value)}><option value="all">{t('appearance_all_classes')}</option>{CLASS_DATA.filter(c => c.profileAvatars).map(c => <option key={c.id} value={c.id}>{className(c.id)}</option>)}</select></label>
                         <div className="appearance-gender-field"><span>{t('appearance_gender')}</span><div className="appearance-gender-options" role="group" aria-label={t('appearance_gender')}>
                           {([{ value: 'all', label: 'appearance_all_genders', icon: Users }, { value: 'male', label: 'gender_male', icon: Mars }, { value: 'female', label: 'gender_female', icon: Venus }] as const).map(({ value, label, icon: Icon }) => (
                             <button type="button" key={value} aria-label={t(label)} aria-pressed={gender === value} onClick={() => setGender(value)}><Icon size={18} aria-hidden="true" /></button>

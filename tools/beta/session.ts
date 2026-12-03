@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { buildSnapshotFromState } from '../../src/features/share/codec.ts'
 import { sanitizeSnapshot } from '../../src/engine/snapshot.ts'
 import { useBuildStore, useDracorunes } from './buildStore.ts'
-import { validDracorune, type DracoruneMap } from './dracorunes.ts'
+import { transformDracorune, validDracorune, type DracoruneMap } from './dracorunes.ts'
 import { useBellaphone, sanitizeScenario } from './bellaphoneStore.ts'
 
 const KEY = 'dofus-forge:beta-lab:v1'
@@ -33,7 +33,10 @@ export function restoreDocument(raw: unknown) {
     useDracorunes.setState({ applied: {} })
     useBuildStore.getState().applySnapshot(build)
     const state = useBuildStore.getState()
-    useDracorunes.setState({ applied: Object.fromEntries(Object.entries(applied).filter(([slot, v]) => state.equipped[slot as keyof typeof state.equipped] === v.itemId)) })
+    useDracorunes.setState({ applied: Object.fromEntries(Object.entries(applied).filter(([slot, v]) => {
+      const item = state._equipment.find(it => it.ankama_id === v.itemId)
+      return item && state.equipped[slot as keyof typeof state.equipped] === v.itemId && transformDracorune(item, state.runes[slot as keyof typeof state.runes] ?? {}, v.rune)
+    })) })
     state.setEquipment(state._equipment)
   } finally { restoring = false }
 }

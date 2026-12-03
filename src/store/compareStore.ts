@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { CHARACTERISTICS } from '@/engine/types.ts'
-import { DOFUS_CLASSES } from '@/engine/types.ts'
+import { isDofusClass } from '@/engine/types.ts'
 import type { DofusClass, AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine/types.ts'
 import { ALL_SLOTS, type BuildSnapshot, type SlotId, type RuneMap } from '@/store/buildStore.ts'
 import { computeStats } from '@/engine/stats.ts'
@@ -10,7 +10,7 @@ import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 
 function snapshotToStats(snap: BuildSnapshot, equipment: AppItem[], sets: AppSet[]): StatBlock | null {
-  if (!snap.c || !(DOFUS_CLASSES as readonly string[]).includes(snap.c)) return null
+  if (!isDofusClass(snap.c)) return null
 
   const allocated = Object.fromEntries(
     CHARACTERISTICS.map((c, i) => [c, snap.a[i] ?? 0])

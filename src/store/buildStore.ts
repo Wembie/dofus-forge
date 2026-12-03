@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { DofusClass, Characteristic, AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine/types.ts'
-import { CHARACTERISTICS } from '@/engine/types.ts'
+import { CHARACTERISTICS, isDofusClass } from '@/engine/types.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { pointCost, statBudget } from '@/engine/characteristics.ts'
 import { computeStats } from '@/engine/stats.ts'
@@ -248,7 +248,7 @@ export const useBuildStore = create<BuildState>((set) => {
     _equipment:        [],
     _sets:             [],
 
-    setClass:     (c)    => set(s => update({ selectedClass: c }, s)),
+    setClass:     (c)    => { if (isDofusClass(c)) set(s => update({ selectedClass: c }, s)) },
     // By code point: slicing UTF-16 could split an emoji and make the share
     // link encoder throw on every later change.
     setBuildName: (name) => set(s => update({ buildName: Array.from(name).slice(0, 60).join('') }, s)),
@@ -454,7 +454,7 @@ export const useBuildStore = create<BuildState>((set) => {
     applySnapshot: (input) => set(s => {
       const snap = sanitizeSnapshot(input)
       if (!snap) return s
-      const selectedClass = (snap.c || null) as DofusClass | null
+      const selectedClass = isDofusClass(snap.c) ? snap.c : null
       const buildName     = snap.n ?? ''
       const level         = Math.max(1, Math.min(200, snap.l))
       const gender: Gender = snap.g === 'f' ? 'female' : 'male'
