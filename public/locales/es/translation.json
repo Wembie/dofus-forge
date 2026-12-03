@@ -2806,5 +2806,8 @@
   "brand_og_reward_items": "Avatares, marcos y escenarios",
   "brand_og_planner": "Constructor de builds",
   "brand_og_optimizer": "Optimizador",
-  "brand_og_community": "Comunidad"
+  "brand_og_community": "Comunidad",
+  "fg_damage_filter_more": "Ver {{n}} más",
+  "fg_damage_filter_less": "Ocultar",
+  "fg_damage_notes_show": "Ver detalles"
 }

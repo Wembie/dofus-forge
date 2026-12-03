@@ -102,6 +102,7 @@ import {
   suggestedSpells,
   type DamageSpell,
 } from "@/features/optimizer/forgeDamage.ts";
+import type { ElemKey } from "@/features/spells/spellDamage.ts";
 import type { StatBlock } from "@/engine/types.ts";
 import { fmtRange } from "@/features/spells/spellCalc.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
@@ -352,12 +353,82 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
         .sort((a, b) => b.h.average - a.h.average),
     [forge.damageCatalog, stats, damage.hit],
   );
+  const [filterElement, setFilterElement] = useState<ElemKey | null>(null);
+  const [showRest, setShowRest] = useState(false);
+  const [openNotes, setOpenNotes] = useState<Set<number>>(new Set());
   if (!forge.spellsLoaded) return <p className="fg-lead">{t("fg_damage_loading")}</p>;
   const chosen = new Set(damage.spells);
   const set = (ids: number[]) => forge.setDamage({ spells: ids });
   const toggle = (id: number) => set(chosen.has(id) ? damage.spells.filter((x) => x !== id) : [...damage.spells, id]);
   const elements = DAMAGE_ELEMENTS.filter((e) => forge.damageCatalog.some((s) => s.elements.includes(e)));
   const picked = forge.damageChosen.length;
+  const pickElement = (e: ElemKey) => {
+    set(suggestedSpells(forge.damageCatalog, [e]));
+    setFilterElement((prev) => (prev === e ? null : e));
+    setShowRest(false);
+  };
+  const clearFilter = () => {
+    setFilterElement(null);
+    setShowRest(false);
+  };
+  const shown = filterElement ? rows.filter(({ s }) => s.elements.includes(filterElement)) : rows;
+  const rest = filterElement ? rows.filter(({ s }) => !s.elements.includes(filterElement)) : [];
+  const toggleNotes = (id: number) =>
+    setOpenNotes((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const renderRow = ({ s, h }: (typeof rows)[number]) => {
+    const notes = notesOf(s, stats);
+    const notesOpen = openNotes.has(s.spell.id);
+    return (
+      <li key={s.spell.id} className={chosen.has(s.spell.id) ? "is-on" : ""}>
+        <label className="fg-check">
+          <input type="checkbox" aria-label={s.spell.name} checked={chosen.has(s.spell.id)} onChange={() => toggle(s.spell.id)} />
+          {s.spell.image_url ? <img className="fg-damage-icon" src={s.spell.image_url} alt="" width={28} height={28} loading="lazy" /> : <i className="fg-damage-icon" />}
+          <span className="fg-damage-name">
+            <b>{s.spell.name}</b>
+            <small>
+              {s.elements.map((e) => (
+                <img key={e} src={statIconUrl(ELEMENT_ICON[e])} alt={t(`elem_${e}`)} title={t(`elem_${e}`)} width={13} height={13} />
+              ))}
+              <img src={statIconUrl("ap")} alt="" width={13} height={13} />
+              {t("fg_damage_ap", { n: s.ap })}
+              {" · "}
+              {h.crit && <img src={statIconUrl("crit")} alt="" width={13} height={13} />}
+              {h.crit ? t("fg_damage_crit_pct", { n: h.critPct }) : t("fg_damage_no_crit")}
+              {notes.length > 0 && (
+                <button
+                  type="button"
+                  className="fg-damage-notes-toggle"
+                  aria-expanded={notesOpen}
+                  aria-label={t(notesOpen ? "fg_damage_filter_less" : "fg_damage_notes_show")}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleNotes(s.spell.id);
+                  }}
+                >
+                  <ChevronDown size={12} className={notesOpen ? "is-open" : ""} aria-hidden="true" />
+                </button>
+              )}
+            </small>
+            {notes.length > 0 && notesOpen && <small className="fg-damage-notes">{notes.join(" · ")}</small>}
+          </span>
+          <span className="fg-damage-hit">
+            <small>{t("fg_damage_normal")}</small>
+            {hitRange(h.normal)}
+          </span>
+          <span className="fg-damage-hit is-crit">
+            <small>{t("fg_damage_crit")}</small>
+            {h.crit ? hitRange(h.crit) : "—"}
+          </span>
+        </label>
+      </li>
+    );
+  };
   return (
     <div className="fg-damage">
       <h4 id="fg-damage-hit">{t("fg_damage_hit")}</h4>
@@ -372,25 +443,26 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
       <div className="fg-damage-pick" role="group" aria-label={t("fg_damage_pick")}>
         <span>{t("fg_damage_pick")}</span>
         {forge.playedElements.length > 0 && (
-          <button className="fg-link" onClick={() => set(suggestedSpells(forge.damageCatalog, forge.playedElements))}>
+          <button className="fg-link" onClick={() => { set(suggestedSpells(forge.damageCatalog, forge.playedElements)); clearFilter(); }}>
             {t("fg_damage_pick_build")}
           </button>
         )}
         {elements.map((e) => (
           <button
             key={e}
-            className="fg-link"
+            className={"fg-link" + (filterElement === e ? " is-active" : "")}
+            aria-pressed={filterElement === e}
             aria-label={t("fg_damage_pick_only", { element: t(`elem_${e}`) })}
-            onClick={() => set(suggestedSpells(forge.damageCatalog, [e]))}
+            onClick={() => pickElement(e)}
           >
             <img src={statIconUrl(ELEMENT_ICON[e])} alt="" width={14} height={14} />
             {t(`elem_${e}`)}
           </button>
         ))}
-        <button className="fg-link" onClick={() => set(forge.damageCatalog.map((s) => s.spell.id))}>
+        <button className="fg-link" onClick={() => { set(forge.damageCatalog.map((s) => s.spell.id)); clearFilter(); }}>
           {t("fg_damage_pick_all")}
         </button>
-        <button className="fg-link" onClick={() => set([])}>
+        <button className="fg-link" onClick={() => { set([]); clearFilter(); }}>
           {t("fg_damage_pick_none")}
         </button>
       </div>
@@ -398,39 +470,16 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
         {picked ? t("fg_damage_count", { n: picked, total: forge.damageCatalog.length }) : t("fg_damage_none_picked")}
         {!forge.currentStats && ` · ${t("fg_damage_no_build")}`}
       </p>
-      <ul className="fg-damage-spells">
-        {rows.map(({ s, h }) => {
-          const notes = notesOf(s, stats);
-          return (
-            <li key={s.spell.id} className={chosen.has(s.spell.id) ? "is-on" : ""}>
-              <label className="fg-check">
-                <input type="checkbox" aria-label={s.spell.name} checked={chosen.has(s.spell.id)} onChange={() => toggle(s.spell.id)} />
-                {s.spell.image_url ? <img className="fg-damage-icon" src={s.spell.image_url} alt="" width={28} height={28} loading="lazy" /> : <i className="fg-damage-icon" />}
-                <span className="fg-damage-name">
-                  <b>{s.spell.name}</b>
-                  <small>
-                    {s.elements.map((e) => (
-                      <img key={e} src={statIconUrl(ELEMENT_ICON[e])} alt={t(`elem_${e}`)} title={t(`elem_${e}`)} width={13} height={13} />
-                    ))}
-                    {t("fg_damage_ap", { n: s.ap })}
-                    {" · "}
-                    {h.crit ? t("fg_damage_crit_pct", { n: h.critPct }) : t("fg_damage_no_crit")}
-                  </small>
-                  {notes.length > 0 && <small className="fg-damage-notes">{notes.join(" · ")}</small>}
-                </span>
-                <span className="fg-damage-hit">
-                  <small>{t("fg_damage_normal")}</small>
-                  {hitRange(h.normal)}
-                </span>
-                <span className="fg-damage-hit is-crit">
-                  <small>{t("fg_damage_crit")}</small>
-                  {h.crit ? hitRange(h.crit) : "—"}
-                </span>
-              </label>
-            </li>
-          );
-        })}
-      </ul>
+      <ul className="fg-damage-spells">{shown.map(renderRow)}</ul>
+      {rest.length > 0 && (
+        <>
+          <button type="button" className="fg-damage-rest-toggle" aria-expanded={showRest} onClick={() => setShowRest((x) => !x)}>
+            <ChevronDown size={14} className={showRest ? "is-open" : ""} aria-hidden="true" />
+            {t(showRest ? "fg_damage_filter_less" : "fg_damage_filter_more", { n: rest.length })}
+          </button>
+          {showRest && <ul className="fg-damage-spells fg-damage-spells-rest">{rest.map(renderRow)}</ul>}
+        </>
+      )}
       <p className="fg-lead">{t("fg_damage_rules")}</p>
       <MagesmithySummary forge={forge} />
     </div>
