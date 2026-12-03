@@ -23,7 +23,9 @@ try {
     b.setRune('hat', 'Strength', 10)
     return { id: hat.ankama_id, strength: useBuildStore.getState().stats.strength }
   })
-  await page.locator('.beta-tabs button').nth(1).click()
+  const itemButton = page.locator('.workshop-slot.has-item').first()
+  await itemButton.focus(); await page.keyboard.press('r')
+  await page.getByRole('tab', { name: /^Draco/i }).click()
   await page.locator('.beta-draco-choices input[value="air"]').check()
   await page.locator('.beta-dracos .beta-controls select').first().selectOption('earth')
   await page.locator('.beta-draco-actions button').click()
@@ -34,6 +36,8 @@ try {
   assert.equal(after.stats.strength, 0)
   assert.equal(after.stats.agility, initial.strength)
   assert.equal(after.applied.hat.itemId, initial.id)
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
   assert.equal(await page.locator('.beta-actions > button').nth(5).isDisabled(), false)
   await page.locator('.beta-actions > button').first().click()
   assert.equal(await page.evaluate(async () => (await import('/tools/beta/buildStore.ts')).useBuildStore.getState().stats.strength), initial.strength)
@@ -45,7 +49,7 @@ try {
   await page.locator('.beta-actions > button').nth(2).click()
   assert.match((await downloadEvent).suggestedFilename(), /^dofus-forge-beta-/)
   await page.locator('.beta-class select').selectOption('bellaphone')
-  await page.locator('.beta-tabs button').nth(2).click()
+  await page.locator('.beta-tabs button').nth(1).click()
   await page.waitForFunction(async () => (await import('/src/store/dataStore.ts')).useDataStore.getState().spells.get('bellaphone')?.spells.length === 44)
   for (const lang of ['en', 'fr', 'pt', 'es']) {
     await page.locator('.beta-header select').selectOption(lang)
@@ -54,10 +58,10 @@ try {
     assert.equal(await page.locator('.beta-class select').inputValue(), 'bellaphone')
     assert.equal(await page.evaluate(() => document.body.innerText.includes('beta_')), false)
   }
-  await page.locator('.beta-tabs button').nth(4).click()
+  await page.locator('.beta-tabs button').nth(3).click()
   assert.ok(await page.locator('.beta-change-list li').count() > 50)
   await page.setViewportSize({ width: 390, height: 844 })
-  for (let tab = 0; tab < 5; tab++) {
+  for (let tab = 0; tab < 4; tab++) {
     await page.locator('.beta-tabs button').nth(tab).click()
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)

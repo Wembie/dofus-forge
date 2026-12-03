@@ -63,6 +63,26 @@ describe('impossible magesmithy', () => {
 })
 
 describe('RuneModal', () => {
+  it('keeps its two standard tabs unless an extra item panel is provided', () => {
+    const props = { slotId: 'hat' as const, item: gear('hat', []), onClose: () => {} }
+    const { rerender } = render(<RuneModal {...props} />)
+    expect(screen.getAllByRole('tab')).toHaveLength(2)
+    rerender(<RuneModal {...props} extraTab={{ label: 'Extra item rule', content: <p>Item-specific content</p> }} />)
+    expect(screen.getAllByRole('tab')).toHaveLength(3)
+    fireEvent.click(screen.getByRole('tab', { name: 'Extra item rule' }))
+    expect(screen.getByRole('tabpanel').textContent).toContain('Item-specific content')
+    rerender(<RuneModal {...props} extraTab={{ label: 'Extra item rule', content: <p>Locked item</p>, locked: true }} />)
+    expect((screen.getByRole('tab', { name: /rune_tab_normal/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('tab', { name: /runes_transcendence/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('tabpanel').textContent).toBe('Locked item')
+  })
+  it('moves between enabled editor tabs with the keyboard', () => {
+    render(<RuneModal slotId="hat" item={gear('hat', [])} onClose={() => {}} />)
+    const normal = screen.getByRole('tab', { name: /rune_tab_normal/ })
+    normal.focus()
+    fireEvent.keyDown(normal, { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: /runes_transcendence/ }).getAttribute('aria-selected')).toBe('true')
+  })
   it('renders as a dialog in a portal with a scrollable body', () => {
     const item = {
       ankama_id: 1,

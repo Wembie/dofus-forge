@@ -13,7 +13,6 @@ import { CharacteristicsPanel } from '../../src/features/characteristics/Charact
 import { OPEN_CHARACTERISTICS_EVENT } from '../../src/features/characteristics/openCharacteristics.ts'
 import { Toaster } from '../../src/components/Toaster.tsx'
 import type { DofusClass } from '../../src/engine/types.ts'
-import { DracorunePanel, type RuneDescription } from './DracorunePanel.tsx'
 import { useBuildStore, useDracorunes } from './buildStore.ts'
 import { ForgeResultExtras, useBetaForge } from './forgeRuntime.tsx'
 import type { DracoruneKind } from './forgeCatalog.ts'
@@ -27,7 +26,7 @@ const SpellsPanel = lazy(() => import('./BellaphonePanel.tsx').then(m => ({ defa
 const OptimizerModal = lazy(() => import('./forge/OptimizerModal.tsx').then(m => ({ default: m.OptimizerModal })))
 const SetsCatalog = lazy(() => import('../../src/features/equipment/SetsCatalog.tsx').then(m => ({ default: m.SetsCatalog })))
 type Changes = { betaVersion: string; liveVersion: string; generatedAt: string; items: number; sets: number; addedItems: { id: number; name: string; slot: string }[]; changedItems: { id: number; name: string }[]; removedItems: { id: number; name: string }[]; addedSets: { id: number; name: string }[]; changedSets: { id: number; name: string }[]; newUnmappedEffects: string[] }
-const TABS = ['equipment', 'dracorunes', 'spells', 'characteristics', 'changes'] as const
+const TABS = ['equipment', 'spells', 'characteristics', 'changes'] as const
 
 function App() {
   const { t, i18n } = useTranslation()
@@ -39,7 +38,6 @@ function App() {
   const caps = (b.stats as BetaStats | null)?.betaCaps
   const [tab, setTab] = useState<typeof TABS[number]>('equipment')
   const [changes, setChanges] = useState<Changes | null>(null)
-  const [descriptions, setDescriptions] = useState<RuneDescription[]>([])
   const [error, setError] = useState('')
   const [forge, setForge] = useState(false)
   const [sets, setSets] = useState(false)
@@ -50,11 +48,6 @@ function App() {
     fetch('/data/changes.json').then(r => { if (!r.ok) throw new Error('beta_sync_needed'); return r.json() }).then(d => { if (current) setChanges(d) }).catch(() => setError('beta_sync_needed'))
     return () => { current = false }
   }, [])
-  useEffect(() => {
-    let current = true
-    fetch(`/data/${i18n.language.slice(0, 2)}/dracorunes.json`).then(r => { if (!r.ok) throw new Error(); return r.json() }).then(d => { if (current) setDescriptions(d) }).catch(() => setError('beta_sync_needed'))
-    return () => { current = false }
-  }, [i18n.language])
   const ready = Boolean(changes && data.equipment && data.sets && !data.loading && !data.error)
   const initialized = useRef(false)
   const stopSession = useRef<(() => void) | undefined>(undefined)
@@ -104,7 +97,6 @@ function App() {
         {!b.selectedClass && <ClassPicker />}
         <label className="beta-class">{t('class')}<select value={b.selectedClass ?? ''} onChange={e => b.setClass(e.target.value as DofusClass)}><option disabled value="">{t('select_class')}</option>{Object.entries(data.classNames ?? {}).map(([slug, names]) => <option key={slug} value={slug}>{names[i18n.language.slice(0, 2)] ?? names.en}</option>)}</select></label>
         {tab === 'equipment' && <EquipmentGrid />}
-        {tab === 'dracorunes' && <DracorunePanel descriptions={descriptions} onChooseEquipment={() => setTab('equipment')} />}
         {tab === 'spells' && <Suspense fallback={<p>{t('loading_data')}</p>}><SpellsPanel /></Suspense>}
         {tab === 'characteristics' && <CharacteristicsPanel />}
         {tab === 'changes' && changes && <section><h2>{t('beta_changes_title')}</h2><p>{t('beta_changes_intro')}</p>

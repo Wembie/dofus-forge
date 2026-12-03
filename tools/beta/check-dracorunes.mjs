@@ -8,6 +8,23 @@ const browser = await chromium.launch({ headless: true })
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } })
   const page = await context.newPage()
+  async function openEditor(slot) {
+    await page.locator('.beta-tabs button').first().click()
+    const label = await page.waitForFunction(async slot => {
+      const b = (await import('/tools/beta/buildStore.ts')).useBuildStore.getState()
+      const data = (await import('/src/store/dataStore.ts')).useDataStore.getState()
+      const name = data.equipment.find(item => item.ankama_id === b.equipped[slot])?.name
+      return [...document.querySelectorAll('.workshop-slot.has-item')].find(el => el.getAttribute('aria-label')?.endsWith(': ' + name))?.getAttribute('aria-label')
+    }, slot)
+    const piece = page.getByRole('button', { name: await label.jsonValue(), exact: true })
+    await piece.focus(); await page.keyboard.press('r')
+    await page.getByRole('tab', { name: /^Draco/i }).click()
+    await page.locator('.beta-dracos').waitFor()
+  }
+  async function closeEditor() {
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  }
   const errors = [], cloud = []
   page.on('pageerror', error => errors.push(String(error)))
   page.on('request', request => {
@@ -17,11 +34,8 @@ try {
   await page.locator('.beta-class select').selectOption('iop')
   await page.locator('.beta-header select').selectOption('en')
   await page.waitForFunction(async () => (await import('/src/store/dataStore.ts')).useDataStore.getState().lang === 'en' && !(await import('/src/store/dataStore.ts')).useDataStore.getState().loading)
-  await page.locator('.beta-tabs button').nth(1).click()
-  await page.locator('.beta-draco-empty').waitFor()
-  await page.locator('.beta-draco-help summary').click()
-  assert.equal(await page.locator('.beta-draco-help li').count(), 4)
-  assert.match(await page.locator('.beta-draco-help').innerText(), /simulation tool/)
+  assert.equal(await page.locator('.beta-tabs button').count(), 4)
+  assert.equal(await page.locator('.beta-dracos').count(), 0)
   const fixture = await page.evaluate(async () => {
     const { useBuildStore } = await import('/tools/beta/buildStore.ts')
     const b = useBuildStore.getState()
@@ -30,6 +44,11 @@ try {
     b.equipItem('hat', hat.ankama_id); b.setRune('hat', 'Strength', 10)
     return { id: hat.ankama_id, strength: useBuildStore.getState().stats.strength }
   })
+  await openEditor('hat')
+  assert.equal(await page.getByRole('tab').count(), 3)
+  await page.locator('.beta-draco-help summary').click()
+  assert.equal(await page.locator('.beta-draco-help li').count(), 4)
+  assert.match(await page.locator('.beta-draco-help').innerText(), /simulation tool/)
   await page.locator('.beta-draco-help summary').click()
   const air = page.locator('.beta-draco-choices input[value="air"]')
   assert.equal(await page.locator('.beta-draco-choices input').count(), 6)
@@ -39,28 +58,32 @@ try {
   await page.locator('.beta-dracos .beta-controls select').first().selectOption('earth')
   assert.equal(await page.locator('.beta-draco-apply').isEnabled(), true)
   await page.waitForFunction(() => [...document.querySelectorAll('.beta-dracos img')].every(img => img.complete))
-  await page.locator('.beta-dracos').screenshot({ path: 'temp/beta-dracorunes-desktop.png' })
-  const accessibility = await new AxeBuilder({ page }).include('.beta-dracos').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  await page.locator('.runes-dialog').screenshot({ path: 'temp/beta-dracorunes-desktop.png' })
+  const accessibility = await new AxeBuilder({ page }).include('.runes-dialog').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   assert.deepEqual(accessibility.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })), [])
   await page.evaluate(() => document.documentElement.classList.add('light'))
-  const lightAccessibility = await new AxeBuilder({ page }).include('.beta-dracos').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  const lightAccessibility = await new AxeBuilder({ page }).include('.runes-dialog').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   assert.deepEqual(lightAccessibility.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })), [])
   await page.locator('.beta-dracos').screenshot({ path: 'temp/beta-dracorunes-mineral.png' })
   await page.evaluate(() => document.documentElement.classList.remove('light'))
   await page.locator('.beta-draco-apply').click()
   await page.locator('.beta-draco-applied').waitFor()
+  assert.equal(await page.getByRole('tab').nth(0).isDisabled(), true)
+  assert.equal(await page.getByRole('tab').nth(1).isDisabled(), true)
   assert.equal(await page.locator('.beta-draco-choices input').count(), 0)
   await page.locator('.beta-dracos').screenshot({ path: 'temp/beta-dracorunes-applied.png' })
   await page.locator('.beta-draco-actions button').click()
   assert.equal(await page.evaluate(async () => (await import('/tools/beta/buildStore.ts')).useBuildStore.getState().stats.strength), fixture.strength)
+  assert.equal(await page.getByRole('tab').nth(0).isEnabled(), true)
+  await closeEditor()
   await page.evaluate(async () => {
     const { useBuildStore } = await import('/tools/beta/buildStore.ts')
     const b = useBuildStore.getState(); b.equipItem('ring1', 12104)
   })
-  await page.locator('.beta-draco-step > select').selectOption('ring1')
+  await openEditor('ring1')
   assert.match(await page.locator('.beta-draco-incompatible').innerText(), /Dracorune impossible/)
   assert.equal(await page.locator('.beta-draco-apply').isDisabled(), true)
-  await page.locator('.beta-draco-step > select').selectOption('hat')
+  await closeEditor(); await openEditor('hat')
   await air.check()
   await page.locator('.beta-dracos .beta-controls select').first().selectOption('earth')
   await page.evaluate(async () => (await import('/tools/beta/buildStore.ts')).useBuildStore.getState().setRune('hat', 'Agility', 10))
@@ -69,14 +92,17 @@ try {
   await page.evaluate(async () => (await import('/tools/beta/buildStore.ts')).useBuildStore.getState().clearRune('hat', 'Agility'))
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 })
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Dracorune mobile overflow at ' + width)
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth)
   }
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.locator('.beta-dracos').screenshot({ path: 'temp/beta-dracorunes-mobile.png' })
+  await page.locator('.runes-dialog').screenshot({ path: 'temp/beta-dracorunes-mobile.png' })
+  await closeEditor()
   for (const lang of ['es', 'fr', 'pt', 'en']) {
     await page.locator('.beta-header select').selectOption(lang)
     await page.waitForFunction(async lang => (await import('/src/store/dataStore.ts')).useDataStore.getState().lang === lang && !(await import('/src/store/dataStore.ts')).useDataStore.getState().loading, lang)
+    await openEditor('hat')
     assert.equal(await page.locator('.beta-dracos').innerText().then(text => /beta_draco_|beta_ebony_/.test(text)), false)
+    await closeEditor()
   }
   await page.setViewportSize({ width: 1440, height: 1100 })
   for (const kind of ['earth', 'fire', 'water', 'air', 'ivory', 'ebony']) {
@@ -92,6 +118,7 @@ try {
       }
       throw new Error('No real conversion fixture for ' + kind)
     }, kind)
+    await openEditor('hat')
     await page.locator('.beta-draco-choices input[value="' + kind + '"]').check()
     if (choice.rune.kind !== 'ebony') await page.locator('.beta-dracos .beta-controls select').first().selectOption(choice.rune.from)
     if (choice.rune.kind === 'ivory') await page.locator('.beta-dracos .beta-controls select').nth(1).selectOption(choice.rune.to)
@@ -100,6 +127,7 @@ try {
     await page.locator('.beta-draco-applied').waitFor()
     await page.locator('.beta-draco-actions button').click()
     assert.deepEqual(await page.evaluate(async () => (await import('/tools/beta/buildStore.ts')).useBuildStore.getState().stats), choice.stats, 'Restores the real item after ' + kind)
+    await closeEditor()
   }
   const primordial = await page.evaluate(async () => {
     const { useBuildStore } = await import('/tools/beta/buildStore.ts')
@@ -140,11 +168,11 @@ try {
   const weaponButton = page.getByRole('button', { name: 'Weapon: ' + weaponName, exact: true })
   await weaponButton.focus(); await page.keyboard.press('r')
   await page.locator('.beta-draco-weapon').waitFor()
-  await page.locator('.beta-draco-weapon select').first().selectOption('fire')
-  await page.locator('.beta-draco-weapon select').nth(1).selectOption('68')
+  await page.locator('.beta-draco-weapon .runes-elements button.fire').click()
+  await page.locator('.beta-draco-weapon .runes-ratios button').filter({ hasText: '68 %' }).click()
   assert.deepEqual(await page.evaluate(async () => (await import('/tools/beta/buildStore.ts')).useBuildStore.getState().weaponTransforms.weapon), { element: 'fire', ratio: 68 })
   await page.keyboard.press('Escape')
   assert.equal(await page.getByRole('dialog').count(), 0)
   assert.deepEqual(errors, []); assert.deepEqual(cloud, [])
-  console.log('Dracorune UX passed: empty state, instructions, keyboard, six rune choices, preview, apply/restore, explicit restrictions, exo warning, 320/390px, four locales, axe and real Tiama/Turquoise deduplication. Captures: temp/beta-dracorunes-*.png')
+  console.log('Dracorune UX passed: item smithmagic tabs, locked converted item, instructions, keyboard, six rune choices, preview, apply/restore, restrictions, neutral weapon exception, 320/390px, four locales, axe and Tiama/Turquoise deduplication. Captures: temp/beta-dracorunes-*.png')
 } finally { await browser.close() }

@@ -8,7 +8,7 @@ try {
   page.on('pageerror', e => errors.push(String(e)))
   await page.goto('http://127.0.0.1:5188/beta')
   await page.locator('.beta-class select').selectOption('bellaphone')
-  await page.locator('.beta-tabs button').nth(2).click()
+  await page.locator('.beta-tabs button').nth(1).click()
   await page.locator('.beta-bellaphone .beta-controls select').first().waitFor()
   await page.waitForFunction(async () => (await import('/src/store/dataStore.ts')).useDataStore.getState().spells.get('bellaphone')?.spells.length === 44)
   const result = await page.evaluate(async () => {
@@ -50,7 +50,7 @@ try {
   await page.getByRole('heading', { name: 'Crisol Escarlata', exact: true }).waitFor()
   await page.reload()
   await page.locator('.beta-class select').waitFor()
-  await page.locator('.beta-tabs button').nth(2).click()
+  await page.locator('.beta-tabs button').nth(1).click()
   await page.getByRole('heading', { name: 'Crisol Escarlata', exact: true }).waitFor()
   assert.equal(await controls.nth(1).inputValue(), '3')
   assert.equal(await page.getByLabel('Rango del definitivo (prueba manual)').inputValue(), '5')
