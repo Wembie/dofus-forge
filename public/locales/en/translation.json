@@ -2806,5 +2806,8 @@
   "brand_og_reward_items": "Avatars, frames & scenes",
   "brand_og_planner": "Build planner",
   "brand_og_optimizer": "Optimizer",
-  "brand_og_community": "Community"
+  "brand_og_community": "Community",
+  "fg_damage_filter_more": "Show {{n}} more",
+  "fg_damage_filter_less": "Hide",
+  "fg_damage_notes_show": "Show details"
 }

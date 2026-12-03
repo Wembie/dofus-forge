@@ -235,6 +235,10 @@ html.light .fg-dialog {
 .fg-link.is-danger {
   color: var(--negative);
 }
+.fg-link.is-active {
+  color: var(--text);
+  font-weight: 600;
+}
 .fg-group {
   border-top: 1px solid var(--line);
 }
@@ -1677,6 +1681,44 @@ html.light .fg-dialog {
 }
 .fg-damage-spells li:not(.is-on) {
   opacity: 0.62;
+}
+.fg-damage-rest-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--accent);
+}
+.fg-damage-rest-toggle svg {
+  flex-shrink: 0;
+  transition: transform 120ms;
+}
+.fg-damage-rest-toggle svg.is-open {
+  transform: rotate(180deg);
+}
+.fg-damage-spells-rest {
+  opacity: 0.85;
+}
+.fg-damage-notes-toggle {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  vertical-align: -2px;
+}
+.fg-damage-notes-toggle svg {
+  flex-shrink: 0;
+  transition: transform 120ms;
+}
+.fg-damage-notes-toggle svg.is-open {
+  transform: rotate(180deg);
 }
 .fg-damage-spells .fg-check {
   display: grid;

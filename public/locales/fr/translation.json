@@ -2806,5 +2806,8 @@
   "brand_og_reward_items": "Avatars, cadres et décors",
   "brand_og_planner": "Créateur de builds",
   "brand_og_optimizer": "Optimiseur",
-  "brand_og_community": "Communauté"
+  "brand_og_community": "Communauté",
+  "fg_damage_filter_more": "Afficher {{n}} de plus",
+  "fg_damage_filter_less": "Masquer",
+  "fg_damage_notes_show": "Afficher les détails"
 }
