@@ -118,6 +118,30 @@ pub struct OptimizerConfig {
     /// damage of these spells instead of the weighted surplus of its stats.
     #[serde(default)]
     pub damage: Option<DamageConfig>,
+    /// Pet legendary bonuses to try: any build wearing a Pet or Petsmount in
+    /// the mount slot takes whichever of these scores best for it.
+    #[serde(default)]
+    pub pet_bonuses: Vec<PetBonusConfig>,
+}
+
+/// One pet legendary bonus at one setting, as plain effects.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PetBonusConfig {
+    pub id: String,
+    pub value: i64,
+    #[serde(default)]
+    pub effects: Vec<ItemEffect>,
+    /// % final damage (Kanig, Boowolf): multiplies the damage of damage mode.
+    #[serde(default)]
+    pub final_damage: i64,
+}
+
+/// The pet legendary bonus a build takes.
+#[derive(Debug, Clone, Serialize)]
+pub struct PetBonusChoice {
+    pub id: String,
+    pub value: i64,
 }
 
 /// Which hit damage mode maximizes.
@@ -233,4 +257,7 @@ pub struct BuildResult {
     pub runes: HashMap<String, RuneChoice>,
     pub requirements_met: usize,
     pub requirements_total: usize,
+    /// The pet legendary bonus the worn Pet or Petsmount takes, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pet_bonus: Option<PetBonusChoice>,
 }

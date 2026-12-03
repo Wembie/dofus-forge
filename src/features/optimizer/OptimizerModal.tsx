@@ -63,6 +63,7 @@ import {
   forgePassiveBonus,
   forgePassiveItems,
   passiveSection,
+  petFinalDamage,
   rankLegendaryBonuses,
   type ForgePassiveMode,
   type PassiveSection,
@@ -84,7 +85,7 @@ import {
 import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
-import { legendaryBonusOf, legendaryEligible } from "@/engine/petLegendary.ts";
+import { legendaryBonusOf } from "@/engine/petLegendary.ts";
 import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
 import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
@@ -436,6 +437,12 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
   );
 }
 
+/** A piece's stats with its pet bonus's % final damage, which the engine's sheet leaves out. */
+function sheetOf(result: BuildResult): StatBlock {
+  const extra = petFinalDamage(result.petBonus);
+  return extra ? { ...result.stats, finalDamagePercent: (result.stats.finalDamagePercent ?? 0) + extra } : result.stats;
+}
+
 /** A forged piece's hits for each averaged spell, next to the build as it stands, strongest first. */
 function DamageHits({ forge, result, limit }: { forge: ForgeState; result: BuildResult; limit?: number }) {
   const { t } = useTranslation();
@@ -444,9 +451,9 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
   const rows = useMemo(
     () =>
       forge.damageChosen
-        .map((s) => ({ s, now: spellHits(s, result.stats, hit), was: spellHits(s, before, hit) }))
+        .map((s) => ({ s, now: spellHits(s, sheetOf(result), hit), was: spellHits(s, before, hit) }))
         .sort((a, b) => b.now.average - a.now.average),
-    [forge.damageChosen, result.stats, before, hit],
+    [forge.damageChosen, result, before, hit],
   );
   if (!rows.length) return null;
   const shown = limit ? rows.slice(0, limit) : rows;
@@ -483,7 +490,7 @@ function damageGain(forge: ForgeState, result: BuildResult): { now: number; pct:
   const spells = forge.damageChosen;
   if (!spells.length) return { now: result.score, pct: null };
   const mean = (stats: StatBlock) => spells.reduce((t, s) => t + spellHits(s, stats, hit).average, 0) / spells.length;
-  const now = mean(result.stats);
+  const now = mean(sheetOf(result));
   const was = forge.currentStats ? mean(forge.currentStats) : 0;
   return { now, pct: was > 0 ? Math.round(((now - was) / was) * 100) : null };
 }
@@ -802,8 +809,6 @@ function PassivesRule({ forge }: { forge: ForgeState }) {
   }
   const [companionOpen, setCompanionOpen] = useState(false);
   const rankedCompanionBonuses = useMemo(() => rankLegendaryBonuses(forge.activeReqs), [forge.activeReqs]);
-  // A pet bonus counts only for a Pet or Petsmount worn in the mount slot.
-  const petWorn = legendaryEligible(forge.equipped.companion != null ? forge.itemsById.get(forge.equipped.companion)?.type : null);
   const sections = useMemo(() => {
     const out = new Map<PassiveSection, AppItem[]>(PASSIVE_SECTIONS.map((s) => [s, []]));
     for (const id of forgePassiveItems()) {
@@ -899,7 +904,7 @@ function PassivesRule({ forge }: { forge: ForgeState }) {
           </div>
           {companionOpen && (
             <ul id={`${panelId}-companion`} className="fg-passive-items">
-              {!petWorn && <li className="fg-passive-empty">{t("fg_passive_companion_no_pet")}</li>}
+              <li className="fg-passive-empty">{t("fg_passive_companion_hint")}</li>
               {rankedCompanionBonuses.length === 0 && <li className="fg-passive-empty">{t("fg_passive_companion_empty")}</li>}
               {rankedCompanionBonuses.map(({ bonus, parts }) => {
                 const picked = candidates.includes(bonus.id);
@@ -1516,6 +1521,7 @@ function ResultCard({
                     {rune &&
                       ` · ${t(rune.exotic ? "fg_pro_badge" : "optimizer_rune_badge", { value: rune.value, stat: runeLabel(rune.stat) })}`}
                     {passive && ` · ${t("optimizer_passive_badge")}`}
+                    {slot === "companion" && result.petBonus && ` · ${t("fg_pet_bonus_badge", { name: t(legendaryBonusOf(result.petBonus.id)?.nameKey ?? result.petBonus.id) })}`}
                   </small>
                 </span>
                 {actions && !pinned && !locked && (
@@ -1640,15 +1646,6 @@ function Forging({ forge }: { forge: ForgeState }) {
           </div>
         </dl>
         {forge.settled && !forge.tempering && <p className="fg-note">{t("optimizer_plateau_hint")}</p>}
-        {forge.sweepStep && (
-          <p className="fg-note" role="status">
-            {t("fg_sweep_progress", {
-              i: forge.sweepStep.i,
-              n: forge.sweepStep.n,
-              name: t(legendaryBonusOf(forge.sweepStep.id)?.nameKey ?? forge.sweepStep.id),
-            })}
-          </p>
-        )}
         <div className="fg-actions">
           <button
             onClick={forge.stoke}
@@ -1657,7 +1654,7 @@ function Forging({ forge }: { forge: ForgeState }) {
           >
             <Wind size={15} /> {t("optimizer_bellows")}
           </button>
-          <button className="primary site-primary" onClick={() => forge.finishForging(true)} disabled={!best || forge.tempering}>
+          <button className="primary site-primary" onClick={() => forge.finishForging()} disabled={!best || forge.tempering}>
             <Anvil size={15} /> {t("optimizer_temper_now")}
           </button>
           <button onClick={forge.extinguish}>{t("optimizer_extinguish")}</button>

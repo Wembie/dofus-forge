@@ -35,7 +35,7 @@ fn forge_seeded(label: &str, stats: Vec<StatConfig>, seed: u64, transcendence: b
         locked_slots: vec![],
         assume_fully_scrolled: true,
         banned_items: vec![],
-        banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None,
+        banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, pet_bonuses: vec![],
         transcendence,
         islands,
         prune: std::env::var("FORGE_PRUNE").map(|v| v != "0").unwrap_or(true),
@@ -207,7 +207,7 @@ fn forge_variant(label: &str, transcendence: bool, scrolled: bool, seed: u64, se
         stats: screenshot_order(),
         exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 2 },
         max_level: 200, locked_slots: vec![], assume_fully_scrolled: scrolled,
-        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, transcendence, islands: 24, prune: true,
+        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, pet_bonuses: vec![], transcendence, islands: 24, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
     let clock = Instant::now();
@@ -259,7 +259,7 @@ fn screenshot_forge(seed: u64, transcendence: bool, islands: usize) -> Forge {
         stats: screenshot_order(),
         exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 2 },
         max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
-        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, transcendence, islands, prune: true,
+        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, pet_bonuses: vec![], transcendence, islands, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
     Forge::new(config, items, sets, base, seed)
@@ -483,7 +483,7 @@ fn case2_forge(extra: bool, seed: u64, islands: usize) -> Forge {
         stats: case2_order(extra),
         exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 2 },
         max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
-        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, transcendence: true, islands, prune: true,
+        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, pet_bonuses: vec![], transcendence: true, islands, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
     Forge::new(config, items, sets, base, seed)
@@ -539,7 +539,7 @@ fn agility_forge(seed: u64, islands: usize) -> Forge {
         banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![],
         pro_exo_max: std::env::var("FORGE_PRO_MAX").ok().and_then(|v| v.parse().ok()).unwrap_or(0),
         pro_exo_weight: std::env::var("FORGE_PRO_RES").ok().and_then(|v| v.parse::<i64>().ok()).map_or(30, |r| r * 6),
-        pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None,
+        pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, pet_bonuses: vec![],
         transcendence: std::env::var("FORGE_RUNES").map(|v| v != "0").unwrap_or(true), islands, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
@@ -668,7 +668,7 @@ fn order_forge(stats: Vec<StatConfig>, seed: u64, islands: usize) -> Forge {
         stats,
         exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 3 },
         max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
-        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None,
+        banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, pet_bonuses: vec![],
         transcendence: true, islands, prune: true,
     };
     let base = OptimizerBuildBase { level: 200, allocated: Default::default(), scrolled: Default::default(), equipped: HashMap::new(), runes: HashMap::new() };
@@ -860,7 +860,7 @@ fn damage_mode_real_catalog() {
             stats,
             exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 3 },
             max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
-            banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(),
+            banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 0, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), pet_bonuses: vec![],
             damage: hit.map(|hit| DamageConfig { hit, spells: vec![spell(36.0, 44.0, "ranged"), spell(28.0, 34.0, "ranged"), spell(52.0, 62.0, "melee")] }),
             transcendence: true, islands: 24, prune: true,
         };
@@ -908,7 +908,7 @@ fn damage_mode_seeds_agree() {
                 stats: vec![c("ap", 12, 500, Some(12)), c("mp", 6, 500, Some(6)), c("range", 6, 250, Some(6)), c("maxHp", 4000, 1, None)],
                 exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 3 },
                 max_level: 200, locked_slots: vec![], assume_fully_scrolled: true,
-                banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 2, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(),
+                banned_items: vec![], banned_types: vec![], required_items: vec![], passive_effects: vec![], pro_exo_max: 2, pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), pet_bonuses: vec![],
                 damage: Some(DamageConfig { hit, spells: vec![spell(26.5, 32.0, "ranged"), spell(36.0, 43.5, "ranged"), spell(21.5, 26.0, "melee")] }),
                 transcendence: true, islands: 24, prune: true,
             };

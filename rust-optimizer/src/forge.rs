@@ -14,7 +14,7 @@
 
 use crate::characteristics::{point_cost, stat_budget, SCROLL_BONUS};
 use crate::damage::DamageModel;
-use crate::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig, RuneChoice};
+use crate::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig, PetBonusChoice, RuneChoice};
 use crate::stat_map::stat_key;
 use crate::stats::{base_hp, compute_stats, get_stat, raw_effects_block, BASE_AP, BASE_MP, BASE_PODS};
 use crate::types::{floor_div, AllocatedCharacteristics, BuildInput, EquippedItem, ItemEffect, ScrolledCharacteristics, SetData, StatBlock};
@@ -28,6 +28,7 @@ pub const ALL_SLOTS: [&str; 17] = [
 const NSLOT: usize = ALL_SLOTS.len();
 const RING1: usize = 3;
 const RING2: usize = 4;
+const COMPANION: usize = 9; // the mount slot: a Pet or Petsmount there can take a legendary bonus
 const DOFUS_FIRST: usize = 11;
 // Slots forgemagie can touch: each can carry one exo or transcendence rune.
 const FORGEABLE: [usize; 9] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -398,6 +399,8 @@ struct Item {
     set: Option<usize>,
     conds: Vec<Cond>,
     prysmaradite: bool,
+    // A Pet or Petsmount: can take a pet legendary bonus.
+    pet: bool,
     // Bit k-1 set: an AP (k=1) / MP (2) / Range (3) exo fits, since the item
     // has no such line (2 Range already weigh 102, past the 101 limit).
     exo_free: u8,
@@ -461,6 +464,17 @@ struct Eval {
     meets_required: bool,
     requirements_met: usize,
     unmet: u64, // bit per target (first 64) whose minimum is still missing
+    pet: Option<usize>, // the pet legendary bonus the worn pet takes
+}
+
+// One pet legendary bonus at one setting.
+struct PetBonus {
+    vec: Vec60,
+    final_pct: i64, // % final damage: multiplies damage mode's score
+    targets: Vec<usize>, // goals its stats feed
+    id: String,
+    value: i64,
+    effects: Vec<ItemEffect>,
 }
 
 #[derive(Serialize)]
@@ -586,6 +600,8 @@ pub struct Forge {
     damage: Option<DamageModel>,
     damage_mask: u64,
     damage_weight: [f64; NF],
+    // Pet legendary bonuses a build wearing a Pet or Petsmount may take.
+    pets: Vec<PetBonus>,
     level: i64,
     scrolled: ScrolledCharacteristics,
     locked_runes: Vec<ItemEffect>,
@@ -762,6 +778,7 @@ impl Forge {
                     set: it.set_id.and_then(|id| set_index.get(&id).copied()),
                     conds,
                     prysmaradite: it.item_type == "Prysmaradite",
+                    pet: matches!(it.item_type.as_str(), "Pet" | "Petsmount"),
                     runes,
                     exo_free,
                     pro_host,
@@ -811,6 +828,19 @@ impl Forge {
             }
         }
 
+        let pets: Vec<PetBonus> = config
+            .pet_bonuses
+            .iter()
+            .map(|p| {
+                let vec = dense(&raw_effects_block(&p.effects, false));
+                let mut targets: Vec<usize> = (0..NF).filter(|&j| vec[j] != 0).flat_map(|j| stat_targets[j].iter().copied()).collect();
+                targets.sort_unstable();
+                targets.dedup();
+                PetBonus { vec, final_pct: p.final_damage, targets, id: p.id.clone(), value: p.value, effects: p.effects.clone() }
+            })
+            .filter(|p| p.final_pct > 0 || p.vec.iter().any(|&v| v != 0))
+            .collect();
+
         let island_count = config.islands.clamp(1, TOTAL_ISLANDS);
         let mut forge = Forge {
             items,
@@ -834,6 +864,7 @@ impl Forge {
             damage,
             damage_mask,
             damage_weight,
+            pets,
             level: base.level,
             scrolled,
             locked_runes,
@@ -887,7 +918,7 @@ impl Forge {
                         && obtainable(it)
                         && !banned_ids.contains(&it.ankama_id)
                         && !banned_types.contains(it.item_type.as_str())
-                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || rune_host || (pro_slot && item.pro_host))
+                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || rune_host || (pro_slot && item.pro_host) || (s == COMPANION && item.pet && !forge.pets.is_empty()))
                 })
                 .map(|(i, _)| i as i32)
                 .collect();
@@ -1141,6 +1172,10 @@ impl Forge {
             if self.pro_max > 0 && self.items[a].pro_host && !self.items[b].pro_host {
                 return false;
             }
+            // A pet can take a bonus a non-pet cannot.
+            if !self.pets.is_empty() && self.items[a].pet && !self.items[b].pet {
+                return false;
+            }
             let (vb, va) = (&self.items[b].vec, &self.items[a].vec);
             let mut strictly = false;
             for &j in &dims {
@@ -1206,7 +1241,12 @@ impl Forge {
             let top = self.set_bonus[st].last().copied().unwrap_or([0; NF]);
             (0..NF).filter(|&j| top[j] > 0).map(|j| gain(j, top[j])).sum::<f64>() / self.set_members[st].len().max(1) as f64
         });
-        own + rune + set.unwrap_or(0.0)
+        let pet = if item.pet {
+            self.pets.iter().map(|p| (0..NF).filter(|&j| p.vec[j] != 0).map(|j| gain(j, p.vec[j])).sum::<f64>()).fold(0.0, f64::max)
+        } else {
+            0.0
+        };
+        own + rune + set.unwrap_or(0.0) + pet
     }
 
     // Linear worth of `amount` of raw stat `i`: each target's weight, plus
@@ -1691,6 +1731,23 @@ impl Forge {
         self.evaluate_worn(g, self.worn(g, NSLOT))
     }
 
+    // Gain of pet bonus `p` at these totals: the goals its stats feed, and the
+    // damage (times its % final damage) in damage mode. `pre` is restored.
+    fn bonus_gain<const D: bool>(&self, pre: &mut Vec60, ch: &[i64; 6], p: &PetBonus, base_damage: f64) -> f64 {
+        let mut after_ch = *ch;
+        for (c, v) in after_ch.iter_mut().enumerate() {
+            *v += p.vec[VIT + c];
+        }
+        let before: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
+        add_into(pre, &p.vec);
+        let after: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, &after_ch, &self.targets[ti]))).sum();
+        let damage = if D { self.damage_value(pre, &after_ch) * (100 + p.final_pct) as f64 / 100.0 - base_damage } else { 0.0 };
+        for (j, v) in pre.iter_mut().enumerate() {
+            *v -= p.vec[j];
+        }
+        after - before + damage
+    }
+
     // Two builds of the evaluation, picked once per call: stats mode runs
     // code with no trace of damage mode (no branch, no slope, no call).
     fn evaluate_worn(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
@@ -1712,6 +1769,45 @@ impl Forge {
             pre[i] += pre[DAMAGE];
         }
 
+        // Characteristic thresholds the equipped items themselves demand.
+        let mut scratch = self.scratch.borrow_mut();
+        let Scratch { extra, memo } = &mut *scratch;
+        extra.clear();
+        for &item in g.iter() {
+            if item < 0 {
+                continue;
+            }
+            for c in &self.items[item as usize].conds {
+                if let CondKind::Stat(i) = c.kind {
+                    if (VIT..=AGI).contains(&i) && (c.op == b'>' || c.op == b'g') {
+                        let goal = c.value + if c.op == b'>' { 1 } else { 0 };
+                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true });
+                    }
+                }
+            }
+        }
+
+        // The pet legendary bonus, before the exos (+2 MP from Thoronduddleswell
+        // can spare an MP exo): of the bonuses on offer, the one this build
+        // gains most from at its own characteristics, before any point. Cheap
+        // (no extra point allocation), and on the real catalog it beat picking
+        // after the points: 674-677 against 661-668 over 4 seeds, twice as fast.
+        let mut pet = None;
+        let mut final_pct = 0i64;
+        if !self.pets.is_empty() && g[COMPANION] >= 0 && self.items[g[COMPANION] as usize].pet {
+            let ch = Self::chars_of(&pre, &[0; 6]);
+            let base_damage = if D { self.damage_value(&pre, &ch) } else { 0.0 };
+            let mut best = (f64::NEG_INFINITY, 0usize);
+            for (k, p) in self.pets.iter().enumerate() {
+                let gain = self.bonus_gain::<D>(&mut pre, &ch, p, base_damage);
+                if gain > best.0 {
+                    best = (gain, k);
+                }
+            }
+            add_into(&mut pre, &self.pets[best.1].vec);
+            final_pct = self.pets[best.1].final_pct;
+            pet = Some(best.1);
+        }
         // Exo runes first: +1 AP/MP/Range only where it closes a goal. Which
         // item hosts each one is decided after the transcendence runes, so an
         // exo never takes the only item a valuable rune fits on.
@@ -1744,30 +1840,13 @@ impl Forge {
         let exo_kinds = &kind_slots[..kind_len];
         let mut taken = 0u32; // slots a rune already took
 
-        // Characteristic thresholds the equipped items themselves demand.
-        let mut scratch = self.scratch.borrow_mut();
-        let Scratch { extra, memo } = &mut *scratch;
-        extra.clear();
-        for &item in g.iter() {
-            if item < 0 {
-                continue;
-            }
-            for c in &self.items[item as usize].conds {
-                if let CondKind::Stat(i) = c.kind {
-                    if (VIT..=AGI).contains(&i) && (c.op == b'>' || c.op == b'g') {
-                        let goal = c.value + if c.op == b'>' { 1 } else { 0 };
-                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true });
-                    }
-                }
-            }
-        }
-
         // Transcendence runes: one per free forgeable item, each placed
         // where it gains the most, re-deciding points around them.
         let mut rune = [None; NSLOT];
         let mut pro = 0u32;
         let mut pro_left = self.pro_max;
         let mut alloc = self.allocate::<D>(&pre, extra);
+
         if FORGEABLE.iter().any(|&s| g[s] >= 0 && !self.locked[s] && (pro_left > 0 || !self.items[g[s] as usize].runes.is_empty())) {
             let mut ch = Self::chars_of(&pre, &alloc);
             // A rune's gain depends only on (stat, value), not on which item
@@ -1916,7 +1995,7 @@ impl Forge {
         } else if deficit > 0.0 {
             -deficit
         } else if D {
-            self.damage_value(&pre, &ch)
+            self.damage_value(&pre, &ch) * (100 + final_pct) as f64 / 100.0
         } else {
             surplus
         };
@@ -1932,6 +2011,7 @@ impl Forge {
             meets_required: legal && violation == 0.0 && deficit == 0.0 && met == goals,
             requirements_met: met,
             unmet,
+            pet,
         }
     }
 
@@ -2481,6 +2561,11 @@ impl Forge {
                 runes.insert(ALL_SLOTS[s].to_string(), RuneChoice { stat, value: v, exotic: ev.pro & (1 << s) != 0 });
             }
         }
+        let pet_bonus = ev.pet.map(|k| {
+            let p = &self.pets[k];
+            rune_effects.extend(p.effects.iter().cloned());
+            PetBonusChoice { id: p.id.clone(), value: p.value }
+        });
         let allocated = AllocatedCharacteristics {
             vitality: ev.alloc[0],
             wisdom: ev.alloc[1],
@@ -2509,6 +2594,7 @@ impl Forge {
             runes,
             requirements_met: ev.requirements_met,
             requirements_total: self.targets.iter().filter(|t| t.goal > 0).count(),
+            pet_bonus,
         }
     }
 
@@ -2531,7 +2617,8 @@ impl Forge {
         }
         if let Some(d) = self.damage.as_ref().filter(|_| r.meets_required) {
             let ch = CHARS.map(|c| get_stat(&r.stats, c));
-            let exact = d.value(&dense(&r.stats), &ch);
+            let final_pct = r.pet_bonus.as_ref().and_then(|c| self.pets.iter().find(|p| p.id == c.id && p.value == c.value)).map_or(0, |p| p.final_pct);
+            let exact = d.value(&dense(&r.stats), &ch) * (100 + final_pct) as f64 / 100.0;
             if (exact - r.score).abs() > 1e-6 * exact.max(1.0) {
                 return Err(format!("damage {exact} from the sheet, {} claimed", r.score));
             }
@@ -2592,7 +2679,7 @@ mod tests {
             required_items: vec![],
             passive_effects: vec![],
             pro_exo_max: 0,
-            pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None,
+            pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, pet_bonuses: vec![],
             transcendence: false,
             islands: 4,
             prune: true,
@@ -2844,6 +2931,52 @@ mod tests {
         let (normal, crit, both) = (score(DamageHit::Normal), score(DamageHit::Crit), score(DamageHit::Expected));
         assert!((normal - 20.0).abs() < 1e-9 && (crit - 24.0).abs() < 1e-9);
         assert!((both - 22.0).abs() < 1e-9);
+    }
+
+    fn pet(id: i64, kind: &str, effects: Vec<ItemEffect>) -> CatalogItem {
+        let mut it = lvl(item(id, if kind == "Pet" || kind == "Petsmount" { "pet" } else { "other" }, None, effects));
+        it.item_type = kind.to_string();
+        it
+    }
+    fn bonus(id: &str, value: i64, effects: Vec<ItemEffect>, final_damage: i64) -> crate::optimizer_types::PetBonusConfig {
+        crate::optimizer_types::PetBonusConfig { id: id.into(), value, effects, final_damage }
+    }
+
+    #[test]
+    fn the_forge_wears_a_pet_for_its_bonus_without_one_worn() {
+        // Nothing worn: AP 7 at level 200, the order asks 8. Only a pet's +1 AP
+        // bonus closes it, so the Forge picks the pet (no stat of its own) over a
+        // Dragoturkey with Vitality, and reports which bonus it took.
+        let items = vec![pet(1, "Pet", vec![]), pet(2, "Dragoturkey", vec![effect("Vitality", 50)])];
+        let mut cfg = config(vec![cond("ap", 8, 100), cond("vitality", 0, 1)], &["companion"]);
+        cfg.pet_bonuses = vec![bonus("kwakarticho.piwi", 1, vec![effect("MP", 1)], 0), bonus("bakushana.koalak", 1, vec![effect("AP", 1)], 0)];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("companion"), Some(&1));
+        assert!(r.meets_required && r.stats.ap == 8);
+        assert_eq!(r.pet_bonus.as_ref().map(|b| b.id.as_str()), Some("bakushana.koalak"));
+    }
+
+    #[test]
+    fn no_pet_bonus_without_a_pet_or_petsmount() {
+        let items = vec![pet(2, "Dragoturkey", vec![effect("Vitality", 50)])];
+        let mut cfg = config(vec![cond("ap", 8, 100), cond("vitality", 0, 1)], &["companion"]);
+        cfg.pet_bonuses = vec![bonus("bakushana.koalak", 1, vec![effect("AP", 1)], 0)];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.pet_bonus.is_none() && r.stats.ap == 7 && !r.meets_required);
+    }
+
+    #[test]
+    fn damage_mode_counts_a_pet_bonus_final_damage() {
+        // A ranged earth spell: +15% final damage beats +3% ranged damage.
+        let items = vec![pet(1, "Petsmount", vec![])];
+        let mut cfg = config(vec![], &["companion"]);
+        cfg.damage = Some(DamageConfig { hit: DamageHit::Normal, spells: vec![DamageSpell { weight: 1.0, crit_chance: 0, range: "ranged".into(), normal: vec![DamageLine { element: "earth".into(), base: 20.0, share: 1.0 }], crit: vec![] }] });
+        cfg.pet_bonuses = vec![bonus("magicrabe.bwork", 2, vec![effect("% Ranged Damage", 3)], 0), bonus("magicrabe.kanig", 3, vec![], 15)];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.pet_bonus.as_ref().map(|b| (b.id.as_str(), b.value)), Some(("magicrabe.kanig", 3)));
     }
 
     #[test]

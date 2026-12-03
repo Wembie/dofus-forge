@@ -490,9 +490,7 @@ describe('OptimizerModal damage mode', () => {
 })
 
 describe('OptimizerModal pet legendary bonuses', () => {
-  const PET = { ankama_id: 999, name: 'Legendary Pet', level: 100, type: 'Pet', slot: 'companion', effects: [], set_id: null, image_url: null } as unknown as AppItem
-  const MOUNT = { ...PET, ankama_id: 998, name: 'Dragoturkey', type: 'Dragoturkey' } as unknown as AppItem
-  type Init = { type: string; config?: { passiveEffects: { id: number }[] } }
+  type Init = { type: string; config?: { passiveEffects: { id: number }[]; petBonuses: { id: string; value: number }[] } }
   const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Init[] }[] = []
   class FakeWorker {
     onmessage: ((event: MessageEvent) => void) | null = null
@@ -501,12 +499,12 @@ describe('OptimizerModal pet legendary bonuses', () => {
     postMessage(message: Init) { this.messages.push(message) }
     terminate() {}
   }
-  function light(over: { companion: number; passives: 'off' | 'max'; candidates: string[] }) {
+  function light(over: { passives: 'off' | 'max'; candidates: string[]; companion?: number }) {
     workers.length = 0
     vi.stubGlobal('Worker', FakeWorker)
-    useBuildStore.setState({ selectedClass: 'iop', equipped: { companion: over.companion } })
+    useBuildStore.setState({ selectedClass: 'iop', equipped: over.companion ? { companion: over.companion } : {} })
     useBuildStore.getState().setLegendaryBonus('kwakarticho.leopena', 1)
-    useDataStore.setState({ equipment: [...DOFUS, PET, MOUNT], sets: [] })
+    useDataStore.setState({ equipment: DOFUS, sets: [] })
     const order = makeDefaultConfig()
     persistConfig({
       ...order,
@@ -517,35 +515,31 @@ describe('OptimizerModal pet legendary bonuses', () => {
     })
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
-    return workers[0].messages.find(m => m.type === 'init')!.config!.passiveEffects
+    return workers[0].messages.find(m => m.type === 'init')!.config!
   }
-  const petEffect = (effects: { id: number }[]) => effects.some(e => e.id === PET.ankama_id || e.id === MOUNT.ankama_id)
 
-  it('counts a bonus picked under Pets/Petsmounts passives for a pet worn, with passives on', () => {
-    expect(petEffect(light({ companion: PET.ankama_id, passives: 'max', candidates: ['bakushana.koalak'] }))).toBe(true)
-  })
-
-  it('counts nothing when no bonus is picked there, even with one set in the planner', () => {
-    expect(petEffect(light({ companion: PET.ankama_id, passives: 'max', candidates: [] }))).toBe(false)
-  })
-
-  it('counts nothing with passives off, or for a mount that is not a pet', () => {
-    expect(petEffect(light({ companion: PET.ankama_id, passives: 'off', candidates: ['bakushana.koalak'] }))).toBe(false)
+  it('sends every picked bonus to the engine, with no pet worn, and never the worn pet’s planner bonus', () => {
+    const config = light({ passives: 'max', candidates: ['bakushana.koalak', 'magicrabe.kanig'] })
+    expect(config.petBonuses.map(b => `${b.id}:${b.value}`)).toEqual(['bakushana.koalak:1', 'magicrabe.kanig:1', 'magicrabe.kanig:2', 'magicrabe.kanig:3'])
+    expect(workers).toHaveLength(1)
     cleanup()
-    expect(petEffect(light({ companion: MOUNT.ankama_id, passives: 'max', candidates: ['bakushana.koalak'] }))).toBe(false)
+    const worn = light({ passives: 'max', candidates: [], companion: 999 })
+    expect(worn.petBonuses).toEqual([])
+    expect(worn.passiveEffects.some(e => e.id === 999)).toBe(false)
   })
 
-  it('tempering by hand ends the sweep with the bonuses tried so far', () => {
-    light({ companion: PET.ankama_id, passives: 'max', candidates: ['bakushana.koalak', 'kwakarticho.leopena'] })
-    expect(workers).toHaveLength(1)
-    const result = { equipped: {}, stats: {}, score: 50, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 2, requirementsTotal: 2 }
-    const report = { generation: 1, evaluations: 1, bestScore: 50, results: [result] }
-    act(() => { workers[0].onmessage?.({ data: { type: 'report', report } } as MessageEvent) })
-    expect(screen.getByText('fg_sweep_progress')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /optimizer_temper_now/ }))
-    expect(workers[0].messages.some(m => m.type === 'finish')).toBe(true)
-    act(() => { workers[0].onmessage?.({ data: { type: 'tempered', report } } as MessageEvent) })
-    expect(workers).toHaveLength(1)
-    expect(screen.getByText('optimizer_forged_title')).toBeTruthy()
+  it('tries no pet bonus with passives off', () => {
+    expect(light({ passives: 'off', candidates: ['bakushana.koalak'] }).petBonuses).toEqual([])
+  })
+
+  it('lists all eleven pet bonuses with a stat', () => {
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    persistConfig({ ...makeDefaultConfig(), passives: 'max' })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: 'optimizer_passive_companion_search' }))
+    expect(screen.getByText('fg_passive_companion_hint')).toBeTruthy()
+    const list = screen.getByText('fg_passive_companion_hint').closest('ul')!
+    expect(within(list).getAllByRole('checkbox')).toHaveLength(11)
   })
 })

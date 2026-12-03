@@ -110,6 +110,8 @@ export type BuildResult = {
   runes:             Partial<Record<SlotId, RuneChoice>>
   requirementsMet:   number
   requirementsTotal: number
+  /** The pet legendary bonus the worn Pet or Petsmount takes. */
+  petBonus?:         { id: string; value: number }
 }
 
 // Posted by each forge Worker after every step.

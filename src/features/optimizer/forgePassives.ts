@@ -151,20 +151,6 @@ export function passiveStateFor(state: PassiveState, itemIds: Iterable<number>, 
   ))
 }
 
-/**
- * The companion's rolled legendary bonus, as one engine effect tied to the
- * equipped companion's id. Unlike ITEM_PASSIVES it isn't gated by the off/
- * max/planner mode: the companion isn't forgeable, so there's no question of
- * whether it ends up equipped — it's the same item in every evaluated build.
- */
-export function legendaryForgeEffects(companionId: number | null | undefined, pick: { id: string; value: number } | null): PassiveEffects[] {
-  if (companionId == null) return []
-  const effects = (Object.entries(legendaryStatBonus(pick)) as [PassiveStat, number][])
-    .filter(([k]) => EFFECT_NAME[k])
-    .map(([k, v]) => ({ stat: EFFECT_NAME[k]!, min: v, max: v }))
-  return effects.length ? [{ id: companionId, effects }] : []
-}
-
 export type RankedLegendaryBonus = { bonus: LegendaryBonus; value: number; score: number; parts: PassiveBonus }
 
 /**
@@ -188,7 +174,33 @@ export function rankLegendaryBonuses(reqs: readonly { stat: string; weight: numb
       const s = score(parts)
       if (!best || s > best.score) best = { value: v, parts, score: s }
     }
-    if (best && best.score > 0) out.push({ bonus, value: best.value, parts: best.parts, score: best.score })
+    // Every bonus with a stat is offered; the order only decides the ranking.
+    if (best) out.push({ bonus, value: best.value, parts: best.parts, score: best.score })
   }
   return out.sort((a, b) => b.score - a.score)
+}
+
+/**
+ * The picked pet bonuses as the engine takes them: every setting of each
+ * (Bwork melee or ranged, Kanig 5/10/15%), its stats as plain effects and
+ * its % final damage apart. The engine tries them on each build wearing a
+ * Pet or Petsmount and keeps the one that build gains most from.
+ */
+export function petBonusWire(ids: readonly string[]): { id: string; value: number; effects: { stat: string; min: number; max: number }[]; finalDamage: number }[] {
+  return ids.flatMap(id => {
+    const bonus = legendaryBonusOf(id)
+    if (!bonus?.control) return []
+    return Array.from({ length: controlMax(bonus.control) }, (_, i) => {
+      const parts = legendaryStatBonus({ id, value: i + 1 })
+      const effects = (Object.entries(parts) as [PassiveStat, number][])
+        .filter(([k]) => EFFECT_NAME[k])
+        .map(([k, n]) => ({ stat: EFFECT_NAME[k]!, min: n, max: n }))
+      return { id, value: i + 1, effects, finalDamage: parts.finalDamagePercent ?? 0 }
+    }).filter(b => b.effects.length > 0 || b.finalDamage > 0)
+  })
+}
+
+/** A pet bonus's % final damage (Kanig, Boowolf), which the engine's stat sheet leaves out. */
+export function petFinalDamage(pick: { id: string; value: number } | null | undefined): number {
+  return pick ? legendaryStatBonus(pick).finalDamagePercent ?? 0 : 0
 }

@@ -14,9 +14,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Damage mode counts the sure hit of each cast: delayed hits (Persecuting Arrow out of sight), poison, splash on other cells and state-only branches are shown apart, random hits (Topkaj) count their average and charge spells count uncharged. Normal, critical, or both by your real critical chance; each result shows every spell's hits next to your current build",
     "Spells sheet: delayed hits (Persecuting Arrow, Sword of Judgement, Xelor's Sandglass…) show under their own label and are no longer added to the spell total",
     "Damage mode travels with shared orders; the stats search runs exactly as before",
-    "The Forger: \"Temper now\" during a pet bonus sweep now ends the sweep and keeps the best bonus tried so far, instead of tempering one bonus and lighting the forge again for the next. The forging screen shows which bonus is being tried",
+    "The Forger: pet legendary bonuses are now searched like everything else. All 11 bonuses with a stat are listed under Pets/Petsmounts passives; the Forger can put a pet or petsmount in the mount slot itself (none needs to be worn), tries every bonus ticked there on each such build and keeps the best, Kanig and Boowolf % final damage included in damage mode. A build without a pet or petsmount takes no bonus, and with nothing ticked none is tried. This replaces the one-full-forge-per-bonus sweep",
     "The Forger: characteristic points no goal or spell can use any more (say 1 point left while Agility costs 4) now go to Vitality instead of staying unspent",
-    "The Forger: a pet legendary bonus counts only for a pet or petsmount worn in the mount slot, with passives on and the bonus picked under Pets/Petsmounts passives. Nothing picked there means nothing counted (it used to fall back to the planner's bonus, even with passives off)",
   ] },
   { version: '0.4.34', date: '2026-11-30', notes: [
     'Updated the website share preview in all four languages with the selected Cra build, real Dofus equipment, The Forger, magesmithy and streak rewards. New image URLs refresh previews when social crawlers revisit the page',
