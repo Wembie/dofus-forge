@@ -1,6 +1,7 @@
 import { Eye, Heart, MessageSquare, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { BuildRow } from "./api.ts";
+import { BuildGameVersion } from './BuildGameVersion.tsx'
 
 export type BuildActivityValues = Pick<
   BuildRow,
@@ -10,6 +11,8 @@ export type BuildActivityValues = Pick<
   | "view_count"
   | "comment_count"
   | "created_at"
+  | "game_version"
+  | "created_game_version"
 >;
 
 export function BuildActivity({ activity }: { activity: BuildActivityValues }) {
@@ -55,6 +58,7 @@ export function BuildActivity({ activity }: { activity: BuildActivityValues }) {
           <time dateTime={activity.created_at}>{date}</time>
         </span>
       </div>
+      <BuildGameVersion build={activity} compact />
       <dl className="build-activity-counts">
         {(
           [

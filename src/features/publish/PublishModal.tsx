@@ -184,6 +184,10 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     <Modal open={open} onClose={close} title={t(isUpdate ? 'publish_title_update' : 'publish_title')} size="lg" className="publish-dialog">
       <form onSubmit={submit}>
         <Subject name={name} />
+        <p className="publish-muted">
+          {t('publish_game_version', { version: DOFUS_GAME_VERSION })}
+          {isUpdate && <> {t('publish_game_origin_kept')}</>}
+        </p>
         {isUpdate ? (
           <p className="publish-note">
             <History size={16} aria-hidden="true" />

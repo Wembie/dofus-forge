@@ -82,9 +82,9 @@ Regla de trabajo: el rediseño no quita funciones; solo cambia cómo se presenta
 
 ## Versión de Dofus en las builds
 
-Pedido del usuario, 2026-12-03. **Pendiente de implementación.** Mostrar en qué versión del juego se creó una build y distinguirla de la versión de su último guardado. Mantener el lenguaje visual de 0.4.0, con sus temas Tinta/Mineral y los componentes actuales. El número 0.4.0 identifica el diseño; el dato de cada build corresponde a Dofus.
+Pedido del usuario, 2026-12-03. **Implementado en 0.4.38; aplicación de la migración alojada pendiente.** Mostrar en qué versión del juego se creó una build y distinguirla de la versión de su último guardado. Mantener el lenguaje visual de 0.4.0, con sus temas Tinta/Mineral y los componentes actuales. El número 0.4.0 identifica el diseño; el dato de cada build corresponde a Dofus.
 
-### Auditoría del estado actual
+### Auditoría previa a la implementación (2026-12-03)
 
 Validación del repositorio y sus migraciones; no se consultó el esquema ni se aplicaron cambios en producción.
 
@@ -99,7 +99,7 @@ Validación del repositorio y sus migraciones; no se consultó el esquema ni se 
 
 No se encontró en el esquema ni en las migraciones un campo independiente de versión de creación. Tampoco aparece en `BuildSnapshot`, por lo que los borradores y enlaces codificados actuales no permiten probar cuándo comenzó una build. No deducir una versión a partir de una fecha ni rellenarla con el parche global actual.
 
-### Ubicación y contenido propuestos
+### Ubicación y contenido implementados
 
 Se revisaron las capturas existentes de detalle y tarjeta, y las composiciones actuales de `BuildDetailPage`, `BuildCard` y `BuildActivity`.
 
@@ -117,10 +117,14 @@ Una versión distinta a la del catálogo actual solo informa de la antigüedad d
 ### Secuencia de implementación
 
 - [x] Auditar publicación, actualización, restauración, consultas, esquema e historial; identificar la pérdida de la versión original y las ubicaciones de la UI 0.4.0.
-- [ ] **1. Persistencia de origen.** Añadir mediante migración un campo nullable de creación, por ejemplo `created_game_version`, y reflejarlo en `schema.sql`. Para nuevas publicaciones, capturarlo junto a `game_version` en la primera inserción y conservarlo mediante reglas del servidor al editar/restaurar. La creación se refiere a la primera publicación guardada en cuenta; registrar el inicio del borrador sería otro alcance. Mantener `game_version` como versión de datos del último guardado. No rellenar el origen de builds existentes sin evidencia verificable; conservar su `game_version` conocido y mostrar el estado desconocido. El remix es una nueva publicación con origen propio y mantiene el enlace a su build base. Revisar permisos de columnas y triggers existentes; no confiar solo en que React omita el campo al actualizar.
-- [ ] **2. Lectura compartida.** Incluir ambos campos en los tipos y consultas de listas/detalle; admitir origen ausente durante la transición. Evitar consultas adicionales por tarjeta. Desplegar la migración antes del cliente que consulte la columna nueva y comprobar su aplicación real. El historial actual mantiene su alcance: no mostrarle versiones de Dofus que nunca archivó.
-- [ ] **3. UI 0.4.0 e idiomas.** Implementar los textos y ubicaciones anteriores con componentes compartidos. Añadir claves con `t()` en es/en/fr/pt, incluyendo origen desconocido, último guardado y aviso de publicación. No modificar la versión global de la cabecera para simular el dato individual.
+- [x] **1. Persistencia de origen.** Añadir mediante migración un campo nullable de creación, por ejemplo `created_game_version`, y reflejarlo en `schema.sql`. Para nuevas publicaciones, capturarlo junto a `game_version` en la primera inserción y conservarlo mediante reglas del servidor al editar/restaurar. La creación se refiere a la primera publicación guardada en cuenta; registrar el inicio del borrador sería otro alcance. Mantener `game_version` como versión de datos del último guardado. No rellenar el origen de builds existentes sin evidencia verificable; conservar su `game_version` conocido y mostrar el estado desconocido. El remix es una nueva publicación con origen propio y mantiene el enlace a su build base. Revisar permisos de columnas y triggers existentes; no confiar solo en que React omita el campo al actualizar.
+- [x] **2. Lectura compartida.** Incluir ambos campos en los tipos y consultas de listas/detalle; admitir origen ausente durante la transición. Evitar consultas adicionales por tarjeta. Si falta la columna, reintentar solo esa lectura sin el origen, conservando errores de red/permisos como errores. La aplicación alojada se comprueba en el paso 5. El historial actual mantiene su alcance: no mostrarle versiones de Dofus que nunca archivó.
+- [x] **3. UI 0.4.0 e idiomas.** Implementar los textos y ubicaciones anteriores con componentes compartidos. Añadir claves con `t()` en es/en/fr/pt, incluyendo origen desconocido, último guardado y aviso de publicación. No modificar la versión global de la cabecera para simular el dato individual.
 - [ ] **4. Verificación.** Comprobar primera publicación en X, edición en Y, restauración y remix; la creación original permanece X y el último guardado pasa a Y donde corresponda. Cubrir builds antiguas con origen desconocido y ausencia de datos, además de la protección del campo frente a actualizaciones directas. Revisar detalle y tarjetas en 360/390/768/1366/1440 px, ambos temas, cuatro idiomas, zoom al 200 % y lector de pantalla. Ejecutar las pruebas pertinentes y `pnpm build`; guardar capturas de la implementación y registrar la migración aplicada antes de cerrar la tarea.
+
+- [ ] **5. Puesta en producción.** Aplicar `supabase/migrations/20261203010000_build_game_origin.sql` con conexión administrativa a Supabase y verificar una nueva publicación, edición y restauración. No aplicada durante esta sesión. El SQL acumulado y `docs/DATABASE.md` incluyen la migración; las consultas admiten la base anterior durante el despliegue.
+
+La creación se muestra mediante `BuildGameVersion`, compartido por detalle, `BuildActivity` y `LibraryCard`. Las tarjetas de biblioteca tienen composición propia, por lo que se conectaron también sus tipos y consultas. [Capturas de componentes reales con fixtures locales](captures/build-game-version/) e [informe de navegador](checks/build-game-version.json).
 
 **Cierre:** el usuario identifica el origen conocido desde la tarjeta y el detalle, distingue un guardado posterior y entiende cuándo el origen no se registró. Publicar, editar o restaurar no destruye ese origen. Este trabajo trata de builds de usuarios; M169 sigue pendiente por separado para la primera aparición de panoplias del catálogo.
 

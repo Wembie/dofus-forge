@@ -27,6 +27,7 @@ import { computeActiveSets } from '@/features/equipment/SetBonusesPanel.tsx'
 import { encodeSnapshot } from '@/features/share/codec.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
+import { BuildGameVersion } from '@/features/builds/BuildGameVersion.tsx'
 import { CHARACTERISTICS, type DofusClass, type AllocatedCharacteristics, type ScrolledCharacteristics } from '@/engine/types.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import {
@@ -567,6 +568,7 @@ export function BuildDetailPage() {
                 <span aria-hidden="true">·</span>
                 <time dateTime={build.created_at}>{t('build_published', { date: created })}</time>
               </p>
+              <BuildGameVersion build={build} />
               {build.fork_of && forkParent !== undefined && (
                 <p className="detail-parent">
                   <GitFork size={14} aria-hidden="true" />

@@ -17,7 +17,12 @@ export type BuildOwner = {
 export type TagCategory = 'playstyle' | 'element' | 'general'
 export type Tag = { id: number; name: string; category: TagCategory }
 
-export type BuildRow = {
+export type BuildGameVersions = {
+  game_version?: string | null
+  created_game_version?: string | null
+}
+
+export type BuildRow = BuildGameVersions & {
   id:            string
   name:          string
   slug:          string | null
@@ -53,12 +58,22 @@ export type BuildDetailRow = BuildRow & { updated_at: string }
 // several relationships to profiles (fk_pinned_build, plus many-to-many via
 // build_likes/build_ratings/build_bookmarks as junction tables), so a bare
 // `profiles(...)` embed is ambiguous and PostgREST rejects it (PGRST201).
-const ROW_COLUMNS = 'id, name, slug, class_slug, gender, level, visibility, is_featured, like_count, avg_rating, rating_count, view_count, comment_count, created_at, user_id, fork_of, profiles!builds_user_id_fkey(username, display_name, avatar_url, exclusive_avatar_slug), build_tags(tags(id, name, category))'
+const ROW_COLUMNS = 'id, name, slug, class_slug, gender, level, visibility, is_featured, like_count, avg_rating, rating_count, view_count, comment_count, created_at, game_version, created_game_version, user_id, fork_of, profiles!builds_user_id_fkey(username, display_name, avatar_url, exclusive_avatar_slug), build_tags(tags(id, name, category))'
 const DETAIL_COLUMNS = `${ROW_COLUMNS}, snapshot, updated_at`
 // Cards draw the equipment icons (snapshot.e) and the build's main stats, which
 // need the points, scrolls and magesmithy too (a, s, r). Names and passives are
 // left out, and cardRows() rebuilds a minimal snapshot from those paths.
 const LIST_COLUMNS = `${ROW_COLUMNS}, e:snapshot->e, a:snapshot->a, s:snapshot->s, r:snapshot->r`
+
+// Keep reads working while the additive migration reaches the hosted database.
+// Only a missing origin column permits a retry; network/RLS errors stay errors.
+async function withBuildOrigin<T extends { error: { code?: string; message: string } | null }>(columns: string, query: (columns: string) => PromiseLike<T>): Promise<T> {
+  const result = await query(columns)
+  if ((result.error?.code === '42703' || result.error?.code === 'PGRST204') && result.error.message.includes('created_game_version')) {
+    return await query(columns.replace('created_game_version, ', ''))
+  }
+  return result
+}
 
 // Each function below reports failures as an `error` value. Supabase already
 // does that for failed requests, but getSupabase() itself can still reject
@@ -102,43 +117,45 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
   const pageSize  = opts.pageSize ?? 24
   const from      = opts.page * pageSize
   const to        = from + pageSize - 1
-  let query = supabase
-    .from('builds')
-    // A second, aliased !inner embed filters by tag without trimming the
-    // build_tags list each card displays.
-    // The total only matters for the first page ("Load more" keeps it), and
-    // an exact count re-runs the whole filtered query on top of the page.
-    .select(opts.tagId ? `${LIST_COLUMNS}, filter_tag:build_tags!inner(tag_id)` : LIST_COLUMNS, opts.page === 0 ? { count: 'exact' } : undefined)
-    .eq('visibility', 'public')
-    .order(SORT_COLUMN[opts.sort], { ascending: false })
-    // Tie-breaker: most builds share like/view/rating counts (often 0), and
-    // offset pages over an unstable order repeat or skip builds on "Load more".
-    .order('id', { ascending: true })
-    .range(from, to)
-  if (opts.tagId) query = query.eq('filter_tag.tag_id', opts.tagId)
-  if (opts.classSlug) query = query.eq('class_slug', opts.classSlug)
-  if (opts.userId) query = query.eq('user_id', opts.userId)
-  // `builds.search_vector` is a generated+indexed tsvector column (idx_builds_search,
-  // a GIN index — see docs/DATABASE.md) — no schema change needed for this. 'simple'
-  // config matches exactly how the column itself was generated (no language stemming,
-  // since names/descriptions are free text in any of the app's 4 languages).
-  //
-  // Per-word PREFIX match (word:*) instead of plainto_tsquery's whole-word match — typing
-  // "Emp" needs to find "Empujes" as the user types, which a whole-word tsquery can't do
-  // (and plain `ilike '%x%'` would, but at the cost of a full sequential scan: no index
-  // supports a leading wildcard without a separate pg_trgm index, which doesn't exist here).
-  // This still hits the existing GIN index — no new migration needed.
-  if (opts.search?.trim()) {
-    const tsQuery = opts.search
-      .trim()
-      .split(/\s+/)
-      .map(w => w.replace(/[^\p{L}\p{N}]/gu, '')) // strip tsquery operators/punctuation — avoid syntax errors, not a security issue (PostgREST params are always bound, never interpolated SQL)
-      .filter(Boolean)
-      .map(w => `${w}:*`)
-      .join(' & ')
-    if (tsQuery) query = query.textSearch('search_vector', tsQuery, { config: 'simple' })
-  }
-  const { data, error, count } = await query
+  const { data, error, count } = await withBuildOrigin(LIST_COLUMNS, columns => {
+    let query = supabase
+      .from('builds')
+      // A second, aliased !inner embed filters by tag without trimming the
+      // build_tags list each card displays.
+      // The total only matters for the first page ("Load more" keeps it), and
+      // an exact count re-runs the whole filtered query on top of the page.
+      .select(opts.tagId ? `${columns}, filter_tag:build_tags!inner(tag_id)` : columns, opts.page === 0 ? { count: 'exact' } : undefined)
+      .eq('visibility', 'public')
+      .order(SORT_COLUMN[opts.sort], { ascending: false })
+      // Tie-breaker: most builds share like/view/rating counts (often 0), and
+      // offset pages over an unstable order repeat or skip builds on "Load more".
+      .order('id', { ascending: true })
+      .range(from, to)
+    if (opts.tagId) query = query.eq('filter_tag.tag_id', opts.tagId)
+    if (opts.classSlug) query = query.eq('class_slug', opts.classSlug)
+    if (opts.userId) query = query.eq('user_id', opts.userId)
+    // `builds.search_vector` is a generated+indexed tsvector column (idx_builds_search,
+    // a GIN index — see docs/DATABASE.md) — no schema change needed for this. 'simple'
+    // config matches exactly how the column itself was generated (no language stemming,
+    // since names/descriptions are free text in any of the app's 4 languages).
+    //
+    // Per-word PREFIX match (word:*) instead of plainto_tsquery's whole-word match — typing
+    // "Emp" needs to find "Empujes" as the user types, which a whole-word tsquery can't do
+    // (and plain `ilike '%x%'` would, but at the cost of a full sequential scan: no index
+    // supports a leading wildcard without a separate pg_trgm index, which doesn't exist here).
+    // This still hits the existing GIN index — no new migration needed.
+    if (opts.search?.trim()) {
+      const tsQuery = opts.search
+        .trim()
+        .split(/\s+/)
+        .map(w => w.replace(/[^\p{L}\p{N}]/gu, '')) // strip tsquery operators/punctuation — avoid syntax errors, not a security issue (PostgREST params are always bound, never interpolated SQL)
+        .filter(Boolean)
+        .map(w => `${w}:*`)
+        .join(' & ')
+      if (tsQuery) query = query.textSearch('search_vector', tsQuery, { config: 'simple' })
+    }
+    return query
+  })
   return { data: cardRows(data ?? []), error: error?.message ?? null, count: opts.page === 0 ? count ?? 0 : null }
 }, error => ({ data: [] as BuildRow[], error, count: null as number | null }))
 
@@ -149,12 +166,12 @@ export const BUILD_LINK_HEADER = 'x-build-id'
 
 export const fetchBuildById = guard(async function fetchBuildById(id: string) {
   const supabase = await getSupabase()
-  const { data, error } = await supabase
+  const { data, error } = await withBuildOrigin(DETAIL_COLUMNS, columns => supabase
     .from('builds')
-    .select(DETAIL_COLUMNS)
+    .select(columns)
     .eq('id', id)
     .setHeader(BUILD_LINK_HEADER, id)
-    .single()
+    .single())
   if (error) return { data: null, error: error.message }
   return { data: safeRow(data as unknown as BuildDetailRow), error: null }
 }, error => ({ data: null, error }))
@@ -277,13 +294,13 @@ export type CollectionDetail = CollectionRow & { profiles: Pick<BuildOwner, 'use
 /** One collection with its owner and builds (builds the viewer can't see are dropped by RLS). */
 export const fetchCollection = guard(async function fetchCollection(id: string, viewerId: string | null) {
   const supabase = await getSupabase()
-  const { data, error } = await supabase
+  const { data, error } = await withBuildOrigin(LIST_COLUMNS, columns => supabase
     .from('collections')
     // The card list already has every visible build, so it gives the count too
     // (no second `visible` embed of the same rows).
-    .select(`${COLLECTION_BASE}, profiles(username, display_name), entries:collection_builds(position, added_at, builds(${LIST_COLUMNS}))`)
+    .select(`${COLLECTION_BASE}, profiles(username, display_name), entries:collection_builds(position, added_at, builds(${columns}))`)
     .eq('id', id)
-    .maybeSingle()
+    .maybeSingle())
   if (error || !data) return { data: null, error: error?.message ?? null }
   const row = data as unknown as Record<string, unknown> & { entries: { position: number; added_at: string; builds: CardRow | null }[] }
   const owner = row.user_id as string
@@ -504,13 +521,13 @@ export const fetchBuildSummary = guard(async function fetchBuildSummary(id: stri
 /** Public remixes of a build, newest first, plus their total count. */
 export const fetchForks = guard(async function fetchForks(buildId: string, limit: number = 6) {
   const supabase = await getSupabase()
-  const { data, error, count } = await supabase
+  const { data, error, count } = await withBuildOrigin(LIST_COLUMNS, columns => supabase
     .from('builds')
-    .select(LIST_COLUMNS, { count: 'exact' })
+    .select(columns, { count: 'exact' })
     .eq('fork_of', buildId)
     .eq('visibility', 'public')
     .order('created_at', { ascending: false })
-    .limit(limit)
+    .limit(limit))
   return { data: cardRows(data ?? []), count: count ?? 0, error: error?.message ?? null }
 }, error => ({ data: [] as BuildRow[], count: 0, error }))
 
@@ -631,7 +648,7 @@ export const fetchViewerState = guard(async function fetchViewerState(buildId: s
   return { liked, bookmarked, rating, commentLikes }
 }, () => ({ liked: false, bookmarked: false, rating: null, commentLikes: new Set<string>() }))
 
-export type MyBuildRow = {
+export type MyBuildRow = BuildGameVersions & {
   id:            string
   name:          string
   class_slug:    string
@@ -648,11 +665,11 @@ export type MyBuildRow = {
 
 export const fetchMyBuilds = guard(async function fetchMyBuilds(userId: string) {
   const supabase = await getSupabase()
-  const { data, error } = await supabase
+  const { data, error } = await withBuildOrigin('id, name, class_slug, gender, level, visibility, like_count, view_count, avg_rating, comment_count, created_at, game_version, created_game_version, snapshot', columns => supabase
     .from('builds')
-    .select('id, name, class_slug, gender, level, visibility, like_count, view_count, avg_rating, comment_count, created_at, snapshot')
+    .select(columns)
     .eq('user_id', userId)
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: false }))
   return { data: safeRows((data ?? []) as unknown as MyBuildRow[]), error: error?.message ?? null }
 }, error => ({ data: [] as MyBuildRow[], error }))
 
@@ -710,11 +727,11 @@ export const toggleBuildBookmark = guard(async function toggleBuildBookmark(buil
  */
 export const fetchMyBookmarkedBuilds = guard(async function fetchMyBookmarkedBuilds(userId: string) {
   const supabase = await getSupabase()
-  const { data, error } = await supabase
+  const { data, error } = await withBuildOrigin(LIST_COLUMNS, columns => supabase
     .from('build_bookmarks')
-    .select(`created_at, builds!inner(${LIST_COLUMNS})`)
+    .select(`created_at, builds!inner(${columns})`)
     .eq('user_id', userId)
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: false }))
   if (error) return { data: [] as BuildRow[], error: error.message }
   const builds = cardRows((data ?? []).map(row => (row as unknown as { builds: CardRow }).builds))
   return { data: builds, error: null }

@@ -2840,5 +2840,10 @@
   "beta_draco_issue_source": "Aucune ligne convertible dans l’élément de départ. Choisissez un autre élément ou objet.",
   "beta_draco_issue_target": "L’élément d’arrivée est déjà présent naturellement, même en malus. Choisissez-en un autre.",
   "beta_draco_issue_target_rune": "Une rune précédente ajoute l’élément d’arrivée. Ce cas reste à vérifier en jeu et l’atelier le bloque pour le moment.",
-  "beta_primordial_passives": "La panoplie confère les effets de {{names}}. Ils ne comptent qu’une fois, même si vous équipez aussi le Dofus."
+  "beta_primordial_passives": "La panoplie confère les effets de {{names}}. Ils ne comptent qu’une fois, même si vous équipez aussi le Dofus.",
+  "build_game_created": "Créé sous Dofus {{version}}",
+  "build_game_saved": "Dernière sauvegarde : Dofus {{version}}",
+  "build_game_unknown": "Version de création non enregistrée",
+  "publish_game_version": "Sera sauvegardé avec les données de Dofus {{version}}.",
+  "publish_game_origin_kept": "La version de création enregistrée est conservée."
 }
