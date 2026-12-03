@@ -19,7 +19,7 @@ Las filas anteriores quedan con origen `NULL`: `game_version` se sobrescribía y
 
 El cliente consulta ambos valores sin peticiones adicionales por tarjeta. Si PostgREST todavía informa de que falta la columna nueva (`42703` o `PGRST204`), reintenta la misma lectura sin ella y muestra el origen como desconocido. Funciona en Explorar, detalle, remixes, biblioteca, guardadas y colecciones; los errores de permisos o red no activan esa alternativa. La migración solicita recargar el esquema de PostgREST. Sin aplicarla, los nuevos guardados todavía no podrán conservar su origen.
 
-Pruebas de PostgreSQL: `supabase/tests/database/build_game_origin.test.sql`, con publicación, edición, restauración, remix, origen antiguo desconocido, permisos y privacidad. La interfaz mantiene los temas Tinta/Mineral de 0.4.0 y los cuatro idiomas. [Diseño y comprobaciones](design-v0.4/ROADMAP.md#versión-de-dofus-en-las-builds).
+Pruebas de PostgreSQL: `supabase/tests/database/build_game_origin.test.sql`, con publicación, edición, restauración, remix, origen antiguo desconocido, permisos y privacidad. [CI aprobado](https://github.com/Wembie/dofus-forge/actions/runs/47197937417): 154 pruebas en ocho archivos, incluidas las 19 nuevas de esta función. La interfaz mantiene los temas Tinta/Mineral de 0.4.0 y los cuatro idiomas. [Diseño y comprobaciones](design-v0.4/ROADMAP.md#versión-de-dofus-en-las-builds).
 
 ### Racha activa, cupo de builds y administradores — 0.4.29
 
