@@ -80,7 +80,12 @@ jobs:
         run: psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/schema.sql
 
       - name: Run pgTAP tests
-        run: supabase test db
+        run: |
+          # pg_prove mounts only supabase/tests; stage the real migration as
+          # an include, without treating it as a standalone TAP test.
+          mkdir -p supabase/tests/fixtures
+          cp "$RUNNER_TEMP/migrations/20261203020000_backfill_build_game_origin.sql" supabase/tests/fixtures/build_game_origin_backfill.inc
+          supabase test db
 
       - name: Stop local Supabase
         if: always()

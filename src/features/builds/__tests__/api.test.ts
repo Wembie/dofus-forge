@@ -10,6 +10,7 @@ import {
   fetchBuildById, fetchComments, fetchBuildHistory, fetchNotifications, setBuildFeatured, moderateContent,
   BUILD_LINK_HEADER, fetchVersionSnapshot, recordBuildView, fetchViewerState, fetchProfileSummary, fetchCommunityStats,
   rateBuild, fetchMyRating, fetchRatingSummary,
+  publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks,
 } from '../api.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
 
@@ -213,6 +214,71 @@ describe('updateBuild', () => {
     noRow.on('builds', { data: [] }, 'update')
     supabaseState.get = async () => noRow.client
     await expect(updateBuild('b1', opts(snap()))).resolves.toEqual({ error: 'not_updated' })
+  })
+})
+
+describe('build game versions', () => {
+  const versions = { game_version: '3.8.0.0', created_game_version: '3.7.12.12' }
+
+  it('keeps origin and saved versions on list and detail rows without extra requests', async () => {
+    mock.on('builds', call => ({ data: call.ops.some(([op]) => op === 'single')
+      ? { id: 'b1', snapshot: snap(), ...versions }
+      : [{ id: 'b1', class_slug: 'iop', level: 200, e: [], ...versions }] }))
+    expect((await fetchPublicBuilds({ sort: 'recent', page: 0 })).data[0]).toMatchObject(versions)
+    expect((await fetchBuildById('b1')).data).toMatchObject(versions)
+    for (const call of mock.callsTo('builds')) {
+      expect(opArgs(call, 'select')?.[0]).toContain('game_version, created_game_version')
+    }
+    expect(mock.calls).toHaveLength(2)
+  })
+
+  it.each(['42703', 'PGRST204'])('retries legacy reads only when the origin column is missing (%s)', async code => {
+    mock.on('builds', call => String(opArgs(call, 'select')?.[0]).includes('created_game_version')
+      ? { error: { code, message: 'column builds.created_game_version does not exist' } }
+      : { data: [{ id: 'b1', game_version: '3.7.12.12', e: [] }], count: 1 })
+    const result = await fetchPublicBuilds({ sort: 'recent', page: 0, tagId: 7 })
+    expect(result.error).toBeNull()
+    expect(result.data[0]).toMatchObject({ game_version: '3.7.12.12' })
+    expect(result.data[0].created_game_version).toBeUndefined()
+    expect(mock.calls).toHaveLength(2)
+    expect(opArgs(mock.calls[1], 'select')?.[0]).toContain('filter_tag:build_tags!inner(tag_id)')
+  })
+
+  it.each(['42501', '42P17', 'NETWORK'])('does not retry unrelated failures (%s)', async code => {
+    mock.on('builds', { error: { code, message: 'created_game_version read failed' } })
+    expect((await fetchBuildById('b1')).error).toBe('created_game_version read failed')
+    expect(mock.calls).toHaveLength(1)
+  })
+
+  it('covers nested collection, bookmark, remix and library queries during rollout', async () => {
+    const error = { code: '42703', message: 'column builds.created_game_version does not exist' }
+    for (const table of ['builds', 'collections', 'build_bookmarks']) {
+      mock.on(table, call => String(opArgs(call, 'select')?.[0]).includes('created_game_version')
+        ? { error } : { data: table === 'collections' ? null : [] })
+    }
+    await fetchCollection('c1', 'u1')
+    await fetchMyBookmarkedBuilds('u1')
+    await fetchMyBuilds('u1')
+    await fetchForks('b1')
+    expect(mock.calls).toHaveLength(8)
+    for (const call of mock.calls.filter((_, i) => i % 2 === 1)) {
+      expect(opArgs(call, 'select')?.[0]).toContain('game_version')
+      expect(opArgs(call, 'select')?.[0]).not.toContain('created_game_version')
+    }
+  })
+
+  it('leaves origin capture to the server and updates only the saved data version', async () => {
+    mock.client.auth.getSession.mockResolvedValue({ data: { session: { user: { id: 'u1' } } } } as never)
+    mock.on('builds', { data: { id: 'b1', slug: 'build' } }, 'insert')
+    mock.on('builds', { data: [{ id: 'b1' }] }, 'update')
+    const opts = { name: 'N', visibility: 'public' as const, classSlug: 'iop', gender: 'male' as const, level: 200, gameVersion: '3.8.0.0', snapshot: snap() }
+    expect((await publishBuild(opts)).error).toBeNull()
+    expect((await updateBuild('b1', opts)).error).toBeNull()
+    for (const [i, op] of ['insert', 'update'].entries()) {
+      const payload = opArgs(mock.callsTo('builds')[i], op)?.[0]
+      expect(payload).toMatchObject({ game_version: '3.8.0.0' })
+      expect(payload).not.toHaveProperty('created_game_version')
+    }
   })
 })
 

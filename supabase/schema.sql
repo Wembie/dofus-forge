@@ -2888,3 +2888,52 @@ $$;
 revoke all on function public.get_my_exclusive_unlocks() from public, anon;
 grant execute on function public.get_my_exclusive_unlocks() to authenticated;
 commit;
+
+
+begin;
+
+-- Earlier saves replaced game_version, so existing origins cannot be backfilled.
+alter table public.builds add column if not exists created_game_version text;
+
+create or replace function public.protect_build_game_origin() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if TG_OP = 'INSERT' then
+    NEW.created_game_version := nullif(btrim(NEW.game_version), '');
+  else
+    NEW.created_game_version := OLD.created_game_version;
+  end if;
+  return NEW;
+end;
+$$;
+revoke all on function public.protect_build_game_origin() from public, anon, authenticated;
+
+drop trigger if exists protect_build_game_origin on public.builds;
+create trigger protect_build_game_origin before insert or update on public.builds
+  for each row execute function public.protect_build_game_origin();
+
+comment on column public.builds.created_game_version is
+  'Game data version at first publication; immutable on updates, unknown for legacy builds.';
+
+notify pgrst, 'reload schema';
+commit;
+
+
+-- Owner-requested baseline for existing builds, using the current catalog.
+-- This assigns a starting version; it does not reconstruct historical origins.
+do $backfill$
+begin
+  -- ALTER TABLE holds an exclusive lock until this atomic block completes,
+  -- so concurrent saves cannot bypass the temporarily disabled trigger.
+  alter table public.builds disable trigger protect_build_game_origin;
+
+  update public.builds
+    set created_game_version = '3.7.12.12'
+    where nullif(btrim(created_game_version), '') is null;
+
+  alter table public.builds enable trigger protect_build_game_origin;
+
+  comment on column public.builds.created_game_version is
+    'Game version at first publication, immutable on updates; legacy missing origins assigned the 3.7.12.12 rollout baseline.';
+end;
+$backfill$;

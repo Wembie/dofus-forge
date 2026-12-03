@@ -1,0 +1,20 @@
+.build-game-version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.detail-identity > .build-game-version {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.build-activity > .build-game-version {
+  margin: -8px 0 16px;
+}
+.library-card > .build-game-version {
+  padding: 0 20px 12px;
+}

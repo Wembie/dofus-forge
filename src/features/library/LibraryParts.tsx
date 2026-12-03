@@ -10,11 +10,12 @@ import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { encodeSnapshot } from '@/features/share/codec.ts'
 import { BuildEquipmentPreview } from '@/features/builds/BuildEquipmentPreview.tsx'
+import { BuildGameVersion } from '@/features/builds/BuildGameVersion.tsx'
 import { snapshotStats } from '@/features/builds/snapshotStats.ts'
 import { PrivacyChoices } from '@/features/builds/PrivacyChoices.tsx'
 import {
   createCollection, deleteBuild, deleteCollection, fetchBuildById, updateBuildVisibility, updateCollection,
-  type BuildVisibility, type CollectionRow,
+  type BuildVisibility, type CollectionRow, type BuildGameVersions,
 } from '@/features/builds/api.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
 import './library.css'
@@ -25,7 +26,7 @@ export const COLLECTION_NAME_MAX = 60
 export const COLLECTION_DESCRIPTION_MAX = 300
 
 /** What a library card needs: your builds (full snapshot) or someone else's (list snapshot). */
-export type LibraryItem = {
+export type LibraryItem = BuildGameVersions & {
   id: string
   name: string
   class_slug: string
@@ -170,6 +171,7 @@ export function LibraryCard({ build, owner, onChanged, onDeleted, onUnbookmark, 
           ))}
         </ul>
       )}
+      <BuildGameVersion build={build} compact />
       <div className="library-social">
         <span title={t('build_rating')}><Star size={13} aria-hidden="true" />{build.avg_rating.toFixed(1)}</span>
         <span title={t('build_like')}><Heart size={13} aria-hidden="true" />{build.like_count}</span>

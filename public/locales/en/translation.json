@@ -2840,5 +2840,10 @@
   "beta_draco_issue_source": "There are no convertible lines in the source element. Choose another source or piece.",
   "beta_draco_issue_target": "The target element is already naturally present, including as a penalty. Choose another target.",
   "beta_draco_issue_target_rune": "An existing rune adds the target element. This case still needs an in-game check and the workshop blocks it for now.",
-  "beta_primordial_passives": "The set grants the effects of {{names}}. They count once even if you also equip the Dofus."
+  "beta_primordial_passives": "The set grants the effects of {{names}}. They count once even if you also equip the Dofus.",
+  "build_game_created": "Created in Dofus {{version}}",
+  "build_game_saved": "Last saved: Dofus {{version}}",
+  "build_game_unknown": "Creation version not recorded",
+  "publish_game_version": "Will be saved with Dofus {{version}} data.",
+  "publish_game_origin_kept": "The recorded creation version is preserved."
 }

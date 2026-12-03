@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-03",
+  "source": "Production React components with isolated local fixtures; all external requests intercepted, no account writes",
+  "checks": [
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 390,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 768,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 1366,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 1440,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 360,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 390,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 768,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 1366,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "es",
+      "width": 1440,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "en",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "fr",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "detail",
+      "lang": "pt",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 390,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 768,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 1366,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 1440,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 360,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 390,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 768,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 1366,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "es",
+      "width": 1440,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "en",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "fr",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "cards",
+      "lang": "pt",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 390,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 768,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 1366,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 1440,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 360,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 390,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 768,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 1366,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "es",
+      "width": 1440,
+      "theme": "Mineral",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "en",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "fr",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    },
+    {
+      "view": "publish",
+      "lang": "pt",
+      "width": 360,
+      "theme": "Tinta",
+      "axeViolations": 0
+    }
+  ],
+  "zoom200": "683 CSS px layout, equivalent to a 1366px viewport at 200% browser zoom",
+  "updateNotice": true,
+  "pageErrors": []
+}

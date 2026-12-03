@@ -2840,5 +2840,10 @@
   "beta_draco_issue_source": "Não há linhas convertíveis no elemento de origem. Escolha outra origem ou peça.",
   "beta_draco_issue_target": "O elemento de destino já está presente naturalmente, inclusive como penalidade. Escolha outro destino.",
   "beta_draco_issue_target_rune": "Uma runa anterior adiciona o elemento de destino. Este caso ainda precisa ser verificado no jogo e a oficina o bloqueia por enquanto.",
-  "beta_primordial_passives": "O conjunto concede os efeitos de {{names}}. Eles contam uma vez, mesmo se você também equipar o Dofus."
+  "beta_primordial_passives": "O conjunto concede os efeitos de {{names}}. Eles contam uma vez, mesmo se você também equipar o Dofus.",
+  "build_game_created": "Criada no Dofus {{version}}",
+  "build_game_saved": "Último salvamento: Dofus {{version}}",
+  "build_game_unknown": "Versão de criação não registrada",
+  "publish_game_version": "Será salva com os dados do Dofus {{version}}.",
+  "publish_game_origin_kept": "A versão de criação registrada é preservada."
 }

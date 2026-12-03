@@ -9,6 +9,20 @@
 
 Preparada `supabase/migrations/20261203000000_game_classes_catalog.sql`; **no aplicada a producción durante esta revisión**. Sustituye la lista fija de clases de `builds.class_slug` por una referencia al catálogo `game_classes`, de lectura pública y escritura reservada al proceso autorizado. Conserva las identidades actuales y permite registrar las siguientes con una actualización de datos. Aplicar una vez antes de habilitar la sincronización del workflow. [Circuito y comprobaciones](CLASS_CATALOG.md).
 
+### Versión de creación de las builds · 0.4.38
+
+Aplicar primero `supabase/migrations/20261203010000_build_game_origin.sql` y después `supabase/migrations/20261203020000_backfill_build_game_origin.sql` en la base alojada antes de publicar la entrega 0.4.38. La migración es aditiva e idempotente y está incluida en `schema.sql`. Esta sesión no dispone de conexión administrativa a Supabase; no se da por aplicada en producción.
+
+`builds.created_game_version` conserva la versión de datos de la primera publicación guardada en cuenta, incluida una build privada. El trigger `protect_build_game_origin` toma el valor de `game_version` al insertar y conserva el origen anterior en todas las actualizaciones, también en restauraciones. Un remix es una nueva publicación. Los clientes no reciben permiso de UPDATE sobre la columna nueva y no pueden elegir un origen distinto al de su inserción. El dato describe el catálogo usado al guardar; no certifica pruebas dentro del juego ni registra el inicio del borrador local.
+
+**Regla corregida por el usuario (2026-12-03):** las builds existentes sin origen reciben **Dofus 3.7.12.12**, la versión actual del catálogo, como punto de partida. La segunda migración rellena valores NULL o vacíos de cualquier visibilidad y conserva los orígenes ya registrados. Es una asignación inicial solicitada, no una reconstrucción histórica. La versión queda fijada para esta migración y no cambia al refrescar los datos del juego. Se conserva el último guardado original en `game_version`, además de fechas, equipo, contadores, permisos e historial. La protección del origen se suspende únicamente dentro de un bloque SQL atómico que bloquea escrituras concurrentes y la reactiva antes de terminar; repetir el SQL no cambia valores ya asignados.
+
+La prueba `build_game_origin_backfill.test.sql` ejecuta la migración real dos veces y comprueba también que los demás campos no cambien. El workflow de base de datos copia el SQL a `supabase/tests/fixtures/build_game_origin_backfill.inc`: el contenedor de pruebas solo monta `supabase/tests`, y la extensión `.inc` evita ejecutar ese archivo como una prueba TAP independiente. Para ejecutar la suite localmente, preparar el mismo include antes de `supabase test db`.
+
+El cliente consulta ambos valores sin peticiones adicionales por tarjeta. Si PostgREST todavía informa de que falta la columna nueva (`42703` o `PGRST204`), reintenta la misma lectura sin ella y muestra el origen como desconocido. Funciona en Explorar, detalle, remixes, biblioteca, guardadas y colecciones; los errores de permisos o red no activan esa alternativa. La migración solicita recargar el esquema de PostgREST. Sin aplicar las migraciones, los nuevos guardados todavía no podrán conservar su origen y las builds anteriores seguirán sin la inicialización solicitada.
+
+Pruebas de PostgreSQL: `supabase/tests/database/build_game_origin.test.sql`, con publicación, edición, restauración, remix, origen antiguo desconocido, permisos y privacidad. [CI aprobado](https://github.com/Wembie/dofus-forge/actions/runs/47197937417): 154 pruebas en ocho archivos, incluidas las 19 nuevas de esta función. La interfaz mantiene los temas Tinta/Mineral de 0.4.0 y los cuatro idiomas. [Diseño y comprobaciones](design-v0.4/ROADMAP.md#versión-de-dofus-en-las-builds).
+
 ### Racha activa, cupo de builds y administradores — 0.4.29
 
 Aplicar `supabase/migrations/20261127030000_streak_build_capacity_and_admin_art.sql`
@@ -2958,3 +2972,60 @@ pg_restore --data-only --schema=public --disable-triggers --no-owner -d "$DB_URL
 
 Para recuperar una sola tabla: `pg_restore --data-only --table=<tabla> ...`. Restaurar `auth`
 en otro proyecto de Supabase requiere que su schema `auth` esté vacío (proyecto nuevo).
+
+
+### Migración de versión de creación · 2026-12-03
+
+```sql
+begin;
+
+-- Earlier saves replaced game_version, so existing origins cannot be backfilled.
+alter table public.builds add column if not exists created_game_version text;
+
+create or replace function public.protect_build_game_origin() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if TG_OP = 'INSERT' then
+    NEW.created_game_version := nullif(btrim(NEW.game_version), '');
+  else
+    NEW.created_game_version := OLD.created_game_version;
+  end if;
+  return NEW;
+end;
+$$;
+revoke all on function public.protect_build_game_origin() from public, anon, authenticated;
+
+drop trigger if exists protect_build_game_origin on public.builds;
+create trigger protect_build_game_origin before insert or update on public.builds
+  for each row execute function public.protect_build_game_origin();
+
+comment on column public.builds.created_game_version is
+  'Game data version at first publication; immutable on updates, unknown for legacy builds.';
+
+notify pgrst, 'reload schema';
+commit;
+```
+
+
+### Inicialización de versiones existentes · 2026-12-03
+
+```sql
+-- Owner-requested baseline for existing builds, using the current catalog.
+-- This assigns a starting version; it does not reconstruct historical origins.
+do $backfill$
+begin
+  -- ALTER TABLE holds an exclusive lock until this atomic block completes,
+  -- so concurrent saves cannot bypass the temporarily disabled trigger.
+  alter table public.builds disable trigger protect_build_game_origin;
+
+  update public.builds
+    set created_game_version = '3.7.12.12'
+    where nullif(btrim(created_game_version), '') is null;
+
+  alter table public.builds enable trigger protect_build_game_origin;
+
+  comment on column public.builds.created_game_version is
+    'Game version at first publication, immutable on updates; legacy missing origins assigned the 3.7.12.12 rollout baseline.';
+end;
+$backfill$;
+```

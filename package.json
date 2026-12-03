@@ -1,7 +1,7 @@
 {
   "name": "dofus-forge",
   "private": true,
-  "version": "0.4.37",
+  "version": "0.4.38",
   "type": "module",
   "packageManager": "pnpm@11.20.0",
   "scripts": {

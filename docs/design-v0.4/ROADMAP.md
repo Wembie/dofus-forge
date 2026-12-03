@@ -80,6 +80,56 @@ Regla de trabajo: el rediseño no quita funciones; solo cambia cómo se presenta
 
 `prototype/`, `captures/` y `checks/` son la referencia vigente. El archivo histórico de Figma no se mantiene ni bloquea la migración. El cierre exige revisión de las rutas locales, paridad funcional y validación con jugadores.
 
+## Versión de Dofus en las builds
+
+Pedido del usuario, 2026-12-03. **Implementado en 0.4.38, incluida la inicialización de builds existentes; aplicación de las migraciones alojadas pendiente.** Mostrar en qué versión del juego se creó una build y distinguirla de la versión de su último guardado. Mantener el lenguaje visual de 0.4.0, con sus temas Tinta/Mineral y los componentes actuales. El número 0.4.0 identifica el diseño; el dato de cada build corresponde a Dofus.
+
+### Auditoría previa a la implementación (2026-12-03)
+
+Validación del repositorio y sus migraciones; no se consultó el esquema ni se aplicaron cambios en producción.
+
+| Punto | Evidencia | Consecuencia |
+|---|---|---|
+| Persistencia existente | `supabase/schema.sql`: `builds.game_version` es texto obligatorio, sin valor por defecto | Ya existe un campo para la versión del juego |
+| Publicación | `src/features/publish/PublishModal.tsx` envía `DOFUS_GAME_VERSION`; `publishBuild` en `src/features/builds/api.ts` lo inserta | Se registra la versión de los datos al publicar por primera vez; no la del inicio de un borrador local |
+| Edición y restauración | `updateBuild` reemplaza `game_version`; tanto Publicar como Restaurar en `src/pages/BuildDetailPage.tsx` envían la constante actual | Ese campo representa el último guardado con el cliente, no una versión original inmutable ni una revisión dentro del juego |
+| Lectura para la UI | `BuildRow`, `ROW_COLUMNS`, `DETAIL_COLUMNS` y `LIST_COLUMNS` no incluyen `game_version` | Falta conectar el dato a las tarjetas y al detalle |
+| Historial | `build_snapshots` guarda snapshot, nombre y fecha; `20261106000000_lower_build_history_limit.sql` archiva esos datos y conserva tres entradas | No se puede reconstruir la versión original a partir del historial actual |
+| Fuente de versión | `vite.config.ts` define `__DOFUS_VERSION__` desde `public/data/version.json`; `src/data/gameVersion.ts` lo exporta | Es la versión del catálogo utilizado por la aplicación. La cabecera global de `WorkshopBar` ya muestra ese dato, pero no describe una build concreta |
+
+No se encontró en el esquema ni en las migraciones un campo independiente de versión de creación. Tampoco aparece en `BuildSnapshot`, por lo que los borradores y enlaces codificados actuales no permiten probar cuándo comenzó una build. El usuario corrigió la política el 2026-12-03: las builds existentes sin origen se inicializan explícitamente en la versión actual del catálogo, **Dofus 3.7.12.12**, como punto de partida. No se infiere la versión histórica a partir de la fecha. La migración posterior conserva esa asignación y los orígenes que ya estaban registrados.
+
+### Ubicación y contenido implementados
+
+Se revisaron las capturas existentes de detalle y tarjeta, y las composiciones actuales de `BuildDetailPage`, `BuildCard` y `BuildActivity`.
+
+| Superficie | Ubicación | Contenido y comportamiento |
+|---|---|---|
+| Detalle de build, prioridad principal | Debajo del título, en el bloque de autor y fecha (`.detail-byline`), antes de las etiquetas de juego | «Creada en Dofus X». Si cambió la versión al guardar, añadir «Último guardado: Dofus Y». En móvil, permitir una segunda línea sin recortar autor, fecha ni versión |
+| Tarjeta compartida: Explorar, Mis builds, perfil y colecciones | Línea de metadatos junto a la fecha de `BuildActivity`, con salto propio cuando falte ancho | «Creada en Dofus X» cuando se conozca. Durante el despliegue, para filas aún sin inicializar, «Último guardado: Dofus Y». Tras la migración, las builds antiguas tienen la versión inicial asignada. Mantener intacta la lectura de valoración y contadores |
+| Publicar / actualizar | Texto secundario bajo el resumen de la build, antes del formulario | «Se guardará con los datos de Dofus X». Al actualizar, explicar que la versión de creación se conserva; sin selector manual de versión |
+| Detalle con origen aún ausente durante el despliegue | El mismo bloque de metadatos | «Versión de creación no registrada» y, si existe, «Último guardado: Dofus Y». No sustituir el dato ausente por la versión global |
+
+Los ejemplos X/Y son marcadores de contenido, no valores fijos. Usar texto secundario del tema, tipografía de lectura existente y números con la tipografía de datos de 0.4.0. Evitar tratar la versión como una etiqueta PvM/PvP/elemento o como un botón. No necesita un icono nuevo ni un tooltip para entenderla. Conservar superficies planas, bordes y espaciado existentes; contraste AA en Tinta y Mineral.
+
+Una versión distinta a la del catálogo actual solo informa de la antigüedad del guardado. No significa que la build sea incompatible o que haya dejado de funcionar. Si se explica el cálculo, indicar que las cifras visibles se calculan con los datos actuales; no prometer estadísticas históricas ni un sello «verificada».
+
+### Secuencia de implementación
+
+- [x] Auditar publicación, actualización, restauración, consultas, esquema e historial; identificar la pérdida de la versión original y las ubicaciones de la UI 0.4.0.
+- [x] **1. Persistencia de origen.** Añadir mediante migración un campo nullable de creación, por ejemplo `created_game_version`, y reflejarlo en `schema.sql`. Para nuevas publicaciones, capturarlo junto a `game_version` en la primera inserción y conservarlo mediante reglas del servidor al editar/restaurar. La creación se refiere a la primera publicación guardada en cuenta; registrar el inicio del borrador sería otro alcance. Mantener `game_version` como versión de datos del último guardado. Por instrucción del usuario, inicializar los orígenes NULL/vacíos existentes en Dofus 3.7.12.12 mediante `20261203020000_backfill_build_game_origin.sql`; conservar su `game_version` del último guardado y los demás datos. La migración solo rellena ausencias y se puede repetir sin sobrescribir orígenes registrados. El remix es una nueva publicación con origen propio y mantiene el enlace a su build base. Revisar permisos de columnas y triggers existentes; no confiar solo en que React omita el campo al actualizar.
+- [x] **2. Lectura compartida.** Incluir ambos campos en los tipos y consultas de listas/detalle; admitir origen ausente durante la transición. Evitar consultas adicionales por tarjeta. Si falta la columna, reintentar solo esa lectura sin el origen, conservando errores de red/permisos como errores. La aplicación alojada se comprueba en el paso 5. El historial actual mantiene su alcance: no mostrarle versiones de Dofus que nunca archivó.
+- [x] **3. UI 0.4.0 e idiomas.** Implementar los textos y ubicaciones anteriores con componentes compartidos. Añadir claves con `t()` en es/en/fr/pt, incluyendo origen desconocido, último guardado y aviso de publicación. No modificar la versión global de la cabecera para simular el dato individual.
+- [x] **4. Verificación automatizada.** 113 pruebas de API/componentes/esquema aprobadas y 154 pruebas de PostgreSQL en ocho archivos, incluidas las 19 nuevas de publicación, edición, restauración, remix, origen antiguo desconocido, permisos y privacidad. [CI de PostgreSQL aprobado](https://github.com/Wembie/dofus-forge/actions/runs/47197937417). En navegador: 39 combinaciones de superficie, ancho, tema e idioma, sin errores JavaScript ni infracciones de axe en el contenido nuevo; reflow a 683 CSS px, equivalente al viewport de 1366 px con zoom al 200 %, y aviso de actualización comprobado. Capturas revisadas en escritorio y móvil. TypeScript, ESLint de los archivos cambiados y `pnpm build` aprobados. No se ejecutó una sesión manual con lector de pantalla ni una prueba de escritura contra Supabase alojado.
+
+- [ ] **5. Puesta en producción.** Aplicar en orden `supabase/migrations/20261203010000_build_game_origin.sql` y `supabase/migrations/20261203020000_backfill_build_game_origin.sql` con conexión administrativa a Supabase y verificar una nueva publicación, edición y restauración. No aplicada durante esta sesión. El SQL acumulado y `docs/DATABASE.md` incluyen la migración; las consultas admiten la base anterior durante el despliegue.
+
+La creación se muestra mediante `BuildGameVersion`, compartido por detalle, `BuildActivity` y `LibraryCard`. Las tarjetas de biblioteca tienen composición propia, por lo que se conectaron también sus tipos y consultas. [Capturas de componentes reales con fixtures locales](captures/build-game-version/) e [informe de navegador](checks/build-game-version.json).
+
+**Inicialización de builds existentes (0.4.38):** por petición del usuario se asigna Dofus 3.7.12.12 como versión inicial a las builds sin origen. Prueba de PostgreSQL en `build_game_origin_backfill.test.sql`: versión asignada en público/privado, conservación de los demás datos y del origen conocido, reejecución sin cambios y protección en el siguiente guardado. La UI 0.4.0 consume el dato persistido; no sustituye versiones por la constante global en cada render.
+
+**Cierre:** el usuario identifica el origen conocido desde la tarjeta y el detalle, distingue un guardado posterior y entiende cuándo el origen no se registró. Publicar, editar o restaurar no destruye ese origen. Este trabajo trata de builds de usuarios; M169 sigue pendiente por separado para la primera aparición de panoplias del catálogo.
+
 ## Criterios de release
 
 - [ ] Personaje, animaciones, efectos, ocho orientaciones, mascotas/monturas y fallback conservados.
