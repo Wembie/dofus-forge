@@ -73,7 +73,7 @@ describe('damage mode: the sure hit of a spell', () => {
       effects: [hit('water', 20, 22), { element: 'neutral', min: 10, max: 0, kind: 'spell_buff', spellId: 8, stack: 0, turns: 3 }],
     }), 200)!
     expect(charge.normal.map(l => [l.min, l.max])).toEqual([[20, 22]])
-    expect(charge.extras).toEqual([{ kind: 'charged', bonus: 30 }])
+    expect(charge.extras).toEqual([{ kind: 'charged', bonuses: [10, 20, 30] }])
     expect(extraHits(charge, charge.extras[0], NO_STATS)).toEqual([50, 52])
   })
 

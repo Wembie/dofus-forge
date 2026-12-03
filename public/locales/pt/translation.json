@@ -2617,7 +2617,6 @@
   "fg_damage_extra_delayed": "+{{range}} retardado ({{turns}}t), não somado",
   "fg_damage_extra_secondary": "+{{range}} em outro efeito, não somado",
   "fg_damage_extra_poison": "veneno {{range}} ({{turns}}t), não somado",
-  "fg_damage_extra_charged": "com cargas até {{range}}",
   "fg_damage_rules": "Conta o golpe certo no alvo ao lançar, como na ficha de feitiços: sem danos retardados, venenos, efeitos em outras células nem ramos que pedem um estado; feitiços com cargas contam sem carga.",
   "fg_damage_magesmithy": "A forjamagia segue suas regras da direita: {{list}}.",
   "fg_damage_fm_runes": "runas de transcendência",
@@ -2809,5 +2808,6 @@
   "brand_og_community": "Comunidade",
   "fg_damage_filter_more": "Ver mais {{n}}",
   "fg_damage_filter_less": "Ocultar",
-  "fg_damage_notes_show": "Ver detalhes"
+  "fg_damage_notes_show": "Ver detalhes",
+  "fg_damage_extra_charged_tier": "Carga {{n}}: {{range}}"
 }
