@@ -2617,7 +2617,6 @@
   "fg_damage_extra_delayed": "+{{range}} différés ({{turns}}t), non ajoutés",
   "fg_damage_extra_secondary": "+{{range}} dans un autre effet, non ajoutés",
   "fg_damage_extra_poison": "poison {{range}} ({{turns}}t), non ajouté",
-  "fg_damage_extra_charged": "chargé jusqu’à {{range}}",
   "fg_damage_rules": "Compte le coup sûr sur la cible au lancer, comme la fiche des sorts : sans dommages différés, poisons, effets sur d’autres cases ni branches qui demandent un état ; les sorts à charges comptent sans charge.",
   "fg_damage_magesmithy": "La forgemagie suit vos règles à droite : {{list}}.",
   "fg_damage_fm_runes": "runes de transcendance",
@@ -2809,5 +2808,6 @@
   "brand_og_community": "Communauté",
   "fg_damage_filter_more": "Afficher {{n}} de plus",
   "fg_damage_filter_less": "Masquer",
-  "fg_damage_notes_show": "Afficher les détails"
+  "fg_damage_notes_show": "Afficher les détails",
+  "fg_damage_extra_charged_tier": "Charge {{n}} : {{range}}"
 }

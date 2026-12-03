@@ -2617,7 +2617,6 @@
   "fg_damage_extra_delayed": "+{{range}} retardado ({{turns}}t), no se suma",
   "fg_damage_extra_secondary": "+{{range}} en otro efecto, no se suma",
   "fg_damage_extra_poison": "veneno {{range}} ({{turns}}t), no se suma",
-  "fg_damage_extra_charged": "con cargas hasta {{range}}",
   "fg_damage_rules": "Cuenta el golpe seguro al objetivo al lanzar el hechizo, como en la ficha de hechizos: sin daños retardados, venenos, efectos a otras casillas ni ramas que piden un estado; los hechizos con cargas cuentan sin cargar.",
   "fg_damage_magesmithy": "La forjamagia sigue tus reglas de la derecha: {{list}}.",
   "fg_damage_fm_runes": "runas de trascendencia",
@@ -2809,5 +2808,6 @@
   "brand_og_community": "Comunidad",
   "fg_damage_filter_more": "Ver {{n}} más",
   "fg_damage_filter_less": "Ocultar",
-  "fg_damage_notes_show": "Ver detalles"
+  "fg_damage_notes_show": "Ver detalles",
+  "fg_damage_extra_charged_tier": "Carga {{n}}: {{range}}"
 }

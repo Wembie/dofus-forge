@@ -2617,7 +2617,6 @@
   "fg_damage_extra_delayed": "+{{range}} delayed ({{turns}}t), not added",
   "fg_damage_extra_secondary": "+{{range}} in another effect, not added",
   "fg_damage_extra_poison": "poison {{range}} ({{turns}}t), not added",
-  "fg_damage_extra_charged": "charged up to {{range}}",
   "fg_damage_rules": "Counts the sure hit on the target when casting, as on the spells sheet: no delayed damage, poison, effects on other cells or branches that need a state; charge spells count uncharged.",
   "fg_damage_magesmithy": "Magesmithy follows your rules on the right: {{list}}.",
   "fg_damage_fm_runes": "transcendence runes",
@@ -2809,5 +2808,6 @@
   "brand_og_community": "Community",
   "fg_damage_filter_more": "Show {{n}} more",
   "fg_damage_filter_less": "Hide",
-  "fg_damage_notes_show": "Show details"
+  "fg_damage_notes_show": "Show details",
+  "fg_damage_extra_charged_tier": "Charge {{n}}: {{range}}"
 }

@@ -97,6 +97,7 @@ import {
   DAMAGE_HITS,
   ELEMENT_ICON,
   NO_STATS,
+  chargeTierHits,
   extraHits,
   spellHits,
   suggestedSpells,
@@ -313,11 +314,14 @@ function useSpellNotes() {
     if (s.source === "secondary") notes.push(t("fg_damage_source_secondary"));
     if (s.normal.some((l) => l.share < 1)) notes.push(t("fg_damage_random"));
     for (const x of s.extras) {
+      if (x.kind === "charged") {
+        x.bonuses.forEach((bonus, i) => notes.push(t("fg_damage_extra_charged_tier", { n: i + 1, range: hitRange(chargeTierHits(s, bonus, stats)) })));
+        continue;
+      }
       const range = hitRange(extraHits(s, x, stats));
       if (x.kind === "delayed") notes.push(t("fg_damage_extra_delayed", { range, turns: x.turns }));
       else if (x.kind === "secondary") notes.push(t("fg_damage_extra_secondary", { range }));
-      else if (x.kind === "poison") notes.push(t("fg_damage_extra_poison", { range, turns: x.turns }));
-      else notes.push(t("fg_damage_extra_charged", { range }));
+      else notes.push(t("fg_damage_extra_poison", { range, turns: x.turns }));
     }
     return notes;
   };

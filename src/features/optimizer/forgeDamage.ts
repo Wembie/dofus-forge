@@ -34,7 +34,8 @@ export type DamageExtra =
   | { kind: 'delayed'; element: ElemKey; min: number; max: number; turns: number }
   | { kind: 'secondary'; element: ElemKey; min: number; max: number }
   | { kind: 'poison'; element: ElemKey; min: number; max: number; turns: number }
-  | { kind: 'charged'; bonus: number }
+  /** One entry per charge tier (the sheet's rows), ascending: index 0 is the first charge. */
+  | { kind: 'charged'; bonuses: number[] }
 
 export type DamageSpell = {
   spell: AppSpell
@@ -60,19 +61,18 @@ const counted = (e: AppSpellEffect) => isHit(e) || e.kind === 'poison'
 const top = (e: AppSpellEffect) => (e.max > 0 ? e.max : e.min)
 const same = (a: AppSpellEffect, b: AppSpellEffect) => a.element === b.element && a.min === b.min && top(a) === top(b)
 
-// The largest bonus a self-charging spell adds (the sheet's charge rows).
-function chargeBonus(lvl: AppSpellLevel, spellId: number): number {
+// Every charge tier a self-charging spell adds, ascending (the sheet's charge rows).
+function chargeBonuses(lvl: AppSpellLevel, spellId: number): number[] {
   const buffs = lvl.effects.filter(e => e.kind === 'spell_buff' && e.spellId === spellId).sort((a, b) => (a.stack ?? 0) - (b.stack ?? 0))
-  if (!buffs.length) return 0
+  if (!buffs.length) return []
   const explicit = buffs.filter(b => (b.stack ?? 0) >= 1)
   if (explicit.length) {
     const allSame = explicit.every(b => b.min === explicit[0].min)
     const baseStack = allSame ? Math.min(...explicit.map(b => b.stack ?? 1)) : 1
-    const last = explicit.at(-1)!
-    return allSame ? last.min * ((last.stack ?? 1) / baseStack) : last.min
+    return explicit.map(b => (allSame ? b.min * ((b.stack ?? 1) / baseStack) : b.min))
   }
   const n = buffs[0].turns && buffs[0].turns > 0 ? Math.min(buffs[0].turns, 3) : 3
-  return buffs[0].min * n
+  return Array.from({ length: n }, (_, i) => buffs[0].min * (i + 1))
 }
 
 // Random outcomes share the hit by their odds; the others count whole.
@@ -120,8 +120,8 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
   for (const p of open.filter(q => q.e.kind === 'poison')) {
     extras.push({ kind: 'poison', element: p.e.element, min: p.e.min, max: top(p.e), turns: p.e.turns ?? 1 })
   }
-  const bonus = chargeBonus(lvl, spell.id)
-  if (bonus > 0) extras.push({ kind: 'charged', bonus })
+  const bonuses = chargeBonuses(lvl, spell.id)
+  if (bonuses.length) extras.push({ kind: 'charged', bonuses })
 
   const share = shares(main)
   const line = (e: AppSpellEffect, i: number): Line => ({ element: e.element, min: e.min, max: top(e), share: share[i] })
@@ -227,14 +227,18 @@ export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit): Spe
   return { normal, crit, critPct, average: mid(normal) * (1 - p) + (crit ? mid(crit) : 0) * p }
 }
 
-/** An extra's rolls with a build's stats (a charge: its bonus added to the hit). */
-export function extraHits(s: DamageSpell, x: DamageExtra, stats: StatBlock): [number, number] {
+/** One charge tier's hit: its flat bonus added to every line of the base hit. */
+export function chargeTierHits(s: DamageSpell, bonus: number, stats: StatBlock): [number, number] {
   const mods = spellMods(stats, s.minRange, s.maxRange)
-  if (x.kind === 'charged') {
-    return [
-      s.normal.reduce((t, l) => t + calcDamage(l.min + x.bonus, l.element, stats, mods), 0),
-      s.normal.reduce((t, l) => t + calcDamage(l.max + x.bonus, l.element, stats, mods), 0),
-    ]
-  }
+  return [
+    s.normal.reduce((t, l) => t + calcDamage(l.min + bonus, l.element, stats, mods), 0),
+    s.normal.reduce((t, l) => t + calcDamage(l.max + bonus, l.element, stats, mods), 0),
+  ]
+}
+
+/** An extra's rolls with a build's stats; a charge's own tiers come from chargeTierHits instead. */
+export function extraHits(s: DamageSpell, x: DamageExtra, stats: StatBlock): [number, number] {
+  if (x.kind === 'charged') return chargeTierHits(s, x.bonuses.at(-1) ?? 0, stats)
+  const mods = spellMods(stats, s.minRange, s.maxRange)
   return [calcDamage(x.min, x.element, stats, mods), calcDamage(x.max, x.element, stats, mods)]
 }
