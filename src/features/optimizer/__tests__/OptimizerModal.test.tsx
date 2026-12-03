@@ -489,9 +489,9 @@ describe('OptimizerModal damage mode', () => {
   })
 })
 
-describe('OptimizerModal and the pet', () => {
-  it('never counts the pet’s legendary bonus: the same order forges the same with or without a pet worn', () => {
-    const workers: { messages: { type: string; config?: { passiveEffects: unknown[] } }[] }[] = []
+describe('OptimizerModal companion bonus sweep', () => {
+  it('tempering by hand ends the sweep with the bonuses tried so far', () => {
+    const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: { type: string }[] }[] = []
     class FakeWorker {
       onmessage: ((event: MessageEvent) => void) | null = null
       messages: { type: string }[] = []
@@ -501,13 +501,25 @@ describe('OptimizerModal and the pet', () => {
     }
     vi.stubGlobal('Worker', FakeWorker)
     useBuildStore.setState({ selectedClass: 'iop', equipped: { companion: 999 } })
-    useBuildStore.getState().setLegendaryBonus('bakushana.koalak', 1)
     useDataStore.setState({ equipment: DOFUS, sets: [] })
     const order = makeDefaultConfig()
-    persistConfig({ ...order, stats: order.stats.map(r => (r.stat === 'ap' ? activatedReq('ap') : r)), intensity: 'custom', custom: { threads: 1, capSec: 0, stallSec: 60 } })
+    persistConfig({
+      ...order,
+      stats: order.stats.map(r => (r.stat === 'ap' || r.stat === 'agility' ? activatedReq(r.stat) : r)),
+      companionBonusCandidates: ['bakushana.koalak', 'kwakarticho.leopena'],
+      intensity: 'custom', custom: { threads: 1, capSec: 0, stallSec: 60 },
+    })
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
-    const init = workers[0].messages.find(m => m.type === 'init')!
-    expect(init.config!.passiveEffects).toEqual([])
+    expect(workers).toHaveLength(1)
+    const result = { equipped: {}, stats: {}, score: 50, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 2, requirementsTotal: 2 }
+    const report = { generation: 1, evaluations: 1, bestScore: 50, results: [result] }
+    act(() => { workers[0].onmessage?.({ data: { type: 'report', report } } as MessageEvent) })
+    expect(screen.getByText('fg_sweep_progress')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_temper_now/ }))
+    expect(workers[0].messages.some(m => m.type === 'finish')).toBe(true)
+    act(() => { workers[0].onmessage?.({ data: { type: 'tempered', report } } as MessageEvent) })
+    expect(workers).toHaveLength(1)
+    expect(screen.getByText('optimizer_forged_title')).toBeTruthy()
   })
 })

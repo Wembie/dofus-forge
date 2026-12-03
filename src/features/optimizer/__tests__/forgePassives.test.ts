@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
 import { ITEM_PASSIVES, sanitizePassiveState, controlMax, passiveBonus } from '@/engine/passives.ts'
-import { maxPassiveState, forgePassiveState, forgePassiveBonus, forgePassiveItems, forgePassiveEffects, passiveStateFor, passiveSection, orderPassiveItems, sanitizeExcluded, sanitizeOverrides, withOverrides } from '../forgePassives.ts'
+import { maxPassiveState, forgePassiveState, forgePassiveBonus, forgePassiveItems, forgePassiveEffects, legendaryForgeEffects, passiveStateFor, passiveSection, orderPassiveItems, sanitizeExcluded, rankLegendaryBonuses, sanitizeLegendaryCandidates, sanitizeOverrides, withOverrides } from '../forgePassives.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { makeDefaultConfig, toWireConfig, loadSavedConfig, persistConfig, loadForgeResult, STORAGE_KEY } from '../forgeConfig.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
@@ -133,6 +133,33 @@ describe('forgePassiveEffects', () => {
     expect(passiveSection(it('cloak', 'Cloak'))).toBe('legendary')
   })
 
+  it('legendaryForgeEffects ties the companion\'s bonus to its own equipped id, with no companion or no pick counting nothing', () => {
+    expect(legendaryForgeEffects(null, { id: 'magicrabe.bwork', value: 1 })).toEqual([])
+    expect(legendaryForgeEffects(1711, null)).toEqual([])
+    expect(legendaryForgeEffects(1711, { id: 'bakushana.chafer', value: 1 })).toEqual([]) // text-only: no stat
+    // Final damage (Boowolf, Kanig) is a damage multiplier, not an order stat — same as legendary gear, it never shows here.
+    expect(legendaryForgeEffects(1711, { id: 'poukachi.boowolf', value: 2 })).toEqual([])
+    expect(legendaryForgeEffects(1711, { id: 'magicrabe.bwork', value: 2 }))
+      .toEqual([{ id: 1711, effects: [{ stat: '% Ranged Damage', min: 3, max: 3 }] }])
+  })
+
+  it('rankLegendaryBonuses only offers bonuses an order stat can ask for, scored by the order\'s weights', () => {
+    const ranked = rankLegendaryBonuses([{ stat: 'range', weight: 10 }])
+    // Only an order-stat bonus can appear; final-damage-only ones (Boowolf, Kanig) never do.
+    expect(ranked.some(r => r.bonus.id === 'poukachi.boowolf')).toBe(false)
+    expect(ranked.some(r => r.bonus.id === 'magicrabe.kanig')).toBe(false)
+    // Range-weighted goals: Range bonuses (Neye, Bambooto) win over everything else, highest score first.
+    expect(ranked[0].parts).toEqual({ range: 3 })
+    expect(ranked[0].score).toBe(30)
+    expect(ranked.every((r, i) => i === 0 || r.score <= ranked[i - 1].score)).toBe(true)
+  })
+
+  it('rankLegendaryBonuses scores a choice bonus at its better-fitting option', () => {
+    const ranked = rankLegendaryBonuses([{ stat: 'rangedDamagePercent', weight: 10 }, { stat: 'meleeDamagePercent', weight: 1 }])
+    const bwork = ranked.find(r => r.bonus.id === 'magicrabe.bwork')!
+    expect(bwork.parts).toEqual({ rangedDamagePercent: 3 })
+  })
+
   it('passiveStateFor keeps only the given items', () => {
     const state = maxPassiveState()
     const kept = passiveStateFor(state, [ABYSSAL, undefined as unknown as number])
@@ -144,7 +171,7 @@ describe('forgePassiveEffects', () => {
 describe('passives in the order config', () => {
   beforeEach(() => localStorage.clear())
 
-  it('passes the effects it was given through as-is — gating by mode is the caller\'s job (useForge.ts), with no item passive left when passives are off', () => {
+  it('passes the effects it was given through as-is — gating by mode is the caller\'s job (useForge.ts), so a companion legendary bonus survives passives: off', () => {
     const effects = forgePassiveEffects(maxPassiveState())
     expect(toWireConfig(makeDefaultConfig(), 96, 200, undefined, effects).passiveEffects).toBe(effects)
     expect(toWireConfig(makeDefaultConfig(), 96, 200, undefined, []).passiveEffects).toEqual([])
@@ -157,6 +184,11 @@ describe('passives in the order config', () => {
     expect(loadSavedConfig().passiveExcluded).toEqual([ABYSSAL])
     expect(sanitizeExcluded([ABYSSAL, ABYSSAL, 1, 'x', 1.5, JAHASH])).toEqual([ABYSSAL, JAHASH])
     expect(sanitizeExcluded('nope')).toEqual([])
+  })
+
+  it('legendary bonus candidates: unknown ids and text-only bonuses are dropped', () => {
+    expect(sanitizeLegendaryCandidates(['magicrabe.bwork', 'bakushana.chafer', 'nope.nope', 1])).toEqual(['magicrabe.bwork'])
+    expect(sanitizeLegendaryCandidates('nope')).toEqual([])
   })
 
   it('the mode is saved, and anything unknown reads as off', () => {

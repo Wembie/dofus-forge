@@ -10,7 +10,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 - Damage mode counts the sure hit of each cast: delayed hits (Persecuting Arrow out of sight), poison, splash on other cells and state-only branches are shown apart, random hits (Topkaj) count their average and charge spells count uncharged. Normal, critical, or both by your real critical chance; each result shows every spell's hits next to your current build
 - Spells sheet: delayed hits (Persecuting Arrow, Sword of Judgement, Xelor's Sandglass…) show under their own label and are no longer added to the spell total
 - Damage mode travels with shared orders; the stats search runs exactly as before
-- The Forger no longer counts the pet's legendary bonus nor tries a list of them: it plays no part in PvP, it counted even with passives off, and it made the same order forge differently with or without a pet worn (and, with several bonuses listed, run one full forge per bonus)
+- The Forger: "Temper now" during a pet bonus sweep now ends the sweep and keeps the best bonus tried so far, instead of tempering one bonus and lighting the forge again for the next. The forging screen shows which bonus is being tried
 - The Forger: characteristic points no goal or spell can use any more (say 1 point left while Agility costs 4) now go to Vitality instead of staying unspent
 
 ## [0.4.34] — 2026-11-30
