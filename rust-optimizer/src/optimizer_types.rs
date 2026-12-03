@@ -114,6 +114,88 @@ pub struct OptimizerConfig {
     /// although the weight buys 5); a stat left out takes what the weight buys.
     #[serde(default)]
     pub pro_exo_caps: HashMap<String, i64>,
+    /// Damage mode: once every minimum is met, a build scores the average
+    /// damage of these spells instead of the weighted surplus of its stats.
+    #[serde(default)]
+    pub damage: Option<DamageConfig>,
+    /// Pet legendary bonuses to try: any build wearing a Pet or Petsmount in
+    /// the mount slot takes whichever of these scores best for it.
+    #[serde(default)]
+    pub pet_bonuses: Vec<PetBonusConfig>,
+}
+
+/// One pet legendary bonus at one setting, as plain effects.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PetBonusConfig {
+    pub id: String,
+    pub value: i64,
+    #[serde(default)]
+    pub effects: Vec<ItemEffect>,
+    /// % final damage (Kanig, Boowolf): multiplies the damage of damage mode.
+    #[serde(default)]
+    pub final_damage: i64,
+}
+
+/// The pet legendary bonus a build takes.
+#[derive(Debug, Clone, Serialize)]
+pub struct PetBonusChoice {
+    pub id: String,
+    pub value: i64,
+}
+
+/// Which hit damage mode maximizes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DamageHit {
+    Normal,
+    Crit,
+    /// Normal and critical hits mixed by the build's chance to crit.
+    Expected,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DamageConfig {
+    pub hit: DamageHit,
+    pub spells: Vec<DamageSpell>,
+}
+
+/// One spell at the character's grade, reduced to its instant damage lines.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DamageSpell {
+    /// Share of the average (e.g. casts per turn).
+    #[serde(default = "default_spell_weight")]
+    pub weight: f64,
+    /// Base critical chance (%); 0: the spell never crits.
+    #[serde(default)]
+    pub crit_chance: i64,
+    /// "melee", "ranged" or "" (neither % applies).
+    #[serde(default)]
+    pub range: String,
+    pub normal: Vec<DamageLine>,
+    /// Critical lines; empty for a spell that cannot crit.
+    #[serde(default)]
+    pub crit: Vec<DamageLine>,
+}
+
+/// One damage line: its element and average base roll.
+#[derive(Debug, Clone, Deserialize)]
+pub struct DamageLine {
+    pub element: String,
+    pub base: f64,
+    /// Odds of a random outcome (Topkaj: one of three values); 1 for a line that always hits.
+    #[serde(default = "default_share")]
+    pub share: f64,
+}
+
+fn default_spell_weight() -> f64 {
+    1.0
+}
+
+fn default_share() -> f64 {
+    1.0
 }
 
 fn default_pro_weight() -> i64 {
@@ -175,4 +257,7 @@ pub struct BuildResult {
     pub runes: HashMap<String, RuneChoice>,
     pub requirements_met: usize,
     pub requirements_total: usize,
+    /// The pet legendary bonus the worn Pet or Petsmount takes, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pet_bonus: Option<PetBonusChoice>,
 }

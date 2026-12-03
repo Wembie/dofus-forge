@@ -74,7 +74,7 @@ export function dedupEffects(effects: AppSpellEffect[]): AppSpellEffect[] {
   const seen = new Set<string>()
   return effects.filter(e => {
     if (e.kind === 'spell_buff') return true
-    const key = `${conditionKey(e.condition)}|${e.element}|${e.kind}|${e.min}|${e.max}`
+    const key = `${conditionKey(e.condition)}|${e.delayed ?? 0}|${e.element}|${e.kind}|${e.min}|${e.max}`
     if (seen.has(key)) return false
     seen.add(key)
     return true

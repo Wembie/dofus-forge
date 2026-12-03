@@ -13,7 +13,8 @@
 //   builds found, which the evolutionary search alone converges to slowly.
 
 use crate::characteristics::{point_cost, stat_budget, SCROLL_BONUS};
-use crate::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig, RuneChoice};
+use crate::damage::DamageModel;
+use crate::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig, PetBonusChoice, RuneChoice};
 use crate::stat_map::stat_key;
 use crate::stats::{base_hp, compute_stats, get_stat, raw_effects_block, BASE_AP, BASE_MP, BASE_PODS};
 use crate::types::{floor_div, AllocatedCharacteristics, BuildInput, EquippedItem, ItemEffect, ScrolledCharacteristics, SetData, StatBlock};
@@ -27,13 +28,14 @@ pub const ALL_SLOTS: [&str; 17] = [
 const NSLOT: usize = ALL_SLOTS.len();
 const RING1: usize = 3;
 const RING2: usize = 4;
+const COMPANION: usize = 9; // the mount slot: a Pet or Petsmount there can take a legendary bonus
 const DOFUS_FIRST: usize = 11;
 // Slots forgemagie can touch: each can carry one exo or transcendence rune.
 const FORGEABLE: [usize; 9] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 // Dense stat layout: same keys get_stat() understands, so a dense vector
 // converts to/from a StatBlock losslessly for every stat the Forge scores.
-const FIELDS: [&str; 60] = [
+pub(crate) const FIELDS: [&str; 60] = [
     "ap", "mp", "range", "vitality", "wisdom", "strength", "intelligence", "chance", "agility", "maxHp",
     "power", "damage", "neutralDamage", "earthDamage", "fireDamage", "waterDamage", "airDamage",
     "neutralSteal", "earthSteal", "fireSteal", "waterSteal", "airSteal", "bestElemSteal", "bestElemDamage",
@@ -46,8 +48,8 @@ const FIELDS: [&str; 60] = [
     "heals", "initiative", "lock", "dodge", "prospecting", "summons", "pods",
     "apReduction", "mpReduction", "apParry", "mpParry", "mpSteal",
 ];
-const NF: usize = FIELDS.len();
-type Vec60 = [i64; NF];
+pub(crate) const NF: usize = FIELDS.len();
+pub(crate) type Vec60 = [i64; NF];
 
 const AP: usize = 0;
 const MP: usize = 1;
@@ -397,6 +399,8 @@ struct Item {
     set: Option<usize>,
     conds: Vec<Cond>,
     prysmaradite: bool,
+    // A Pet or Petsmount: can take a pet legendary bonus.
+    pet: bool,
     // Bit k-1 set: an AP (k=1) / MP (2) / Range (3) exo fits, since the item
     // has no such line (2 Range already weigh 102, past the 101 limit).
     exo_free: u8,
@@ -419,6 +423,9 @@ struct Target {
     // Strength/Intelligence/Chance/Agility goals also count Power, which
     // boosts damage exactly like the characteristic does.
     add_power: bool,
+    // Surplus past the goal earns its weight. Off in damage mode, where the
+    // goals are minimums only and the damage itself is what earns.
+    surplus: bool,
 }
 
 // Does raw stat `i` move the effective value of target `t`?
@@ -457,6 +464,17 @@ struct Eval {
     meets_required: bool,
     requirements_met: usize,
     unmet: u64, // bit per target (first 64) whose minimum is still missing
+    pet: Option<usize>, // the pet legendary bonus the worn pet takes
+}
+
+// One pet legendary bonus at one setting.
+struct PetBonus {
+    vec: Vec60,
+    final_pct: i64, // % final damage: multiplies damage mode's score
+    targets: Vec<usize>, // goals its stats feed
+    id: String,
+    value: i64,
+    effects: Vec<ItemEffect>,
 }
 
 #[derive(Serialize)]
@@ -509,14 +527,43 @@ const _: () = assert!(NF <= 64);
 struct RuneMemo {
     vals: [[(i64, f64); MEMO_PER_STAT]; NF],
     len: [u8; NF],
+    damage: DamageMemo,
+}
+
+// The damage-mode side of the memo, for the build as it stands until a
+// placed rune moves the damage: its score, and (when the formula is linear
+// around it) the gain per unit of every stat, from one pass.
+#[derive(Clone, Copy)]
+struct DamageMemo {
+    now: Option<f64>,
+    slopes: [f64; NF],
+    crit_room: i64,
+    state: Slopes,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Slopes {
+    Unknown,
+    Linear,
+    Exact, // a floor is near: price each rune with the full formula
+}
+
+impl DamageMemo {
+    const EMPTY: DamageMemo = DamageMemo { now: None, slopes: [0.0; NF], crit_room: -1, state: Slopes::Unknown };
+    // The slopes are only read once known again: no need to wipe them.
+    fn reset(&mut self) {
+        self.now = None;
+        self.state = Slopes::Unknown;
+    }
 }
 
 impl RuneMemo {
     fn new() -> Self {
-        RuneMemo { vals: [[(0, 0.0); MEMO_PER_STAT]; NF], len: [0; NF] }
+        RuneMemo { vals: [[(0, 0.0); MEMO_PER_STAT]; NF], len: [0; NF], damage: DamageMemo::EMPTY }
     }
     fn clear(&mut self) {
         self.len = [0; NF];
+        self.damage.reset();
     }
     // Forgets the stats in `mask` (bit per dense stat).
     fn forget(&mut self, mut mask: u64) {
@@ -548,6 +595,13 @@ pub struct Forge {
     targets: Vec<Target>,
     stat_targets: Vec<Vec<usize>>, // [dense stat] -> targets it feeds
     stat_links: Vec<u64>,          // [dense stat] -> stats sharing a target with it (bit per stat)
+    // Damage mode: what a build that meets every minimum scores, the stats
+    // it reads (bit per stat) and a linear stand-in for ranking items.
+    damage: Option<DamageModel>,
+    damage_mask: u64,
+    damage_weight: [f64; NF],
+    // Pet legendary bonuses a build wearing a Pet or Petsmount may take.
+    pets: Vec<PetBonus>,
     level: i64,
     scrolled: ScrolledCharacteristics,
     locked_runes: Vec<ItemEffect>,
@@ -587,10 +641,15 @@ impl Forge {
             base.scrolled.clone()
         };
 
+        let damage = config.damage.as_ref().and_then(DamageModel::new);
+        let damage_mask = damage.as_ref().map_or(0, |d| d.mask);
+        let damage_weight = damage.as_ref().map_or([0.0; NF], |d| d.unit_weights(base.level));
         let targets: Vec<Target> = config
             .stats
             .iter()
-            .filter(|c| c.weight > 0 || c.goal > 0 || (c.absolute && c.max.is_some()))
+            // In damage mode a stat earns nothing past its minimum: only
+            // minimums and strict caps are orders there.
+            .filter(|c| c.goal > 0 || (c.absolute && c.max.is_some()) || (damage.is_none() && c.weight > 0))
             .filter_map(|c| {
                 let idx = FIELDS.iter().position(|f| *f == c.stat)?;
                 let goal = c.goal.max(0);
@@ -598,17 +657,25 @@ impl Forge {
                 Some(Target {
                     idx,
                     goal,
-                    weight: c.weight.max(0) as f64,
+                    // In damage mode every minimum is binding: a ley of 0 ("do not
+                    // pursue it") would let a piece skip it for more damage.
+                    weight: if damage.is_some() { c.weight.max(1) } else { c.weight.max(0) } as f64,
                     max,
                     absolute: c.absolute && c.max.is_some(),
                     add_power: (STR..=AGI).contains(&idx),
+                    surplus: damage.is_none(),
                 })
             })
             .collect();
         let stat_targets: Vec<Vec<usize>> = (0..NF).map(|i| targets.iter().enumerate().filter(|(_, t)| feeds(i, t)).map(|(ti, _)| ti).collect()).collect();
+        // Every stat the damage reads moves every other one's gain.
         let stat_links: Vec<u64> = (0..NF)
-            .map(|i| (0..NF).filter(|&k| stat_targets[k].iter().any(|t| stat_targets[i].contains(t))).fold(0u64, |m, k| m | 1 << k))
+            .map(|i| {
+                let shared = (0..NF).filter(|&k| stat_targets[k].iter().any(|t| stat_targets[i].contains(t))).fold(0u64, |m, k| m | 1 << k);
+                if damage_mask & 1 << i != 0 { shared | damage_mask } else { shared }
+            })
             .collect();
+        let scored = |i: usize| !stat_targets[i].is_empty() || damage_mask & 1 << i != 0;
 
         // Sets
         let set_index: HashMap<i64, usize> = sets.iter().enumerate().map(|(i, s)| (s.ankama_id, i)).collect();
@@ -632,7 +699,7 @@ impl Forge {
             .iter()
             .chain(MORE_TRANSCENDENCE.iter())
             .filter_map(|(name, values)| FIELDS.iter().position(|f| f == name).map(|i| (i, *values)))
-            .filter(|(i, _)| !stat_targets[*i].is_empty() && config.transcendence)
+            .filter(|(i, _)| scored(*i) && config.transcendence)
             .collect();
         let pro_budget = (config.pro_exo_weight as f64).clamp(6.0, EXOTIC_WEIGHT_LIMIT);
         let pro_table: Vec<(usize, i64)> = if config.pro_exo_max == 0 {
@@ -642,7 +709,7 @@ impl Forge {
                 .iter()
                 .filter(|name| config.pro_exo_lines.is_empty() || config.pro_exo_lines.iter().any(|l| l == *name))
                 .filter_map(|name| FIELDS.iter().position(|f| f == name))
-                .filter(|&i| !stat_targets[i].is_empty())
+                .filter(|&i| scored(i))
                 .map(|i| {
                     let bought = (pro_budget / fm_weight(i)).floor() as i64;
                     let cap = config.pro_exo_caps.get(FIELDS[i]).copied().filter(|&c| c > 0).unwrap_or(bought);
@@ -711,6 +778,7 @@ impl Forge {
                     set: it.set_id.and_then(|id| set_index.get(&id).copied()),
                     conds,
                     prysmaradite: it.item_type == "Prysmaradite",
+                    pet: matches!(it.item_type.as_str(), "Pet" | "Petsmount"),
                     runes,
                     exo_free,
                     pro_host,
@@ -760,6 +828,19 @@ impl Forge {
             }
         }
 
+        let pets: Vec<PetBonus> = config
+            .pet_bonuses
+            .iter()
+            .map(|p| {
+                let vec = dense(&raw_effects_block(&p.effects, false));
+                let mut targets: Vec<usize> = (0..NF).filter(|&j| vec[j] != 0).flat_map(|j| stat_targets[j].iter().copied()).collect();
+                targets.sort_unstable();
+                targets.dedup();
+                PetBonus { vec, final_pct: p.final_damage, targets, id: p.id.clone(), value: p.value, effects: p.effects.clone() }
+            })
+            .filter(|p| p.final_pct > 0 || p.vec.iter().any(|&v| v != 0))
+            .collect();
+
         let island_count = config.islands.clamp(1, TOTAL_ISLANDS);
         let mut forge = Forge {
             items,
@@ -780,6 +861,10 @@ impl Forge {
             targets,
             stat_targets,
             stat_links,
+            damage,
+            damage_mask,
+            damage_weight,
+            pets,
             level: base.level,
             scrolled,
             locked_runes,
@@ -833,7 +918,7 @@ impl Forge {
                         && obtainable(it)
                         && !banned_ids.contains(&it.ankama_id)
                         && !banned_types.contains(it.item_type.as_str())
-                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || rune_host || (pro_slot && item.pro_host))
+                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || rune_host || (pro_slot && item.pro_host) || (s == COMPANION && item.pet && !forge.pets.is_empty()))
                 })
                 .map(|(i, _)| i as i32)
                 .collect();
@@ -915,7 +1000,7 @@ impl Forge {
                 // Gain over loose items in the same slots, plus the full bonus.
                 let members: f64 = forge.set_members[st].iter().map(|(i, slots)| values[*i as usize] - baseline[slots[0]]).sum();
                 let full = forge.set_bonus[st][(forge.set_members[st].len() + worn[st]).min(NSLOT)];
-                let bonus: f64 = (0..NF).filter(|&j| full[j] > 0).map(|j| forge.stat_targets[j].iter().map(|&t| forge.targets[t].weight * full[j] as f64).sum::<f64>()).sum();
+                let bonus: f64 = (0..NF).filter(|&j| full[j] > 0).map(|j| forge.unit_gain(j, full[j])).sum();
                 (members + bonus, st)
             })
             .filter(|(v, _)| *v > -1e12)
@@ -1066,7 +1151,7 @@ impl Forge {
     // Prysmaradites are never dropped. Fewer, stronger candidates per slot
     // let the search spend its strikes where they matter.
     fn prune_dominated(&mut self) {
-        let dims: Vec<usize> = (0..NF).filter(|&j| !self.stat_targets[j].is_empty()).collect();
+        let dims: Vec<usize> = (0..NF).filter(|&j| !self.stat_targets[j].is_empty() || self.damage_mask & 1 << j != 0).collect();
         // More is not always better on a stat with a strict cap: require
         // equality there instead of "at least".
         let exact: Vec<bool> = (0..NF).map(|j| self.stat_targets[j].iter().any(|&t| self.targets[t].absolute)).collect();
@@ -1085,6 +1170,10 @@ impl Forge {
                 return false;
             }
             if self.pro_max > 0 && self.items[a].pro_host && !self.items[b].pro_host {
+                return false;
+            }
+            // A pet can take a bonus a non-pet cannot.
+            if !self.pets.is_empty() && self.items[a].pet && !self.items[b].pet {
                 return false;
             }
             let (vb, va) = (&self.items[b].vec, &self.items[a].vec);
@@ -1145,14 +1234,26 @@ impl Forge {
     // only used to order the tempering candidates.
     fn standalone_value(&self, i: usize, relevant_set: &[bool]) -> f64 {
         let item = &self.items[i];
-        let gain = |stat: usize, amount: i64| -> f64 { self.stat_targets[stat].iter().map(|&t| self.targets[t].weight * amount as f64).sum() };
+        let gain = |stat: usize, amount: i64| self.unit_gain(stat, amount);
         let own: f64 = (0..NF).filter(|&j| item.vec[j] > 0).map(|j| gain(j, item.vec[j])).sum();
         let rune = item.runes.iter().map(|&(j, v)| gain(j, v)).fold(0.0, f64::max);
         let set = item.set.filter(|&st| relevant_set[st]).map(|st| {
             let top = self.set_bonus[st].last().copied().unwrap_or([0; NF]);
             (0..NF).filter(|&j| top[j] > 0).map(|j| gain(j, top[j])).sum::<f64>() / self.set_members[st].len().max(1) as f64
         });
-        own + rune + set.unwrap_or(0.0)
+        let pet = if item.pet {
+            self.pets.iter().map(|p| (0..NF).filter(|&j| p.vec[j] != 0).map(|j| gain(j, p.vec[j])).sum::<f64>()).fold(0.0, f64::max)
+        } else {
+            0.0
+        };
+        own + rune + set.unwrap_or(0.0) + pet
+    }
+
+    // Linear worth of `amount` of raw stat `i`: each target's weight, plus
+    // the damage it adds around a typical build in damage mode.
+    fn unit_gain(&self, i: usize, amount: i64) -> f64 {
+        let weights: f64 = self.stat_targets[i].iter().map(|&t| self.targets[t].weight).sum();
+        (weights + self.damage_weight[i]) * amount as f64
     }
 
     // How much one item (with its best rune) raises target `ti` on its own.
@@ -1188,7 +1289,7 @@ impl Forge {
 
     // Does this raw stat vector add anything a weighted target cares about?
     fn useful(&self, v: &Vec60) -> bool {
-        (0..NF).any(|i| v[i] > 0 && self.stat_targets[i].iter().any(|&t| self.targets[t].weight > 0.0))
+        (0..NF).any(|i| v[i] > 0 && (self.damage_mask & 1 << i != 0 || self.stat_targets[i].iter().any(|&t| self.targets[t].weight > 0.0)))
     }
 
     fn valid(&self, g: &[i32; NSLOT]) -> bool {
@@ -1320,13 +1421,22 @@ impl Forge {
     }
 
     // Greedy-time value of one target: deficits dominate, then surplus.
-    fn greedy_value(t: &Target, e: i64) -> f64 {
+    fn greedy_value<const D: bool>(t: &Target, e: i64) -> f64 {
         if t.absolute && e > t.max {
             return -1e12 * (e - t.max) as f64;
         }
         let ec = e.min(t.max);
         let deficit = (t.goal - ec).max(0) as f64;
-        t.weight * (ec as f64 - deficit * 1000.0)
+        let surplus = if !D || t.surplus { ec as f64 } else { 0.0 };
+        t.weight * (surplus - deficit * 1000.0)
+    }
+
+    // Damage-mode score of these totals (0 outside damage mode). Kept out of
+    // line, like everything damage mode adds: the stats-mode loops it sits in
+    // stay as tight as they were.
+    #[inline(never)]
+    fn damage_value(&self, pre: &Vec60, ch: &[i64; 6]) -> f64 {
+        self.damage.as_ref().map_or(0.0, |d| d.value(pre, ch))
     }
 
     fn chars_of(pre: &Vec60, alloc: &[i64; 6]) -> [i64; 6] {
@@ -1344,10 +1454,10 @@ impl Forge {
     // stat) instead of crawling 5 points at a time. `extra` are equip
     // conditions of the build's own items ("Agility > 300"): points go to
     // them first, since an unmet condition invalidates the whole build.
-    fn allocate(&self, pre: &Vec60, extra: &[Target]) -> [i64; 6] {
+    fn allocate<const D: bool>(&self, pre: &Vec60, extra: &[Target]) -> [i64; 6] {
         let budget = stat_budget(self.level);
         let mut alloc = [0i64; 6];
-        self.spend(pre, extra, &mut alloc, 0, budget);
+        self.spend::<D>(pre, extra, &mut alloc, 0, budget);
         // Initiative is the one stat four characteristics feed. Spending step
         // by step, a missing Initiative goal goes to whichever element is
         // cheapest right now (Strength at 1 point while Agility already costs
@@ -1358,25 +1468,28 @@ impl Forge {
             let related = &self.stat_targets[VIT + c];
             alloc[c] > 0 && !related.is_empty() && related.iter().all(|&ti| self.targets[ti].idx == INITIATIVE) && !extra.iter().any(|t| t.idx == VIT + c)
         };
-        if (2..6).any(initiative_only) && self.reallocate(pre, extra, &mut alloc, budget) {
+        if (2..6).any(initiative_only) && self.reallocate::<D>(pre, extra, &mut alloc, budget) {
             let spent = (0..6).map(|c| point_cost(CHARS[c], alloc[c])).sum();
-            self.spend(pre, extra, &mut alloc, spent, budget);
+            self.spend::<D>(pre, extra, &mut alloc, spent, budget);
         }
         alloc
     }
 
     // Score of an allocation over every target a characteristic feeds,
     // the build's own equip conditions included.
-    fn alloc_value(&self, pre: &Vec60, extra: &[Target], alloc: &[i64; 6]) -> f64 {
+    fn alloc_value<const D: bool>(&self, pre: &Vec60, extra: &[Target], alloc: &[i64; 6]) -> f64 {
         let ch = Self::chars_of(pre, alloc);
         let mut v = 0.0;
         for t in &self.targets {
             if (VIT..=AGI).any(|i| feeds(i, t)) {
-                v += Self::greedy_value(t, self.effective(pre, &ch, t));
+                v += Self::greedy_value::<D>(t, self.effective(pre, &ch, t));
             }
         }
+        if D {
+            v += self.damage_value(pre, &ch);
+        }
         for t in extra {
-            v += Self::greedy_value(t, ch[t.idx - VIT]);
+            v += Self::greedy_value::<D>(t, ch[t.idx - VIT]);
         }
         v
     }
@@ -1398,8 +1511,8 @@ impl Forge {
 
     // Steepest ascent over moves of points out of an element into any
     // characteristic (all of it, its top cost bracket, 50, 10 or 1 point).
-    fn reallocate(&self, pre: &Vec60, extra: &[Target], alloc: &mut [i64; 6], budget: i64) -> bool {
-        let mut best = self.alloc_value(pre, extra, alloc);
+    fn reallocate<const D: bool>(&self, pre: &Vec60, extra: &[Target], alloc: &mut [i64; 6], budget: i64) -> bool {
+        let mut best = self.alloc_value::<D>(pre, extra, alloc);
         let mut moved = false;
         for _ in 0..32 {
             let spent: i64 = (0..6).map(|c| point_cost(CHARS[c], alloc[c])).sum();
@@ -1418,7 +1531,7 @@ impl Forge {
                         let mut next = *alloc;
                         next[a] -= x;
                         next[b] += Self::affordable(b, next[b], free);
-                        let v = self.alloc_value(pre, extra, &next);
+                        let v = self.alloc_value::<D>(pre, extra, &next);
                         if v > pick.map_or(best, |p| p.1) + 1e-9 {
                             pick = Some((next, v));
                         }
@@ -1433,16 +1546,38 @@ impl Forge {
         moved
     }
 
+    // Points nothing scores any more (every goal met, the next damage point
+    // costing more than is left) go to Vitality: HP never hurts, and the
+    // sheet shows no point left over. Not when Vitality or HP has a strict
+    // cap, or a worn item asks for at most so much of either.
+    fn spend_leftover(&self, g: &[i32; NSLOT], alloc: &mut [i64; 6]) {
+        let spent: i64 = (0..6).map(|c| point_cost(CHARS[c], alloc[c])).sum();
+        let left = stat_budget(self.level) - spent;
+        if left <= 0 || self.targets.iter().any(|t| t.absolute && (t.idx == VIT || t.idx == MAXHP)) {
+            return;
+        }
+        let capped = g.iter().filter(|&&i| i >= 0).flat_map(|&i| &self.items[i as usize].conds).any(|c| {
+            matches!(c.kind, CondKind::Stat(VIT) | CondKind::Stat(MAXHP)) && matches!(c.op, b'<' | b'l' | b'=')
+        });
+        if !capped {
+            alloc[0] += left;
+        }
+    }
+
     // The greedy spend itself, from `alloc` with `spent` points used.
-    fn spend(&self, pre: &Vec60, extra: &[Target], alloc: &mut [i64; 6], mut spent: i64, budget: i64) {
+    fn spend<const D: bool>(&self, pre: &Vec60, extra: &[Target], alloc: &mut [i64; 6], mut spent: i64, budget: i64) {
         let mut ch = Self::chars_of(pre, alloc);
+        // With the other stats fixed, damage per characteristic point is a
+        // constant once every floor is cleared, and points only add.
+        let slopes = if D { self.damage.as_ref().and_then(|d| d.slopes(pre, &ch)).map(|(s, _)| s) } else { None };
         loop {
             let mut best: Option<(usize, i64, i64)> = None;
             let mut best_ratio = 0.0f64;
             for c in 0..6 {
                 let related = &self.stat_targets[VIT + c];
                 let has_extra = extra.iter().any(|t| t.idx == VIT + c);
-                if related.is_empty() && !has_extra {
+                let hits = D && self.damage_mask & 1 << (VIT + c) != 0;
+                if related.is_empty() && !has_extra && !hits {
                     continue;
                 }
                 let a = alloc[c];
@@ -1476,10 +1611,16 @@ impl Forge {
                 let mut gain = 0.0;
                 for &ti in related {
                     let t = &self.targets[ti];
-                    gain += Self::greedy_value(t, self.effective(pre, &ch2, t)) - Self::greedy_value(t, self.effective(pre, &ch, t));
+                    gain += Self::greedy_value::<D>(t, self.effective(pre, &ch2, t)) - Self::greedy_value::<D>(t, self.effective(pre, &ch, t));
                 }
                 for t in extra.iter().filter(|t| t.idx == VIT + c) {
-                    gain += Self::greedy_value(t, ch2[c]) - Self::greedy_value(t, ch[c]);
+                    gain += Self::greedy_value::<D>(t, ch2[c]) - Self::greedy_value::<D>(t, ch[c]);
+                }
+                if hits {
+                    gain += match &slopes {
+                        Some(s) => s[VIT + c] * k as f64,
+                        None => self.damage_value(pre, &ch2) - self.damage_value(pre, &ch),
+                    };
                 }
                 let ratio = gain / (k * unit) as f64;
                 if ratio > best_ratio {
@@ -1514,12 +1655,12 @@ impl Forge {
     }
 
     // stat_gain(), remembered until a placed rune touches a target it reads.
-    fn memo_gain(&self, memo: &mut RuneMemo, pre: &mut Vec60, ch: &mut [i64; 6], i: usize, v: i64) -> f64 {
+    fn memo_gain<const D: bool>(&self, memo: &mut RuneMemo, pre: &mut Vec60, ch: &mut [i64; 6], i: usize, v: i64) -> f64 {
         let n = memo.len[i] as usize;
         if let Some(&(_, gain)) = memo.vals[i][..n].iter().find(|(a, _)| *a == v) {
             return gain;
         }
-        let gain = self.stat_gain(pre, ch, i, v);
+        let gain = self.stat_gain::<D>(pre, ch, i, v, &mut memo.damage);
         if n < MEMO_PER_STAT {
             memo.vals[i][n] = (v, gain);
             memo.len[i] += 1;
@@ -1529,20 +1670,49 @@ impl Forge {
 
     // Gain of adding `amount` to raw stat `i`, at characteristic totals `ch`
     // (applied in place and reverted: no copy of the stat vector).
-    fn stat_gain(&self, pre: &mut Vec60, ch: &mut [i64; 6], i: usize, amount: i64) -> f64 {
+    fn stat_gain<const D: bool>(&self, pre: &mut Vec60, ch: &mut [i64; 6], i: usize, amount: i64, memo: &mut DamageMemo) -> f64 {
         let targets = &self.stat_targets[i];
-        let before: f64 = targets.iter().map(|&ti| Self::greedy_value(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
+        let damage = if D && self.damage_mask & 1 << i != 0 { self.damage_gain(pre, ch, i, amount, memo) } else { 0.0 };
+        let before: f64 = targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
         let is_char = (VIT..=AGI).contains(&i);
         pre[i] += amount;
         if is_char {
             ch[i - VIT] += amount;
         }
-        let after: f64 = targets.iter().map(|&ti| Self::greedy_value(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
+        let after: f64 = targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
         pre[i] -= amount;
         if is_char {
             ch[i - VIT] -= amount;
         }
-        after - before
+        after - before + damage
+    }
+
+    // Damage-mode gain of adding `amount` to stat `i`: slope × amount where
+    // the formula is linear, the full formula before and after otherwise.
+    #[inline(never)]
+    fn damage_gain(&self, pre: &mut Vec60, ch: &mut [i64; 6], i: usize, amount: i64, memo: &mut DamageMemo) -> f64 {
+        let Some(d) = &self.damage else { return 0.0 };
+        if memo.state == Slopes::Unknown {
+            match d.slopes(pre, ch) {
+                Some((slopes, room)) => (memo.state, memo.slopes, memo.crit_room) = (Slopes::Linear, slopes, room),
+                None => memo.state = Slopes::Exact,
+            }
+        }
+        if memo.state == Slopes::Linear && (i != d.crit_chance() || (0..=memo.crit_room).contains(&amount)) {
+            return memo.slopes[i] * amount as f64;
+        }
+        let now = *memo.now.get_or_insert_with(|| d.value(pre, ch));
+        let is_char = (VIT..=AGI).contains(&i);
+        pre[i] += amount;
+        if is_char {
+            ch[i - VIT] += amount;
+        }
+        let after = d.value(pre, ch);
+        pre[i] -= amount;
+        if is_char {
+            ch[i - VIT] -= amount;
+        }
+        after - now
     }
 
     // Base stats plus the raw stats and set piece counts of the items in
@@ -1561,7 +1731,34 @@ impl Forge {
         self.evaluate_worn(g, self.worn(g, NSLOT))
     }
 
+    // Gain of pet bonus `p` at these totals: the goals its stats feed, and the
+    // damage (times its % final damage) in damage mode. `pre` is restored.
+    fn bonus_gain<const D: bool>(&self, pre: &mut Vec60, ch: &[i64; 6], p: &PetBonus, base_damage: f64) -> f64 {
+        let mut after_ch = *ch;
+        for (c, v) in after_ch.iter_mut().enumerate() {
+            *v += p.vec[VIT + c];
+        }
+        let before: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
+        add_into(pre, &p.vec);
+        let after: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, &after_ch, &self.targets[ti]))).sum();
+        let damage = if D { self.damage_value(pre, &after_ch) * (100 + p.final_pct) as f64 / 100.0 - base_damage } else { 0.0 };
+        for (j, v) in pre.iter_mut().enumerate() {
+            *v -= p.vec[j];
+        }
+        after - before + damage
+    }
+
+    // Two builds of the evaluation, picked once per call: stats mode runs
+    // code with no trace of damage mode (no branch, no slope, no call).
     fn evaluate_worn(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
+        if self.damage.is_some() {
+            self.evaluate_worn_as::<true>(g, worn)
+        } else {
+            self.evaluate_worn_as::<false>(g, worn)
+        }
+    }
+
+    fn evaluate_worn_as<const D: bool>(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
         let Worn { mut pre, sets: set_counts, set_len } = worn;
         let mut max_pieces = 0usize;
         for &(st, n) in &set_counts[..set_len] {
@@ -1572,6 +1769,45 @@ impl Forge {
             pre[i] += pre[DAMAGE];
         }
 
+        // Characteristic thresholds the equipped items themselves demand.
+        let mut scratch = self.scratch.borrow_mut();
+        let Scratch { extra, memo } = &mut *scratch;
+        extra.clear();
+        for &item in g.iter() {
+            if item < 0 {
+                continue;
+            }
+            for c in &self.items[item as usize].conds {
+                if let CondKind::Stat(i) = c.kind {
+                    if (VIT..=AGI).contains(&i) && (c.op == b'>' || c.op == b'g') {
+                        let goal = c.value + if c.op == b'>' { 1 } else { 0 };
+                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true });
+                    }
+                }
+            }
+        }
+
+        // The pet legendary bonus, before the exos (+2 MP from Thoronduddleswell
+        // can spare an MP exo): of the bonuses on offer, the one this build
+        // gains most from at its own characteristics, before any point. Cheap
+        // (no extra point allocation), and on the real catalog it beat picking
+        // after the points: 674-677 against 661-668 over 4 seeds, twice as fast.
+        let mut pet = None;
+        let mut final_pct = 0i64;
+        if !self.pets.is_empty() && g[COMPANION] >= 0 && self.items[g[COMPANION] as usize].pet {
+            let ch = Self::chars_of(&pre, &[0; 6]);
+            let base_damage = if D { self.damage_value(&pre, &ch) } else { 0.0 };
+            let mut best = (f64::NEG_INFINITY, 0usize);
+            for (k, p) in self.pets.iter().enumerate() {
+                let gain = self.bonus_gain::<D>(&mut pre, &ch, p, base_damage);
+                if gain > best.0 {
+                    best = (gain, k);
+                }
+            }
+            add_into(&mut pre, &self.pets[best.1].vec);
+            final_pct = self.pets[best.1].final_pct;
+            pet = Some(best.1);
+        }
         // Exo runes first: +1 AP/MP/Range only where it closes a goal. Which
         // item hosts each one is decided after the transcendence runes, so an
         // exo never takes the only item a valuable rune fits on.
@@ -1604,30 +1840,13 @@ impl Forge {
         let exo_kinds = &kind_slots[..kind_len];
         let mut taken = 0u32; // slots a rune already took
 
-        // Characteristic thresholds the equipped items themselves demand.
-        let mut scratch = self.scratch.borrow_mut();
-        let Scratch { extra, memo } = &mut *scratch;
-        extra.clear();
-        for &item in g.iter() {
-            if item < 0 {
-                continue;
-            }
-            for c in &self.items[item as usize].conds {
-                if let CondKind::Stat(i) = c.kind {
-                    if (VIT..=AGI).contains(&i) && (c.op == b'>' || c.op == b'g') {
-                        let goal = c.value + if c.op == b'>' { 1 } else { 0 };
-                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false });
-                    }
-                }
-            }
-        }
-
         // Transcendence runes: one per free forgeable item, each placed
         // where it gains the most, re-deciding points around them.
         let mut rune = [None; NSLOT];
         let mut pro = 0u32;
         let mut pro_left = self.pro_max;
-        let mut alloc = self.allocate(&pre, extra);
+        let mut alloc = self.allocate::<D>(&pre, extra);
+
         if FORGEABLE.iter().any(|&s| g[s] >= 0 && !self.locked[s] && (pro_left > 0 || !self.items[g[s] as usize].runes.is_empty())) {
             let mut ch = Self::chars_of(&pre, &alloc);
             // A rune's gain depends only on (stat, value), not on which item
@@ -1650,7 +1869,7 @@ impl Forge {
                     open[open_len] = s;
                     open_len += 1;
                     for &(i, v) in &self.items[g[s] as usize].runes {
-                        let gain = self.memo_gain(memo, &mut pre, &mut ch, i, v);
+                        let gain = self.memo_gain::<D>(memo, &mut pre, &mut ch, i, v);
                         if gain > best_gain {
                             best_gain = gain;
                             best = Some((s, i, v));
@@ -1661,14 +1880,14 @@ impl Forge {
                 if pro_left > 0 && open_len > 0 {
                     let mut pick: Option<(usize, i64, f64)> = None;
                     for &(i, top) in &self.pro_table {
-                        let gain = self.memo_gain(memo, &mut pre, &mut ch, i, top);
+                        let gain = self.memo_gain::<D>(memo, &mut pre, &mut ch, i, top);
                         if gain > best_gain && pick.is_none_or(|(_, _, g)| gain > g) {
                             pick = Some((i, top, gain));
                         }
                     }
                     if let Some((i, top, gain)) = pick {
                         // The smallest exo worth as much (no 5% where 3% reaches the cap).
-                        let v = (1..top).find(|&v| self.memo_gain(memo, &mut pre, &mut ch, i, v) >= gain - 1e-9).unwrap_or(top);
+                        let v = (1..top).find(|&v| self.memo_gain::<D>(memo, &mut pre, &mut ch, i, v) >= gain - 1e-9).unwrap_or(top);
                         // Worth the same on any item: it goes on the one whose
                         // best rune on another stat is worth the least.
                         let mut slot = NSLOT;
@@ -1682,7 +1901,7 @@ impl Forge {
                                 .runes
                                 .iter()
                                 .filter(|&&(ri, _)| ri != i)
-                                .map(|&(ri, rv)| self.memo_gain(memo, &mut pre, &mut ch, ri, rv))
+                                .map(|&(ri, rv)| self.memo_gain::<D>(memo, &mut pre, &mut ch, ri, rv))
                                 .fold(0.0f64, f64::max);
                             if loss < slot_loss {
                                 slot_loss = loss;
@@ -1708,9 +1927,12 @@ impl Forge {
                 used[s] = true;
                 taken |= 1 << s;
                 memo.forget(self.stat_links[i]);
+                if D && self.damage_mask & 1 << i != 0 {
+                    memo.damage.reset();
+                }
             }
             if rune.iter().any(|r| r.is_some()) {
-                alloc = self.allocate(&pre, extra);
+                alloc = self.allocate::<D>(&pre, extra);
             }
         }
         if let Some(at) = self.exo_assign(g, hosts, exo_kinds, taken) {
@@ -1718,6 +1940,7 @@ impl Forge {
                 exo[s] = kind;
             }
         }
+        self.spend_leftover(g, &mut alloc);
         let ch = Self::chars_of(&pre, &alloc);
 
         let mut violation = 0.0f64;
@@ -1771,6 +1994,8 @@ impl Forge {
             TIER_CONDITION - violation.min(9e8)
         } else if deficit > 0.0 {
             -deficit
+        } else if D {
+            self.damage_value(&pre, &ch) * (100 + final_pct) as f64 / 100.0
         } else {
             surplus
         };
@@ -1786,6 +2011,7 @@ impl Forge {
             meets_required: legal && violation == 0.0 && deficit == 0.0 && met == goals,
             requirements_met: met,
             unmet,
+            pet,
         }
     }
 
@@ -2335,6 +2561,11 @@ impl Forge {
                 runes.insert(ALL_SLOTS[s].to_string(), RuneChoice { stat, value: v, exotic: ev.pro & (1 << s) != 0 });
             }
         }
+        let pet_bonus = ev.pet.map(|k| {
+            let p = &self.pets[k];
+            rune_effects.extend(p.effects.iter().cloned());
+            PetBonusChoice { id: p.id.clone(), value: p.value }
+        });
         let allocated = AllocatedCharacteristics {
             vitality: ev.alloc[0],
             wisdom: ev.alloc[1],
@@ -2363,6 +2594,7 @@ impl Forge {
             runes,
             requirements_met: ev.requirements_met,
             requirements_total: self.targets.iter().filter(|t| t.goal > 0).count(),
+            pet_bonus,
         }
     }
 
@@ -2381,6 +2613,14 @@ impl Forge {
             }
             if t.absolute && v > t.max && r.meets_required {
                 return Err(format!("{} over absolute max {} > {}", FIELDS[t.idx], v, t.max));
+            }
+        }
+        if let Some(d) = self.damage.as_ref().filter(|_| r.meets_required) {
+            let ch = CHARS.map(|c| get_stat(&r.stats, c));
+            let final_pct = r.pet_bonus.as_ref().and_then(|c| self.pets.iter().find(|p| p.id == c.id && p.value == c.value)).map_or(0, |p| p.final_pct);
+            let exact = d.value(&dense(&r.stats), &ch) * (100 + final_pct) as f64 / 100.0;
+            if (exact - r.score).abs() > 1e-6 * exact.max(1.0) {
+                return Err(format!("damage {exact} from the sheet, {} claimed", r.score));
             }
         }
         let spent = r.stats.points_spent;
@@ -2416,7 +2656,7 @@ impl Forge {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::optimizer_types::{CatalogCondition, ExoConfig, PassiveEffects, StatConfig};
+    use crate::optimizer_types::{CatalogCondition, DamageConfig, DamageHit, DamageLine, DamageSpell, ExoConfig, PassiveEffects, StatConfig};
 
     fn effect(stat: &str, v: i64) -> ItemEffect {
         ItemEffect { stat: stat.to_string(), min: v, max: 0, effect_id: None }
@@ -2439,7 +2679,7 @@ mod tests {
             required_items: vec![],
             passive_effects: vec![],
             pro_exo_max: 0,
-            pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(),
+            pro_exo_weight: 30, pro_exo_lines: vec![], pro_exo_caps: HashMap::new(), damage: None, pet_bonuses: vec![],
             transcendence: false,
             islands: 4,
             prune: true,
@@ -2572,6 +2812,171 @@ mod tests {
         assert_eq!(r.equipped.get("hat"), Some(&1));
         assert!(r.meets_required);
         assert_eq!(target_value(r, "strength"), 80);
+    }
+
+    fn damage_order(hit: DamageHit, element: &str, normal: f64, crit: f64, crit_chance: i64) -> Option<DamageConfig> {
+        let line = |base| vec![DamageLine { element: element.into(), base, share: 1.0 }];
+        Some(DamageConfig {
+            hit,
+            spells: vec![DamageSpell { weight: 1.0, crit_chance, range: String::new(), normal: line(normal), crit: if crit > 0.0 { line(crit) } else { vec![] } }],
+        })
+    }
+    fn lvl(mut it: CatalogItem) -> CatalogItem {
+        it.level = 190;
+        it
+    }
+
+    #[test]
+    fn damage_mode_wears_what_hits_harder_not_the_bigger_stat() {
+        // 50 Strength adds 20 × 50 / 100 = 10 to a 20-base earth hit; 15 Earth Damage adds 15.
+        let items = vec![lvl(item(1, "hat", None, vec![effect("Strength", 50)])), lvl(item(2, "hat", None, vec![effect("Earth Damage", 15)]))];
+        let mut cfg = config(vec![], &["hat"]);
+        cfg.damage = damage_order(DamageHit::Normal, "earth", 20.0, 0.0, 0);
+        let mut f = Forge::new(cfg, items, vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("hat"), Some(&2));
+        assert!(r.score > 0.0);
+    }
+
+    #[test]
+    fn damage_mode_still_meets_every_minimum_first() {
+        let items = vec![lvl(item(1, "hat", None, vec![effect("MP", 1)])), lvl(item(2, "hat", None, vec![effect("Earth Damage", 40)]))];
+        let mut cfg = config(vec![cond("mp", 4, 10)], &["hat"]);
+        cfg.damage = damage_order(DamageHit::Normal, "earth", 20.0, 0.0, 0);
+        let mut f = Forge::new(cfg, items, vec![], base(200), 5);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("hat"), Some(&1));
+        assert!(r.meets_required && r.stats.mp == 4);
+    }
+
+    #[test]
+    fn damage_mode_spends_points_on_the_spells_element() {
+        let mut cfg = config(vec![], &["hat"]);
+        cfg.damage = damage_order(DamageHit::Normal, "fire", 25.0, 0.0, 0);
+        let mut f = Forge::new(cfg, vec![lvl(item(1, "hat", None, vec![effect("Vitality", 1)]))], vec![], base(200), 6);
+        let r = &run(&mut f, 2)[0];
+        // 995 points: 100 + 200 + 300 for the first 300, then 4 a point.
+        assert_eq!(r.allocated.intelligence, 398);
+        assert_eq!(r.allocated.strength + r.allocated.chance + r.allocated.agility, 0);
+    }
+
+    #[test]
+    fn damage_mode_binds_a_minimum_even_without_a_ley() {
+        let items = vec![lvl(item(1, "hat", None, vec![effect("MP", 1)])), lvl(item(2, "hat", None, vec![effect("Earth Damage", 40)]))];
+        let mut cfg = config(vec![cond("mp", 4, 0)], &["hat"]);
+        cfg.damage = damage_order(DamageHit::Normal, "earth", 20.0, 0.0, 0);
+        let mut f = Forge::new(cfg, items, vec![], base(200), 8);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("hat"), Some(&1));
+        assert!(r.meets_required);
+    }
+
+    #[test]
+    fn critical_mode_values_critical_damage_the_normal_hit_ignores() {
+        let items = vec![lvl(item(1, "hat", None, vec![effect("Critical Damage", 20)])), lvl(item(2, "hat", None, vec![effect("Earth Damage", 12)]))];
+        let pick = |hit| {
+            let mut cfg = config(vec![], &["hat"]);
+            cfg.damage = damage_order(hit, "earth", 20.0, 24.0, 50);
+            let mut f = Forge::new(cfg, items.clone(), vec![], base(200), 7);
+            run(&mut f, 3)[0].equipped.get("hat").copied()
+        };
+        assert_eq!(pick(DamageHit::Crit), Some(1));
+        assert_eq!(pick(DamageHit::Normal), Some(2));
+    }
+
+    #[test]
+    fn points_nothing_scores_go_to_vitality() {
+        // Damage mode, air: 149 points close the 1200 HP minimum (1050 base + the
+        // hat's 1), 844 buy 361 Agility, and the last 2 buy no Agility (4 a
+        // point there): they used to stay unspent.
+        let mut hat = item(1, "hat", None, vec![effect("Vitality", 1)]);
+        hat.level = 190;
+        let mut cfg = config(vec![cond("maxHp", 1200, 1)], &["hat"]);
+        cfg.damage = damage_order(DamageHit::Normal, "air", 20.0, 0.0, 0);
+        let mut f = Forge::new(cfg, vec![hat.clone()], vec![], base(200), 4);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.allocated.agility, 361);
+        assert_eq!(r.stats.points_spent, r.stats.points_budget);
+        let mut cfg = config(vec![cond("agility", 361, 1)], &["hat"]);
+        cfg.stats[0].max = Some(361);
+        cfg.stats.push(StatConfig { stat: "maxHp".into(), goal: 0, weight: 0, max: Some(1200), absolute: true });
+        let mut f = Forge::new(cfg, vec![hat], vec![], base(200), 4);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.stats.max_hp <= 1200);
+    }
+
+    #[test]
+    fn both_mode_weighs_critical_damage_by_the_chance_to_crit() {
+        // Critical Damage 20 is worth p × 20 in the mix; Earth Damage 12 is worth 12 on both hits.
+        let items = vec![lvl(item(1, "hat", None, vec![effect("Critical Damage", 20)])), lvl(item(2, "hat", None, vec![effect("Earth Damage", 12)]))];
+        let pick = |base_crit| {
+            let mut cfg = config(vec![], &["hat"]);
+            cfg.damage = damage_order(DamageHit::Expected, "earth", 20.0, 24.0, base_crit);
+            let mut f = Forge::new(cfg, items.clone(), vec![], base(200), 9);
+            run(&mut f, 3)[0].equipped.get("hat").copied()
+        };
+        assert_eq!(pick(90), Some(1)); // 0.9 × 20 = 18 > 12
+        assert_eq!(pick(10), Some(2)); // 0.1 × 20 = 2 < 12
+    }
+
+    #[test]
+    fn each_hit_mode_scores_its_own_hit() {
+        // One spell, 20 base (24 critical), 50% base critical, no gear: the score is the hit itself.
+        let score = |hit| {
+            let mut cfg = config(vec![], &["hat"]);
+            cfg.damage = damage_order(hit, "earth", 20.0, 24.0, 50);
+            let mut f = Forge::new(cfg, vec![lvl(item(1, "hat", None, vec![effect("Vitality", 1)]))], vec![], base(1), 9);
+            run(&mut f, 1)[0].score
+        };
+        let (normal, crit, both) = (score(DamageHit::Normal), score(DamageHit::Crit), score(DamageHit::Expected));
+        assert!((normal - 20.0).abs() < 1e-9 && (crit - 24.0).abs() < 1e-9);
+        assert!((both - 22.0).abs() < 1e-9);
+    }
+
+    fn pet(id: i64, kind: &str, effects: Vec<ItemEffect>) -> CatalogItem {
+        let mut it = lvl(item(id, if kind == "Pet" || kind == "Petsmount" { "pet" } else { "other" }, None, effects));
+        it.item_type = kind.to_string();
+        it
+    }
+    fn bonus(id: &str, value: i64, effects: Vec<ItemEffect>, final_damage: i64) -> crate::optimizer_types::PetBonusConfig {
+        crate::optimizer_types::PetBonusConfig { id: id.into(), value, effects, final_damage }
+    }
+
+    #[test]
+    fn the_forge_wears_a_pet_for_its_bonus_without_one_worn() {
+        // Nothing worn: AP 7 at level 200, the order asks 8. Only a pet's +1 AP
+        // bonus closes it, so the Forge picks the pet (no stat of its own) over a
+        // Dragoturkey with Vitality, and reports which bonus it took.
+        let items = vec![pet(1, "Pet", vec![]), pet(2, "Dragoturkey", vec![effect("Vitality", 50)])];
+        let mut cfg = config(vec![cond("ap", 8, 100), cond("vitality", 0, 1)], &["companion"]);
+        cfg.pet_bonuses = vec![bonus("kwakarticho.piwi", 1, vec![effect("MP", 1)], 0), bonus("bakushana.koalak", 1, vec![effect("AP", 1)], 0)];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("companion"), Some(&1));
+        assert!(r.meets_required && r.stats.ap == 8);
+        assert_eq!(r.pet_bonus.as_ref().map(|b| b.id.as_str()), Some("bakushana.koalak"));
+    }
+
+    #[test]
+    fn no_pet_bonus_without_a_pet_or_petsmount() {
+        let items = vec![pet(2, "Dragoturkey", vec![effect("Vitality", 50)])];
+        let mut cfg = config(vec![cond("ap", 8, 100), cond("vitality", 0, 1)], &["companion"]);
+        cfg.pet_bonuses = vec![bonus("bakushana.koalak", 1, vec![effect("AP", 1)], 0)];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.pet_bonus.is_none() && r.stats.ap == 7 && !r.meets_required);
+    }
+
+    #[test]
+    fn damage_mode_counts_a_pet_bonus_final_damage() {
+        // A ranged earth spell: +15% final damage beats +3% ranged damage.
+        let items = vec![pet(1, "Petsmount", vec![])];
+        let mut cfg = config(vec![], &["companion"]);
+        cfg.damage = Some(DamageConfig { hit: DamageHit::Normal, spells: vec![DamageSpell { weight: 1.0, crit_chance: 0, range: "ranged".into(), normal: vec![DamageLine { element: "earth".into(), base: 20.0, share: 1.0 }], crit: vec![] }] });
+        cfg.pet_bonuses = vec![bonus("magicrabe.bwork", 2, vec![effect("% Ranged Damage", 3)], 0), bonus("magicrabe.kanig", 3, vec![], 15)];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.pet_bonus.as_ref().map(|b| (b.id.as_str(), b.value)), Some(("magicrabe.kanig", 3)));
     }
 
     #[test]

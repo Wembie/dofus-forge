@@ -57,15 +57,26 @@ describe('weaponView', () => {
 describe('spellView', () => {
   const cra = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/en/spells/cra.json'), 'utf8')) as ClassSpells
 
-  it('never adds poison ticks into a spell total', () => {
+  it('never adds poison ticks or delayed hits into a spell total', () => {
     for (const spell of cra.spells) {
       const view = spellView({ spell, grade: 6, stats: stats({ strength: 500 }), itemEffects: [], characterLevel: 200 })
       for (const group of view.groups) {
         if (!group.total) continue
-        const instant = group.entries.flatMap(e => (e.kind === 'hit' && e.effect.kind !== 'poison' ? [e.effect] : []))
+        const instant = group.entries.flatMap(e => (e.kind === 'hit' && e.effect.kind !== 'poison' && !e.effect.delayed ? [e.effect] : []))
         expect(group.total.normal[0]).toBe(instant.reduce((s, e) => s + e.calcMin, 0))
       }
     }
+  })
+
+  it('shows Persecuting Arrow’s delayed hit apart, outside the total', () => {
+    const spell = cra.spells.find(s => s.id === 32433)!
+    const view = spellView({ spell, grade: 6, stats: stats({ agility: 500 }), itemEffects: [], characterLevel: 200 })
+    const base = view.groups[0]
+    expect(base.total).toBeNull()
+    const at = base.entries.findIndex(e => e.kind === 'section' && e.section === 'delayed')
+    expect(at).toBeGreaterThan(0)
+    expect(base.entries.slice(at + 1).some(e => e.kind === 'hit' && e.effect.delayed === 1)).toBe(true)
+    expect(base.entries.slice(0, at).every(e => e.kind !== 'hit' || !e.effect.delayed)).toBe(true)
   })
 
   it('extends the range of modifiable spells with the build range', () => {

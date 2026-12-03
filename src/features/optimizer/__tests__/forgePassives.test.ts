@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
 import { ITEM_PASSIVES, sanitizePassiveState, controlMax, passiveBonus } from '@/engine/passives.ts'
-import { maxPassiveState, forgePassiveState, forgePassiveBonus, forgePassiveItems, forgePassiveEffects, legendaryForgeEffects, passiveStateFor, passiveSection, orderPassiveItems, sanitizeExcluded, rankLegendaryBonuses, sanitizeLegendaryCandidates, sanitizeOverrides, withOverrides } from '../forgePassives.ts'
+import { maxPassiveState, forgePassiveState, forgePassiveBonus, forgePassiveItems, forgePassiveEffects, passiveStateFor, passiveSection, orderPassiveItems, sanitizeExcluded, rankLegendaryBonuses, sanitizeLegendaryCandidates, petBonusWire, petFinalDamage, sanitizeOverrides, withOverrides } from '../forgePassives.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { makeDefaultConfig, toWireConfig, loadSavedConfig, persistConfig, loadForgeResult, STORAGE_KEY } from '../forgeConfig.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
@@ -133,25 +133,26 @@ describe('forgePassiveEffects', () => {
     expect(passiveSection(it('cloak', 'Cloak'))).toBe('legendary')
   })
 
-  it('legendaryForgeEffects ties the companion\'s bonus to its own equipped id, with no companion or no pick counting nothing', () => {
-    expect(legendaryForgeEffects(null, { id: 'magicrabe.bwork', value: 1 })).toEqual([])
-    expect(legendaryForgeEffects(1711, null)).toEqual([])
-    expect(legendaryForgeEffects(1711, { id: 'bakushana.chafer', value: 1 })).toEqual([]) // text-only: no stat
-    // Final damage (Boowolf, Kanig) is a damage multiplier, not an order stat — same as legendary gear, it never shows here.
-    expect(legendaryForgeEffects(1711, { id: 'poukachi.boowolf', value: 2 })).toEqual([])
-    expect(legendaryForgeEffects(1711, { id: 'magicrabe.bwork', value: 2 }))
-      .toEqual([{ id: 1711, effects: [{ stat: '% Ranged Damage', min: 3, max: 3 }] }])
+  it('rankLegendaryBonuses offers every pet bonus with a stat, ranked by the order’s weights', () => {
+    const ranked = rankLegendaryBonuses([{ stat: 'range', weight: 10 }])
+    // All 11, final damage ones (Boowolf, Kanig) included: the engine weighs those in damage mode.
+    expect(ranked).toHaveLength(11)
+    expect(ranked.some(r => r.bonus.id === 'poukachi.boowolf') && ranked.some(r => r.bonus.id === 'magicrabe.kanig')).toBe(true)
+    expect(ranked[0].parts).toEqual({ range: 3 })
+    expect(ranked.every((r, i) => i === 0 || r.score <= ranked[i - 1].score)).toBe(true)
   })
 
-  it('rankLegendaryBonuses only offers bonuses an order stat can ask for, scored by the order\'s weights', () => {
-    const ranked = rankLegendaryBonuses([{ stat: 'range', weight: 10 }])
-    // Only an order-stat bonus can appear; final-damage-only ones (Boowolf, Kanig) never do.
-    expect(ranked.some(r => r.bonus.id === 'poukachi.boowolf')).toBe(false)
-    expect(ranked.some(r => r.bonus.id === 'magicrabe.kanig')).toBe(false)
-    // Range-weighted goals: Range bonuses (Neye, Bambooto) win over everything else, highest score first.
-    expect(ranked[0].parts).toEqual({ range: 3 })
-    expect(ranked[0].score).toBe(30)
-    expect(ranked.every((r, i) => i === 0 || r.score <= ranked[i - 1].score)).toBe(true)
+  it('petBonusWire sends every setting of each picked bonus, final damage apart', () => {
+    expect(petBonusWire(['bakushana.koalak', 'magicrabe.kanig', 'magicrabe.bwork', 'bakushana.chafer', 'nope'])).toEqual([
+      { id: 'bakushana.koalak', value: 1, effects: [{ stat: 'AP', min: 1, max: 1 }], finalDamage: 0 },
+      { id: 'magicrabe.kanig', value: 1, effects: [], finalDamage: 5 },
+      { id: 'magicrabe.kanig', value: 2, effects: [], finalDamage: 10 },
+      { id: 'magicrabe.kanig', value: 3, effects: [], finalDamage: 15 },
+      { id: 'magicrabe.bwork', value: 1, effects: [{ stat: '% Melee Damage', min: 3, max: 3 }], finalDamage: 0 },
+      { id: 'magicrabe.bwork', value: 2, effects: [{ stat: '% Ranged Damage', min: 3, max: 3 }], finalDamage: 0 },
+    ])
+    expect(petFinalDamage({ id: 'magicrabe.kanig', value: 3 })).toBe(15)
+    expect(petFinalDamage(undefined)).toBe(0)
   })
 
   it('rankLegendaryBonuses scores a choice bonus at its better-fitting option', () => {

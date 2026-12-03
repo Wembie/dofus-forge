@@ -9,6 +9,14 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.35', date: '2026-12-01', notes: [
+    "The Forger: new damage mode. Pick the spells you hit with (a Spells tab lists all of your class's, hardest hitting first with your build, and ticks the ones your build plays) and the Forger finds the piece that deals the most with them once every minimum is met. Characteristic points, transcendence runes and the pro exos you allow are chosen for the damage",
+    "Damage mode counts the sure hit of each cast: delayed hits (Persecuting Arrow out of sight), poison, splash on other cells and state-only branches are shown apart, random hits (Topkaj) count their average and charge spells count uncharged. Normal, critical, or both by your real critical chance; each result shows every spell's hits next to your current build",
+    "Spells sheet: delayed hits (Persecuting Arrow, Sword of Judgement, Xelor's Sandglass…) show under their own label and are no longer added to the spell total",
+    "Damage mode travels with shared orders; the stats search runs exactly as before",
+    "The Forger: pet legendary bonuses are now searched like everything else. All 11 bonuses with a stat are listed under Pets/Petsmounts passives; the Forger can put a pet or petsmount in the mount slot itself (none needs to be worn), tries every bonus ticked there on each such build and keeps the best, Kanig and Boowolf % final damage included in damage mode. A build without a pet or petsmount takes no bonus, and with nothing ticked none is tried. This replaces the one-full-forge-per-bonus sweep",
+    "The Forger: characteristic points no goal or spell can use any more (say 1 point left while Agility costs 4) now go to Vitality instead of staying unspent",
+  ] },
   { version: '0.4.34', date: '2026-11-30', notes: [
     'Updated the website share preview in all four languages with the selected Cra build, real Dofus equipment, The Forger, magesmithy and streak rewards. New image URLs refresh previews when social crawlers revisit the page',
     'The Forger: pro smithmagic caps for melee/ranged resistance and spell, weapon, melee and ranged damage now offer 1–5%, with 2% selected by default. Custom caps are saved and shared with the order',

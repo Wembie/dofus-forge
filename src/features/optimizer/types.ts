@@ -37,6 +37,18 @@ export type ProLine =
   | 'resElemental' | 'meleeResistPercent' | 'rangedResistPercent'
   | 'spellDamagePercent' | 'weaponDamagePercent' | 'meleeDamagePercent' | 'rangedDamagePercent'
 
+/** The hit damage mode maximizes: normal, critical, or both mixed by the chance to crit. */
+export type DamageHit = 'normal' | 'crit' | 'expected'
+
+/** Damage mode: past every minimum, a piece scores the average damage of
+ * the chosen spells instead of its stats' ley. */
+export type ForgeDamage = {
+  on:     boolean
+  hit:    DamageHit
+  /** Spells (ids) in the average; empty: the ones the build plays, picked when the class's spells load. */
+  spells: number[]
+}
+
 /** What a Dofus slot can hold, by item type. */
 export type DofusKind = 'Dofus' | 'Trophy' | 'Prysmaradite'
 
@@ -70,6 +82,7 @@ export type OptimizerConfig = {
   legendary:           boolean
   /** Dofus slot kinds the Forge may not use (pinned and kept items still count). */
   excludedKinds:       DofusKind[]
+  damage:              ForgeDamage
 }
 
 export type OptimizerBuildBase = {
@@ -97,6 +110,8 @@ export type BuildResult = {
   runes:             Partial<Record<SlotId, RuneChoice>>
   requirementsMet:   number
   requirementsTotal: number
+  /** The pet legendary bonus the worn Pet or Petsmount takes. */
+  petBonus?:         { id: string; value: number }
 }
 
 // Posted by each forge Worker after every step.

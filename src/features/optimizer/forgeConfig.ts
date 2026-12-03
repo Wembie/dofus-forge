@@ -1,5 +1,5 @@
 import { ALL_SLOTS, useBuildStore, type SlotId } from '@/store/buildStore.ts'
-import type { OptimizerConfig, BuildResult, ForgeRequirement, ForgeIntensity, ForgeCustom, OptimizerStatKey, DofusKind, ProLine } from './types.ts'
+import type { OptimizerConfig, BuildResult, ForgeRequirement, ForgeIntensity, ForgeCustom, OptimizerStatKey, DofusKind, ProLine, ForgeDamage } from './types.ts'
 import { OPTIMIZER_STATS, leyPreset, suggestedCap, unitValue } from './statList.ts'
 import { sanitizeOverrides, PASSIVE_MODES, sanitizeExcluded, sanitizeLegendaryCandidates, type PassiveEffects } from './forgePassives.ts'
 import type { PassiveState } from '@/engine/passives.ts'
@@ -52,6 +52,20 @@ function sanitizeProLines(raw: unknown): ProLine[] {
 }
 const intIn = (v: unknown, min: number, max: number, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v))) : fallback
+
+const DAMAGE_HIT_KEYS: ForgeDamage['hit'][] = ['normal', 'crit', 'expected']
+export const defaultDamage = (): ForgeDamage => ({ on: false, hit: 'expected', spells: [] })
+
+export function sanitizeDamage(raw: unknown): ForgeDamage {
+  const d = defaultDamage()
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d
+  const r = raw as Record<string, unknown>
+  return {
+    on:     r.on === true,
+    hit:    DAMAGE_HIT_KEYS.includes(r.hit as ForgeDamage['hit']) ? r.hit as ForgeDamage['hit'] : d.hit,
+    spells: Array.isArray(r.spells) ? [...new Set(r.spells.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, 200) : d.spells,
+  }
+}
 
 export function sanitizeKinds(raw: unknown): DofusKind[] {
   return Array.isArray(raw) ? DOFUS_KINDS.filter(k => raw.includes(k)) : []
@@ -106,6 +120,7 @@ export function makeDefaultConfig(): OptimizerConfig {
     proExoLines:         [...PRO_LINE_IDS],
     proExoCaps:          {},
     proExoMax:           2,
+    damage:              defaultDamage(),
   }
 }
 
@@ -184,6 +199,7 @@ export function parseConfig(input: unknown): OptimizerConfig {
       proExoCaps:          sanitizeProCaps(parsed.proExoCaps),
       proExoMax:           intIn(parsed.proExoMax, 1, 9, defaults.proExoMax),
       excludedKinds:       sanitizeKinds(parsed.excludedKinds),
+      damage:              sanitizeDamage(parsed.damage),
       // Vitality is no longer offered as a goal (HP covers it); an old order drops it.
       stats:               OPTIMIZER_STATS.map(s => s.key === 'vitality' ? emptyReq(s.key) : boundedReq(migrateReq(s.key, savedStats.find(ss => ss.stat === s.key)))),
     }
@@ -222,6 +238,7 @@ export function toWireConfig(
   config: OptimizerConfig, islands: number, characterLevel: number,
   picks: { required: number[]; banned: number[] } = { required: [], banned: [] },
   passiveEffects: PassiveEffects[] = [],
+  damage: { hit: ForgeDamage['hit']; spells: unknown[] } | null = null,
 ) {
   const proLines = PRO_LINES.filter(l => config.proExoLines.includes(l.id))
   const proCaps = sanitizeProCaps(config.proExoCaps)
@@ -253,6 +270,8 @@ export function toWireConfig(
     proExoLines:         proLines.flatMap(l => l.stats),
     proExoCaps:          Object.fromEntries(proLines.flatMap(l => l.stats.map(s => [s, capFor(l)]))),
     islands,
+    // Damage mode: the engine scores these spells once every minimum is met.
+    damage,
   }
 }
 

@@ -1,5 +1,6 @@
 pub mod characteristics;
 pub mod optimizer_types;
+pub mod damage;
 pub mod forge;
 pub mod stat_map;
 pub mod stats;
