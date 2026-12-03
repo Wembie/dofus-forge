@@ -279,13 +279,12 @@ export function ExplorePage() {
     setBuilds(prev => (nextPage === 0 ? data : [...prev, ...data]))
   }, [filters.classId, filters.sort, filters.search, tagId, unknownTag])
 
-  // Skipped while the prerendered first page is still what the URL asks for.
-  const seeded = useRef(seed != null)
+  // The prerendered first page is a build-time snapshot (it only reflects
+  // builds that existed at the last deploy), so it always gets replaced with
+  // a live fetch once mounted. `builds.length` already being set keeps the
+  // loading skeleton from flashing, so this swap is silent.
   useEffect(() => {
     if (tagPending) return
-    const isDefault = !filters.search && !filters.classId && !filters.tag && filters.sort === 'recent'
-    if (seeded.current && isDefault) { seeded.current = false; return }
-    seeded.current = false
     load(0)
   }, [load, tagPending]) // eslint-disable-line react-hooks/exhaustive-deps
 

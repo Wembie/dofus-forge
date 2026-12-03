@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.36', date: '2026-12-02', notes: [
+    "Fixed Explore: the build list only ever showed the snapshot baked in at the last deploy, so new builds created since then never appeared until the next release. It now refreshes against live data as soon as the page loads, silently, with no loading flash",
+  ] },
   { version: '0.4.35', date: '2026-12-01', notes: [
     "The Forger: new damage mode. Pick the spells you hit with (a Spells tab lists all of your class's, hardest hitting first with your build, and ticks the ones your build plays) and the Forger finds the piece that deals the most with them once every minimum is met. Characteristic points, transcendence runes and the pro exos you allow are chosen for the damage",
     "Damage mode counts the sure hit of each cast: delayed hits (Persecuting Arrow out of sight), poison, splash on other cells and state-only branches are shown apart, random hits (Topkaj) count their average and charge spells count uncharged. Normal, critical, or both by your real critical chance; each result shows every spell's hits next to your current build",
