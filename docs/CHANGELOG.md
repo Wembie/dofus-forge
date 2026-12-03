@@ -7,7 +7,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ## [0.4.38] · 2026-12-03
 - Builds now show their Dofus creation version under the title and on community and library cards, using the 0.4.0 visual system in all four languages. The detail distinguishes a later save, and publishing shows the game data version that will be used
-- New publications retain their original game version through edits and restores with a server-protected field; remixes receive their own origin. Older builds explicitly show that their creation version was not recorded. Requires the additive build_game_origin database migration; reads remain compatible until it is applied
+- New publications retain their original game version through edits and restores with a server-protected field; remixes receive their own origin. Existing builds without a recorded origin are initialized to Dofus 3.7.12.12, the current game catalog version, as requested. The one-time baseline preserves recorded origins, last-save versions, equipment, dates, counters and history. Requires the build_game_origin and backfill_build_game_origin migrations; reads remain compatible until they are applied
 
 ## [0.4.37] — 2026-12-03
 - A charged spell's notes (Flecha de Expiación and the like) are now collapsed behind a small arrow and broken into one line per charge tier ("Carga 1: …", "Carga 2: …") instead of a single collapsed "up to X" range
