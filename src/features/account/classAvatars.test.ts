@@ -7,9 +7,9 @@ import { AVATAR_HEAD_SLOTS, CLASS_AVATARS, isClassAvatarUrl } from './classAvata
 
 describe('class profile portraits', () => {
   it('ships both distinct image files for every supported class', () => {
-    expect(CLASS_AVATARS).toHaveLength(CLASS_DATA.length * 2 * AVATAR_HEAD_SLOTS.length)
+    expect(CLASS_AVATARS).toHaveLength(CLASS_DATA.filter(c => c.profileAvatars).length * 2 * AVATAR_HEAD_SLOTS.length)
     expect(new Set(CLASS_AVATARS.map(a => a.url)).size).toBe(CLASS_AVATARS.length)
-    for (const cls of CLASS_DATA) {
+    for (const cls of CLASS_DATA.filter(c => c.profileAvatars)) {
       for (const headSlot of AVATAR_HEAD_SLOTS) {
         expect(CLASS_AVATARS.filter(a => a.classId === cls.id && a.headSlot === headSlot).map(a => a.gender)).toEqual(['male', 'female'])
       }

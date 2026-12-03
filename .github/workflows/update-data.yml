@@ -56,6 +56,7 @@ jobs:
           pnpm fetch-data $ARGS
           pnpm fetch-spells $ARGS
           pnpm fetch-images $ARGS
+          pnpm check:classes
 
       # Item passives (Dofus, Prysmaradites, legendaries) from the game's
       # passive spells: a rebalance reaches the app with no code change.
@@ -97,7 +98,13 @@ jobs:
       - name: Check for changes
         id: changes
         run: |
-          git diff --quiet public/data/ src/data/passives.generated.ts src/data/legendaryPets.generated.ts || echo "changed=true" >> $GITHUB_OUTPUT
+          git diff --quiet public/data/ src/data/classes.generated.ts src/data/passives.generated.ts src/data/legendaryPets.generated.ts || echo "changed=true" >> $GITHUB_OUTPUT
+
+      - name: Sync official publishing class allowlist
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: pnpm sync-game-classes --apply
 
       - name: Commit data update
         if: steps.changes.outputs.changed == 'true'
@@ -106,7 +113,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/ src/data/passives.generated.ts src/data/legendaryPets.generated.ts
+          git add public/data/ src/data/classes.generated.ts src/data/passives.generated.ts src/data/legendaryPets.generated.ts
           VERSION=$(node -e "console.log(require('./public/data/version.json').gameVersion)")
           git commit -m "chore(data): update game data to $VERSION"
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"

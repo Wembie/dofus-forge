@@ -82,6 +82,9 @@ jobs:
 
       # tsc -b (strict type check) + vite build — no Supabase secrets needed:
       # missing VITE_SUPABASE_* only warns at runtime, never fails the build.
+      - name: Validate official class catalog
+        run: pnpm check:classes
+
       - name: Type check + build
         run: pnpm build
 

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { checkedVersion, extractRegularFiles } from './lib/safety.ts'
+import { checkedVersion } from './lib/safety.ts'
 import { STAT_MAP, IGNORED_STATS } from '../src/engine/statMap.ts'
 import type { AppItem, AppSet } from './lib/normalize.ts'
 import { CAP_KEYS } from '../tools/beta/stats.ts'
@@ -24,7 +24,7 @@ async function main() {
   mkdirSync(dir, { recursive: true })
   const syncing = resolve(dir, '.sync-in-progress')
   writeFileSync(syncing, version)
-  for (const script of ['fetch-data', 'fetch-spells', 'fetch-passives']) {
+  for (const script of ['fetch-data', 'fetch-spells', 'fetch-images', 'fetch-passives']) {
     execFileSync(process.execPath, [resolve(root, 'node_modules/tsx/dist/cli.mjs'), resolve(root, `scripts/${script}.ts`), '--beta', ...(process.argv.includes('--force') ? ['--force'] : [])], { cwd: root, stdio: 'inherit' })
   }
   const runeIcons = resolve(dir, 'beta-runes')
@@ -46,14 +46,6 @@ async function main() {
     }
     writeFileSync(resolve(dir, lang, 'dracorunes.json'), JSON.stringify(runes, null, 2))
   }
-  const portraits = resolve(dir, 'beta-classes')
-  mkdirSync(portraits, { recursive: true })
-  const imageArchive = await fetch(`https://github.com/dofusdude/dofus3-beta/releases/download/${version}/class_head_images_64.tar.gz`)
-  if (!imageArchive.ok) throw new Error(`Beta class portraits: ${imageArchive.status}`)
-  const archivePath = resolve(portraits, 'heads.tar.gz')
-  writeFileSync(archivePath, Buffer.from(await imageArchive.arrayBuffer()))
-  const wanted = Object.fromEntries([210, 211].map(id => [`data/img/class_head/2x/Head_${id}-64.png`, resolve(portraits, `Head_${id}-64.png`)]))
-  if (extractRegularFiles(archivePath, wanted).length !== 2) throw new Error('Missing Bellaphone portraits')
   const live = read<AppItem[]>(resolve(root, 'public/data/en/equipment.json'))
   const beta = read<AppItem[]>(resolve(dir, 'en/equipment.json'))
   const liveSets = read<AppSet[]>(resolve(root, 'public/data/en/sets.json'))

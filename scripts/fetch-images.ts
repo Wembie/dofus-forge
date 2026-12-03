@@ -5,19 +5,22 @@
  *
  * Downloads and extracts:
  *   statistics_images_48.tar.gz  -> public/data/stats/{char}.png (6 characteristic icons)
- *   class_head_images_64.tar.gz  -> public/data/classes/{slug}.png (19 class portraits)
+ *   class_head_images_64.tar.gz  -> data/classes/{slug}.png (every discovered breed, both sexes)
  *
- * The app UI loads the .webp copies of the class portraits (the PNGs stay
- * for the share-image Worker and ExportCard): after re-running this, also
- * regenerate public/data/classes/*.webp from the new PNGs.
+ * Existing curated WebP portraits are preserved. New classes use the
+ * extracted official PNGs until curated artwork is explicitly added.
  */
 
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { checkedVersion, extractRegularFiles } from './lib/safety.ts'
+import { GAME_CLASSES, GAME_CLASSES_VERSION } from '../src/data/classes.generated.ts'
+import { classPortraitFiles, type GameClassCatalog } from './lib/classes.ts'
+import { pathToFileURL } from 'node:url'
 
-const DATA_DIR = join(process.cwd(), 'public', 'data')
+const BETA = process.argv.includes('--beta')
+const DATA_DIR = BETA ? join(process.cwd(), 'tools/beta/data') : join(process.cwd(), 'public/data')
 const FORCE    = process.argv.includes('--force')
 
 // Characteristic stat ID -> slug mapping (verified from characteristics.json, 2026-08-05)
@@ -30,36 +33,6 @@ const STAT_FILES: Array<{ id: number; slug: string }> = [
   { id: 15, slug: 'intelligence' },
 ]
 
-// Class breed head ID -> slug
-// Even IDs = male (breedId * 10), odd IDs = female (breedId * 10 + 1)
-// Forgelance is breed 20 (headId 200/201)
-const CLASS_BASE: Array<{ headId: number; slug: string }> = [
-  { headId: 10,  slug: 'feca'          },
-  { headId: 20,  slug: 'osamodas'      },
-  { headId: 30,  slug: 'enutrof'       },
-  { headId: 40,  slug: 'sram'          },
-  { headId: 50,  slug: 'xelor'         },
-  { headId: 60,  slug: 'ecaflip'       },
-  { headId: 70,  slug: 'eniripsa'      },
-  { headId: 80,  slug: 'iop'           },
-  { headId: 90,  slug: 'cra'           },
-  { headId: 100, slug: 'sadida'        },
-  { headId: 110, slug: 'sacrier'       },
-  { headId: 120, slug: 'pandawa'       },
-  { headId: 130, slug: 'rogue'         },
-  { headId: 140, slug: 'masqueraider'  },
-  { headId: 150, slug: 'foggernaut'    },
-  { headId: 160, slug: 'eliotrope'     },
-  { headId: 170, slug: 'huppermage'    },
-  { headId: 180, slug: 'ouginak'       },
-  { headId: 200, slug: 'forgelance'    },
-]
-
-// Expand to male + female entries
-const CLASS_FILES: Array<{ headId: number; slug: string }> = CLASS_BASE.flatMap(c => [
-  { headId: c.headId,     slug: c.slug      },   // male:   {slug}.png
-  { headId: c.headId + 1, slug: `${c.slug}-f` }, // female: {slug}-f.png
-])
 
 async function download(url: string, dest: string): Promise<void> {
   process.stdout.write(`  ↓ ${url.split('/').pop()} ... `)
@@ -80,21 +53,24 @@ async function main() {
   }
 
   const gameVersion = checkedVersion((JSON.parse(readFileSync(versionFile, 'utf-8')) as { gameVersion: unknown }).gameVersion)
+  const catalog: GameClassCatalog = BETA ? await import(pathToFileURL(join(DATA_DIR, 'classes.generated.ts')).href) : { GAME_CLASSES, GAME_CLASSES_VERSION }
+  if (catalog.GAME_CLASSES_VERSION.gameVersion !== gameVersion || catalog.GAME_CLASSES_VERSION.channel !== (BETA ? 'dofus3beta' : 'dofus3')) throw new Error('Run fetch-spells for this channel/version before fetching class portraits')
+  const CLASS_FILES = classPortraitFiles(catalog.GAME_CLASSES)
 
   if (!FORCE && existsSync(imagesVersionFile)) {
     const iv = (JSON.parse(readFileSync(imagesVersionFile, 'utf-8')) as { gameVersion: string }).gameVersion
-    if (iv === gameVersion) {
+    if (iv === gameVersion && CLASS_FILES.every(row => existsSync(join(DATA_DIR, 'classes', row.slug + '.png')))) {
       console.log(`Image assets up to date (${gameVersion}). Pass --force to refresh.`)
       process.exit(0)
     }
   }
 
   console.log(`Fetching image assets for ${gameVersion}...`)
-  const base = `https://github.com/dofusdude/dofus3-main/releases/download/${gameVersion}`
+  const base = `https://github.com/dofusdude/dofus3-${BETA ? 'beta' : 'main'}/releases/download/${gameVersion}`
   const tmp  = tmpdir()
 
-  const statsTar  = join(tmp, 'df3_stats.tar.gz')
-  const classTar  = join(tmp, 'df3_classes.tar.gz')
+  const statsTar  = join(tmp, `df3_${BETA ? 'beta' : 'main'}_stats.tar.gz`)
+  const classTar  = join(tmp, `df3_${BETA ? 'beta' : 'main'}_classes.tar.gz`)
   const statsDir  = join(DATA_DIR, 'stats')
   const classesDir = join(DATA_DIR, 'classes')
 
@@ -110,7 +86,8 @@ async function main() {
   console.log('\n  done.')
 
   console.log('Extracting class portraits...')
-  extractRegularFiles(classTar, Object.fromEntries(CLASS_FILES.map(({ headId, slug }) => [`data/img/class_head/2x/Head_${headId}-64.png`, join(classesDir, `${slug}.png`)])))
+  const portraits = extractRegularFiles(classTar, Object.fromEntries(CLASS_FILES.map(({ headId, slug }) => [`data/img/class_head/2x/Head_${headId}-64.png`, join(classesDir, `${slug}.png`)])))
+  if (portraits.length !== CLASS_FILES.length) throw new Error(`Missing official class portraits: ${portraits.length}/${CLASS_FILES.length}`)
   process.stdout.write(CLASS_FILES.map(({ slug }) => `  ${slug}`).join(' '))
   console.log('\n  done.')
 

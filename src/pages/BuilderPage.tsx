@@ -26,7 +26,7 @@ import { BrandMark, Frame, Modal } from '@/ui'
 import { useCompareStore } from '@/store/compareStore.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
-import { DOFUS_CLASSES, type DofusClass } from '@/engine/types.ts'
+import { isDofusClass } from '@/engine/types.ts'
 import { getSidebarSide, LAYOUT_SETTINGS_EVENT, type SidebarSide } from '@/lib/layoutSettings.ts'
 import { scrollBehavior } from '@/lib/motionSettings.ts'
 import { langPathRootSegment } from '@/i18n/langPath.ts'
@@ -193,8 +193,8 @@ function BuilderContent() {
     const params = new URLSearchParams(routerLocation.search)
     const classParam = params.get('class')
     if (!classParam || params.get('b') || hasClass) return
-    if ((DOFUS_CLASSES as readonly string[]).includes(classParam)) {
-      setClass(classParam as DofusClass)
+    if (isDofusClass(classParam)) {
+      setClass(classParam)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately mount-only, mirrors useBuildUrl's `?b=` parser
   }, [])
