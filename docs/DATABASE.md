@@ -993,6 +993,8 @@ admin update" igual bloquea el update de alguien que no sea admin).
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant select on all tables in schema public to anon;
+revoke all on table public.game_classes from anon, authenticated;
+grant select on table public.game_classes to anon, authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 ```
 
