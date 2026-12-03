@@ -223,7 +223,7 @@ fn required_banned_locked_runes_and_counted_passives() {
     check_rules("agility-constrained", &cfg, 200, &results);
     for r in &results {
         assert_eq!(r.equipped.get("hat"), Some(&LOCKED_HAT), "the locked hat moved");
-        assert!(r.runes.get("hat").is_none() && r.exo.get("hat").is_none(), "the locked hat got forged");
+        assert!(!r.runes.contains_key("hat") && !r.exo.contains_key("hat"), "the locked hat got forged");
     }
     // A +150 Power passive on a Dofus this order loves: it is worn.
     assert!(results[0].equipped.values().any(|&id| id == CRIMSON_DOFUS), "the counted Crimson Dofus passive was not worth wearing");
