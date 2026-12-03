@@ -14,7 +14,7 @@ import { useForgePicks, planRequired } from './forgePicks.ts'
 import type { SharedOrder } from './forgeShare.ts'
 import { buildSnapshotFromState } from '@/features/share/codec.ts'
 import { forgePassiveState, forgePassiveEffects, legendaryForgeEffects, passiveStateFor, rankLegendaryBonuses, withOverrides } from './forgePassives.ts'
-import { legendaryBonusOf } from '@/engine/petLegendary.ts'
+import { legendaryBonusOf, legendaryEligible } from '@/engine/petLegendary.ts'
 import { track } from '@/lib/analytics.ts'
 import { playForgeDone } from '@/lib/sound.ts'
 
@@ -473,20 +473,23 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // A fresh (non-recursive) call starts the sweep when several companion
     // bonuses are open to trying; a sweep step passes its own pick in and
     // leaves sweepRef alone (set by the step that started it).
+    // A pet bonus counts only for a Pet or Petsmount worn in the mount slot,
+    // with passives on and the bonus picked under Pets/Petsmounts passives:
+    // nothing picked there, nothing counted (not the planner's own pick).
+    const pet = equipped.companion != null ? itemsById.get(equipped.companion) : undefined
+    const petBonuses = config.passives !== 'off' && legendaryEligible(pet?.type)
     let effectiveLegendary = legendaryOverride
     if (legendaryOverride === undefined) {
       sweepRef.current = null
       const ranked = rankLegendaryBonuses(config.stats.filter(isActive))
-      const picks = config.companionBonusCandidates
-        .map(id => ranked.find(r => r.bonus.id === id))
-        .filter((r): r is NonNullable<typeof r> => r != null)
-        .map(r => ({ id: r.bonus.id, value: r.value }))
-      if (picks.length > 1 && equipped.companion != null) {
-        sweepRef.current = { picks, i: 0, scores: [] }
-        effectiveLegendary = picks[0]
-      } else {
-        effectiveLegendary = picks[0] ?? legendaryBonus
-      }
+      const picks = petBonuses
+        ? config.companionBonusCandidates
+          .map(id => ranked.find(r => r.bonus.id === id))
+          .filter((r): r is NonNullable<typeof r> => r != null)
+          .map(r => ({ id: r.bonus.id, value: r.value }))
+        : []
+      if (picks.length > 1) sweepRef.current = { picks, i: 0, scores: [] }
+      effectiveLegendary = picks[0] ?? null
     }
 
     const preset = forgeSettings(config)
@@ -497,7 +500,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const excludedIds = new Set(config.passiveExcluded)
     const passiveEffects = [
       ...(config.passives === 'off' ? [] : forgePassiveEffects(withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides), excludedIds)),
-      ...(equipped.companion != null && excludedIds.has(equipped.companion) ? [] : legendaryForgeEffects(equipped.companion, effectiveLegendary ?? null)),
+      ...(!petBonuses || excludedIds.has(equipped.companion!) ? [] : legendaryForgeEffects(equipped.companion, effectiveLegendary ?? null)),
     ]
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
     const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit) : null

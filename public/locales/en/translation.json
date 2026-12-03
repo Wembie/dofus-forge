@@ -2571,6 +2571,7 @@
   "fg_passive_custom_hint": "Custom adjustment: takes priority over the selected mode.",
   "fg_passive_default_hint": "Using the “{{mode}}” mode.",
   "fg_passive_companion_empty": "Add a goal to the order to see matching companion bonuses.",
+  "fg_passive_companion_no_pet": "Wear a pet or petsmount in the mount slot: its bonuses only count when it is worn and you pick them here.",
   "fg_passive_combat_hint": "You can adjust all configurable combat passives. The search compares the order’s stat goals; final damage and vulnerability apply in the planner when you load the build.",
   "fg_share_order": "Share order",
   "fg_import_order": "Import order",

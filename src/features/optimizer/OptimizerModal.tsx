@@ -84,7 +84,7 @@ import {
 import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
-import { legendaryBonusOf } from "@/engine/petLegendary.ts";
+import { legendaryBonusOf, legendaryEligible } from "@/engine/petLegendary.ts";
 import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
 import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
@@ -802,6 +802,8 @@ function PassivesRule({ forge }: { forge: ForgeState }) {
   }
   const [companionOpen, setCompanionOpen] = useState(false);
   const rankedCompanionBonuses = useMemo(() => rankLegendaryBonuses(forge.activeReqs), [forge.activeReqs]);
+  // A pet bonus counts only for a Pet or Petsmount worn in the mount slot.
+  const petWorn = legendaryEligible(forge.equipped.companion != null ? forge.itemsById.get(forge.equipped.companion)?.type : null);
   const sections = useMemo(() => {
     const out = new Map<PassiveSection, AppItem[]>(PASSIVE_SECTIONS.map((s) => [s, []]));
     for (const id of forgePassiveItems()) {
@@ -897,6 +899,7 @@ function PassivesRule({ forge }: { forge: ForgeState }) {
           </div>
           {companionOpen && (
             <ul id={`${panelId}-companion`} className="fg-passive-items">
+              {!petWorn && <li className="fg-passive-empty">{t("fg_passive_companion_no_pet")}</li>}
               {rankedCompanionBonuses.length === 0 && <li className="fg-passive-empty">{t("fg_passive_companion_empty")}</li>}
               {rankedCompanionBonuses.map(({ bonus, parts }) => {
                 const picked = candidates.includes(bonus.id);

@@ -12,6 +12,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 - Damage mode travels with shared orders; the stats search runs exactly as before
 - The Forger: "Temper now" during a pet bonus sweep now ends the sweep and keeps the best bonus tried so far, instead of tempering one bonus and lighting the forge again for the next. The forging screen shows which bonus is being tried
 - The Forger: characteristic points no goal or spell can use any more (say 1 point left while Agility costs 4) now go to Vitality instead of staying unspent
+- The Forger: a pet legendary bonus counts only for a pet or petsmount worn in the mount slot, with passives on and the bonus picked under Pets/Petsmounts passives. Nothing picked there means nothing counted (it used to fall back to the planner's bonus, even with passives off)
 
 ## [0.4.34] — 2026-11-30
 - Updated the website share preview in all four languages with the selected Cra build, real Dofus equipment, The Forger, magesmithy and streak rewards. New image URLs refresh previews when social crawlers revisit the page

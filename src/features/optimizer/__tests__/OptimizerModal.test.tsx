@@ -489,28 +489,54 @@ describe('OptimizerModal damage mode', () => {
   })
 })
 
-describe('OptimizerModal companion bonus sweep', () => {
-  it('tempering by hand ends the sweep with the bonuses tried so far', () => {
-    const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: { type: string }[] }[] = []
-    class FakeWorker {
-      onmessage: ((event: MessageEvent) => void) | null = null
-      messages: { type: string }[] = []
-      constructor() { workers.push(this) }
-      postMessage(message: { type: string }) { this.messages.push(message) }
-      terminate() {}
-    }
+describe('OptimizerModal pet legendary bonuses', () => {
+  const PET = { ankama_id: 999, name: 'Legendary Pet', level: 100, type: 'Pet', slot: 'companion', effects: [], set_id: null, image_url: null } as unknown as AppItem
+  const MOUNT = { ...PET, ankama_id: 998, name: 'Dragoturkey', type: 'Dragoturkey' } as unknown as AppItem
+  type Init = { type: string; config?: { passiveEffects: { id: number }[] } }
+  const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Init[] }[] = []
+  class FakeWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null
+    messages: Init[] = []
+    constructor() { workers.push(this) }
+    postMessage(message: Init) { this.messages.push(message) }
+    terminate() {}
+  }
+  function light(over: { companion: number; passives: 'off' | 'max'; candidates: string[] }) {
+    workers.length = 0
     vi.stubGlobal('Worker', FakeWorker)
-    useBuildStore.setState({ selectedClass: 'iop', equipped: { companion: 999 } })
-    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    useBuildStore.setState({ selectedClass: 'iop', equipped: { companion: over.companion } })
+    useBuildStore.getState().setLegendaryBonus('kwakarticho.leopena', 1)
+    useDataStore.setState({ equipment: [...DOFUS, PET, MOUNT], sets: [] })
     const order = makeDefaultConfig()
     persistConfig({
       ...order,
       stats: order.stats.map(r => (r.stat === 'ap' || r.stat === 'agility' ? activatedReq(r.stat) : r)),
-      companionBonusCandidates: ['bakushana.koalak', 'kwakarticho.leopena'],
+      passives: over.passives,
+      companionBonusCandidates: over.candidates,
       intensity: 'custom', custom: { threads: 1, capSec: 0, stallSec: 60 },
     })
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    return workers[0].messages.find(m => m.type === 'init')!.config!.passiveEffects
+  }
+  const petEffect = (effects: { id: number }[]) => effects.some(e => e.id === PET.ankama_id || e.id === MOUNT.ankama_id)
+
+  it('counts a bonus picked under Pets/Petsmounts passives for a pet worn, with passives on', () => {
+    expect(petEffect(light({ companion: PET.ankama_id, passives: 'max', candidates: ['bakushana.koalak'] }))).toBe(true)
+  })
+
+  it('counts nothing when no bonus is picked there, even with one set in the planner', () => {
+    expect(petEffect(light({ companion: PET.ankama_id, passives: 'max', candidates: [] }))).toBe(false)
+  })
+
+  it('counts nothing with passives off, or for a mount that is not a pet', () => {
+    expect(petEffect(light({ companion: PET.ankama_id, passives: 'off', candidates: ['bakushana.koalak'] }))).toBe(false)
+    cleanup()
+    expect(petEffect(light({ companion: MOUNT.ankama_id, passives: 'max', candidates: ['bakushana.koalak'] }))).toBe(false)
+  })
+
+  it('tempering by hand ends the sweep with the bonuses tried so far', () => {
+    light({ companion: PET.ankama_id, passives: 'max', candidates: ['bakushana.koalak', 'kwakarticho.leopena'] })
     expect(workers).toHaveLength(1)
     const result = { equipped: {}, stats: {}, score: 50, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 2, requirementsTotal: 2 }
     const report = { generation: 1, evaluations: 1, bestScore: 50, results: [result] }
