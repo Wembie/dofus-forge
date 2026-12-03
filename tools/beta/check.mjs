@@ -24,9 +24,9 @@ try {
     return { id: hat.ankama_id, strength: useBuildStore.getState().stats.strength }
   })
   await page.locator('.beta-tabs button').nth(1).click()
-  await page.locator('.beta-dracos .beta-controls select').nth(1).selectOption('air')
-  await page.locator('.beta-dracos .beta-controls select').nth(2).selectOption('earth')
-  await page.locator('.beta-dracos .beta-actions button').first().click()
+  await page.locator('.beta-draco-choices input[value="air"]').check()
+  await page.locator('.beta-dracos .beta-controls select').first().selectOption('earth')
+  await page.locator('.beta-draco-actions button').click()
   const after = await page.evaluate(async () => {
     const { useBuildStore, useDracorunes } = await import('/tools/beta/buildStore.ts')
     return { stats: useBuildStore.getState().stats, applied: useDracorunes.getState().applied }

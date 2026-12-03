@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bellaphoneRules } from '../../scripts/lib/bellaphone.ts'
-import { DEFAULT_SCENARIO, ULTIMATES, attackEffect, matchesScenario, projectBellaphone, scenarioBonus, type BellaphoneRules, type BetaEffect } from './bellaphone.ts'
+import { DEFAULT_SCENARIO, ULTIMATES, attackEffect, hasPyrolysisContradiction, matchesScenario, projectBellaphone, scenarioBonus, type BellaphoneRules, type BetaEffect } from './bellaphone.ts'
 import { sanitizeScenario } from './bellaphoneStore.ts'
 import type { AppSpell } from '../../src/data/spellLoaders.ts'
 
@@ -8,6 +8,13 @@ const effect = (mask: string, extra: Partial<BetaEffect> = {}): BetaEffect => ({
 const spell = (id: number): AppSpell => ({ id, name: String(id), image_url: null, element: 'fire', is_variant: false, levels: [{ grade: 1, ap: 3, minRange: 0, maxRange: 0, maxPerTurn: 1, critChance: 20, effects: [{ element: 'fire', kind: 'damage', min: 60, max: 69 }] }] })
 
 describe('Bellaphone scenarios', () => {
+  it('shows the Pyrolysis warning only for an actual contradiction in the current data', () => {
+    const rules: BellaphoneRules = { schema: 1, gameVersion: 'test', auras: [], states: [], ultimates: [], levels: { 33311: [{ grade: 1, critEffects: [], handledBuffs: [], effects: [effect('A,*Ct33276=1', { min: 23, max: 26 }), effect('A,*Ct33276>2', { min: 14, max: 17 })] }] } }
+    expect(hasPyrolysisContradiction(rules)).toBe(false)
+    rules.levels[33311][0].effects[1].min = 30
+    rules.levels[33311][0].effects[1].max = 33
+    expect(hasPyrolysisContradiction(rules)).toBe(true)
+  })
   it('uses actual counter and state criteria instead of summing alternatives', () => {
     expect(matchesScenario(effect('A,*Ct33276=2,*e7300'), DEFAULT_SCENARIO)).toBe(true)
     expect(matchesScenario(effect('A,*Ct33276>2'), DEFAULT_SCENARIO)).toBe(false)

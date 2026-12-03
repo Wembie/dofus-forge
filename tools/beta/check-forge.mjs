@@ -18,29 +18,49 @@ try {
     const config = { stats: [{ stat: 'agility', goal: 1, weight: 1, max: null, absolute: false }], exo: { ap: false, mp: false, range: false, onlyOnRing: false, maxCount: 0 }, maxLevel: 200, lockedSlots: ALL_SLOTS.filter(s => s !== 'hat'), assumeFullyScrolled: false, bannedItems: [], bannedTypes: [], requiredItems: [100], passiveEffects: [], transcendence: true, proExoMax: 0, proExoLines: [], proExoCaps: {}, proExoWeight: 30, islands: 1 }
     const zero = { vitality: 0, wisdom: 0, strength: 0, intelligence: 0, chance: 0, agility: 0 }
     const base = { selectedClass: 'iop', level: 1, allocated: zero, scrolled: Object.fromEntries(Object.keys(zero).map(k => [k, false])), equipped: {}, runes: {} }
-    const worker = createForgeWorker()
-    const report = await new Promise((resolve, reject) => {
+    const search = request => new Promise((resolve, reject) => {
+      const worker = createForgeWorker()
       const timer = setTimeout(() => { worker.terminate(); reject(new Error('Beta forge timed out')) }, 30000)
-      worker.onerror = e => { clearTimeout(timer); reject(new Error(e.message)) }
+      worker.onerror = e => { clearTimeout(timer); worker.terminate(); reject(new Error(e.message)) }
       worker.onmessage = e => {
         if (e.data.type === 'ready') worker.postMessage({ type: 'run' })
-        else if (e.data.type === 'error') { clearTimeout(timer); reject(new Error(e.data.message)) }
-        else if (e.data.type === 'report') { clearTimeout(timer); resolve(e.data.report) }
+        else if (e.data.type === 'error') { clearTimeout(timer); worker.terminate(); reject(new Error(e.data.message)) }
+        else if (e.data.type === 'report') { clearTimeout(timer); worker.terminate(); resolve(e.data.report) }
       }
-      worker.postMessage({ type: 'init', config, items, sets: [], base, seed: 7 })
+      worker.postMessage({ type: 'init', ...request, seed: 7 })
     })
-    worker.terminate()
+    const report = await search({ config, items, sets: [], base })
     const best = report.results[0]
     const store = useBuildStore.getState()
     store.reset(); store.setEquipment(items); store.setSetsData([]); store.setClass('iop'); store.setLevel(1)
     store.applyForgeResult(best, new Set(config.lockedSlots))
-    return { best, loaded: useBuildStore.getState().stats }
+    const loaded = useBuildStore.getState().stats
+    const { useDataStore } = await import('/src/store/dataStore.ts')
+    const { useBetaForge } = await import('/tools/beta/forgeRuntime.tsx')
+    const data = useDataStore.getState()
+    const set = data.sets.find(set => set.ankama_id === 1122)
+    const pieces = set.items.map(id => data.equipment.find(item => item.ankama_id === id))
+    const dofus = data.equipment.find(item => item.ankama_id === 739)
+    const real = []
+    useBetaForge.setState({ kinds: [] })
+    for (const withDofus of [false, true]) {
+      const selected = [...pieces, ...(withDofus ? [dofus] : [])]
+      const equipped = Object.fromEntries(selected.map(item => [item.slot === 'dofus' ? 'dofus1' : item.slot === 'ring' ? 'ring1' : item.slot, item.ankama_id]))
+      const cfg = { ...config, requiredItems: [], lockedSlots: ALL_SLOTS, transcendence: false, stats: [{ stat: 'critChance', goal: 1, weight: 1, max: null, absolute: false }] }
+      const report = await search({ config: cfg, items: selected, sets: [set], base: { ...base, level: 200, equipped } })
+      store.reset(); store.setEquipment(data.equipment); store.setSetsData(data.sets); store.setClass('iop'); store.equipMultiple(Object.entries(equipped).map(([slot, ankama_id]) => ({ slot, ankama_id })))
+      const planner = useBuildStore.getState().stats
+      real.push({ critical: report.results[0].stats.critChance, plannerCritical: planner.critChance, ap: report.results[0].stats.apRaw, plannerAp: planner.apRaw })
+    }
+    return { best, loaded, real }
   })
   assert.equal(result.best.equipped.hat, 100)
   assert.equal(result.best.stats.agility, 40)
   assert.equal(result.best.dracorunes.hat.rune.to, 'air')
   assert.deepEqual(result.best.runes.hat, { stat: 'Strength', value: 20 })
   assert.equal(result.loaded.agility, result.best.stats.agility)
+  assert.equal(result.real[0].critical, result.real[1].critical)
+  for (const row of result.real) { assert.equal(row.critical, row.plannerCritical); assert.equal(row.ap, row.plannerAp) }
   const caps = await page.evaluate(async () => {
     const { useBuildStore } = await import('/tools/beta/buildStore.ts')
     const { useDataStore } = await import('/src/store/dataStore.ts')

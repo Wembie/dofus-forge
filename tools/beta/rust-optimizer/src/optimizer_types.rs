@@ -52,6 +52,8 @@ pub struct CatalogSet {
     pub ankama_id: i64,
     pub items: Vec<i64>,
     pub bonuses: HashMap<String, Vec<ItemEffect>>,
+    #[serde(default)]
+    pub dofus_id: Option<i64>,
 }
 
 /// One Forge requirement: reach `goal` (deficits cost `weight` per missing

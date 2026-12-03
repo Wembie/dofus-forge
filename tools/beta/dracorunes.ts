@@ -31,8 +31,28 @@ export function combinedEffects(item: AppItem, runes: Record<string, number> = {
 const best = (e: AppEffect) => e.max !== 0 && e.max > e.min ? e.max : e.min
 const attack = (item: AppItem, e: AppEffect) => item.slot === 'weapon' && WEAPON_ATTACK_IDS.has(e.effect_id ?? -1)
 
+export type DracoruneIssue = 'slot' | 'forbidden' | 'same' | 'source' | 'target' | 'target_rune'
+
+export function dracoruneIssue(item: AppItem, runes: Record<string, number>, rune: Dracorune): DracoruneIssue | null {
+  if (!['hat', 'cape', 'amulet', 'ring', 'belt', 'boots', 'weapon', 'shield'].includes(item.slot)) return 'slot'
+  if (item.effects.some(e => e.stat.replace(/^\[!\]\s*/, '') === 'Dracorune impossible')) return 'forbidden'
+  const native = item.effects.filter(e => !attack(item, e))
+  const passive = combinedEffects(item, runes).filter(e => !attack(item, e))
+  if (rune.kind === 'ebony') return passive.some(e => ELEMENTS.some(el => CHARACTERISTIC[el] === e.stat || `${PREFIX[el]} Damage` === e.stat) && best(e) > 0) ? null : 'source'
+  if (rune.from === rune.to) return 'same'
+  const names = (el: ResistanceElement) => rune.kind === 'ivory'
+    ? [`${PREFIX[el]} Resistance`, `% ${PREFIX[el]} Resistance`]
+    : [CHARACTERISTIC[el as Element], `${PREFIX[el]} Damage`]
+  if (!passive.some(e => names(rune.from).includes(e.stat) && best(e) !== 0)) return 'source'
+  if (native.some(e => names(rune.to).includes(e.stat) && best(e) !== 0)) return 'target'
+  // The devblog says "by default". Keep exo-only targets out of the lab's
+  // results until their interaction has been observed in the actual game.
+  if (passive.some(e => names(rune.to).includes(e.stat) && best(e) !== 0)) return 'target_rune'
+  return null
+}
+
 export function transformDracorune(item: AppItem, runes: Record<string, number>, rune: Dracorune): AppEffect[] | null {
-  if (!['hat', 'cape', 'amulet', 'ring', 'belt', 'boots', 'weapon', 'shield'].includes(item.slot)) return null
+  if (!validDracorune(rune) || dracoruneIssue(item, runes, rune)) return null
   const effects = combinedEffects(item, runes)
   const passive = effects.filter(e => !attack(item, e))
   if (rune.kind === 'ebony') {

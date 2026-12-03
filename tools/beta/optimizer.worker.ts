@@ -11,7 +11,7 @@ self.onmessage = event => {
   try {
     if (message.type === 'init') {
       prepared = prepareBetaCatalog(message.config, message.items, message.sets, message.base, message.betaDracorunes ?? {}, message.betaRuneKinds ?? [])
-      receive.call(self, { ...event, data: { ...message, config: prepared.config, items: prepared.items, base: prepared.base } } as MessageEvent)
+      receive.call(self, { ...event, data: { ...message, config: prepared.config, items: prepared.items, sets: prepared.sets, base: prepared.base } } as MessageEvent)
     } else receive.call(self, event)
   } catch (error) { send({ type: 'error', message: String(error) }) }
 }

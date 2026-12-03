@@ -24,6 +24,14 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('CombatViewBar', () => {
+  it('counts an explicitly supplied passive source once, including when also equipped', () => {
+    store().setPassive('739.0', 4)
+    const { rerender } = render(<CombatViewBar extraItemIds={[739, 739]} />)
+    expect(radio(/combat_view_combat/).textContent).toContain('1')
+    store().equipItem('dofus1', 739)
+    rerender(<CombatViewBar extraItemIds={[739]} />)
+    expect(radio(/combat_view_combat/).textContent).toContain('1')
+  })
   it('only appears with an equipped passive item', () => {
     store().equipItem('hat', 1)
     const { container } = render(<CombatViewBar />)

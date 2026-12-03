@@ -31,9 +31,10 @@ try {
       power: scenarioBonus(rules, { ...DEFAULT_SCENARIO, lineage: 'crimson', aura: true }),
     }
   })
-  assert.deepEqual(result.pyro, [[[30,33]], [[25,28]], [[20,23]]])
-  assert.deepEqual(result.pyroCrit, [[[36,40]], [[30,34]], [[24,28]]])
-  assert.deepEqual(result.pyroRankOne, [[[16,19]], [[24,27]]])
+  if (process.env.BETA_AUDIT_DETAILS === '1') console.log(JSON.stringify(result))
+  assert.deepEqual(result.pyro, [[[29,32]], [[23,26]], [[18,21]]])
+  assert.deepEqual(result.pyroCrit, [[[35,38]], [[28,31]], [[22,25]]])
+  assert.deepEqual(result.pyroRankOne, [[[23,26]], [[14,17]]])
   assert.equal(result.funeral.every(r => r.length === 1), true)
   assert.equal(result.funeral[1][0][0] > result.funeral[2][0][0], true)
   assert.equal(result.fist.length, 1); assert.equal(result.barkhan.length, 1)

@@ -18,6 +18,7 @@ import { useBuildStore, useDracorunes } from './buildStore.ts'
 import { ForgeResultExtras, useBetaForge } from './forgeRuntime.tsx'
 import type { DracoruneKind } from './forgeCatalog.ts'
 import type { BetaStats } from './stats.ts'
+import { grantedDofusIds } from './primordial.ts'
 import { recordSession, restoreDocument, sessionDocument, startSession, travelSession, useSession } from './session.ts'
 import '../../src/index.css'
 import './beta.css'
@@ -103,7 +104,7 @@ function App() {
         {!b.selectedClass && <ClassPicker />}
         <label className="beta-class">{t('class')}<select value={b.selectedClass ?? ''} onChange={e => b.setClass(e.target.value as DofusClass)}><option disabled value="">{t('select_class')}</option>{Object.entries(data.classNames ?? {}).map(([slug, names]) => <option key={slug} value={slug}>{names[i18n.language.slice(0, 2)] ?? names.en}</option>)}</select></label>
         {tab === 'equipment' && <EquipmentGrid />}
-        {tab === 'dracorunes' && <DracorunePanel descriptions={descriptions} />}
+        {tab === 'dracorunes' && <DracorunePanel descriptions={descriptions} onChooseEquipment={() => setTab('equipment')} />}
         {tab === 'spells' && <Suspense fallback={<p>{t('loading_data')}</p>}><SpellsPanel /></Suspense>}
         {tab === 'characteristics' && <CharacteristicsPanel />}
         {tab === 'changes' && changes && <section><h2>{t('beta_changes_title')}</h2><p>{t('beta_changes_intro')}</p>
@@ -111,7 +112,7 @@ function App() {
           <details open><summary>{t('beta_unmapped')} ({changes.newUnmappedEffects.length})</summary><ul>{changes.newUnmappedEffects.map(stat => <li key={stat}>{stat}</li>)}</ul></details>
           <p>{t('beta_scope_pending')}</p><p><a href="https://www.dofus.com/fr/mmorpg/actualites/devblog/billets/1772495-maj-3-8-equipements-dracorunes" target="_blank" rel="noreferrer">{t('beta_official_source')}</a></p>
         </section>}
-      </div><aside className="beta-stats"><CombatViewBar />{caps && (caps.ap < 12 || caps.mp < 6 || caps.range < 6 || caps.summons < 6) && <p className="beta-notice">{t('beta_item_caps', caps)}</p>}<StatsPanel /></aside></main>
+      </div><aside className="beta-stats"><CombatViewBar extraItemIds={grantedDofusIds(Object.values(b.equipped), b._sets)} />{caps && (caps.ap < 12 || caps.mp < 6 || caps.range < 6 || caps.summons < 6) && <p className="beta-notice">{t('beta_item_caps', caps)}</p>}<StatsPanel /></aside></main>
       <Suspense fallback={null}>{forge && <OptimizerModal open onClose={() => setForge(false)} />}{sets && <SetsCatalog onClose={() => setSets(false)} />}</Suspense>
     </>}
     <footer>{t('beta_footer')}</footer><Toaster />

@@ -27,9 +27,23 @@ async function main() {
   for (const script of ['fetch-data', 'fetch-spells', 'fetch-passives']) {
     execFileSync(process.execPath, [resolve(root, 'node_modules/tsx/dist/cli.mjs'), resolve(root, `scripts/${script}.ts`), '--beta', ...(process.argv.includes('--force') ? ['--force'] : [])], { cwd: root, stdio: 'inherit' })
   }
+  const runeIcons = resolve(dir, 'beta-runes')
+  mkdirSync(runeIcons, { recursive: true })
   for (const lang of langs) {
-    const runes = await Promise.all(ids.map(id => json<{ ankama_id: number; name: string; description: string }>(`${api}/${lang}/items/resources/${id}`)))
+    const runes = await Promise.all(ids.map(id => json<{ ankama_id: number; name: string; description: string; image_urls: { icon: string; sd: string } }>(`${api}/${lang}/items/resources/${id}`)))
     if (runes.some(r => !ids.includes(r.ankama_id) || !r.name || !r.description)) throw new Error(`Incomplete Dracorune descriptions: ${lang}`)
+    for (const rune of runes) {
+      if (lang === langs[0]) {
+        const url = new URL(rune.image_urls.icon)
+        if (url.origin !== 'https://api.dofusdu.de' || !url.pathname.startsWith('/dofus3beta/v1/img/item/')) throw new Error('Unexpected Dracorune image source')
+        const response = await fetch(url)
+        if (!response.ok) throw new Error(`Dracorune image ${rune.ankama_id}: ${response.status}`)
+        const bytes = Buffer.from(await response.arrayBuffer())
+        if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error(`Invalid Dracorune PNG: ${rune.ankama_id}`)
+        writeFileSync(resolve(runeIcons, `${rune.ankama_id}.png`), bytes)
+      }
+      rune.image_urls.icon = `/data/beta-runes/${rune.ankama_id}.png`
+    }
     writeFileSync(resolve(dir, lang, 'dracorunes.json'), JSON.stringify(runes, null, 2))
   }
   const portraits = resolve(dir, 'beta-classes')

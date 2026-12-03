@@ -2,8 +2,9 @@ import { create } from 'zustand'
 import { createBuildStore, ALL_SLOTS, type BuildState, type recompute as baseRecompute } from './baseBuildStore.ts'
 import { computeStats } from './stats.ts'
 import { runeEffectsForSlots } from '../../src/engine/runes.ts'
-import { transformDracorune, type DracoruneMap, type Dracorune } from './dracorunes.ts'
+import { transformDracorune, validDracorune, type DracoruneMap, type Dracorune } from './dracorunes.ts'
 import type { BetaBuildResult } from './forgeCatalog.ts'
+import { setPrimordialCatalog } from './primordial.ts'
 
 export * from './baseBuildStore.ts'
 
@@ -29,8 +30,9 @@ export const useBuildStore = createBuildStore(recompute)
 
 export function applyDracorune(slot: string, rune: Dracorune | null) {
   const state = useBuildStore.getState()
+  if (!ALL_SLOTS.includes(slot as typeof ALL_SLOTS[number])) return
   const itemId = state.equipped[slot as keyof typeof state.equipped]
-  if (rune && itemId == null) return
+  if (rune && (itemId == null || !validDracorune(rune) || useDracorunes.getState().applied[slot]?.itemId === itemId)) return
   const applied = { ...useDracorunes.getState().applied }
   if (rune) {
     const item = state._equipment.find(it => it.ankama_id === itemId)
@@ -55,6 +57,7 @@ for (const key of ['setRune', 'clearRune', 'clearAllRunes', 'setExotic', 'clearE
 useBuildStore.setState(guarded)
 
 useBuildStore.setState({
+  setSetsData: sets => { setPrimordialCatalog(sets); actions.setSetsData(sets) },
   swapSlots: (a, b) => {
     const applied = { ...useDracorunes.getState().applied }
     const first = applied[a], second = applied[b]
