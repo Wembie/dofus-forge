@@ -16,7 +16,7 @@
  * Output: src/data/passives.generated.ts
  */
 
-import { writeFileSync, readFileSync, existsSync } from 'node:fs'
+import { writeFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkedVersion } from './lib/safety.ts'
 
@@ -170,7 +170,7 @@ export function extractEffects(
 
 async function main() {
   const version = checkedVersion((await getJson(META_URL) as { version?: unknown }).version)
-  const cached = existsSync(OUT) ? readFileSync(OUT, 'utf8') : ''
+  const cached = (() => { try { return readFileSync(OUT, 'utf8') } catch { return '' } })()
   if (!FORCE && cached.includes(`gameVersion: '${version}'`) && (!BETA || cached.includes(BETA_LAYOUT_MARKER))) {
     console.log(`Passives up to date (${version}). Pass --force to refresh.`)
     return
