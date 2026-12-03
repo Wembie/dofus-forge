@@ -47,6 +47,9 @@ export type BuildInput = {
   runeEffects?: ItemEffect[]
 }
 
+/** PA/PM/Alcance/Invocaciones hard caps — the lowest found across equipment and active set bonuses. */
+export type StatCaps = { ap: number; mp: number; range: number; summons: number }
+
 export type StatBlock = {
   // AP/MP/Range
   ap:    number
@@ -154,4 +157,7 @@ export type StatBlock = {
   // Budget info (read-only, derived)
   pointsBudget: number
   pointsSpent:  number
+
+  /** PA/PM/Alcance/Invocaciones caps applied to this build (Dofus 3.8+ only — absent before). */
+  caps?: StatCaps
 }

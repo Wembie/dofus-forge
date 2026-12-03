@@ -9,6 +9,10 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.39', date: '2026-12-03', notes: [
+    "Ground work for Dofus 3.8's live launch (expected 2026-12-08): the AP/MP/Range/Summons caps, primordial-set mechanics and Dracorunas engine logic now live in the main codebase, gated behind a single version check (src/data/versionGate.ts) that stays closed until the game catalog itself reaches 3.8. Fully inert today — verified byte-identical to the previous engine behavior; nothing changes for players until Ankama's own data update flips the gate automatically",
+    "New safety net in the hourly data-refresh pipeline: scripts/check-unmapped-effects.ts flags any item/set effect stat the engine doesn't recognize yet, so a future game update shows up as a visible warning instead of being silently miscalculated",
+  ] },
   { version: '0.4.38', date: '2026-12-03', notes: [
     "Builds now show their Dofus creation version under the title and on community and library cards, using the 0.4.0 visual system in all four languages. The detail distinguishes a later save, and publishing shows the game data version that will be used",
     "New publications retain their original game version through edits and restores with a server-protected field; remixes receive their own origin. Existing builds without a recorded origin are initialized to Dofus 3.7.12.12, the current game catalog version, as requested. The one-time baseline preserves recorded origins, last-save versions, equipment, dates, counters and history. Requires the build_game_origin and backfill_build_game_origin migrations; reads remain compatible until they are applied",

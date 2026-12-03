@@ -1,5 +1,7 @@
-import type { StatBlock } from './types.ts'
+import type { StatBlock, SetData } from './types.ts'
 import { PASSIVE_DATA, type GeneratedEffect } from '../data/passives.generated.ts'
+import { primordialPassiveGateOpen } from '../data/versionGate.ts'
+import { grantedDofusIds } from './primordial.ts'
 
 // Relative imports only: the share-link codec (and so the Worker) use this.
 
@@ -259,12 +261,24 @@ export function controlBonus(control: PassiveControl, value: number): PassiveBon
   return out
 }
 
-/** Total bonus of the passives of the equipped items (unequipped items count nothing). */
-export function passiveBonus(equippedIds: Iterable<number | null | undefined>, rawState: PassiveState): PassiveBonus {
+/**
+ * Total bonus of the passives of the equipped items (unequipped items count
+ * nothing). From 3.8, a worn primordial set (≥2 pieces) also grants its
+ * linked Dofus's own passive, even when that Dofus isn't equipped — pass the
+ * build's sets to light that up; omitting it is harmless (and the default
+ * pre-3.8, since the gate stays closed either way).
+ */
+export function passiveBonus(
+  equippedIds: Iterable<number | null | undefined>,
+  rawState: PassiveState,
+  equippedSets: readonly { ankama_id: SetData['ankama_id']; items: SetData['items'] }[] = [],
+): PassiveBonus {
   const state = sanitizePassiveState(rawState)
+  const ids = [...equippedIds]
+  const allIds = primordialPassiveGateOpen() ? [...ids, ...grantedDofusIds(ids, equippedSets)] : ids
   const out: PassiveBonus = {}
   const seen = new Set<number>()
-  for (const id of equippedIds) {
+  for (const id of allIds) {
     if (id == null || seen.has(id)) continue
     seen.add(id)
     for (const control of ITEM_PASSIVES.get(id) ?? []) addBonus(out, controlBonus(control, state[control.id] ?? 0))
@@ -294,6 +308,19 @@ export function withPassives(stats: StatBlock, bonus: PassiveBonus): StatBlock {
       ;(next as unknown as Record<string, number>)[raw] = (stats[raw] as number) + bonus[k]!
       next[k] = Math.min(RES_CAP, (stats[raw] as number) + bonus[k]!)
     }
+  }
+  // Dofus 3.8+: unlike before, AP/MP/Range/Summons caps (stats.caps, only set
+  // once the version gate is open) also apply after passives — re-derive from
+  // the pre-passive raw values rather than compounding the generic loop above.
+  if (stats.caps) {
+    const apRaw = stats.apRaw + (bonus.ap ?? 0)
+    const mpRaw = stats.mpRaw + (bonus.mp ?? 0)
+    next.apRaw = apRaw
+    next.mpRaw = mpRaw
+    next.ap = Math.min(stats.caps.ap, apRaw)
+    next.mp = Math.min(stats.caps.mp, mpRaw)
+    next.range = Math.min(stats.caps.range, next.range)
+    next.summons = Math.min(stats.caps.summons, next.summons)
   }
   return next
 }

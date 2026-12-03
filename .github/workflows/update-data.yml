@@ -100,6 +100,14 @@ jobs:
         run: |
           git diff --quiet public/data/ src/data/classes.generated.ts src/data/passives.generated.ts src/data/legendaryPets.generated.ts || echo "changed=true" >> $GITHUB_OUTPUT
 
+      # Non-blocking: flags any item/set effect the engine doesn't recognize
+      # yet (e.g. a new Dofus 3.8 mechanic) instead of letting it silently go
+      # uncomputed. Never holds back the data push below.
+      - name: Check for unmapped effects
+        if: steps.changes.outputs.changed == 'true'
+        continue-on-error: true
+        run: pnpm check:unmapped-effects
+
       - name: Sync official publishing class allowlist
         if: steps.changes.outputs.changed == 'true'
         env:

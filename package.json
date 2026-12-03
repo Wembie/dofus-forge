@@ -1,7 +1,7 @@
 {
   "name": "dofus-forge",
   "private": true,
-  "version": "0.4.38",
+  "version": "0.4.39",
   "type": "module",
   "packageManager": "pnpm@11.20.0",
   "scripts": {
@@ -22,6 +22,7 @@
     "fetch-legendary-pets": "tsx scripts/fetch-legendary-pets.ts",
     "fetch-images": "tsx scripts/fetch-images.ts",
     "check:classes": "tsx scripts/check-game-classes.ts",
+    "check:unmapped-effects": "tsx scripts/check-unmapped-effects.ts",
     "sync-game-classes": "tsx scripts/sync-game-classes.ts",
     "sync-item-images": "tsx scripts/sync-item-images.ts",
     "og:pregenerate": "tsx scripts/og-pregenerate.ts",

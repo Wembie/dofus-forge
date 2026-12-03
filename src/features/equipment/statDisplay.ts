@@ -281,7 +281,9 @@ export const STAT_FIELDS: Record<string, { tKey: string; icon: string }> = {
   heals:        { tKey: 'stat_heals',        icon: 'heals' },
 }
 
-export type SheetKey = Exclude<keyof StatBlock, 'unknownStats'> | 'unknownStats'
+// 'caps' (Dofus 3.8+) is structured metadata, not a flat stat row — already
+// reflected via ap/mp/range/summons and their overcap raw values.
+export type SheetKey = Exclude<keyof StatBlock, 'unknownStats' | 'caps'> | 'unknownStats'
 
 /** Every field of the StatBlock, grouped as the character sheet reads them.
  * Vitality is left out: its effect is already the HP. */
