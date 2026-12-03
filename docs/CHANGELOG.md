@@ -5,10 +5,12 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.37] — 2026-12-03
+- A charged spell's notes (Flecha de Expiación and the like) are now collapsed behind a small arrow and broken into one line per charge tier ("Carga 1: …", "Carga 2: …") instead of a single collapsed "up to X" range
+
 ## [0.4.36] — 2026-12-02
 - Fixed Explore: the build list only ever showed the snapshot baked in at the last deploy, so new builds created since then never appeared until the next release. It now refreshes against live data as soon as the page loads, silently, with no loading flash
-- The Forger's damage mode spell list: the Neutral element's icon now shows (it was missing a PNG mapping), each spell's AP cost and critical chance now carry their own icons, and clicking an element under "Marcar" filters the list down to that element's spells with the rest tucked under a "show more" toggle
-- A charged spell's notes (Flecha de Expiación and the like) are now collapsed behind a small arrow and broken into one line per charge tier ("Carga 1: …", "Carga 2: …") instead of a single collapsed "up to X" range
+- The Forger's damage mode spell list: the Neutral element's icon now shows (it was missing a PNG mapping), each spell's AP cost and critical chance now carry their own icons, and clicking an element under "Marcar" filters the list down to that element's spells with the rest tucked under a "show more" toggle. A spell's extra notes (delayed hits, poison, charged tiers…) are now collapsed behind a small arrow instead of always shown inline
 
 ## [0.4.35] — 2026-12-01
 - The Forger: new damage mode. Pick the spells you hit with (a Spells tab lists all of your class's, hardest hitting first with your build, and ticks the ones your build plays) and the Forger finds the piece that deals the most with them once every minimum is met. Characteristic points, transcendence runes and the pro exos you allow are chosen for the damage
