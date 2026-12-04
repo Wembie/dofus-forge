@@ -1,0 +1,46 @@
+import { getSupabase } from '@/lib/supabase.ts'
+import { parseCosmeticAsset, type CosmeticAsset, type LocalizedText } from './assets.ts'
+export type EventStatus = 'draft' | 'published' | 'paused' | 'archived'
+export type EventGroupDraft = { slug: string; title: LocalizedText; mode: 'one' | 'all'; items: string[] }
+export type EventDraft = {
+  slug: string; revision: number; title: LocalizedText; description: LocalizedText; starts_at: string; ends_at: string
+  status: EventStatus; popup_mode: 'auto' | 'manual' | 'none'; audience: 'everyone' | 'selected'; recipients: string[]; groups: EventGroupDraft[]; recipientNames?: Record<string, string>
+}
+export type AdminEvent = EventDraft & { claimCount: number; updatedAt: string }
+export type AdminCosmeticHistory = { id: string; action: string; event_slug: string | null; target_username: string | null; actor_username: string | null; cosmetic_id: string | null; note: string; created_at: string }
+export type CosmeticUserOption = { id: string; username: string }
+export type CosmeticWorkspace = { items: CosmeticAsset[]; events: AdminEvent[]; history: AdminCosmeticHistory[] }
+export function emptyEvent(): EventDraft {
+  const start = new Date(); start.setUTCDate(start.getUTCDate() + 1); start.setUTCHours(0, 0, 0, 0)
+  return { slug: '', revision: 0, title: { es: '' }, description: { es: '' }, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 86400000).toISOString(), status: 'draft', popup_mode: 'auto', audience: 'everyone', recipients: [], groups: [] }
+}
+export async function fetchCosmeticWorkspace(): Promise<CosmeticWorkspace> {
+  const { data, error } = await (await getSupabase()).rpc('admin_cosmetic_workspace')
+  if (error || !data || typeof data !== 'object') throw new Error('COSMETIC_ADMIN_UNAVAILABLE')
+  const raw = data as { items?: unknown[]; events?: Record<string, unknown>[]; history?: AdminCosmeticHistory[] }
+  return { items: (raw.items ?? []).map(parseCosmeticAsset).filter((i): i is CosmeticAsset => i !== null), history: raw.history ?? [],
+    events: (raw.events ?? []).map(e => ({ slug: String(e.slug), revision: Number(e.revision), title: e.title_i18n as LocalizedText, description: e.description_i18n as LocalizedText,
+      starts_at: new Date(String(e.starts_at)).toISOString(), ends_at: new Date(String(e.ends_at)).toISOString(), status: e.status as EventStatus, popup_mode: e.popup_mode as EventDraft['popup_mode'], audience: e.audience as EventDraft['audience'],
+      recipients: e.recipients as string[], recipientNames: Object.fromEntries(((e.recipient_users ?? []) as CosmeticUserOption[]).map(u => [u.id, u.username])), claimCount: Number(e.claim_count), updatedAt: String(e.updated_at),
+      groups: (e.groups as Record<string, unknown>[]).map(g => ({ slug: String(g.slug), title: g.title_i18n as LocalizedText, mode: g.mode as EventGroupDraft['mode'], items: g.items as string[] })) })) }
+}
+export async function saveCosmeticEvent(draft: EventDraft) {
+  const { error } = await (await getSupabase()).rpc('admin_save_cosmetic_event', { p_document: draft })
+  if (error) throw new Error(error.message)
+}
+export async function grantCosmetic(userId: string, itemId: string, note: string) {
+  const { data, error } = await (await getSupabase()).rpc('admin_grant_cosmetic', { p_user_id: userId, p_cosmetic_id: itemId, p_note: note })
+  if (error) throw new Error(error.message)
+  return (data as { already_owned?: boolean } | null)?.already_owned === true
+}
+export async function registerCosmetic(item: { id: string; kind: CosmeticAsset['kind']; appearance_slug: string | null; asset_path: string; name: LocalizedText; frame_outset: number }) {
+  const { error } = await (await getSupabase()).rpc('admin_register_cosmetic', { p_item: item })
+  if (error) throw new Error(error.message)
+}
+export async function searchCosmeticUsers(query: string): Promise<CosmeticUserOption[]> {
+  const normalized = query.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30)
+  if (normalized.length < 2) return []
+  const { data, error } = await (await getSupabase()).from('profiles').select('id,username').ilike('username', `${normalized.replace(/_/g, '\\_')}%`).order('username').limit(12)
+  if (error) throw new Error('COSMETIC_USERS_UNAVAILABLE')
+  return data ?? []
+}

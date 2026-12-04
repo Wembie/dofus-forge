@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { AlertCircle, ArrowRight, ArrowUpRight, Check, Eye, EyeOff, Lock, LogOut } from 'lucide-react'
+import { Link, useLocation } from 'react-router'
+import { AlertCircle, ArrowRight, ArrowUpRight, Check, Eye, EyeOff, Gift, Lock, LogOut } from 'lucide-react'
 import { Modal } from '@/ui'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
@@ -16,12 +16,16 @@ import { fetchMyExclusiveUnlocks, type ExclusiveUnlock } from '@/features/profil
 import { StreakPanel } from '@/features/profile/StreakPanel.tsx'
 import { fetchMyBuildQuota, type BuildQuota } from '@/features/profile/buildQuota.ts'
 import { StreakFrame } from '@/features/profile/StreakFrame.tsx'
+import { COSMETICS_CHANGED, useCosmeticsStore } from '@/features/cosmetics/store.ts'
+import type { FrameMode } from '@/features/cosmetics/frames.ts'
+import type { OwnedCosmetic } from '@/features/cosmetics/api.ts'
 import { streakFrameTier } from '@/features/profile/milestones.ts'
 import { effectiveAvatarUrl } from '@/features/profile/exclusiveRewards.ts'
 import '@/features/account/account.css'
 
-type Tab = 'profile' | 'security' | 'session'
-const TABS: Tab[] = ['profile', 'security', 'session']
+type Tab = 'profile' | 'appearance' | 'security' | 'session'
+const EMPTY_COSMETICS: OwnedCosmetic[] = []
+const TABS: Tab[] = ['profile', 'appearance', 'security', 'session']
 
 function PasswordField({ label, value, onChange, id, disabled }: { label: string; value: string; onChange: (v: string) => void; id: string; disabled?: boolean }) {
   const { t } = useTranslation()
@@ -51,6 +55,7 @@ function Message({ children, error = false }: { children: ReactNode; error?: boo
 
 /** Your account: the public identity others see, the password, and the session. */
 export function AccountPage() {
+  const location = useLocation()
   const { t, i18n } = useTranslation()
   const prefix = langPathPrefix(i18n.language)
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, 'account', { noindex: true })
@@ -74,18 +79,32 @@ export function AccountPage() {
   const [banner, setBanner]           = useState(profile?.banner_url ?? null)
   const [exclusiveAvatarSlug, setExclusiveAvatarSlug] = useState(profile?.exclusive_avatar_slug ?? null)
   const [exclusiveBannerSlug, setExclusiveBannerSlug] = useState(profile?.exclusive_banner_slug ?? null)
+  const [frameMode, setFrameMode] = useState<FrameMode>(profile?.frame_mode ?? 'auto')
+  const [frameCosmeticId, setFrameCosmeticId] = useState(profile?.cosmetic_frame_id ?? null)
+  const inventory = useCosmeticsStore(s => s.userId === profile?.id ? s.inventory : EMPTY_COSMETICS)
   const [unlocks, setUnlocks] = useState<ExclusiveUnlock[]>([])
   const [buildQuota, setBuildQuota] = useState<BuildQuota | null>(null)
   const [busy, setBusy]       = useState(false)
   const [error, setError]     = useState<string | null>(null)
   const [saved, setSaved]     = useState(false)
   const [partial, setPartial] = useState(false)
+  const [resultTab, setResultTab] = useState<'profile' | 'appearance' | null>(null)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm]   = useState('')
   const [passwordBusy, setPasswordBusy]   = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [passwordDone, setPasswordDone]   = useState(false)
   const [signout, setSignout] = useState(false)
+  useEffect(() => {
+    if (!['#appearance', '#cosmetics'].includes(location.hash)) return
+    setTab('appearance')
+    const raf = requestAnimationFrame(() => {
+      const slug = new URLSearchParams(location.search).get('cosmetic')
+      if (slug) appearancePicker.current?.openRewards(slug)
+      else document.getElementById(id + '-appearance')?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [location.hash, location.search, profile?.id, id])
 
   // The profile loads after the page mounts: pick up the real values when it does.
   useEffect(() => {
@@ -109,6 +128,10 @@ export function AccountPage() {
   useEffect(() => {
     setExclusiveBannerSlug(profile?.exclusive_banner_slug ?? null)
   }, [profile?.id, profile?.exclusive_banner_slug])
+  useEffect(() => {
+    setFrameMode(profile?.frame_mode ?? 'auto')
+    setFrameCosmeticId(profile?.cosmetic_frame_id ?? null)
+  }, [profile?.id, profile?.frame_mode, profile?.cosmetic_frame_id])
 
   useEffect(() => {
     if (!profile?.id) return
@@ -120,16 +143,20 @@ export function AccountPage() {
     })
     return () => { cancelled = true }
   }, [profile?.id, profile?.role, profile?.login_streak_current, profile?.login_streak_best])
+  useEffect(() => {
+    if (!profile?.id) return
+    void useCosmeticsStore.getState().refresh(profile.id)
+    let cancelled = false
+    const refresh = () => { void fetchMyExclusiveUnlocks().then(list => { if (!cancelled) setUnlocks(list) }) }
+    window.addEventListener(COSMETICS_CHANGED, refresh)
+    return () => { cancelled = true; window.removeEventListener(COSMETICS_CHANGED, refresh) }
+  }, [profile?.id, profile?.role, profile?.login_streak_best])
 
-  const profileDirty = !!profile && (
-    username.trim().toLowerCase() !== profile.username ||
-    (displayName.trim() || null) !== (profile.display_name ?? null) ||
-    (bio.trim() || null) !== (profile.bio ?? null) ||
-    avatar !== (profile.avatar_url ?? null) ||
-    banner !== (profile.banner_url ?? null) ||
-    exclusiveAvatarSlug !== (profile.exclusive_avatar_slug ?? null) ||
-    exclusiveBannerSlug !== (profile.exclusive_banner_slug ?? null))
-  const dirty = profileDirty || !!password || !!confirm
+  const profileDirty = !!profile && (username.trim().toLowerCase() !== profile.username || (displayName.trim() || null) !== (profile.display_name ?? null) || (bio.trim() || null) !== (profile.bio ?? null))
+  const appearanceDirty = !!profile && (avatar !== (profile.avatar_url ?? null) || banner !== (profile.banner_url ?? null)
+    || exclusiveAvatarSlug !== (profile.exclusive_avatar_slug ?? null) || exclusiveBannerSlug !== (profile.exclusive_banner_slug ?? null)
+    || frameMode !== (profile.frame_mode ?? 'auto') || frameCosmeticId !== (profile.cosmetic_frame_id ?? null))
+  const dirty = profileDirty || appearanceDirty || !!password || !!confirm
 
   // Leaving with unsaved changes asks first.
   useEffect(() => {
@@ -144,23 +171,22 @@ export function AccountPage() {
     setSaved(false)
     setError(null)
   }
-  function restore() {
-    setUsername(profile?.username ?? '')
-    setDisplayName(profile?.display_name ?? '')
-    setBio(profile?.bio ?? '')
-    setAvatar(profile?.avatar_url ?? null)
-    setError(null)
-    setBanner(profile?.banner_url ?? null)
-    setExclusiveAvatarSlug(profile?.exclusive_avatar_slug ?? null)
-    setExclusiveBannerSlug(profile?.exclusive_banner_slug ?? null)
-    setPartial(false)
-    setSaved(false)
+  function restore(scope: 'profile' | 'appearance') {
+    if (scope === 'profile') {
+      setUsername(profile?.username ?? ''); setDisplayName(profile?.display_name ?? ''); setBio(profile?.bio ?? '')
+    } else {
+      setAvatar(profile?.avatar_url ?? null); setBanner(profile?.banner_url ?? null)
+      setExclusiveAvatarSlug(profile?.exclusive_avatar_slug ?? null); setExclusiveBannerSlug(profile?.exclusive_banner_slug ?? null)
+      setFrameMode(profile?.frame_mode ?? 'auto'); setFrameCosmeticId(profile?.cosmetic_frame_id ?? null)
+    }
+    setError(null); setSaved(false); setPartial(false)
   }
 
-  async function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent, scope: 'profile' | 'appearance' = 'profile') {
     e.preventDefault()
-    if (busy || !profileDirty || !profile) return
-    const name = username.trim().toLowerCase()
+    if (busy || !(scope === 'profile' ? profileDirty : appearanceDirty) || !profile) return
+    setResultTab(scope)
+    const name = scope === 'profile' ? username.trim().toLowerCase() : profile.username
     if (!USERNAME_RE.test(name)) { setError(t('auth_username_invalid')); return }
     setBusy(true)
     setError(null)
@@ -178,11 +204,12 @@ export function AccountPage() {
     }
     let err: string | null
     try {
-      const result = await updateProfile({ display_name: displayName.trim() || null, bio: bio.trim() || null,
+      const result = await updateProfile(scope === 'profile' ? { display_name: displayName.trim() || null, bio: bio.trim() || null } : {
         ...(avatar !== (profile.avatar_url ?? null) ? { avatar_url: avatar } : {}),
         ...(banner !== (profile.banner_url ?? null) ? { banner_url: banner } : {}),
         ...(exclusiveAvatarSlug !== (profile.exclusive_avatar_slug ?? null) ? { exclusive_avatar_slug: exclusiveAvatarSlug } : {}),
-        ...(exclusiveBannerSlug !== (profile.exclusive_banner_slug ?? null) ? { exclusive_banner_slug: exclusiveBannerSlug } : {}) })
+        ...(exclusiveBannerSlug !== (profile.exclusive_banner_slug ?? null) ? { exclusive_banner_slug: exclusiveBannerSlug } : {}),
+        ...(frameMode !== (profile.frame_mode ?? 'auto') || frameCosmeticId !== (profile.cosmetic_frame_id ?? null) ? { frame_mode: frameMode, cosmetic_frame_id: frameCosmeticId } : {}) })
       err = result.error
     } catch {
       err = 'network_error'
@@ -190,7 +217,7 @@ export function AccountPage() {
     setBusy(false)
     if (err) {
       setPartial(renamed)
-      setError(t(err.includes('EXCLUSIVE_REWARD_LOCKED') ? 'appearance_exclusive_locked_error' : renamed ? 'account_partial' : 'account_save_error'))
+      setError(t(err.includes('EXCLUSIVE_REWARD_LOCKED') || err.includes('COSMETIC_FRAME_LOCKED') ? 'appearance_exclusive_locked_error' : renamed ? 'account_partial' : 'account_save_error'))
       return
     }
     setSaved(true)
@@ -252,7 +279,7 @@ export function AccountPage() {
           ) : (
             <>
               <div className="account-identity">
-                <StreakFrame tier={frameTier}><AccountAvatar username={profile?.username ?? email} url={savedAvatar} /></StreakFrame>
+                <StreakFrame tier={frameTier} frameMode={profile?.frame_mode} frameCosmeticId={profile?.cosmetic_frame_id}><AccountAvatar username={profile?.username ?? email} url={savedAvatar} /></StreakFrame>
                 <div>
                   <h2>{profile?.username}</h2>
                   {profile?.display_name && <p>{profile.display_name}</p>}
@@ -275,7 +302,7 @@ export function AccountPage() {
               </div>
 
               {profile && <StreakPanel current={buildQuota?.active_streak ?? profile.login_streak_current ?? 0} best={profile.login_streak_best ?? 0} unlocks={unlocks} unrestricted={profile.role === 'admin'} buildQuota={buildQuota} onCustomize={slug => {
-                setTab('profile')
+                setTab('appearance')
                 requestAnimationFrame(() => appearancePicker.current?.openRewards(slug))
               }} />}
 
@@ -283,7 +310,7 @@ export function AccountPage() {
                 {TABS.map(v => (
                   <button key={v} type="button" aria-current={tab === v ? 'page' : undefined} onClick={() => setTab(v)}>
                     {t(`account_tab_${v}`)}
-                    {v === 'profile' && profileDirty && <span className="account-dirty-dot" role="img" aria-label={t('account_unsaved')} />}
+                    {((v === 'profile' && profileDirty) || (v === 'appearance' && appearanceDirty)) && <span className="account-dirty-dot" role="img" aria-label={t('account_unsaved')} />}
                   </button>
                 ))}
               </nav>
@@ -294,13 +321,6 @@ export function AccountPage() {
                     <h2 id={`${id}-profile`}>{t('account_public_identity')}</h2>
                     <p>{t('account_profile_hint')}</p>
                     <form onSubmit={save} aria-busy={busy} className="account-form">
-                      <ProfileAppearancePicker ref={appearancePicker} streakTier={frameTier} username={username || profile?.username || email} displayName={displayName} bio={bio}
-                        avatar={avatar} banner={banner} exclusiveAvatarSlug={exclusiveAvatarSlug} exclusiveBannerSlug={exclusiveBannerSlug}
-                        unlocks={unlocks} disabled={busy || !profile}
-                        onChange={appearance => edit(() => {
-                          setAvatar(appearance.avatar); setBanner(appearance.banner)
-                          setExclusiveAvatarSlug(appearance.exclusiveAvatarSlug); setExclusiveBannerSlug(appearance.exclusiveBannerSlug)
-                        })} />
                       <div className="account-field">
                         <label htmlFor={`${id}-username`}>{t('auth_username')}</label>
                         <input id={`${id}-username`} value={username} disabled={busy} onChange={e => edit(() => setUsername(e.target.value))}
@@ -320,12 +340,12 @@ export function AccountPage() {
                           aria-describedby={`${id}-bio-count`} />
                         <small id={`${id}-bio-count`} className="account-counter">{bio.length} / 300</small>
                       </div>
-                      {error && <Message error>{error}</Message>}
-                      {saved && <Message>{t('account_saved')}</Message>}
+                      {resultTab === 'profile' && error && <Message error>{error}</Message>}
+                      {resultTab === 'profile' && saved && <Message>{t('account_saved')}</Message>}
                       <div className={'account-savebar' + (profileDirty ? ' is-dirty' : '')}>
                         <span>{partial ? t('account_username_partial') : profileDirty ? t('account_unsaved') : t('account_profile_hint')}</span>
                         <div>
-                          <button type="button" disabled={busy || !profileDirty} onClick={restore}>{t('account_discard')}</button>
+                          <button type="button" disabled={busy || !profileDirty} onClick={() => restore('profile')}>{t('account_discard')}</button>
                           <button type="submit" className="site-primary" disabled={busy || !profileDirty}>
                             {t(busy ? 'account_saving' : 'account_save')}
                             {!busy && <Check size={16} aria-hidden="true" />}
@@ -333,6 +353,29 @@ export function AccountPage() {
                         </div>
                       </div>
                     </form>
+                  </section>
+
+                  <section className="account-section" hidden={tab !== 'appearance'} aria-labelledby={id + '-appearance'}>
+                    <h2 id={id + '-appearance'} tabIndex={-1}>{t('account_tab_appearance')}</h2>
+                    <p>{t('account_appearance_hint')}</p>
+                    <form onSubmit={e => void save(e, 'appearance')} aria-busy={busy} className="account-form">
+                      <ProfileAppearancePicker ref={appearancePicker} streakTier={frameTier} username={username || profile?.username || email} displayName={displayName} bio={bio}
+                        avatar={avatar} banner={banner} exclusiveAvatarSlug={exclusiveAvatarSlug} exclusiveBannerSlug={exclusiveBannerSlug}
+                        frameMode={frameMode} frameCosmeticId={frameCosmeticId} inventory={inventory} unlocks={unlocks} disabled={busy || !profile}
+                        onChange={appearance => edit(() => {
+                          setAvatar(appearance.avatar); setBanner(appearance.banner)
+                          setExclusiveAvatarSlug(appearance.exclusiveAvatarSlug); setExclusiveBannerSlug(appearance.exclusiveBannerSlug)
+                          setFrameMode(appearance.frameMode ?? 'auto'); setFrameCosmeticId(appearance.frameCosmeticId ?? null)
+                        })} />
+
+                      {resultTab === 'appearance' && error && <Message error>{error}</Message>}
+                      {resultTab === 'appearance' && saved && <Message>{t('account_saved')}</Message>}
+                      <div className={'account-savebar' + (appearanceDirty ? ' is-dirty' : '')}>
+                        <span>{t(appearanceDirty ? 'account_unsaved' : 'appearance_save_hint')}</span>
+                        <div><button type="button" disabled={busy || !appearanceDirty} onClick={() => restore('appearance')}>{t('account_discard')}</button><button type="submit" className="site-primary" disabled={busy || !appearanceDirty}>{t(busy ? 'account_saving' : 'account_save_appearance')}<Check size={16} aria-hidden="true" /></button></div>
+                      </div>
+                    </form>
+                    <Link className="account-events-link" to={'/' + prefix + 'events'}><Gift size={20} aria-hidden="true" /><span><strong>{t('events_page_title')}</strong><small>{t('account_events_hint')}</small></span><ArrowRight size={16} aria-hidden="true" /></Link>
                   </section>
 
                   <section className="account-section" hidden={tab !== 'security'} aria-labelledby={`${id}-security`}>
@@ -376,7 +419,7 @@ export function AccountPage() {
 
                 <aside className="account-side-note" aria-label={t('account_public_identity')}>
                   <span className="account-eyebrow">{t('account_public_identity')}</span>
-                  <StreakFrame tier={frameTier}><AccountAvatar username={profile?.username ?? email} url={savedAvatar} /></StreakFrame>
+                  <StreakFrame tier={frameTier} frameMode={profile?.frame_mode} frameCosmeticId={profile?.cosmetic_frame_id}><AccountAvatar username={profile?.username ?? email} url={savedAvatar} /></StreakFrame>
                   <h3>{profile?.username}</h3>
                   {profile?.display_name && <p>{profile.display_name}</p>}
                   <p>{profile?.bio || t('account_no_bio')}</p>

@@ -3029,3 +3029,35 @@ begin
 end;
 $backfill$;
 ```
+
+
+## Cosméticos por evento y marcos seleccionables (revisión local)
+
+Migración aditiva: `20261203030000_cosmetic_event_drops.sql`. No aplicada al servicio alojado durante esta tarea. Aplicar antes de publicar este frontend. Conserva los hitos de racha y las elecciones existentes; `frame_mode` empieza en `auto`.
+
+- `cosmetic_events`: calendario UTC y activación. `cosmetic_items`: catálogo de retratos, banners y marcos con rutas locales permitidas. `cosmetic_event_rewards`: alternativas por tipo (`choice`) o inclusión fija (`included`).
+- `cosmetic_claims`: recibo único por cuenta/evento con elecciones JSON y hora del servidor. `user_cosmetics`: inventario permanente por cuenta/artículo. Clientes solo leen su propio recibo/inventario; no pueden escribirlos.
+- `claim_cosmetic_event(text,jsonb)`: un artículo por cada tipo con alternativas y todas las inclusiones. Valida IDs/tipos y ventana semiabierta con `clock_timestamp()`; administra carreras con recibo único. Reintentos devuelven el primer recibo incluso tras terminar el evento. No equipa ni modifica el perfil.
+- Navidad: 24/12/2026 00:00 UTC inclusive a 25/12/2026 00:00 UTC exclusive. Un retrato entre Kerubim/Evangelyne, un banner entre ambos por separado, marco de acebo común. Un evento distinto puede volver a ofrecer las alternativas.
+- `get_cosmetic_events()`: calendario, hora/estado del servidor y elecciones propias. `get_my_cosmetics()`: posesión y elegibilidad; admins pueden usar arte registrado, sin inventar posesión ni reclamar fuera de horario.
+- `exclusive_rewards.unlock_source` diferencia racha/evento; solo eventos admiten umbral nulo. `get_my_exclusive_unlocks()` añade elegibilidad independiente de retrato/banner. El trigger usa el rol y récord anteriores al PATCH.
+- Perfil: `frame_mode` auto/none/custom y `cosmetic_frame_id` permitido solo en custom, referenciado a un artículo de tipo frame desbloqueado. Resumen público incluye ambos campos.
+
+Arte/prompts/referencias se versionan en [el manifiesto](brand/event-cosmetics/christmas-2026-manifest.json), no en filas de inventario. Las pruebas SQL cubren fronteras UTC, permisos reales, elecciones, idempotencia, conservación, mezcla de personajes y marcos.
+
+
+### Administración genérica de eventos y entregas
+
+Segunda migración: `20261203040000_admin_cosmetic_events.sql`, después de `20261203030000_cosmetic_event_drops.sql`. Ambas siguen pendientes de aplicación alojada. El calendario y las reglas de Navidad se conservan y pasan a ser datos editables del primer evento.
+
+- `cosmetic_events` añade textos JSON por idioma (es obligatorio; en/fr/pt opcionales), estado draft/published/paused/archived, anuncio auto/manual/none, audiencia everyone/selected y revisión. Solo campañas publicadas y sus destinatarios llegan al RPC público; un recibo previo conserva el acceso a su edición archivada.
+- Jerarquía: evento → `cosmetic_reward_groups` → artículos. Cada grupo tiene ID, nombre traducible, orden y modo one/all. Las elecciones JSON usan IDs de grupo, permitiendo varios grupos del mismo tipo o grupos mezclados. Los artículos no se repiten en diferentes grupos de una campaña.
+- `cosmetic_event_recipients` guarda audiencias privadas. Las tablas de grupos y destinatarios no admiten lecturas ni escrituras del cliente; la vista pública se construye por RPC. Las filas públicas de recompensas siguen la visibilidad del evento.
+- `cosmetic_admin_history` es privado para admins y guarda actor, acción, campaña/destinatario/cosmético, motivo y datos anteriores/nuevos. El inventario acepta una fuente de reclamación o una entrega administrativa (`grant_id`), exactamente una. Las entregas no crean recibos de evento, no consumen elecciones y no publican cambios del perfil.
+- `admin_cosmetic_workspace()`: campañas con grupos, nombres de destinatarios, contador de reclamaciones, catálogo y últimas 100 acciones. Solo administradores; moderadores y miembros no heredan acceso.
+- `admin_save_cosmetic_event(jsonb)`: valida textos, fechas, destinatarios y recursos registrados; guarda el documento atómicamente y exige revisión coincidente. Bloqueos por campaña serializan creaciones concurrentes. Las reglas/artículos quedan congelados tras el primer recibo; aún se pueden corregir textos, programar, pausar o archivar. Duplicar crea una edición independiente.
+- `admin_register_cosmetic(jsonb)`: registra o renombra arte local de retrato/banner/marco y la extensión del marco; identidad, tipo y ruta no se reemplazan bajo un ID existente. No acepta URLs externas ni rutas arbitrarias. Los archivos deben estar publicados en los directorios de recursos de Forge.
+- `admin_grant_cosmetic(uuid,text,text)`: entrega permanente con motivo de 3–500 caracteres; idempotencia del inventario por usuario/artículo, con cada actuación auditada. La posesión permite equipar el cosmético aun sin cumplir su hito de racha.
+- `cosmetic_catalog_json()` alimenta el renderizador y la galería de forma dinámica, incluidos marcos nuevos. Textos y campañas nuevas no requieren entradas en TypeScript ni despliegue de UI. Los recursos gráficos nuevos sí deben estar publicados antes de registrarlos; este panel no incorpora un cargador de archivos.
+
+Validado reconstruyendo PostgreSQL 17 local desde el esquema completo: 254 comprobaciones SQL, incluyendo 43 de administración y 45 de reclamaciones. Carreras reales en dos conexiones: una creación gana y la otra recibe conflicto; dos reclamaciones conservan un solo recibo y tres cosméticos. Sin aplicación a producción.

@@ -3,6 +3,7 @@ import type { BuildSnapshot, Gender } from '@/store/buildStore.ts'
 import { sanitizeSnapshot } from '@/engine/snapshot.ts'
 import { isValidRating } from './rating.ts'
 import { resolveProfileAvatar } from '@/features/profile/exclusiveAppearance.ts'
+import type { FrameMode } from '@/features/cosmetics/frames.ts'
 
 export type BuildVisibility = 'private' | 'unlisted' | 'public'
 export type ExploreSort = 'rating' | 'likes' | 'recent' | 'views'
@@ -873,6 +874,8 @@ export type ProfileSummary = {
   /** Slugs into EXCLUSIVE_REWARDS (exclusiveRewards.ts) when the account picked one, else null. */
   exclusiveAvatarSlug: string | null
   exclusiveBannerSlug: string | null
+  frameMode?: FrameMode
+  frameCosmeticId?: string | null
   /** False when the combined RPC isn't deployed: the caller fetches ranks itself. */
   combined:     boolean
 }
@@ -890,6 +893,7 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
       ranks?: unknown[]; build_count?: number; like_count?: number; comment_count?: number
       login_streak_best?: number
       exclusive_avatar_slug?: string | null; exclusive_banner_slug?: string | null
+      frame_mode?: string; cosmetic_frame_id?: string | null
     }
     return {
       stats: { buildCount: Number(s.build_count ?? 0), likeCount: Number(s.like_count ?? 0) },
@@ -898,6 +902,8 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
       loginStreakBest: Number(s.login_streak_best ?? 0),
       exclusiveAvatarSlug: s.exclusive_avatar_slug ?? null,
       exclusiveBannerSlug: s.exclusive_banner_slug ?? null,
+      frameMode: s.frame_mode === 'custom' || s.frame_mode === 'none' ? s.frame_mode : 'auto',
+      frameCosmeticId: s.cosmetic_frame_id ?? null,
       combined: true,
     }
   }

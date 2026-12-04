@@ -1,0 +1,34 @@
+{
+  "errors": [],
+  "audit": [
+    {
+      "label": "editor desktop",
+      "violations": []
+    },
+    {
+      "label": "preview",
+      "violations": []
+    },
+    {
+      "label": "history",
+      "violations": []
+    },
+    {
+      "label": "editor en 390",
+      "violations": []
+    },
+    {
+      "label": "editor fr 320",
+      "violations": []
+    },
+    {
+      "label": "editor pt 390",
+      "violations": []
+    }
+  ],
+  "owned": [
+    "frame_silver",
+    "julith_banner"
+  ],
+  "realLocalDatabase": true
+}

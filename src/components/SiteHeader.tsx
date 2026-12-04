@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { BookOpen, Compass, FolderOpen, Hammer, Home, Info, Keyboard, Library, Menu, Search, Settings, ShieldCheck, SunMoon, Volume2 } from 'lucide-react'
+import { BookOpen, Compass, FolderOpen, Gift, Hammer, Home, Info, Keyboard, Library, Menu, Search, Settings, ShieldCheck, SunMoon, Volume2 } from 'lucide-react'
 import { toggleTheme } from '@/ui/ThemeToggle.tsx'
 import { BrandMark } from '@/ui'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/authStore.ts'
 
 const AuthButton = lazy(() => import('@/features/auth/AuthButton.tsx').then(m => ({ default: m.AuthButton })))
 const NotificationBell = lazy(() => import('@/features/notifications/NotificationBell.tsx').then(m => ({ default: m.NotificationBell })))
+const CosmeticDropEntry = lazy(() => import('@/features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticDropEntry })))
 
 /** The site header shared by every page: brand, main destinations as real
  * links (crawlable), all-actions palette, preferences, notifications,
@@ -37,6 +38,7 @@ export function SiteHeader({ brand, commands, workshop = false }: {
     ['explore', 'explore_open', Compass],
     ['my-builds', 'my_builds', FolderOpen],
     ['sets', 'nav_sets', Library],
+    ['events', 'events_page_title', Gift],
     ...(isAdmin ? [['admin', 'admin_nav', ShieldCheck] as [string, string, typeof Compass]] : []),
   ]
 
@@ -64,6 +66,7 @@ export function SiteHeader({ brand, commands, workshop = false }: {
       </nav>
 
       <div className="site-actions">
+        <Suspense fallback={null}><CosmeticDropEntry /></Suspense>
         <button type="button" className="site-icon site-wide" onClick={openCommandPalette}
           aria-label={`${t('palette_open')} (Ctrl K)`} title={`${t('palette_open')} · Ctrl K`}>
           <Search size={18} />
@@ -79,11 +82,12 @@ export function SiteHeader({ brand, commands, workshop = false }: {
       </div>
 
       <CommandPalette
-        commands={commands ? commands(() => setShowSettings(true)) : [
+        commands={commands ? [...commands(() => setShowSettings(true)), { key: 'events', label: t('events_page_title'), Icon: Gift, onRun: () => navigate(`/${prefix}events`) }] : [
           { key: 'home',       label: t('app_title'),      Icon: Home,       onRun: () => navigate(homePath) },
           { key: 'explore',    label: t('explore_open'),   Icon: Compass,    onRun: () => navigate(`/${prefix}explore`) },
           { key: 'my-builds',  label: t('my_builds'),      Icon: FolderOpen, onRun: () => navigate(`/${prefix}my-builds`) },
           { key: 'sets',       label: t('nav_sets'),       Icon: Library,    onRun: () => navigate(`/${prefix}sets`) },
+          { key: 'events', label: t('events_page_title'), Icon: Gift, onRun: () => navigate(`/${prefix}events`) },
           { key: 'how-to-use', label: t('nav_how_to_use'), Icon: BookOpen,   onRun: () => navigate(`/${prefix}how-to-use`) },
           { key: 'shortcuts',  label: t('nav_shortcuts'),  Icon: Keyboard,   onRun: () => navigate(`/${prefix}shortcuts`) },
           { key: 'about',      label: t('nav_about'),      Icon: Info,       onRun: () => navigate(`/${prefix}about`) },

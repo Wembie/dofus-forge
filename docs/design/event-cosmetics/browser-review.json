@@ -1,0 +1,46 @@
+{
+  "errors": [],
+  "results": [
+    {
+      "width": 1440,
+      "lang": "es",
+      "axe": []
+    },
+    {
+      "gallery": 1440,
+      "lang": "es",
+      "axe": []
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "axe": []
+    },
+    {
+      "gallery": 390,
+      "lang": "en",
+      "axe": []
+    },
+    {
+      "width": 320,
+      "lang": "fr",
+      "axe": []
+    },
+    {
+      "gallery": 320,
+      "lang": "fr",
+      "axe": []
+    },
+    {
+      "width": 390,
+      "lang": "pt",
+      "axe": []
+    },
+    {
+      "gallery": 390,
+      "lang": "pt",
+      "axe": []
+    }
+  ],
+  "scheduledEndedGuestDismissReopen": "passed"
+}

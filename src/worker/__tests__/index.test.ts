@@ -367,8 +367,14 @@ describe('pages that are all prerendered', () => {
     }
   })
 
+  it.each(['', '/en', '/es', '/fr', '/pt'].flatMap(prefix => [`${prefix}/events`, `${prefix}/admin/cosmetics`]))('serves the cosmetic route %s with 200', async path => {
+    const res = await get(path)
+    expect(res.status).toBe(200)
+    expect(await res.text()).toBe(FALLBACK)
+  })
+
   it('answers 404 with the app document for any other unknown path, never a copy of the home page', async () => {
-    for (const path of ['/this-page-does-not-exist', '/Explore', '/classes', '/fr/nope', '/admin/nope', '/c', '/.well-known/agent']) {
+    for (const path of ['/this-page-does-not-exist', '/Explore', '/classes', '/fr/nope', '/admin/nope', '/events/nope', '/es/admin/cosmetics/nope', '/c', '/.well-known/agent']) {
       const res = await get(path)
       expect(res.status, path).toBe(404)
       expect(await res.text()).toBe(FALLBACK)

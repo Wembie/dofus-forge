@@ -5,12 +5,15 @@ import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
 import { AccountPage } from '../AccountPage.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
+import { COSMETICS_CHANGED, useCosmeticsStore } from '@/features/cosmetics/store.ts'
+import { parseCosmeticAsset, useCosmeticAssets } from '@/features/cosmetics/assets.ts'
 
 const profile = { id: 'me', username: 'brasa', display_name: 'Brasa', bio: null, avatar_url: null, builds_count: 2, followers_count: 1, following_count: 0 }
 const updateProfile = vi.fn(async () => ({ error: null }))
 const updateUsername = vi.fn(async () => ({ error: null }))
 
 beforeEach(() => {
+  useCosmeticsStore.setState({ userId: 'me', events: [], inventory: [], refresh: vi.fn().mockResolvedValue(undefined) })
   updateProfile.mockClear()
   updateUsername.mockClear()
   useAuthStore.setState({
@@ -21,11 +24,34 @@ beforeEach(() => {
     updateUsername,
   } as never)
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); useCosmeticAssets.setState({ items: [] }) })
 
-const page = () => render(<MemoryRouter><AccountPage /></MemoryRouter>)
+const page = (appearance = true) => {
+  const result = render(<MemoryRouter><AccountPage /></MemoryRouter>)
+  if (appearance) fireEvent.click(screen.getByRole('button', { name: 'account_tab_appearance' }))
+  return result
+}
 
 describe('AccountPage', () => {
+  it('preserves an unsaved biography when cosmetic ownership refreshes', () => {
+    page(false)
+    fireEvent.change(screen.getByLabelText('auth_bio'), { target: { value: 'Mi próxima aventura' } })
+    fireEvent(window, new Event(COSMETICS_CHANGED))
+    expect((screen.getByLabelText('auth_bio') as HTMLTextAreaElement).value).toBe('Mi próxima aventura')
+    expect(updateProfile).not.toHaveBeenCalled()
+  })
+  it('previews a frame locally and saves it only with the profile', async () => {
+    useCosmeticAssets.setState({ items: [parseCosmeticAsset({ id: 'frame_nowel_2026', kind: 'frame', asset_path: '/frames/v1/frame-nowel-2026.svg', name_i18n: { es: 'Marco del evento de la comunidad' } })!] })
+    useCosmeticsStore.setState({ inventory: [{ id: 'frame_nowel_2026', kind: 'frame', appearanceSlug: null, assetPath: '/frames/v1/frame-nowel-2026.svg', selectionMode: 'included', owned: true, eligible: true, acquiredAt: '2026-12-24T12:00:00Z' }] })
+    page()
+    fireEvent.click(screen.getByRole('button', { name: 'appearance_open' }))
+    fireEvent.click(screen.getByRole('tab', { name: /appearance_tab_frames/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Marco del evento de la comunidad/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
+    expect(updateProfile).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ frame_mode: 'custom', cosmetic_frame_id: 'frame_nowel_2026' }))
+  })
   it.each(['bonta', 'moon', 'osavora', 'gisgoul', 'kontatras-castle', 'obscure-dimension'])('inspects %s without selecting it, then saves the explicit choice', async location => {
     page()
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_change' }))
@@ -44,7 +70,7 @@ describe('AccountPage', () => {
     expect(document.querySelector('.appearance-summary-cover > img')?.getAttribute('src')).toBe(`/banners/locations/v1/${location}.webp`)
     expect(updateProfile).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: null, banner_url: `/banners/locations/v1/${location}.webp` }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ banner_url: `/banners/locations/v1/${location}.webp` }))
   })
 
   it('discards an unsaved banner and can remove a previously saved one', async () => {
@@ -60,7 +86,7 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_remove' }))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: null, banner_url: null }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ banner_url: null }))
   })
 
   it('keeps the selected banner after a failed save for retry', async () => {
@@ -78,7 +104,7 @@ describe('AccountPage', () => {
   })
 
   it('marks unsaved changes, discards them, and saves only what changed', async () => {
-    page()
+    page(false)
     const save = screen.getByRole('button', { name: /account_save/ }) as HTMLButtonElement
     expect(save.disabled).toBe(true)
     fireEvent.change(screen.getByLabelText('auth_bio'), { target: { value: 'Pyro' } })
@@ -90,6 +116,23 @@ describe('AccountPage', () => {
     fireEvent.click(save)
     await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: 'Pyro' }))
     expect(updateUsername).not.toHaveBeenCalled()
+  })
+  it('keeps public identity separate and saves appearance without publishing an unsaved biography', async () => {
+    page(false)
+    expect(screen.queryByRole('button', { name: 'appearance_open' })).toBeNull()
+    expect(document.querySelector('.cosmetic-event-card')).toBeNull()
+    fireEvent.change(screen.getByLabelText('auth_bio'), { target: { value: 'Mi biografía pendiente' } })
+    fireEvent.click(screen.getByRole('button', { name: 'account_tab_appearance' }))
+    fireEvent.click(screen.getByRole('button', { name: 'auth_avatar_change' }))
+    fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'iop' } })
+    fireEvent.click(screen.getByDisplayValue('/avatars/classes/v1/iop-f.webp'))
+    fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
+    fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/iop-f.webp' }))
+    fireEvent.click(screen.getByRole('button', { name: /^account_tab_profile/ }))
+    expect((screen.getByLabelText('auth_bio') as HTMLTextAreaElement).value).toBe('Mi biografía pendiente')
+    fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: 'Mi biografía pendiente' }))
   })
 
   it('asks before signing out', () => {
@@ -109,6 +152,7 @@ describe('AccountPage', () => {
     const url = '/avatars/classes/v1/iop-f.webp'
     const choose = () => {
       fireEvent.click(screen.getByRole('button', { name: 'auth_avatar_change' }))
+      fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'iop' } })
       fireEvent.click(screen.getByDisplayValue(url))
       fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     }
@@ -120,7 +164,7 @@ describe('AccountPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     choose()
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: null, avatar_url: url }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: url }))
   })
 
   it('keeps the chosen avatar after a network failure so it can be retried', async () => {
@@ -146,7 +190,7 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'account_avatar_default' }))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: null, avatar_url: null }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: null }))
   })
 
   it('opens the full illustration without choosing it and restores focus when returning', async () => {
@@ -178,7 +222,7 @@ describe('AccountPage', () => {
     expect(updateProfile).not.toHaveBeenCalled()
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: null, avatar_url: '/avatars/classes/v1/iop-f.webp' }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/iop-f.webp' }))
   })
 
   it.each([2, 3, 4, 5, 6, 7])('inspects and saves face %s without changing the old avatar on preview', async headSlot => {
@@ -194,7 +238,7 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: null, avatar_url: `/avatars/classes/v1/iop-look-${headSlot}-f.webp` }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: `/avatars/classes/v1/iop-look-${headSlot}-f.webp` }))
   })
 
   it('finds localized class names without accents and explains an empty search', () => {
@@ -233,7 +277,7 @@ describe('AccountPage', () => {
     expect(document.querySelector('.appearance-avatar-trigger img')?.getAttribute('src')).toBe('/avatars/classes/v1/pandawa-look-5-m.webp')
     expect(updateProfile).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: null, avatar_url: '/avatars/classes/v1/pandawa-look-5-m.webp', banner_url: '/banners/locations/v1/grobe.webp' }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/pandawa-look-5-m.webp', banner_url: '/banners/locations/v1/grobe.webp' }))
   })
 
   it('combines class, gender, face and new filters and retains them across keyboard tab navigation', () => {

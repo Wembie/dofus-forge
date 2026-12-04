@@ -8,6 +8,8 @@ import { AuthModal } from './AuthModal.tsx'
 import { ResetPasswordModal } from './ResetPasswordModal.tsx'
 import { SIGN_IN_EVENT } from './requestSignIn.ts'
 import { effectiveAvatarUrl } from '@/features/profile/exclusiveAppearance.ts'
+import { cosmeticFrameOf } from '@/features/cosmetics/frames.ts'
+import { useCosmeticAssets } from '@/features/cosmetics/assets.ts'
 
 /** Sign-in button, or the player's menu: public profile, account, sign out. */
 export function AuthButton() {
@@ -16,6 +18,7 @@ export function AuthButton() {
   const session    = useAuthStore(s => s.session)
   const profile    = useAuthStore(s => s.profile)
   const loading    = useAuthStore(s => s.loading)
+  const assets = useCosmeticAssets(s => s.items)
   const signOut    = useAuthStore(s => s.signOut)
   const prefix     = langPathPrefix(i18n.language)
   const menuId     = useId()
@@ -62,6 +65,7 @@ export function AuthButton() {
   const realName = profile?.display_name
   const resolvedAvatar = effectiveAvatarUrl(profile?.avatar_url ?? null, profile?.exclusive_avatar_slug)
   const avatar = isSafeImageUrl(resolvedAvatar) ? resolvedAvatar : null
+  const frame = profile?.frame_mode === 'custom' ? cosmeticFrameOf(profile.cosmetic_frame_id, assets) : undefined
 
   return (
     <div className="site-account" ref={menuRef}>
@@ -75,6 +79,7 @@ export function AuthButton() {
         title={realName ? `${label} (${realName})` : label}
       >
         {avatar ? <img src={avatar} alt="" width={36} height={36} /> : label.slice(0, 1).toUpperCase()}
+        {frame && <img className="site-avatar-frame" src={frame.assetPath} alt="" aria-hidden="true" width={120} height={120} style={{ inset: `${-frame.outset}%`, width: `${100 + frame.outset * 2}%`, height: `${100 + frame.outset * 2}%` }} />}
       </button>
 
       {showMenu && (
