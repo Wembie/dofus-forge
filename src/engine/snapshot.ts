@@ -1,5 +1,6 @@
 import type { BuildSnapshot } from '../store/buildStore.ts'
 import { sanitizePassiveState } from './passives.ts'
+import { validDracorune, type Dracorune } from './dracorunes.ts'
 
 // Relative imports only: the Cloudflare Worker bundles this file too.
 
@@ -72,6 +73,14 @@ export function sanitizeSnapshot(raw: unknown): BuildSnapshot | null {
   if (isRecord(raw.wt)) {
     const transforms = slotEntries(raw.wt, v => (isRecord(v) && typeof v.el === 'string' && typeof v.r === 'number' ? { el: v.el, r: v.r } : null))
     if (Object.keys(transforms).length > 0) snap.wt = transforms
+  }
+  if (isRecord(raw.dr)) {
+    const dracorunes = slotEntries(raw.dr, v => {
+      if (!isRecord(v) || typeof v.i !== 'number' || !Number.isInteger(v.i) || v.i <= 0) return null
+      const rune = (v.k === 'ebony' ? { kind: 'ebony' } : { kind: v.k, from: v.f, to: v.t }) as Dracorune
+      return validDracorune(rune) ? { i: v.i, k: rune.kind, f: 'from' in rune ? rune.from : undefined, t: 'to' in rune ? rune.to : undefined } : null
+    })
+    if (Object.keys(dracorunes).length > 0) snap.dr = dracorunes
   }
   const passives = sanitizePassiveState(raw.p)
   if (Object.keys(passives).length > 0) snap.p = passives

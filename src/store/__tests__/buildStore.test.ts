@@ -1,5 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { useBuildStore, type BuildSnapshot } from '../buildStore.ts'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { useBuildStore, useDracorunes, applyDracorune, type BuildSnapshot } from '../buildStore.ts'
+
+// Dracorunas (3.8): this file's applyDracorune/reset-cleanup tests exercise the
+// gated path directly, same pattern as dracoforgeGate.test.ts — the sibling
+// gate-closed tests elsewhere already prove today's real version leaves it inert.
+vi.mock('../../data/gameVersion.ts', () => ({ DOFUS_GAME_VERSION: '3.8.0.0' }))
 import { encodeBuild, decodeBuild } from '@/features/share/codec.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine/types.ts'
@@ -13,6 +18,7 @@ const PRYSMA_A   = item(20, 'dofus', { type: 'Prysmaradite' })
 const PRYSMA_B   = item(21, 'dofus', { type: 'Prysmaradite' })
 const DOFUS      = item(22, 'dofus', { type: 'Dofus' })
 const HAT        = item(30, 'hat', { effects: [{ stat: 'Vitality', min: 100, max: 100 }] })
+const DRACO_HAT  = item(31, 'hat', { effects: [{ stat: 'Strength', min: 60, max: 80 }, { stat: 'Earth Damage', min: 10, max: 10 }] })
 const WEAPON_A   = item(40, 'weapon')
 const WEAPON_B   = item(41, 'weapon')
 const SETS: AppSet[] = [{ ankama_id: 5, name: 'S', items: [10], bonuses: {} }]
@@ -23,7 +29,7 @@ const NONE = { vitality: false, wisdom: false, strength: false, intelligence: fa
 
 beforeEach(() => {
   store().reset()
-  store().setEquipment([SET_RING, PLAIN_RING, PRYSMA_A, PRYSMA_B, DOFUS, HAT, WEAPON_A, WEAPON_B])
+  store().setEquipment([SET_RING, PLAIN_RING, PRYSMA_A, PRYSMA_B, DOFUS, HAT, DRACO_HAT, WEAPON_A, WEAPON_B])
   store().setSetsData(SETS)
   store().setClass('iop')
 })
@@ -136,6 +142,29 @@ describe('applySnapshot', () => {
     store().reset()
     store().applySnapshot(decodeBuild(shared)!)
     expect(store().weaponTransforms.weapon).toEqual({ element: 'water', ratio })
+  })
+
+  it('preserves an applied Dracorune through loading and sharing', () => {
+    store().equipItem('hat', DRACO_HAT.ankama_id)
+    applyDracorune('hat', { kind: 'element', from: 'earth', to: 'air' })
+    expect(useDracorunes.getState().applied.hat).toEqual({ itemId: DRACO_HAT.ankama_id, rune: { kind: 'element', from: 'earth', to: 'air' } })
+    const shared = encodeBuild(store())
+    store().reset()
+    expect(useDracorunes.getState().applied.hat).toBeUndefined()
+    store().applySnapshot(decodeBuild(shared)!)
+    expect(useDracorunes.getState().applied.hat).toEqual({ itemId: DRACO_HAT.ankama_id, rune: { kind: 'element', from: 'earth', to: 'air' } })
+  })
+
+  it('drops a Dracorune whose slot now carries a different item', () => {
+    store().equipItem('hat', DRACO_HAT.ankama_id)
+    applyDracorune('hat', { kind: 'element', from: 'earth', to: 'air' })
+    const shared = encodeBuild(store())
+    store().reset()
+    store().equipItem('hat', HAT.ankama_id)
+    const snap = decodeBuild(shared)!
+    snap.e[0] = HAT.ankama_id // slot 'hat' is index 0 in SNAPSHOT_SLOT_IDS
+    store().applySnapshot(snap)
+    expect(useDracorunes.getState().applied.hat).toBeUndefined()
   })
 
   it('a malformed snapshot is normalized instead of crashing', () => {

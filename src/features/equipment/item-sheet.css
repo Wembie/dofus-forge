@@ -44,6 +44,22 @@
 .item-sheet-set svg {
   color: var(--water);
 }
+.item-sheet-draco {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.item-sheet-draco img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
 .item-sheet-set button {
   padding: 0;
   border: 0;

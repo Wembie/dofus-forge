@@ -6,6 +6,7 @@ import { SlotIcon } from '@/ui'
 import { ItemHoverTooltip } from '@/features/equipment/ItemHoverTooltip.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { useCharacterStage } from '@/components/useCharacterStage.ts'
+import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
 
 const CharacterStage = lazy(() => import('@/components/CharacterStage.tsx').then(m => ({ default: m.CharacterStage })))
 
@@ -56,6 +57,11 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
     return id != null ? map.get(id) : undefined
   }
   const slotName = (slot: SlotId) => t(`slot_${slot}`)
+  const dracoRune = (slot: SlotId, item: AppItem): Dracorune | null => {
+    const entry = snapshot.dr?.[slot]
+    if (!entry || entry.i !== item.ankama_id) return null
+    return (entry.k === 'ebony' ? { kind: 'ebony' } : { kind: entry.k, from: entry.f, to: entry.t }) as Dracorune
+  }
   const show = (slot: SlotId, item: AppItem) => (e: { currentTarget: HTMLElement }) =>
     setHovered({ item, slot, rect: e.currentTarget.getBoundingClientRect() })
   const hide = () => setHovered(null)
@@ -114,14 +120,21 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
         <div className="detail-dofus">{DOFUS.map(tile)}</div>
       </div>
       <p className="detail-gear-hint">{t('build_gear_hint')}</p>
-      {hovered && (
-        <ItemHoverTooltip
-          item={hovered.item}
-          anchor={hovered.rect}
-          runes={snapshot.r?.[hovered.slot]}
-          forjamagoName={snapshot.fn?.[hovered.slot]}
-        />
-      )}
+      {hovered && (() => {
+        const rune = dracoRune(hovered.slot, hovered.item)
+        const effects = rune ? transformDracorune(hovered.item, snapshot.r?.[hovered.slot] ?? {}, rune) : null
+        const effectiveItem = effects ? { ...hovered.item, effects } : hovered.item
+        const dracoIcon = rune ? map.get(DRACORUNE_IDS[dracoruneShownKind(rune)])?.image_url : undefined
+        return (
+          <ItemHoverTooltip
+            item={effectiveItem}
+            anchor={hovered.rect}
+            runes={snapshot.r?.[hovered.slot]}
+            forjamagoName={snapshot.fn?.[hovered.slot]}
+            dracoApplied={rune ? (dracoIcon ?? null) : undefined}
+          />
+        )
+      })()}
     </section>
   )
 }

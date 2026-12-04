@@ -14,6 +14,9 @@ export type DracoruneMap = Record<string, AppliedDracorune>
 
 const PREFIX = { earth: 'Earth', fire: 'Fire', water: 'Water', air: 'Air', neutral: 'Neutral' } as const
 const CHARACTERISTIC = { earth: 'Strength', fire: 'Intelligence', water: 'Chance', air: 'Agility' } as const
+// Elemental damage stats appear in real item data with both casings
+// ('Air Damage' and 'Air damage' — see statMap.ts); match either.
+const damageNames = (el: Element) => [`${PREFIX[el]} Damage`, `${PREFIX[el]} damage`]
 export const DRACORUNE_IDS = { air: 31564, fire: 31565, water: 31566, earth: 31569, ivory: 31571, ebony: 31573 } as const
 
 export function combinedEffects(item: AppItem, runes: Record<string, number> = {}): AppEffect[] {
@@ -38,11 +41,11 @@ export function dracoruneIssue(item: AppItem, runes: Record<string, number>, run
   if (item.effects.some(e => e.stat.replace(/^\[!\]\s*/, '') === 'Dracorune impossible')) return 'forbidden'
   const native = item.effects.filter(e => !attack(item, e))
   const passive = combinedEffects(item, runes).filter(e => !attack(item, e))
-  if (rune.kind === 'ebony') return passive.some(e => ELEMENTS.some(el => CHARACTERISTIC[el] === e.stat || `${PREFIX[el]} Damage` === e.stat) && best(e) > 0) ? null : 'source'
+  if (rune.kind === 'ebony') return passive.some(e => ELEMENTS.some(el => CHARACTERISTIC[el] === e.stat || damageNames(el).includes(e.stat)) && best(e) > 0) ? null : 'source'
   if (rune.from === rune.to) return 'same'
   const names = (el: ResistanceElement) => rune.kind === 'ivory'
     ? [`${PREFIX[el]} Resistance`, `% ${PREFIX[el]} Resistance`]
-    : [CHARACTERISTIC[el as Element], `${PREFIX[el]} Damage`]
+    : [CHARACTERISTIC[el as Element], ...damageNames(el as Element)]
   if (!passive.some(e => names(rune.from).includes(e.stat) && best(e) !== 0)) return 'source'
   if (native.some(e => names(rune.to).includes(e.stat) && best(e) !== 0)) return 'target'
   // The devblog says "by default". Keep exo-only targets out of the lab's
@@ -57,7 +60,7 @@ export function transformDracorune(item: AppItem, runes: Record<string, number>,
   const passive = effects.filter(e => !attack(item, e))
   if (rune.kind === 'ebony') {
     const stats = passive.filter(e => ELEMENTS.some(el => CHARACTERISTIC[el] === e.stat) && best(e) > 0)
-    const damage = passive.filter(e => ELEMENTS.some(el => `${PREFIX[el]} Damage` === e.stat) && best(e) > 0)
+    const damage = passive.filter(e => ELEMENTS.some(el => damageNames(el).includes(e.stat)) && best(e) > 0)
     if (!stats.length && !damage.length) return null
     const removed = new Set([...stats, ...damage])
     const next = effects.filter(e => !removed.has(e))
@@ -73,7 +76,7 @@ export function transformDracorune(item: AppItem, runes: Record<string, number>,
   if (rune.from === rune.to) return null
   const names = (el: ResistanceElement) => rune.kind === 'ivory'
     ? [`${PREFIX[el]} Resistance`, `% ${PREFIX[el]} Resistance`]
-    : [CHARACTERISTIC[el as Element], `${PREFIX[el]} Damage`]
+    : [CHARACTERISTIC[el as Element], ...damageNames(el as Element)]
   const source = names(rune.from), target = names(rune.to)
   if (!passive.some(e => source.includes(e.stat) && best(e) !== 0) || passive.some(e => target.includes(e.stat) && best(e) !== 0)) return null
   return effects.map(e => {
@@ -82,6 +85,12 @@ export function transformDracorune(item: AppItem, runes: Record<string, number>,
     // make filters and icons identify a transformed line as its source.
     return index >= 0 && !attack(item, e) ? { stat: target[index], min: e.min, max: e.max } : e
   })
+}
+
+/** The Dracorune item (air/water/earth/fire/ivory/ebony) a conversion actually
+ * applies — the destination element for an 'element' conversion, its own kind otherwise. */
+export function dracoruneShownKind(rune: Dracorune): keyof typeof DRACORUNE_IDS {
+  return rune.kind === 'element' ? rune.to : rune.kind
 }
 
 export function validDracorune(raw: unknown): raw is Dracorune {

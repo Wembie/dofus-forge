@@ -14,6 +14,7 @@ import { ItemCard } from './ItemCard.tsx'
 import { isExoticKey } from '@/engine/runes.ts'
 import { legendaryBonusOf, legendaryEligible } from '@/engine/petLegendary.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
+import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { FORGEABLE_SLOTS } from './transcendence.ts'
 
 // Lazy: these only mount once the user opens them (catalog, runes, set
@@ -115,6 +116,12 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   const legendaryBonus  = useBuildStore(s => slotId === 'companion' ? s.legendaryBonus : null)
   const legendary       = useMemo(() => legendaryAbility(t, legendaryBonus), [t, legendaryBonus])
   const forgePinned     = useForgePicks(s => item != null && s.required.includes(item.ankama_id))
+  const dracoApplied    = useDracorunes(s => s.applied[slotId])
+  const equipment       = useDataStore(s => s.equipment)
+  const dracoActive     = dracoforgeGateOpen() && item != null && dracoApplied?.itemId === item.ankama_id
+  const dracoIcon       = dracoActive ? equipment?.find(it => it.ankama_id === DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
+  const dracoEffects    = dracoActive ? transformDracorune(item!, slotRunes ?? {}, dracoApplied!.rune) : null
+  const cardItem        = dracoEffects ? { ...item!, effects: dracoEffects } : item
 
   const [hovered, setHovered]   = useState(false)
   const [transition, setTransition] = useState<SlotTransition>({ item, sequence: 0 })
@@ -228,9 +235,10 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
         {wide && (
           <span className="slot-copy">
             <small>{slotLabel}</small>
-            <span className={activeRunes.length > 0 ? 'has-runes' : undefined}>{item ? item.name : t('empty_slot')}</span>
-            {item && activeRunes.length > 0 && (
+            <span className={(activeRunes.length > 0 || dracoActive) ? 'has-runes' : undefined}>{item ? item.name : t('empty_slot')}</span>
+            {item && (activeRunes.length > 0 || dracoActive) && (
               <span className="slot-runes" aria-hidden="true">
+                {dracoActive && dracoIcon && <img src={dracoIcon} alt="" width={14} height={14} className="is-draco" />}
                 {activeRunes.slice(0, 5).map(([stat]) => {
                   const url = runeKeyIconUrl(stat)
                   return url ? <img key={stat} src={url} onError={runeIconFallback(stat)} alt="" width={14} height={14} className={isExoticKey(stat) ? 'is-exotic' : undefined} /> : null
@@ -278,9 +286,9 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
               : { left: '50%', transform: 'translateX(-50%)', bottom: '100%', marginBottom: 8 })
           }}
         >
-          <ItemCard item={item} runes={slotRunes} forjamagoName={forjamagoName} weaponTransform={weaponTransform}
+          <ItemCard item={cardItem!} runes={slotRunes} forjamagoName={forjamagoName} weaponTransform={weaponTransform}
             set={setName ? { name: setName, count: setCount ?? 0, max: setMax ?? 0, nextBonus } : undefined}
-            legendary={legendary} />
+            legendary={legendary} dracoApplied={dracoActive ? (dracoIcon ?? null) : undefined} />
         </div>
       )}
     </div>
@@ -523,6 +531,7 @@ export function EquipmentGrid() {
         const set = getSetProps(id)
         return (
           <ItemSheet
+            slotId={id}
             slotLabel={t(slotTKey(id))}
             slotRunes={runes[id]}
             item={getItem(id)!}
@@ -547,6 +556,9 @@ export function EquipmentGrid() {
             extraTab={dracoforgeGateOpen() && FORGEABLE_SLOTS.has(runeSlot) ? {
               label: t('beta_tab_dracorunes'),
               locked: dracoApplied?.itemId === getItem(runeSlot)!.ankama_id,
+              icon: dracoApplied?.itemId === getItem(runeSlot)!.ankama_id
+                ? equipMap.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied.rune)])?.image_url
+                : undefined,
               content: (
                 <Suspense fallback={null}>
                   <DracorunesTab slotId={runeSlot} />

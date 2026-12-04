@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftRight, Gem, Layers, Pin, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, Gem, Layers, LockKeyhole, Pin, Sparkles, Trash2 } from 'lucide-react'
 import { Modal } from '@/ui'
 import type { AppItem } from '@/data/loaders.ts'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
+import { useBuildStore, useDracorunes, type SlotId } from '@/store/buildStore.ts'
+import { useDataStore } from '@/store/dataStore.ts'
+import { dracoforgeGateOpen } from '@/data/versionGate.ts'
+import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { ItemFactsList } from './ItemFacts.tsx'
 import { STAT_META, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
 import './item-sheet.css'
@@ -12,6 +16,7 @@ import './item-sheet.css'
 interface ItemSheetProps {
   slotLabel: string
   item: AppItem
+  slotId?: SlotId
   slotRunes?: Record<string, number>
   set?: { name: string; count: number; max: number }
   onClose: () => void
@@ -27,10 +32,17 @@ interface ItemSheetProps {
 
 /** An equipped piece: what it does, its runes and conditions, and every
  * action on it with its name written out. */
-export function ItemSheet({ slotLabel, item, slotRunes, set, onClose, onChange, onRunes, onViewSet, onUnequip, isCompanion, legendary }: ItemSheetProps) {
+export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, onChange, onRunes, onViewSet, onUnequip, isCompanion, legendary }: ItemSheetProps) {
   const { t } = useTranslation()
   const pinned = useForgePicks(s => s.required.includes(item.ankama_id))
   const togglePin = () => useForgePicks.getState().toggleRequired(item.ankama_id)
+  const dracoApplied = useDracorunes(s => slotId ? s.applied[slotId] : undefined)
+  const dracoActive = slotId != null && dracoforgeGateOpen() && dracoApplied?.itemId === item.ankama_id
+  const runesForSlot = useBuildStore(s => (slotId && s.runes[slotId]) || {})
+  const dracoEffects = dracoActive ? transformDracorune(item, runesForSlot, dracoApplied!.rune) : null
+  const effectiveItem = dracoEffects ? { ...item, effects: dracoEffects } : item
+  const equipment = useDataStore(s => s.equipment)
+  const dracoIcon = dracoActive ? equipment?.find(it => it.ankama_id === DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
 
   // The slot's shortcuts work here too: C, R, P, Delete.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
@@ -67,11 +79,17 @@ export function ItemSheet({ slotLabel, item, slotRunes, set, onClose, onChange, 
                 {onViewSet && <button type="button" onClick={onViewSet}>{t('view_set')}</button>}
               </p>
             )}
+            {dracoActive && (
+              <p className="item-sheet-draco">
+                {dracoIcon ? <img src={dracoIcon} alt="" /> : <LockKeyhole size={13} aria-hidden="true" />}
+                <span>{t('beta_tab_dracorunes')}</span>
+              </p>
+            )}
           </div>
         </div>
 
         <div className="item-sheet-body">
-          <ItemFactsList item={item} lore={false} legendary={legendary} />
+          <ItemFactsList item={effectiveItem} lore={false} legendary={legendary} />
 
           {runes.length > 0 && (
             <div role="group" className="item-sheet-section" aria-label={t('magesmithy')}>

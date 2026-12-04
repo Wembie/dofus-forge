@@ -58,6 +58,23 @@ describe('Dracorunas (pure engine functions)', () => {
     expect(dracoruneIssue(item([effect('Strength', 80)]), { Agility: 10 }, rune)).toBe('target_rune')
     expect(dracoruneIssue(item([effect('Strength', 80)]), {}, { ...rune, to: 'earth' })).toBe('same')
   })
+  it('converts a passive lowercase-cased elemental damage line the same as its uppercase sibling', () => {
+    // Real catalog data mixes casing for the same stat (e.g. Ilyzaelle Helmet
+    // ships 'Air damage', lowercase d) — the conversion must not miss it.
+    const piece = item([effect('Agility', 85), effect('Air damage', 11, 15), effect('Water Damage', 11, 15)])
+    const result = transformDracorune(piece, {}, { kind: 'element', from: 'air', to: 'earth' })!
+    expect(result).toContainEqual(effect('Strength', 85))
+    expect(result).toContainEqual(effect('Earth damage', 11, 15))
+    expect(result).toContainEqual(effect('Water Damage', 11, 15))
+    expect(result.some(e => e.stat === 'Agility' || e.stat === 'Air damage')).toBe(false)
+  })
+  it('pools a lowercase-cased elemental damage line into Ebony the same as its uppercase sibling', () => {
+    const piece = item([effect('Agility', 71, 100), effect('Chance', 71, 100), effect('Air damage', 11, 15), effect('Water Damage', 11, 15)])
+    const result = transformDracorune(piece, {}, { kind: 'ebony' })!
+    expect(result).toContainEqual(effect('Power', 70))
+    expect(result).toContainEqual(effect('Damage', 10))
+    expect(result.some(e => e.stat === 'Agility' || e.stat === 'Chance' || e.stat === 'Air damage' || e.stat === 'Water Damage')).toBe(false)
+  })
   it('matches the exact examples supplied in the official devblog', () => {
     expect(transformDracorune(item([effect('Strength', 100), effect('Chance', 50), effect('Earth Damage', 10), effect('Water Damage', 5)]), {}, { kind: 'ebony' })).toEqual([effect('Power', 70), effect('Damage', 7)])
     expect(transformDracorune(item([effect('Strength', 100), effect('Chance', 100), effect('Agility', -100)]), {}, { kind: 'ebony' })).toEqual([effect('Agility', -100), effect('Power', 70)])

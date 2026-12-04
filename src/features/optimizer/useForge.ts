@@ -456,7 +456,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const base = { selectedClass, level, allocated, scrolled, equipped, runes: Object.fromEntries(Object.entries(runes).map(([slot, map]) => [slot, flattenRunes(map)])) }
     // Dofus 3.8 Dracorunas: inert until the gate opens — expands the catalog
     // with synthetic forged variants so the search can pick one automatically.
-    const draco = dracoforgeGateOpen() ? prepareDracoCatalog(wire, equipment, sets, base, useDracorunes.getState().applied) : null
+    const draco = dracoforgeGateOpen() && config.dracorunes ? prepareDracoCatalog(wire, equipment, sets, base, useDracorunes.getState().applied) : null
     dracoVariantsRef.current = draco?.variants ?? new Map()
     const wireConfig = draco?.config ?? wire
     const wireItems  = draco?.items  ?? equipment

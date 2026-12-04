@@ -1,7 +1,8 @@
 import { CHARACTERISTICS } from '@/engine/types.ts'
-import { ALL_SLOTS, type BuildSnapshot } from '@/store/buildStore.ts'
+import { ALL_SLOTS, useDracorunes, type BuildSnapshot, type SlotId } from '@/store/buildStore.ts'
 import { sanitizeSnapshot } from '@/engine/snapshot.ts'
 import type { BuildState } from '@/store/buildStore.ts'
+import type { Dracorune } from '@/engine/dracorunes.ts'
 
 const PREFIX = 'v1:'
 
@@ -27,6 +28,15 @@ export function buildSnapshotFromState(state: Pick<BuildState, 'selectedClass' |
     if (transform) wtMap[slot] = { el: transform.element, r: transform.ratio }
   }
 
+  // Dracorunas (3.8): only slots whose conversion still matches this build's
+  // equipped item — avoids carrying a stale pick into an unrelated snapshot.
+  const drMap: Record<string, { i: number; k: Dracorune['kind']; f?: string; t?: string }> = {}
+  for (const [slot, applied] of Object.entries(useDracorunes.getState().applied)) {
+    if (applied.itemId !== state.equipped[slot as SlotId]) continue
+    const rune = applied.rune
+    drMap[slot] = { i: applied.itemId, k: rune.kind, f: 'from' in rune ? rune.from : undefined, t: 'to' in rune ? rune.to : undefined }
+  }
+
   return {
     v: 1,
     c: state.selectedClass ?? '',
@@ -41,6 +51,7 @@ export function buildSnapshotFromState(state: Pick<BuildState, 'selectedClass' |
     wt: Object.keys(wtMap).length > 0 ? wtMap : undefined,
     p: state.passives && Object.keys(state.passives).length > 0 ? state.passives : undefined,
     lb: state.legendaryBonus ?? undefined,
+    dr: Object.keys(drMap).length > 0 ? drMap : undefined,
   }
 }
 

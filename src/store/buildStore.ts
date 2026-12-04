@@ -145,6 +145,7 @@ export type BuildSnapshot = {
   wt?: Record<string, { el: string, r: number }>  // weaponTransforms: slot → { element, ratio }
   p?:  Record<string, number>                     // combat passives: control id → stacks / option (engine/passives.ts)
   lb?: { id: string; value: number }               // companion legendary bonus (engine/petLegendary.ts)
+  dr?: Record<string, { i: number; k: Dracorune['kind']; f?: string; t?: string }>  // Dracorunas (3.8): slot → { equipped item id, conversion }
 }
 
 /** Exported so read-only build views (build detail, previews) can compute a
@@ -539,6 +540,17 @@ export const useBuildStore = create<BuildState>((set) => {
       // setLinkedBuildId() right after, only when it actually knows the id.
       const passives = sanitizePassiveState(snap.p)
       const legendaryBonus = sanitizeLegendaryShape(snap.lb)
+      // Dracorunas (3.8): restored only for a slot whose equipped item in this
+      // same snapshot still matches — the post-equip subscribe below drops
+      // anything else, this just avoids staging it even for one tick.
+      const dracoApplied: DracoruneMap = {}
+      if (snap.dr) {
+        for (const [slot, entry] of Object.entries(snap.dr)) {
+          const rune = (entry.k === 'ebony' ? { kind: 'ebony' } : { kind: entry.k, from: entry.f, to: entry.t }) as Dracorune
+          if (equipped[slot as SlotId] === entry.i && validDracorune(rune)) dracoApplied[slot] = { itemId: entry.i, rune }
+        }
+      }
+      useDracorunes.setState({ applied: dracoApplied })
       return update({ selectedClass, buildName, level, gender, linkedBuildId: null, forkOf: null, allocated, scrolled, equipped, runes, forjamagoNames, weaponTransforms, passives, legendaryBonus }, s)
     }),
 

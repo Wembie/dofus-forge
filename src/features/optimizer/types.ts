@@ -83,6 +83,8 @@ export type OptimizerConfig = {
   /** Dofus slot kinds the Forge may not use (pinned and kept items still count). */
   excludedKinds:       DofusKind[]
   damage:              ForgeDamage
+  /** Whether the Forge may search Dofus 3.8 Dracorune conversions. Inert before the version gate opens. */
+  dracorunes:          boolean
 }
 
 export type OptimizerBuildBase = {

@@ -43,6 +43,22 @@
   font-size: 12px;
   color: var(--muted);
 }
+.runes-head-draco {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+.runes-head-draco img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
 .view-switch-control {
   display: flex;
   margin-left: auto;
@@ -522,24 +538,44 @@
 }
 .beta-controls {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 14px;
   margin-top: 14px;
+  flex-wrap: wrap;
 }
-.beta-controls label {
+.beta-controls-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
 }
-.beta-controls select {
+.beta-controls-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.beta-controls-arrow {
+  flex-shrink: 0;
+  margin-top: 30px;
+  color: var(--muted);
+}
+.beta-draco-fixed-elem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
   border: 1px solid var(--line);
-  background: var(--canvas);
   border-radius: 6px;
-  padding: 8px 12px;
-  color: var(--text);
-  min-height: 44px;
-  max-width: 100%;
+  background: var(--canvas);
+  font-size: 13px;
+  font-weight: 600;
+}
+.beta-draco-fixed-elem img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 .beta-draco-applied {
   display: flex;

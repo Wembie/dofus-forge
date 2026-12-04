@@ -121,6 +121,7 @@ export function makeDefaultConfig(): OptimizerConfig {
     proExoCaps:          {},
     proExoMax:           2,
     damage:              defaultDamage(),
+    dracorunes:          true,
   }
 }
 
@@ -200,6 +201,7 @@ export function parseConfig(input: unknown): OptimizerConfig {
       proExoMax:           intIn(parsed.proExoMax, 1, 9, defaults.proExoMax),
       excludedKinds:       sanitizeKinds(parsed.excludedKinds),
       damage:              sanitizeDamage(parsed.damage),
+      dracorunes:          parsed.dracorunes !== false,
       // Vitality is no longer offered as a goal (HP covers it); an old order drops it.
       stats:               OPTIMIZER_STATS.map(s => s.key === 'vitality' ? emptyReq(s.key) : boundedReq(migrateReq(s.key, savedStats.find(ss => ss.stat === s.key)))),
     }
