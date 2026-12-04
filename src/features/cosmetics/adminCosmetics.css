@@ -1,0 +1,37 @@
+.cosmetic-admin-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-block: 12px 18px; }
+.cosmetic-admin-section-heading h2, .cosmetic-admin-section-heading h3 { font: 600 26px Alegreya, Georgia, serif; color: var(--text); margin: 0; }
+.cosmetic-admin-form { display: flex; flex-direction: column; gap: 20px; }
+.cosmetic-admin-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.cosmetic-admin-fields .is-wide { grid-column: 1/-1; }
+.cosmetic-admin-form label, .cosmetic-admin-fields label, .cosmetic-admin-search, .cosmetic-admin-user-search { display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--muted); }
+.cosmetic-admin-form :is(input:not([type=checkbox]),select,textarea), .cosmetic-admin-fields :is(input,select), .cosmetic-admin-search input { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 3px; background: var(--stage); color: var(--text); padding: 10px 12px; }
+.cosmetic-admin-form input[type=checkbox] { accent-color: var(--accent); }
+.cosmetic-admin-form input:disabled, .cosmetic-admin-form select:disabled { opacity: .65; }
+.cosmetic-admin-hint { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0; }
+.cosmetic-admin-events { border-top: 1px solid var(--line); margin-top: 20px; }
+.cosmetic-admin-event { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 20px; border-bottom: 1px solid var(--line); }
+.cosmetic-admin-event h3 { margin: 7px 0; color: var(--text); font: 600 24px Alegreya,Georgia,serif; }
+.cosmetic-admin-event p { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 6px 0; max-width: 680px; }
+.cosmetic-admin-event small, .cosmetic-admin-state { font: 10px/1.6 'IBM Plex Mono',monospace; color: var(--muted); }
+.cosmetic-admin-state { color: var(--accent); text-transform: uppercase; }
+.cosmetic-admin-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cosmetic-admin-actions button, .cosmetic-admin-section-heading button, .admin-heading > button, .cosmetic-admin-group-footer button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; }
+.cosmetic-admin-group { padding: 18px; border: 1px solid var(--line); border-radius: 4px; min-width: 0; }
+.cosmetic-admin-group legend { padding-inline: 8px; font: 600 21px Alegreya,Georgia,serif; color: var(--text); }
+.cosmetic-admin-item-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; max-height: 320px; overflow-y: auto; padding: 3px; margin-top: 18px; }
+.cosmetic-admin-item-grid.is-library { max-height: none; }
+.cosmetic-admin-form .cosmetic-admin-item, .cosmetic-admin-item { display: flex; flex-direction: row; align-items: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 3px; color: var(--text); background: var(--surface); }
+.cosmetic-admin-item.is-selected { border-color: var(--accent); background: var(--stage); }
+.cosmetic-admin-item > img { object-fit: contain; width: 64px; height: 64px; flex-shrink: 0; }
+.cosmetic-admin-item > span { min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+.cosmetic-admin-item input { margin-right: 7px; }
+.cosmetic-admin-item small { display: block; font-size: 10px; color: var(--muted); margin-top: 4px; }
+.cosmetic-admin-group-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: var(--muted); font-size: 12px; gap: 12px; }
+.cosmetic-admin-recipients ul, .cosmetic-admin-user-search ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.cosmetic-admin-recipients li { display: flex; gap: 12px; align-items: center; min-height: 40px; font-size: 12px; overflow-wrap: anywhere; }
+.cosmetic-admin-recipients li button { min-width: 40px; min-height: 40px; }
+.cosmetic-admin-user-search li button { width: 100%; text-align: left; padding: 10px; min-height: 44px; background: var(--stage); }
+.cosmetic-admin-grant-preview { width: 160px; height: 160px; object-fit: contain; align-self: flex-start; border-radius: 3px; }
+.cosmetic-admin-notice { padding: 14px 18px; border-left: 2px solid var(--accent); background: var(--stage); color: var(--text); font-size: 13px; }
+@media(max-width:760px) { .cosmetic-admin-item-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .cosmetic-admin-event { align-items: flex-start; flex-direction: column; } }
+@media(max-width:480px) { .cosmetic-admin-fields { grid-template-columns: minmax(0,1fr); } .cosmetic-admin-item-grid { grid-template-columns: minmax(0,1fr); } .cosmetic-admin-section-heading { flex-wrap: wrap; } .cosmetic-admin-group { padding: 12px; } }

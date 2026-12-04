@@ -19,6 +19,7 @@ const PAGES: [path: string, file: string][] = [
   ['account', 'pages/AccountPage.tsx'],
   ['admin', 'pages/AdminDashboardPage.tsx'],
   ['admin/ranks', 'pages/AdminRanksPage.tsx'],
+  ['admin/cosmetics', 'pages/AdminCosmeticsPage.tsx'],
   ['admin/reports', 'pages/AdminReportsPage.tsx'],
 ]
 

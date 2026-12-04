@@ -1,6 +1,6 @@
 import { Navigate, Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Award, BadgeCheck, Flag, History, LockKeyhole, ShieldCheck, UserPlus } from 'lucide-react'
+import { ArrowRight, Award, BadgeCheck, Flag, Gift, History, LockKeyhole, ShieldCheck, UserPlus } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
@@ -75,6 +75,11 @@ export function AdminDashboardPage() {
                       <h2>{t('admin_reports_title')}</h2>
                       <p>{t('admin_hub_reports_description')}</p>
                     </span>
+                    <span className="admin-tool-open">{t('admin_hub_open')}<ArrowRight size={15} aria-hidden="true" /></span>
+                  </Link>
+                  <Link className="admin-tool" to={`/${prefix}admin/cosmetics`}>
+                    <span className="admin-tool-icon"><Gift size={22} aria-hidden="true" /></span>
+                    <span><h2>{t('cosmetic_admin_heading')}</h2><p>{t('cosmetic_admin_intro')}</p></span>
                     <span className="admin-tool-open">{t('admin_hub_open')}<ArrowRight size={15} aria-hidden="true" /></span>
                   </Link>
                 </div>
