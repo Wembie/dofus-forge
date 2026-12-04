@@ -25,5 +25,11 @@ function main() {
 }
 
 if (process.argv[1]?.endsWith('sync-game-classes.ts')) {
-  try { main() } catch { console.error('Class allowlist sync failed. Check the one-time catalog migration, official snapshot and database connection.'); process.exitCode = 1 }
+  try { main() } catch (error) {
+    console.error('Class allowlist sync failed. Check the one-time catalog migration, official snapshot and database connection.')
+    console.error(error instanceof Error ? error.message : error)
+    const stderr = (error as { stderr?: Buffer | string })?.stderr
+    if (stderr) console.error(stderr.toString())
+    process.exitCode = 1
+  }
 }
