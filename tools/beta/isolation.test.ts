@@ -34,13 +34,13 @@ describe('production and beta boundaries', () => {
     expect(read('scripts/build-beta.ts')).toContain("resolve(root, 'tools/beta/rust-optimizer')")
     expect(read('scripts/build-beta.ts')).toContain("resolve(root, 'tools/beta/data/wasm')")
     const production = read('rust-optimizer/src/forge.rs') + read('rust-optimizer/src/optimizer_types.rs') + read('rust-optimizer/src/lib.rs')
-    // identity_id/forge_runes/forge_pro_runes/stat_caps/dofus_id (step 3a) and
-    // the caps/primordial-set real-logic fusion itself — SetGrant/eval_caps/
-    // item_stat_caps (step 3b) — are now in production too: inert, since
-    // nothing sends stat_caps/dofus_id until the version gate opens (TS side,
-    // still to come). identity_id-based equality and the Dracorunas-specific
-    // forge_runes/forge_pro_runes/forge_locked logic (step 3c) are not fused
-    // yet and still belong only to beta.
+    // identity_id/forge_runes/forge_pro_runes/forge_locked/stat_caps/dofus_id
+    // (step 3a), the caps/primordial-set fusion — SetGrant/eval_caps/
+    // item_stat_caps (step 3b) — and the Dracorunas-specific identity_id
+    // equality/required_identity/variant_values fusion (step 3c) are now all
+    // in production too: still inert, since nothing sends these wire fields
+    // until the version gate opens (TS side — src/features/optimizer/
+    // dracoCatalog.ts builds them, gated on dracoforgeGateOpen()).
     for (const extension of ['tools/beta']) expect(production).not.toContain(extension)
     expect(read('tools/beta/rust-optimizer/src/optimizer_types.rs')).toContain('stat_caps')
     expect(read('tools/beta/rust-optimizer/src/optimizer_types.rs')).toContain('forge_pro_runes')
