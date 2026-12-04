@@ -117,7 +117,13 @@ jobs:
       - name: Commit data update
         if: steps.changes.outputs.changed == 'true'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          # GH_ADMIN_PAT (a repo-admin's fine-grained PAT, Contents: read/write)
+          # lets this push bypass the main branch's rulesets via their admin-role
+          # exemption — github.token pushes as the github-actions[bot] actor,
+          # which those rulesets don't exempt on a personal-account repo (no
+          # "GitHub Actions app" bypass actor there). Falls back to github.token
+          # so this step still degrades predictably if the secret isn't set.
+          GITHUB_TOKEN: ${{ secrets.GH_ADMIN_PAT || github.token }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
