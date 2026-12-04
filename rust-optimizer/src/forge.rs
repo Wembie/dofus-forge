@@ -3943,7 +3943,7 @@ mod tests {
 
     #[test]
     fn set_tier_caps_apply_only_the_active_tier() {
-        let pieces = vec![
+        let pieces = [
             item(1, "hat", Some(9), vec![effect("MP", 3), effect("Range", 5)]),
             item(2, "cape", Some(9), vec![]),
             item(3, "amulet", Some(9), vec![]),
@@ -3975,7 +3975,7 @@ mod tests {
         // The Dofus's combat passive (here Wisdom) is the same bonus whether it
         // comes from the item itself (physically worn) or the set's grant
         // (2pc, Dofus left off) — it must total once, never zero, never twice.
-        let pieces = vec![
+        let pieces = [
             item(1, "hat", Some(1122), vec![]),
             item(2, "cape", Some(1122), vec![]),
             item(3, "amulet", Some(1122), vec![]),
@@ -4006,7 +4006,7 @@ mod tests {
     fn physically_equipping_the_primordial_dofus_never_double_counts_its_native_stat_even_with_a_three_piece_tier() {
         // Real set 1121 / Dofus 7754. Its own three-piece tier carries both the
         // native AP (shared with the two-piece tier) and one extra AP.
-        let pieces = vec![
+        let pieces = [
             item(1, "hat", Some(1121), vec![]),
             item(2, "cape", Some(1121), vec![]),
             item(3, "amulet", Some(1121), vec![]),
