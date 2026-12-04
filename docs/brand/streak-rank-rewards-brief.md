@@ -193,3 +193,8 @@ la MISMA técnica ink-and-watercolor del resto de Forge.
 - Nada que afecte stats del juego ni La Forjadora — puramente cosmético,
   como ya se decidió (ver `docs/MEMBERSHIP_DESIGN.md`, retirado, y
   `docs/ROADMAP.md` M188).
+
+
+## Colecciones de eventos
+
+Las rachas conservan sus hitos y recompensas. Las ediciones por evento usan inventario y horario propios: no se desbloquean por récord de racha. Navidad 2026 añade Kerubim y Evangelyne navideños, con un retrato y un banner a elegir independientemente y un marco común. Idea de elección: Isa. Ver [reglas, arte y extensión del catálogo](event-cosmetics/README.md).
