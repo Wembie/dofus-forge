@@ -290,7 +290,8 @@ Marcar con `[x]` cuando se complete.
   - [x] Candado de versión (`src/data/versionGate.ts` + tests) — base para todo lo demás, sin ningún caller todavía.
   - [x] Red de seguridad de efectos sin mapear extendida al pipeline de producción (`scripts/check-unmapped-effects.ts`, step no bloqueante en `update-data.yml`).
   - [x] Motor puro (`src/engine/dracorunes.ts`, `primordial.ts` nuevos; topes en `stats.ts` y pasivos en `passives.ts` existentes) — gateado, byte-a-byte igual que hoy mientras el candado no abre; tests propios con el candado forzado abierto y cerrado.
-  - [ ] Unión de campos aditivos en el crate Rust único (`rust-optimizer/src/optimizer_types.rs`, `forge.rs`), sin crear un segundo crate ni usar `#[cfg]`.
+  - [x] Campos aditivos de catálogo en el crate Rust único (`identity_id`, `forge_runes`, `forge_pro_runes`, `forge_locked`, `stat_caps` en `CatalogItem`; `dofus_id` en `CatalogSet`) — inertes, nada los lee todavía; 77 tests + build wasm sin cambios.
+  - [ ] Fusión real en `Forge::new`/`evaluate_worn` (`forge.rs`): igualdad por `identity_id` en vez de `ankama_id` en los ~10 puntos que lo necesitan (dedup de variantes, slots requeridos/bloqueados, anillos duplicados), `SetGrant` (Dofus primordial a nivel Rust) y `eval_caps` dinámico por combinación equipada — el único punto de mezcla real, no copia.
   - [ ] Store y UI: pestaña Dracorunas en `RuneModal` (su prop `extraTab` ya existe sin usar en ningún caller), integración con la Forjadora, aviso de Belíade parcial reutilizando `.beta-notice`.
   - [ ] Reescribir `tools/beta/isolation.test.ts` para afirmar que el candado se abre exactamente en 3.8.0.0 y se mantiene abierto después, en vez de que el código beta no se filtra a producción.
   - [ ] Confirmar en el dashboard de Cloudflare que el deploy a producción ocurre automáticamente en cada push a `main` (integración nativa, no verificable desde el repo).

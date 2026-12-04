@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.40] · 2026-12-03
+- Rust optimizer (La Forjadora): the catalog wire types (`CatalogItem`, `CatalogSet`) now carry the Dofus 3.8 fields (`identity_id`, `forge_runes`, `forge_pro_runes`, `forge_locked`, `stat_caps`, `dofus_id`) alongside the existing ones, all optional and unused by the engine for now. Fully inert — the 77-test Rust suite and the wasm release build are unchanged; nothing is wired to read these fields yet
+
 ## [0.4.39] · 2026-12-03
 - Ground work for Dofus 3.8's live launch (expected 2026-12-08): the AP/MP/Range/Summons caps, primordial-set mechanics and Dracorunas engine logic now live in the main codebase, gated behind a single version check (`src/data/versionGate.ts`) that stays closed until the game catalog itself reaches 3.8. Fully inert today — verified byte-identical to the previous engine behavior; nothing changes for players until Ankama's own data update flips the gate automatically
 - New safety net in the hourly data-refresh pipeline: `scripts/check-unmapped-effects.ts` flags any item/set effect stat the engine doesn't recognize yet, so a future game update shows up as a visible warning instead of being silently miscalculated
