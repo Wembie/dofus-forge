@@ -29,6 +29,21 @@ describe('unmappedEffectStats', () => {
     const items = [{ effects: [{ stat: 'New Stat' }] }, { effects: [{ stat: 'New Stat' }] }]
     expect(unmappedEffectStats(items)).toEqual(['New Stat'])
   })
+
+  it('does not flag a weapon attack-range effect identified by effect_id', () => {
+    const items = [{ slot: 'weapon', effects: [{ stat: 'Water steal', effect_id: 203 }, { stat: 'Neutral heals', effect_id: 278 }] }]
+    expect(unmappedEffectStats(items)).toEqual([])
+  })
+
+  it('does not flag a weapon attack-range effect name with no effect_id (legacy fallback)', () => {
+    const items = [{ slot: 'weapon', effects: [{ stat: 'Water steal' }] }]
+    expect(unmappedEffectStats(items)).toEqual([])
+  })
+
+  it('still flags the same stat name on a non-weapon item', () => {
+    const items = [{ slot: 'hat', effects: [{ stat: 'Water steal', effect_id: 203 }] }]
+    expect(unmappedEffectStats(items)).toEqual(['Water steal'])
+  })
 })
 
 describe('unmappedSetEffectStats', () => {
