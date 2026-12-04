@@ -104,10 +104,14 @@ jobs:
           # splicing it into a shell string via a workflow template expression
           # let bash interpret those as command substitution and broke the
           # whole script (e.g. a backtick-wrapped path ran as a command).
+          # Discord embed descriptions cap at 4096 chars; the changelog section
+          # for a version with several merged entries can exceed that (e.g.
+          # 0.4.39 at 4927 chars caused a 400 here). Truncate with a link back
+          # to the full notes instead of failing the whole release job.
           jq -n \
             --arg title "$RELEASE_TITLE" \
             --rawfile desc release_notes.txt \
             --arg url "$RELEASE_URL" \
-            '{embeds: [{title: $title, description: $desc, url: $url, color: 13148498}]}' \
+            '{embeds: [{title: $title, description: (if ($desc | length) > 4000 then ($desc[0:4000] + "…\n\n[Ver notas completas](" + $url + ")") else $desc end), url: $url, color: 13148498}]}' \
             > payload.json
           curl -sf -H "Content-Type: application/json" -d @payload.json "$DISCORD_WEBHOOK_URL"
