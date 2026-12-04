@@ -125,6 +125,11 @@ describe('computeStats — empty build', () => {
     expect(s.earthResPercent).toBe(0)
   })
 
+  it('caps stays undefined while the Dofus 3.8 gate is closed (today\'s real game version)', () => {
+    const s = computeStats(emptyBuild())
+    expect(s.caps).toBeUndefined()
+  })
+
   it('HP = base at level 1 (55)', () => {
     const s = computeStats(emptyBuild({ level: 1 }))
     expect(s.maxHp).toBe(55)

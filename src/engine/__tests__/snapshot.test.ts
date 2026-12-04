@@ -56,6 +56,34 @@ describe('sanitizeSnapshot', () => {
   })
 })
 
+describe('sanitizeSnapshot: Dracorunas', () => {
+  it('keeps a valid conversion and drops a malformed or unrecognized one', () => {
+    const snap = sanitizeSnapshot({
+      v: 1,
+      dr: {
+        hat: { i: 30, k: 'element', f: 'earth', t: 'air' },
+        cape: { i: 31, k: 'ivory', f: 'earth', t: 'neutral' },
+        amulet: { i: 32, k: 'ebony' },
+        ring1: { i: 33, k: 'element', f: 'earth', t: 'earth' }, // same element
+        ring2: { i: -1, k: 'ebony' }, // bad item id
+        belt: 'nope',
+      },
+    })!
+    expect(snap.dr).toEqual({
+      hat:    { i: 30, k: 'element', f: 'earth', t: 'air' },
+      cape:   { i: 31, k: 'ivory', f: 'earth', t: 'neutral' },
+      amulet: { i: 32, k: 'ebony' },
+    })
+  })
+
+  it('keeps only real slot ids (no __proto__ or junk keys)', () => {
+    const raw = JSON.parse('{"v":1,"dr":{"__proto__":{"i":1,"k":"ebony"},"hat":{"i":30,"k":"ebony"}}}')
+    const snap = sanitizeSnapshot(raw)!
+    expect(Object.keys(snap.dr!)).toEqual(['hat'])
+    expect(Object.getPrototypeOf(snap.dr)).toBe(Object.prototype)
+  })
+})
+
 describe('sanitizeSnapshot: combat passives', () => {
   it('keeps valid passive settings and drops unknown or out-of-range ones', () => {
     const snap = sanitizeSnapshot({ v: 1, p: { '739.0': 50, '1.0': 2, '18043.0': 'x' } })!

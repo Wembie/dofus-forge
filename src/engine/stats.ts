@@ -1,6 +1,9 @@
 import type { BuildInput, StatBlock, ItemEffect, EquippedItem } from './types.ts'
 import { pointCost, statBudget, SCROLL_BONUS } from './characteristics.ts'
 import { STAT_MAP, IGNORED_STATS, WEAPON_ATTACK_IDS } from './statMap.ts'
+import { dracoforgeGateOpen } from '../data/versionGate.ts'
+import { primordialStatsInput } from './primordial.ts'
+import { DEFAULT_CAPS, effectCaps } from './statCaps.ts'
 
 // Fallback name-based filter for legacy JSON without effect_id. Steal
 // variants included too — a weapon's elemental/neutral attack can be a
@@ -115,23 +118,29 @@ export function itemStatEffects(item: Pick<EquippedItem, 'slot' | 'effects'>): I
  * Pure function — no side effects, no React imports.
  */
 export function computeStats(input: BuildInput): StatBlock {
+  // Dofus 3.8+: a primordial set's tier-2 bonus duplicates its linked Dofus's
+  // own stat when both are worn — subtract the overlap before aggregating.
+  // Byte-identical to `input` before 3.8, since the gate stays closed.
+  const effectiveInput = dracoforgeGateOpen() ? primordialStatsInput(input) : input
+
   const block = emptyStatBlock()
 
   // 1. Base AP/MP/Pods (+ Dofus 2: +1 AP bonus at level 100)
-  block.ap   = BASE_AP + (input.level >= 100 ? 1 : 0)
+  block.ap   = BASE_AP + (effectiveInput.level >= 100 ? 1 : 0)
   block.mp   = BASE_MP
   block.pods = BASE_PODS
 
   // 2. Aggregate item effects (filter weapon attack ranges from weapon-slot items)
-  for (const item of input.items) applyEffects(block, itemStatEffects(item))
+  const itemEffects = effectiveInput.items.flatMap(item => itemStatEffects(item))
+  applyEffects(block, itemEffects)
 
   // 3. Aggregate set bonuses
-  const setBonuses = computeSetBonuses(input.items, input.sets)
+  const setBonuses = computeSetBonuses(effectiveInput.items, effectiveInput.sets)
   applyEffects(block, setBonuses)
 
   // 3.5. Rune effects (magesmithy bonuses added per item slot)
-  if (input.runeEffects) {
-    applyEffects(block, input.runeEffects)
+  if (effectiveInput.runeEffects) {
+    applyEffects(block, effectiveInput.runeEffects)
   }
 
   // 3.6. Generic "Damage" (all elements) adds to every elemental damage total —
@@ -144,7 +153,7 @@ export function computeStats(input: BuildInput): StatBlock {
   block.airDamage     += block.damage
 
   // 4. Characteristic points (allocated + scrolls)
-  const { allocated, scrolled } = input
+  const { allocated, scrolled } = effectiveInput
   block.vitality     += allocated.vitality     + (scrolled.vitality     ? SCROLL_BONUS : 0)
   block.wisdom       += allocated.wisdom       + (scrolled.wisdom       ? SCROLL_BONUS : 0)
   block.strength     += allocated.strength     + (scrolled.strength     ? SCROLL_BONUS : 0)
@@ -165,7 +174,7 @@ export function computeStats(input: BuildInput): StatBlock {
 
   // 6. Point budget accounting
 
-  block.pointsBudget = statBudget(input.level)
+  block.pointsBudget = statBudget(effectiveInput.level)
   block.pointsSpent  =
     pointCost('vitality',     allocated.vitality)     +
     pointCost('wisdom',       allocated.wisdom)       +
@@ -175,7 +184,7 @@ export function computeStats(input: BuildInput): StatBlock {
     pointCost('agility',      allocated.agility)
 
   // 7. HP (base + all vitality sources already summed in block.vitality)
-  block.maxHp = baseHp(input.level) + block.vitality
+  block.maxHp = baseHp(effectiveInput.level) + block.vitality
 
   // 8. Save raw values before caps (used for overcap display in StatsPanel)
   block.apRaw                = block.ap
@@ -187,11 +196,16 @@ export function computeStats(input: BuildInput): StatBlock {
   block.waterResPercentRaw   = block.waterResPercent
   block.airResPercentRaw     = block.airResPercent
 
-  // 8b. Official game caps (Dofus 3 hard limits)
-  block.ap       = Math.min(12,  block.ap)
-  block.mp       = Math.min(6,   block.mp)
-  block.range    = Math.min(6,   block.range)
-  block.summons  = Math.min(6,   block.summons)
+  // 8b. Official game caps (Dofus 3 hard limits). From 3.8, the game adds
+  // per-item/set "X Max." effects that can lower these below the defaults —
+  // never summed, the lowest found wins. Identical to today's hardcoded
+  // 12/6/6/6 before the gate opens, since no effect is ever read for it.
+  const caps = dracoforgeGateOpen() ? effectCaps([...itemEffects, ...setBonuses, ...(effectiveInput.runeEffects ?? [])]) : DEFAULT_CAPS
+  block.ap       = Math.min(caps.ap,      block.ap)
+  block.mp       = Math.min(caps.mp,      block.mp)
+  block.range    = Math.min(caps.range,   block.range)
+  block.summons  = Math.min(caps.summons, block.summons)
+  if (dracoforgeGateOpen()) block.caps = caps
   block.neutralResPercent = Math.min(50, block.neutralResPercent)
   block.earthResPercent   = Math.min(50, block.earthResPercent)
   block.fireResPercent    = Math.min(50, block.fireResPercent)

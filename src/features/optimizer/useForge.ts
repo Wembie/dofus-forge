@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useBuildStore, ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { useBuildStore, useDracorunes, ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { dracoforgeGateOpen } from '@/data/versionGate.ts'
+import { prepareDracoCatalog, normalizeDracoResult, type DracoBuildResult } from './dracoCatalog.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
 import { damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
@@ -199,6 +201,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const logIdRef     = useRef(0)
   // Items whose passive the current forge counts (marked on the result cards).
   const countedPassivesRef = useRef<ReadonlySet<number>>(new Set())
+  // Dofus 3.8 Dracorunas: synthetic-item-id -> real item + conversion map
+  // from the last lightForge() catalog expansion, consumed by loadBuild().
+  const dracoVariantsRef = useRef<ReturnType<typeof prepareDracoCatalog>['variants']>(new Map())
   // Debounced: every keystroke in a minimum / ley / cap field is a config
   // change. The unmount flush keeps the last edit when the modal closes
   // inside the debounce window.
@@ -449,6 +454,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit) : null
     const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), petBonuses }
     const base = { selectedClass, level, allocated, scrolled, equipped, runes: Object.fromEntries(Object.entries(runes).map(([slot, map]) => [slot, flattenRunes(map)])) }
+    // Dofus 3.8 Dracorunas: inert until the gate opens — expands the catalog
+    // with synthetic forged variants so the search can pick one automatically.
+    const draco = dracoforgeGateOpen() && config.dracorunes ? prepareDracoCatalog(wire, equipment, sets, base, useDracorunes.getState().applied) : null
+    dracoVariantsRef.current = draco?.variants ?? new Map()
+    const wireConfig = draco?.config ?? wire
+    const wireItems  = draco?.items  ?? equipment
+    const wireSets   = draco?.sets   ?? sets
+    const wireBase   = draco?.base   ?? base
     reportsRef.current = Array(count).fill(null)
     bestRef.current = { score: -Infinity, generation: 0 }
     plateauRef.current = { score: -Infinity, at: performance.now() }
@@ -494,7 +507,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
         }
       }
       const seed = crypto.getRandomValues(new Uint32Array(1))[0]
-      worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds })
+      worker.postMessage({ type: 'init', config: wireConfig, items: wireItems, sets: wireSets, base: wireBase, seed, seedBuilds })
       workersRef.current.push(worker)
     }
     setPhase('forging')
@@ -505,7 +518,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setPhase('order')
   }
 
-  function loadBuild(result: BuildResult) {
+  function loadBuild(rawResult: BuildResult) {
+    // Dofus 3.8 Dracorunas: maps the search's synthetic forged-item ids back
+    // to the real items (inert when dracoVariantsRef is empty, pre-gate).
+    const result: DracoBuildResult = dracoVariantsRef.current.size
+      ? normalizeDracoResult(rawResult, dracoVariantsRef.current)
+      : rawResult
     // Combat-only effects travel to the planner even though they do not
     // contribute to the order's stat goals. Explicit zeros clear old settings.
     const passives = config.passives === 'off' ? undefined : passiveStateFor(
@@ -515,6 +533,16 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     )
     loadForgeResult(result, config.lockedSlots, passives)
     if (result.petBonus) useBuildStore.getState().setLegendaryBonus(result.petBonus.id, result.petBonus.value)
+    if (result.dracorunes && Object.keys(result.dracorunes).length) {
+      const locked = config.lockedSlots
+      const applied = Object.fromEntries(
+        Object.entries(useDracorunes.getState().applied).filter(([slot]) => locked.has(slot as SlotId)),
+      )
+      for (const [slot, conversion] of Object.entries(result.dracorunes)) {
+        if (!locked.has(slot as SlotId) && result.equipped[slot as SlotId] === conversion.itemId) applied[slot] = conversion
+      }
+      useDracorunes.setState({ applied })
+    }
     handleClose()
   }
 

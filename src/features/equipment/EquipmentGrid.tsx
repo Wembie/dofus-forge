@@ -4,7 +4,7 @@ import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
-import { useBuildStore, ALL_SLOTS, PRYSMA_SLOT } from '@/store/buildStore.ts'
+import { useBuildStore, useDracorunes, ALL_SLOTS, PRYSMA_SLOT } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { SLOT_CONFIGS, type SlotConfig } from './slotConfig.ts'
 import { SetBonusesPanel } from './SetBonusesPanel.tsx'
@@ -13,12 +13,16 @@ import { OPEN_SLOT_EVENT } from './openSlot.ts'
 import { ItemCard } from './ItemCard.tsx'
 import { isExoticKey } from '@/engine/runes.ts'
 import { legendaryBonusOf, legendaryEligible } from '@/engine/petLegendary.ts'
+import { dracoforgeGateOpen } from '@/data/versionGate.ts'
+import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
+import { FORGEABLE_SLOTS } from './transcendence.ts'
 
 // Lazy: these only mount once the user opens them (catalog, runes, set
 // detail), so they don't need to be in the eager bundle — combined
 // ~90 KB moved out of the initial payload.
 const ItemCatalog    = lazy(() => import('./ItemCatalog.tsx').then(m => ({ default: m.ItemCatalog })))
 const RuneModal      = lazy(() => import('./RuneModal.tsx').then(m => ({ default: m.RuneModal })))
+const DracorunesTab  = lazy(() => import('./DracorunesTab.tsx').then(m => ({ default: m.DracorunesTab })))
 const SetDetailModal = lazy(() => import('./SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
 const CharacterStage = lazy(() => import('@/components/CharacterStage.tsx').then(m => ({ default: m.CharacterStage })))
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
@@ -112,6 +116,12 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   const legendaryBonus  = useBuildStore(s => slotId === 'companion' ? s.legendaryBonus : null)
   const legendary       = useMemo(() => legendaryAbility(t, legendaryBonus), [t, legendaryBonus])
   const forgePinned     = useForgePicks(s => item != null && s.required.includes(item.ankama_id))
+  const dracoApplied    = useDracorunes(s => s.applied[slotId])
+  const equipment       = useDataStore(s => s.equipment)
+  const dracoActive     = dracoforgeGateOpen() && item != null && dracoApplied?.itemId === item.ankama_id
+  const dracoIcon       = dracoActive ? equipment?.find(it => it.ankama_id === DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
+  const dracoEffects    = dracoActive ? transformDracorune(item!, slotRunes ?? {}, dracoApplied!.rune) : null
+  const cardItem        = dracoEffects ? { ...item!, effects: dracoEffects } : item
 
   const [hovered, setHovered]   = useState(false)
   const [transition, setTransition] = useState<SlotTransition>({ item, sequence: 0 })
@@ -225,9 +235,10 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
         {wide && (
           <span className="slot-copy">
             <small>{slotLabel}</small>
-            <span className={activeRunes.length > 0 ? 'has-runes' : undefined}>{item ? item.name : t('empty_slot')}</span>
-            {item && activeRunes.length > 0 && (
+            <span className={(activeRunes.length > 0 || dracoActive) ? 'has-runes' : undefined}>{item ? item.name : t('empty_slot')}</span>
+            {item && (activeRunes.length > 0 || dracoActive) && (
               <span className="slot-runes" aria-hidden="true">
+                {dracoActive && dracoIcon && <img src={dracoIcon} alt="" width={14} height={14} className="is-draco" />}
                 {activeRunes.slice(0, 5).map(([stat]) => {
                   const url = runeKeyIconUrl(stat)
                   return url ? <img key={stat} src={url} onError={runeIconFallback(stat)} alt="" width={14} height={14} className={isExoticKey(stat) ? 'is-exotic' : undefined} /> : null
@@ -275,9 +286,9 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
               : { left: '50%', transform: 'translateX(-50%)', bottom: '100%', marginBottom: 8 })
           }}
         >
-          <ItemCard item={item} runes={slotRunes} forjamagoName={forjamagoName} weaponTransform={weaponTransform}
+          <ItemCard item={cardItem!} runes={slotRunes} forjamagoName={forjamagoName} weaponTransform={weaponTransform}
             set={setName ? { name: setName, count: setCount ?? 0, max: setMax ?? 0, nextBonus } : undefined}
-            legendary={legendary} />
+            legendary={legendary} dracoApplied={dracoActive ? (dracoIcon ?? null) : undefined} />
         </div>
       )}
     </div>
@@ -367,6 +378,7 @@ export function EquipmentGrid() {
 
   const [openSlot, setOpenSlot] = useState<{ config: SlotConfig; id: SlotId } | null>(null)
   const [runeSlot, setRuneSlot] = useState<SlotId | null>(null)
+  const dracoApplied = useDracorunes(s => runeSlot ? s.applied[runeSlot] : undefined)
   const [sheetSlot, setSheetSlot] = useState<SlotId | null>(null)
   // A slot opened from outside (number keys): its sheet, or the catalog when empty.
   const openRef = useRef<(id: SlotId) => void>(() => {})
@@ -519,6 +531,7 @@ export function EquipmentGrid() {
         const set = getSetProps(id)
         return (
           <ItemSheet
+            slotId={id}
             slotLabel={t(slotTKey(id))}
             slotRunes={runes[id]}
             item={getItem(id)!}
@@ -540,6 +553,18 @@ export function EquipmentGrid() {
             slotId={runeSlot}
             item={getItem(runeSlot)!}
             onClose={() => setRuneSlot(null)}
+            extraTab={dracoforgeGateOpen() && FORGEABLE_SLOTS.has(runeSlot) ? {
+              label: t('beta_tab_dracorunes'),
+              locked: dracoApplied?.itemId === getItem(runeSlot)!.ankama_id,
+              icon: dracoApplied?.itemId === getItem(runeSlot)!.ankama_id
+                ? equipMap.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied.rune)])?.image_url
+                : undefined,
+              content: (
+                <Suspense fallback={null}>
+                  <DracorunesTab slotId={runeSlot} />
+                </Suspense>
+              ),
+            } : undefined}
           />
         </Suspense>
       )}

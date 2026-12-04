@@ -43,6 +43,22 @@
   font-size: 12px;
   color: var(--muted);
 }
+.runes-head-draco {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+.runes-head-draco img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
 .view-switch-control {
   display: flex;
   margin-left: auto;
@@ -425,4 +441,242 @@
   .runes {
     padding: 12px 14px 18px;
   }
+}
+
+/* Dracorunas (Dofus 3.8) tab — reuses the magesmithy modal's own tokens. */
+.beta-draco-intro,
+.beta-draco-piece-note {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.beta-draco-help {
+  margin: 16px 0 22px;
+}
+.beta-draco-help summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  cursor: pointer;
+}
+.beta-draco-help ol {
+  list-style: decimal;
+  padding: 12px 0 0 24px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.beta-draco-help p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.beta-notice {
+  padding: 12px;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  margin: 16px 0;
+}
+.beta-draco-step {
+  min-width: 0;
+  margin: 22px 0;
+  padding: 0;
+  border: 0;
+}
+.beta-draco-step legend,
+.beta-draco-preview h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.beta-draco-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.beta-draco-choice {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 78px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.beta-draco-choice.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.beta-draco-choice:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.beta-draco-choice img {
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.beta-draco-choice span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.beta-draco-choice strong {
+  font-size: 13px;
+  display: block;
+}
+.beta-draco-choice small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.beta-draco-choice input {
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.beta-controls {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.beta-controls-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.beta-controls-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.beta-controls-arrow {
+  flex-shrink: 0;
+  margin-top: 30px;
+  color: var(--muted);
+}
+.beta-draco-fixed-elem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+  font-size: 13px;
+  font-weight: 600;
+}
+.beta-draco-fixed-elem img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.beta-draco-applied {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  margin: 20px 0;
+}
+.beta-draco-applied svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--accent);
+}
+.beta-draco-applied strong {
+  font-size: 14px;
+}
+.beta-draco-applied p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.beta-rune-description summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.beta-rune-description p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.beta-draco-preview {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.beta-draco-summary {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.beta-table-scroll {
+  overflow-x: auto;
+}
+.beta-draco-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.beta-draco-preview th,
+.beta-draco-preview td {
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 8px;
+}
+.beta-draco-preview td {
+  font-variant-numeric: tabular-nums;
+}
+.beta-draco-preview > .beta-table-scroll td:last-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+.beta-draco-preview details {
+  font-size: 12px;
+  color: var(--muted);
+}
+.beta-draco-preview details summary {
+  cursor: pointer;
+}
+.beta-draco-incompatible {
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 12px 14px;
+  border-left: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.beta-draco-actions {
+  margin-top: 22px;
+}
+.beta-draco-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.beta-draco-actions p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.beta-draco-weapon {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.beta-draco-weapon p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0;
 }

@@ -1,6 +1,6 @@
 import { startTransition, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Minus, Plus, Search, X } from "lucide-react";
+import { LockKeyhole, Minus, Plus, Search, X } from "lucide-react";
 import { useBuildStore, type SlotId } from "@/store/buildStore.ts";
 import type { AppItem } from "@/data/loaders.ts";
 import {
@@ -166,7 +166,7 @@ export function RuneModal({
   slotId: SlotId;
   item: AppItem;
   onClose: () => void;
-  extraTab?: { label: string; content: ReactNode; locked?: boolean };
+  extraTab?: { label: string; content: ReactNode; locked?: boolean; icon?: string | null };
 }) {
   const { t } = useTranslation(),
     b = useBuildStore(),
@@ -241,6 +241,12 @@ export function RuneModal({
             <span>
               {t("runes_slot_level", { slot: t(`slot_${slot}`), level: item.level })}
             </span>
+            {extraTab?.locked && (
+              <span className="runes-head-draco">
+                {extraTab.icon ? <img src={extraTab.icon} alt="" /> : <LockKeyhole size={12} aria-hidden="true" />}
+                {extraTab.label}
+              </span>
+            )}
           </p>
           {forgeable && (
             <div className="view-switch-control" role="tablist" aria-label={t("runes_kind")} onKeyDown={event => {

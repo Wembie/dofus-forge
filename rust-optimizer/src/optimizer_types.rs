@@ -29,6 +29,32 @@ pub struct CatalogItem {
     #[serde(default)]
     pub conditions: Option<Vec<CatalogCondition>>,
     pub set_id: Option<i64>,
+    /// Dofus 3.8 Dracorunas: the base item id a forged variant still shares
+    /// its identity with (equality, uniqueness and lock checks use this
+    /// instead of `ankama_id` once set). `None` pre-gate, same as today.
+    #[serde(default)]
+    pub identity_id: Option<i64>,
+    /// Transcendence runes this exact variant can still take after forging
+    /// (overrides the engine's own rune table for the item).
+    #[serde(default)]
+    pub forge_runes: Option<Vec<CatalogRune>>,
+    /// Pro forgemagie exo lines this exact variant can still take.
+    #[serde(default)]
+    pub forge_pro_runes: Option<Vec<CatalogRune>>,
+    /// A forged variant whose Dracorunas conversion blocked any further
+    /// forgemagie (the conservative lock in dracorunes.ts's `dracoruneIssue`).
+    #[serde(default)]
+    pub forge_locked: bool,
+    /// Dofus 3.8 hard caps this item enforces: [ap, mp, range, summons].
+    #[serde(default)]
+    pub stat_caps: Option<[i64; 4]>,
+}
+
+/// One transcendence rune or pro exo line a forged item variant still carries.
+#[derive(Debug, Clone, Deserialize)]
+pub struct CatalogRune {
+    pub stat: String,
+    pub value: i64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -36,6 +62,10 @@ pub struct CatalogSet {
     pub ankama_id: i64,
     pub items: Vec<i64>,
     pub bonuses: HashMap<String, Vec<ItemEffect>>,
+    /// Dofus 3.8 primordial sets: the Dofus item id this set grants once two
+    /// distinct pieces are worn (src/engine/primordial.ts's PRIMORDIAL_DOFUS).
+    #[serde(default)]
+    pub dofus_id: Option<i64>,
 }
 
 /// One Forge requirement: reach `goal` (deficits cost `weight` per missing

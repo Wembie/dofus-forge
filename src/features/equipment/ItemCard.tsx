@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { LockKeyhole } from 'lucide-react'
 import type { AppItem, AppCondition } from '@/data/loaders.ts'
 import { WEAPON_ATTACK_IDS, IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
@@ -20,6 +21,9 @@ export interface ItemCardProps {
    * (it isn't one — fetched item data never carries it), same spot the game
    * shows a legendary pet's spell right in its own tooltip. */
   legendary?: { name: string; text: string } | null
+  /** Set when `item.effects` already reflects an applied Dracorune conversion;
+   * its icon when the catalog has it, null once applied but still unresolved. */
+  dracoApplied?: string | null
 }
 
 /**
@@ -28,7 +32,7 @@ export interface ItemCardProps {
  * effects, magesmithy, set, conditions and lore. Flat and quiet; each section
  * is separated by a thin rule.
  */
-export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, legendary }: ItemCardProps) {
+export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, legendary, dracoApplied }: ItemCardProps) {
   const { t } = useTranslation()
   const all = item.effects.filter(e => !isIgnored(e.stat) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
   const isWeapon = item.slot === 'weapon' || item.ap_cost != null
@@ -69,6 +73,12 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
         <p className="item-card-name">{item.name}</p>
         <p className="item-card-meta">{t('level')} {item.level} · {item.type}</p>
         {set && <p className="item-card-set">{set.name} <span>{set.count}/{set.max}</span></p>}
+        {dracoApplied !== undefined && (
+          <p className="item-card-draco">
+            {dracoApplied ? <img src={dracoApplied} alt="" /> : <LockKeyhole size={12} aria-hidden="true" />}
+            <span>{t('beta_tab_dracorunes')}</span>
+          </p>
+        )}
       </header>
 
       {ability.length > 0 && (

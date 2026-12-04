@@ -21,7 +21,7 @@ describe('locales', () => {
   it('every literal t(\'key\') used in src exists in all four languages (or as plural forms)', () => {
     const keys = new Set<string>()
     for (const file of sourceFiles(join(ROOT, 'src'))) {
-      for (const m of readFileSync(file, 'utf8').matchAll(/\bt\(\s*['"]([a-z0-9_]+)['"]/g)) keys.add(m[1])
+      for (const m of readFileSync(file, 'utf8').matchAll(/\bt\(\s*['"]([a-z0-9_]+)['"]\s*(?=[,)])/g)) keys.add(m[1])
     }
     expect(keys.size).toBeGreaterThan(100)
     const missing: string[] = []

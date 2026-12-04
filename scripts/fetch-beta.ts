@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync } from '
 import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { checkedVersion } from './lib/safety.ts'
-import { STAT_MAP, IGNORED_STATS } from '../src/engine/statMap.ts'
+import { unmappedEffectStats } from './lib/unmappedEffects.ts'
 import type { AppItem, AppSet } from './lib/normalize.ts'
 import { CAP_KEYS } from '../tools/beta/stats.ts'
 
@@ -53,7 +53,7 @@ async function main() {
   const fingerprint = (item: AppItem) => JSON.stringify({ ...item, image_url: undefined, name: undefined, description: undefined })
   const previous = new Map(live.map(item => [item.ankama_id, item]))
   const previousSets = new Map(liveSets.map(set => [set.ankama_id, set]))
-  const knownUnknowns = new Set(live.flatMap(it => it.effects.map(e => e.stat)).filter(s => !STAT_MAP[s] && !IGNORED_STATS.has(s)))
+  const knownUnknowns = new Set(unmappedEffectStats(live))
   const changes = {
     betaVersion: version,
     liveVersion: read<{ gameVersion: string }>(resolve(root, 'public/data/version.json')).gameVersion,
@@ -65,7 +65,7 @@ async function main() {
     removedItems: live.filter(it => !beta.some(b => b.ankama_id === it.ankama_id)).map(it => ({ id: it.ankama_id, name: it.name })),
     addedSets: betaSets.filter(s => !previousSets.has(s.ankama_id)).map(s => ({ id: s.ankama_id, name: s.name })),
     changedSets: betaSets.filter(s => previousSets.has(s.ankama_id) && JSON.stringify({ items: s.items, bonuses: s.bonuses }) !== JSON.stringify({ items: previousSets.get(s.ankama_id)!.items, bonuses: previousSets.get(s.ankama_id)!.bonuses })).map(s => ({ id: s.ankama_id, name: s.name })),
-    newUnmappedEffects: [...new Set(beta.flatMap(it => it.effects.map(e => e.stat)).filter(s => !STAT_MAP[s] && !(s in CAP_KEYS) && !IGNORED_STATS.has(s) && !knownUnknowns.has(s)))],
+    newUnmappedEffects: unmappedEffectStats(beta, new Set([...Object.keys(CAP_KEYS), ...knownUnknowns])),
   }
   const catalogs = ['version.json', 'spells-version.json'].map(file => read<{ gameVersion: string }>(resolve(dir, file)).gameVersion)
   for (const lang of langs) {

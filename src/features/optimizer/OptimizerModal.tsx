@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { ALL_SLOTS, useBuildStore, type SlotId } from "@/store/buildStore.ts";
+import { dracoforgeGateOpen } from "@/data/versionGate.ts";
 import type { AppItem } from "@/data/loaders.ts";
 import { CHARACTERISTICS } from "@/engine/types.ts";
 import { ClassPicker } from "@/features/class-picker/ClassPicker.tsx";
@@ -1116,7 +1117,8 @@ function Rules({ forge }: { forge: ForgeState }) {
   const { t } = useTranslation();
   const { config, setConfig } = forge;
   const runesId = useId(),
-    exosId = useId();
+    exosId = useId(),
+    dracoId = useId();
   const [advanced, setAdvanced] = useState(config.intensity === "custom");
   // What the selects show: the player's own settings, or the preset's, so the
   // first change starts from what is running now.
@@ -1385,6 +1387,20 @@ function Rules({ forge }: { forge: ForgeState }) {
           </div>
           )}
         </div>
+        {dracoforgeGateOpen() && (
+          <div className="fg-forge-group" role="group" aria-labelledby={dracoId}>
+            <h5 id={dracoId}>{t("beta_tab_dracorunes")}</h5>
+            <label className="fg-check">
+              <input
+                type="checkbox"
+                checked={config.dracorunes}
+                onChange={(e) => setConfig((c) => ({ ...c, dracorunes: e.target.checked }))}
+              />
+              {t("fg_dracorunes")}
+            </label>
+            <p className="fg-check-hint">{t("fg_dracorunes_hint")}</p>
+          </div>
+        )}
         <div className="fg-forge-group" role="group" aria-labelledby={exosId}>
           <h5 id={exosId}>{t("fg_forge_exos")}</h5>
         <div className="fg-inline">

@@ -86,7 +86,7 @@ La instalación leída es **3.8.5.9** (compilación del 30 de noviembre); el sna
 | Ébano | Acción 4083 con valor 70 en el cliente y ejemplos aportados del devblog: mayor línea positiva y penalizaciones conservadas. Los casos límite indicados abajo siguen abiertos. |
 | Bloqueo de forjamagia | Acción 4180 y descripciones de las seis runas. Store, UI e importaciones comprueban la conversión. La excepción del golpe neutro sigue disponible. |
 | Dracoruna imposible | Restricción presente en 11 objetos del snapshot API nuevo; bloqueada en la vista previa, al aplicar y en las variantes de la Forjadora. No aparecía en la pieza Boreal del cliente anterior. |
-| Sets primordiales | Dos piezas conceden las estadísticas y pasivos del Dofus asociado sin acumularlos con ese Dofus. Tiama pasa de duplicar 30 → 40 % crítico a conservar 30 %. Se mantiene el PA adicional de tres piezas. Regresiones JS, Rust y navegador. |
+| Sets primordiales | Dos piezas conceden las estadísticas y pasivos del Dofus asociado sin acumularlos con ese Dofus. Tiama pasa de duplicar 10 → 20 % crítico a conservar 10 % (corregido 2026-12-03: el dato real del snapshot es 10 %, no el 30 % citado antes). Se mantiene el PA adicional de tres piezas. Regresiones JS, Rust y navegador. |
 | Turquesa | El rango interno 1 registra el disparador y el rango 2 contiene el efecto acumulable hasta diez veces. El generador beta prioriza ese segundo efecto; el generador oficial conserva su selección. |
 | Pirólisis | Los datos nuevos corrigen la contradicción del rango 1 y cambian sus daños. Se conservan los valores publicados; el aviso solo aparece si existe una contradicción en los datos cargados. |
 
