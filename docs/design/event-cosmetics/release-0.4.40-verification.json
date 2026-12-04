@@ -1,0 +1,32 @@
+{
+  "release": "0.4.40",
+  "date": "2026-12-04",
+  "branch": "release/0.4.40-event-cosmetics",
+  "codeHead": "a7dd58e9ec7432f78d49b1380d56fcf6a8dd3e76",
+  "unit": {
+    "passed": 919,
+    "failed": 0,
+    "files": 117
+  },
+  "browser": {
+    "passed": 8,
+    "failed": 0,
+    "target": "0.4.40 compiled client and local production Worker"
+  },
+  "build": "passed",
+  "routeBudgets": {
+    "passed": 6,
+    "failed": 0
+  },
+  "lint": {
+    "errors": 0,
+    "existingWarnings": 23
+  },
+  "sourceSnapshot": "Runtime files and assets match the previously fully verified working copy; only trailing whitespace in the global controller was normalized.",
+  "historicalChangelogs": "0.4.39 and older entries match the source base exactly",
+  "base": "60bb16150c17fd11593be44ab0743bd75a5e2f05",
+  "devHeadObserved": "bf56f8caef5713d937eff958a3c6bec2dcaacac1",
+  "devBranchModifiedByTask": false,
+  "hostedMigrationsAppliedByTask": false,
+  "syncToDev": false
+}

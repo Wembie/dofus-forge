@@ -1,0 +1,50 @@
+{
+  "db": "event_cosmetic_checks_1796387473286",
+  "results": [
+    {
+      "suite": "admin_cosmetic_events.test.sql",
+      "assertions": 43
+    },
+    {
+      "suite": "build_game_origin.test.sql",
+      "assertions": 19
+    },
+    {
+      "suite": "build_game_origin_backfill.test.sql",
+      "assertions": 12
+    },
+    {
+      "suite": "cosmetic_events.test.sql",
+      "assertions": 45
+    },
+    {
+      "suite": "exclusive_rewards.test.sql",
+      "assertions": 19
+    },
+    {
+      "suite": "game_classes.test.sql",
+      "assertions": 10
+    },
+    {
+      "suite": "half_star_ratings.test.sql",
+      "assertions": 23
+    },
+    {
+      "suite": "profile_avatars.test.sql",
+      "assertions": 20
+    },
+    {
+      "suite": "profile_banners.test.sql",
+      "assertions": 20
+    },
+    {
+      "suite": "rls_isolation.test.sql",
+      "assertions": 14
+    },
+    {
+      "suite": "streak_capacity_admin.test.sql",
+      "assertions": 29
+    }
+  ],
+  "total": 254
+}
