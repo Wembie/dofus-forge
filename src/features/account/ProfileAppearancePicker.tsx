@@ -1,6 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Check, Image, Lock, Mars, Palette, Search, SlidersHorizontal, Sparkles, User, Users, Venus, X } from 'lucide-react'
+import { ArrowLeft, Check, Circle, Image, Lock, Mars, Palette, Search, SlidersHorizontal, Sparkles, User, Users, Venus, X } from 'lucide-react'
 import { Modal, normalizeSearch } from '@/ui'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { resolveClassName } from '@/features/class-picker/useClassName.ts'
@@ -8,17 +8,22 @@ import { AccountAvatar } from '@/features/builds/FollowListModal.tsx'
 import { AVATAR_HEAD_SLOTS, CLASS_AVATARS } from './classAvatars.ts'
 import { isProfileBannerUrl } from './profileBanners.ts'
 import { PROFILE_BANNER_OPTIONS as PROFILE_BANNERS, PROFILE_BANNER_GROUPS } from './profileAppearanceCatalog.ts'
-import { EXCLUSIVE_REWARDS, exclusiveRewardOf, type ExclusiveReward } from '@/features/profile/exclusiveRewards.ts'
+import { appearanceRewards, exclusiveRewardOf, type AppearanceReward as ExclusiveReward } from '@/features/profile/exclusiveRewards.ts'
+import { FrameGallery } from '@/features/cosmetics/FrameGallery.tsx'
+import { cosmeticFrames, cosmeticFrameOf, type FrameSelection } from '@/features/cosmetics/frames.ts'
+import { localizedText, useCosmeticAssets } from '@/features/cosmetics/assets.ts'
+import type { OwnedCosmetic } from '@/features/cosmetics/api.ts'
+import { SourceFilter, type CosmeticSource } from '@/features/cosmetics/SourceFilter.tsx'
 import type { ExclusiveUnlock } from '@/features/profile/exclusiveUnlocks.ts'
 import { StreakFrame } from '@/features/profile/StreakFrame.tsx'
 import type { StreakFrameTier } from '@/features/profile/milestones.ts'
 import './profileAppearance.css'
 
-type Tab = 'avatars' | 'banners'
+type Tab = 'avatars' | 'banners' | 'frames'
 type Avatar = (typeof CLASS_AVATARS)[number]
 type Banner = (typeof PROFILE_BANNERS)[number]
 type Inspection = { kind: 'avatars'; art: Avatar } | { kind: 'banners'; art: Banner } | { kind: 'exclusive'; tab: Tab; art: ExclusiveReward }
-type Appearance = { avatar: string | null; banner: string | null; exclusiveAvatarSlug: string | null; exclusiveBannerSlug: string | null }
+type Appearance = { avatar: string | null; banner: string | null; exclusiveAvatarSlug: string | null; exclusiveBannerSlug: string | null } & FrameSelection
 
 export type ProfileAppearancePickerHandle = { openRewards: (slug?: string) => void }
 type Props = Appearance & {
@@ -30,24 +35,30 @@ type Props = Appearance & {
   disabled: boolean
   /** Per-slug unlock progress (`get_my_exclusive_unlocks`) — empty while signed out or still loading. */
   unlocks: ExclusiveUnlock[]
+  inventory?: OwnedCosmetic[]
   onChange: (appearance: Appearance) => void
 }
 
 const newestHead = Math.max(...AVATAR_HEAD_SLOTS)
 
-export function ProfileAppearancePicker({ ref, streakTier = null, username, displayName, bio, avatar, banner, exclusiveAvatarSlug, exclusiveBannerSlug, unlocks, disabled, onChange }: Props) {
+export function ProfileAppearancePicker({ ref, streakTier = null, username, displayName, bio, avatar, banner, exclusiveAvatarSlug, exclusiveBannerSlug, frameMode = 'auto', frameCosmeticId = null, inventory = [], unlocks, disabled, onChange }: Props) {
   const { t, i18n } = useTranslation()
   const id = useId()
+  const assets = useCosmeticAssets(s => s.items)
+  const EXCLUSIVE_REWARDS = appearanceRewards(assets)
+  const COSMETIC_FRAMES = cosmeticFrames(assets)
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('avatars')
-  const [draft, setDraft] = useState<Appearance>({ avatar, banner, exclusiveAvatarSlug, exclusiveBannerSlug })
-  const [queries, setQueries] = useState({ avatars: '', banners: '' })
+  const [draft, setDraft] = useState<Appearance>({ avatar, banner, exclusiveAvatarSlug, exclusiveBannerSlug, frameMode, frameCosmeticId })
+  const [queries, setQueries] = useState({ avatars: '', banners: '', frames: '' })
   const [classId, setClassId] = useState('all')
   const [gender, setGender] = useState('all')
   const [head, setHead] = useState('all')
   const [category, setCategory] = useState('all')
   const [onlyNew, setOnlyNew] = useState(false)
-  const [onlyExclusive, setOnlyExclusive] = useState(false)
+  const [source, setSource] = useState<CosmeticSource>('all')
+  const [availableOnly, setAvailableOnly] = useState(false)
+  const onlyExclusive = source !== 'all'
   const [inspection, setInspection] = useState<Inspection | null>(null)
   const [mobilePreview, setMobilePreview] = useState(false)
   const galleryRef = useRef<HTMLDivElement>(null)
@@ -58,29 +69,47 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   const avatarLabel = (a: Avatar) => t('account_avatar_option', { class: className(a.classId), gender: t('account_avatar_gender_look', { gender: t(`gender_${a.gender}`), number: a.headSlot }) })
   const bannerLabel = (b: Banner) => t(`profile_banner_location_${b.id}`)
   const query = normalizeSearch(queries[tab].trim())
-  const visibleAvatars = onlyExclusive ? [] : CLASS_AVATARS.filter(a => (classId === 'all' || a.classId === classId)
+  const filteredAvatars = CLASS_AVATARS.filter(a => (classId === 'all' || a.classId === classId)
     && (gender === 'all' || a.gender === gender) && (head === 'all' || String(a.headSlot) === head)
     && (!onlyNew || a.headSlot === newestHead) && normalizeSearch(className(a.classId)).includes(query))
-  const visibleBanners = onlyExclusive ? [] : PROFILE_BANNERS.filter(b => (category === 'all' || b.category === category)
+  const filteredBanners = PROFILE_BANNERS.filter(b => (category === 'all' || b.category === category)
     && (!onlyNew || b.isNew) && normalizeSearch(bannerLabel(b)).includes(query))
-  const count = tab === 'avatars' ? visibleAvatars.length : visibleBanners.length
+  const eligibleFor = (slug: string) => {
+    const unlock = unlocks.find(u => u.slug === slug)
+    return (tab === 'avatars' ? unlock?.avatarEligible : unlock?.bannerEligible) ?? unlock?.eligible ?? false
+  }
+  const filteredExclusives = EXCLUSIVE_REWARDS.filter(r => normalizeSearch(localizedText(r.name, i18n.language) || t(r.nameKey)).includes(query) && (!r.kinds || r.kinds.includes(tab === 'avatars' ? 'avatar' : 'banner')) && (!availableOnly || eligibleFor(r.slug)))
+  const filteredFrames = COSMETIC_FRAMES.filter(frame => normalizeSearch(localizedText(frame.name, i18n.language) || t(frame.nameKey)).includes(query) && (!availableOnly || inventory.some(i => i.id === frame.id && i.eligible)))
+  const frameMatches = filteredFrames.filter(frame => source === 'all' || (source === 'event' ? !!frame.eventSlug : !frame.eventSlug))
+  const classFiltersActive = tab === 'avatars' ? classId !== 'all' || gender !== 'all' || head !== 'all' : category !== 'all'
+  const visibleExclusives = filteredExclusives.filter(r => source === 'all' ? !classFiltersActive && !onlyNew : source === 'event' ? !!r.eventSlug : !r.eventSlug)
+  const visibleAvatars = onlyExclusive ? [] : filteredAvatars
+  const visibleBanners = onlyExclusive ? [] : filteredBanners
+  const sourceCounts = tab === 'frames' ? { all: filteredFrames.length, streak: filteredFrames.filter(f => !f.eventSlug).length, event: filteredFrames.filter(f => f.eventSlug).length }
+    : { all: (tab === 'avatars' ? filteredAvatars.length : filteredBanners.length) + (!classFiltersActive && !onlyNew ? filteredExclusives.length : 0), streak: filteredExclusives.filter(r => !r.eventSlug).length, event: filteredExclusives.filter(r => r.eventSlug).length }
+  const count = tab === 'frames' ? frameMatches.length : visibleExclusives.length + (tab === 'avatars' ? visibleAvatars.length : visibleBanners.length)
   const selectedAvatar = CLASS_AVATARS.find(a => a.url === draft.avatar)
   const selectedBanner = PROFILE_BANNERS.find(b => b.url === draft.banner)
   const selectedExclusiveAvatar = EXCLUSIVE_REWARDS.find(r => r.slug === draft.exclusiveAvatarSlug)
   const selectedExclusiveBanner = EXCLUSIVE_REWARDS.find(r => r.slug === draft.exclusiveBannerSlug)
   const changed = draft.avatar !== avatar || draft.banner !== banner
     || draft.exclusiveAvatarSlug !== exclusiveAvatarSlug || draft.exclusiveBannerSlug !== exclusiveBannerSlug
-  const unlockFor = (slug: string) => unlocks.find(u => u.slug === slug)
-  const exclusiveLabel = (r: ExclusiveReward) => t(r.nameKey)
+    || draft.frameMode !== frameMode || draft.frameCosmeticId !== frameCosmeticId
+  const unlockFor = (slug: string) => {
+    const unlock = unlocks.find(u => u.slug === slug)
+    return unlock ? { ...unlock, eligible: (tab === 'avatars' ? unlock.avatarEligible : unlock.bannerEligible) ?? unlock.eligible } : undefined
+  }
+  const exclusiveLabel = (r: ExclusiveReward) => localizedText(r.name, i18n.language) || t(r.nameKey)
   const inspectionUrl = (i: Inspection) => i.kind === 'exclusive' ? (i.tab === 'avatars' ? i.art.avatarPath : i.art.bannerPath) : i.art.url
   const inspectionLabel = (i: Inspection) => i.kind === 'avatars' ? avatarLabel(i.art) : i.kind === 'banners' ? bannerLabel(i.art) : exclusiveLabel(i.art)
-  const hasFilters = !!queries[tab] || onlyNew || onlyExclusive || (tab === 'avatars' ? classId !== 'all' || gender !== 'all' || head !== 'all' : category !== 'all')
+  const hasFilters = !!queries[tab] || onlyNew || onlyExclusive || availableOnly || (tab === 'avatars' ? classId !== 'all' || gender !== 'all' || head !== 'all' : category !== 'all')
 
   useImperativeHandle(ref, () => ({ openRewards(slug) {
     if (disabled) return
-    setOnlyExclusive(true)
+    setSource(EXCLUSIVE_REWARDS.some(r => r.slug === slug && r.eventSlug) ? 'event' : 'streak')
+    setAvailableOnly(false)
     setOnlyNew(false)
-    setQueries({ avatars: '', banners: '' })
+    setQueries({ avatars: '', banners: '', frames: '' })
     openGallery('avatars')
     const reward = EXCLUSIVE_REWARDS.find(r => r.slug === slug)
     if (reward) {
@@ -94,7 +123,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   }, [inspection])
 
   function openGallery(next: Tab) {
-    setDraft({ avatar, banner, exclusiveAvatarSlug, exclusiveBannerSlug })
+    setDraft({ avatar, banner, exclusiveAvatarSlug, exclusiveBannerSlug, frameMode, frameCosmeticId })
     setTab(next)
     setInspection(null)
     setMobilePreview(false)
@@ -110,7 +139,8 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   function navigateTabs(e: KeyboardEvent<HTMLButtonElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
     e.preventDefault()
-    const next = e.key === 'Home' ? 'avatars' : e.key === 'End' ? 'banners' : tab === 'avatars' ? 'banners' : 'avatars'
+    const tabs: Tab[] = ['avatars', 'banners', 'frames']
+    const next = e.key === 'Home' ? 'avatars' : e.key === 'End' ? 'frames' : tabs[(tabs.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : 2)) % 3]
     switchTab(next)
     document.getElementById(`${id}-${next}-tab`)?.focus()
   }
@@ -131,7 +161,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   function clearFilters() {
     setQueries(q => ({ ...q, [tab]: '' }))
     setOnlyNew(false)
-    setOnlyExclusive(false)
+    setSource('all'); setAvailableOnly(false)
     if (tab === 'avatars') { setClassId('all'); setGender('all'); setHead('all') } else setCategory('all')
   }
 
@@ -143,7 +173,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
         ? { ...d, avatar: null, exclusiveAvatarSlug: inspection.art.slug }
         : { ...d, banner: null, exclusiveBannerSlug: inspection.art.slug })
     } else {
-      setDraft(d => ({ ...d, [inspection.kind === 'avatars' ? 'avatar' : 'banner']: inspection.art.url }))
+      setDraft(d => inspection.kind === 'avatars' ? { ...d, avatar: inspection.art.url, exclusiveAvatarSlug: null } : { ...d, banner: inspection.art.url, exclusiveBannerSlug: null })
     }
     back()
   }
@@ -156,7 +186,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
         {(isProfileBannerUrl(draft.banner) || draft.exclusiveBannerSlug) && <img src={draftBannerUrl!} alt="" width={1920} height={640} />}
       </div>
       <div className="appearance-profile-body">
-        <StreakFrame tier={streakTier}><AccountAvatar username={username} url={draftAvatarUrl} /></StreakFrame>
+        <StreakFrame tier={streakTier} frameMode={draft.frameMode} frameCosmeticId={draft.frameCosmeticId}><AccountAvatar username={username} url={draftAvatarUrl} /></StreakFrame>
         <h3>{displayName || username}</h3>
         <p className="appearance-handle">@{username}</p>
         <p className="appearance-bio">{bio || t('appearance_preview_bio')}</p>
@@ -172,7 +202,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
       </div>
       <div className="appearance-summary-body">
         <button type="button" className="appearance-avatar-trigger" disabled={disabled} aria-label={t('auth_avatar_change')} onClick={() => openGallery('avatars')}>
-          <StreakFrame tier={streakTier}><AccountAvatar username={username} url={exclusiveRewardOf(exclusiveAvatarSlug)?.avatarPath ?? avatar} /></StreakFrame>
+          <StreakFrame tier={streakTier} frameMode={frameMode} frameCosmeticId={frameCosmeticId}><AccountAvatar username={username} url={exclusiveRewardOf(exclusiveAvatarSlug)?.avatarPath ?? avatar} /></StreakFrame>
         </button>
         <div><h3>{t('appearance_title')}</h3><p>{t('appearance_intro')}</p></div>
         <button type="button" className="site-primary" disabled={disabled} onClick={() => openGallery('avatars')}><Palette size={17} aria-hidden="true" />{t('appearance_open')}</button>
@@ -186,13 +216,17 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
           <div className="appearance-body">
             <div className="appearance-library">
               <div className="appearance-tabs" role="tablist" aria-label={t('appearance_collection')}>
-                {(['avatars', 'banners'] as const).map(v => (
+                {(['avatars', 'banners', 'frames'] as const).map(v => (
                   <button key={v} id={`${id}-${v}-tab`} type="button" role="tab" aria-selected={tab === v} aria-controls={`${id}-gallery`} tabIndex={tab === v ? 0 : -1} onClick={() => switchTab(v)} onKeyDown={navigateTabs}>
-                    {v === 'avatars' ? <User size={17} aria-hidden="true" /> : <Image size={17} aria-hidden="true" />}{t(`appearance_tab_${v}`)}<span>{v === 'avatars' ? CLASS_AVATARS.length : PROFILE_BANNERS.length}</span>
+                    {v === 'avatars' ? <User size={17} aria-hidden="true" /> : v === 'frames' ? <Circle size={17} aria-hidden="true" /> : <Image size={17} aria-hidden="true" />}{t(`appearance_tab_${v}`)}<span>{v === 'frames' ? COSMETIC_FRAMES.length : v === 'avatars' ? CLASS_AVATARS.length + EXCLUSIVE_REWARDS.length : PROFILE_BANNERS.length + EXCLUSIVE_REWARDS.length}</span>
                   </button>
                 ))}
               </div>
-              {inspection ? (
+              {(!inspection || tab === 'frames') && <SourceFilter value={source} onChange={setSource} counts={sourceCounts} />}
+              {tab === 'frames' ? <section id={`${id}-gallery`} role="tabpanel" aria-labelledby={`${id}-frames-tab`} className="appearance-gallery cosmetic-frames-panel">
+                <div className="cosmetic-frame-toolbar"><label className="appearance-search"><Search size={17} aria-hidden="true" /><span className="sr-only">{t('cosmetic_search_frames')}</span><input type="search" value={queries.frames} onChange={e => setQueries(q => ({ ...q, frames: e.target.value }))} placeholder={t('cosmetic_search_frames')} /></label><label className="appearance-new-filter"><input type="checkbox" checked={availableOnly} onChange={e => setAvailableOnly(e.target.checked)} />{t('cosmetic_available_only')}</label></div>
+                <FrameGallery frames={frameMatches} mode={draft.frameMode ?? 'auto'} selected={draft.frameCosmeticId ?? null} onChange={(mode, frameId) => setDraft(d => ({ ...d, frameMode: mode, frameCosmeticId: frameId }))} inventory={inventory} username={username} avatar={draftAvatarUrl} tier={streakTier} disabled={disabled} />
+              </section> : inspection ? (
                 <section className="appearance-inspection" id={`${id}-gallery`} role="tabpanel" aria-labelledby={`${id}-${tab}-tab`}>
                   <button ref={backRef} type="button" className="appearance-back" onClick={back}><ArrowLeft size={16} aria-hidden="true" />{t(inspection.kind === 'banners' ? 'account_banner_back' : 'account_avatar_back')}</button>
                   {(() => {
@@ -206,7 +240,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                           <figcaption>{inspectionLabel(inspection)}</figcaption>
                         </figure>
                         {locked ? (
-                          <p className="appearance-exclusive-progress"><Lock size={14} aria-hidden="true" />{t('appearance_exclusive_locked_hint', { progress: unlock?.progress ?? 0, threshold: inspection.kind === 'exclusive' ? inspection.art.threshold : 0 })}</p>
+                          <p className="appearance-exclusive-progress"><Lock size={14} aria-hidden="true" />{t(inspection.kind === 'exclusive' && inspection.art.eventSlug ? 'cosmetic_event_locked_hint' : 'appearance_exclusive_locked_hint', { progress: unlock?.progress ?? 0, threshold: inspection.kind === 'exclusive' ? inspection.art.threshold : 0 })}</p>
                         ) : (
                           <button type="button" className="site-primary" disabled={disabled} onClick={chooseInspected}><Check size={16} aria-hidden="true" />{t(isBannerKind ? 'account_banner_use' : 'account_avatar_use')}</button>
                         )}
@@ -217,12 +251,12 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
               ) : (
                 <>
                   <div className="appearance-toolbar">
-                    <label className="appearance-search"><Search size={17} aria-hidden="true" /><span className="sr-only">{t(tab === 'avatars' ? 'account_avatar_search' : 'account_banner_search')}</span><input type="search" value={queries[tab]} onChange={e => setQueries(q => ({ ...q, [tab]: e.target.value }))} placeholder={t(tab === 'avatars' ? 'account_avatar_search' : 'account_banner_search')} /></label>
+                    <label className="appearance-search"><Search size={17} aria-hidden="true" /><span className="sr-only">{t(onlyExclusive ? 'cosmetic_search_collectibles' : tab === 'avatars' ? 'account_avatar_search' : 'account_banner_search')}</span><input type="search" value={queries[tab]} onChange={e => setQueries(q => ({ ...q, [tab]: e.target.value }))} placeholder={t(onlyExclusive ? 'cosmetic_search_collectibles' : tab === 'avatars' ? 'account_avatar_search' : 'account_banner_search')} /></label>
                     <div className="appearance-toggle-group">
-                      <label className="appearance-new-filter"><input type="checkbox" checked={onlyNew} onChange={e => setOnlyNew(e.target.checked)} /><Sparkles size={14} aria-hidden="true" />{t('appearance_new')}</label>
-                      <label className="appearance-new-filter appearance-exclusive-filter"><input type="checkbox" checked={onlyExclusive} onChange={e => setOnlyExclusive(e.target.checked)} /><Lock size={14} aria-hidden="true" />{t('appearance_exclusive_heading')}</label>
+                      {!onlyExclusive && <label className="appearance-new-filter"><input type="checkbox" checked={onlyNew} onChange={e => setOnlyNew(e.target.checked)} /><Sparkles size={14} aria-hidden="true" />{t('appearance_new')}</label>}
+                      <label className="appearance-new-filter"><input type="checkbox" checked={availableOnly} onChange={e => setAvailableOnly(e.target.checked)} />{t('cosmetic_available_only')}</label>
                     </div>
-                    {tab === 'avatars' ? (
+                    {!onlyExclusive && (tab === 'avatars' ? (
                       <div className="appearance-filters">
                         <label><span>{t('appearance_class')}</span><select aria-label={t('appearance_class')} value={classId} onChange={e => setClassId(e.target.value)}><option value="all">{t('appearance_all_classes')}</option>{CLASS_DATA.filter(c => c.profileAvatars).map(c => <option key={c.id} value={c.id}>{className(c.id)}</option>)}</select></label>
                         <div className="appearance-gender-field"><span>{t('appearance_gender')}</span><div className="appearance-gender-options" role="group" aria-label={t('appearance_gender')}>
@@ -236,8 +270,8 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                       <div className="appearance-categories" role="group" aria-label={t('appearance_categories')}>
                         {['all', ...PROFILE_BANNER_GROUPS.map(g => g.id)].map(v => <button type="button" key={v} aria-pressed={category === v} onClick={() => setCategory(v)}>{t(`appearance_category_${v}`)}</button>)}
                       </div>
-                    )}
-                    <div className="appearance-results"><span role="status" aria-live="polite">{t(tab === 'avatars' ? 'appearance_avatar_count' : 'appearance_banner_count', { count })}</span><button type="button" onClick={() => setDraft(d => ({ ...d, [tab === 'avatars' ? 'avatar' : 'banner']: null }))} disabled={tab === 'avatars' ? draft.avatar === null : draft.banner === null}>{t(tab === 'avatars' ? 'account_avatar_default' : 'account_banner_remove')}</button>{hasFilters && <button type="button" onClick={clearFilters}><X size={13} aria-hidden="true" />{t('appearance_clear')}</button>}</div>
+                    ))}
+                    <div className="appearance-results"><span role="status" aria-live="polite">{t(tab === 'avatars' ? 'appearance_avatar_count' : 'appearance_banner_count', { count })}</span><button type="button" onClick={() => setDraft(d => tab === 'avatars' ? { ...d, avatar: null, exclusiveAvatarSlug: null } : { ...d, banner: null, exclusiveBannerSlug: null })} disabled={tab === 'avatars' ? draft.avatar === null && !draft.exclusiveAvatarSlug : draft.banner === null && !draft.exclusiveBannerSlug}>{t(tab === 'avatars' ? 'account_avatar_default' : 'account_banner_remove')}</button>{hasFilters && <button type="button" onClick={clearFilters}><X size={13} aria-hidden="true" />{t('appearance_clear')}</button>}</div>
                   </div>
                   <div ref={galleryRef} id={`${id}-gallery`} className="appearance-gallery" role="tabpanel" aria-labelledby={`${id}-${tab}-tab`} tabIndex={0}>
                     <div className={'appearance-art-grid ' + (tab === 'banners' ? 'is-banners' : '')}>
@@ -247,23 +281,23 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                             <img src={a.url} alt="" width={512} height={512} loading="lazy" decoding="async" />
                             {a.headSlot === newestHead && <span className="appearance-new-badge">{t('appearance_new_badge')}</span>}
                           </button>
-                          <label className="appearance-art-choice"><input type="radio" name={`${id}-avatar`} value={a.url} checked={draft.avatar === a.url} onChange={() => setDraft(d => ({ ...d, avatar: a.url }))} aria-label={avatarLabel(a)} /><span><strong>{className(a.classId)}</strong><small>{t('account_avatar_gender_look', { gender: t(`gender_${a.gender}`), number: a.headSlot })}</small></span></label>
+                          <label className="appearance-art-choice"><input type="radio" name={`${id}-avatar`} value={a.url} checked={draft.avatar === a.url && !draft.exclusiveAvatarSlug} onChange={() => setDraft(d => ({ ...d, avatar: a.url, exclusiveAvatarSlug: null }))} aria-label={avatarLabel(a)} /><span><strong>{className(a.classId)}</strong><small>{t('account_avatar_gender_look', { gender: t(`gender_${a.gender}`), number: a.headSlot })}</small></span></label>
                         </article>
                       )) : visibleBanners.map(b => (
                         <article className={'appearance-art-card' + (draft.banner === b.url ? ' is-selected' : '')} key={b.id}>
                           <button type="button" className="appearance-art-inspect" onClick={() => inspect({ kind: 'banners', art: b })} aria-label={t('account_banner_view', { location: bannerLabel(b) })} ref={node => { if (node) buttons.current.set(b.url, node); else buttons.current.delete(b.url) }}>
                             <img src={b.url} alt="" width={1920} height={640} loading="lazy" decoding="async" />{b.isNew && <span className="appearance-new-badge">{t('appearance_new_badge')}</span>}
                           </button>
-                          <label className="appearance-art-choice"><input type="radio" name={`${id}-banner`} value={b.url} checked={draft.banner === b.url} onChange={() => setDraft(d => ({ ...d, banner: b.url }))} /><span><strong>{bannerLabel(b)}</strong><small>{t(`appearance_category_${b.category}`)}</small></span></label>
+                          <label className="appearance-art-choice"><input type="radio" name={`${id}-banner`} value={b.url} checked={draft.banner === b.url && !draft.exclusiveBannerSlug} onChange={() => setDraft(d => ({ ...d, banner: b.url, exclusiveBannerSlug: null }))} /><span><strong>{bannerLabel(b)}</strong><small>{t(`appearance_category_${b.category}`)}</small></span></label>
                         </article>
                       ))}
                     </div>
-                    {count === 0 && !onlyExclusive && <div className="appearance-empty"><SlidersHorizontal size={25} aria-hidden="true" /><h3>{t('appearance_empty_title')}</h3><p>{t('appearance_empty_hint')}</p><button type="button" onClick={clearFilters}>{t('appearance_clear')}</button></div>}
-                    {(onlyExclusive || !queries[tab]) && (
+                    {count === 0 && <div className="appearance-empty"><SlidersHorizontal size={25} aria-hidden="true" /><h3>{t('appearance_empty_title')}</h3><p>{t('appearance_empty_hint')}</p><button type="button" onClick={clearFilters}>{t('appearance_clear')}</button></div>}
+                    {visibleExclusives.length > 0 && (
                       <div className="appearance-exclusive-section">
-                        <h4><Lock size={14} aria-hidden="true" />{t('appearance_exclusive_heading')}</h4>
+                        <h4><Lock size={14} aria-hidden="true" />{t(source === 'all' ? 'cosmetic_collectibles_heading' : `cosmetic_source_${source}`)}</h4>
                         <div className={'appearance-art-grid ' + (tab === 'banners' ? 'is-banners' : '')}>
-                          {EXCLUSIVE_REWARDS.map(r => {
+                          {visibleExclusives.map(r => {
                             const unlock = unlockFor(r.slug)
                             const eligible = unlock?.eligible === true
                             const picked = tab === 'avatars' ? draft.exclusiveAvatarSlug === r.slug : draft.exclusiveBannerSlug === r.slug
@@ -278,7 +312,8 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                                   <input type="radio" name={`${id}-${tab}`} value={r.slug} checked={picked} disabled={!eligible}
                                     onChange={() => setDraft(d => tab === 'avatars' ? { ...d, avatar: null, exclusiveAvatarSlug: r.slug } : { ...d, banner: null, exclusiveBannerSlug: r.slug })} />
                                   <span><strong>{exclusiveLabel(r)}</strong>
-                                    <small>{eligible ? t('appearance_exclusive_unlocked') : t('appearance_exclusive_progress', { progress: unlock?.progress ?? 0, threshold: r.threshold })}</small>
+                                    <small>{t(r.eventSlug ? 'cosmetic_source_event' : 'cosmetic_source_streak')}</small>
+                                    <small>{eligible ? t('appearance_exclusive_unlocked') : t(r.eventSlug ? 'cosmetic_event_locked_hint' : 'appearance_exclusive_progress', { progress: unlock?.progress ?? 0, threshold: r.threshold })}</small>
                                   </span>
                                 </label>
                               </article>
@@ -291,11 +326,12 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                 </>
               )}
             </div>
-            <aside id={`${id}-preview`} className={'appearance-preview' + (mobilePreview ? ' is-open' : '')} aria-label={t('appearance_preview')}>
+            <aside tabIndex={0} id={`${id}-preview`} className={'appearance-preview' + (mobilePreview ? ' is-open' : '')} aria-label={t('appearance_preview')}>
               <div className="appearance-preview-heading"><span className="appearance-eyebrow">{t('appearance_preview')}</span><button type="button" className="appearance-mobile-preview" onClick={() => setMobilePreview(false)} aria-label={t('appearance_close_preview')}><X size={17} aria-hidden="true" /></button></div>
               {profilePreview}
               <div className="appearance-selection-info"><span>{t('appearance_tab_avatars')}</span><strong>{selectedExclusiveAvatar ? exclusiveLabel(selectedExclusiveAvatar) : selectedAvatar ? avatarLabel(selectedAvatar) : t(draft.avatar ? 'account_avatar_current' : 'account_avatar_default')}</strong></div>
               <div className="appearance-selection-info"><span>{t('appearance_tab_banners')}</span><strong>{selectedExclusiveBanner ? exclusiveLabel(selectedExclusiveBanner) : selectedBanner ? bannerLabel(selectedBanner) : t('account_banner_none')}</strong></div>
+              <div className="appearance-selection-info"><span>{t('appearance_tab_frames')}</span><strong>{draft.frameMode === 'custom' ? localizedText(cosmeticFrameOf(draft.frameCosmeticId)?.name, i18n.language) || t(cosmeticFrameOf(draft.frameCosmeticId)?.nameKey || 'cosmetic_frame_auto') : t(`cosmetic_frame_${draft.frameMode ?? 'auto'}`)}</strong></div>
               <p className="appearance-preview-note">{t('appearance_save_hint')}</p>
             </aside>
           </div>

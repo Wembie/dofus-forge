@@ -83,6 +83,8 @@ export function UserProfilePage() {
   const [customRanks, setCustomRanks] = useState<PublicCustomRank[]>(summary?.combined ? parsePublicCustomRanks(summary.ranks) : [])
   const [loginStreakBest, setLoginStreakBest] = useState(summary?.loginStreakBest ?? 0)
   const [exclusiveAvatarSlug, setExclusiveAvatarSlug] = useState(summary?.exclusiveAvatarSlug ?? null)
+  const [frameMode, setFrameMode] = useState(summary?.frameMode ?? 'auto')
+  const [frameCosmeticId, setFrameCosmeticId] = useState(summary?.frameCosmeticId ?? null)
   const [exclusiveBannerSlug, setExclusiveBannerSlug] = useState(summary?.exclusiveBannerSlug ?? null)
 
   const [stats, setStats] = useState(summary?.stats ?? { buildCount: 0, likeCount: 0 })
@@ -127,6 +129,8 @@ export function UserProfilePage() {
         setCommentCount(s.commentCount)
         setLoginStreakBest(s.loginStreakBest)
         setExclusiveAvatarSlug(s.exclusiveAvatarSlug)
+        setFrameMode(s.frameMode ?? 'auto')
+        setFrameCosmeticId(s.frameCosmeticId ?? null)
         setExclusiveBannerSlug(s.exclusiveBannerSlug)
         if (s.combined) setCustomRanks(parsePublicCustomRanks(s.ranks))
         else fetchPublicCustomRanks(data.id).then(ranks => { if (!cancelled) setCustomRanks(ranks) })
@@ -226,7 +230,7 @@ export function UserProfilePage() {
         <div className="account-study">
           <ProfileBanner key={`${profile.id}:${bannerUrl}`} username={name} url={bannerUrl} />
           <div className={'public-profile-heading' + (hasBanner ? ' has-banner' : '')}>
-            <PublicProfileAvatar key={`${profile.id}:${avatarUrl}`} username={name} url={avatarUrl} streakTier={frameTier} />
+            <PublicProfileAvatar key={`${profile.id}:${avatarUrl}`} username={name} url={avatarUrl} streakTier={frameTier} frameMode={frameMode} frameCosmeticId={frameCosmeticId} />
             <div>
               <p className="account-eyebrow">{t('account_public_identity')}</p>
               <h1>{name}</h1>

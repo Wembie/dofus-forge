@@ -1,4 +1,5 @@
-import { EXCLUSIVE_SLUGS, exclusiveAssetPaths, type ExclusiveSlug } from './exclusiveAppearance.ts'
+import { EXCLUSIVE_SLUGS, exclusiveAssetPaths, type ExclusiveSlug, type AppearanceSlug } from './exclusiveAppearance.ts'
+import { useCosmeticAssets, type CosmeticAsset, type LocalizedText } from '@/features/cosmetics/assets.ts'
 export { effectiveAvatarUrl, effectiveBannerUrl } from './exclusiveAppearance.ts'
 
 // Display catalog mirrors exclusive_rewards; entitlement remains server-owned.
@@ -9,9 +10,19 @@ export const EXCLUSIVE_CHAPTERS = [
 ] as const
 export type ExclusiveChapter = (typeof EXCLUSIVE_CHAPTERS)[number]['id']
 
-export type ExclusiveReward = {
-  slug:       ExclusiveSlug
-  threshold:  number
+export type AppearanceReward = {
+  slug:       AppearanceSlug
+  threshold?: number
+  eventSlug?: string
+  nameKey:    string
+  name?: LocalizedText
+  kinds?: ('avatar' | 'banner')[]
+  avatarPath: string
+  bannerPath: string
+}
+export type ExclusiveReward = AppearanceReward & {
+  slug: ExclusiveSlug
+  threshold: number
   chapter:    ExclusiveChapter
   family?:    'bakara'
   nameKey:    string
@@ -42,10 +53,19 @@ export const EXCLUSIVE_REWARDS: readonly ExclusiveReward[] = EXCLUSIVE_SLUGS.map
   slug, ...details[slug], nameKey: `exclusive_${slug}_name`, ...exclusiveAssetPaths(slug),
 }))
 
-const BY_SLUG = new Map<string, ExclusiveReward>(EXCLUSIVE_REWARDS.map(r => [r.slug, r]))
+export function appearanceRewards(items: readonly CosmeticAsset[] = useCosmeticAssets.getState().items): readonly AppearanceReward[] {
+  const rewards = new Map<string, AppearanceReward>(EXCLUSIVE_REWARDS.map(r => [r.slug, r]))
+  for (const item of items) if (item.appearanceSlug && item.kind !== 'frame') {
+    const existing = rewards.get(item.appearanceSlug)
+    rewards.set(item.appearanceSlug, { ...existing, slug: item.appearanceSlug, nameKey: existing?.nameKey ?? '', name: item.name,
+      kinds: [...new Set([...(existing?.kinds ?? []), item.kind])], ...exclusiveAssetPaths(item.appearanceSlug),
+      threshold: item.threshold ?? undefined, eventSlug: item.unlockSource === 'event' ? 'event' : undefined })
+  }
+  return [...rewards.values()]
+}
 
-export function exclusiveRewardOf(slug: string | null | undefined): ExclusiveReward | undefined {
-  return slug ? BY_SLUG.get(slug) : undefined
+export function exclusiveRewardOf(slug: string | null | undefined): AppearanceReward | undefined {
+  return slug ? appearanceRewards().find(reward => reward.slug === slug) : undefined
 }
 
 export function nextExclusiveRewards(best: number): readonly ExclusiveReward[] {

@@ -5,6 +5,7 @@ import { legalAcceptance, LEGAL_DOCS, type LegalDoc } from '@/features/auth/lega
 import { USERNAME_RE } from '@/features/auth/authRules.ts'
 import { isClassAvatarUrl } from '@/features/account/classAvatars.ts'
 import { isExclusiveAvatarUrl } from '@/features/profile/exclusiveAppearance.ts'
+import { cosmeticFrameOf, type FrameMode } from '@/features/cosmetics/frames.ts'
 
 export type Profile = {
   id:               string
@@ -22,6 +23,8 @@ export type Profile = {
   login_streak_best:    number
   exclusive_avatar_slug: string | null
   exclusive_banner_slug: string | null
+  frame_mode?: FrameMode
+  cosmetic_frame_id?: string | null
 }
 
 export type ProfileEdits = {
@@ -31,6 +34,8 @@ export type ProfileEdits = {
   banner_url?:   string | null
   exclusive_avatar_slug?: string | null
   exclusive_banner_slug?: string | null
+  frame_mode?: FrameMode
+  cosmetic_frame_id?: string | null
 }
 
 type AuthState = {
@@ -102,7 +107,7 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
   const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, role, display_name, bio, avatar_url, banner_url, followers_count, following_count, builds_count, login_streak_current, login_streak_best, exclusive_avatar_slug, exclusive_banner_slug')
+    .select('id, username, role, display_name, bio, avatar_url, banner_url, followers_count, following_count, builds_count, login_streak_current, login_streak_best, exclusive_avatar_slug, exclusive_banner_slug, frame_mode, cosmetic_frame_id')
     .eq('id', userId)
     .single()
   if (error) {
@@ -278,6 +283,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const session = get().session
     if (!session) return { error: 'Not signed in' }
     if (edits.avatar_url != null && !isClassAvatarUrl(edits.avatar_url)) return { error: 'invalid_avatar_url' }
+    if (edits.cosmetic_frame_id != null && !cosmeticFrameOf(edits.cosmetic_frame_id)) return { error: 'invalid_cosmetic_frame' }
     if (edits.banner_url != null) {
       const { isProfileBannerUrl } = await import('@/features/account/profileBannerValidation.ts')
       if (!isProfileBannerUrl(edits.banner_url)) return { error: 'invalid_banner_url' }

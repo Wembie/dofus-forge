@@ -3,10 +3,18 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import '@/test/i18n.ts'
 import { PublicProfileAvatar } from './PublicProfileAvatar.tsx'
+import { parseCosmeticAsset, useCosmeticAssets } from '@/features/cosmetics/assets.ts'
 
-afterEach(cleanup)
+afterEach(() => { cleanup(); useCosmeticAssets.setState({ items: [] }) })
 
 describe('public profile portrait inspection', () => {
+  it('renders an approved custom frame and allows hiding all frames', () => {
+    useCosmeticAssets.setState({ items: [parseCosmeticAsset({ id: 'frame_nowel_2026', kind: 'frame', asset_path: '/frames/v1/frame-nowel-2026.svg', name_i18n: { es: 'Acebo del evento' } })!] })
+    const { container, rerender } = render(<PublicProfileAvatar username="brasa" url="/avatars/exclusive/v1/evangelyne-nowel-2026.webp" streakTier="gold" frameMode="custom" frameCosmeticId="frame_nowel_2026" />)
+    expect(container.querySelector('.streak-frame-ornament')?.getAttribute('src')).toBe('/frames/v1/frame-nowel-2026.svg')
+    rerender(<PublicProfileAvatar username="brasa" url="/avatars/exclusive/v1/evangelyne-nowel-2026.webp" streakTier="gold" frameMode="none" />)
+    expect(container.querySelector('.streak-frame-ornament')).toBeNull()
+  })
   it('opens the full illustration, closes with Escape and returns keyboard focus', async () => {
     const url = '/avatars/classes/v1/iop-f.webp'
     render(<PublicProfileAvatar username="brasa" url={url} />)

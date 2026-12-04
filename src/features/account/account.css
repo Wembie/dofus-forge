@@ -189,6 +189,10 @@
   background: var(--accent);
   margin-left: 4px;
 }
+.account-events-link { display: flex; align-items: center; gap: 14px; padding: 20px 0; margin-top: 24px; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.account-events-link > span { flex: 1; }
+.account-events-link strong { display: block; font: 600 22px Alegreya, Georgia, serif; }
+.account-events-link small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
 .account-editor-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 244px;
@@ -597,6 +601,7 @@
 }
 .public-profile-avatar {
   position: relative;
+  margin-top: 4px;
   flex-shrink: 0;
   padding: 0;
   border: 0;
@@ -608,6 +613,7 @@
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
+.public-profile-avatar > .account-avatar { margin-top: 0; }
 .public-profile-avatar-art { padding: 16px; }
 .public-profile-avatar-art img {
   display: block;
@@ -1026,7 +1032,8 @@ a.people-open {
 }
 
 .account-identity > .streak-frame { margin-right: 4px; }
-.public-profile-heading > .streak-frame > .account-avatar { width: 96px; height: 96px; font-size: 48px; margin-top: 4px; }
+.public-profile-heading > .streak-frame { margin-top: 4px; }
+.public-profile-heading > .streak-frame > .account-avatar { width: 96px; height: 96px; font-size: 48px; margin-top: 0; }
 .public-profile-heading.has-banner > .streak-frame { margin-top: -48px; }
 .public-profile-metrics.has-streak { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .public-profile-metrics .streak-chip.is-metric { align-items: flex-start; }

@@ -7,23 +7,23 @@ export const EXCLUSIVE_SLUGS = [
 ] as const
 
 export type ExclusiveSlug = (typeof EXCLUSIVE_SLUGS)[number]
-const knownSlugs: ReadonlySet<string> = new Set(EXCLUSIVE_SLUGS)
+export type AppearanceSlug = string
 
-export function exclusiveAssetPaths(slug: ExclusiveSlug) {
+export function exclusiveAssetPaths(slug: AppearanceSlug) {
   const file = slug.replace(/_/g, '-')
   return { avatarPath: `${BASE}avatars/exclusive/v1/${file}.webp`, bannerPath: `${BASE}banners/exclusive/v1/${file}.webp` }
 }
 
 export function isExclusiveAvatarUrl(url: string): boolean {
-  return EXCLUSIVE_SLUGS.some(slug => exclusiveAssetPaths(slug).avatarPath === url)
+  return url.startsWith(BASE) && /^avatars\/exclusive\/v1\/[a-z][a-z0-9-]{0,59}\.webp$/.test(url.slice(BASE.length))
 }
 
 export function isExclusiveBannerUrl(url: string): boolean {
-  return EXCLUSIVE_SLUGS.some(slug => exclusiveAssetPaths(slug).bannerPath === url)
+  return url.startsWith(BASE) && /^banners\/exclusive\/v1\/[a-z][a-z0-9-]{0,59}\.webp$/.test(url.slice(BASE.length))
 }
 
 function knownReward(slug: string | null | undefined) {
-  return slug && knownSlugs.has(slug) ? exclusiveAssetPaths(slug as ExclusiveSlug) : undefined
+  return slug && /^[a-z][a-z0-9_]{0,59}$/.test(slug) ? exclusiveAssetPaths(slug) : undefined
 }
 
 export function effectiveAvatarUrl(avatarUrl: string | null, slug: string | null | undefined): string | null {
