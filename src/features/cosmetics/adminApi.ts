@@ -40,7 +40,8 @@ export async function registerCosmetic(item: { id: string; kind: CosmeticAsset['
 export async function searchCosmeticUsers(query: string): Promise<CosmeticUserOption[]> {
   const normalized = query.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30)
   if (normalized.length < 2) return []
-  const { data, error } = await (await getSupabase()).from('profiles').select('id,username').ilike('username', `${normalized.replace(/_/g, '\\_')}%`).order('username').limit(12)
+  const escaped = normalized.replace(/\\/g, '\\\\').replace(/_/g, '\\_')
+  const { data, error } = await (await getSupabase()).from('profiles').select('id,username').ilike('username', `${escaped}%`).order('username').limit(12)
   if (error) throw new Error('COSMETIC_USERS_UNAVAILABLE')
   return data ?? []
 }
