@@ -15,7 +15,7 @@ insert into builds(user_id,name,game_version,class_slug,visibility,snapshot)
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-0000000000f1","role":"authenticated"}',true);
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-0000000000f1',true);
-select is((select count(*) from jsonb_array_elements(get_my_exclusive_unlocks()) r where (r->>'eligible')::boolean),16::bigint,'admin has every art entitlement without a streak');
+select is((select count(*) from jsonb_array_elements(get_my_exclusive_unlocks()) r where (r->>'eligible')::boolean),18::bigint,'admin has every art entitlement without a streak');
 select lives_ok($$ do $test$ declare r record; begin
  for r in select slug from exclusive_rewards loop
   update profiles set exclusive_avatar_slug=r.slug,exclusive_banner_slug=r.slug where id=auth.uid();
