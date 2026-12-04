@@ -50,7 +50,7 @@ const FILE_EXTENSION = /\.[a-z0-9]+$/i
 // Any other miss is a page that does not exist: a real 404 for crawlers,
 // instead of a copy of the home page, while the fallback body still renders
 // the app for people.
-const CLIENT_ONLY = /^(?:\/(?:en|es|fr|pt))?\/(?:c\/[^/]+|admin(?:\/(?:ranks|reports))?)$/
+const CLIENT_ONLY = /^(?:\/(?:en|es|fr|pt))?\/(?:events|c\/[^/]+|admin(?:\/(?:ranks|reports|cosmetics))?)$/
 
 async function serveFallback(env: Env, request: Request, status = 200): Promise<Response> {
   const fallback = await env.ASSETS.fetch(new Request(new URL(SPA_FALLBACK, request.url), { method: request.method }))

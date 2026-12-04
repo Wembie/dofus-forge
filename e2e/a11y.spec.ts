@@ -27,12 +27,21 @@ async function expectNoBlockingViolations(page: Page, name: string) {
 async function open(page: Page, route: string) {
   // Settled frames only: mid-fade opacity makes axe report bogus contrast.
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(route, { waitUntil: 'domcontentloaded' })
+  const response = await page.goto(route, { waitUntil: 'domcontentloaded' })
   await expect(page.locator('main')).toBeVisible()
   // The prerendered page is visible before React hydrates it (root.tsx sets the flag).
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
   await page.waitForLoadState('networkidle').catch(() => {})
+  return response
 }
+
+test('the public events route renders through the framework router', async ({ page }) => {
+  const response = await open(page, 'es/events')
+  expect(response?.status()).toBe(200)
+  await expect(page.getByRole('heading', { name: 'Eventos', exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Filtrar eventos' })).toBeVisible()
+  await expectNoBlockingViolations(page, 'events-route')
+})
 
 const ROUTES = [
   ['en/', 'builder'],

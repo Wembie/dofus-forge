@@ -1,0 +1,269 @@
+{
+  "event": "christmas_2026",
+  "window": {
+    "start": "2026-12-24T00:00:00Z",
+    "endExclusive": "2026-12-25T00:00:00Z"
+  },
+  "rules": {
+    "avatar": "one of two",
+    "banner": "one of two, independently",
+    "frame": "shared, included",
+    "sameEventChoices": "immutable",
+    "futureReoffers": "separate event only"
+  },
+  "credit": "Isa — independent reward-choice idea",
+  "technique": "Forge brush-pen ink and matte watercolor on cream paper",
+  "artwork": [
+    {
+      "kind": "portrait",
+      "prompt": "Use case: illustration-story. Asset: ONE entirely NEW square Forge holiday collectible profile portrait, full rectangular illustration on opaque warm cream watercolor paper. Christmas 2026 is metadata only; no text. Input 1 is the approved Kerubim identity and ink/watercolor medium ONLY, NOT a pose or composition to repeat. Input 2 is the REJECTED Christmas attempt, supplied ONLY so you can deliberately depart from its pose, face angle and circular silhouette.\nPRIMARY REQUEST: The user requires every illustration to be unique. Create a new drawing, not a holiday repaint, mirror, traced face, recycled half-lidded smile or added scarf.\nIDENTITY: Faithful older KERUBIM CREPIN: very broad cream-white furry feline face, small rounded brown ears, beige crown patch, huge asymmetric fluffy cheek tufts and expressive white brows, distinct brown oval eye markings, yellow slit-pupil eyes, tiny black triangular cat nose. Keep his olive green habitual tunic and ivory dice clasps visible. Real furry feline anatomy, not human skin, generic Santa cat or another Ecaflip.\nNEW ACTION AND COMPOSITION: Kerubim has just stepped out to deliver his holiday parcels. His covered upper torso turns strongly toward the VIEWER'S LEFT, his nearer shoulder lifts slightly with the weight of a patchwork forest-green merchant backpack holding wrapped parcels; his head tilts back in a spontaneous warm laugh, with narrowed smiling yellow eyes and a little open feline smile. A completely different delighted expression from the reference's sly half-lidded grin. His broad fur tufts sweep toward the left with the motion. He wears his familiar green tunic under a short deep-russet winter shoulder cape with a simple cream wool collar; the dice clasps remain recognizable. Both feline ears remain clear: no Santa hat or holly on the ear, no red scarf around the neck, no coin gesture, no gift held at the bottom. The compact parcel backpack is distinctly behind ONE shoulder with a visible fabric strap, not an extra arm or chest. Exactly two continuous relaxed arms descend naturally below the bust crop; paws outside the frame, with no artificial hand concealment or invented gripping fingers. One coherent clothed torso.\nFRAMING: same head-and-upper-torso bust scale as the existing profile collection, head near center readable at 48px, a little breathing room above ears. The torso continues naturally to and THROUGH the bottom rectangular edge and clothing can crop at lower side edges like the approved square collection. FULL SQUARE COMPOSITION, NO baked-in circle, oval, badge, cutout, vignette boundary or medallion silhouette. Background is an irregular pale icy-teal watercolor wash with a few quietly painted falling snow marks, reaching the rectangular canvas naturally. No printed snowflake pattern or glitter.\nMEDIUM: original French fantasy-comic brush-pen ink with varied expressive weight, selective fine hatching and loose matte watercolor pigment, cream paper gaps and organic edges, economical deliberately drawn forms. Same Forge collection style. No glossy digital airbrush, vector polish, 3D, cinematic bloom, generic AI pinup finish, lettering, signature or watermark. Holiday clothes are a Forge interpretation, not an official canonical costume.\nANATOMY REVIEW CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction.\nKeep the first result of this newly requested composition for individual native and circular review; no automatic retries.",
+      "references": [
+        "public/avatars/exclusive/v1/kerubim.webp",
+        "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-portrait-first.webp"
+      ],
+      "referenceHashes": {
+        "public/avatars/exclusive/v1/kerubim.webp": "cc499d8ade88400c77033dd47e678e601a15c15d1d1adaa9079742b9b8307679",
+        "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-portrait-first.webp": "d241608e532eba11d87507bbeb3bd83ecd88736a3f9c977d12fa966de8476f2c"
+      },
+      "master": "temp/christmas-2026/kerubim-r2/masters/kerubim-nowel-2026-portrait-revision-2.png",
+      "asset": "public/avatars/exclusive/v1/kerubim-nowel-2026.webp",
+      "userRequest": "2026-12-04: new composition, not a seasonal repaint; square portrait original, no baked circular vignette",
+      "generationNumber": 1,
+      "compositionRevision": 2,
+      "generatedImageFile": "exec-c2b9546b-5a6a-41d3-9a9a-e5a04d40b5b9.png",
+      "masterSha256": "18f31ab594a61e4574e525396ec436c765a3c67c5b16e96bde8b3d3bda469d01",
+      "masterWidth": 1254,
+      "masterHeight": 1254,
+      "width": 512,
+      "height": 512,
+      "sha256": "34aa8c5361dbdf5d15199320df2a7d49e65b0dcbc5865847b690239108edb202",
+      "bytes": 80760,
+      "generator": "Built-in image_gen",
+      "userReviewPending": true,
+      "referenceRoles": {
+        "input1": "Approved streak artwork: character identity / medium only; do not copy composition.",
+        "input2": "Rejected first holiday attempt: composition to avoid, not an edit target."
+      },
+      "review": {
+        "native": "Inspected at 1254px: square illustration with torso continuing through bottom edge. Laughing expression, backpack and winter cape differ from streak and archived holiday pose.",
+        "crop": "150px and 48px circular previews inspected individually; face and laughing expression remain legible, backpack partly crops as expected.",
+        "anatomy": "One coherent clothed torso with two shoulders and two continuous arms exiting lower edge. No exposed paws or digits. Pack and single strap read separately from arms.",
+        "promptDeviation": "Head turns toward viewer right rather than requested left; distinct laugh, body silhouette and backpack retained as first result for this new composition.",
+        "userApproval": "Pending user review; no automatic retry."
+      }
+    },
+    {
+      "kind": "banner",
+      "prompt": "Use case: illustration-story. Asset: ONE entirely NEW original Forge holiday PROFILE BANNER, wide 3:1 panorama around 2172x724, opaque edge-to-edge rectangular illustration. Input 1 shows Kerubim's recognizable curio-shop colors and the approved ink/watercolor medium only. Input 2 is the REJECTED Christmas interior, supplied only as a composition to deliberately avoid.\nPRIMARY REQUEST: A genuinely distinct scene and camera, not the same room with a Christmas tree, window and gifts added.\nNEW SCENE: A snowy blue-hour evening in the small OUTDOOR courtyard in front of Kerubim's treasure shop, seen obliquely from beneath its wooden awning. One small portion of the crooked timber shop facade at the left edge has a warm pink-red arched display window, through which only a few indistinct antique jars glow; the view opens diagonally across snowy cobblestones toward steep Astrub-style rooftops and quiet warm windows. In the central-right courtyard an old carved wooden delivery sleigh is used as a festive parcel display, piled with a few cream, sage and muted cranberry wrapped presents and a small familiar dice-shaped ornament. A modest evergreen garland hangs from the awning overhead, with a couple of simple hanging lanterns; a small old golden feline curio near the sleigh links the scene to Kerubim. There are NO live characters, people, animals, creatures or anatomy. Restrained snow softens the cobbles and roof eaves.\nCAMERA AND SILHOUETTE: exterior three-quarter diagonal view at street height, wide open cool sky and snowy roofs in the middle distance, a strong angled awning/roofline and low sleigh silhouette. Do not recreate the two red indoor shelving niches, purple ladder, large globe, central rug, floorplan, central window/tree pairing or interior table from either reference. It must be a new outdoor composition even at thumbnail size. Place the sleigh/lantern and recognizable small shop accents inside the central 60 percent for a centered 390x192 mobile crop. Leave the lower-left snow/cobbles relatively quiet for a separate avatar overlay. No live character.\nPALETTE AND MEDIUM: muted indigo, cold teal and chalky snow contrasted with small pools of warm amber and restrained antique pink; clearly different from the old predominantly orange shop interior. Hand-drawn French fantasy-comic varied-weight ink and loose matte watercolor with selective hatching, irregular pigment edges, small paper gaps and coherent simple perspective, matching Forge's established illustration collection. No photorealism, 3D, neon, artificial lens glow, noisy glitter, excessive microdetail, repeated objects, signage text, year, logo, watermark, frame, circle, collage or UI. Original character-related seasonal interpretation; do not claim this courtyard is an official named game map.\nKeep the first result and inspect the native panorama and centered mobile crop individually.",
+      "references": [
+        "public/banners/exclusive/v1/kerubim.webp",
+        "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-banner-first.webp"
+      ],
+      "referenceHashes": {
+        "public/banners/exclusive/v1/kerubim.webp": "6da4fd313f186d9b88b51fbde8be5a09a6372b8be2be2903e972652809e143cc",
+        "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-banner-first.webp": "555813a65787f6af7f1263ca1a8f2025fc19a95fb12e31521970a21f83ff56de"
+      },
+      "master": "temp/christmas-2026/kerubim-r2/masters/kerubim-nowel-2026-banner-revision-2.png",
+      "asset": "public/banners/exclusive/v1/kerubim-nowel-2026.webp",
+      "userRequest": "2026-12-04: new composition, not a seasonal repaint; square portrait original, no baked circular vignette",
+      "generationNumber": 1,
+      "compositionRevision": 2,
+      "generatedImageFile": "exec-27c5100e-63c8-43ae-9fd7-d771c861ba26.png",
+      "masterSha256": "adfb824ae2b1b1da771489c34483b0dd20c0c33b79849b590877f74fc1833a76",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "width": 1920,
+      "height": 640,
+      "sha256": "71c31887afae75f9dfd20dee916e80d8cca7343def5b660fdf85b46786b75983",
+      "bytes": 365530,
+      "generator": "Built-in image_gen",
+      "userReviewPending": true,
+      "referenceRoles": {
+        "input1": "Approved streak artwork: character identity / medium only; do not copy composition.",
+        "input2": "Rejected first holiday attempt: composition to avoid, not an edit target."
+      },
+      "review": {
+        "native": "2172x724 original inspected: outdoor blue-hour courtyard, diagonal awning, delivery sleigh and snowy rooftops; distinct camera, palette and silhouette from former indoor shelves/globe scene.",
+        "crop": "Centered 390x192 mobile crop inspected: sleigh, lanterns and snow remain readable.",
+        "anatomy": "No live characters. Golden feline curio is an inanimate ornament; sleigh supports, building perspective and gift continuity inspected.",
+        "userApproval": "Pending user review; first result retained without automatic retry."
+      }
+    },
+    {
+      "key": "evangelyne-portrait",
+      "kind": "portrait",
+      "refs": [
+        "public/avatars/classes/v1/cra-f.webp",
+        "temp/christmas-2026/references/evangelyne-animation.webp",
+        "temp/christmas-2026/references/evangelyne-figurine.jpg"
+      ],
+      "prompt": "Use case: illustration-story. Asset: ONE original Forge collectible PROFILE PORTRAIT, square opaque cream watercolor paper, Christmas 2026 edition metadata only, NO text or numbers in the picture. Image 1 is Forge ink-and-watercolor technique and normal bust scale ONLY; do not borrow that class model's face or hair. Image 2 is an actual animated Evangelyne frame reproduced in a lore archive. Image 3 is the official Ankama Evangelyne collector figurine, for normal colors and costume identity ONLY, never its 3D/toy finish, white packaging or pose.\nIDENTITY: Faithful EVANGELYNE in the verified short-blonde-bob animated design: pale golden short layered bob, distinctive uneven pointed fringe and longer cheek strands, long slender pointed ears, large almond GREEN eyes with her original confident brows, light skin, delicate sharp animated nose and a small assured smile. Her known outfit has a BLACK high-neck archer top and small muted orange crossed tie at the neck. Keep these cues visible. Do NOT substitute a generic long-haired elf, ponytail, game Cra face, blonde Bakara, black hair or photoreal person. The cyan glow in reference 2 is a combat effect; her normal eyes follow the green official design, with NO glowing arrow or cyan cheek.\nORIGINAL HOLIDAY POSE: Her own right shoulder slightly forward, head gently tilted toward her own left, warm composed smile looking toward the viewer. A pine-green winter cloak drapes naturally over her shoulders with an ivory wool edge and one small cranberry ribbon/holly clasp, over the recognizable black top and orange tie. Her short bob and long ears remain clearly visible. A modest olive-leaf-colored quiver with three simple feathered arrow ends peeks behind ONE shoulder, clearly distinct from an arm. Exactly two relaxed continuous arms stay under the cloak and leave below the bust crop; hands outside frame, no extra weapon grip. One covered coherent torso, no exaggerated chest or duplicate bust. Festive and elegant, nonsexual. Original Forge holiday interpretation, not an official canonical Christmas costume.\nTECHNIQUE: the established French fantasy-comic varied-weight brush-pen ink, fine selective graphite hatching and loose matte watercolor, organic pigment edges, small off-white paper gaps, expressive confident original drawing, charming natural asymmetry. Same head and upper-torso bust scale as the approved profile collection, face near center readable at 48px, ears/hair/quiver tips contained with breathing room in a circular crop. Restrained dusty sage, warm ivory and muted cranberry wash behind the head. No 3D, plastic, toy, airbrush, glossy skin, cinematic bloom, neon, artificial grunge or generic AI pinup. No frame, UI, writing, date, logo, signature, watermark, collage or other character.\nPROVENANCE: WAKFU animated series, short-blonde-bob design from season 2 onward, cross-checked with official Ankama season-4 collector figurine. NOT a DOFUS game-client model or the long-ponytail season-1 costume.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs.,Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture.,Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand.,Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits.,Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds.,Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy.,For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP.,When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction.\nRetain the first generation for user review without automatic regeneration.",
+      "references": [
+        "public/avatars/classes/v1/cra-f.webp",
+        "temp/christmas-2026/references/evangelyne-animation.webp",
+        "temp/christmas-2026/references/evangelyne-figurine.jpg"
+      ],
+      "referenceHashes": {
+        "public/avatars/classes/v1/cra-f.webp": "3aa636e88e66d46c1ef82b368652434b39a002215af3b3582c8f5a796369c797",
+        "temp/christmas-2026/references/evangelyne-animation.webp": "69862c590356b44f552a6c81bb08fbade3fe52fe6459aebfa887224c9dc438f0",
+        "temp/christmas-2026/references/evangelyne-figurine.jpg": "d4fa1857b591eae20aa8f0fac74123e9abd157efe644405762b2a3aaa66b6ab0"
+      },
+      "sourceWork": "WAKFU animated series, short-blonde-bob design from season 2 onward, cross-checked with official Ankama season-4 collector figurine. NOT a DOFUS game-client model or the long-ponytail season-1 costume.",
+      "sources": [
+        {
+          "page": "https://xawpilore.fr/pnj/historiques/evangelyne/",
+          "image": "https://xawpilore.fr/_assets/evangelyne.DtLcFxv0_Z1HBwNx.webp",
+          "role": "Actual animated frame reproduced in lore archive"
+        },
+        {
+          "page": "https://www.ankama-shop.com/fr/wakfu/2921-evangelyne-figurine-collector-en-resine-wakfu.html",
+          "image": "https://cdn1.ankama-shop.com/4066-thickbox_default/evangelyne-figurine-collector-en-resine-wakfu.jpg",
+          "role": "Official Ankama design identity/color reference"
+        }
+      ],
+      "master": "temp/christmas-2026/masters/evangelyne-portrait.png",
+      "asset": "public/avatars/exclusive/v1/evangelyne-nowel-2026.webp",
+      "generatedImageFile": "exec-05b8ee20-7713-400c-9a87-0ca9fe88f2e5.png",
+      "masterSha256": "d0c4c912a8070867d515ce3cff91b5855ba459a4240d0a9ed021fe6e44246fd4",
+      "masterWidth": 1254,
+      "masterHeight": 1254,
+      "width": 512,
+      "height": 512,
+      "sha256": "877199a6eab1aab5e50907bde3f7a80a50fedb6cf76e7cb40466006dcd3c3304",
+      "bytes": 71468,
+      "generator": "Built-in image_gen",
+      "generationNumber": 1,
+      "userReviewPending": true,
+      "review": {
+        "native": "Inspected individually at native size; original first generation retained.",
+        "crop": "Circular previews at 150px and 48px inspected. Face, ears and silhouette remain readable.",
+        "anatomy": "One coherent clothed torso, two shoulders and continuous arms below crop. Hands naturally outside crop; no exposed digits to count.",
+        "userApproval": "Pending user selection; visual inspection is not a claim of perfect anatomy."
+      }
+    },
+    {
+      "key": "evangelyne-banner",
+      "kind": "banner",
+      "refs": [
+        "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-banner-first.webp",
+        "temp/christmas-2026/references/evangelyne-figurine.jpg"
+      ],
+      "prompt": "Use case: illustration-story. Asset: ONE original Forge collectible PROFILE BANNER, ultra-wide 3:1 horizontal panorama around 2172 by 724, opaque edge-to-edge. Christmas 2026 metadata only; no lettering or date in the art. Image 1 establishes the approved Forge matte ink-and-watercolor medium and the Christmas edition's muted red/green/ivory accents only. Do NOT copy its shop, pink shelves, globe, golden cat or composition. Image 2 supplies authentic Evangelyne archer motifs, olive leaf-shaped bow and normal colors ONLY. Do NOT draw the figure, packaging, stand or any live character.\nSCENE: An original peaceful WINTER ARCHER'S RETREAT related to animated Evangelyne: a broad curved wooden lookout platform around a magnificent forest tree, softly snow-dusted evergreen branches and distant stylized woodland walkways, quiet muted blue winter sky. A single olive-green leaf-shaped wooden bow and its orderly closed quiver rest naturally on a small bench, strongly recognizable as archer equipment rather than a weapon battle scene. At the center, a warm little hanging lantern lights a modest evergreen tree decorated with a few cranberry ribbons and tiny carved leaf ornaments; two ivory/sage wrapped gifts rest near its trunk. An open carved wooden arch frames the snowy forest beyond, with a graceful curved railing and a few restrained festive evergreen sprigs. Light ivory snow against cool sage/blue foliage, warm amber lantern, muted cranberry accents. This is an original thematic fan-art scenery, not a claim that a named canonical map exists. No live woman, other person, animal, creature or character statue.\nCOMPOSITION: Main forest arch, lantern, small decorated tree and recognizable olive bow inside the middle 60 percent of width and middle 70 percent of height, readable in a centered 390x192 mobile crop. Quiet lower-left wooden platform for the separately overlaid avatar. Distinct outdoor winter atmosphere from Kerubim's warm indoor shop, yet the same paired edition medium and level of detail.\nSTYLE: deliberate varied-weight French fantasy-comic brush-pen ink, selective fine hatching, loose matte watercolor, hand-placed restrained pigment edges, small cream paper gaps, coherent objects, plausible simple perspective and economical shapes. No photorealism, 3D, plastic, perfect vector cutouts, airbrush, neon, cinematic bloom, glitter clouds, artificial grunge or noisy microdetail. No text, readable book writing, date, year, logo, watermark, signature, UI, avatar circle, frames, collage or borders.\nPROVENANCE: original seasonal scenery inspired by WAKFU animated series, short-blonde-bob design from season 2 onward, cross-checked with official Ankama season-4 collector figurine. NOT a DOFUS game-client model or the long-ponytail season-1 costume.\nKeep the first generation; inspect native and centered mobile crops and record observations instead of automatic corrections.",
+      "references": [
+        "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-banner-first.webp",
+        "temp/christmas-2026/references/evangelyne-figurine.jpg"
+      ],
+      "referenceHashes": {
+        "temp/christmas-2026/references/evangelyne-figurine.jpg": "d4fa1857b591eae20aa8f0fac74123e9abd157efe644405762b2a3aaa66b6ab0",
+        "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-banner-first.webp": "555813a65787f6af7f1263ca1a8f2025fc19a95fb12e31521970a21f83ff56de"
+      },
+      "sourceWork": "WAKFU animated series, short-blonde-bob design from season 2 onward, cross-checked with official Ankama season-4 collector figurine. NOT a DOFUS game-client model or the long-ponytail season-1 costume.",
+      "sources": [
+        {
+          "page": "https://xawpilore.fr/pnj/historiques/evangelyne/",
+          "image": "https://xawpilore.fr/_assets/evangelyne.DtLcFxv0_Z1HBwNx.webp",
+          "role": "Actual animated frame reproduced in lore archive"
+        },
+        {
+          "page": "https://www.ankama-shop.com/fr/wakfu/2921-evangelyne-figurine-collector-en-resine-wakfu.html",
+          "image": "https://cdn1.ankama-shop.com/4066-thickbox_default/evangelyne-figurine-collector-en-resine-wakfu.jpg",
+          "role": "Official Ankama design identity/color reference"
+        }
+      ],
+      "master": "temp/christmas-2026/masters/evangelyne-banner.png",
+      "asset": "public/banners/exclusive/v1/evangelyne-nowel-2026.webp",
+      "generatedImageFile": "exec-769e1f09-d31f-40ec-aeac-8e55344d5b79.png",
+      "masterSha256": "f47c1ebe7602b41e46a1106d46d22922c39cde77dd5004809356a1bc79a7a673",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "width": 1920,
+      "height": 640,
+      "sha256": "f680d7fa0531d27f81873c10fbc9280d334051cc4be15f6a4f879a48a4b17347",
+      "bytes": 426258,
+      "generator": "Built-in image_gen",
+      "generationNumber": 1,
+      "userReviewPending": true,
+      "review": {
+        "native": "Inspected individually at native size; original first generation retained.",
+        "crop": "390px mobile crop inspected; focal setting remains readable.",
+        "anatomy": "Scenery without characters; perspective, prop continuity and tree/architecture checked.",
+        "userApproval": "Pending user selection; visual inspection is not a claim of perfect anatomy."
+      },
+      "originalReferences": [
+        "public/banners/exclusive/v1/kerubim-nowel-2026.webp",
+        "temp/christmas-2026/references/evangelyne-figurine.jpg"
+      ],
+      "archivedReferenceNote": "References that were later replaced resolve to immutable archived copies; originalReferences retains the generation-time paths. Prompts and artwork are unchanged."
+    }
+  ],
+  "archivedArtwork": [
+    {
+      "kind": "portrait",
+      "prompt": "Use case: illustration-story. Asset: ONE original Forge collectible profile portrait, square, opaque warm off-white watercolor paper. Edition metadata only: Christmas 2026; NO words or numbers in the image. Input 1 is the approved Forge Kerubim portrait for character identity and ink-and-watercolor technique, not the pose to copy. Input 2 establishes his recognizable treasure shop.\nIDENTITY: Recognizable older KERUBIM CREPIN from the approved reference: very broad cream-white furry feline face, huge asymmetric fluffy cheek tufts and brows, beige crown, small rounded feline ears, distinct brown oval markings around the yellow slit-pupil eyes, tiny black triangular nose and knowing warm merchant smile. Keep his actual feline anatomy and fur, not human skin or a generic Santa cat. Preserve his habitual olive green tunic and two small ivory dice clasps as recognizable costume accents. The festive scarf and decorations are an original Forge holiday interpretation, not a claimed official Christmas costume.\nPOSE: A different warm, slightly mischievous three-quarter bust: shoulders turned toward his own left, head looking back at the viewer, with a short cranberry-red knitted scarf over his familiar green tunic. A small holly sprig sits beside one ear, with both feline ears and distinctive fluffy brows remaining fully readable. A single small wrapped sage-and-red gift is barely visible along the bottom edge, cradled below the crop; both arms descend coherently out of frame and both paws remain naturally outside the portrait crop. No raised human hand, detached fingers or coin gesture.\nMEDIUM: the same expressive French fantasy-comic varied-weight brush-pen ink and loose matte watercolor as the approved collection, selective delicate hatching, irregular hand-placed pigment edges and small cream paper gaps. Carefully drawn recognizable face, charming natural asymmetry, economical shapes. No photorealism, 3D, plastic, glossy airbrush, cinematic bloom, neon, artificial grunge or generic AI pinup finish. A restrained muted sage and warm cranberry watercolor wash behind the head.\nFRAMING: the established head and upper-torso avatar bust scale, not a full body or extreme closeup. Face centered and clearly recognizable at 48px. Contain ears and fur tufts with breathing room in a centered circular crop. Single coherent clothed torso, exactly two shoulders and two continuous arms descending out of crop. No duplicates, extra limbs, floating paws, other characters or extra bust. No baked-in frame, lettering, watermark, badge, signature, year or UI.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs.,Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture.,Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand.,Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits.,Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds.,Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy.,For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP.,When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction.\nRetain this first generated version for user review; no automatic regeneration.",
+      "references": [
+        "public/avatars/exclusive/v1/kerubim.webp",
+        "public/banners/exclusive/v1/kerubim.webp"
+      ],
+      "referenceHashes": {
+        "public/avatars/exclusive/v1/kerubim.webp": "cc499d8ade88400c77033dd47e678e601a15c15d1d1adaa9079742b9b8307679",
+        "public/banners/exclusive/v1/kerubim.webp": "6da4fd313f186d9b88b51fbde8be5a09a6372b8be2be2903e972652809e143cc"
+      },
+      "master": "temp/christmas-2026/masters/kerubim-nowel-2026-portrait.png",
+      "asset": "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-portrait-first.webp",
+      "generatedImageFile": "exec-e22a9037-4116-412a-bef7-ec6ec756cffc.png",
+      "masterSha256": "09fa817cc8a57d1b1724375cbd6f7266df335927d444bdbbe67c912ac885c628",
+      "masterWidth": 1254,
+      "masterHeight": 1254,
+      "width": 512,
+      "height": 512,
+      "sha256": "d241608e532eba11d87507bbeb3bd83ecd88736a3f9c977d12fa966de8476f2c",
+      "bytes": 67284,
+      "generator": "Built-in image_gen",
+      "generationNumber": 1,
+      "userReviewPending": true,
+      "review": {
+        "native": "Inspected individually at native size; original first generation retained.",
+        "crop": "Circular previews at 150px and 48px inspected. Face, ears and silhouette remain readable.",
+        "anatomy": "One coherent clothed torso, two shoulders and continuous arms below crop. Hands naturally outside crop; no exposed digits to count.",
+        "userApproval": "Pending user selection; visual inspection is not a claim of perfect anatomy."
+      },
+      "previousAsset": "public/avatars/exclusive/v1/kerubim-nowel-2026.webp",
+      "supersededOn": "2026-12-04",
+      "reason": "User rejected near-repeated streak composition; portrait also had a baked-in circular silhouette."
+    },
+    {
+      "kind": "banner",
+      "prompt": "Use case: illustration-story. Asset: ONE original Forge collectible PROFILE BANNER, ultra-wide 3:1 panorama, about 2172 by 724. Opaque, edge-to-edge, no frame. Edition metadata only: Christmas 2026; NO words or numbers in the artwork. Input 1 establishes Kerubim's actual approved shop and the existing Forge ink-and-watercolor technique. Input 2 supplies character-linked colors and motifs only; do NOT draw Kerubim or any live character.\nSCENE: An original cozy Christmas evening inside Kerubim's treasure shop. Retain the recognizable crooked warm wooden beams, curved pink-red recessed shelves with old books, blue ceramic jars, violet ladder, modest globe and little golden lucky-cat ornament. Compose a NEW view looking toward a central arched shop window with snow resting outside and quiet Astrub rooftops beyond. A small natural evergreen tree beside the window carries a few red ribbons and carved wooden dice ornaments; wrapped sage, cream and cranberry gifts rest beneath it. Evergreen sprigs are tucked along the upper beam. Soft amber lamplight inside contrasts with muted blue snow outside; warm and intimate rather than spectacular. Main holiday window/tree grouping and a few unmistakable shop curios inside the middle 60 percent, readable in a centered 390x192 mobile crop. Quiet lower-left wooden floor/counter area for the separate profile avatar overlay.\nTECHNIQUE: approved French fantasy-comic brush-pen ink, varied deliberate line weights, fine selective hatching, loose matte watercolor fills with irregular pigment edges and small off-white paper gaps, coherent simple perspective and thoughtfully drawn objects. Restrained warm wood, muted red/pink, olive green, ivory and snow blue. No photorealism, 3D, polished vector shapes, cinematic bloom, neon, glitter clouds, noisy microdetail or artificial grunge. Christmas decoration belongs naturally to the existing shop, not a generic luxury Santa workshop. No live people, cats, creatures or character statues; the tiny existing lucky-cat ornament is an inanimate shop curio. No text, year, readable book writing, logos, signature, watermark, collage, UI, portrait circle or frame. Original seasonal interpretation; do not present it as an official named map.\nKeep the first generation and inspect native, desktop and centered mobile crops before recording observations.",
+      "references": [
+        "public/banners/exclusive/v1/kerubim.webp",
+        "public/avatars/exclusive/v1/kerubim.webp"
+      ],
+      "referenceHashes": {
+        "public/banners/exclusive/v1/kerubim.webp": "6da4fd313f186d9b88b51fbde8be5a09a6372b8be2be2903e972652809e143cc",
+        "public/avatars/exclusive/v1/kerubim.webp": "cc499d8ade88400c77033dd47e678e601a15c15d1d1adaa9079742b9b8307679"
+      },
+      "master": "temp/christmas-2026/masters/kerubim-nowel-2026-banner.png",
+      "asset": "docs/brand/event-cosmetics/archive/kerubim-nowel-2026-banner-first.webp",
+      "generatedImageFile": "exec-961e565d-ce3b-4283-8ab1-84c3ecd78a88.png",
+      "masterSha256": "ff37ad4510bf1ebc99ad0d47801b35595558c027fd87ef04af111edf49f966c8",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "width": 1920,
+      "height": 640,
+      "sha256": "555813a65787f6af7f1263ca1a8f2025fc19a95fb12e31521970a21f83ff56de",
+      "bytes": 391594,
+      "generator": "Built-in image_gen",
+      "generationNumber": 1,
+      "userReviewPending": true,
+      "review": {
+        "native": "Inspected individually at native size; original first generation retained.",
+        "crop": "390px mobile crop inspected; focal setting remains readable.",
+        "anatomy": "Scenery without characters; perspective, prop continuity and tree/architecture checked.",
+        "userApproval": "Pending user selection; visual inspection is not a claim of perfect anatomy."
+      },
+      "previousAsset": "public/banners/exclusive/v1/kerubim-nowel-2026.webp",
+      "supersededOn": "2026-12-04",
+      "reason": "User rejected near-repeated streak composition; portrait also had a baked-in circular silhouette."
+    }
+  ]
+}

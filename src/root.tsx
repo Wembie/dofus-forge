@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Links, Outlet, Scripts, isRouteErrorResponse, useLocation, useRouteError, Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import stylesheet from './index.css?url'
@@ -9,6 +9,7 @@ import { useAuthStore } from './store/authStore.ts'
 import { langFromPath, langPathRootSegment } from './i18n/langPath.ts'
 import { SeoTagsContext, seoTags, readSeoTags, SITE, DEFAULT_IMAGE, OG_IMAGE_SIZE, ogImageType } from './seo/useSeoMeta.ts'
 import { BRAND } from './data/brand.ts'
+const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticEvents })))
 
 export const links = () => [{ rel: 'stylesheet', href: stylesheet }]
 
@@ -264,6 +265,7 @@ export default function App() {
       <Toaster />
       <UpdateBanner />
       <ConsentGate />
+      <Suspense fallback={null}><CosmeticEvents /></Suspense>
     </>
   )
 }

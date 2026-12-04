@@ -9,6 +9,16 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.40', date: '2026-12-04', notes: [
+    "The hourly game-data refresh pipeline's commit step had been silently broken since 2026-10-29, when two branch rulesets were added to main with no bypass covering the automated bot identity — every hourly run since then either skipped its push (nothing new to commit) or failed outright. It now pushes with a repo-admin PAT instead of the default bot token, which the rulesets' existing admin-role exemption covers",
+    "scripts/sync-game-classes.ts now logs the real underlying error (and any captured psql stderr) on failure instead of one generic message, so the next occurrence shows the actual cause instead of being swallowed",
+    "Fixed a false positive in the new unmapped-effects safety net (scripts/check-unmapped-effects.ts, shipped in 0.4.39): a weapon's own attack-range effects (\"Water steal\", \"Neutral heals\") were flagged as unrecognized stats even though the engine already excludes them correctly from passive stat totals. No stats computation changed — only the audit script's own blind spot",
+    "Community events support scheduled gifts, permanent cosmetic ownership and independent reward choices. Existing streak rewards and profile choices are preserved.",
+    "Christmas 2026: on December 24 UTC, choose one Kerub or Evangelyne portrait and independently one banner, plus a shared holly frame. Kerub has a distinct laughing portrait and snowy outdoor shop scene. Thanks to Mejor Amiguita ~ Isa (isasslita) for the reward-choice idea.",
+    "Choose portraits, banners and frames in a dedicated Appearance tab with independent save and discard. Filter cosmetics by streak or event origin, preview unlocked designs and keep identity edits separate. Event names and artwork metadata come from the translations saved in administration.",
+    "Administration now creates, duplicates, schedules, pauses and archives cosmetic events. Configure reward groups and audiences, preview the claim experience, register published artwork and grant cosmetics directly with a private audit history.",
+    "Find current, upcoming and claimed campaigns in Events. Active unclaimed drops can open from any page; inspect full reward illustrations without changing your choices, then review the selected gifts before claiming.",
+  ] },
   { version: '0.4.39', date: '2026-12-03', notes: [
     "Ground work for Dofus 3.8's live launch (expected 2026-12-08): the AP/MP/Range/Summons caps, primordial-set mechanics and Dracorunas engine logic now live in the main codebase, gated behind a single version check (src/data/versionGate.ts) that stays closed until the game catalog itself reaches 3.8. Fully inert today — verified byte-identical to the previous engine behavior; nothing changes for players until Ankama's own data update flips the gate automatically",
     "New safety net in the hourly data-refresh pipeline: scripts/check-unmapped-effects.ts flags any item/set effect stat the engine doesn't recognize yet, so a future game update shows up as a visible warning instead of being silently miscalculated",

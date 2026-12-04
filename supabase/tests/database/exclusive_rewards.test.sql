@@ -12,7 +12,7 @@ update public.profiles set login_streak_current = 2, login_streak_best = 90
   where id = '00000000-0000-4000-8000-0000000000e2';
 
 set local role anon;
-select is((select count(*) from public.exclusive_rewards), 16::bigint, 'all sixteen milestones are discoverable');
+select is((select count(*) from public.exclusive_rewards), 18::bigint, 'streak and event appearances are discoverable');
 select throws_ok($$ insert into public.exclusive_rewards (slug, threshold) values ('forged', 1) $$,
   '42501', null, 'anonymous clients cannot add rewards');
 reset role;
@@ -61,7 +61,7 @@ update public.profiles set login_streak_best = 365 where id = '00000000-0000-400
 set local role authenticated;
 select lives_ok($$
   do $test$ declare reward record; begin
-    for reward in select slug from public.exclusive_rewards loop
+    for reward in select slug from public.exclusive_rewards where unlock_source = 'streak' loop
       update public.profiles set exclusive_avatar_slug = reward.slug, exclusive_banner_slug = reward.slug where id = auth.uid();
       if not exists (select 1 from public.profiles where id = auth.uid() and exclusive_avatar_slug = reward.slug and exclusive_banner_slug = reward.slug) then
         raise exception 'Claim did not persist: %', reward.slug;

@@ -318,7 +318,7 @@ describe('round trips saved on the detail and profile pages', () => {
     } as never)
     await expect(fetchProfileSummary('u1')).resolves.toEqual({
       stats: { buildCount: 2, likeCount: 5 }, commentCount: 1, ranks: [{ rank_name: 'x' }],
-      loginStreakBest: 45, exclusiveAvatarSlug: 'kerubim', exclusiveBannerSlug: null, combined: true,
+      loginStreakBest: 45, exclusiveAvatarSlug: 'kerubim', exclusiveBannerSlug: null, frameMode: 'auto', frameCosmeticId: null, combined: true,
     })
     mock.client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'not found' } } as never)
     await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ combined: false, ranks: [], loginStreakBest: 0 })

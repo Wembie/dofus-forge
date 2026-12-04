@@ -1,0 +1,799 @@
+{
+  "before": [
+    {
+      "case": "site-avatar",
+      "dx": -3.39,
+      "dy": 0.01,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-36-true",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-36-false",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-48-true",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-48-false",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-66-true",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-66-false",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-80-true",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-80-false",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-100-true",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-100-false",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-150-true",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_bronze-150-false",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-36-true",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-36-false",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-48-true",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-48-false",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-66-true",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-66-false",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-80-true",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-80-false",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-100-true",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-100-false",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-150-true",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_silver-150-false",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-36-true",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-36-false",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-48-true",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-48-false",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-66-true",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-66-false",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-80-true",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-80-false",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-100-true",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-100-false",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-150-true",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_gold-150-false",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-36-true",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-36-false",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-48-true",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-48-false",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-66-true",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-66-false",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-80-true",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-80-false",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-100-true",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-100-false",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-150-true",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_ancestral-150-false",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-36-true",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-36-false",
+      "dx": -3.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-48-true",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-48-false",
+      "dx": -4.8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-66-true",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-66-false",
+      "dx": -6.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-80-true",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-80-false",
+      "dx": -8,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-100-true",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-100-false",
+      "dx": -10,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-150-true",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "frame_nowel_2026-150-false",
+      "dx": -15,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": -9.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": -9.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": -9.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": -9.59,
+      "dy": 0,
+      "ratio": 1
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": -9.59,
+      "dy": 0,
+      "ratio": 1
+    }
+  ],
+  "after": [
+    {
+      "case": "site-avatar",
+      "dx": 0.01,
+      "dy": 0.01,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-36-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-36-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-48-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-48-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-66-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-66-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-80-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-80-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-100-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-100-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-150-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_bronze-150-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-36-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-36-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-48-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-48-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-66-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-66-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-80-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-80-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-100-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-100-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-150-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_silver-150-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-36-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-36-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-48-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-48-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-66-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-66-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-80-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-80-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-100-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-100-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-150-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_gold-150-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-36-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-36-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-48-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-48-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-66-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-66-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-80-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-80-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-100-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-100-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-150-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_ancestral-150-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-36-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-36-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-48-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-48-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-66-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-66-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-80-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-80-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-100-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-100-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-150-true",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "frame_nowel_2026-150-false",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    },
+    {
+      "case": "public-profile-avatar streak-frame",
+      "dx": 0,
+      "dy": 0,
+      "ratio": 1.2
+    }
+  ],
+  "errors": []
+}

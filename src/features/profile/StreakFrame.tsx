@@ -1,8 +1,17 @@
 import type { ReactNode } from 'react'
 import type { StreakFrameTier } from './milestones.ts'
+import { cosmeticFrameOf, type FrameSelection } from '@/features/cosmetics/frames.ts'
+import { useCosmeticAssets } from '@/features/cosmetics/assets.ts'
 import './streakFrame.css'
 
-export function StreakFrameOrnament({ tier }: { tier: StreakFrameTier | null }) {
+export function StreakFrameOrnament({ tier, frameMode = 'auto', frameCosmeticId }: { tier: StreakFrameTier | null } & FrameSelection) {
+  const assets = useCosmeticAssets(s => s.items)
+  if (frameMode === 'none') return null
+  if (frameMode === 'custom') {
+    const frame = cosmeticFrameOf(frameCosmeticId, assets)
+    return frame ? <img className="streak-frame-ornament" src={frame.assetPath} alt="" aria-hidden="true" width={120} height={120}
+      style={{ inset: `${-frame.outset}%`, width: `${100 + frame.outset * 2}%`, height: `${100 + frame.outset * 2}%` }} /> : null
+  }
   if (!tier) return null
   const engraved = tier !== 'bronze'
   const crest = tier === 'gold' || tier === 'molten'
@@ -24,6 +33,6 @@ export function StreakFrameOrnament({ tier }: { tier: StreakFrameTier | null }) 
   )
 }
 
-export function StreakFrame({ tier, children }: { tier: StreakFrameTier | null; children: ReactNode }) {
-  return <span className="streak-frame" data-tier={tier ?? undefined}>{children}<StreakFrameOrnament tier={tier} /></span>
+export function StreakFrame({ tier, children, frameMode = 'auto', frameCosmeticId }: { tier: StreakFrameTier | null; children: ReactNode } & FrameSelection) {
+  return <span className="streak-frame" data-tier={frameMode === 'auto' ? tier ?? undefined : undefined} data-frame={frameMode === 'custom' ? frameCosmeticId : frameMode}>{children}<StreakFrameOrnament tier={tier} frameMode={frameMode} frameCosmeticId={frameCosmeticId} /></span>
 }

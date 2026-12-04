@@ -5,6 +5,8 @@ export type ExclusiveUnlock = {
   threshold: number
   progress:  number
   eligible:  boolean
+  avatarEligible?: boolean
+  bannerEligible?: boolean
 }
 
 function parseUnlocks(raw: unknown): ExclusiveUnlock[] {
@@ -18,6 +20,8 @@ function parseUnlocks(raw: unknown): ExclusiveUnlock[] {
       threshold: Number(r.threshold ?? 0),
       progress: Number(r.progress ?? 0),
       eligible: r.eligible === true,
+      ...(typeof r.avatar_eligible === 'boolean' ? { avatarEligible: r.avatar_eligible } : {}),
+      ...(typeof r.banner_eligible === 'boolean' ? { bannerEligible: r.banner_eligible } : {}),
     }]
   })
 }

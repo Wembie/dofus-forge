@@ -1,0 +1,56 @@
+{
+  "errors": [],
+  "checks": [
+    {
+      "label": "global popup on build route",
+      "violations": []
+    },
+    {
+      "label": "portrait zoom",
+      "violations": []
+    },
+    {
+      "label": "banner zoom",
+      "violations": []
+    },
+    {
+      "label": "identity form",
+      "violations": []
+    },
+    {
+      "label": "appearance settings",
+      "violations": []
+    },
+    {
+      "label": "events destination",
+      "violations": []
+    },
+    {
+      "label": "events en 390",
+      "violations": []
+    },
+    {
+      "label": "mobile banner zoom en",
+      "violations": []
+    },
+    {
+      "label": "events fr 320",
+      "violations": []
+    },
+    {
+      "label": "mobile banner zoom fr",
+      "violations": []
+    },
+    {
+      "label": "events pt 390",
+      "violations": []
+    },
+    {
+      "label": "mobile banner zoom pt",
+      "violations": []
+    }
+  ],
+  "automaticOnBuild": true,
+  "identitySeparated": true,
+  "zoomDoesNotSelect": true
+}

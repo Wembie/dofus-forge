@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-04",
+  "scope": "Full automated verification after removing duplicate Christmas frontend translations",
+  "unit": {
+    "passed": 919,
+    "failed": 0,
+    "files": 117
+  },
+  "database": {
+    "passed": 254,
+    "localOnly": true,
+    "suites": [
+      {
+        "suite": "admin_cosmetic_events.test.sql",
+        "assertions": 43
+      },
+      {
+        "suite": "build_game_origin.test.sql",
+        "assertions": 19
+      },
+      {
+        "suite": "build_game_origin_backfill.test.sql",
+        "assertions": 12
+      },
+      {
+        "suite": "cosmetic_events.test.sql",
+        "assertions": 45
+      },
+      {
+        "suite": "exclusive_rewards.test.sql",
+        "assertions": 19
+      },
+      {
+        "suite": "game_classes.test.sql",
+        "assertions": 10
+      },
+      {
+        "suite": "half_star_ratings.test.sql",
+        "assertions": 23
+      },
+      {
+        "suite": "profile_avatars.test.sql",
+        "assertions": 20
+      },
+      {
+        "suite": "profile_banners.test.sql",
+        "assertions": 20
+      },
+      {
+        "suite": "rls_isolation.test.sql",
+        "assertions": 14
+      },
+      {
+        "suite": "streak_capacity_admin.test.sql",
+        "assertions": 29
+      }
+    ]
+  },
+  "concurrency": {
+    "competingEventCreation": "one save, one conflict",
+    "competingClaims": "one immutable receipt, three inventory items"
+  },
+  "browser": {
+    "passed": 8,
+    "failed": 0,
+    "target": "production Worker and compiled client",
+    "includes": [
+      "public Events HTTP 200",
+      "public routes",
+      "WASM optimizer",
+      "accessibility of pages and dialogs"
+    ]
+  },
+  "campaignContent": {
+    "languages": [
+      "es",
+      "en",
+      "fr",
+      "pt"
+    ],
+    "readOnlyServiceReview": "database-copy-review.json",
+    "cosmeticNames": 5,
+    "frameFromDatabase": true
+  },
+  "build": "passed",
+  "routeBudgets": {
+    "passed": 6,
+    "failed": 0
+  },
+  "workerBundle": "passed --dry-run, no deployment",
+  "lint": {
+    "errors": 0,
+    "existingWarnings": 23
+  },
+  "officialClassCatalog": {
+    "passed": 19,
+    "gameVersion": "3.7.12.12"
+  },
+  "commit": false,
+  "hostedDatabaseWrites": false
+}
