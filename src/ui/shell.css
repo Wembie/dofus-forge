@@ -131,6 +131,10 @@
   height: 100%;
   object-fit: cover;
 }
+.site-avatar { position: relative; overflow: visible; }
+.site-avatar .site-avatar-frame { position: absolute; max-width: none; border-radius: 0; object-fit: contain; pointer-events: none; }
+@media (max-width: 380px) { .site-actions .cosmetic-drop-entry { display: none; } }
+.site-avatar > img:not(.site-avatar-frame) { border-radius: 50%; }
 .site-avatar[aria-expanded="true"],
 .site-avatar:hover {
   border-color: var(--accent);

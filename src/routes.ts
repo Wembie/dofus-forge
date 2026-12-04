@@ -2,6 +2,7 @@ import { type RouteConfig, index, layout, route } from '@react-router/dev/routes
 
 const PAGES: [path: string, file: string][] = [
   ['explore', 'pages/ExplorePage.tsx'],
+  ['events', 'pages/EventsPage.tsx'],
   ['build/:id', 'pages/BuildDetailPage.tsx'],
   ['my-builds', 'pages/MyBuildsPage.tsx'],
   ['c/:id', 'pages/CollectionPage.tsx'],

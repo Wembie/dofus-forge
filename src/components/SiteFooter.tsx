@@ -62,6 +62,7 @@ export function SiteFooter() {
           {page('explore', 'explore_open')}
           {page('my-builds', 'my_builds')}
           {page('sets', 'nav_sets')}
+          {page('events', 'events_page_title')}
         </nav>
         <nav aria-label={t('footer_group_learn')}>
           <h2>{t('footer_group_learn')}</h2>
