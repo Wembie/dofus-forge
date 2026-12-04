@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.41', date: '2026-12-03', notes: [
+    "Rust optimizer (La Forjadora): the Dofus 3.8 hard caps (AP/MP/Range/Summons) and primordial-set mechanics are now fused directly into the single production crate's search and final-result paths (evaluate_worn, to_result), mirroring the already-validated src/engine/statCaps.ts/primordial.ts logic. Still fully inert — nothing sends the stat_caps/dofus_id wire fields until the version gate opens, so every existing test (82 Rust tests, including 5 new ones covering item/set-tier caps and primordial non-stacking with real set/Dofus ids) and the wasm release build are byte-identical to before. Dracorunas-specific equality (identity_id) and forging overrides remain beta-only, deferred to a later step",
+  ] },
   { version: '0.4.40', date: '2026-12-03', notes: [
     "Rust optimizer (La Forjadora): the catalog wire types (CatalogItem, CatalogSet) now carry the Dofus 3.8 fields (identity_id, forge_runes, forge_pro_runes, forge_locked, stat_caps, dofus_id) alongside the existing ones, all optional and unused by the engine for now. Fully inert — the 77-test Rust suite and the wasm release build are unchanged; nothing is wired to read these fields yet",
   ] },

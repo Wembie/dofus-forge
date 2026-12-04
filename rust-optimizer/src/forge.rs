@@ -312,6 +312,26 @@ fn place_required(required: &[i64], catalog: &[CatalogItem], by_ankama: &HashMap
     }
 }
 
+// Dofus 3.8 hard caps an item or set-bonus tier enforces: [ap, mp, range, summons].
+// The lowest found across every worn source wins; never summed. Mirrors
+// src/engine/statCaps.ts's effectCaps() exactly.
+fn effect_caps(effects: &[ItemEffect]) -> [i64; 4] {
+    let mut caps = [12, 6, 6, 6];
+    for effect in effects {
+        let index = match effect.stat.as_str() {
+            "AP Max." => 0,
+            "MP Max." => 1,
+            "Range Max." => 2,
+            "Summons Max." => 3,
+            _ => continue,
+        };
+        if effect.value() >= 0 {
+            caps[index] = caps[index].min(effect.value());
+        }
+    }
+    caps
+}
+
 // Low-level items are never worth a slot at high character levels; skipping
 // them keeps pools small (Dofus, trophies and companions are exempt since
 // many of the best ones are low level).
@@ -411,6 +431,19 @@ struct Item {
     lines: Vec60,
     // Best transcendence rune per scored stat this item may take.
     runes: Vec<(usize, i64)>,
+    // Dofus 3.8 hard caps this item enforces on its own: [ap, mp, range, summons].
+    stat_caps: [i64; 4],
+}
+
+// Dofus 3.8 primordial set: wearing 2+ distinct pieces of a set carrying a
+// `dofus_id` grants that Dofus's extra passive bonus without needing to wear
+// it; wearing it too never double-counts its native stat (already folded
+// into the set's own 2-piece bonus line). Mirrors src/engine/primordial.ts.
+struct SetGrant {
+    id: i64,
+    native: Vec60,
+    passive: Vec60,
+    effects: Vec<ItemEffect>,
 }
 
 #[derive(Clone)]
@@ -579,6 +612,8 @@ pub struct Forge {
     catalog: Vec<CatalogItem>,
     set_data: Vec<SetData>,
     set_bonus: Vec<Vec<Vec60>>,               // [set][piece count] -> best reached tier
+    set_caps: Vec<Vec<[i64; 4]>>,              // [set][piece count] -> hard caps that tier enforces
+    set_grants: Vec<Option<SetGrant>>,        // [set] -> the primordial Dofus it grants, if any
     set_members: Vec<Vec<(i32, Vec<usize>)>>, // [set] -> (item, free slots holding it in their pool)
     set_rank: Vec<usize>,                     // useful sets, most valuable for this order first
     alloy_pool: Vec<[i32; NSLOT]>,            // best set combinations, restart points for stalled islands
@@ -591,6 +626,10 @@ pub struct Forge {
     // Slots kept as the planner has them, runes included. A required item
     // is fixed too, but not locked: the Forge still picks its runes.
     locked: [bool; NSLOT],
+    // True once any catalog item actually carries a Dofus 3.8 hard cap, so
+    // the per-build cap recompute below is skipped entirely pre-gate.
+    item_stat_caps: bool,
+    eval_caps: std::cell::Cell<[i64; 4]>,
     base_pre: Vec60,
     targets: Vec<Target>,
     stat_targets: Vec<Vec<usize>>, // [dense stat] -> targets it feeds
@@ -694,6 +733,14 @@ impl Forge {
             })
             .collect();
         let set_data: Vec<SetData> = sets.iter().map(|s| SetData { ankama_id: s.ankama_id, items: s.items.clone(), bonuses: s.bonuses.clone() }).collect();
+        let set_caps: Vec<Vec<[i64; 4]>> = sets
+            .iter()
+            .map(|s| {
+                let mut tiers: Vec<(i64, [i64; 4])> = s.bonuses.iter().filter_map(|(k, effs)| k.parse::<i64>().ok().map(|n| (n, effect_caps(effs)))).collect();
+                tiers.sort_by_key(|(n, _)| *n);
+                (0..=NSLOT as i64).map(|count| tiers.iter().rfind(|(n, _)| *n <= count).map(|(_, v)| *v).unwrap_or([12, 6, 6, 6])).collect()
+            })
+            .collect();
 
         let rune_table: Vec<(usize, [i64; 3])> = TRANSCENDENCE
             .iter()
@@ -721,6 +768,18 @@ impl Forge {
 
         // Items
         let passive_by_id: HashMap<i64, &Vec<ItemEffect>> = config.passive_effects.iter().map(|p| (p.id, &p.effects)).collect();
+        // Dofus 3.8 primordial sets: wearing 2+ pieces of a set with a
+        // dofus_id grants that Dofus's passive, unless it is also worn.
+        let set_grants: Vec<Option<SetGrant>> = sets
+            .iter()
+            .enumerate()
+            .map(|(st, set)| {
+                set.dofus_id.map(|id| {
+                    let effects = passive_by_id.get(&id).map(|effects| (*effects).clone()).unwrap_or_default();
+                    SetGrant { id, native: set_bonus[st][2], passive: dense(&raw_effects_block(&effects, false)), effects }
+                })
+            })
+            .collect();
         let items: Vec<Item> = catalog
             .iter()
             .map(|it| {
@@ -783,9 +842,11 @@ impl Forge {
                     exo_free,
                     pro_host,
                     lines,
+                    stat_caps: it.stat_caps.unwrap_or([12, 6, 6, 6]),
                 }
             })
             .collect();
+        let item_stat_caps = catalog.iter().any(|it| it.stat_caps.is_some());
         let by_ankama: HashMap<i64, i32> = items.iter().enumerate().map(|(i, it)| (it.ankama_id, i as i32)).collect();
         let passives: Vec<Vec<ItemEffect>> = catalog.iter().map(|it| passive_by_id.get(&it.ankama_id).map(|p| (*p).clone()).unwrap_or_default()).collect();
 
@@ -847,6 +908,8 @@ impl Forge {
             catalog,
             set_data,
             set_bonus,
+            set_caps,
+            set_grants,
             set_members: vec![Vec::new(); sets.len()],
             set_rank: Vec::new(),
             alloy_pool: Vec::new(),
@@ -857,6 +920,8 @@ impl Forge {
             mutable_slots: Vec::new(),
             fixed,
             locked,
+            item_stat_caps,
+            eval_caps: std::cell::Cell::new([12, 6, 6, 6]),
             base_pre,
             targets,
             stat_targets,
@@ -1397,9 +1462,12 @@ impl Forge {
     // Final value of stat `i` once characteristic totals `ch` are known —
     // the same derivations and caps compute_stats applies.
     fn final_value(&self, pre: &Vec60, ch: &[i64; 6], i: usize) -> i64 {
+        let caps = self.eval_caps.get();
         match i {
-            AP => pre[AP].min(12),
-            MP | RANGE | SUMMONS => pre[i].min(6),
+            AP => pre[AP].min(caps[0]),
+            MP => pre[MP].min(caps[1]),
+            RANGE => pre[RANGE].min(caps[2]),
+            SUMMONS => pre[SUMMONS].min(caps[3]),
             VIT..=AGI => ch[i - VIT],
             MAXHP => pre[MAXHP] + base_hp(self.level) + ch[0],
             INITIATIVE => pre[i] + ch[2] + ch[3] + ch[4] + ch[5],
@@ -1751,6 +1819,24 @@ impl Forge {
     // Two builds of the evaluation, picked once per call: stats mode runs
     // code with no trace of damage mode (no branch, no slope, no call).
     fn evaluate_worn(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
+        if self.item_stat_caps {
+            let mut caps = [12i64, 6, 6, 6];
+            for &item in g.iter() {
+                if item >= 0 {
+                    let c = self.items[item as usize].stat_caps;
+                    for k in 0..4 {
+                        caps[k] = caps[k].min(c[k]);
+                    }
+                }
+            }
+            for &(st, n) in &worn.sets[..worn.set_len] {
+                let c = self.set_caps[st][n];
+                for k in 0..4 {
+                    caps[k] = caps[k].min(c[k]);
+                }
+            }
+            self.eval_caps.set(caps);
+        }
         if self.damage.is_some() {
             self.evaluate_worn_as::<true>(g, worn)
         } else {
@@ -1763,6 +1849,18 @@ impl Forge {
         let mut max_pieces = 0usize;
         for &(st, n) in &set_counts[..set_len] {
             add_into(&mut pre, &self.set_bonus[st][n]);
+            if n >= 2 {
+                if let Some(grant) = &self.set_grants[st] {
+                    let equipped = g.iter().any(|&i| i >= 0 && self.items[i as usize].ankama_id == grant.id);
+                    if equipped {
+                        for (value, bonus) in pre.iter_mut().zip(grant.native) {
+                            *value -= bonus;
+                        }
+                    } else {
+                        add_into(&mut pre, &grant.passive);
+                    }
+                }
+            }
             max_pieces = max_pieces.max(n);
         }
         for i in ELEM_DMG_FIRST..=ELEM_DMG_LAST {
@@ -1830,7 +1928,12 @@ impl Forge {
                 }
                 let goal = self.targets.iter().filter(|t| t.idx == stat).map(|t| t.goal).max().unwrap_or(0);
                 kind_slots[kind_len] = kind;
-                if pre[stat].min(if stat == AP { 12 } else { 6 }) < goal && self.exo_assign(g, &host_slots[..host_len], &kind_slots[..=kind_len], 0).is_some() {
+                let cap = match stat {
+                    AP => self.eval_caps.get()[0],
+                    RANGE => self.eval_caps.get()[2],
+                    _ => self.eval_caps.get()[1],
+                };
+                if pre[stat].min(cap) < goal && self.exo_assign(g, &host_slots[..host_len], &kind_slots[..=kind_len], 0).is_some() {
                     pre[stat] += 1;
                     kind_len += 1;
                 }
@@ -2574,14 +2677,51 @@ impl Forge {
             chance: ev.alloc[4],
             agility: ev.alloc[5],
         };
-        let stats = compute_stats(&BuildInput {
+        let mut result_sets = self.set_data.clone();
+        let worn = self.worn(g, NSLOT);
+        for &(st, n) in &worn.sets[..worn.set_len] {
+            if n < 2 {
+                continue;
+            }
+            if let Some(grant) = &self.set_grants[st] {
+                let equipped = g.iter().any(|&i| i >= 0 && self.items[i as usize].ankama_id == grant.id);
+                if equipped {
+                    let native = self.set_data[st].bonuses.get("2").cloned().unwrap_or_default();
+                    for (tier, effects) in result_sets[st].bonuses.iter_mut() {
+                        if tier.parse::<usize>().unwrap_or(0) < 2 {
+                            continue;
+                        }
+                        for effect in effects {
+                            let amount: i64 = native.iter().filter(|e| e.stat == effect.stat).map(|e| e.value()).sum();
+                            effect.min -= amount;
+                            if effect.max != 0 {
+                                effect.max -= amount;
+                            }
+                        }
+                    }
+                } else {
+                    items.push(EquippedItem { ankama_id: grant.id, effects: grant.effects.clone(), set_id: None, slot: "dofus".into() });
+                }
+            }
+        }
+        let mut stats = compute_stats(&BuildInput {
             level: self.level,
             allocated: allocated.clone(),
             scrolled: self.scrolled.clone(),
             items,
-            sets: &self.set_data,
+            sets: &result_sets,
             rune_effects,
         });
+        if self.item_stat_caps {
+            let caps = self.eval_caps.get();
+            stats.ap = stats.ap_raw.min(caps[0]);
+            stats.mp = stats.mp_raw.min(caps[1]);
+            stats.range = stats.range_raw.min(caps[2]);
+            stats.summons = stats.summons.min(caps[3]);
+            for stat in ["AP Max.", "MP Max.", "Range Max.", "Summons Max."] {
+                stats.unknown_stats.remove(stat);
+            }
+        }
         BuildResult {
             equipped: self.equipped_map(g),
             stats,
@@ -3675,5 +3815,118 @@ mod tests {
         assert_eq!(exotic(r), vec![("cape".to_string(), "% Earth Resistance".to_string(), 5)]);
         assert_eq!(r.runes.get("hat").map(|x| (x.stat.as_str(), x.exotic)), Some(("Vitality", false)));
         assert!(r.meets_required);
+    }
+
+    // Dofus 3.8: hard caps (AP/MP/Range/Summons) and primordial sets, mirroring
+    // src/engine/__tests__/dracoforgeGate.test.ts's already-validated real-game
+    // assertions (same set/Dofus ankama ids) at this crate's own layer.
+
+    #[test]
+    fn effect_caps_takes_the_lowest_across_sources_and_ignores_a_negative_value() {
+        assert_eq!(effect_caps(&[effect("AP Max.", 8), effect("AP Max.", 7), effect("MP Max.", 4)]), [7, 4, 6, 6]);
+        assert_eq!(effect_caps(&[effect("AP Max.", -7)]), [12, 6, 6, 6]);
+    }
+
+    #[test]
+    fn an_item_stat_cap_limits_the_final_value_but_keeps_the_raw_total() {
+        let mut cape = item(1, "cape", None, vec![effect("AP", 5), effect("MP", 4)]);
+        cape.stat_caps = Some([7, 4, 6, 6]);
+        let f = Forge::new(config(vec![cond("ap", 0, 1)], &["cape"]), vec![cape], vec![], base(200), 1);
+        let mut g = [-1i32; NSLOT];
+        g[1] = 0;
+        let r = f.to_result(&g);
+        assert_eq!(r.stats.ap_raw, 12);
+        assert_eq!(r.stats.ap, 7);
+        assert_eq!(r.stats.mp_raw, 7);
+        assert_eq!(r.stats.mp, 4);
+        assert!(!r.stats.unknown_stats.contains_key("AP Max."));
+    }
+
+    #[test]
+    fn set_tier_caps_apply_only_the_active_tier() {
+        let pieces = vec![
+            item(1, "hat", Some(9), vec![effect("MP", 3), effect("Range", 5)]),
+            item(2, "cape", Some(9), vec![]),
+            item(3, "amulet", Some(9), vec![]),
+        ];
+        let mut bonuses = HashMap::new();
+        bonuses.insert("2".to_string(), vec![effect("MP Max.", 4)]);
+        bonuses.insert("3".to_string(), vec![effect("MP Max.", 2), effect("Range Max.", 2)]);
+        let sets = vec![CatalogSet { ankama_id: 9, items: vec![1, 2, 3], bonuses, dofus_id: None }];
+        // A neutral (no-op) stat_caps on one piece is what a real gate-open
+        // catalog always sends (even where an item has no cap of its own);
+        // it is what flips `item_stat_caps` and lets the set's own caps count.
+        let mut hat = pieces[0].clone();
+        hat.stat_caps = Some([12, 6, 6, 6]);
+        let catalog = vec![hat, pieces[1].clone(), pieces[2].clone()];
+        let f = Forge::new(config(vec![cond("mp", 0, 1)], &["hat", "cape", "amulet"]), catalog, sets, base(200), 1);
+        let mut g = [-1i32; NSLOT];
+        g[0] = 0;
+        g[1] = 1;
+        assert_eq!(f.to_result(&g).stats.mp, 4);
+        g[2] = 2;
+        let r3 = f.to_result(&g);
+        assert_eq!(r3.stats.mp, 2);
+        assert_eq!(r3.stats.range, 2);
+    }
+
+    #[test]
+    fn primordial_set_grants_its_dofus_passive_once_either_way_and_never_doubles_its_native_stat() {
+        // Real set 1122 / Dofus 739 (src/engine/primordial.ts's PRIMORDIAL_DOFUS).
+        // The Dofus's combat passive (here Wisdom) is the same bonus whether it
+        // comes from the item itself (physically worn) or the set's grant
+        // (2pc, Dofus left off) — it must total once, never zero, never twice.
+        let pieces = vec![
+            item(1, "hat", Some(1122), vec![]),
+            item(2, "cape", Some(1122), vec![]),
+            item(3, "amulet", Some(1122), vec![]),
+        ];
+        let dofus = item(739, "dofus", None, vec![effect("% Critical", 10)]);
+        let mut bonuses = HashMap::new();
+        bonuses.insert("2".to_string(), vec![effect("% Critical", 10)]);
+        bonuses.insert("3".to_string(), vec![effect("% Critical", 10)]);
+        let sets = vec![CatalogSet { ankama_id: 1122, items: vec![1, 2, 3], bonuses, dofus_id: Some(739) }];
+        let mut cfg = config(vec![cond("critChance", 0, 1)], &["hat", "cape", "amulet", "dofus1"]);
+        cfg.passive_effects = vec![PassiveEffects { id: 739, effects: vec![effect("Wisdom", 5)] }];
+        let f = Forge::new(cfg, vec![pieces[0].clone(), pieces[1].clone(), pieces[2].clone(), dofus], sets, base(200), 1);
+
+        let mut g = [-1i32; NSLOT];
+        g[0] = 0;
+        g[1] = 1;
+        let without_dofus = f.to_result(&g);
+        assert_eq!(get_stat(&without_dofus.stats, "critChance"), 10);
+        assert_eq!(get_stat(&without_dofus.stats, "wisdom"), 5, "the granted passive applies for free while the Dofus itself is unworn");
+
+        g[DOFUS_FIRST] = 3;
+        let with_dofus = f.to_result(&g);
+        assert_eq!(get_stat(&with_dofus.stats, "critChance"), 10, "wearing the Dofus too must not double its native stat");
+        assert_eq!(get_stat(&with_dofus.stats, "wisdom"), 5, "the same passive, this time from the Dofus item itself, not doubled by the set's grant");
+    }
+
+    #[test]
+    fn physically_equipping_the_primordial_dofus_never_double_counts_its_native_stat_even_with_a_three_piece_tier() {
+        // Real set 1121 / Dofus 7754. Its own three-piece tier carries both the
+        // native AP (shared with the two-piece tier) and one extra AP.
+        let pieces = vec![
+            item(1, "hat", Some(1121), vec![]),
+            item(2, "cape", Some(1121), vec![]),
+            item(3, "amulet", Some(1121), vec![]),
+        ];
+        let dofus = item(7754, "dofus", None, vec![effect("AP", 1)]);
+        let mut bonuses = HashMap::new();
+        bonuses.insert("2".to_string(), vec![effect("AP", 1)]);
+        bonuses.insert("3".to_string(), vec![effect("AP", 2)]);
+        let sets = vec![CatalogSet { ankama_id: 1121, items: vec![1, 2, 3], bonuses, dofus_id: Some(7754) }];
+        let f = Forge::new(config(vec![cond("ap", 0, 1)], &["hat", "cape", "amulet", "dofus1"]), vec![pieces[0].clone(), pieces[1].clone(), pieces[2].clone(), dofus], sets, base(200), 1);
+
+        let mut g = [-1i32; NSLOT];
+        g[0] = 0;
+        g[1] = 1;
+        g[DOFUS_FIRST] = 3;
+        let with_dofus = f.to_result(&g);
+
+        g[2] = 2;
+        let three = f.to_result(&g);
+        assert_eq!(three.stats.ap_raw, with_dofus.stats.ap_raw + 1, "the three-piece tier's own extra AP is the only gain once the native AP is deduped");
     }
 }
