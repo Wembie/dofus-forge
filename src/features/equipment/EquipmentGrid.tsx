@@ -4,7 +4,7 @@ import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
-import { useBuildStore, ALL_SLOTS, PRYSMA_SLOT } from '@/store/buildStore.ts'
+import { useBuildStore, useDracorunes, ALL_SLOTS, PRYSMA_SLOT } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { SLOT_CONFIGS, type SlotConfig } from './slotConfig.ts'
 import { SetBonusesPanel } from './SetBonusesPanel.tsx'
@@ -13,12 +13,15 @@ import { OPEN_SLOT_EVENT } from './openSlot.ts'
 import { ItemCard } from './ItemCard.tsx'
 import { isExoticKey } from '@/engine/runes.ts'
 import { legendaryBonusOf, legendaryEligible } from '@/engine/petLegendary.ts'
+import { dracoforgeGateOpen } from '@/data/versionGate.ts'
+import { FORGEABLE_SLOTS } from './transcendence.ts'
 
 // Lazy: these only mount once the user opens them (catalog, runes, set
 // detail), so they don't need to be in the eager bundle — combined
 // ~90 KB moved out of the initial payload.
 const ItemCatalog    = lazy(() => import('./ItemCatalog.tsx').then(m => ({ default: m.ItemCatalog })))
 const RuneModal      = lazy(() => import('./RuneModal.tsx').then(m => ({ default: m.RuneModal })))
+const DracorunesTab  = lazy(() => import('./DracorunesTab.tsx').then(m => ({ default: m.DracorunesTab })))
 const SetDetailModal = lazy(() => import('./SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
 const CharacterStage = lazy(() => import('@/components/CharacterStage.tsx').then(m => ({ default: m.CharacterStage })))
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
@@ -367,6 +370,7 @@ export function EquipmentGrid() {
 
   const [openSlot, setOpenSlot] = useState<{ config: SlotConfig; id: SlotId } | null>(null)
   const [runeSlot, setRuneSlot] = useState<SlotId | null>(null)
+  const dracoApplied = useDracorunes(s => runeSlot ? s.applied[runeSlot] : undefined)
   const [sheetSlot, setSheetSlot] = useState<SlotId | null>(null)
   // A slot opened from outside (number keys): its sheet, or the catalog when empty.
   const openRef = useRef<(id: SlotId) => void>(() => {})
@@ -540,6 +544,15 @@ export function EquipmentGrid() {
             slotId={runeSlot}
             item={getItem(runeSlot)!}
             onClose={() => setRuneSlot(null)}
+            extraTab={dracoforgeGateOpen() && FORGEABLE_SLOTS.has(runeSlot) ? {
+              label: t('beta_tab_dracorunes'),
+              locked: dracoApplied?.itemId === getItem(runeSlot)!.ankama_id,
+              content: (
+                <Suspense fallback={null}>
+                  <DracorunesTab slotId={runeSlot} />
+                </Suspense>
+              ),
+            } : undefined}
           />
         </Suspense>
       )}
