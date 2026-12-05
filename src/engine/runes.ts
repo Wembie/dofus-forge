@@ -13,6 +13,23 @@ export const exoticKey = (stat: string) => EXOTIC_PREFIX + stat
 
 export type Exotic = { key: string; stat: string; value: number }
 
+const EXO_RUNE_STAT = { ap: 'AP', mp: 'MP', range: 'Range' } as const
+
+/**
+ * The rune map a Forge result puts on one slot: its exo (one AP, MP or Range
+ * rune) and its rune choice. A pro exo is made with regular runes, so it joins
+ * the item's normal forgemagie; anything else is the transcendence rune.
+ */
+export function forgeSlotRunes(
+  exo: keyof typeof EXO_RUNE_STAT | undefined,
+  rune: { stat: string; value: number; exotic?: boolean } | undefined,
+): Record<string, number> {
+  const runes: Record<string, number> = {}
+  if (exo) runes[EXO_RUNE_STAT[exo]] = 1
+  if (rune) runes[rune.exotic ? rune.stat : exoticKey(rune.stat)] = rune.value
+  return runes
+}
+
 /** The slot's transcendence rune, if any. */
 export function exoticOf(runes: RuneMapLike): Exotic | null {
   for (const [key, value] of Object.entries(runes ?? {})) {

@@ -387,6 +387,65 @@ describe('OptimizerModal stop rule', () => {
   })
 })
 
+describe('OptimizerModal result pieces', () => {
+  const AMULET = gear(40, 'Forged Amulet', 'amulet')
+  const HAT = gear(41, 'Kept Hat', 'hat')
+
+  /** Starts a forge and has its worker report one result wearing both pieces. */
+  function forgeResult(lockedHat: boolean) {
+    const workers: { onmessage: ((e: MessageEvent) => void) | null }[] = []
+    class FakeWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null
+      constructor() { workers.push(this) }
+      postMessage() {}
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: lockedHat ? { hat: HAT.ankama_id } : {}, runes: { hat: { Vitality: 30 } } })
+    useDataStore.setState({ equipment: [AMULET, HAT], sets: [] })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, intensity: 'quick', lockedSlots: new Set<SlotId>(lockedHat ? ['hat'] : []), stats: order.stats.map(r => r.stat === 'ap' ? activatedReq('ap') : r) })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const result = {
+      equipped: { amulet: AMULET.ankama_id, hat: HAT.ankama_id }, stats: {}, score: 10, meetsRequired: true, conditionsOk: true,
+      allocated: {}, scrolled: {}, exo: { amulet: 'ap' }, runes: { amulet: { stat: 'Strength', value: 10 } }, requirementsMet: 1, requirementsTotal: 1,
+    }
+    act(() => {
+      workers.forEach(w => w.onmessage?.({ data: { type: 'report', report: { generation: 1, evaluations: 1, bestScore: 10, results: [result] } } } as MessageEvent))
+    })
+  }
+  /** Hovers each piece of the first result until the tooltip names the item. */
+  const piece = (name: string) => {
+    const pieces = document.querySelectorAll<HTMLElement>('.fg-result .fg-pieces .fg-piece')
+    for (const el of pieces) {
+      fireEvent.mouseEnter(el)
+      if (document.body.querySelector('.item-card')?.textContent?.includes(name)) return el
+      fireEvent.mouseLeave(el)
+    }
+    throw new Error(`no piece for ${name} among ${pieces.length}`)
+  }
+
+  it('shows the full item card on hover, with the exo and rune the result puts on it', () => {
+    forgeResult(false)
+    const el = piece('Forged Amulet')
+    expect(el.getAttribute('title')).toBeNull()
+    const card = document.body.querySelector('.item-card')!
+    expect(card.textContent).toContain('magesmithy')
+    const lines = [...card.querySelectorAll('.is-runes li')].map(li => li.textContent)
+    expect(lines).toEqual(['+10stat_strengthrune_tr_tag', '+1stat_ap'])
+    fireEvent.mouseLeave(el)
+    expect(document.body.querySelector('.item-card')).toBeNull()
+  })
+
+  it('shows the planner\'s own runes on a kept piece', () => {
+    forgeResult(true)
+    piece('Kept Hat')
+    const lines = [...document.body.querySelectorAll('.item-card .is-runes li')].map(li => li.textContent)
+    expect(lines).toEqual(['+30stat_vitality'])
+  })
+})
+
 describe('sharing an order', () => {
   function shared(): string {
     const config = makeDefaultConfig()

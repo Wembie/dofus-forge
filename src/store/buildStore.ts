@@ -5,7 +5,7 @@ import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { pointCost, statBudget } from '@/engine/characteristics.ts'
 import { computeStats } from '@/engine/stats.ts'
 import { sanitizePassiveState, setControl, type PassiveState } from '@/engine/passives.ts'
-import { runeEffectsForSlots, withoutExotic, exoticKey } from '@/engine/runes.ts'
+import { runeEffectsForSlots, withoutExotic, exoticKey, forgeSlotRunes } from '@/engine/runes.ts'
 import { sanitizeLegendaryShape, sanitizeSnapshot } from '@/engine/snapshot.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
@@ -373,17 +373,9 @@ export const useBuildStore = create<BuildState>((set) => {
       const runes            = { ...s.runes }
       const forjamagoNames   = { ...s.forjamagoNames }
       const weaponTransforms = { ...s.weaponTransforms }
-      const exoStat = { ap: 'AP', mp: 'MP', range: 'Range' } as const
       for (const slot of ALL_SLOTS) {
         if (lockedSlots.has(slot)) continue
-        const slotRunes: RuneMap = {}
-        const exo = result.exo[slot]
-        if (exo) slotRunes[exoStat[exo]] = 1
-        const rune = result.runes[slot]
-        // A pro exo is made with regular runes: it joins the item's normal
-        // forgemagie, not the transcendence slot.
-        if (rune) slotRunes[rune.exotic ? rune.stat : exoticKey(rune.stat)] = rune.value
-        runes[slot] = slotRunes
+        runes[slot] = forgeSlotRunes(result.exo[slot], result.runes[slot])
         if (result.equipped[slot] !== s.equipped[slot]) {
           forjamagoNames[slot]   = ''
           weaponTransforms[slot] = null
