@@ -26,6 +26,7 @@
     "sync-game-classes": "tsx scripts/sync-game-classes.ts",
     "sync-item-images": "tsx scripts/sync-item-images.ts",
     "og:pregenerate": "tsx scripts/og-pregenerate.ts",
+    "deploy:worker": "tsx scripts/deploy-worker.ts",
     "extract-characters": "python scripts/extract-characters.py",
     "upload-characters": "node scripts/upload-characters.mjs",
     "upload-items": "node scripts/upload-items.mjs"
