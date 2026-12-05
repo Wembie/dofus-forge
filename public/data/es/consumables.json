@@ -72188,6 +72188,174 @@
     "description": "Con este pergamino, podrás aprender la actitud Maldición de Medoroziam."
   },
   {
+    "ankama_id": 34647,
+    "name": "Historia de Zabelle - Capítulo 1",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 765,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
+  },
+  {
+    "ankama_id": 34648,
+    "name": "Historia de Zabelle - Capítulo 2",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 775,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
+  },
+  {
+    "ankama_id": 34649,
+    "name": "Historia de Zabelle - Capítulo 3",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 776,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
+  },
+  {
+    "ankama_id": 34650,
+    "name": "Historia de Zabelle - Capítulo 4",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 777,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
+  },
+  {
+    "ankama_id": 34651,
+    "name": "Historia de Zabelle - Capítulo 5",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 778,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
+  },
+  {
+    "ankama_id": 34652,
+    "name": "Historia de Zabelle - Capítulo 6",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 779,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
+  },
+  {
+    "ankama_id": 34686,
+    "name": "Historia de Zabelle - Obra completa",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 786,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Ligado a un personaje",
+        "min": 0,
+        "max": 0,
+        "effect_id": 81
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25010-128.png",
+    "description": "Relatada por la polémica Titevile, esta historia apócrifa de la reina negra puede resultar muy instructiva."
+  },
+  {
     "ankama_id": 34704,
     "name": "Pastel de setas",
     "level": 1,
@@ -72343,5 +72511,55 @@
     "image_url": "/img/item/76046-128.png",
     "description": "Este diploma otorga el título de «Rey de la cocina».",
     "ability": "Título: Rey de la cocina."
+  },
+  {
+    "ankama_id": 34892,
+    "name": "Diploma de Don Quicalvo",
+    "level": 1,
+    "type": "Pergamino de título",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Título:.",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Este diploma otorga el título de «Don Quicalvo».",
+    "ability": "Título: Don Quicalvo."
+  },
+  {
+    "ankama_id": 34905,
+    "name": "Diploma de elegido de los dragones",
+    "level": 1,
+    "type": "Pergamino de título",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Título:.",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Este diploma otorga el título de «Elegido de los dragones».",
+    "ability": "Título: Elegido de los dragones."
   }
 ]

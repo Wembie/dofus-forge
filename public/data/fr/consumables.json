@@ -72188,6 +72188,174 @@
     "description": "Ce parchemin vous permet d'apprendre l'attitude Malédiction de Médoroziam."
   },
   {
+    "ankama_id": 34647,
+    "name": "Histoire de Zabelle - Chapitre 1",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 765,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
+  },
+  {
+    "ankama_id": 34648,
+    "name": "Histoire de Zabelle - Chapitre 2",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 775,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
+  },
+  {
+    "ankama_id": 34649,
+    "name": "Histoire de Zabelle - Chapitre 3",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 776,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
+  },
+  {
+    "ankama_id": 34650,
+    "name": "Histoire de Zabelle - Chapitre 4",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 777,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
+  },
+  {
+    "ankama_id": 34651,
+    "name": "Histoire de Zabelle - Chapitre 5",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 778,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
+  },
+  {
+    "ankama_id": 34652,
+    "name": "Histoire de Zabelle - Chapitre 6",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 779,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
+  },
+  {
+    "ankama_id": 34686,
+    "name": "Histoire de Zabelle - Intégrale",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 786,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Lié au personnage",
+        "min": 0,
+        "max": 0,
+        "effect_id": 81
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25010-128.png",
+    "description": "Relatée par la sulfureuse Titevile, cette histoire apocryphe de la reine noire peut s'avérer riche d'enseignements."
+  },
+  {
     "ankama_id": 34704,
     "name": "Tourte aux champignons",
     "level": 1,
@@ -72343,5 +72511,55 @@
     "image_url": "/img/item/76046-128.png",
     "description": "Ce diplôme confère le titre « Roi de la cuisine ».",
     "ability": "Titre : Roi de la cuisine"
+  },
+  {
+    "ankama_id": 34892,
+    "name": "Diplôme de Don Quichauve",
+    "level": 1,
+    "type": "Parchemin de titre",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titre :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Ce diplôme confère le titre « Don Quichauve ».",
+    "ability": "Titre : Don Quichauve"
+  },
+  {
+    "ankama_id": 34905,
+    "name": "Diplôme d'Élu des dragons'",
+    "level": 1,
+    "type": "Parchemin de titre",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titre :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Ce diplôme confère le titre « Élu des dragons ».",
+    "ability": "Titre : Élu des dragons"
   }
 ]
