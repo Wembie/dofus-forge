@@ -72188,6 +72188,174 @@
     "description": "Com este pergaminho, você poderá aprender o emote Maldição de Mongrelamus."
   },
   {
+    "ankama_id": 34647,
+    "name": "História de Zabelle - Capítulo 1",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 765,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
+  },
+  {
+    "ankama_id": 34648,
+    "name": "História de Zabelle - Capítulo 2",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 775,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
+  },
+  {
+    "ankama_id": 34649,
+    "name": "História de Zabelle - Capítulo 3",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 776,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
+  },
+  {
+    "ankama_id": 34650,
+    "name": "História de Zabelle - Capítulo 4",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 777,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
+  },
+  {
+    "ankama_id": 34651,
+    "name": "História de Zabelle - Capítulo 5",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 778,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
+  },
+  {
+    "ankama_id": 34652,
+    "name": "História de Zabelle - Capítulo 6",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 779,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
+  },
+  {
+    "ankama_id": 34686,
+    "name": "História de Zabelle - Completa",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 786,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Vinculado ao personagem",
+        "min": 0,
+        "max": 0,
+        "effect_id": 81
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25010-128.png",
+    "description": "Contada pela sulfurosa Titevile, esta história apócrifa da Rainha Negra pode se mostrar rica em ensinamentos."
+  },
+  {
     "ankama_id": 34704,
     "name": "Torta de Cogumelos",
     "level": 1,
@@ -72343,5 +72511,55 @@
     "image_url": "/img/item/76046-128.png",
     "description": "Este diploma confere o título de \"Rei da Cozinha\".",
     "ability": "Título: Rei da Cozinha"
+  },
+  {
+    "ankama_id": 34892,
+    "name": "Diploma de Don Quichalvo",
+    "level": 1,
+    "type": "Pergaminho de título",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Título:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Este diploma confere o título de \"Don Quichalvo\".",
+    "ability": "Título: Don Quichalvo"
+  },
+  {
+    "ankama_id": 34905,
+    "name": "Diploma de \"Escolhido dos Dragões\"",
+    "level": 1,
+    "type": "Pergaminho de título",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Título:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Este diploma confere o título de \"Escolhido dos Dragões\".",
+    "ability": "Título: Escolhido dos dragões"
   }
 ]

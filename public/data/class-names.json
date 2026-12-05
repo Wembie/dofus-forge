@@ -1,33 +1,9 @@
 {
-  "feca": {
-    "en": "Feca",
-    "es": "Feca",
-    "fr": "Féca",
-    "pt": "Feca"
-  },
-  "osamodas": {
-    "en": "Osamodas",
-    "es": "Osamodas",
-    "fr": "Osamodas",
-    "pt": "Osamodas"
-  },
-  "enutrof": {
-    "en": "Enutrof",
-    "es": "Anutrof",
-    "fr": "Enutrof",
-    "pt": "Enutrof"
-  },
-  "sram": {
-    "en": "Sram",
-    "es": "Sram",
-    "fr": "Sram",
-    "pt": "Sram"
-  },
-  "xelor": {
-    "en": "Xelor",
-    "es": "Xelor",
-    "fr": "Xélor",
-    "pt": "Xelor"
+  "cra": {
+    "en": "Cra",
+    "es": "Ocra",
+    "fr": "Crâ",
+    "pt": "Cra"
   },
   "ecaflip": {
     "en": "Ecaflip",
@@ -41,29 +17,65 @@
     "fr": "Eniripsa",
     "pt": "Eniripsa"
   },
+  "enutrof": {
+    "en": "Enutrof",
+    "es": "Anutrof",
+    "fr": "Enutrof",
+    "pt": "Enutrof"
+  },
+  "eliotrope": {
+    "en": "Eliotrope",
+    "es": "Selotrop",
+    "fr": "Eliotrope",
+    "pt": "Eliotrope"
+  },
+  "feca": {
+    "en": "Feca",
+    "es": "Feca",
+    "fr": "Féca",
+    "pt": "Feca"
+  },
+  "foggernaut": {
+    "en": "Foggernaut",
+    "es": "Steamer",
+    "fr": "Steamer",
+    "pt": "Steamer"
+  },
+  "forgelance": {
+    "en": "Forgelance",
+    "es": "Forjalanza",
+    "fr": "Forgelance",
+    "pt": "Forjalança"
+  },
+  "huppermage": {
+    "en": "Huppermage",
+    "es": "Hipermago",
+    "fr": "Huppermage",
+    "pt": "Huppermago"
+  },
   "iop": {
     "en": "Iop",
     "es": "Yopuka",
     "fr": "Iop",
     "pt": "Iop"
   },
-  "cra": {
-    "en": "Cra",
-    "es": "Ocra",
-    "fr": "Crâ",
-    "pt": "Cra"
+  "masqueraider": {
+    "en": "Masqueraider",
+    "es": "Zobal",
+    "fr": "Zobal",
+    "pt": "Zobal"
   },
-  "sadida": {
-    "en": "Sadida",
-    "es": "Sadida",
-    "fr": "Sadida",
-    "pt": "Sadida"
+  "osamodas": {
+    "en": "Osamodas",
+    "es": "Osamodas",
+    "fr": "Osamodas",
+    "pt": "Osamodas"
   },
-  "sacrier": {
-    "en": "Sacrier",
-    "es": "Sacrógrito",
-    "fr": "Sacrieur",
-    "pt": "Sacrier"
+  "ouginak": {
+    "en": "Ouginak",
+    "es": "Uginak",
+    "fr": "Ouginak",
+    "pt": "Kilorf"
   },
   "pandawa": {
     "en": "Pandawa",
@@ -77,40 +89,28 @@
     "fr": "Roublard",
     "pt": "Ladino"
   },
-  "masqueraider": {
-    "en": "Masqueraider",
-    "es": "Zobal",
-    "fr": "Zobal",
-    "pt": "Zobal"
+  "sacrier": {
+    "en": "Sacrier",
+    "es": "Sacrógrito",
+    "fr": "Sacrieur",
+    "pt": "Sacrier"
   },
-  "foggernaut": {
-    "en": "Foggernaut",
-    "es": "Steamer",
-    "fr": "Steamer",
-    "pt": "Steamer"
+  "sadida": {
+    "en": "Sadida",
+    "es": "Sadida",
+    "fr": "Sadida",
+    "pt": "Sadida"
   },
-  "eliotrope": {
-    "en": "Eliotrope",
-    "es": "Selotrop",
-    "fr": "Eliotrope",
-    "pt": "Eliotrope"
+  "sram": {
+    "en": "Sram",
+    "es": "Sram",
+    "fr": "Sram",
+    "pt": "Sram"
   },
-  "huppermage": {
-    "en": "Huppermage",
-    "es": "Hipermago",
-    "fr": "Huppermage",
-    "pt": "Huppermago"
-  },
-  "ouginak": {
-    "en": "Ouginak",
-    "es": "Uginak",
-    "fr": "Ouginak",
-    "pt": "Kilorf"
-  },
-  "forgelance": {
-    "en": "Forgelance",
-    "es": "Forjalanza",
-    "fr": "Forgelance",
-    "pt": "Forjalança"
+  "xelor": {
+    "en": "Xelor",
+    "es": "Xelor",
+    "fr": "Xélor",
+    "pt": "Xelor"
   }
 }

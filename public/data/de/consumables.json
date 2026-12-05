@@ -72188,6 +72188,174 @@
     "description": "Mit dieser Schriftrolle könnt ihr das Emote „Medoroziams Fluch“ erlernen."
   },
   {
+    "ankama_id": 34647,
+    "name": "Geschichte von Zabelle – Kapitel 1",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 765,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
+    "ankama_id": 34648,
+    "name": "Geschichte von Zabelle – Kapitel 2",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 775,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
+    "ankama_id": 34649,
+    "name": "Geschichte von Zabelle – Kapitel 3",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 776,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
+    "ankama_id": 34650,
+    "name": "Geschichte von Zabelle – Kapitel 4",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 777,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
+    "ankama_id": 34651,
+    "name": "Geschichte von Zabelle – Kapitel 5",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 778,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
+    "ankama_id": 34652,
+    "name": "Geschichte von Zabelle – Kapitel 6",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 779,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
+    "ankama_id": 34686,
+    "name": "Geschichte von Zabelle – Gesamtausgabe",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 786,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "An den Charakter gebunden",
+        "min": 0,
+        "max": 0,
+        "effect_id": 81
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25010-128.png",
+    "description": "Diese apokryphe Geschichte der Schwarzen Königin wird von der skandalträchtigen Titevile erzählt und kann durchaus lehrreich sein."
+  },
+  {
     "ankama_id": 34704,
     "name": "Champignonpastete",
     "level": 1,
@@ -72343,5 +72511,55 @@
     "image_url": "/img/item/76046-128.png",
     "description": "Dieses Diplom verleiht den Titel „König der Küche“.",
     "ability": "Titel: Meister der Kochkünste"
+  },
+  {
+    "ankama_id": 34892,
+    "name": "Diplom „Ritter Glatzkopp“",
+    "level": 1,
+    "type": "Titel-Schriftrolle",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titel:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Dieses Diplom verleiht den Titel „Ritter Glatzkopp“.",
+    "ability": "Titel: Ritter Glatzkopp"
+  },
+  {
+    "ankama_id": 34905,
+    "name": "Diplom „Auserwählter der Drachen“",
+    "level": 1,
+    "type": "Titel-Schriftrolle",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titel:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Dieses Diplom verleiht den Titel „Auserwählter der Drachen“.",
+    "ability": "Titel: Auserwählter der Drachen"
   }
 ]
