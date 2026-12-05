@@ -88,6 +88,8 @@ import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
 import { legendaryBonusOf } from "@/engine/petLegendary.ts";
 import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
+import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
+import { forgeSlotRunes } from "@/engine/runes.ts";
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
 import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
 import { useToastStore } from "@/store/toastStore.ts";
@@ -1478,6 +1480,13 @@ function ResultCard({
   // Only a locked slot keeps the player's own forged runes in the result.
   const forged = (slot: SlotId) =>
     forge.config.lockedSlots.has(slot) && Object.values(forge.runes[slot] ?? {}).some((v) => v > 0);
+  // The piece's magesmithy as "Load this build" will apply it (buildStore's
+  // applyForgeResult): a kept slot keeps the player's runes, any other gets
+  // the search's exo and rune.
+  const slotRunes = (slot: SlotId): Record<string, number> =>
+    forge.config.lockedSlots.has(slot) ? (forge.runes[slot] ?? {}) : forgeSlotRunes(result.exo[slot], result.runes[slot]);
+  const [hovered, setHovered] = useState<{ slot: SlotId; item: AppItem; rect: DOMRect } | null>(null);
+  const petBonus = result.petBonus ? legendaryBonusOf(result.petBonus.id) : null;
   // Minimums always show; ley-only stats fill the rest up to six (not in
   // damage mode, where the ley earns nothing).
   const damageOn = forge.config.damage.on;
@@ -1524,7 +1533,8 @@ function ResultCard({
             <span
               key={slot}
               className={"fg-piece" + (pinned ? " is-pinned" : "") + (exo || rune || forged(slot) ? " is-forged" : "")}
-              title={item.name}
+              onMouseEnter={(e) => setHovered({ slot, item, rect: e.currentTarget.getBoundingClientRect() })}
+              onMouseLeave={() => setHovered(null)}
             >
               <ItemArt item={item} size={34} />
               {exo && <img className="fg-badge" src={statIconUrl(EXO_ICON[exo])} alt="" />}
@@ -1535,6 +1545,14 @@ function ResultCard({
           );
         })}
       </div>
+      {hovered && (
+        <ItemHoverTooltip
+          item={hovered.item}
+          anchor={hovered.rect}
+          runes={slotRunes(hovered.slot)}
+          legendary={hovered.slot === "companion" && petBonus ? { name: t(petBonus.nameKey), text: t(petBonus.textKey) } : null}
+        />
+      )}
       {shown.length > 0 && (
         <dl className="fg-result-stats">
           {shown.map((cfg) => {
