@@ -1,9 +1,14 @@
 ﻿# Changelog
 
 All notable changes to Dofus Forge are documented here.  
-Game version is read automatically from `public/data/version.json` (currently **3.7.1.0**).
+Game version is read automatically from `public/data/version.json` (currently **3.7.14.18**).
 
 ---
+
+## [0.4.41] · 2026-12-05
+- La Forjadora: hovering a piece of a forged build now shows its full item card, the same one the planner uses — effects, weapon attack, conditions and the magesmithy the result puts on it (AP/MP/Range exo, transcendence rune or pro exo), or your own runes on a kept slot, plus the chosen legendary bonus on the companion. Before, the icon only showed the item's name
+- Game data is up to date again (Dofus 3.7.14.18). The hourly refresh had been failing at the class-allowlist sync since that step was added: the script passed the database URL to `psql` in a way it doesn't read as a connection string, so it tried a local socket instead. It now hands the connection details to `psql` one by one. Pushing the refreshed data to `main` also needed the admin bypass on the review ruleset widened from pull requests only to always
+- Production deploys now retry on their own when Cloudflare's asset upload rejects some batches, which is what kept the 3.7.14.18 data from going live: `pnpm run deploy:worker` re-runs `wrangler deploy` up to three times, and each retry uploads only the files still missing
 
 ## [0.4.40] · 2026-12-04
 
