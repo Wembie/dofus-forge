@@ -18,17 +18,39 @@
 import { spawnSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const ATTEMPTS = 3
-const args = ['deploy', ...process.argv.slice(2)]
+export const DEPLOY_ATTEMPTS = 3
 
-for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-  const result = spawnSync('wrangler', args, { stdio: 'inherit', shell: process.platform === 'win32' })
-  if (result.status === 0) process.exit(0)
-  if (attempt === ATTEMPTS) break
-  const waitSeconds = 30 * attempt
-  console.warn(`\nwrangler deploy failed (attempt ${attempt} of ${ATTEMPTS}). Retrying in ${waitSeconds} s; assets already uploaded are skipped.\n`)
-  await sleep(waitSeconds * 1000)
+/** Seconds to wait after a failed attempt: 30 s, then 60 s. */
+export const retryDelaySeconds = (attempt: number) => 30 * attempt
+
+/**
+ * Runs `deploy` until it succeeds or `attempts` runs have failed, waiting
+ * between runs. Returns the number of the successful attempt, or null.
+ */
+export async function deployWithRetry(
+  deploy: () => boolean,
+  wait: (seconds: number) => Promise<void>,
+  attempts = DEPLOY_ATTEMPTS,
+  log: (message: string) => void = console.warn,
+): Promise<number | null> {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (deploy()) return attempt
+    if (attempt === attempts) break
+    const seconds = retryDelaySeconds(attempt)
+    log(`\nwrangler deploy failed (attempt ${attempt} of ${attempts}). Retrying in ${seconds} s; assets already uploaded are skipped.\n`)
+    await wait(seconds)
+  }
+  return null
 }
 
-console.error(`wrangler deploy failed after ${ATTEMPTS} attempts.`)
-process.exit(1)
+if (process.argv[1]?.endsWith('deploy-worker.ts')) {
+  const args = ['deploy', ...process.argv.slice(2)]
+  const succeeded = await deployWithRetry(
+    () => spawnSync('wrangler', args, { stdio: 'inherit', shell: process.platform === 'win32' }).status === 0,
+    seconds => sleep(seconds * 1000),
+  )
+  if (succeeded === null) {
+    console.error(`wrangler deploy failed after ${DEPLOY_ATTEMPTS} attempts.`)
+    process.exitCode = 1
+  }
+}
