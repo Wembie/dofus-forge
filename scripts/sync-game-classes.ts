@@ -3,6 +3,24 @@ import { readFileSync } from 'node:fs'
 import { GAME_CLASSES, GAME_CLASSES_VERSION } from '../src/data/classes.generated.ts'
 import { validateClasses, type GameClass } from './lib/classes.ts'
 
+// libpq only expands a connection URI passed as the dbname argument; in the
+// PGDATABASE env var it is taken as a literal database name and psql falls
+// back to the local socket. Split the URI into libpq env vars instead, which
+// also keeps the password out of the process arguments.
+export function libpqEnv(uri: string): Record<string, string> {
+  const url = new URL(uri)
+  const env: Record<string, string> = {}
+  if (url.hostname) env.PGHOST = decodeURIComponent(url.hostname).replace(/^\[(.*)\]$/, '$1')
+  if (url.port) env.PGPORT = url.port
+  if (url.username) env.PGUSER = decodeURIComponent(url.username)
+  if (url.password) env.PGPASSWORD = decodeURIComponent(url.password)
+  const database = decodeURIComponent(url.pathname.replace(/^\//, ''))
+  if (database) env.PGDATABASE = database
+  const sslmode = url.searchParams.get('sslmode')
+  if (sslmode) env.PGSSLMODE = sslmode
+  return env
+}
+
 export function classCatalogSql(classes: readonly GameClass[], channel: string): string {
   if (channel !== 'dofus3') throw new Error('Only official classes may be added to the publishing allowlist')
   validateClasses(classes)
@@ -17,9 +35,10 @@ function main() {
   if (version.gameVersion !== GAME_CLASSES_VERSION.gameVersion) throw new Error('Official class catalog does not match the game snapshot')
   const sql = classCatalogSql(GAME_CLASSES, GAME_CLASSES_VERSION.channel)
   if (process.argv.includes('--apply')) {
-    const uri = process.env.DB_URL?.trim()
+    // A secret pasted with a stray newline must not leak into a URI part.
+    const uri = process.env.DB_URL?.replace(/\s+/g, '')
     if (!uri || !/^postgres(?:ql)?:\/\//.test(uri)) throw new Error('DB_URL must be configured to sync the official class allowlist')
-    execFileSync('psql', ['--no-psqlrc', '--set', 'ON_ERROR_STOP=1', '--quiet'], { input: sql, env: { ...process.env, PGDATABASE: uri, PGCONNECT_TIMEOUT: '15' }, stdio: ['pipe', 'pipe', 'pipe'] })
+    execFileSync('psql', ['--no-psqlrc', '--set', 'ON_ERROR_STOP=1', '--quiet'], { input: sql, env: { ...process.env, ...libpqEnv(uri), PGCONNECT_TIMEOUT: '15' }, stdio: ['pipe', 'pipe', 'pipe'] })
     console.log(`Official publishing allowlist synchronized: ${GAME_CLASSES.length} classes`)
   } else process.stdout.write(sql)
 }

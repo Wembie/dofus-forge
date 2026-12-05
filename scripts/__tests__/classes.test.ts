@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GAME_CLASSES } from '../../src/data/classes.generated.ts'
 import { classPortraitFiles, gameClasses, renderClasses, validateClasses } from '../lib/classes.ts'
-import { classCatalogSql } from '../sync-game-classes.ts'
+import { classCatalogSql, libpqEnv } from '../sync-game-classes.ts'
 
 function fixture() {
   const breeds = new Map<number, Record<string, unknown>>(GAME_CLASSES.map(row => [row.breed, { shortNameId: row.breed, breedSpellsId: { Array: [100] } }]))
@@ -38,5 +38,18 @@ describe('game class discovery', () => {
     const sql = classCatalogSql([{ id: 'new-class', name: 'New class', breed: 22 }], 'dofus3')
     expect(sql).toContain("('new-class', 22)")
     expect(sql).not.toMatch(/delete|truncate|alter/i)
+  })
+})
+
+describe('class sync connection', () => {
+  it('splits a pooler URI into libpq env vars instead of a PGDATABASE URI', () => {
+    expect(libpqEnv('postgresql://postgres.ref:p%40ss%3Aw0rd@aws-0-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require')).toEqual({
+      PGHOST: 'aws-0-us-east-1.pooler.supabase.com',
+      PGPORT: '5432',
+      PGUSER: 'postgres.ref',
+      PGPASSWORD: 'p@ss:w0rd',
+      PGDATABASE: 'postgres',
+      PGSSLMODE: 'require',
+    })
   })
 })
