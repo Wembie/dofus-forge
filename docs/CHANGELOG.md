@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.42] · 2026-12-06
+- La Forjadora: after a forge, visitors without an account see a small "Keep this build" note under the masterpiece. "Create account" loads the result into the planner and opens the access window on sign-up, so the build can be saved to My builds and shared. "Not now" hides it until the browser closes; the Forge itself never asks for an account
+
 ## [0.4.41] · 2026-12-05
 - La Forjadora: hovering a piece of a forged build now shows its full item card, the same one the planner uses — effects, weapon attack, conditions and the magesmithy the result puts on it (AP/MP/Range exo, transcendence rune or pro exo), or your own runes on a kept slot, plus the chosen legendary bonus on the companion. Before, the icon only showed the item's name
 - Game data is up to date again (Dofus 3.7.14.18). The hourly refresh had been failing at the class-allowlist sync since that step was added: the script passed the database URL to `psql` in a way it doesn't read as a connection string, so it tried a local socket instead. It now hands the connection details to `psql` one by one. Pushing the refreshed data to `main` also needed the admin bypass on the review ruleset widened from pull requests only to always
