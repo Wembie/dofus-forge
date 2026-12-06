@@ -31,6 +31,7 @@ import type { AppItem } from "@/data/loaders.ts";
 import { CHARACTERISTICS } from "@/engine/types.ts";
 import { ClassPicker } from "@/features/class-picker/ClassPicker.tsx";
 import { ForgeScene } from "@/features/optimizer/ForgeParts.tsx";
+import { ForgeAccountInvite } from "@/features/optimizer/ForgeAccountInvite.tsx";
 import type { BuildResult, ForgeCustom, ForgeIntensity, ForgeRequirement } from "@/features/optimizer/types.ts";
 import {
   LEY_PRESETS,
@@ -1810,6 +1811,7 @@ function Forged({ forge }: { forge: ForgeState }) {
                 allSpells
               />
               {!forge.config.damage.on && <Surplus forge={forge} result={masterpiece} />}
+              <ForgeAccountInvite onKeep={() => forge.loadBuild(masterpiece)} />
             </div>
             {others.length > 0 && (
               <section aria-label={t("optimizer_other_pieces")}>

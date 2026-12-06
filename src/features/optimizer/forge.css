@@ -1420,6 +1420,48 @@ html.light .fg-dialog {
   gap: 28px;
   padding-bottom: 28px;
 }
+.fg-invite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.fg-invite > svg {
+  flex: none;
+  color: var(--accent);
+}
+.fg-invite > div:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.fg-invite strong {
+  font-size: 13px;
+}
+.fg-invite p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.fg-invite-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.fg-invite-close {
+  display: inline-flex;
+  padding: 6px;
+}
+@media (max-width: 560px) {
+  .fg-invite {
+    flex-wrap: wrap;
+  }
+}
 .fg-empty {
   padding: 40px 0;
   text-align: center;
