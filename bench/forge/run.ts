@@ -6,7 +6,7 @@
 //   pnpm bench:forge -- --only pvp-meta    one group, ids or id prefixes
 //   pnpm bench:forge -- --update           accept the results as the new baseline
 import { execFileSync, spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { BENCH_DIR, loadCatalog } from './catalog.ts'
@@ -42,6 +42,16 @@ function buildRunner(): string {
     if (msg.reason === 'compiler-artifact' && msg.target?.name === 'forge_bench' && msg.executable) return msg.executable
   }
   throw new Error('cargo did not report the forge_bench test binary')
+}
+
+/** The committed baseline, or null before the first `--update`. */
+function readBaseline(path: string): BenchRun | null {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as BenchRun
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw e
+  }
 }
 
 function gitHead(): string {
@@ -94,7 +104,7 @@ function main() {
   console.error(`[bench] ${scenarios.length} scenarios in ${((Date.now() - started) / 60000).toFixed(1)} min`)
 
   const baselinePath = join(BENCH_DIR, 'baselines', `${tier}.json`)
-  const baseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) as BenchRun : null
+  const baseline = readBaseline(baselinePath)
   const comparison = compareRuns(run, baseline, { partial })
   const report = renderReport(run, comparison)
   writeFileSync(join(WORK, `${tier}-latest.json`), JSON.stringify(run, null, 1))
