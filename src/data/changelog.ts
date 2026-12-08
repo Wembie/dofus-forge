@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.43', date: '2026-12-08', notes: [
+    "Some new Dofus 3.8 items (the Guira Hammer, for one) had a broken icon: DofusDude only has their small 64 px image. The site now falls back to that one when the large icon is missing",
+  ] },
   { version: '0.4.42', date: '2026-12-08', notes: [
     "Dofus 3.8: the six Dracorunes now show their icons and descriptions in the planner's Dracorunes tab, on the piece's slot and in item cards. They are resources in the game data, not equipment, so they were never downloaded; they now come in with every data update",
     "La Forjadora: a piece the search converted with a Dracorune now shows on the result card, with its icon, its hover card and the rune on it. Before, it was missing from the card (\"Load this build\" already applied it correctly)",
