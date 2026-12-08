@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Anvil, BookOpen, ChevronDown, Flame, Gauge, HelpCircle, Lock, Pin, Scale, Sparkles, Trophy, type LucideIcon } from 'lucide-react'
+import { Anvil, BookOpen, ChevronDown, Flame, Gauge, Gem, HelpCircle, Lock, Pin, Scale, Sparkles, Trophy, type LucideIcon } from 'lucide-react'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { ForgeScene } from '@/features/optimizer/ForgeParts.tsx'
@@ -14,6 +14,7 @@ const SECTIONS: Section[] = [
   { id: 'items',      Icon: Pin,        count: 5, layout: 'grid', example: true },
   { id: 'slots',      Icon: Lock,       count: 2, layout: 'grid' },
   { id: 'forgemagic', Icon: Sparkles,   count: 4, layout: 'grid' },
+  { id: 'dracorunes', Icon: Gem,        count: 4, layout: 'grid' },
   { id: 'forging',    Icon: Anvil,      count: 4, layout: 'grid' },
   { id: 'results',    Icon: Trophy,     count: 5, layout: 'grid' },
   { id: 'faq',        Icon: HelpCircle, count: 5, layout: 'faq' },

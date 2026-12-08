@@ -42,7 +42,7 @@ describe('ForgeGuidePage', () => {
     renderGuide()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     const sections = screen.getAllByRole('heading', { level: 2 })
-    expect(sections).toHaveLength(9)
+    expect(sections).toHaveLength(10)
     const toc = screen.getByRole('navigation', { name: 'forgeguide_toc' })
     for (const a of toc.querySelectorAll('a')) {
       expect(document.getElementById(a.getAttribute('href')!.slice(1))).not.toBeNull()
@@ -59,5 +59,30 @@ describe('ForgeGuidePage', () => {
     expect(read('src/features/optimizer/OptimizerModal.tsx')).not.toContain('surfaces.html')
     expect(read('src/routes.ts')).toContain("['forge-guide', ")
     expect(read('react-router.config.ts').split('const NOINDEX_PAGES')[0]).toContain("'forge-guide'")
+  })
+})
+
+describe('ForgeGuidePage Dracorunes section (Dofus 3.8)', () => {
+  it('has its own section with four cards', () => {
+    renderGuide()
+    const section = document.getElementById('dracorunes')!
+    expect(section).not.toBeNull()
+    expect(section.querySelectorAll('h3')).toHaveLength(4)
+  })
+
+  it('names the six runes and quotes the real labels of the planner and the Forger in every language', () => {
+    const word = (name: string) => name.split(' ').find(w => !/^dracorun/i.test(w))!.toLowerCase()
+    for (const lang of ['es', 'en', 'fr', 'pt']) {
+      const json = locale(lang)
+      const elemental = json.forgeguide_dracorunes_1_title.toLowerCase()
+      for (const k of ['air', 'fire', 'water', 'earth']) expect(elemental, `${lang} ${k}`).toContain(word(json[`beta_draco_${k}`]))
+      expect(json.forgeguide_dracorunes_2_title.toLowerCase(), lang).toContain(word(json.beta_draco_ivory))
+      expect(json.forgeguide_dracorunes_3_title.toLowerCase(), lang).toContain(word(json.beta_draco_ebony))
+      const usage = json.forgeguide_dracorunes_4_body
+      for (const label of [json.magesmithy, json.beta_tab_dracorunes, json.fg_dracorunes, json.optimizer_load_build]) expect(usage, `${lang}: ${label}`).toContain(label)
+      expect(json.howto_step4_body, lang).toContain(json.beta_tab_dracorunes)
+      // 3.8 is live: the Forge option no longer says it turns itself off before launch.
+      expect(json.fg_dracorunes_hint, lang).not.toContain('3.8')
+    }
   })
 })
