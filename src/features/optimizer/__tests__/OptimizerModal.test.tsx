@@ -602,3 +602,50 @@ describe('OptimizerModal pet legendary bonuses', () => {
     expect(within(list).getAllByRole('checkbox')).toHaveLength(11)
   })
 })
+
+describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
+  const CLOAK: AppItem = {
+    ...gear(50, 'Sinistrofu Cloak', 'cape'),
+    effects: [{ stat: 'Earth Damage', min: 11, max: 15 }],
+  }
+  const EMERALD: AppItem = { ...gear(31564, 'Emerald Dracorune', ''), image_url: '/img/item/26031-128.png' }
+
+  it('shows a piece the search converted with a Dracorune, with the rune on its card', () => {
+    const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: { type: string; items?: (AppItem & { identity_id?: number })[] }[] }[] = []
+    class FakeWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null
+      messages: { type: string; items?: (AppItem & { identity_id?: number })[] }[] = []
+      constructor() { workers.push(this) }
+      postMessage(message: { type: string }) { this.messages.push(message) }
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: [CLOAK], sets: [], dracorunes: new Map([[EMERALD.ankama_id, EMERALD]]) })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, intensity: 'quick', dracorunes: true, stats: order.stats.map(r => r.stat === 'airDamage' ? activatedReq('airDamage') : r) })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+
+    // The search gets a synthetic Earth -> Air copy of the cloak, under a new id.
+    const init = workers[0].messages.find(m => m.type === 'init')!
+    const variant = init.items!.find(it => it.identity_id === CLOAK.ankama_id && it.effects.some(e => e.stat === 'Air Damage'))!
+    expect(variant.ankama_id).not.toBe(CLOAK.ankama_id)
+
+    const result = {
+      equipped: { cape: variant.ankama_id }, stats: {}, score: 10, meetsRequired: true, conditionsOk: true,
+      allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1,
+    }
+    act(() => {
+      workers.forEach(w => w.onmessage?.({ data: { type: 'report', report: { generation: 1, evaluations: 1, bestScore: 10, results: [result] } } } as MessageEvent))
+    })
+
+    const pieces = document.querySelectorAll<HTMLElement>('.fg-result .fg-pieces .fg-piece')
+    expect(pieces).toHaveLength(1)
+    fireEvent.mouseEnter(pieces[0])
+    const card = document.body.querySelector('.item-card')!
+    expect(card.textContent).toContain('Sinistrofu Cloak')
+    expect(card.querySelector('img[src$="26031-128.png"]')).not.toBeNull()
+    useDataStore.setState({ dracorunes: new Map() })
+  })
+})

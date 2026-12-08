@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { loadVersion, loadIndex, loadEquipment, loadSets, loadClassNames, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
+import { loadVersion, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
 import { fetchSpells, localizeSpells, type ClassSpells } from '@/data/spellLoaders.ts'
 import { useBuildStore } from './buildStore.ts'
 import { localizeEquipment, localizeSets } from '@/data/localizeItems.ts'
@@ -13,6 +13,8 @@ interface DataState {
   /** Set id -> its page's slug (/sets/<slug>), for the sets that have one. */
   setSlugs:    Map<number, string>
   classNames:  Record<string, Record<string, string>> | null
+  /** Dofus 3.8 Dracorune items by id (names, descriptions, icons); empty before 3.8. */
+  dracorunes:  Map<number, AppItem>
   spells:      Map<string, ClassSpells>
   loading:     boolean
   error:       string | null
@@ -32,6 +34,7 @@ export const useDataStore = create<DataState>((set, get) => ({
   sets:       null,
   setSlugs:   new Map(),
   classNames: null,
+  dracorunes: new Map(),
   spells:     new Map(),
   loading:    false,
   error:      null,
@@ -49,11 +52,14 @@ export const useDataStore = create<DataState>((set, get) => ({
       // Base data always English — STAT_META/STAT_MAP keys must match stat names.
       // Non-English stat strings (e.g. "fuerza", "vitalidad") are not in STAT_MAP
       // so they'd produce no icons, colors, or engine values.
-      const [indexEn, equipmentEn, setsEn, classNames] = await Promise.all([
+      const [indexEn, equipmentEn, setsEn, classNames, dracorunes] = await Promise.all([
         loadIndex('en', v),
         loadEquipment('en', v),
         loadSets('en', v),
         loadClassNames(v).catch(() => null),  // optional — older cached deploys may lack the file
+        // Names and descriptions are shown as-is, so the player's language;
+        // English when that file is missing, nothing before Dofus 3.8.
+        loadDracorunes(lang, v).catch(() => loadDracorunes('en', v)).catch(() => new Map<number, AppItem>()),
       ])
 
       let index     = indexEn
@@ -78,7 +84,7 @@ export const useDataStore = create<DataState>((set, get) => ({
       if (seq !== loadSeq) return
       // From the English names, exactly as react-router.config.ts names the pages.
       const slugs = setSlugs(setsEn, new Set(equipmentEn.map(it => it.ankama_id)))
-      set({ index, equipment, sets, setSlugs: slugs, classNames, loading: false })
+      set({ index, equipment, sets, setSlugs: slugs, classNames, dracorunes, loading: false })
       useBuildStore.getState().setEquipment(equipment)
       useBuildStore.getState().setSetsData(sets)
     } catch (e) {

@@ -92,6 +92,20 @@ jobs:
           fi
           pnpm fetch-legendary-pets $ARGS
 
+      # Dofus 3.8 Dracorunes (names, flavor text, icons): resources, so
+      # fetch-data's equipment/consumables never include them. Its own step:
+      # a failure keeps the previous files and never holds back the update.
+      - name: Fetch Dracorunes
+        continue-on-error: true
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          ARGS=""
+          if [ "$FORCE" = "true" ]; then
+            ARGS="--force"
+          fi
+          pnpm fetch-dracorunes $ARGS
+
       - name: Sync item icons to R2
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

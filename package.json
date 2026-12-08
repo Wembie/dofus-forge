@@ -20,6 +20,7 @@
     "fetch-spells": "tsx scripts/fetch-spells.ts",
     "fetch-passives": "tsx scripts/fetch-passives.ts",
     "fetch-legendary-pets": "tsx scripts/fetch-legendary-pets.ts",
+    "fetch-dracorunes": "tsx scripts/fetch-dracorunes.ts",
     "fetch-images": "tsx scripts/fetch-images.ts",
     "check:classes": "tsx scripts/check-game-classes.ts",
     "check:unmapped-effects": "tsx scripts/check-unmapped-effects.ts",

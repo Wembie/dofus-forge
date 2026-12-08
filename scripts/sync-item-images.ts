@@ -31,12 +31,15 @@ function neededFilenames(): Set<string> {
   const needed = new Set<string>()
   const locales = readdirSync(DATA_DIR).filter(name => statSync(join(DATA_DIR, name)).isDirectory())
   for (const locale of locales) {
-    const path = join(DATA_DIR, locale, 'equipment.json')
-    if (!existsSync(path)) continue
-    const items = JSON.parse(readFileSync(path, 'utf-8')) as Array<{ image_url?: string | null }>
-    for (const item of items) {
-      const match = item.image_url?.match(/^\/img\/item\/([\w-]+\.png)$/)
-      if (match) needed.add(match[1])
+    // Equipment, plus the Dracorunes (a { gameVersion, items } file).
+    for (const file of ['equipment.json', 'dracorunes.json']) {
+      const path = join(DATA_DIR, locale, file)
+      if (!existsSync(path)) continue
+      const data = JSON.parse(readFileSync(path, 'utf-8')) as Array<{ image_url?: string | null }> | { items: Array<{ image_url?: string | null }> }
+      for (const item of Array.isArray(data) ? data : data.items) {
+        const match = item.image_url?.match(/^\/img\/item\/([\w-]+\.png)$/)
+        if (match) needed.add(match[1])
+      }
     }
   }
   return needed

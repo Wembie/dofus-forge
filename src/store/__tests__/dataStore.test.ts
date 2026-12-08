@@ -31,6 +31,9 @@ vi.mock('@/data/loaders.ts', () => ({
   }]),
   loadSets:       (lang: string) => Promise.resolve([{ ankama_id: 2, name: `set-${lang}`, items: [] }]),
   loadClassNames: () => Promise.resolve({}),
+  loadDracorunes: (lang: string) => lang === 'pt'
+    ? Promise.reject(new Error('404'))
+    : Promise.resolve(new Map([[31564, { ankama_id: 31564, name: `emerald-${lang}`, image_url: '/img/item/26031-128.png' }]])),
 }))
 
 vi.mock('@/data/spellLoaders.ts', () => ({
@@ -86,5 +89,21 @@ describe('dataStore.loadSpells', () => {
     await p
 
     expect(useDataStore.getState().spells.size).toBe(0)
+  })
+})
+
+describe('dataStore Dracorunes', () => {
+  it("loads them in the player's language", async () => {
+    const load = useDataStore.getState().load('fr')
+    open('version', { gameVersion: '3.8.2.5' })
+    await load
+    expect(useDataStore.getState().dracorunes.get(31564)?.name).toBe('emerald-fr')
+  })
+
+  it('falls back to English when that language has no file', async () => {
+    const load = useDataStore.getState().load('pt')
+    open('version', { gameVersion: '3.8.2.5' })
+    await load
+    expect(useDataStore.getState().dracorunes.get(31564)?.name).toBe('emerald-en')
   })
 })

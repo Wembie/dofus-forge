@@ -117,9 +117,9 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   const legendary       = useMemo(() => legendaryAbility(t, legendaryBonus), [t, legendaryBonus])
   const forgePinned     = useForgePicks(s => item != null && s.required.includes(item.ankama_id))
   const dracoApplied    = useDracorunes(s => s.applied[slotId])
-  const equipment       = useDataStore(s => s.equipment)
+  const dracorunes      = useDataStore(s => s.dracorunes)
   const dracoActive     = dracoforgeGateOpen() && item != null && dracoApplied?.itemId === item.ankama_id
-  const dracoIcon       = dracoActive ? equipment?.find(it => it.ankama_id === DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
+  const dracoIcon       = dracoActive ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
   const dracoEffects    = dracoActive ? transformDracorune(item!, slotRunes ?? {}, dracoApplied!.rune) : null
   const cardItem        = dracoEffects ? { ...item!, effects: dracoEffects } : item
 
@@ -374,6 +374,7 @@ export function EquipmentGrid() {
   const unequipItem = useBuildStore(s => s.unequipItem)
   const swapSlots   = useBuildStore(s => s.swapSlots)
   const equipment   = useDataStore(s => s.equipment)
+  const dracorunes  = useDataStore(s => s.dracorunes)
   const loading     = useDataStore(s => s.loading)
 
   const [openSlot, setOpenSlot] = useState<{ config: SlotConfig; id: SlotId } | null>(null)
@@ -557,7 +558,7 @@ export function EquipmentGrid() {
               label: t('beta_tab_dracorunes'),
               locked: dracoApplied?.itemId === getItem(runeSlot)!.ankama_id,
               icon: dracoApplied?.itemId === getItem(runeSlot)!.ankama_id
-                ? equipMap.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied.rune)])?.image_url
+                ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied.rune)])?.image_url
                 : undefined,
               content: (
                 <Suspense fallback={null}>
