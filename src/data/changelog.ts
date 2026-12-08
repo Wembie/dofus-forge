@@ -9,6 +9,13 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.44', date: '2026-12-08', notes: [
+    "La Forjadora applies the result's Dracorunes when you load a build, so the planner and its share link include the conversions in the displayed stats. Dracorunes on kept items are preserved.",
+    "The Forge skips Dracorune conversions for items marked incompatible in Dofus 3.8. The planner also clears those conversions when opening older builds and keeps the items and their regular forgemagic.",
+    "La Forjadora: after a forge, visitors without an account see a small \"Keep this build\" note under the masterpiece. \"Create account\" loads the result into the planner and opens the access window on sign-up, so the build can be saved to My builds and shared. \"Not now\" hides it until the browser closes; the Forge itself never asks for an account",
+    "Guides: The Forger's guide has a new Dracorunes (Dofus 3.8) section: what the four elemental runes, Ivory and Ebony change, and how to use them in the planner and in the Forge's search. How to use mentions the new Dracorunes tab, and the Forge option no longer says it turns itself off before the 3.8 launch",
+    "Bellaphone: the spells panel now says what is not simulated yet for the new class (auras, lineages, unlocks, turns and the ultimates' reactive damage) and that healing and shields keep their base values; its spells still show their damage with your stats",
+  ] },
   { version: '0.4.43', date: '2026-12-08', notes: [
     "Some new Dofus 3.8 items (the Guira Hammer, for one) had a broken icon: DofusDude only has their small 64 px image. The site now falls back to that one when the large icon is missing",
   ] },

@@ -6,6 +6,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import type { ClassSpells } from '@/data/spellLoaders.ts'
+import type { DofusClass } from '@/engine/types.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { SpellsPanel } from '../SpellsPanel.tsx'
@@ -71,5 +72,38 @@ describe('SpellsPanel item modifiers', () => {
     expect(iconSources.some(src => src?.endsWith('/data/stats/ap.webp'))).toBe(true)
     expect(iconSources.some(src => src?.endsWith('/data/stats/range.webp'))).toBe(true)
     expect(iconSources.some(src => src?.endsWith('/data/stats/crit.webp'))).toBe(true)
+  })
+})
+
+describe('SpellsPanel Bellaphone notice (Dofus 3.8)', () => {
+  const show = (selectedClass: DofusClass) => {
+    useBuildStore.setState({ selectedClass, level: 200, equipped: {}, _equipment: [], stats: null })
+    useDataStore.setState({
+      lang: 'en',
+      spells: new Map([
+        [selectedClass, { classSlug: selectedClass, spells: [] }],
+        ['common', { classSlug: 'common', spells: [] }],
+      ]),
+      loadSpells: vi.fn(),
+    })
+    render(<SpellsPanel />)
+  }
+
+  it('warns that Bellaphone is only partly simulated', () => {
+    show('bellaphone')
+    expect(screen.getByRole('note').textContent).toBe('spells_bellaphone_partial')
+  })
+
+  it('shows no notice for the other classes', () => {
+    show('cra')
+    expect(screen.queryByRole('note')).toBeNull()
+  })
+
+  it('names what is not simulated, in all four languages', () => {
+    for (const lang of ['en', 'es', 'fr', 'pt']) {
+      const json = JSON.parse(readFileSync(resolve(process.cwd(), `public/locales/${lang}/translation.json`), 'utf8')) as Record<string, string>
+      expect(json.spells_bellaphone_partial, lang).toMatch(/Bellaphone/)
+      expect(json.spells_bellaphone_partial, lang).toMatch(/3\.8/)
+    }
   })
 })

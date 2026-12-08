@@ -9,9 +9,9 @@ import { LEGAL_DOCS } from './legal.ts'
 import { AccessLayout, AccessLegalChecks, AccessPassword } from './AccessParts.tsx'
 
 /** Sign in, sign up or ask for a reset link, in one window that switches between them. */
-export function AuthModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boolean; onClose: () => void; initialMode?: AuthMode }) {
   const { t } = useTranslation()
-  const flow = useAuthFlow({ onClose })
+  const flow = useAuthFlow({ onClose, initialMode })
   const { mode, busy, error } = flow
   const id = useId()
   const titleId = `${id}-title`
