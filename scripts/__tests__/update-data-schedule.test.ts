@@ -14,12 +14,12 @@ describe('update-data schedule', () => {
     expect(crons).toHaveLength(1)
   })
 
-  it('runs every hour of every day, more than once an hour, never at minute 0', () => {
+  it('runs once every hour of every day, never at minute 0', () => {
     const [minute, hour, dom, month, dow] = crons[0].split(/\s+/)
     expect([hour, dom, month, dow]).toEqual(['*', '*', '*', '*'])
-    const minutes = minute.split(',').map(Number)
-    expect(minutes.every(m => Number.isInteger(m) && m > 0 && m < 60)).toBe(true)
-    expect(minutes.length).toBeGreaterThanOrEqual(2)
+    expect(minute).toMatch(/^\d{1,2}$/)
+    expect(Number(minute)).toBeGreaterThan(0)
+    expect(Number(minute)).toBeLessThan(60)
   })
 
   it('can still be run by hand, with a force option', () => {
