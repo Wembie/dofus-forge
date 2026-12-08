@@ -1,5 +1,6 @@
 import { ALL_SLOTS, useBuildStore, type SlotId } from '@/store/buildStore.ts'
-import type { OptimizerConfig, BuildResult, ForgeRequirement, ForgeIntensity, ForgeCustom, OptimizerStatKey, DofusKind, ProLine, ForgeDamage } from './types.ts'
+import type { OptimizerConfig, ForgeRequirement, ForgeIntensity, ForgeCustom, OptimizerStatKey, DofusKind, ProLine, ForgeDamage } from './types.ts'
+import type { DracoBuildResult } from './dracoCatalog.ts'
 import { OPTIMIZER_STATS, leyPreset, suggestedCap, unitValue } from './statList.ts'
 import { sanitizeOverrides, PASSIVE_MODES, sanitizeExcluded, sanitizeLegendaryCandidates, type PassiveEffects } from './forgePassives.ts'
 import type { PassiveState } from '@/engine/passives.ts'
@@ -280,6 +281,6 @@ export function toWireConfig(
 // One store update, so loading a piece is a single undo step. `passives`:
 // the passive settings the Forge counted for the piece's items, so the
 // planner's combat view shows the same numbers.
-export function loadForgeResult(result: BuildResult, lockedSlots: ReadonlySet<SlotId>, passives?: PassiveState) {
+export function loadForgeResult(result: DracoBuildResult, lockedSlots: ReadonlySet<SlotId>, passives?: PassiveState) {
   useBuildStore.getState().applyForgeResult({ ...result, passives }, lockedSlots)
 }

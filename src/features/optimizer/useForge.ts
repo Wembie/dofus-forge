@@ -537,16 +537,6 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     )
     loadForgeResult(result, config.lockedSlots, passives)
     if (result.petBonus) useBuildStore.getState().setLegendaryBonus(result.petBonus.id, result.petBonus.value)
-    if (result.dracorunes && Object.keys(result.dracorunes).length) {
-      const locked = config.lockedSlots
-      const applied = Object.fromEntries(
-        Object.entries(useDracorunes.getState().applied).filter(([slot]) => locked.has(slot as SlotId)),
-      )
-      for (const [slot, conversion] of Object.entries(result.dracorunes)) {
-        if (!locked.has(slot as SlotId) && result.equipped[slot as SlotId] === conversion.itemId) applied[slot] = conversion
-      }
-      useDracorunes.setState({ applied })
-    }
     handleClose()
   }
 

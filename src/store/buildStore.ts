@@ -9,7 +9,7 @@ import { runeEffectsForSlots, withoutExotic, exoticKey, forgeSlotRunes } from '@
 import { sanitizeLegendaryShape, sanitizeSnapshot } from '@/engine/snapshot.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { transformDracorune, validDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
+import { isDracoruneForbidden, transformDracorune, validDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
 
 export type RuneMap = Record<string, number>
 export type LegendaryPick = { id: string; value: number }
@@ -94,13 +94,14 @@ export interface BuildState {
   equipMultiple: (items: { slot: SlotId; ankama_id: number }[]) => void
   /** Loads a La Forjadora result in ONE update (one undo step): gear, points,
    * scrolls and forgemagie. Unlocked slots get fresh forgemagie (runes,
-   * craftsman name, weapon transform) plus the result's exo / transcendence. */
+   * craftsman name, weapon transform) plus the result's runes and Dracorunes. */
   applyForgeResult: (result: {
     equipped:  Partial<Record<SlotId, number>>
     allocated: AllocatedCharacteristics
     scrolled:  ScrolledCharacteristics
     exo:       Partial<Record<SlotId, 'ap' | 'mp' | 'range'>>
     runes:     Partial<Record<SlotId, { stat: string; value: number; exotic?: boolean }>>
+    dracorunes?: DracoruneMap
     /** Passive settings to merge in (the ones the Forge counted). */
     passives?: PassiveState
   }, lockedSlots: ReadonlySet<SlotId>) => void
@@ -159,6 +160,7 @@ export function recompute(
   equipment: AppItem[],
   sets: AppSet[],
   runes: Partial<Record<SlotId, RuneMap>>,
+  dracorunes: DracoruneMap = useDracorunes.getState().applied,
 ): StatBlock | null {
   if (!selectedClass) return null
 
@@ -174,7 +176,7 @@ export function recompute(
       if (id == null) return null
       const it = equipMap.get(id)
       if (!it) return null
-      const selection = gateOpen ? useDracorunes.getState().applied[slot] : undefined
+      const selection = gateOpen ? dracorunes[slot] : undefined
       const effects = selection?.itemId === it.ankama_id ? transformDracorune(it, runes[slot] ?? {}, selection.rune) : null
       if (effects) transformed.add(slot)
       return { ankama_id: it.ankama_id, effects: effects ?? it.effects, set_id: it.set_id, slot: it.slot }
@@ -191,6 +193,17 @@ export function recompute(
  * of equipped gear can invalidate it by itemId match alone (see the
  * subscribe() below), the same way runes/forjamagoNames already work. */
 export const useDracorunes = create<{ applied: DracoruneMap }>(() => ({ applied: {} }))
+
+function matchingDracorunes(applied: DracoruneMap, equipped: BuildState['equipped'], equipment: AppItem[]): DracoruneMap {
+  const entries = Object.entries(applied)
+  const matching = entries.filter(([slot, selection]) => {
+    if (equipped[slot as SlotId] !== selection.itemId || !validDracorune(selection.rune)) return false
+    // A snapshot can arrive before its catalog. Recheck the item when the catalog loads.
+    const item = equipment.find(row => row.ankama_id === selection.itemId)
+    return !item || !isDracoruneForbidden(item)
+  })
+  return matching.length === entries.length ? applied : Object.fromEntries(matching)
+}
 
 /** Stages (or clears, with `rune: null`) a Dracorune conversion for the item
  * currently worn in `slot`. Gated: before Dofus 3.8 this is a no-op. */
@@ -261,15 +274,17 @@ function prysmaFirst(eq: Partial<Record<SlotId, number>>, equipment: AppItem[], 
 }
 
 export const useBuildStore = create<BuildState>((set) => {
-  function update(patch: Partial<BuildState>, state: BuildState): Partial<BuildState> {
+  function update(patch: Partial<BuildState>, state: BuildState, dracorunes?: DracoruneMap): Partial<BuildState> {
     const next = { ...state, ...patch }
-    return {
-      ...patch,
-      stats: recompute(
-        next.selectedClass, next.level, next.allocated, next.scrolled,
-        next.equipped, next._equipment, next._sets, next.runes,
-      ),
+    const stats = recompute(
+      next.selectedClass, next.level, next.allocated, next.scrolled,
+      next.equipped, next._equipment, next._sets, next.runes, dracorunes,
+    )
+    if (dracorunes && dracorunes !== useDracorunes.getState().applied) {
+      // History and URL subscribers must see the same conversions as the stats.
+      useDracorunes.setState({ applied: dracorunes })
     }
+    return { ...patch, stats }
   }
 
   return {
@@ -373,8 +388,13 @@ export const useBuildStore = create<BuildState>((set) => {
       const runes            = { ...s.runes }
       const forjamagoNames   = { ...s.forjamagoNames }
       const weaponTransforms = { ...s.weaponTransforms }
+      const previousDracorunes = useDracorunes.getState().applied
+      const applied: DracoruneMap = {}
       for (const slot of ALL_SLOTS) {
-        if (lockedSlots.has(slot)) continue
+        const locked = lockedSlots.has(slot)
+        const conversion = locked ? previousDracorunes[slot] : result.dracorunes?.[slot]
+        if (conversion) applied[slot] = conversion
+        if (locked) continue
         runes[slot] = forgeSlotRunes(result.exo[slot], result.runes[slot])
         if (result.equipped[slot] !== s.equipped[slot]) {
           forjamagoNames[slot]   = ''
@@ -385,7 +405,7 @@ export const useBuildStore = create<BuildState>((set) => {
         equipped: result.equipped, allocated: result.allocated, scrolled: result.scrolled,
         runes, forjamagoNames, weaponTransforms,
         ...(result.passives ? { passives: sanitizePassiveState({ ...s.passives, ...result.passives }) } : {}),
-      }, s)
+      }, s, dracoforgeGateOpen() ? matchingDracorunes(applied, equipped, s._equipment) : undefined)
     }),
 
     equipMultiple: (items) => set(s => {
@@ -488,9 +508,9 @@ export const useBuildStore = create<BuildState>((set) => {
     }),
     clearLegendaryBonus: () => set(s => update({ legendaryBonus: null }, s)),
 
-    setEquipment: (equipment) => set(s =>
-      update({ _equipment: equipment }, s)
-    ),
+    setEquipment: (equipment) => set(s => update(
+      { _equipment: equipment }, s, matchingDracorunes(useDracorunes.getState().applied, s.equipped, equipment),
+    )),
 
     setSetsData: (sets) => set(s =>
       update({ _sets: sets }, s)
@@ -532,18 +552,15 @@ export const useBuildStore = create<BuildState>((set) => {
       // setLinkedBuildId() right after, only when it actually knows the id.
       const passives = sanitizePassiveState(snap.p)
       const legendaryBonus = sanitizeLegendaryShape(snap.lb)
-      // Dracorunas (3.8): restored only for a slot whose equipped item in this
-      // same snapshot still matches — the post-equip subscribe below drops
-      // anything else, this just avoids staging it even for one tick.
       const dracoApplied: DracoruneMap = {}
-      if (snap.dr) {
-        for (const [slot, entry] of Object.entries(snap.dr)) {
-          const rune = (entry.k === 'ebony' ? { kind: 'ebony' } : { kind: entry.k, from: entry.f, to: entry.t }) as Dracorune
-          if (equipped[slot as SlotId] === entry.i && validDracorune(rune)) dracoApplied[slot] = { itemId: entry.i, rune }
-        }
+      for (const [slot, entry] of Object.entries(snap.dr ?? {})) {
+        const rune = (entry.k === 'ebony' ? { kind: 'ebony' } : { kind: entry.k, from: entry.f, to: entry.t }) as Dracorune
+        dracoApplied[slot] = { itemId: entry.i, rune }
       }
-      useDracorunes.setState({ applied: dracoApplied })
-      return update({ selectedClass, buildName, level, gender, linkedBuildId: null, forkOf: null, allocated, scrolled, equipped, runes, forjamagoNames, weaponTransforms, passives, legendaryBonus }, s)
+      return update(
+        { selectedClass, buildName, level, gender, linkedBuildId: null, forkOf: null, allocated, scrolled, equipped, runes, forjamagoNames, weaponTransforms, passives, legendaryBonus },
+        s, matchingDracorunes(dracoApplied, equipped, s._equipment),
+      )
     }),
 
     setLinkedBuildId: (id) => set({ linkedBuildId: id }),
@@ -576,8 +593,7 @@ export const useBuildStore = create<BuildState>((set) => {
 // drops out — same invalidation runes/forjamagoNames already get on equip.
 useBuildStore.subscribe((state, previous) => {
   if (!dracoforgeGateOpen() || state.equipped === previous.equipped) return
-  const applied = Object.fromEntries(
-    Object.entries(useDracorunes.getState().applied).filter(([slot, value]) => state.equipped[slot as SlotId] === value.itemId),
-  )
-  useDracorunes.setState({ applied })
+  const { applied } = useDracorunes.getState()
+  const matching = matchingDracorunes(applied, state.equipped, state._equipment)
+  if (matching !== applied) useDracorunes.setState({ applied: matching })
 })
