@@ -270,36 +270,47 @@ async function serveCharacterAsset(env: Env, key: string): Promise<Response> {
 // so the catalog doesn't depend on that third party's live uptime. A miss
 // (item added since the last manual sync) falls back to their live CDN so
 // the image still shows up instead of breaking.
-async function serveItemAsset(key: string, bucket: R2Bucket | undefined): Promise<Response> {
-  const object = await bucket?.get(`items/${key}`)
-  if (object) {
-    return new Response(object.body, {
-      headers: {
-        'Content-Type': 'image/png',
-        'Cache-Control': 'public, max-age=604800, immutable',
-        'ETag': object.httpEtag,
-      },
-    })
-  }
+/** The icon sizes to try for a key: a missing 128 px icon falls back to the
+ *  64 px one (new items can reach DofusDude's CDN in the small size first,
+ *  as Dofus 3.8's Guira Hammer did). */
+function itemAssetKeys(key: string): string[] {
+  return key.endsWith('-128.png') ? [key, key.slice(0, -'-128.png'.length) + '-64.png'] : [key]
+}
 
-  // A hung/slow dofusdu.de (it's been down before — this is exactly the
-  // outage this whole mirror exists to route around) must not hang this
-  // request too: without a timeout, a dead upstream resolves only after
-  // Cloudflare's own multi-second connect timeout instead of failing fast.
-  try {
-    const liveResponse = await fetch(`https://api.dofusdu.de/dofus3/v1/img/item/${key}`, { signal: AbortSignal.timeout(5000) })
-    if (!liveResponse.ok) return new Response('Not found', { status: liveResponse.status })
-    const type = liveResponse.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() ?? ''
-    if (!SAFE_IMAGE_TYPES.includes(type)) return new Response('Not found', { status: 404 })
-    return new Response(liveResponse.body, {
-      headers: {
-        'Content-Type': type,
-        'Cache-Control': 'public, max-age=3600',
-      },
-    })
-  } catch {
-    return new Response('Not found', { status: 404 })
+async function serveItemAsset(key: string, bucket: R2Bucket | undefined): Promise<Response> {
+  let status = 404
+  for (const candidate of itemAssetKeys(key)) {
+    const object = await bucket?.get(`items/${candidate}`)
+    if (object) {
+      return new Response(object.body, {
+        headers: {
+          'Content-Type': 'image/png',
+          'Cache-Control': 'public, max-age=604800, immutable',
+          'ETag': object.httpEtag,
+        },
+      })
+    }
+
+    // A hung/slow dofusdu.de (it's been down before — this is exactly the
+    // outage this whole mirror exists to route around) must not hang this
+    // request too: without a timeout, a dead upstream resolves only after
+    // Cloudflare's own multi-second connect timeout instead of failing fast.
+    try {
+      const liveResponse = await fetch(`https://api.dofusdu.de/dofus3/v1/img/item/${candidate}`, { signal: AbortSignal.timeout(5000) })
+      if (!liveResponse.ok) { status = liveResponse.status; continue }
+      const type = liveResponse.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() ?? ''
+      if (!SAFE_IMAGE_TYPES.includes(type)) return new Response('Not found', { status: 404 })
+      return new Response(liveResponse.body, {
+        headers: {
+          'Content-Type': type,
+          'Cache-Control': 'public, max-age=3600',
+        },
+      })
+    } catch {
+      status = 404
+    }
   }
+  return new Response('Not found', { status })
 }
 
 async function serveOgImage(request: Request, env: Env, ctx: ExecutionContext | undefined, url: URL, lang: Lang, id: string): Promise<Response> {

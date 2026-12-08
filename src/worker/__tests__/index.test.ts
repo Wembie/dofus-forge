@@ -224,6 +224,33 @@ describe('item image fallback', () => {
   })
 })
 
+describe('item image size fallback', () => {
+  it('serves the 64 px icon when the 128 px one does not exist yet', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      asked.push(url)
+      return url.endsWith('-128.png') ? new Response('missing', { status: 404 }) : new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'image/png' } })
+    }))
+    const res = await worker.fetch(new Request('https://dofusforge.com/img/item/19089-128.png'), env())
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toBe('image/png')
+    expect(asked.map(u => u.split('/').pop())).toEqual(['19089-128.png', '19089-64.png'])
+  })
+
+  it('still answers 404 when neither size exists', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('missing', { status: 404 })))
+    const res = await worker.fetch(new Request('https://dofusforge.com/img/item/1-128.png'), env())
+    expect(res.status).toBe(404)
+  })
+
+  it('does not try another size for a 64 px request', async () => {
+    const fetchMock = vi.fn(async () => new Response('missing', { status: 404 }))
+    vi.stubGlobal('fetch', fetchMock)
+    await worker.fetch(new Request('https://dofusforge.com/img/item/1-64.png'), env())
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('prerendered build and profile pages', () => {
   const PRERENDERED = '<html>prerendered build</html>'
   const FALLBACK = '<html><head><title>Dofus Forge</title><meta property="og:title" content="Dofus Forge" /></head><body>app</body></html>'
