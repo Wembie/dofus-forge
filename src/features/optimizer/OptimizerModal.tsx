@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { ALL_SLOTS, useBuildStore, type SlotId } from "@/store/buildStore.ts";
+import { useDataStore } from "@/store/dataStore.ts";
 import { dracoforgeGateOpen } from "@/data/versionGate.ts";
 import type { AppItem } from "@/data/loaders.ts";
 import { CHARACTERISTICS } from "@/engine/types.ts";
@@ -91,6 +92,7 @@ import { legendaryBonusOf } from "@/engine/petLegendary.ts";
 import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
 import { forgeSlotRunes } from "@/engine/runes.ts";
+import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
 import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
 import { useToastStore } from "@/store/toastStore.ts";
@@ -1471,11 +1473,16 @@ function ResultCard({
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
+  const dracorunes = useDataStore((s) => s.dracorunes);
   const runeLabel = (stat: string) => {
     const k = runeStatLabelKey(stat);
     return k ? t(k) : stat;
   };
-  const pieces = ALL_SLOTS.map((slot) => ({ slot, item: forge.itemsById.get(result.equipped[slot] ?? -1) })).filter(
+  // What each piece really is: a Dracoruna conversion comes back from the
+  // search as a synthetic item id, absent from the catalog. Display only;
+  // loadBuild gets the raw result and maps it itself.
+  const real = forge.realResult(result);
+  const pieces = ALL_SLOTS.map((slot) => ({ slot, item: forge.itemsById.get(real.equipped[slot] ?? -1) })).filter(
     (e): e is { slot: SlotId; item: AppItem } => e.item != null,
   );
   // Only a locked slot keeps the player's own forged runes in the result.
@@ -1485,7 +1492,18 @@ function ResultCard({
   // applyForgeResult): a kept slot keeps the player's runes, any other gets
   // the search's exo and rune.
   const slotRunes = (slot: SlotId): Record<string, number> =>
-    forge.config.lockedSlots.has(slot) ? (forge.runes[slot] ?? {}) : forgeSlotRunes(result.exo[slot], result.runes[slot]);
+    forge.config.lockedSlots.has(slot) ? (forge.runes[slot] ?? {}) : forgeSlotRunes(real.exo[slot], real.runes[slot]);
+  // A Dracoruna rewrites the piece's effects: the tooltip shows the converted
+  // item and the rune's icon, like the planner slot and a published build.
+  const hoveredCard = (slot: SlotId, item: AppItem) => {
+    const draco = real.dracorunes?.[slot];
+    if (!draco) return { item, dracoApplied: undefined };
+    const effects = transformDracorune(item, slotRunes(slot), draco.rune);
+    return {
+      item: effects ? { ...item, effects } : item,
+      dracoApplied: dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(draco.rune)])?.image_url ?? null,
+    };
+  };
   const [hovered, setHovered] = useState<{ slot: SlotId; item: AppItem; rect: DOMRect } | null>(null);
   const petBonus = result.petBonus ? legendaryBonusOf(result.petBonus.id) : null;
   // Minimums always show; ley-only stats fill the rest up to six (not in
@@ -1527,8 +1545,8 @@ function ResultCard({
       </div>
       <div className="fg-pieces" aria-hidden="true">
         {pieces.map(({ slot, item }) => {
-          const exo = result.exo[slot],
-            rune = result.runes[slot],
+          const exo = real.exo[slot],
+            rune = real.runes[slot],
             pinned = forge.required.includes(item.ankama_id);
           return (
             <span
@@ -1548,7 +1566,7 @@ function ResultCard({
       </div>
       {hovered && (
         <ItemHoverTooltip
-          item={hovered.item}
+          {...hoveredCard(hovered.slot, hovered.item)}
           anchor={hovered.rect}
           runes={slotRunes(hovered.slot)}
           legendary={hovered.slot === "companion" && petBonus ? { name: t(petBonus.nameKey), text: t(petBonus.textKey) } : null}
@@ -1590,8 +1608,8 @@ function ResultCard({
       {open && (
         <ul className="fg-piece-list">
           {pieces.map(({ slot, item }) => {
-            const exo = result.exo[slot],
-              rune = result.runes[slot],
+            const exo = real.exo[slot],
+              rune = real.runes[slot],
               pinned = forge.required.includes(item.ankama_id),
               passive = forge.countedPassivesRef.current.has(item.ankama_id),
               locked = forge.config.lockedSlots.has(slot),

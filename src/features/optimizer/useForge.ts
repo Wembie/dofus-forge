@@ -518,12 +518,16 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setPhase('order')
   }
 
+  // Dofus 3.8 Dracorunas: maps the search's synthetic forged-item ids back
+  // to the real items and stages which Dracorune made each one (inert when
+  // dracoVariantsRef is empty, pre-gate). The result cards and loadBuild both
+  // go through it, so a card shows what loading it applies.
+  function realResult(rawResult: BuildResult): DracoBuildResult {
+    return dracoVariantsRef.current.size ? normalizeDracoResult(rawResult, dracoVariantsRef.current) : rawResult
+  }
+
   function loadBuild(rawResult: BuildResult) {
-    // Dofus 3.8 Dracorunas: maps the search's synthetic forged-item ids back
-    // to the real items (inert when dracoVariantsRef is empty, pre-gate).
-    const result: DracoBuildResult = dracoVariantsRef.current.size
-      ? normalizeDracoResult(rawResult, dracoVariantsRef.current)
-      : rawResult
+    const result = realResult(rawResult)
     // Combat-only effects travel to the planner even though they do not
     // contribute to the order's stat goals. Explicit zeros clear old settings.
     const passives = config.passives === 'off' ? undefined : passiveStateFor(
@@ -617,6 +621,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     equipped,
     plannerPassives,
     itemsById,
+    realResult,
     damageCatalog,
     damageChosen,
     setDamage,

@@ -9,8 +9,16 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
-  { version: '0.4.42', date: '2026-12-06', notes: [
+  { version: '0.4.44', date: '2026-12-08', notes: [
     "La Forjadora: after a forge, visitors without an account see a small \"Keep this build\" note under the masterpiece. \"Create account\" loads the result into the planner and opens the access window on sign-up, so the build can be saved to My builds and shared. \"Not now\" hides it until the browser closes; the Forge itself never asks for an account",
+  ] },
+  { version: '0.4.43', date: '2026-12-08', notes: [
+    "Some new Dofus 3.8 items (the Guira Hammer, for one) had a broken icon: DofusDude only has their small 64 px image. The site now falls back to that one when the large icon is missing",
+  ] },
+  { version: '0.4.42', date: '2026-12-08', notes: [
+    "Dofus 3.8: the six Dracorunes now show their icons and descriptions in the planner's Dracorunes tab, on the piece's slot and in item cards. They are resources in the game data, not equipment, so they were never downloaded; they now come in with every data update",
+    "La Forjadora: a piece the search converted with a Dracorune now shows on the result card, with its icon, its hover card and the rune on it. Before, it was missing from the card (\"Load this build\" already applied it correctly)",
+    "Dofus 3.8 passives: the Crimson and Turquoise Dofus stack up to 10 times again (+1% final damage each), as their text says. The new game data had capped them at 1. The new Source Dofus can be switched on in the passives panel (+30% resistances below 50% HP)",
   ] },
   { version: '0.4.41', date: '2026-12-05', notes: [
     "La Forjadora: hovering a piece of a forged build now shows its full item card, the same one the planner uses — effects, weapon attack, conditions and the magesmithy the result puts on it (AP/MP/Range exo, transcendence rune or pro exo), or your own runes on a kept slot, plus the chosen legendary bonus on the companion. Before, the icon only showed the item's name",

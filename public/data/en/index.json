@@ -28630,6 +28630,13 @@
     "level": 1
   },
   {
+    "id": 34577,
+    "name": "Source Dofus",
+    "type": "Dofus",
+    "slot": "dofus",
+    "level": 40
+  },
+  {
     "id": 34612,
     "name": "Trainer",
     "type": "Trophy",
@@ -28663,5 +28670,320 @@
     "type": "Trophy",
     "slot": "dofus",
     "level": 150
+  },
+  {
+    "id": 34695,
+    "name": "Greyed Oar",
+    "type": "Shovel",
+    "slot": "weapon",
+    "level": 3
+  },
+  {
+    "id": 34696,
+    "name": "Faded Toga",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 4
+  },
+  {
+    "id": 34697,
+    "name": "Tarnished Torc",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 5
+  },
+  {
+    "id": 34698,
+    "name": "Ancient Helmet",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 6
+  },
+  {
+    "id": 34699,
+    "name": "Threadbare Sandals",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 7
+  },
+  {
+    "id": 34700,
+    "name": "Chipped Hoplon",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 3
+  },
+  {
+    "id": 34701,
+    "name": "Worn Sarong",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 8
+  },
+  {
+    "id": 34702,
+    "name": "Rusty Armband",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 9
+  },
+  {
+    "id": 34703,
+    "name": "Corroded Ring",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 10
+  },
+  {
+    "id": 34719,
+    "name": "Charcosaur Sari",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 11
+  },
+  {
+    "id": 34720,
+    "name": "Charcosaur Seal",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 13
+  },
+  {
+    "id": 34721,
+    "name": "Charcosaur Hammer",
+    "type": "Hammer",
+    "slot": "weapon",
+    "level": 15
+  },
+  {
+    "id": 34722,
+    "name": "Zephyvern Wings",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 16
+  },
+  {
+    "id": 34723,
+    "name": "Zephyvern Escutcheon",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 18
+  },
+  {
+    "id": 34724,
+    "name": "Zephyvern Chakrams",
+    "type": "Dagger",
+    "slot": "weapon",
+    "level": 20
+  },
+  {
+    "id": 34725,
+    "name": "Salamandrake Finery",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 21
+  },
+  {
+    "id": 34726,
+    "name": "Salamandrake Ring",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 23
+  },
+  {
+    "id": 34727,
+    "name": "Salamandrake Axe",
+    "type": "Axe",
+    "slot": "weapon",
+    "level": 25
+  },
+  {
+    "id": 34728,
+    "name": "Prismancient Psyche",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 31
+  },
+  {
+    "id": 34729,
+    "name": "Prismancient Laurels",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 33
+  },
+  {
+    "id": 34730,
+    "name": "Prismancient Blade",
+    "type": "Sword",
+    "slot": "weapon",
+    "level": 35
+  },
+  {
+    "id": 34731,
+    "name": "Umbranima Finery",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 26
+  },
+  {
+    "id": 34732,
+    "name": "Umbranima Diadem",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 28
+  },
+  {
+    "id": 34733,
+    "name": "Umbranima Scythe",
+    "type": "Scythe",
+    "slot": "weapon",
+    "level": 30
+  },
+  {
+    "id": 34734,
+    "name": "Hydragon Sandals",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 36
+  },
+  {
+    "id": 34735,
+    "name": "Hydragon Sari",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 38
+  },
+  {
+    "id": 34736,
+    "name": "Hydragon Lance",
+    "type": "Lance",
+    "slot": "weapon",
+    "level": 40
+  },
+  {
+    "id": 34737,
+    "name": "Guira Sari",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 200
+  },
+  {
+    "id": 34738,
+    "name": "Guira Seal",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 200
+  },
+  {
+    "id": 34739,
+    "name": "Guira Hammer",
+    "type": "Hammer",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34740,
+    "name": "Elil Wings",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 200
+  },
+  {
+    "id": 34741,
+    "name": "Elil Escutcheon",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 200
+  },
+  {
+    "id": 34742,
+    "name": "Elil Chakrams",
+    "type": "Dagger",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34743,
+    "name": "Ninma Finery",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 200
+  },
+  {
+    "id": 34744,
+    "name": "Ninma Ring",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 200
+  },
+  {
+    "id": 34745,
+    "name": "Ninma Axe",
+    "type": "Axe",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34746,
+    "name": "Utu Psyche",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 200
+  },
+  {
+    "id": 34747,
+    "name": "Utu Laurels",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 200
+  },
+  {
+    "id": 34748,
+    "name": "Utu Blade",
+    "type": "Sword",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34749,
+    "name": "Eresh Finery",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 200
+  },
+  {
+    "id": 34750,
+    "name": "Eresh Diadem",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 200
+  },
+  {
+    "id": 34751,
+    "name": "Eresh Scythe",
+    "type": "Scythe",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34752,
+    "name": "Tiama Sandals",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 200
+  },
+  {
+    "id": 34753,
+    "name": "Tiama Sari",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 200
+  },
+  {
+    "id": 34754,
+    "name": "Tiama Lance",
+    "type": "Lance",
+    "slot": "weapon",
+    "level": 200
   }
 ]

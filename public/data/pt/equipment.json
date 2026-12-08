@@ -5024,7 +5024,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23001-128.png",
-    "description": "O Dofus Púrpura foi criado por Ignemikhal, o Dragão do Fogo. O mínimo que podemos dizer sobre este ovo é que ele fede a enxofre... Mas, pensando bem, ele também fede a muitas outras coisas...",
+    "description": "Este Dofus tem cheiro de enxofre e queimado. O que esperar do cadinho primordial de onde saiu Ignemikhal, o dragão vermelho que morde e assopra fogo? Admita que dá vontade de brincar com fogo.",
     "ability": "Púrpura Profundo:\n• Quando o portador é atacado, ele recebe 1% de danos finais por 2 turnos (acumula 10 vezes)."
   },
   {
@@ -5703,7 +5703,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23002-128.png",
-    "description": "Mais verde que um Tofu doente, o Dofus Esmeralda foi criado por Aerafal, o Dragão do Ar. Para criar algo tão verde, ele devia sofrer enjoos quando voava. É o cúmulo, não?",
+    "description": "Cor de Tofu doente, o Dofus Esmeralda deu origem a Aerafal. Ao sair de um ovo tão verde, o dragão dos ventos deve ter sentido um enjoo. Vê se pode uma coisa dessas...",
     "ability": "Verde-Esmeralda:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele. Os efeitos são reduzidos pela metade se o inimigo for uma invocação."
   },
   {
@@ -5740,7 +5740,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23003-128.png",
-    "description": "O Dofus Turquesa foi criado por Aguabrial, o Dragão da Água. É incrível o que um Dragão é capaz de fazer com a água...",
+    "description": "Você acha estranho um dragão como Aguabrial ter nascido de um Dofus que parece uma gota d'água no oceano? Se você pensar que \"ovo\" significa Oceano Vasto e Onipotente, não tem nada de surpreendente num ovo na água.",
     "ability": "Azul-Turquesa:\n• Quando o portador efetua um golpe crítico, ele recebe 1% de danos finais por 3 turnos (acumula 10 vezes)."
   },
   {
@@ -16279,10 +16279,10 @@
     "slot": "weapon",
     "effects": [
       {
-        "stat": "de danos neutros",
+        "stat": "de danos do melhor elemento",
         "min": 4,
         "max": 6,
-        "effect_id": 195
+        "effect_id": 248
       },
       {
         "stat": "Arma de caça",
@@ -36223,7 +36223,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23007-128.png",
-    "description": "Escuro como as trevas e duro feito pedra, o Dofus Ébano foi criado por Grugalorasalar, o Dragão Negro, para lhe fazer companhia. Ele só se esqueceu de um pequeno detalhe: um ovo, por mais mágico que seja, não fala.",
+    "description": "Grugalorasalar, o Fuliginoso, nasceu deste Dofus: ele o considera seu bem mais precioso. Dizem até que gosta da companhia dele... Nas trevas de sua solidão, o dragão negro esqueceu que, mesmo mágico, ovo não fala.",
     "ability": "Negro Ébano:\n• Quando o portador efetua um ataque corpo a corpo durante seu turno, ele recebe 2% de danos a distância, e, quando ataca a distância, ele recebe 2% de danos corpo a corpo durante 3 turnos (acumula até 5 vezes).\n• Acionar os 2 efeitos em um turno permite que o próximo ataque aplique um veneno de 16 em seu elemento durante 2 turnos (acumula até 2 vezes).\n• O intervalo de relançamento do veneno é de 2 turnos, mas pode ser reinicializado se o alvo for derrotado."
   },
   {
@@ -36284,7 +36284,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23011-128.png",
-    "description": "Se sua brancura é inigualável, é porque Dardondakal, o Dragão Branco, clareia o Dofus Marfim com sua respiração todas as manhãs (um velho truque que sua avó Dragona ensinou).",
+    "description": "Se o brilho deste Dofus não tem igual, é porque Dardondakal sopra a casca todas as manhãs para poli-la. Deve ser um velho truque passado pelo Grande Dragão.",
     "ability": "Branco-Marfim:\n• O portador reduz em 50% os danos de um ataque em 5. Os efeitos de interceptação e partilha de dano são incompatíveis."
   },
   {
@@ -37305,7 +37305,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16114-128.png",
-    "description": "Este chapéu superpoderoso se parece com uma peruca, mas ainda é superpoderoso. Assim, o usuário adora colocá-lo e pretende levar vantagem de outras pessoas ingênuas. Seus jogos sujos foram revelados, assim como seu crânio uma vez que o chapéu é tirado. Seu grande talento como artista salvou sua vida já que ele sugeriu que poderia esculpir uma estátua gigante das partes íntimas de MooLobo, alguns dias antes de ser executado. Ele foi queimado vivo uma vez que a estátua fora terminada."
+    "description": "Este chapéu superpoderoso se parece com uma peruca, mas ainda é superpoderoso. Assim, o usuário adora colocá-lo e pretende levar vantagem de outras pessoas ingênuas. Seus jogos sujos foram revelados, assim como seu crânio uma vez que o chapéu é tirado. Seu grande talento como artista salvou sua vida já que ele sugeriu que poderia esculpir uma estátua gigante das partes íntimas de Mulobo, alguns dias antes de ser executado. Ele foi queimado vivo uma vez que a estátua fora terminada."
   },
   {
     "ankama_id": 7150,
@@ -43628,7 +43628,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23012-128.png",
-    "description": "Criado por Terrakurial, o Dragão da Terra, este Dofus concentra grandes poderes que não devem cair nas mãos de qualquer um... Nem nos pés, aliás.",
+    "description": "O Dofus Ocre eclodiu para liberar não um pássaro amarelo, e sim Terrakurial, o dragão das florestas. Esse prodígio espanta os mais pé no chão.",
     "ability": "Amarelo Ocre:\n• A cada início de turno, o portador ganha 1 PA se não tiver sofrido nenhum ataque inimigo desde seu turno de jogo anterior. Do contrário, ganha 20 de fuga."
   },
   {
@@ -45649,7 +45649,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/7056-128.png",
-    "description": "Seu antigo dono costumava dançar com Moolobos. Ele foi comido rapidamente.",
+    "description": "Seu antigo dono costumava dançar com Milobos. Ele foi comido rapidamente.",
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 5,
@@ -49009,7 +49009,7 @@
     ],
     "set_id": 55,
     "image_url": "/img/item/1107-128.png",
-    "description": "O Moolet contém uma estranha substância achada nas vísceras de um Moolobo. Alguns dizem que é a essência do monstro, mas outros dizem que é apenas alguns Kirball que ele comeu."
+    "description": "O Moolet contém uma estranha substância achada nas vísceras de um Mulobo. Alguns dizem que é a essência do monstro, mas outros dizem que é apenas alguns Kirball que ele comeu."
   },
   {
     "ankama_id": 8263,
@@ -49405,7 +49405,7 @@
     ],
     "set_id": 55,
     "image_url": "/img/item/16144-128.png",
-    "description": "Enquanto desmembrava o Moolobo, caçadores descobriram que ele só tem um grande chifre cruzando seu crânio. Mas isto não parece aborrecer os Iops que orgulhosamente o usam."
+    "description": "Enquanto desmembrava o Mulobo, caçadores descobriram que ele só tem um grande chifre cruzando seu crânio. Mas isto não parece aborrecer os Iops que orgulhosamente o usam."
   },
   {
     "ankama_id": 8268,
@@ -76115,10 +76115,10 @@
     "slot": "weapon",
     "effects": [
       {
-        "stat": "de roubo neutro",
+        "stat": "de roubo do melhor elemento",
         "min": 5,
         "max": 6,
-        "effect_id": 223
+        "effect_id": 257
       },
       {
         "stat": "Vitalidade",
@@ -95169,6 +95169,12 @@
         "min": 7,
         "max": 10,
         "effect_id": 46
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 210,
@@ -95229,6 +95235,12 @@
         "min": 7,
         "max": 10,
         "effect_id": 26
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 210,
@@ -95295,6 +95307,12 @@
         "min": 7,
         "max": 10,
         "effect_id": 59
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 210,
@@ -95361,6 +95379,12 @@
         "min": 5,
         "max": 7,
         "effect_id": 39
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 210,
@@ -111852,7 +111876,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/151163-128.png",
-    "description": "Nas brincadeiras do recreio, você era o Moolobo que devorava os Pius. Você gravou com uma faca as letras das músicas de Grobeto Kralos nos bancos da igreja de Amakna. Você jogou criaturas mais fracas que você na fonte de Madrestam. Você botou fogo nas lixeiras de Astrub, depois de enchê-las com fadas de artifício e pequenos animais inocentes. Esse troféu é o seu novo brinquedo."
+    "description": "Nas brincadeiras do recreio, você era o Milobo que devorava os Pius. Você gravou com uma faca as letras das músicas de Groberto Kralos nos bancos da igreja de Amakna. Você jogou criaturas mais fracas que você na fonte de Madrestam. Você botou fogo nas lixeiras de Astrub, depois de enchê-las com fadas de artifício e pequenos animais inocentes. Esse troféu é o seu novo brinquedo."
   },
   {
     "ankama_id": 13830,
@@ -117579,6 +117603,12 @@
         "min": 11,
         "max": 15,
         "effect_id": 38
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 277,
@@ -117651,6 +117681,12 @@
         "min": 16,
         "max": 25,
         "effect_id": 62
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 277,
@@ -117729,6 +117765,12 @@
         "min": -15,
         "max": -11,
         "effect_id": 38
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 277,
@@ -164481,6 +164523,12 @@
         "min": 4,
         "max": 5,
         "effect_id": 29
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 460,
@@ -164547,6 +164595,12 @@
         "min": 1,
         "max": 0,
         "effect_id": 31
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 460,
@@ -164625,6 +164679,12 @@
         "min": 1,
         "max": 0,
         "effect_id": 12
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 460,
@@ -164667,6 +164727,12 @@
         "min": 4,
         "max": 5,
         "effect_id": 29
+      },
+      {
+        "stat": "Dracorruna impossível",
+        "min": 0,
+        "max": 0,
+        "effect_id": 539
       }
     ],
     "set_id": 460,
@@ -165714,7 +165780,7 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17418-128.png",
-    "description": "\"Desde pequeno, eu fui treinado para lutar contra dragões. Eu sou um cavaleiro, e cavaleiros exterminam os grandes lagartos cuspidores de fogo. É o que está escrito em todos os livros infantis, então só pode ser verdade! Qual não foi minha surpresa, então, quando conheci Bolgrot. Quem iria imaginar que ele se tornaria o meu melhor amigo? Não eu! Eu fui o primeiro a se surpreender. Quem diria? As aparências enganam... Já faz semanas que a gente está unha e carne. Mal posso esperar para apresentá-lo a Helsefina! Tenho certeza de que eles vão se dar bem.\"\n\n- Rykke Errel, cavaleiro iop",
+    "description": "\"Desde pequeno, eu fui treinado para lutar com dragões. Eu sou cavaleiro, e cavaleiro extermina os lagartões que cospem fogo. Está escrito em todos os livros infantis, então só pode ser verdade! Imagina só a minha surpresa quando conheci Bolgrot. Quem iria imaginar que eu viraria o melhor amigo dele? Eu mesmo não imaginaria! Ninguém ficou mais surpreso do que eu. Pois é, as aparências enganam... Já faz semanas que a gente é unha e carne. Quero muito apresentar a Helsefina para ele! Aposto como os dois vão se dar muito bem.\"\n\n- Rykke Errel, cavaleiro iop",
     "ability": "Bravura de Rykke Errel:\n• Ao sofrer um ataque a distância, o portador ganha 10% do seu nível em escudo e perde 1% dos danos a distância durante 1 turno por célula de distância do atacante (máximo de 11 células).",
     "legendary": true
   },
@@ -171206,7 +171272,7 @@
     "set_id": null,
     "image_url": "/img/item/4138-128.png",
     "description": "\"Está ouvindo as lamúrias carregadas pelo vento, os grunhidos dos Troolgloditas e o roncar de ventres famintos? É uma sinfonia tão doce para os meus ouvidos... O deserto ganha terreno. Ele avança, duna a duna. Os grãos de areia substituem os grãos de trigo. Os poços secam. Os pratos se esvaziam. Os Cacterras murcham. Em breve, as terras férteis serão um mero conto que embalará as esperanças vãs de crianças raquíticas no lusco-fusco. Em breve, eu retomarei Espetárida por inteiro... Essa terra finalmente será minha.\"\n\n- Miséria",
-    "ability": "Prova da Balança:\n• Quando o portador sofre uma tentativa de retirada de PA, PM ou AL, ele rouba 2% de resistência de seu atacante por 2 turnos (acumula até 4 vezes).\n• Os efeitos não podem ser acionados pelo portador.",
+    "ability": "Prova da Balança:\n• Quando o portador é entravado, ele rouba 2% de resistência de seu atacante por 2 turnos (acumula até 4 vezes).\n• Os efeitos não podem ser acionados pelo portador.",
     "legendary": true,
     "ap_cost": 5,
     "crit_chance": 15,
@@ -179724,7 +179790,7 @@
   },
   {
     "ankama_id": 27265,
-    "name": "Broche Celestial Ankarton",
+    "name": "Broche Celestial Ankartolina",
     "level": 175,
     "type": "Amulet",
     "slot": "amulet",
@@ -179748,7 +179814,7 @@
   },
   {
     "ankama_id": 27266,
-    "name": "Cinto do Mulobo Ankarton",
+    "name": "Cinto do Mulobo Ankartolina",
     "level": 150,
     "type": "Belt",
     "slot": "belt",
@@ -179772,7 +179838,7 @@
   },
   {
     "ankama_id": 27267,
-    "name": "Capa Fulgurante Ankarton",
+    "name": "Capa Fulgurante Ankartolina",
     "level": 75,
     "type": "Cloak",
     "slot": "cape",
@@ -179792,11 +179858,11 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/17553-128.png",
-    "description": "Esta capa lendária é bem conhecida por todos. Mas sabia que existe uma versão Ankarton que você pintar de azul?"
+    "description": "Esta capa lendária é bem conhecida por todos. Mas sabia que existe uma versão Ankartolina que você pintar de azul?"
   },
   {
     "ankama_id": 27268,
-    "name": "Gultar Ankarton",
+    "name": "Gultar Ankartolina",
     "level": 50,
     "type": "Sword",
     "slot": "weapon",
@@ -179840,7 +179906,7 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/6754-128.png",
-    "description": "A espada Gultar Ankarton foi mergulhada em sangue de leitão, é por isso que ela é mole tem cheiro de salsicha.",
+    "description": "A espada Gultar Ankartolina foi mergulhada em sangue de leitão, é por isso que ela é mole tem cheiro de salsicha.",
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 3,
@@ -179850,7 +179916,7 @@
   },
   {
     "ankama_id": 27278,
-    "name": "Tamanca Ankarton",
+    "name": "Tamanca Ankartolina",
     "level": 125,
     "type": "Boots",
     "slot": "boots",
@@ -179874,7 +179940,7 @@
   },
   {
     "ankama_id": 27280,
-    "name": "Escudo de Bowis Ankarton",
+    "name": "Escudo de Bowis Ankartolina",
     "level": 100,
     "type": "Shield",
     "slot": "shield",
@@ -179898,7 +179964,7 @@
   },
   {
     "ankama_id": 27282,
-    "name": "Chapéu do Papatudo Celestial Ankarton",
+    "name": "Chapéu do Papatudo Celestial Ankartolina",
     "level": 50,
     "type": "Hat",
     "slot": "hat",
@@ -179922,7 +179988,7 @@
   },
   {
     "ankama_id": 27284,
-    "name": "Gelano Ankarton",
+    "name": "Gelano Ankartolina",
     "level": 200,
     "type": "Ring",
     "slot": "ring",
@@ -199672,7 +199738,7 @@
       },
       {
         "stat": "Potência",
-        "min": 71,
+        "min": 81,
         "max": 100,
         "effect_id": 32
       },
@@ -218925,6 +218991,37 @@
     "image_url": "/img/item/0-128.png"
   },
   {
+    "ankama_id": 34577,
+    "name": "Dofus da Fonte",
+    "level": 40,
+    "type": "Dofus",
+    "slot": "dofus",
+    "effects": [
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "-special spell-",
+        "min": 0,
+        "max": 0,
+        "effect_id": 163
+      },
+      {
+        "stat": "Experiência x% (exceto nas arenas)",
+        "min": 1,
+        "max": 0,
+        "effect_id": 540
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/23040-128.png",
+    "description": "Dizem que um autêntico ovo de dragão pode reaparecer intacto após a eclosão. Mas existem outras magias capazes de transformar pedaços de casca em Dofus... como o poder da Fonte, associado a uma potência em formação.",
+    "ability": "Dofus da Fonte:\n• Quando o lançador fica com menos de 50% da vida, ele ganha 30% de resistências (2 turnos, 1 vez por combate)."
+  },
+  {
     "ankama_id": 34612,
     "name": "Adestrador",
     "level": 50,
@@ -219038,5 +219135,2693 @@
     "set_id": null,
     "image_url": "/img/item/151186-128.png",
     "description": "Esse Troféu permite aumentar sua sabedoria. Mas isso não irá acalmar seus ímpetos."
+  },
+  {
+    "ankama_id": 34695,
+    "name": "Remo Cinza",
+    "level": 3,
+    "type": "Shovel",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "Potência",
+        "min": 10,
+        "max": 0,
+        "effect_id": 32
+      },
+      {
+        "stat": "de roubo do melhor elemento",
+        "min": 4,
+        "max": 6,
+        "effect_id": 257
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/183021-128.png",
+    "description": "Quem rema a favor da correnteza faz os Crocodyls rirem.",
+    "ap_cost": 3,
+    "crit_chance": 20,
+    "crit_bonus": 10,
+    "min_range": 1,
+    "max_range": 1,
+    "max_per_turn": 2
+  },
+  {
+    "ankama_id": 34696,
+    "name": "Toga Desbotada",
+    "level": 4,
+    "type": "Cloak",
+    "slot": "cape",
+    "effects": [
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Iniciativa",
+        "min": 150,
+        "max": 0,
+        "effect_id": 24
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/17713-128.png",
+    "description": "Esta capa é tudo o que resta da toga de um deziano. Faça bom uso dela."
+  },
+  {
+    "ankama_id": 34697,
+    "name": "Torque Manchado",
+    "level": 5,
+    "type": "Amulet",
+    "slot": "amulet",
+    "effects": [
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 15,
+        "max": 0,
+        "effect_id": 10
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/1345-128.png",
+    "description": "Somente os guerreiros dezianos tinham algo assim."
+  },
+  {
+    "ankama_id": 34698,
+    "name": "Capacete Antigo",
+    "level": 6,
+    "type": "Hat",
+    "slot": "hat",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 30,
+        "max": 0,
+        "effect_id": 9
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/16931-128.png",
+    "description": "Até você encontrar algo melhor, este capacete protegerá um pouco a sua cabeça."
+  },
+  {
+    "ankama_id": 34699,
+    "name": "Sandálias Gastas",
+    "level": 7,
+    "type": "Boots",
+    "slot": "boots",
+    "effects": [
+      {
+        "stat": "Fuga",
+        "min": 5,
+        "max": 0,
+        "effect_id": 59
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/11392-128.png",
+    "description": "Se você quiser usar estas sandálias, tome cuidado para não bater o dedinho do pé em alguma pedra."
+  },
+  {
+    "ankama_id": 34700,
+    "name": "Hóplon Lascado",
+    "level": 3,
+    "type": "Shield",
+    "slot": "shield",
+    "effects": [
+      {
+        "stat": "Bloqueio",
+        "min": 5,
+        "max": 0,
+        "effect_id": 26
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/82612-128.png",
+    "description": "Você ainda pode usar este escudo para se defender, mas também para surfar em encostas rochosas."
+  },
+  {
+    "ankama_id": 34701,
+    "name": "Tanga Gasta",
+    "level": 8,
+    "type": "Belt",
+    "slot": "belt",
+    "effects": [
+      {
+        "stat": "Pod",
+        "min": 300,
+        "max": 0,
+        "effect_id": 220
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/10372-128.png",
+    "description": "Esta tanga pode não estar em boas condições, mas seus bolsos ainda são práticos para guardar praticamente qualquer coisa."
+  },
+  {
+    "ankama_id": 34702,
+    "name": "Braçadeira Enferrujada",
+    "level": 9,
+    "type": "Ring",
+    "slot": "ring",
+    "effects": [
+      {
+        "stat": "Invocação",
+        "min": 1,
+        "max": 0,
+        "effect_id": 28
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/9419-128.png",
+    "description": "Se você não tem medo dos perigos que a ferrugem pode causar ao seu braço, pode usar esta braçadeira e mostrar que está acima dessas coisas."
+  },
+  {
+    "ankama_id": 34703,
+    "name": "Anel Corroído",
+    "level": 10,
+    "type": "Ring",
+    "slot": "ring",
+    "effects": [
+      {
+        "stat": "de alcance",
+        "min": 1,
+        "max": 0,
+        "effect_id": 31
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": 1106,
+    "image_url": "/img/item/9418-128.png",
+    "description": "Tenha cuidado para não cortar o dedo enquanto estiver usando este anel."
+  },
+  {
+    "ankama_id": 34719,
+    "name": "Sári dos Carvossauros",
+    "level": 11,
+    "type": "Belt",
+    "slot": "belt",
+    "effects": [
+      {
+        "stat": "% de resistência à água",
+        "min": -3,
+        "max": 0,
+        "effect_id": 17
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 2,
+        "max": 3,
+        "effect_id": 37
+      },
+      {
+        "stat": "de dano",
+        "min": 1,
+        "max": 2,
+        "effect_id": 30
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 11,
+        "max": 15,
+        "effect_id": 9
+      }
+    ],
+    "set_id": 1107,
+    "image_url": "/img/item/10375-128.png",
+    "description": "Os Carvossauros são criaturas de sangue fervente. Quando se enfurecem, o corpo deles pega fogo. Quanto maior a fúria, maior a chama."
+  },
+  {
+    "ankama_id": 34720,
+    "name": "Selo dos Carvossauros",
+    "level": 13,
+    "type": "Ring",
+    "slot": "ring",
+    "effects": [
+      {
+        "stat": "% de resistência à água",
+        "min": -3,
+        "max": 0,
+        "effect_id": 17
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 2,
+        "max": 3,
+        "effect_id": 37
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 6,
+        "max": 10,
+        "effect_id": 9
+      },
+      {
+        "stat": "Iniciativa",
+        "min": 51,
+        "max": 100,
+        "effect_id": 24
+      }
+    ],
+    "set_id": 1107,
+    "image_url": "/img/item/9423-128.png",
+    "description": "Basta uma simples fagulha para este selo pegar fogo."
+  },
+  {
+    "ankama_id": 34721,
+    "name": "Martelo Carvossauro",
+    "level": 15,
+    "type": "Hammer",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "Iniciativa",
+        "min": 51,
+        "max": 100,
+        "effect_id": 24
+      },
+      {
+        "stat": "Potência",
+        "min": 11,
+        "max": 15,
+        "effect_id": 32
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 2,
+        "max": 3,
+        "effect_id": 37
+      },
+      {
+        "stat": "% de resistência à água",
+        "min": -3,
+        "max": 0,
+        "effect_id": 17
+      },
+      {
+        "stat": "de danos de fogo",
+        "min": 30,
+        "max": 36,
+        "effect_id": 198
+      },
+      {
+        "stat": "de danos de fogo",
+        "min": 9,
+        "max": 11,
+        "effect_id": 198
+      }
+    ],
+    "set_id": 1107,
+    "image_url": "/img/item/7756-128.png",
+    "description": "Uma martelada basta para reanimar sua chama interior.",
+    "ap_cost": 5,
+    "crit_chance": 40,
+    "crit_bonus": 5,
+    "min_range": 1,
+    "max_range": 1,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34722,
+    "name": "Asas Zefiverns",
+    "level": 16,
+    "type": "Cloak",
+    "slot": "cape",
+    "effects": [
+      {
+        "stat": "% resistência à terra",
+        "min": -3,
+        "max": 0,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 2,
+        "max": 3,
+        "effect_id": 16
+      },
+      {
+        "stat": "de dano",
+        "min": 1,
+        "max": 2,
+        "effect_id": 30
+      },
+      {
+        "stat": "PM",
+        "min": 1,
+        "max": 0,
+        "effect_id": 8
+      },
+      {
+        "stat": "MP Max.",
+        "min": 4,
+        "max": 0,
+        "effect_id": 166
+      }
+    ],
+    "set_id": 1114,
+    "image_url": "/img/item/17720-128.png",
+    "description": "Os Zefiverns são criaturas de grandes asas sedosas. As penas deles são herança do dragão esmeralda, Aerafal."
+  },
+  {
+    "ankama_id": 34723,
+    "name": "Pelta dos Zefiverns",
+    "level": 18,
+    "type": "Shield",
+    "slot": "shield",
+    "effects": [
+      {
+        "stat": "% resistência à terra",
+        "min": -3,
+        "max": 0,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 2,
+        "max": 3,
+        "effect_id": 16
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 11,
+        "max": 15,
+        "effect_id": 9
+      },
+      {
+        "stat": "Fuga",
+        "min": 3,
+        "max": 4,
+        "effect_id": 59
+      }
+    ],
+    "set_id": 1114,
+    "image_url": "/img/item/82620-128.png",
+    "description": "A pena se dobra, mas não se parte jamais."
+  },
+  {
+    "ankama_id": 34724,
+    "name": "Chakrams Zefiverns",
+    "level": 20,
+    "type": "Dagger",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "% resistência à terra",
+        "min": -3,
+        "max": 0,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 2,
+        "max": 3,
+        "effect_id": 16
+      },
+      {
+        "stat": "Potência",
+        "min": 16,
+        "max": 20,
+        "effect_id": 32
+      },
+      {
+        "stat": "Fuga",
+        "min": 3,
+        "max": 4,
+        "effect_id": 59
+      },
+      {
+        "stat": "de danos de ar",
+        "min": 6,
+        "max": 7,
+        "effect_id": 189
+      },
+      {
+        "stat": "de roubo de ar",
+        "min": 6,
+        "max": 7,
+        "effect_id": 224
+      }
+    ],
+    "set_id": 1114,
+    "image_url": "/img/item/5113-128.png",
+    "description": "Os Zefiverns desenvolveram penas cortantes para se proteger de ameaças.",
+    "ap_cost": 3,
+    "crit_chance": 20,
+    "crit_bonus": 10,
+    "min_range": 1,
+    "max_range": 1,
+    "max_per_turn": 2
+  },
+  {
+    "ankama_id": 34725,
+    "name": "Adereço de Mandragão",
+    "level": 21,
+    "type": "Amulet",
+    "slot": "amulet",
+    "effects": [
+      {
+        "stat": "% resistência ao ar",
+        "min": -3,
+        "max": 0,
+        "effect_id": 16
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 2,
+        "max": 3,
+        "effect_id": 63
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 21,
+        "max": 30,
+        "effect_id": 9
+      },
+      {
+        "stat": "PA",
+        "min": 1,
+        "max": 0,
+        "effect_id": 12
+      },
+      {
+        "stat": "AP Max.",
+        "min": 7,
+        "max": 0,
+        "effect_id": 166
+      },
+      {
+        "stat": "Bloqueio",
+        "min": 3,
+        "max": 4,
+        "effect_id": 26
+      }
+    ],
+    "set_id": 1115,
+    "image_url": "/img/item/1348-128.png",
+    "description": "Os Beléfones costumavam bater na casca de um mandragão para afastar o azar. Então este adorno deve pelo menos proteger você disso."
+  },
+  {
+    "ankama_id": 34726,
+    "name": "Aliança Mandragão",
+    "level": 23,
+    "type": "Ring",
+    "slot": "ring",
+    "effects": [
+      {
+        "stat": "% resistência ao ar",
+        "min": -3,
+        "max": 0,
+        "effect_id": 16
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 2,
+        "max": 3,
+        "effect_id": 63
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 16,
+        "max": 20,
+        "effect_id": 9
+      },
+      {
+        "stat": "de dano",
+        "min": 1,
+        "max": 2,
+        "effect_id": 30
+      }
+    ],
+    "set_id": 1115,
+    "image_url": "/img/item/9422-128.png",
+    "description": "Os Beléfones usavam a seiva de mandragão para fazer joias."
+  },
+  {
+    "ankama_id": 34727,
+    "name": "Machado Mandragão",
+    "level": 25,
+    "type": "Axe",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "% resistência ao ar",
+        "min": -3,
+        "max": 0,
+        "effect_id": 16
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 2,
+        "max": 3,
+        "effect_id": 63
+      },
+      {
+        "stat": "Potência",
+        "min": 16,
+        "max": 25,
+        "effect_id": 32
+      },
+      {
+        "stat": "Bloqueio",
+        "min": 3,
+        "max": 4,
+        "effect_id": 26
+      },
+      {
+        "stat": "de danos de terra",
+        "min": 42,
+        "max": 48,
+        "effect_id": 194
+      }
+    ],
+    "set_id": 1115,
+    "image_url": "/img/item/19090-128.png",
+    "description": "Os mandragões receberam esse nome dos primeiros Beléfones. O nome vem do ambiente cheio de manguezais em que vivem e de sua aparência de dragão.",
+    "ap_cost": 5,
+    "crit_chance": 30,
+    "crit_bonus": 20,
+    "min_range": 1,
+    "max_range": 1,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34728,
+    "name": "Psiquê Prismântica",
+    "level": 31,
+    "type": "Shield",
+    "slot": "shield",
+    "effects": [
+      {
+        "stat": "de resistência a terra",
+        "min": 4,
+        "max": 6,
+        "effect_id": 15
+      },
+      {
+        "stat": "de resistência a fogo",
+        "min": 4,
+        "max": 6,
+        "effect_id": 14
+      },
+      {
+        "stat": "de resistência a água",
+        "min": 4,
+        "max": 6,
+        "effect_id": 82
+      },
+      {
+        "stat": "de resistência a ar",
+        "min": 4,
+        "max": 6,
+        "effect_id": 60
+      },
+      {
+        "stat": "de alcance",
+        "min": 1,
+        "max": 0,
+        "effect_id": 31
+      }
+    ],
+    "set_id": 1117,
+    "image_url": "/img/item/82622-128.png",
+    "description": "As Tortugarfins, criaturas com corações de pedra, são conhecidas por sempre manterem o sangue-frio. Dizem que essa característica vem da época em que elas eram apenas Sombralmas."
+  },
+  {
+    "ankama_id": 34729,
+    "name": "Louros Prismânticos",
+    "level": 33,
+    "type": "Hat",
+    "slot": "hat",
+    "effects": [
+      {
+        "stat": "Sabedoria",
+        "min": 11,
+        "max": 15,
+        "effect_id": 10
+      },
+      {
+        "stat": "de dano",
+        "min": 3,
+        "max": 5,
+        "effect_id": 30
+      },
+      {
+        "stat": "de resistência a terra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 15
+      },
+      {
+        "stat": "de resistência a fogo",
+        "min": 3,
+        "max": 4,
+        "effect_id": 14
+      },
+      {
+        "stat": "de resistência a água",
+        "min": 3,
+        "max": 4,
+        "effect_id": 82
+      },
+      {
+        "stat": "de resistência a ar",
+        "min": 3,
+        "max": 4,
+        "effect_id": 60
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 21,
+        "max": 30,
+        "effect_id": 9
+      }
+    ],
+    "set_id": 1117,
+    "image_url": "/img/item/16946-128.png",
+    "description": "Nada pode perturbar um Nacarleão. Quer chova, neve, vente, seja ameaçado ou julgado, ele permanece inabalável."
+  },
+  {
+    "ankama_id": 34730,
+    "name": "Gládio Prismântico",
+    "level": 35,
+    "type": "Sword",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 31,
+        "max": 40,
+        "effect_id": 9
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 11,
+        "max": 15,
+        "effect_id": 10
+      },
+      {
+        "stat": "Potência",
+        "min": 21,
+        "max": 30,
+        "effect_id": 32
+      },
+      {
+        "stat": "de danos de terra",
+        "min": 6,
+        "max": 7,
+        "effect_id": 194
+      },
+      {
+        "stat": "de danos de fogo",
+        "min": 6,
+        "max": 7,
+        "effect_id": 198
+      },
+      {
+        "stat": "de danos de água",
+        "min": 6,
+        "max": 7,
+        "effect_id": 214
+      },
+      {
+        "stat": "de danos de ar",
+        "min": 6,
+        "max": 7,
+        "effect_id": 189
+      }
+    ],
+    "set_id": 1117,
+    "image_url": "/img/item/6768-128.png",
+    "description": "Diferentemente dos Ekocaltrizes, os Alabatrizes são animais sábios que pensam antes de agir. Eles certamente estão se comportando bem antes que o julgamento chegue.",
+    "ap_cost": 4,
+    "crit_chance": 15,
+    "crit_bonus": 6,
+    "min_range": 1,
+    "max_range": 1,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34731,
+    "name": "Adereço de Sombralma",
+    "level": 26,
+    "type": "Amulet",
+    "slot": "amulet",
+    "effects": [
+      {
+        "stat": "de dano",
+        "min": 3,
+        "max": 5,
+        "effect_id": 30
+      },
+      {
+        "stat": "% resistência neutra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 34
+      },
+      {
+        "stat": "PA",
+        "min": 1,
+        "max": 0,
+        "effect_id": 12
+      },
+      {
+        "stat": "AP Max.",
+        "min": 7,
+        "max": 0,
+        "effect_id": 166
+      },
+      {
+        "stat": "de resistência a terra",
+        "min": -4,
+        "max": 0,
+        "effect_id": 15
+      },
+      {
+        "stat": "de resistência a fogo",
+        "min": -4,
+        "max": 0,
+        "effect_id": 14
+      },
+      {
+        "stat": "de resistência a água",
+        "min": -4,
+        "max": 0,
+        "effect_id": 82
+      },
+      {
+        "stat": "de resistência a ar",
+        "min": -4,
+        "max": 0,
+        "effect_id": 60
+      }
+    ],
+    "set_id": 1118,
+    "image_url": "/img/item/1347-128.png",
+    "description": "Os Drakerontes são almas ferozes e sedentas por sangue. Dizem que eles herdaram essa natureza de suas vidas antes de se tornarem Sombralmas."
+  },
+  {
+    "ankama_id": 34732,
+    "name": "Diadema de Sombralma",
+    "level": 28,
+    "type": "Hat",
+    "slot": "hat",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 16,
+        "max": 20,
+        "effect_id": 9
+      },
+      {
+        "stat": "Potência",
+        "min": 21,
+        "max": 30,
+        "effect_id": 32
+      },
+      {
+        "stat": "% resistência neutra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 34
+      },
+      {
+        "stat": "Invocação",
+        "min": 1,
+        "max": 0,
+        "effect_id": 28
+      },
+      {
+        "stat": "de resistência a terra",
+        "min": -4,
+        "max": 0,
+        "effect_id": 15
+      },
+      {
+        "stat": "de resistência a fogo",
+        "min": -4,
+        "max": 0,
+        "effect_id": 14
+      },
+      {
+        "stat": "de resistência a água",
+        "min": -4,
+        "max": 0,
+        "effect_id": 82
+      },
+      {
+        "stat": "de resistência a ar",
+        "min": -4,
+        "max": 0,
+        "effect_id": 60
+      }
+    ],
+    "set_id": 1118,
+    "image_url": "/img/item/16947-128.png",
+    "description": "O Kalmaleumbra, sempre à espreita nas sombras, é uma alma astuta que sabe se adaptar a qualquer situação."
+  },
+  {
+    "ankama_id": 34733,
+    "name": "Foice de Sombralma",
+    "level": 30,
+    "type": "Scythe",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "Potência",
+        "min": 11,
+        "max": 15,
+        "effect_id": 32
+      },
+      {
+        "stat": "de dano",
+        "min": 3,
+        "max": 4,
+        "effect_id": 30
+      },
+      {
+        "stat": "% resistência neutra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 34
+      },
+      {
+        "stat": "de resistência a terra",
+        "min": -4,
+        "max": 0,
+        "effect_id": 15
+      },
+      {
+        "stat": "de resistência a fogo",
+        "min": -4,
+        "max": 0,
+        "effect_id": 14
+      },
+      {
+        "stat": "de resistência a água",
+        "min": -4,
+        "max": 0,
+        "effect_id": 82
+      },
+      {
+        "stat": "de resistência a ar",
+        "min": -4,
+        "max": 0,
+        "effect_id": 60
+      },
+      {
+        "stat": "de danos neutros",
+        "min": 26,
+        "max": 27,
+        "effect_id": 195
+      },
+      {
+        "stat": "de roubo neutro",
+        "min": 16,
+        "max": 17,
+        "effect_id": 223
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 16,
+        "max": 25,
+        "effect_id": 9
+      }
+    ],
+    "set_id": 1118,
+    "image_url": "/img/item/22022-128.png",
+    "description": "Os Ekocaltrizes são almas que não conseguem ficar paradas. É essa imprevisibilidade que faz com que eles sejam ainda mais temíveis.",
+    "ap_cost": 4,
+    "crit_chance": 0,
+    "crit_bonus": 0,
+    "min_range": 1,
+    "max_range": 2,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34734,
+    "name": "Sandálias Talassidras",
+    "level": 36,
+    "type": "Boots",
+    "slot": "boots",
+    "effects": [
+      {
+        "stat": "% resistência ao fogo",
+        "min": -3,
+        "max": 0,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 2,
+        "max": 3,
+        "effect_id": 17
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 41,
+        "max": 50,
+        "effect_id": 9
+      },
+      {
+        "stat": "PM",
+        "min": 1,
+        "max": 0,
+        "effect_id": 8
+      },
+      {
+        "stat": "MP Max.",
+        "min": 4,
+        "max": 0,
+        "effect_id": 166
+      },
+      {
+        "stat": "% de crítico",
+        "min": 4,
+        "max": 6,
+        "effect_id": 29
+      }
+    ],
+    "set_id": 1116,
+    "image_url": "/img/item/11393-128.png",
+    "description": "Estas sandálias são confortáveis de usar e ótimas para distribuir umas boas solas na cara."
+  },
+  {
+    "ankama_id": 34735,
+    "name": "Sári Talassidra",
+    "level": 38,
+    "type": "Belt",
+    "slot": "belt",
+    "effects": [
+      {
+        "stat": "% resistência ao fogo",
+        "min": -3,
+        "max": 0,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 2,
+        "max": 3,
+        "effect_id": 17
+      },
+      {
+        "stat": "% de crítico",
+        "min": 3,
+        "max": 4,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano",
+        "min": 4,
+        "max": 6,
+        "effect_id": 30
+      }
+    ],
+    "set_id": 1116,
+    "image_url": "/img/item/10374-128.png",
+    "description": "Este sári pode servir de roupa de banho."
+  },
+  {
+    "ankama_id": 34736,
+    "name": "Lança Talassidra",
+    "level": 40,
+    "type": "Lance",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "% resistência ao fogo",
+        "min": -3,
+        "max": 0,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 2,
+        "max": 3,
+        "effect_id": 17
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 41,
+        "max": 50,
+        "effect_id": 9
+      },
+      {
+        "stat": "de danos de água",
+        "min": 26,
+        "max": 37,
+        "effect_id": 214
+      },
+      {
+        "stat": "Potência",
+        "min": 16,
+        "max": 25,
+        "effect_id": 32
+      }
+    ],
+    "set_id": 1116,
+    "image_url": "/img/item/183022-128.png",
+    "description": "O formato das escamas de talassidra faz com que elas sejam muito usadas em armas.",
+    "ap_cost": 4,
+    "crit_chance": 15,
+    "crit_bonus": 15,
+    "min_range": 1,
+    "max_range": 1,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34737,
+    "name": "Sári de Guira",
+    "level": 200,
+    "type": "Belt",
+    "slot": "belt",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 351,
+        "max": 400,
+        "effect_id": 9
+      },
+      {
+        "stat": "Inteligência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 13
+      },
+      {
+        "stat": "Potência",
+        "min": 41,
+        "max": 60,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 4,
+        "max": 6,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de fogo",
+        "min": 7,
+        "max": 10,
+        "effect_id": 61
+      },
+      {
+        "stat": "de dano crítico",
+        "min": 16,
+        "max": 25,
+        "effect_id": 38
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 3,
+        "max": 4,
+        "effect_id": 16
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 9,
+        "max": 12,
+        "effect_id": 37
+      },
+      {
+        "stat": "% de resistência à água",
+        "min": -6,
+        "max": 0,
+        "effect_id": 17
+      }
+    ],
+    "set_id": 1119,
+    "image_url": "/img/item/10371-128.png",
+    "description": "[!] La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume."
+  },
+  {
+    "ankama_id": 34738,
+    "name": "Selo de Guira",
+    "level": 200,
+    "type": "Ring",
+    "slot": "ring",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 201,
+        "max": 250,
+        "effect_id": 9
+      },
+      {
+        "stat": "Inteligência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 13
+      },
+      {
+        "stat": "Potência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 16,
+        "max": 25,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 3,
+        "max": 4,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano crítico",
+        "min": 11,
+        "max": 15,
+        "effect_id": 38
+      },
+      {
+        "stat": "Prospecção",
+        "min": 7,
+        "max": 10,
+        "effect_id": 25
+      },
+      {
+        "stat": "Esquiva PA",
+        "min": 11,
+        "max": 15,
+        "effect_id": 75
+      },
+      {
+        "stat": "de esquiva PM",
+        "min": -15,
+        "max": 0,
+        "effect_id": 39
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 4,
+        "max": 6,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 4,
+        "max": 6,
+        "effect_id": 16
+      }
+    ],
+    "set_id": 1119,
+    "image_url": "/img/item/9421-128.png",
+    "description": "Cada um transforma em realidade,\nTanto quanto pode, os próprios planos:\nO homem é frio diante da verdade;\nMas quente para os enganos."
+  },
+  {
+    "ankama_id": 34739,
+    "name": "Martelo de Guira",
+    "level": 200,
+    "type": "Hammer",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 351,
+        "max": 400,
+        "effect_id": 9
+      },
+      {
+        "stat": "Inteligência",
+        "min": 41,
+        "max": 50,
+        "effect_id": 13
+      },
+      {
+        "stat": "Potência",
+        "min": 41,
+        "max": 50,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 4,
+        "max": 6,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de fogo",
+        "min": 15,
+        "max": 18,
+        "effect_id": 61
+      },
+      {
+        "stat": "Prospecção",
+        "min": 16,
+        "max": 20,
+        "effect_id": 25
+      },
+      {
+        "stat": "Esquiva PA",
+        "min": 11,
+        "max": 15,
+        "effect_id": 75
+      },
+      {
+        "stat": "de esquiva PM",
+        "min": -15,
+        "max": 0,
+        "effect_id": 39
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 9,
+        "max": 12,
+        "effect_id": 37
+      },
+      {
+        "stat": "de danos neutros",
+        "min": 42,
+        "max": 47,
+        "effect_id": 195
+      },
+      {
+        "stat": "de danos neutros",
+        "min": 6,
+        "max": 7,
+        "effect_id": 195
+      }
+    ],
+    "set_id": 1119,
+    "image_url": "/img/item/19089-128.png",
+    "description": "\"Os fortes devem ser o escudo dos fracos, não o martelo que os esmaga.\"\n\n— Guira, primeira Beléfone da linhagem de Ignemikhal",
+    "ap_cost": 5,
+    "crit_chance": 15,
+    "crit_bonus": 3,
+    "min_range": 1,
+    "max_range": 2,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34740,
+    "name": "Asas de Elil",
+    "level": 200,
+    "type": "Cloak",
+    "slot": "cape",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 451,
+        "max": 500,
+        "effect_id": 9
+      },
+      {
+        "stat": "Agilidade",
+        "min": 31,
+        "max": 40,
+        "effect_id": 36
+      },
+      {
+        "stat": "Potência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 3,
+        "max": 5,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de ar",
+        "min": 15,
+        "max": 18,
+        "effect_id": 47
+      },
+      {
+        "stat": "PM",
+        "min": 1,
+        "max": 0,
+        "effect_id": 8
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "Bloqueio",
+        "min": 11,
+        "max": 15,
+        "effect_id": 26
+      },
+      {
+        "stat": "de fuga",
+        "min": -15,
+        "max": 0,
+        "effect_id": 59
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 4,
+        "max": 6,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 4,
+        "max": 6,
+        "effect_id": 17
+      }
+    ],
+    "set_id": 1120,
+    "image_url": "/img/item/17711-128.png",
+    "description": "\"Se me considera ingênua, minha querida irmã, você mudará de ideia.\n\nJá percorri toda esta ilha que tanto amo e que nos viu nascer.\n\nVisitarei os palácios de reinos distantes, verei as montanhas além-mar e abarcarei este mundo desconhecido que me chama. Espere só até ver as histórias e os tesouros que trarei comigo!\n\nQue os dias de calmaria durem para sempre por aqui.\n\nLevo comigo apenas minha lira e frutos ainda verdes. Parto sem dúvidas nem arrependimentos, pois sei que o vento guiará meu caminho.\n\nCuide da ilha e das nossas irmãs,\n\nElil.\""
+  },
+  {
+    "ankama_id": 34741,
+    "name": "Pelta de Elil",
+    "level": 200,
+    "type": "Shield",
+    "slot": "shield",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 251,
+        "max": 300,
+        "effect_id": 9
+      },
+      {
+        "stat": "Agilidade",
+        "min": 31,
+        "max": 40,
+        "effect_id": 36
+      },
+      {
+        "stat": "Potência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 3,
+        "max": 5,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de empurrão",
+        "min": 31,
+        "max": 40,
+        "effect_id": 62
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 3,
+        "max": 4,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 3,
+        "max": 4,
+        "effect_id": 17
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 9,
+        "max": 12,
+        "effect_id": 16
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": -6,
+        "max": 0,
+        "effect_id": 63
+      }
+    ],
+    "set_id": 1120,
+    "image_url": "/img/item/82621-128.png",
+    "description": "\"O Monte Esmeralda, para nossos lábios, suas treliças vermelhou,\nOs templos estão abertos, os dragões retornaram,\nO Berço, no mar, seus cestos esvaziou,\nE as ondas jônicas nossos pés lustraram.\"\n\n— poema beléfone"
+  },
+  {
+    "ankama_id": 34742,
+    "name": "Chakrams de Elil",
+    "level": 200,
+    "type": "Dagger",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "de danos neutros",
+        "min": 6,
+        "max": 8,
+        "effect_id": 195
+      },
+      {
+        "stat": "de roubo neutro",
+        "min": 14,
+        "max": 16,
+        "effect_id": 223
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 451,
+        "max": 500,
+        "effect_id": 9
+      },
+      {
+        "stat": "Agilidade",
+        "min": 31,
+        "max": 40,
+        "effect_id": 36
+      },
+      {
+        "stat": "Potência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 2,
+        "max": 3,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de ar",
+        "min": 16,
+        "max": 20,
+        "effect_id": 47
+      },
+      {
+        "stat": "Prospecção",
+        "min": 16,
+        "max": 20,
+        "effect_id": 25
+      },
+      {
+        "stat": "Bloqueio",
+        "min": 11,
+        "max": 15,
+        "effect_id": 26
+      },
+      {
+        "stat": "de fuga",
+        "min": -15,
+        "max": 0,
+        "effect_id": 59
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 9,
+        "max": 12,
+        "effect_id": 16
+      }
+    ],
+    "set_id": 1120,
+    "image_url": "/img/item/5112-128.png",
+    "description": "\"O que importa é a jornada, não o destino.\"\n\n— Elil, primeira Beléfone da linhagem de Aerafal",
+    "ap_cost": 3,
+    "crit_chance": 20,
+    "crit_bonus": 6,
+    "min_range": 1,
+    "max_range": 1,
+    "max_per_turn": 2
+  },
+  {
+    "ankama_id": 34743,
+    "name": "Adereço de Ninma",
+    "level": 200,
+    "type": "Amulet",
+    "slot": "amulet",
+    "effects": [
+      {
+        "stat": "PA",
+        "min": 1,
+        "max": 0,
+        "effect_id": 12
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 351,
+        "max": 400,
+        "effect_id": 9
+      },
+      {
+        "stat": "Força",
+        "min": 31,
+        "max": 40,
+        "effect_id": 45
+      },
+      {
+        "stat": "Potência",
+        "min": 41,
+        "max": 60,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 3,
+        "max": 5,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de terra",
+        "min": 15,
+        "max": 18,
+        "effect_id": 48
+      },
+      {
+        "stat": "Iniciativa",
+        "min": 401,
+        "max": 500,
+        "effect_id": 24
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 9,
+        "max": 12,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 3,
+        "max": 4,
+        "effect_id": 17
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 3,
+        "max": 4,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": -6,
+        "max": 0,
+        "effect_id": 16
+      }
+    ],
+    "set_id": 1121,
+    "image_url": "/img/item/1344-128.png",
+    "description": "[!] Le plus lourd fardeau, c'est d'exister sans vivre."
+  },
+  {
+    "ankama_id": 34744,
+    "name": "Aliança de Ninma",
+    "level": 200,
+    "type": "Ring",
+    "slot": "ring",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 201,
+        "max": 250,
+        "effect_id": 9
+      },
+      {
+        "stat": "Força",
+        "min": 31,
+        "max": 40,
+        "effect_id": 45
+      },
+      {
+        "stat": "Potência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 16,
+        "max": 25,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 3,
+        "max": 5,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de terra",
+        "min": 5,
+        "max": 8,
+        "effect_id": 48
+      },
+      {
+        "stat": "Prospecção",
+        "min": 7,
+        "max": 10,
+        "effect_id": 25
+      },
+      {
+        "stat": "Iniciativa",
+        "min": 201,
+        "max": 300,
+        "effect_id": 24
+      },
+      {
+        "stat": "Fuga",
+        "min": 11,
+        "max": 15,
+        "effect_id": 59
+      },
+      {
+        "stat": "de bloqueio",
+        "min": -15,
+        "max": 0,
+        "effect_id": 26
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 4,
+        "max": 6,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 4,
+        "max": 6,
+        "effect_id": 17
+      }
+    ],
+    "set_id": 1121,
+    "image_url": "/img/item/9420-128.png",
+    "description": "Lembrança de um amor proibido, fruto de uma paixão esquecida; dessa aliança ainda emana um calor suave, semelhante ao da terra arada."
+  },
+  {
+    "ankama_id": 34745,
+    "name": "Machado de Ninma",
+    "level": 200,
+    "type": "Axe",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "de danos neutros",
+        "min": 51,
+        "max": 62,
+        "effect_id": 195
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 9,
+        "max": 12,
+        "effect_id": 63
+      },
+      {
+        "stat": "de bloqueio",
+        "min": -15,
+        "max": 0,
+        "effect_id": 26
+      },
+      {
+        "stat": "Fuga",
+        "min": 11,
+        "max": 15,
+        "effect_id": 59
+      },
+      {
+        "stat": "Prospecção",
+        "min": 16,
+        "max": 20,
+        "effect_id": 25
+      },
+      {
+        "stat": "de dano de terra",
+        "min": 15,
+        "max": 18,
+        "effect_id": 48
+      },
+      {
+        "stat": "% de crítico",
+        "min": 2,
+        "max": 3,
+        "effect_id": 29
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "Potência",
+        "min": 41,
+        "max": 50,
+        "effect_id": 32
+      },
+      {
+        "stat": "Força",
+        "min": 41,
+        "max": 50,
+        "effect_id": 45
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 401,
+        "max": 450,
+        "effect_id": 9
+      }
+    ],
+    "set_id": 1121,
+    "image_url": "/img/item/7755-128.png",
+    "description": "\"A rocha sobrevive à tempestade.\"\n\n— Ninma, primeira Beléfone da linhagem de Terrakurial",
+    "ap_cost": 5,
+    "crit_chance": 15,
+    "crit_bonus": 10,
+    "min_range": 1,
+    "max_range": 2,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34746,
+    "name": "Psiquê de Utu",
+    "level": 200,
+    "type": "Shield",
+    "slot": "shield",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 201,
+        "max": 250,
+        "effect_id": 9
+      },
+      {
+        "stat": "Potência",
+        "min": 41,
+        "max": 50,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 41,
+        "max": 50,
+        "effect_id": 10
+      },
+      {
+        "stat": "de alcance",
+        "min": 1,
+        "max": 0,
+        "effect_id": 31
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 3,
+        "max": 4,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 3,
+        "max": 4,
+        "effect_id": 17
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 3,
+        "max": 4,
+        "effect_id": 16
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "Invocação",
+        "min": -1,
+        "max": 0,
+        "effect_id": 28
+      },
+      {
+        "stat": "% resistência neutra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 34
+      }
+    ],
+    "set_id": 1123,
+    "image_url": "/img/item/82609-128.png",
+    "description": "Na superfície desse espelho dançam reflexos de uma beleza hipnotizante. Por trás dessas miragens, porém, é possível vislumbrar um grande abismo que parece mergulhar nas profundezas da alma. Tenha cuidado para não se deslumbrar nem se afogar, mas saiba que ali reside uma grande sabedoria para aqueles que buscam a verdade."
+  },
+  {
+    "ankama_id": 34747,
+    "name": "Louros de Utu",
+    "level": 200,
+    "type": "Hat",
+    "slot": "hat",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 301,
+        "max": 350,
+        "effect_id": 9
+      },
+      {
+        "stat": "Potência",
+        "min": 41,
+        "max": 60,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 41,
+        "max": 60,
+        "effect_id": 10
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "de dano de terra",
+        "min": 15,
+        "max": 18,
+        "effect_id": 48
+      },
+      {
+        "stat": "de dano de fogo",
+        "min": 15,
+        "max": 18,
+        "effect_id": 61
+      },
+      {
+        "stat": "de dano de água",
+        "min": 15,
+        "max": 18,
+        "effect_id": 27
+      },
+      {
+        "stat": "de dano de ar",
+        "min": 15,
+        "max": 18,
+        "effect_id": 47
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 3,
+        "max": 4,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 3,
+        "max": 4,
+        "effect_id": 17
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 3,
+        "max": 4,
+        "effect_id": 16
+      },
+      {
+        "stat": "de alcance",
+        "min": 1,
+        "max": 0,
+        "effect_id": 31
+      },
+      {
+        "stat": "Invocação",
+        "min": -1,
+        "max": 0,
+        "effect_id": 28
+      },
+      {
+        "stat": "% resistência neutra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 34
+      }
+    ],
+    "set_id": 1123,
+    "image_url": "/img/item/16948-128.png",
+    "description": "\"Cuidado com a glória e os louros: a vitória cegará você. Aquela que deixa de ver o mundo com humildade já está derrotada.\"\n\n— Utu"
+  },
+  {
+    "ankama_id": 34748,
+    "name": "Gládio de Utu",
+    "level": 200,
+    "type": "Sword",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 351,
+        "max": 400,
+        "effect_id": 9
+      },
+      {
+        "stat": "Potência",
+        "min": 51,
+        "max": 70,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 41,
+        "max": 50,
+        "effect_id": 10
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": 3,
+        "max": 4,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 3,
+        "max": 4,
+        "effect_id": 16
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 3,
+        "max": 4,
+        "effect_id": 17
+      },
+      {
+        "stat": "de alcance",
+        "min": 1,
+        "max": 0,
+        "effect_id": 31
+      },
+      {
+        "stat": "de roubo de ar",
+        "min": 7,
+        "max": 9,
+        "effect_id": 224
+      },
+      {
+        "stat": "de roubo de água",
+        "min": 7,
+        "max": 9,
+        "effect_id": 203
+      },
+      {
+        "stat": "de roubo de fogo",
+        "min": 7,
+        "max": 9,
+        "effect_id": 193
+      },
+      {
+        "stat": "de roubo de terra",
+        "min": 7,
+        "max": 9,
+        "effect_id": 221
+      },
+      {
+        "stat": "Invocação",
+        "min": -1,
+        "max": 0,
+        "effect_id": 28
+      },
+      {
+        "stat": "de dano de terra",
+        "min": 11,
+        "max": 15,
+        "effect_id": 48
+      },
+      {
+        "stat": "de dano de fogo",
+        "min": 11,
+        "max": 15,
+        "effect_id": 61
+      },
+      {
+        "stat": "de dano de água",
+        "min": 11,
+        "max": 15,
+        "effect_id": 27
+      },
+      {
+        "stat": "de dano de ar",
+        "min": 11,
+        "max": 15,
+        "effect_id": 47
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "% resistência neutra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 34
+      }
+    ],
+    "set_id": 1123,
+    "image_url": "/img/item/6767-128.png",
+    "description": "\"Sozinhos vamos mais rápido, mas juntos vamos mais longe.\"\n\n— Utu, primeira Beléfone da linhagem de Dardondakal",
+    "ap_cost": 4,
+    "crit_chance": 15,
+    "crit_bonus": 3,
+    "min_range": 1,
+    "max_range": 2,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34749,
+    "name": "Adereço de Eresh",
+    "level": 200,
+    "type": "Amulet",
+    "slot": "amulet",
+    "effects": [
+      {
+        "stat": "PA",
+        "min": 1,
+        "max": 0,
+        "effect_id": 12
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 401,
+        "max": 450,
+        "effect_id": 9
+      },
+      {
+        "stat": "de dano",
+        "min": 11,
+        "max": 15,
+        "effect_id": 30
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "% de danos à distância",
+        "min": 4,
+        "max": 6,
+        "effect_id": 71
+      },
+      {
+        "stat": "% de resistência ao corpo a corpo",
+        "min": 7,
+        "max": 10,
+        "effect_id": 65
+      },
+      {
+        "stat": "Invocação",
+        "min": 1,
+        "max": 0,
+        "effect_id": 28
+      },
+      {
+        "stat": "de alcance",
+        "min": -1,
+        "max": 0,
+        "effect_id": 31
+      },
+      {
+        "stat": "de resistência a crítico",
+        "min": 21,
+        "max": 30,
+        "effect_id": 46
+      },
+      {
+        "stat": "Fuga",
+        "min": 16,
+        "max": 20,
+        "effect_id": 59
+      }
+    ],
+    "set_id": 1124,
+    "image_url": "/img/item/1346-128.png",
+    "description": "[!] « Le thé doit être amer comme la vie, mousseux comme l'amour et sucré comme la mort. »\n\n— un Bellaphone de la nécropole Ébène"
+  },
+  {
+    "ankama_id": 34750,
+    "name": "Diadema de Eresh",
+    "level": 200,
+    "type": "Hat",
+    "slot": "hat",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 401,
+        "max": 450,
+        "effect_id": 9
+      },
+      {
+        "stat": "de dano",
+        "min": 11,
+        "max": 15,
+        "effect_id": 30
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "% de danos no corpo a corpo",
+        "min": 4,
+        "max": 6,
+        "effect_id": 40
+      },
+      {
+        "stat": "% de resistência à distância",
+        "min": 7,
+        "max": 10,
+        "effect_id": 108
+      },
+      {
+        "stat": "Invocação",
+        "min": 1,
+        "max": 0,
+        "effect_id": 28
+      },
+      {
+        "stat": "de alcance",
+        "min": -1,
+        "max": 0,
+        "effect_id": 31
+      },
+      {
+        "stat": "de resistência a empurrão",
+        "min": 21,
+        "max": 30,
+        "effect_id": 70
+      },
+      {
+        "stat": "Fuga",
+        "min": 16,
+        "max": 20,
+        "effect_id": 59
+      }
+    ],
+    "set_id": 1124,
+    "image_url": "/img/item/16929-128.png",
+    "description": "\"Sombras celestes, luzes abissais,\n\nEsplêndidas musas, noturnas vestais,\n\nQue seus cantos consolem os manes,\n\nQue o ciclo das almas possa continuar.\"\n\n\n— canto ritualístico beléfone"
+  },
+  {
+    "ankama_id": 34751,
+    "name": "Foice de Eresh",
+    "level": 200,
+    "type": "Scythe",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "de danos neutros",
+        "min": 36,
+        "max": 37,
+        "effect_id": 195
+      },
+      {
+        "stat": "de roubo neutro",
+        "min": 26,
+        "max": 27,
+        "effect_id": 223
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 351,
+        "max": 400,
+        "effect_id": 9
+      },
+      {
+        "stat": "de dano",
+        "min": 9,
+        "max": 13,
+        "effect_id": 30
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "Prospecção",
+        "min": 16,
+        "max": 25,
+        "effect_id": 25
+      },
+      {
+        "stat": "% de danos no corpo a corpo",
+        "min": 3,
+        "max": 4,
+        "effect_id": 40
+      },
+      {
+        "stat": "% de danos à distância",
+        "min": 3,
+        "max": 4,
+        "effect_id": 71
+      },
+      {
+        "stat": "% resistência neutra",
+        "min": 11,
+        "max": 15,
+        "effect_id": 34
+      },
+      {
+        "stat": "Invocação",
+        "min": 1,
+        "max": 0,
+        "effect_id": 28
+      },
+      {
+        "stat": "de alcance",
+        "min": -1,
+        "max": 0,
+        "effect_id": 31
+      },
+      {
+        "stat": "de resistência a crítico",
+        "min": 16,
+        "max": 20,
+        "effect_id": 46
+      },
+      {
+        "stat": "de resistência a empurrão",
+        "min": 16,
+        "max": 20,
+        "effect_id": 70
+      },
+      {
+        "stat": "Fuga",
+        "min": 16,
+        "max": 20,
+        "effect_id": 59
+      }
+    ],
+    "set_id": 1124,
+    "image_url": "/img/item/22021-128.png",
+    "description": "\"A morte é apenas uma etapa.\"\n\n— Eresh, primeira Beléfone da linhagem de Grugalorasalar",
+    "ap_cost": 5,
+    "crit_chance": 0,
+    "crit_bonus": 0,
+    "min_range": 1,
+    "max_range": 3,
+    "max_per_turn": 1
+  },
+  {
+    "ankama_id": 34752,
+    "name": "Sandálias de Tiama",
+    "level": 200,
+    "type": "Boots",
+    "slot": "boots",
+    "effects": [
+      {
+        "stat": "Sorte",
+        "min": 31,
+        "max": 40,
+        "effect_id": 22
+      },
+      {
+        "stat": "Potência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 7,
+        "max": 10,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de água",
+        "min": 11,
+        "max": 15,
+        "effect_id": 27
+      },
+      {
+        "stat": "Prospecção",
+        "min": 16,
+        "max": 20,
+        "effect_id": 25
+      },
+      {
+        "stat": "de cura",
+        "min": 16,
+        "max": 20,
+        "effect_id": 121
+      },
+      {
+        "stat": "PM",
+        "min": 1,
+        "max": 0,
+        "effect_id": 8
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 351,
+        "max": 400,
+        "effect_id": 9
+      },
+      {
+        "stat": "% resistência ao fogo",
+        "min": -6,
+        "max": 0,
+        "effect_id": 37
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 9,
+        "max": 12,
+        "effect_id": 17
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 3,
+        "max": 4,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 3,
+        "max": 4,
+        "effect_id": 16
+      }
+    ],
+    "set_id": 1122,
+    "image_url": "/img/item/11391-128.png",
+    "description": "[!] « Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu'elle répondit à l'appel du dragon turquoise, Aguabrial."
+  },
+  {
+    "ankama_id": 34753,
+    "name": "Sári de Tiama",
+    "level": 200,
+    "type": "Belt",
+    "slot": "belt",
+    "effects": [
+      {
+        "stat": "Vitalidade",
+        "min": 351,
+        "max": 400,
+        "effect_id": 9
+      },
+      {
+        "stat": "Sorte",
+        "min": 31,
+        "max": 40,
+        "effect_id": 22
+      },
+      {
+        "stat": "Potência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "% de crítico",
+        "min": 7,
+        "max": 10,
+        "effect_id": 29
+      },
+      {
+        "stat": "de dano de água",
+        "min": 15,
+        "max": 18,
+        "effect_id": 27
+      },
+      {
+        "stat": "de cura",
+        "min": 7,
+        "max": 10,
+        "effect_id": 121
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "Esquiva PM",
+        "min": 11,
+        "max": 15,
+        "effect_id": 39
+      },
+      {
+        "stat": "de esquiva PA",
+        "min": -15,
+        "max": 0,
+        "effect_id": 75
+      },
+      {
+        "stat": "% resistência à terra",
+        "min": 4,
+        "max": 6,
+        "effect_id": 63
+      },
+      {
+        "stat": "% resistência ao ar",
+        "min": 4,
+        "max": 6,
+        "effect_id": 16
+      }
+    ],
+    "set_id": 1122,
+    "image_url": "/img/item/10373-128.png",
+    "description": "[!] Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées."
+  },
+  {
+    "ankama_id": 34754,
+    "name": "Lança de Tiama",
+    "level": 200,
+    "type": "Lance",
+    "slot": "weapon",
+    "effects": [
+      {
+        "stat": "de danos neutros",
+        "min": 31,
+        "max": 37,
+        "effect_id": 195
+      },
+      {
+        "stat": "% resistência à água",
+        "min": 9,
+        "max": 12,
+        "effect_id": 17
+      },
+      {
+        "stat": "de esquiva PA",
+        "min": -15,
+        "max": 0,
+        "effect_id": 75
+      },
+      {
+        "stat": "Esquiva PM",
+        "min": 11,
+        "max": 15,
+        "effect_id": 39
+      },
+      {
+        "stat": "Prospecção",
+        "min": 11,
+        "max": 15,
+        "effect_id": 25
+      },
+      {
+        "stat": "de dano de água",
+        "min": 16,
+        "max": 20,
+        "effect_id": 27
+      },
+      {
+        "stat": "% de crítico",
+        "min": 5,
+        "max": 7,
+        "effect_id": 29
+      },
+      {
+        "stat": "Sabedoria",
+        "min": 31,
+        "max": 40,
+        "effect_id": 10
+      },
+      {
+        "stat": "Potência",
+        "min": 31,
+        "max": 40,
+        "effect_id": 32
+      },
+      {
+        "stat": "Sorte",
+        "min": 31,
+        "max": 40,
+        "effect_id": 22
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 351,
+        "max": 400,
+        "effect_id": 9
+      }
+    ],
+    "set_id": 1122,
+    "image_url": "/img/item/183020-128.png",
+    "description": "\"Isso é claro como água.\"\n\n— Tiama, primeira Beléfone da linhagem de Aguabrial, a mais velha das Beléfones",
+    "ap_cost": 4,
+    "crit_chance": 10,
+    "crit_bonus": 15,
+    "min_range": 1,
+    "max_range": 2,
+    "max_per_turn": 1
   }
 ]
