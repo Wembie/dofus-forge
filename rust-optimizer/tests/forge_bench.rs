@@ -1,0 +1,233 @@
+// Forge bench runner (see bench/forge/README.md). Not run by default.
+//
+// bench/forge/run.ts prepares every order in TypeScript exactly as the Forge
+// does (same config, passives, damage spells and Dracorune variants) and
+// runs this once per order:
+//   BENCH_INPUT=<prepared order.json> BENCH_OUTPUT=<results.jsonl> \
+//     cargo test --release --test forge_bench -- --ignored --exact run_order
+//
+// It reproduces the site's Workers deterministically: `workers` forges with
+// their own seeds, the same hammer pass every HAMMER generations, the same
+// ring migration every MIGRATION_EVERY generations and the same final
+// tempering. Forges run in parallel between fixed sync points and tempering
+// uses a simulated clock, so the same input gives the same results on every
+// machine. Wall-clock times are measured too, but only compare on one machine.
+use dofus_forge_optimizer::forge::{Forge, MIGRATION_EVERY};
+use dofus_forge_optimizer::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig};
+use dofus_forge_optimizer::stats::get_stat;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::cell::Cell;
+use std::collections::HashMap;
+use std::io::Write;
+use std::time::Instant;
+
+/// Generations between two checks of the merged best (first valid build,
+/// checkpoints, migration). Small enough to time the first valid build.
+const SYNC_EVERY: u64 = 5;
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Input {
+    id: String,
+    seeds: Vec<u64>,
+    workers: usize,
+    /// Generation counts to record, ascending; the last one is the budget.
+    checkpoints: Vec<u64>,
+    hammer_every: u64,
+    hammer_ms: f64,
+    temper_ms: f64,
+    /// Simulated milliseconds per clock read while tempering.
+    clock_step: f64,
+    /// Stats to report for each recorded build.
+    watch: Vec<String>,
+    config: OptimizerConfig,
+    items: Vec<CatalogItem>,
+    sets: Vec<CatalogSet>,
+    base: OptimizerBuildBase,
+    /// A real build to score with the same order (from Explore), if any.
+    #[serde(default)]
+    reference: Option<HashMap<String, i64>>,
+}
+
+fn simulated_clock(step: f64) -> impl Fn() -> f64 {
+    let t = Cell::new(0.0);
+    move || {
+        let now = t.get();
+        t.set(now + step);
+        now
+    }
+}
+
+fn describe(r: &BuildResult, watch: &[String]) -> Value {
+    let stats: serde_json::Map<String, Value> = watch.iter().map(|k| (k.clone(), json!(get_stat(&r.stats, k)))).collect();
+    json!({
+        "score": r.score,
+        "meetsRequired": r.meets_required,
+        "requirementsMet": r.requirements_met,
+        "requirementsTotal": r.requirements_total,
+        "equipped": r.equipped,
+        "exo": r.exo,
+        "runes": r.runes,
+        "stats": stats,
+    })
+}
+
+struct Merged {
+    best: Option<BuildResult>,
+    best_valid: Option<BuildResult>,
+}
+
+fn merged(forges: &[Forge]) -> Merged {
+    let mut best: Option<BuildResult> = None;
+    let mut best_valid: Option<BuildResult> = None;
+    for f in forges {
+        for r in f.results() {
+            if best.as_ref().is_none_or(|b| r.score > b.score) {
+                best = Some(r.clone());
+            }
+            if r.meets_required && best_valid.as_ref().is_none_or(|b| r.score > b.score) {
+                best_valid = Some(r);
+            }
+        }
+    }
+    Merged { best, best_valid }
+}
+
+fn run_seed(input: &Input, seed: u64) -> Value {
+    let started = Instant::now();
+    let mut forges: Vec<Forge> = std::thread::scope(|s| {
+        let handles: Vec<_> = (0..input.workers)
+            .map(|w| {
+                let seed = seed.wrapping_mul(0x9E37_79B9).wrapping_add(w as u64);
+                s.spawn(move || Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), seed))
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().expect("forge init panicked")).collect()
+    });
+    let init_ms = started.elapsed().as_secs_f64() * 1000.0;
+
+    let budget = *input.checkpoints.last().expect("at least one checkpoint");
+    let mut last_hammer = vec![0u64; input.workers];
+    let mut wave = 0u64;
+    let mut generation = 0u64;
+    let mut next_checkpoint = 0usize;
+    let mut checkpoints = Vec::new();
+    let mut first_valid: Option<Value> = None;
+    while generation < budget {
+        let target = (generation + SYNC_EVERY).min(budget);
+        std::thread::scope(|s| {
+            for (forge, last) in forges.iter_mut().zip(last_hammer.iter_mut()) {
+                s.spawn(move || {
+                    let clock = simulated_clock(input.clock_step);
+                    while forge.generation() < target {
+                        forge.run_generation();
+                        if forge.generation() - *last >= input.hammer_every {
+                            *last = forge.generation();
+                            forge.temper(input.hammer_ms, &clock);
+                        }
+                    }
+                });
+            }
+        });
+        generation = target;
+        let ms = started.elapsed().as_secs_f64() * 1000.0;
+        let m = merged(&forges);
+        if first_valid.is_none() && m.best_valid.is_some() {
+            first_valid = Some(json!({ "generation": generation, "ms": ms }));
+        }
+        while next_checkpoint < input.checkpoints.len() && generation >= input.checkpoints[next_checkpoint] {
+            checkpoints.push(json!({
+                "generation": input.checkpoints[next_checkpoint],
+                "ms": ms,
+                "bestScore": m.best.as_ref().map(|b| b.score),
+                "bestValidScore": m.best_valid.as_ref().map(|b| b.score),
+                "requirementsMet": m.best.as_ref().map(|b| b.requirements_met),
+            }));
+            next_checkpoint += 1;
+        }
+        // Ring migration: each forge's emigrants go to the next one.
+        if input.workers > 1 && generation / MIGRATION_EVERY > wave {
+            wave = generation / MIGRATION_EVERY;
+            let emigrants: Vec<_> = forges.iter().map(Forge::emigrants).collect();
+            for (i, builds) in emigrants.iter().enumerate() {
+                forges[(i + 1) % input.workers].inject(builds);
+            }
+        }
+    }
+
+    let search_ms = started.elapsed().as_secs_f64() * 1000.0;
+    std::thread::scope(|s| {
+        for forge in forges.iter_mut() {
+            s.spawn(move || forge.temper(input.temper_ms, &simulated_clock(input.clock_step)));
+        }
+    });
+    let total_ms = started.elapsed().as_secs_f64() * 1000.0;
+
+    let mut errors = Vec::new();
+    for f in &forges {
+        for r in f.results() {
+            if let Err(e) = f.verify(&r) {
+                errors.push(e);
+            }
+        }
+    }
+    let m = merged(&forges);
+    let mut finals: Vec<BuildResult> = forges.iter().flat_map(Forge::results).collect();
+    finals.sort_by(|a, b| b.score.total_cmp(&a.score));
+    let reference = input.reference.as_ref().map(|equipped| {
+        let (result, unreachable) = forges[0].assess(equipped);
+        json!({ "result": result.as_ref().map(|r| describe(r, &input.watch)), "unreachable": unreachable })
+    });
+    json!({
+        "id": input.id,
+        "seed": seed,
+        "initMs": init_ms,
+        "searchMs": search_ms,
+        "totalMs": total_ms,
+        "evaluations": forges.iter().map(|f| f.report().evaluations).sum::<u64>(),
+        "firstValid": first_valid,
+        "checkpoints": checkpoints,
+        "best": m.best.as_ref().map(|r| describe(r, &input.watch)),
+        "bestValid": m.best_valid.as_ref().map(|r| describe(r, &input.watch)),
+        "topScores": finals.iter().take(5).map(|r| r.score).collect::<Vec<_>>(),
+        "reference": reference,
+        "verifyErrors": errors,
+    })
+}
+
+#[test]
+#[ignore]
+fn run_order() {
+    let path = std::env::var("BENCH_INPUT").expect("BENCH_INPUT: a prepared order (see bench/forge/run.ts)");
+    let output = std::env::var("BENCH_OUTPUT").expect("BENCH_OUTPUT: the results file to append to");
+    let input: Input = serde_json::from_str(&std::fs::read_to_string(&path).expect("read BENCH_INPUT")).expect("parse BENCH_INPUT");
+    let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&output).expect("open BENCH_OUTPUT");
+    for &seed in &input.seeds {
+        let line = run_seed(&input, seed);
+        writeln!(file, "{line}").expect("write BENCH_OUTPUT");
+        eprintln!("[forge_bench] {} seed {seed} done", input.id);
+    }
+}
+
+/// Measures how many clock reads tempering makes per real millisecond on
+/// this machine, to pick the bench's simulated clock step once.
+#[test]
+#[ignore]
+fn calibrate_clock() {
+    let path = std::env::var("BENCH_INPUT").expect("BENCH_INPUT");
+    let input: Input = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let mut forge = Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), 1);
+    for _ in 0..30 {
+        forge.run_generation();
+    }
+    let reads = Cell::new(0u64);
+    let start = Instant::now();
+    let clock = || {
+        reads.set(reads.get() + 1);
+        start.elapsed().as_secs_f64() * 1000.0
+    };
+    forge.temper(1000.0, &clock);
+    let ms = start.elapsed().as_secs_f64() * 1000.0;
+    println!("clock reads per real ms: {:.2} ({} reads in {ms:.0} ms)", reads.get() as f64 / ms, reads.get());
+}

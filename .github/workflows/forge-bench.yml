@@ -1,0 +1,74 @@
+name: Forge bench
+
+# The quick tier of the Forge bench (bench/forge/README.md) on every PR that
+# can change what the Forge finds: the engine, the order it is given or the
+# bench itself. It fails when a scenario's best build gets worse than the
+# committed baseline. The full tier runs locally before a release, or here
+# by hand (Run workflow → full).
+on:
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'rust-optimizer/**'
+      - 'src/features/optimizer/**'
+      - 'src/engine/**'
+      - 'src/workers/optimizer.worker.ts'
+      - 'bench/**'
+      - 'tsconfig.bench.json'
+      - '.github/workflows/forge-bench.yml'
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: Scenarios to run
+        type: choice
+        options: [quick, full]
+        default: quick
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forge-bench-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      # Full history: the bench reads its game data from the pinned commit.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@ff7f6a3374ce205788da40198ec918bd5d67aea7 # 1.99.0
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust-optimizer
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run the Forge bench
+        env:
+          TIER: ${{ inputs.tier || 'quick' }}
+        run: pnpm bench:forge --tier "$TIER"
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: forge-bench-${{ inputs.tier || 'quick' }}
+          path: |
+            bench/forge/.work/*-latest.json
+            bench/forge/.work/*-report.md
+          if-no-files-found: ignore

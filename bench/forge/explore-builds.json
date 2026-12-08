@@ -1,0 +1,938 @@
+[
+  {
+    "buildId": "87d39878-a0cb-434e-84a0-414a2c03f2ce",
+    "name": "Fo Empujes",
+    "class": "cra",
+    "level": 200,
+    "equipped": {
+      "hat": 30860,
+      "cape": 19243,
+      "amulet": 19241,
+      "ring1": 22206,
+      "ring2": 25215,
+      "belt": 25216,
+      "boots": 19242,
+      "weapon": 30859,
+      "shield": 25220,
+      "companion": 15133,
+      "dofus1": 22010,
+      "dofus2": 7115,
+      "dofus3": 19398,
+      "dofus4": 7754,
+      "dofus5": 6980,
+      "dofus6": 13801
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        2,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        5170
+      ],
+      [
+        "strength",
+        950,
+        3
+      ],
+      [
+        "pushbackDamage",
+        385
+      ],
+      [
+        "neutralResPercent",
+        42,
+        2,
+        50
+      ],
+      [
+        "earthResPercent",
+        32,
+        2,
+        50
+      ],
+      [
+        "fireResPercent",
+        29,
+        2,
+        50
+      ],
+      [
+        "waterResPercent",
+        33,
+        2,
+        50
+      ],
+      [
+        "airResPercent",
+        29,
+        2,
+        50
+      ]
+    ]
+  },
+  {
+    "buildId": "59dc6aed-b718-4cc5-81d8-865fa8002ee9",
+    "name": "PANDA TANK 7200 VITA+",
+    "class": "pandawa",
+    "level": 200,
+    "equipped": {
+      "hat": 8287,
+      "cape": 13648,
+      "amulet": 19609,
+      "ring1": 19608,
+      "ring2": 15440,
+      "belt": 20925,
+      "boots": 15441,
+      "weapon": 13649,
+      "shield": 20926,
+      "companion": 33003,
+      "dofus1": 21998,
+      "dofus2": 7754,
+      "dofus3": 13829,
+      "dofus4": 737,
+      "dofus5": 7115,
+      "dofus6": 20286
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        2,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        6855
+      ],
+      [
+        "lock",
+        170
+      ],
+      [
+        "neutralResPercent",
+        44,
+        2,
+        50
+      ],
+      [
+        "earthResPercent",
+        45,
+        2,
+        50
+      ],
+      [
+        "fireResPercent",
+        45,
+        2,
+        50
+      ],
+      [
+        "waterResPercent",
+        45,
+        2,
+        50
+      ],
+      [
+        "airResPercent",
+        45,
+        2,
+        50
+      ]
+    ]
+  },
+  {
+    "buildId": "b6bbac99-d25a-4e89-be4a-6dadf2ac0293",
+    "name": "ANI CURAS",
+    "class": "eniripsa",
+    "level": 200,
+    "equipped": {
+      "hat": 19249,
+      "cape": 15747,
+      "amulet": 15746,
+      "ring1": 32222,
+      "ring2": 18599,
+      "belt": 19247,
+      "boots": 15748,
+      "weapon": 18601,
+      "shield": 32224,
+      "companion": 33049,
+      "dofus1": 21998,
+      "dofus2": 13344,
+      "dofus3": 12726,
+      "dofus4": 20286,
+      "dofus5": 7114,
+      "dofus6": 13753
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        6,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        5915
+      ],
+      [
+        "intelligence",
+        705,
+        3
+      ],
+      [
+        "apParry",
+        130
+      ],
+      [
+        "mpParry",
+        110
+      ],
+      [
+        "heals",
+        235
+      ],
+      [
+        "power",
+        495
+      ],
+      [
+        "dodge",
+        280
+      ]
+    ]
+  },
+  {
+    "buildId": "205207f9-c9b2-4426-9394-94b8012f21ed",
+    "name": "Hiper Retira PA (AGI)",
+    "class": "huppermage",
+    "level": 200,
+    "equipped": {
+      "hat": 15183,
+      "cape": 17583,
+      "amulet": 17581,
+      "ring1": 32243,
+      "ring2": 17582,
+      "belt": 15185,
+      "boots": 32121,
+      "weapon": 32244,
+      "shield": 32245,
+      "companion": 33035,
+      "dofus1": 21453,
+      "dofus2": 7115,
+      "dofus3": 7043,
+      "dofus4": 7114,
+      "dofus5": 19398,
+      "dofus6": 6980
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        6,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        4080
+      ],
+      [
+        "agility",
+        930,
+        3
+      ],
+      [
+        "mpParry",
+        75
+      ],
+      [
+        "neutralResPercent",
+        31,
+        2,
+        50
+      ],
+      [
+        "earthResPercent",
+        45,
+        2,
+        50
+      ],
+      [
+        "fireResPercent",
+        37,
+        2,
+        50
+      ],
+      [
+        "waterResPercent",
+        35,
+        2,
+        50
+      ],
+      [
+        "airResPercent",
+        35,
+        2,
+        50
+      ]
+    ]
+  },
+  {
+    "buildId": "1d057a97-bcc3-403b-93ee-2e3588e6f360",
+    "name": "ANU RETIRAS SUERTE",
+    "class": "enutrof",
+    "level": 200,
+    "equipped": {
+      "hat": 20360,
+      "cape": 13127,
+      "amulet": 21227,
+      "ring1": 21228,
+      "ring2": 14068,
+      "belt": 14069,
+      "boots": 21226,
+      "weapon": 32232,
+      "shield": 32233,
+      "companion": 33183,
+      "dofus1": 21451,
+      "dofus2": 13753,
+      "dofus3": 13792,
+      "dofus4": 7114,
+      "dofus5": 12630,
+      "dofus6": 13789
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        5,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        3895
+      ],
+      [
+        "apReduction",
+        205
+      ],
+      [
+        "mpReduction",
+        245
+      ],
+      [
+        "apParry",
+        85
+      ],
+      [
+        "power",
+        490
+      ],
+      [
+        "dodge",
+        240
+      ]
+    ]
+  },
+  {
+    "buildId": "f7dfe79d-0807-4fce-8b9b-f3b9fbcd271d",
+    "name": "FULL CRI SUERTE",
+    "class": "ecaflip",
+    "level": 200,
+    "equipped": {
+      "hat": 34330,
+      "cape": 34332,
+      "amulet": 14169,
+      "ring1": 32234,
+      "ring2": 22186,
+      "belt": 14162,
+      "boots": 22187,
+      "weapon": 34331,
+      "shield": 32236,
+      "companion": 13465,
+      "dofus1": 7115,
+      "dofus2": 7754,
+      "dofus3": 29136,
+      "dofus4": 13825,
+      "dofus5": 12716,
+      "dofus6": 694
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        5,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        4515
+      ],
+      [
+        "chance",
+        1050,
+        3
+      ],
+      [
+        "critChance",
+        70
+      ],
+      [
+        "critDamage",
+        185
+      ]
+    ]
+  },
+  {
+    "buildId": "4a14b747-d225-47d1-96e5-990ddcfc4be5",
+    "name": "anti hiper modo de juego din atacar ni caminar",
+    "class": "sram",
+    "level": 200,
+    "equipped": {
+      "hat": 34327,
+      "cape": 19601,
+      "amulet": 34329,
+      "ring1": 32243,
+      "ring2": 12113,
+      "belt": 19599,
+      "boots": 32121,
+      "weapon": 32244,
+      "shield": 32245,
+      "companion": 33023,
+      "dofus1": 6980,
+      "dofus2": 7115,
+      "dofus3": 29136,
+      "dofus4": 694,
+      "dofus5": 7754,
+      "dofus6": 20286
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        6,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        5075
+      ],
+      [
+        "agility",
+        785,
+        3
+      ],
+      [
+        "apParry",
+        95
+      ],
+      [
+        "power",
+        540
+      ],
+      [
+        "earthResPercent",
+        45,
+        2,
+        50
+      ],
+      [
+        "fireResPercent",
+        36,
+        2,
+        50
+      ],
+      [
+        "waterResPercent",
+        43,
+        2,
+        50
+      ],
+      [
+        "airResPercent",
+        40,
+        2,
+        50
+      ]
+    ]
+  },
+  {
+    "buildId": "62133205-01ee-47c3-8d6d-acb81d00bb40",
+    "name": "YOPUKA INTE-CRITICO",
+    "class": "iop",
+    "level": 200,
+    "equipped": {
+      "hat": 22190,
+      "cape": 15747,
+      "amulet": 15746,
+      "ring1": 22192,
+      "ring2": 17574,
+      "belt": 31762,
+      "boots": 17572,
+      "weapon": 31760,
+      "shield": 22191,
+      "companion": 33031,
+      "dofus1": 21453,
+      "dofus2": 7115,
+      "dofus3": 19398,
+      "dofus4": 7754,
+      "dofus5": 694,
+      "dofus6": 739
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        3,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        4465
+      ],
+      [
+        "intelligence",
+        1060,
+        3
+      ],
+      [
+        "critChance",
+        70
+      ],
+      [
+        "critDamage",
+        70
+      ],
+      [
+        "mpReduction",
+        95
+      ],
+      [
+        "apParry",
+        95
+      ],
+      [
+        "mpParry",
+        75
+      ],
+      [
+        "lock",
+        90
+      ]
+    ]
+  },
+  {
+    "buildId": "c5b7cd09-0268-4f6d-bea7-527daf04c3fc",
+    "name": "XELOR retira PA suerte/fuerza",
+    "class": "xelor",
+    "level": 200,
+    "equipped": {
+      "hat": 34327,
+      "cape": 15697,
+      "amulet": 34329,
+      "ring1": 32234,
+      "ring2": 19985,
+      "belt": 19983,
+      "boots": 34328,
+      "weapon": 32235,
+      "shield": 32236,
+      "companion": 33230,
+      "dofus1": 22014,
+      "dofus2": 13828,
+      "dofus3": 7043,
+      "dofus4": 13792,
+      "dofus5": 7115,
+      "dofus6": 694
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        4,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        4305
+      ],
+      [
+        "strength",
+        750,
+        3
+      ],
+      [
+        "chance",
+        750,
+        3
+      ],
+      [
+        "apReduction",
+        110
+      ],
+      [
+        "power",
+        480
+      ],
+      [
+        "earthResPercent",
+        44,
+        2,
+        50
+      ],
+      [
+        "fireResPercent",
+        36,
+        2,
+        50
+      ],
+      [
+        "waterResPercent",
+        36,
+        2,
+        50
+      ],
+      [
+        "airResPercent",
+        30,
+        2,
+        50
+      ]
+    ]
+  },
+  {
+    "buildId": "b7fb6a52-b2f2-4268-aefa-6539e4342247",
+    "name": "150 omni leveling",
+    "class": "feca",
+    "level": 151,
+    "equipped": {
+      "hat": 14000,
+      "cape": 14001,
+      "amulet": 11563,
+      "ring1": 11622,
+      "ring2": 11622,
+      "belt": 15199,
+      "boots": 15198,
+      "weapon": 8596,
+      "shield": 23258,
+      "companion": 8693,
+      "dofus1": 23408,
+      "dofus2": 694,
+      "dofus3": 13344,
+      "dofus4": 16335,
+      "dofus5": 16333,
+      "dofus6": 16332
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        3,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        2560
+      ],
+      [
+        "power",
+        575
+      ]
+    ]
+  },
+  {
+    "buildId": "94a84534-686c-4bc7-bc6d-eccdcf6a7f90",
+    "name": "Feca Retira PA TANK PLACAJE",
+    "class": "feca",
+    "level": 200,
+    "equipped": {
+      "hat": 18021,
+      "cape": 27512,
+      "amulet": 17997,
+      "ring1": 17998,
+      "ring2": 27515,
+      "belt": 18019,
+      "boots": 27514,
+      "weapon": 27510,
+      "shield": 18692,
+      "companion": 33261,
+      "dofus1": 21998,
+      "dofus2": 7754,
+      "dofus3": 30451,
+      "dofus4": 30452,
+      "dofus5": 7115,
+      "dofus6": 13774
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        3,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        4620
+      ],
+      [
+        "strength",
+        815,
+        3
+      ],
+      [
+        "apReduction",
+        95
+      ],
+      [
+        "mpParry",
+        100
+      ],
+      [
+        "lock",
+        165
+      ],
+      [
+        "earthResPercent",
+        36,
+        2,
+        50
+      ],
+      [
+        "fireResPercent",
+        38,
+        2,
+        50
+      ],
+      [
+        "waterResPercent",
+        36,
+        2,
+        50
+      ],
+      [
+        "airResPercent",
+        38,
+        2,
+        50
+      ]
+    ]
+  },
+  {
+    "buildId": "37eb731a-d501-4ac6-8676-6fcc66d8fa2d",
+    "name": "SRAM VS UGINAK RETIRA PM",
+    "class": "sram",
+    "level": 200,
+    "equipped": {
+      "hat": 19600,
+      "cape": 19601,
+      "amulet": 19609,
+      "ring1": 32243,
+      "ring2": 19608,
+      "belt": 19599,
+      "boots": 20363,
+      "weapon": 32244,
+      "shield": 32245,
+      "companion": 13000,
+      "dofus1": 7754,
+      "dofus2": 19398,
+      "dofus3": 20286,
+      "dofus4": 17078,
+      "dofus5": 7115,
+      "dofus6": 29136
+    },
+    "goals": [
+      [
+        "ap",
+        12,
+        3,
+        12
+      ],
+      [
+        "mp",
+        6,
+        3,
+        6
+      ],
+      [
+        "range",
+        6,
+        2,
+        6
+      ],
+      [
+        "maxHp",
+        4885
+      ],
+      [
+        "agility",
+        720,
+        3
+      ],
+      [
+        "apParry",
+        95
+      ],
+      [
+        "mpParry",
+        100
+      ],
+      [
+        "earthResPercent",
+        36,
+        2,
+        50
+      ],
+      [
+        "fireResPercent",
+        44,
+        2,
+        50
+      ],
+      [
+        "waterResPercent",
+        38,
+        2,
+        50
+      ],
+      [
+        "airResPercent",
+        43,
+        2,
+        50
+      ]
+    ]
+  }
+]

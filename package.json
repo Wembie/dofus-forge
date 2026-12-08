@@ -30,7 +30,10 @@
     "deploy:worker": "tsx scripts/deploy-worker.ts",
     "extract-characters": "python scripts/extract-characters.py",
     "upload-characters": "node scripts/upload-characters.mjs",
-    "upload-items": "node scripts/upload-items.mjs"
+    "upload-items": "node scripts/upload-items.mjs",
+    "bench:forge": "tsx --tsconfig tsconfig.bench.json bench/forge/run.ts",
+    "bench:forge:full": "tsx --tsconfig tsconfig.bench.json bench/forge/run.ts --tier full",
+    "bench:forge:explore": "tsx --tsconfig tsconfig.bench.json bench/forge/explore.ts"
   },
   "dependencies": {
     "@cf-wasm/resvg": "^0.4.0",
