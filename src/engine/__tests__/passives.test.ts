@@ -174,3 +174,20 @@ describe('withPassives (in-combat stats)', () => {
     expect(s.earthResPercent).toBe(24)
   })
 })
+
+describe('Dofus 3.8 passive data', () => {
+  it('Crimson and Turquoise use the triggered grade: 10 stacks of +1% final damage, as their text says', () => {
+    for (const id of [694, TURQUOISE]) {
+      const [control] = ITEM_PASSIVES.get(id)!
+      expect(control).toMatchObject({ id: `${id}.0`, kind: 'stacks', max: 10, perStack: { finalDamagePercent: 1 } })
+      expect(byId.get(id)?.ability).toContain('stackable 10 times')
+    }
+  })
+
+  it('the Source Dofus is an on/off case worth +30% resistances', () => {
+    const [control] = ITEM_PASSIVES.get(34577)!
+    expect(control).toMatchObject({ id: '34577.0', kind: 'choice' })
+    expect(controlBonus(control, 1)).toEqual({ neutralResPercent: 30, earthResPercent: 30, fireResPercent: 30, waterResPercent: 30, airResPercent: 30 })
+    expect(controlBonus(control, 0)).toEqual({})
+  })
+})

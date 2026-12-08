@@ -70,8 +70,10 @@ export type Layout =
 // (saved in builds): only append to a list, never reorder it.
 const LAYOUT: Record<number, Layout[]> = {
   // ── Dofus ──
-  694:   [{ stacks: 'finalDamagePercent' }],                                    // Crimson: attacked
-  739:   [{ stacks: 'finalDamagePercent' }],                                    // Turquoise: critical hits
+  // Crimson / Turquoise: since 3.8 the spell's grade 1 is a one-stack
+  // registration copy; the trigger casts grade 2, which stacks 10 times.
+  694:   [{ stacks: 'finalDamagePercent#1' }],                                  // Crimson: attacked
+  739:   [{ stacks: 'finalDamagePercent#1' }],                                  // Turquoise: critical hits
   958:   [{ options: [['chance'], ['strength'], ['agility'], ['intelligence']] }], // Dofusteuse: one per turn, in rotation
   972:   [{ options: [['apParry'], ['mpParry']] }],                             // Cawwot: AP / MP reduction attempted
   6980:  [{ options: [['finalDamagePercent'], ['lock']] }],                     // Vulbis: not attacked / attacked
@@ -85,6 +87,7 @@ const LAYOUT: Record<number, Layout[]> = {
   26066: [{ options: [['power']] }, { options: [['finalDamagePercent']] }],     // Nightmare: pushback / both effects
   29136: [{ stacks: 'power', cap: 16 }],                                        // Sylvan: per MP used, lasts 2 turns
   31794: [{ stacks: 'finalDamagePercent' }],                                    // Dofzzbz: summon attacked
+  34577: [{ options: [['resPercentAll']] }],                                    // Source (3.8): below 50% HP, once per fight
 
   // ── Legendary gear ──
   20354: [{ stacks: 'lock', cap: 8 }, { options: [['targetVulnerabilityPercent']] }], // Scissors of Destiny: enemies hit; adjacent enemies suffer more
