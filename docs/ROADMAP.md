@@ -512,7 +512,7 @@ Las etapas ordenan el trabajo; no son plazos prometidos para llegar al puesto 1.
 
 #### M189 — Rediseño de la búsqueda de La Forjadora
 
-Pedido del usuario (2026-12-08). Mejorar la búsqueda de equipo, conversiones, runas y exos, la puntuación con pasivas y supervivencia y la lectura de su progreso. El trabajo parte del motor Rust/WASM, que ya combina poblaciones evolutivas y pulido local. Las mediciones y el prototipo corresponden a la auditoría. La versión 0.4.45 corrige las dos primeras tareas de M189.1. El rediseño de la búsqueda sigue pendiente.
+Pedido del usuario (2026-12-08). Mejorar la búsqueda de equipo, conversiones, runas y exos, la puntuación con pasivas y supervivencia y la lectura de su progreso. El trabajo parte del motor Rust/WASM, que ya combina poblaciones evolutivas y pulido local. Las mediciones y el prototipo corresponden a la auditoría. La versión 0.4.44 corrige las dos primeras tareas de M189.1. El rediseño de la búsqueda sigue pendiente.
 
 **Línea base con el catálogo público Dofus 3.8.2.5 y el WASM desplegado.** En Chromium, un encargo rápido de PA y Agilidad mostró la primera build válida a los **12,9 s** del clic. Pasaron **9,7 s** antes de enviar el catálogo al primer worker. La primera build válida salió en la generación 1, a **0,18 s** de estar listos los cuatro workers. La pantalla mostraba **2 s** porque el cronómetro empieza después de preparar las conversiones. [Arranque y cronómetro](../src/features/optimizer/useForge.ts#L432)
 
