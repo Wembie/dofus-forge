@@ -8,6 +8,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 ## [0.4.42] · 2026-12-08
 - Dofus 3.8: the six Dracorunes now show their icons and descriptions in the planner's Dracorunes tab, on the piece's slot and in item cards. They are resources in the game data, not equipment, so they were never downloaded; they now come in with every data update
 - La Forjadora: a piece the search converted with a Dracorune now shows on the result card, with its icon, its hover card and the rune on it. Before, it was missing from the card ("Load this build" already applied it correctly)
+- Dofus 3.8 passives: the Crimson and Turquoise Dofus stack up to 10 times again (+1% final damage each), as their text says. The new game data had capped them at 1. The new Source Dofus can be switched on in the passives panel (+30% resistances below 50% HP)
 
 ## [0.4.41] · 2026-12-05
 - La Forjadora: hovering a piece of a forged build now shows its full item card, the same one the planner uses — effects, weapon attack, conditions and the magesmithy the result puts on it (AP/MP/Range exo, transcendence rune or pro exo), or your own runes on a kept slot, plus the chosen legendary bonus on the companion. Before, the icon only showed the item's name
