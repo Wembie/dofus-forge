@@ -13,6 +13,7 @@ import { useDataStore } from '@/store/dataStore.ts'
 import { ITEM_PASSIVES } from '@/engine/passives.ts'
 import { useForge } from '../useForge.ts'
 import type { BuildResult } from '../types.ts'
+import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
 
 vi.mock('@/features/builds/api.ts', () => ({
   startForgeRun: vi.fn().mockResolvedValue(null),
@@ -609,8 +610,15 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     effects: [{ stat: 'Earth Damage', min: 11, max: 15 }],
   }
   const EMERALD: AppItem = { ...gear(31564, 'Emerald Dracorune', ''), image_url: '/img/item/26031-128.png' }
+  const RHINEETLE_RING: AppItem = {
+    ...gear(19985, 'Rhineetle Ring', 'ring'),
+    effects: [
+      { stat: 'Water Damage', min: 16, max: 20, effect_id: 27 },
+      { stat: 'Dracorune not possible', min: 0, max: 0, effect_id: 539 },
+    ],
+  }
 
-  it('shows a piece the search converted with a Dracorune, with the rune on its card', () => {
+  it('excludes forbidden variants and loads the displayed legal conversion into the first shared snapshot', () => {
     const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: { type: string; items?: (AppItem & { identity_id?: number })[] }[] }[] = []
     class FakeWorker {
       onmessage: ((event: MessageEvent) => void) | null = null
@@ -621,7 +629,10 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     }
     vi.stubGlobal('Worker', FakeWorker)
     useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
-    useDataStore.setState({ equipment: [CLOAK], sets: [], dracorunes: new Map([[EMERALD.ankama_id, EMERALD]]) })
+    const equipment = [CLOAK, RHINEETLE_RING]
+    useBuildStore.getState().setEquipment(equipment)
+    useBuildStore.getState().equipItem('cape', CLOAK.ankama_id)
+    useDataStore.setState({ equipment, sets: [], dracorunes: new Map([[EMERALD.ankama_id, EMERALD]]) })
     const order = makeDefaultConfig()
     persistConfig({ ...order, intensity: 'quick', dracorunes: true, stats: order.stats.map(r => r.stat === 'airDamage' ? activatedReq('airDamage') : r) })
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
@@ -631,10 +642,13 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     const init = workers[0].messages.find(m => m.type === 'init')!
     const variant = init.items!.find(it => it.identity_id === CLOAK.ankama_id && it.effects.some(e => e.stat === 'Air Damage'))!
     expect(variant.ankama_id).not.toBe(CLOAK.ankama_id)
+    expect(init.items!.some(it => it.ankama_id === RHINEETLE_RING.ankama_id)).toBe(true)
+    expect(init.items!.some(it => it.identity_id === RHINEETLE_RING.ankama_id)).toBe(false)
 
     const result = {
-      equipped: { cape: variant.ankama_id }, stats: {}, score: 10, meetsRequired: true, conditionsOk: true,
-      allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1,
+      equipped: { cape: variant.ankama_id }, stats: { airDamage: 15 }, score: 10, meetsRequired: true, conditionsOk: true,
+      allocated: useBuildStore.getState().allocated, scrolled: useBuildStore.getState().scrolled,
+      exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1,
     }
     act(() => {
       workers.forEach(w => w.onmessage?.({ data: { type: 'report', report: { generation: 1, evaluations: 1, bestScore: 10, results: [result] } } } as MessageEvent))
@@ -646,6 +660,20 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     const card = document.body.querySelector('.item-card')!
     expect(card.textContent).toContain('Sinistrofu Cloak')
     expect(card.querySelector('img[src$="26031-128.png"]')).not.toBeNull()
+
+    const snapshots: string[] = []
+    const unsubscribe = useBuildStore.subscribe(state => snapshots.push(encodeBuild(state)))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_load_build/ }))
+    unsubscribe()
+    expect(useBuildStore.getState().stats?.airDamage).toBe(result.stats.airDamage)
+    expect(snapshots).toHaveLength(1)
+    const saved = decodeBuild(snapshots[0])!
+    expect(saved.dr?.cape).toMatchObject({ i: CLOAK.ankama_id, f: 'earth', t: 'air' })
+    act(() => {
+      useBuildStore.getState().reset()
+      useBuildStore.getState().applySnapshot(saved)
+    })
+    expect(useBuildStore.getState().stats?.airDamage).toBe(result.stats.airDamage)
     useDataStore.setState({ dracorunes: new Map() })
   })
 })

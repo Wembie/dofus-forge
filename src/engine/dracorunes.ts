@@ -18,6 +18,15 @@ const CHARACTERISTIC = { earth: 'Strength', fire: 'Intelligence', water: 'Chance
 // ('Air Damage' and 'Air damage' — see statMap.ts); match either.
 const damageNames = (el: Element) => [`${PREFIX[el]} Damage`, `${PREFIX[el]} damage`]
 export const DRACORUNE_IDS = { air: 31564, fire: 31565, water: 31566, earth: 31569, ivory: 31571, ebony: 31573 } as const
+const DRACORUNE_VETO_EFFECT_ID = 539
+const LEGACY_VETO_LABELS = new Set(['Dracorune impossible', 'Dracorune not possible'])
+
+export function isDracoruneForbidden(item: Pick<AppItem, 'effects'>): boolean {
+  return item.effects.some(effect =>
+    effect.effect_id === DRACORUNE_VETO_EFFECT_ID ||
+    (effect.effect_id == null && LEGACY_VETO_LABELS.has(effect.stat.replace(/^\[!\]\s*/, ''))),
+  )
+}
 
 export function combinedEffects(item: AppItem, runes: Record<string, number> = {}): AppEffect[] {
   const effects = item.effects.map(e => ({ ...e }))
@@ -38,7 +47,7 @@ export type DracoruneIssue = 'slot' | 'forbidden' | 'same' | 'source' | 'target'
 
 export function dracoruneIssue(item: AppItem, runes: Record<string, number>, rune: Dracorune): DracoruneIssue | null {
   if (!['hat', 'cape', 'amulet', 'ring', 'belt', 'boots', 'weapon', 'shield'].includes(item.slot)) return 'slot'
-  if (item.effects.some(e => e.stat.replace(/^\[!\]\s*/, '') === 'Dracorune impossible')) return 'forbidden'
+  if (isDracoruneForbidden(item)) return 'forbidden'
   const native = item.effects.filter(e => !attack(item, e))
   const passive = combinedEffects(item, runes).filter(e => !attack(item, e))
   if (rune.kind === 'ebony') return passive.some(e => ELEMENTS.some(el => CHARACTERISTIC[el] === e.stat || damageNames(el).includes(e.stat)) && best(e) > 0) ? null : 'source'

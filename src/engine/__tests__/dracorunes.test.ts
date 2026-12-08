@@ -52,6 +52,15 @@ describe('Dracorunas (pure engine functions)', () => {
       expect(transformDracorune(piece, {}, rune)).toBeNull()
     }
   })
+  it.each(['Dracorune not possible', 'Dracorruna imposible', 'Dracorune impossible', 'Dracorruna impossível'])(
+    'reads the game veto from effect 539 with the label %s',
+    stat => {
+      const piece = item([effect('Water Damage', 16, 20), { ...effect(stat, 0), effect_id: 539 }], { slot: 'ring' })
+      const rune = { kind: 'element', from: 'water', to: 'air' } as const
+      expect(dracoruneIssue(piece, { MP: 1 }, rune)).toBe('forbidden')
+      expect(transformDracorune(piece, { MP: 1 }, rune)).toBeNull()
+    },
+  )
   it('distinguishes a native destination from the unverified exo-only case', () => {
     const rune = { kind: 'element', from: 'earth', to: 'air' } as const
     expect(dracoruneIssue(item([effect('Strength', 80), effect('Agility', -10)]), {}, rune)).toBe('target')

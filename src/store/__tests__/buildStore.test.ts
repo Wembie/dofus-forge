@@ -19,6 +19,12 @@ const PRYSMA_B   = item(21, 'dofus', { type: 'Prysmaradite' })
 const DOFUS      = item(22, 'dofus', { type: 'Dofus' })
 const HAT        = item(30, 'hat', { effects: [{ stat: 'Vitality', min: 100, max: 100 }] })
 const DRACO_HAT  = item(31, 'hat', { effects: [{ stat: 'Strength', min: 60, max: 80 }, { stat: 'Earth Damage', min: 10, max: 10 }] })
+const DRACO_RING = item(32, 'ring', { effects: [{ stat: 'Water Damage', min: 16, max: 20 }] })
+const VETOED_RING = item(19985, 'ring', {
+  effects: [...DRACO_RING.effects, { stat: 'Dracorune not possible', min: 0, max: 0, effect_id: 539 }],
+})
+const WATER_TO_AIR = { kind: 'element', from: 'water', to: 'air' } as const
+const EARTH_TO_AIR = { kind: 'element', from: 'earth', to: 'air' } as const
 const WEAPON_A   = item(40, 'weapon')
 const WEAPON_B   = item(41, 'weapon')
 const SETS: AppSet[] = [{ ankama_id: 5, name: 'S', items: [10], bonuses: {} }]
@@ -29,7 +35,7 @@ const NONE = { vitality: false, wisdom: false, strength: false, intelligence: fa
 
 beforeEach(() => {
   store().reset()
-  store().setEquipment([SET_RING, PLAIN_RING, PRYSMA_A, PRYSMA_B, DOFUS, HAT, DRACO_HAT, WEAPON_A, WEAPON_B])
+  store().setEquipment([SET_RING, PLAIN_RING, PRYSMA_A, PRYSMA_B, DOFUS, HAT, DRACO_HAT, DRACO_RING, VETOED_RING, WEAPON_A, WEAPON_B])
   store().setSetsData(SETS)
   store().setClass('iop')
 })
@@ -167,6 +173,25 @@ describe('applySnapshot', () => {
     expect(useDracorunes.getState().applied.hat).toBeUndefined()
   })
 
+  it.each([true, false])('keeps regular forgemagie but drops a vetoed conversion from an old link (catalog ready: %s)', ready => {
+    const equipment = store()._equipment
+    if (!ready) store().setEquipment([])
+    store().applySnapshot({
+      v: 1, c: 'iop', l: 200, a: [], s: 0, e: [null, null, null, VETOED_RING.ankama_id, DRACO_RING.ankama_id],
+      r: { ring1: { MP: 1 } },
+      dr: {
+        ring1: { i: VETOED_RING.ankama_id, k: 'element', f: 'water', t: 'air' },
+        ring2: { i: DRACO_RING.ankama_id, k: 'element', f: 'water', t: 'air' },
+      },
+    })
+    if (!ready) store().setEquipment(equipment)
+    expect(store().stats).toMatchObject({ airDamage: 20, waterDamage: 20, mp: 4 })
+    expect(useDracorunes.getState().applied).toEqual({ ring2: { itemId: DRACO_RING.ankama_id, rune: WATER_TO_AIR } })
+    expect(decodeBuild(encodeBuild(store()))?.dr?.ring1).toBeUndefined()
+    store().setRune('ring1', 'Vitality', 10)
+    expect(store().runes.ring1).toEqual({ MP: 1, Vitality: 10 })
+  })
+
   it('a malformed snapshot is normalized instead of crashing', () => {
     expect(() => store().applySnapshot({ v: 1, c: 'iop', a: [-1] } as unknown as BuildSnapshot)).not.toThrow()
     expect(store().allocated.vitality).toBe(0)
@@ -191,6 +216,45 @@ describe('applyForgeResult', () => {
     expect(store().equipped).toEqual(result.equipped)
     expect(store().runes.hat).toEqual({ AP: 1 })
     expect(store().runes.weapon).toEqual({ 'exo:Strength': 20 })
+  })
+
+  it('counts and serializes a new Dracorune in the same update as its ring exo', () => {
+    store().equipItem('ring1', DRACO_RING.ankama_id)
+    store().setRune('ring1', 'MP', 1)
+    expect(store().stats).toMatchObject({ airDamage: 0, waterDamage: 20, mp: 4 })
+    const snapshots: string[] = []
+    const unsubscribe = useBuildStore.subscribe(state => snapshots.push(encodeBuild(state)))
+    store().applyForgeResult({
+      ...result,
+      equipped: { ring1: DRACO_RING.ankama_id },
+      exo: { ring1: 'mp' },
+      runes: {},
+      dracorunes: { ring1: { itemId: DRACO_RING.ankama_id, rune: WATER_TO_AIR } },
+    }, new Set())
+    unsubscribe()
+    expect(store().stats).toMatchObject({ airDamage: 20, waterDamage: 0, mp: 4 })
+    expect(snapshots).toHaveLength(1)
+    const saved = decodeBuild(snapshots[0])!
+    expect(saved.dr?.ring1).toEqual({ i: DRACO_RING.ankama_id, k: 'element', f: 'water', t: 'air' })
+    expect(saved.r?.ring1).toEqual({ MP: 1 })
+    store().reset()
+    store().applySnapshot(saved)
+    expect(store().stats).toMatchObject({ airDamage: 20, waterDamage: 0, mp: 4 })
+  })
+
+  it('preserves a kept conversion and replaces the old one in an unlocked slot with the same item', () => {
+    store().equipItem('hat', DRACO_HAT.ankama_id)
+    store().equipItem('ring1', DRACO_RING.ankama_id)
+    applyDracorune('hat', EARTH_TO_AIR)
+    applyDracorune('ring1', WATER_TO_AIR)
+    store().applyForgeResult({
+      ...result,
+      equipped: { hat: DRACO_HAT.ankama_id, ring1: DRACO_RING.ankama_id },
+      exo: {},
+      runes: {},
+    }, new Set(['hat']))
+    expect(useDracorunes.getState().applied).toEqual({ hat: { itemId: DRACO_HAT.ankama_id, rune: EARTH_TO_AIR } })
+    expect(store().stats).toMatchObject({ airDamage: 10, waterDamage: 20 })
   })
 
   it('resets the weapon transform and craftsman name of a slot whose item changed', () => {
