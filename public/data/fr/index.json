@@ -28630,6 +28630,13 @@
     "level": 1
   },
   {
+    "id": 34577,
+    "name": "Dofus de la Source",
+    "type": "Dofus",
+    "slot": "dofus",
+    "level": 40
+  },
+  {
     "id": 34612,
     "name": "Dresseur",
     "type": "Trophy",
@@ -28663,5 +28670,320 @@
     "type": "Trophy",
     "slot": "dofus",
     "level": 150
+  },
+  {
+    "id": 34695,
+    "name": "Rame grisée",
+    "type": "Shovel",
+    "slot": "weapon",
+    "level": 3
+  },
+  {
+    "id": 34696,
+    "name": "Toge délavée",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 4
+  },
+  {
+    "id": 34697,
+    "name": "Torque terni",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 5
+  },
+  {
+    "id": 34698,
+    "name": "Casque ancien",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 6
+  },
+  {
+    "id": 34699,
+    "name": "Sandales élimées",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 7
+  },
+  {
+    "id": 34700,
+    "name": "Hoplon ébréché",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 3
+  },
+  {
+    "id": 34701,
+    "name": "Pagne usé",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 8
+  },
+  {
+    "id": 34702,
+    "name": "Brassard rouillé",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 9
+  },
+  {
+    "id": 34703,
+    "name": "Bague corrodée",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 10
+  },
+  {
+    "id": 34719,
+    "name": "Sari des Charbosaures",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 11
+  },
+  {
+    "id": 34720,
+    "name": "Sceau des Charbosaures",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 13
+  },
+  {
+    "id": 34721,
+    "name": "Marteau Charbosaure",
+    "type": "Hammer",
+    "slot": "weapon",
+    "level": 15
+  },
+  {
+    "id": 34722,
+    "name": "Ailes de Zéphyvernes",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 16
+  },
+  {
+    "id": 34723,
+    "name": "Pelta des Zéphyvernes",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 18
+  },
+  {
+    "id": 34724,
+    "name": "Chakrams Zéphyvernes",
+    "type": "Dagger",
+    "slot": "weapon",
+    "level": 20
+  },
+  {
+    "id": 34725,
+    "name": "Parure de Mandragon",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 21
+  },
+  {
+    "id": 34726,
+    "name": "Alliance Mandragon",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 23
+  },
+  {
+    "id": 34727,
+    "name": "Hache Mandragon",
+    "type": "Axe",
+    "slot": "weapon",
+    "level": 25
+  },
+  {
+    "id": 34728,
+    "name": "Psyché Prismantique",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 31
+  },
+  {
+    "id": 34729,
+    "name": "Lauriers Prismantiques",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 33
+  },
+  {
+    "id": 34730,
+    "name": "Glaive Prismantique",
+    "type": "Sword",
+    "slot": "weapon",
+    "level": 35
+  },
+  {
+    "id": 34731,
+    "name": "Parure d'Ombrâme",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 26
+  },
+  {
+    "id": 34732,
+    "name": "Diadème d'Ombrâme",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 28
+  },
+  {
+    "id": 34733,
+    "name": "Faux d'Ombrâme",
+    "type": "Scythe",
+    "slot": "weapon",
+    "level": 30
+  },
+  {
+    "id": 34734,
+    "name": "Sandales Thalassydres",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 36
+  },
+  {
+    "id": 34735,
+    "name": "Sari Thalassydre",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 38
+  },
+  {
+    "id": 34736,
+    "name": "Lance Thalassydre",
+    "type": "Lance",
+    "slot": "weapon",
+    "level": 40
+  },
+  {
+    "id": 34737,
+    "name": "Sari de Guira",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 200
+  },
+  {
+    "id": 34738,
+    "name": "Sceau de Guira",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 200
+  },
+  {
+    "id": 34739,
+    "name": "Marteau de Guira",
+    "type": "Hammer",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34740,
+    "name": "Ailes d'Elil",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 200
+  },
+  {
+    "id": 34741,
+    "name": "Pelta d'Elil",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 200
+  },
+  {
+    "id": 34742,
+    "name": "Chakrams d'Elil",
+    "type": "Dagger",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34743,
+    "name": "Parure de Ninma",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 200
+  },
+  {
+    "id": 34744,
+    "name": "Alliance de Ninma",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 200
+  },
+  {
+    "id": 34745,
+    "name": "Hache de Ninma",
+    "type": "Axe",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34746,
+    "name": "Psyché d'Utu",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 200
+  },
+  {
+    "id": 34747,
+    "name": "Lauriers d'Utu",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 200
+  },
+  {
+    "id": 34748,
+    "name": "Glaive d'Utu",
+    "type": "Sword",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34749,
+    "name": "Parure d'Eresh",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 200
+  },
+  {
+    "id": 34750,
+    "name": "Diadème d'Eresh",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 200
+  },
+  {
+    "id": 34751,
+    "name": "Faux d'Eresh",
+    "type": "Scythe",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34752,
+    "name": "Sandales de Tiama",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 200
+  },
+  {
+    "id": 34753,
+    "name": "Sari de Tiama",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 200
+  },
+  {
+    "id": 34754,
+    "name": "Lance de Tiama",
+    "type": "Lance",
+    "slot": "weapon",
+    "level": 200
   }
 ]

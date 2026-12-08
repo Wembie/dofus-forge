@@ -22884,56 +22884,56 @@
   },
   {
     "id": 27265,
-    "name": "Broche Celestial Ankarton",
+    "name": "Broche Celestial Ankartolina",
     "type": "Amulet",
     "slot": "amulet",
     "level": 175
   },
   {
     "id": 27266,
-    "name": "Cinto do Mulobo Ankarton",
+    "name": "Cinto do Mulobo Ankartolina",
     "type": "Belt",
     "slot": "belt",
     "level": 150
   },
   {
     "id": 27267,
-    "name": "Capa Fulgurante Ankarton",
+    "name": "Capa Fulgurante Ankartolina",
     "type": "Cloak",
     "slot": "cape",
     "level": 75
   },
   {
     "id": 27268,
-    "name": "Gultar Ankarton",
+    "name": "Gultar Ankartolina",
     "type": "Sword",
     "slot": "weapon",
     "level": 50
   },
   {
     "id": 27278,
-    "name": "Tamanca Ankarton",
+    "name": "Tamanca Ankartolina",
     "type": "Boots",
     "slot": "boots",
     "level": 125
   },
   {
     "id": 27280,
-    "name": "Escudo de Bowis Ankarton",
+    "name": "Escudo de Bowis Ankartolina",
     "type": "Shield",
     "slot": "shield",
     "level": 100
   },
   {
     "id": 27282,
-    "name": "Chapéu do Papatudo Celestial Ankarton",
+    "name": "Chapéu do Papatudo Celestial Ankartolina",
     "type": "Hat",
     "slot": "hat",
     "level": 50
   },
   {
     "id": 27284,
-    "name": "Gelano Ankarton",
+    "name": "Gelano Ankartolina",
     "type": "Ring",
     "slot": "ring",
     "level": 200
@@ -28630,6 +28630,13 @@
     "level": 1
   },
   {
+    "id": 34577,
+    "name": "Dofus da Fonte",
+    "type": "Dofus",
+    "slot": "dofus",
+    "level": 40
+  },
+  {
     "id": 34612,
     "name": "Adestrador",
     "type": "Trophy",
@@ -28663,5 +28670,320 @@
     "type": "Trophy",
     "slot": "dofus",
     "level": 150
+  },
+  {
+    "id": 34695,
+    "name": "Remo Cinza",
+    "type": "Shovel",
+    "slot": "weapon",
+    "level": 3
+  },
+  {
+    "id": 34696,
+    "name": "Toga Desbotada",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 4
+  },
+  {
+    "id": 34697,
+    "name": "Torque Manchado",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 5
+  },
+  {
+    "id": 34698,
+    "name": "Capacete Antigo",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 6
+  },
+  {
+    "id": 34699,
+    "name": "Sandálias Gastas",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 7
+  },
+  {
+    "id": 34700,
+    "name": "Hóplon Lascado",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 3
+  },
+  {
+    "id": 34701,
+    "name": "Tanga Gasta",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 8
+  },
+  {
+    "id": 34702,
+    "name": "Braçadeira Enferrujada",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 9
+  },
+  {
+    "id": 34703,
+    "name": "Anel Corroído",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 10
+  },
+  {
+    "id": 34719,
+    "name": "Sári dos Carvossauros",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 11
+  },
+  {
+    "id": 34720,
+    "name": "Selo dos Carvossauros",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 13
+  },
+  {
+    "id": 34721,
+    "name": "Martelo Carvossauro",
+    "type": "Hammer",
+    "slot": "weapon",
+    "level": 15
+  },
+  {
+    "id": 34722,
+    "name": "Asas Zefiverns",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 16
+  },
+  {
+    "id": 34723,
+    "name": "Pelta dos Zefiverns",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 18
+  },
+  {
+    "id": 34724,
+    "name": "Chakrams Zefiverns",
+    "type": "Dagger",
+    "slot": "weapon",
+    "level": 20
+  },
+  {
+    "id": 34725,
+    "name": "Adereço de Mandragão",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 21
+  },
+  {
+    "id": 34726,
+    "name": "Aliança Mandragão",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 23
+  },
+  {
+    "id": 34727,
+    "name": "Machado Mandragão",
+    "type": "Axe",
+    "slot": "weapon",
+    "level": 25
+  },
+  {
+    "id": 34728,
+    "name": "Psiquê Prismântica",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 31
+  },
+  {
+    "id": 34729,
+    "name": "Louros Prismânticos",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 33
+  },
+  {
+    "id": 34730,
+    "name": "Gládio Prismântico",
+    "type": "Sword",
+    "slot": "weapon",
+    "level": 35
+  },
+  {
+    "id": 34731,
+    "name": "Adereço de Sombralma",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 26
+  },
+  {
+    "id": 34732,
+    "name": "Diadema de Sombralma",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 28
+  },
+  {
+    "id": 34733,
+    "name": "Foice de Sombralma",
+    "type": "Scythe",
+    "slot": "weapon",
+    "level": 30
+  },
+  {
+    "id": 34734,
+    "name": "Sandálias Talassidras",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 36
+  },
+  {
+    "id": 34735,
+    "name": "Sári Talassidra",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 38
+  },
+  {
+    "id": 34736,
+    "name": "Lança Talassidra",
+    "type": "Lance",
+    "slot": "weapon",
+    "level": 40
+  },
+  {
+    "id": 34737,
+    "name": "Sári de Guira",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 200
+  },
+  {
+    "id": 34738,
+    "name": "Selo de Guira",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 200
+  },
+  {
+    "id": 34739,
+    "name": "Martelo de Guira",
+    "type": "Hammer",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34740,
+    "name": "Asas de Elil",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 200
+  },
+  {
+    "id": 34741,
+    "name": "Pelta de Elil",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 200
+  },
+  {
+    "id": 34742,
+    "name": "Chakrams de Elil",
+    "type": "Dagger",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34743,
+    "name": "Adereço de Ninma",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 200
+  },
+  {
+    "id": 34744,
+    "name": "Aliança de Ninma",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 200
+  },
+  {
+    "id": 34745,
+    "name": "Machado de Ninma",
+    "type": "Axe",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34746,
+    "name": "Psiquê de Utu",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 200
+  },
+  {
+    "id": 34747,
+    "name": "Louros de Utu",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 200
+  },
+  {
+    "id": 34748,
+    "name": "Gládio de Utu",
+    "type": "Sword",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34749,
+    "name": "Adereço de Eresh",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 200
+  },
+  {
+    "id": 34750,
+    "name": "Diadema de Eresh",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 200
+  },
+  {
+    "id": 34751,
+    "name": "Foice de Eresh",
+    "type": "Scythe",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34752,
+    "name": "Sandálias de Tiama",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 200
+  },
+  {
+    "id": 34753,
+    "name": "Sári de Tiama",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 200
+  },
+  {
+    "id": 34754,
+    "name": "Lança de Tiama",
+    "type": "Lance",
+    "slot": "weapon",
+    "level": 200
   }
 ]

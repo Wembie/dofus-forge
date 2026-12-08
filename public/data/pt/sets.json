@@ -38086,7 +38086,7 @@
   },
   {
     "ankama_id": 505,
-    "name": "Conjunto Dikartolina",
+    "name": "Conjunto Ankartolina",
     "items": [
       27265,
       27266,
@@ -41676,7 +41676,8 @@
       20739,
       22322,
       24188,
-      26256
+      26256,
+      35058
     ],
     "bonuses": {}
   },
@@ -53731,6 +53732,274 @@
     "bonuses": {}
   },
   {
+    "ankama_id": 1106,
+    "name": "Conjunto dos Náufragos Dezianos",
+    "items": [
+      34695,
+      34696,
+      34697,
+      34698,
+      34699,
+      34700,
+      34701,
+      34702,
+      34703
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "Força",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "Inteligência",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "Agilidade",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "Sorte",
+          "min": 5,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "de dano",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Agilidade",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "Sorte",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "Inteligência",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "Força",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "4": [
+        {
+          "stat": "de dano",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Agilidade",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "Sorte",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "Inteligência",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "Força",
+          "min": 15,
+          "max": 0
+        }
+      ],
+      "5": [
+        {
+          "stat": "de dano",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "Agilidade",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "Sorte",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "Inteligência",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "Força",
+          "min": 20,
+          "max": 0
+        }
+      ],
+      "6": [
+        {
+          "stat": "de dano",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "Agilidade",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "Sorte",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "Inteligência",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "Força",
+          "min": 25,
+          "max": 0
+        }
+      ],
+      "7": [
+        {
+          "stat": "de dano",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "Agilidade",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "Sorte",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "Inteligência",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "Força",
+          "min": 30,
+          "max": 0
+        }
+      ],
+      "8": [
+        {
+          "stat": "de dano",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "Agilidade",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "Sorte",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "Inteligência",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "Força",
+          "min": 35,
+          "max": 0
+        }
+      ],
+      "9": [
+        {
+          "stat": "de dano",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "Agilidade",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "Sorte",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "Inteligência",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "Força",
+          "min": 40,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1107,
+    "name": "Conjunto dos Mandragões",
+    "items": [
+      34719,
+      34720,
+      34721
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "Iniciativa",
+          "min": 50,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "Invocação",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "Iniciativa",
+          "min": 100,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
     "ankama_id": 1108,
     "name": "Conjunto de Aparência de Porcelua",
     "items": [
@@ -53800,6 +54069,511 @@
     "bonuses": {}
   },
   {
+    "ankama_id": 1114,
+    "name": "Conjunto dos Zefiverns",
+    "items": [
+      34722,
+      34723,
+      34724
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "Fuga",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "Invocação",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Fuga",
+          "min": 6,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 20,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1115,
+    "name": "Conjunto Mandragão",
+    "items": [
+      34725,
+      34726,
+      34727
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "Bloqueio",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "Invocação",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Bloqueio",
+          "min": 6,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 20,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1116,
+    "name": "Conjunto Talassidra",
+    "items": [
+      34734,
+      34735,
+      34736
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "% de crítico",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "Invocação",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "% de crítico",
+          "min": 6,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1117,
+    "name": "Conjunto Prismântico",
+    "items": [
+      34728,
+      34729,
+      34730
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "Sabedoria",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistência a terra",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "de resistência a fogo",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "de resistência a água",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "de resistência a ar",
+          "min": 5,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "de alcance",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Sabedoria",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "de resistência a terra",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistência a fogo",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistência a água",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistência a ar",
+          "min": 10,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1118,
+    "name": "Conjunto das Sombralmas",
+    "items": [
+      34731,
+      34732,
+      34733
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "de dano",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "Invocação",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Potência",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "de dano",
+          "min": 4,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1119,
+    "name": "Cinzas de Guira",
+    "items": [
+      34737,
+      34738,
+      34739
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "Potência",
+          "min": 80,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "Potência",
+          "min": 80,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1120,
+    "name": "Relíquias de Elil",
+    "items": [
+      34740,
+      34741,
+      34742
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "Vitalidade",
+          "min": 200,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "Vitalidade",
+          "min": 200,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1121,
+    "name": "Lembranças de Ninma",
+    "items": [
+      34743,
+      34744,
+      34745
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "PA",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1122,
+    "name": "Vestígios de Tiama",
+    "items": [
+      34752,
+      34753,
+      34754
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "% de crítico",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "% de crítico",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1123,
+    "name": "Tesouros de Utu",
+    "items": [
+      34746,
+      34747,
+      34748
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "% resistência ao ar",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "stat": "% resistência neutra",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistência ao fogo",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistência à água",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistência à terra",
+          "min": 4,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "% resistência ao ar",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "stat": "% resistência neutra",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistência ao fogo",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistência à água",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistência à terra",
+          "min": 4,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1124,
+    "name": "Estigmas de Eresh",
+    "items": [
+      34749,
+      34750,
+      34751
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "Fuga",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "Fuga",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
     "ankama_id": 1125,
     "name": "Conjunto de Aparência de Zabelle",
     "items": [
@@ -53835,13 +54609,93 @@
   },
   {
     "ankama_id": 1128,
-    "name": "[!] Panoplie d'apparat préhistorique",
+    "name": "Conjunto de Aparência Pré-histórico",
     "items": [
       34908,
       34909,
       34910,
       34911,
       34913
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1129,
+    "name": "Conjunto de Aparência da Demônia VIII",
+    "items": [
+      34949,
+      34950,
+      34952,
+      34956
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1130,
+    "name": "Conjunto de Aparência Matizado da Demônia VIII",
+    "items": [
+      34951,
+      34953,
+      34954,
+      34955
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1131,
+    "name": "Conjunto de Aparência da Fonte",
+    "items": [
+      34991,
+      34992,
+      34993,
+      34994,
+      34995,
+      34996
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1132,
+    "name": "Conjunto de Aparência Glucólico",
+    "items": [
+      34998,
+      34999,
+      35000,
+      35001
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1133,
+    "name": "Conjunto de Aparência Beléfone",
+    "items": [
+      35006,
+      35007,
+      35008,
+      35009,
+      35010,
+      35011
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1134,
+    "name": "Conjunto de Aparência da Loteria Turquesa",
+    "items": [
+      34128,
+      34129,
+      34130,
+      34131
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1135,
+    "name": "Conjunto de Aparência Festivivo",
+    "items": [
+      35051,
+      35052,
+      35066
     ],
     "bonuses": {}
   }

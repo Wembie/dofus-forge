@@ -41676,7 +41676,8 @@
       20739,
       22322,
       24188,
-      26256
+      26256,
+      35058
     ],
     "bonuses": {}
   },
@@ -53731,6 +53732,274 @@
     "bonuses": {}
   },
   {
+    "ankama_id": 1106,
+    "name": "Set de náufragos dieceros",
+    "items": [
+      34695,
+      34696,
+      34697,
+      34698,
+      34699,
+      34700,
+      34701,
+      34702,
+      34703
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "fuerza",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "inteligencia",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "suerte",
+          "min": 5,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "de daño",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "suerte",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "inteligencia",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "fuerza",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "4": [
+        {
+          "stat": "de daño",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "suerte",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "inteligencia",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "fuerza",
+          "min": 15,
+          "max": 0
+        }
+      ],
+      "5": [
+        {
+          "stat": "de daño",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "suerte",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "inteligencia",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "fuerza",
+          "min": 20,
+          "max": 0
+        }
+      ],
+      "6": [
+        {
+          "stat": "de daño",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "suerte",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "inteligencia",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "fuerza",
+          "min": 25,
+          "max": 0
+        }
+      ],
+      "7": [
+        {
+          "stat": "de daño",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "suerte",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "inteligencia",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "fuerza",
+          "min": 30,
+          "max": 0
+        }
+      ],
+      "8": [
+        {
+          "stat": "de daño",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "suerte",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "inteligencia",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "fuerza",
+          "min": 35,
+          "max": 0
+        }
+      ],
+      "9": [
+        {
+          "stat": "de daño",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "suerte",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "inteligencia",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "fuerza",
+          "min": 40,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1107,
+    "name": "Set de los mandragones",
+    "items": [
+      34719,
+      34720,
+      34721
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "iniciativa",
+          "min": 50,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "invocaciones",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "iniciativa",
+          "min": 100,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
     "ankama_id": 1108,
     "name": "Set cosmético de porceluna",
     "items": [
@@ -53800,6 +54069,511 @@
     "bonuses": {}
   },
   {
+    "ankama_id": 1114,
+    "name": "Set de los cefivernos",
+    "items": [
+      34722,
+      34723,
+      34724
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "huida",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "invocaciones",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "huida",
+          "min": 6,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 20,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1115,
+    "name": "Set de mandragón",
+    "items": [
+      34725,
+      34726,
+      34727
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "placaje",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "invocaciones",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "placaje",
+          "min": 6,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 20,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1116,
+    "name": "Set de hídrada",
+    "items": [
+      34734,
+      34735,
+      34736
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "% crítico",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "invocaciones",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "% crítico",
+          "min": 6,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1117,
+    "name": "Set prismántico",
+    "items": [
+      34728,
+      34729,
+      34730
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "sabiduría",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia a la tierra",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia al fuego",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia al agua",
+          "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia al aire",
+          "min": 5,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "alcance",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "sabiduría",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia a la tierra",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia al fuego",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia al agua",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia al aire",
+          "min": 10,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1118,
+    "name": "Set de sombralmas",
+    "items": [
+      34731,
+      34732,
+      34733
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "de daño",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 10,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "invocaciones",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "potencia (daños generales)",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "de daño",
+          "min": 4,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1119,
+    "name": "Cenizas de Guira",
+    "items": [
+      34737,
+      34738,
+      34739
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "potencia (daños generales)",
+          "min": 80,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "potencia (daños generales)",
+          "min": 80,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1120,
+    "name": "Reliquias de Elil",
+    "items": [
+      34740,
+      34741,
+      34742
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "vitalidad",
+          "min": 200,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "vitalidad",
+          "min": 200,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1121,
+    "name": "Recuerdos de Ninma",
+    "items": [
+      34743,
+      34744,
+      34745
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "PA",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1122,
+    "name": "Vestigios de Tiama",
+    "items": [
+      34752,
+      34753,
+      34754
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "% crítico",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "% crítico",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1123,
+    "name": "Tesoros de Utu",
+    "items": [
+      34746,
+      34747,
+      34748
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "% resistencia al aire",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "stat": "% resistencia neutral",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistencia al fuego",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistencia al agua",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistencia a la tierra",
+          "min": 4,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "% resistencia al aire",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "stat": "% resistencia neutral",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistencia al fuego",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistencia al agua",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "% resistencia a la tierra",
+          "min": 4,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
+    "ankama_id": 1124,
+    "name": "Estigmas de Eresh",
+    "items": [
+      34749,
+      34750,
+      34751
+    ],
+    "bonuses": {
+      "2": [
+        {
+          "stat": "huida",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "3": [
+        {
+          "stat": "huida",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "PA",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "-special spell-",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    }
+  },
+  {
     "ankama_id": 1125,
     "name": "Set cosmético de Zabelle",
     "items": [
@@ -53835,13 +54609,93 @@
   },
   {
     "ankama_id": 1128,
-    "name": "[!] Panoplie d'apparat préhistorique",
+    "name": "Set cosmético prehistórico",
     "items": [
       34908,
       34909,
       34910,
       34911,
       34913
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1129,
+    "name": "Set cosmético de la Demonio VIII",
+    "items": [
+      34949,
+      34950,
+      34952,
+      34956
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1130,
+    "name": "Set cosmético matizado de la Demonio VIII",
+    "items": [
+      34951,
+      34953,
+      34954,
+      34955
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1131,
+    "name": "Set cosmético de la Fuente",
+    "items": [
+      34991,
+      34992,
+      34993,
+      34994,
+      34995,
+      34996
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1132,
+    "name": "Set cosmético glucólico",
+    "items": [
+      34998,
+      34999,
+      35000,
+      35001
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1133,
+    "name": "Set cosmético belíade",
+    "items": [
+      35006,
+      35007,
+      35008,
+      35009,
+      35010,
+      35011
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1134,
+    "name": "Set cosmético de la lotería Turquesa",
+    "items": [
+      34128,
+      34129,
+      34130,
+      34131
+    ],
+    "bonuses": {}
+  },
+  {
+    "ankama_id": 1135,
+    "name": "Set cosmético festiviente",
+    "items": [
+      35051,
+      35052,
+      35066
     ],
     "bonuses": {}
   }

@@ -14643,8 +14643,8 @@
   },
   {
     "ankama_id": 11994,
-    "name": "Ein Paar urige Wegwerf-Skier",
-    "level": 1,
+    "name": "Ein Paar Ski für den Transport von Frigost",
+    "level": 90,
     "type": "Gebrauchsgegenstände",
     "slot": "other",
     "effects": [
@@ -14657,12 +14657,19 @@
     ],
     "set_id": null,
     "image_url": "/img/item/24908-128.png",
-    "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Transport von Frigost gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!"
+    "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Transport von Frigost gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
   },
   {
     "ankama_id": 11995,
-    "name": "Ein Paar Wegwerf-Gleitskier",
-    "level": 1,
+    "name": "Ein Paar Ski für das Gewächshaus des Königlichen Fressmuts",
+    "level": 130,
     "type": "Gebrauchsgegenstände",
     "slot": "other",
     "effects": [
@@ -14675,12 +14682,19 @@
     ],
     "set_id": null,
     "image_url": "/img/item/24910-128.png",
-    "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Gewächshaus des Königlichen Fressmuts gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!"
+    "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Gewächshaus des Königlichen Fressmuts gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
   },
   {
     "ankama_id": 11996,
-    "name": "Ein Paar Wegwerf-Schattenskier",
-    "level": 1,
+    "name": "Ein Paar Ski für die King Ping Grotte",
+    "level": 140,
     "type": "Gebrauchsgegenstände",
     "slot": "other",
     "effects": [
@@ -14693,12 +14707,19 @@
     ],
     "set_id": null,
     "image_url": "/img/item/24909-128.png",
-    "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zur King Ping Grotte gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!"
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zur King Ping Grotte hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
   },
   {
     "ankama_id": 11997,
-    "name": "Ein Paar Wegwerf-Langlaufskier",
-    "level": 1,
+    "name": "Ein Paar Ski für das Stille Örtchen von Frigost",
+    "level": 90,
     "type": "Gebrauchsgegenstände",
     "slot": "other",
     "effects": [
@@ -14711,7 +14732,14 @@
     ],
     "set_id": null,
     "image_url": "/img/item/24911-128.png",
-    "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Stillen Örtchen gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!"
+    "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Stillen Örtchen gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
   },
   {
     "ankama_id": 11998,
@@ -34519,7 +34547,7 @@
   },
   {
     "ankama_id": 20993,
-    "name": "Gebrochenes Herz",
+    "name": "Herzschmerz",
     "level": 1,
     "type": "Emote-Schriftrolle",
     "slot": "other",
@@ -48083,6 +48111,11 @@
         "stat": "Mindestens Stufe {0}",
         "operator": ">",
         "value": 49
+      },
+      {
+        "stat": "Abonniert",
+        "operator": "=",
+        "value": 1
       }
     ]
   },
@@ -48114,6 +48147,11 @@
         "stat": "Mindestens Stufe {0}",
         "operator": ">",
         "value": 49
+      },
+      {
+        "stat": "Abonniert",
+        "operator": "=",
+        "value": 1
       }
     ]
   },
@@ -48145,6 +48183,11 @@
         "stat": "Mindestens Stufe {0}",
         "operator": ">",
         "value": 49
+      },
+      {
+        "stat": "Abonniert",
+        "operator": "=",
+        "value": 1
       }
     ]
   },
@@ -48176,6 +48219,11 @@
         "stat": "Mindestens Stufe {0}",
         "operator": ">",
         "value": 49
+      },
+      {
+        "stat": "Abonniert",
+        "operator": "=",
+        "value": 1
       }
     ]
   },
@@ -64442,7 +64490,7 @@
       {
         "stat": "Befreit eine Monstergruppe",
         "min": 4,
-        "max": 425,
+        "max": 421,
         "effect_id": 264
       }
     ],
@@ -70249,7 +70297,7 @@
   },
   {
     "ankama_id": 34284,
-    "name": "Truhe des Söldners (1–20)",
+    "name": "Truhe des Söldners (10 und 20)",
     "level": 20,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70273,7 +70321,7 @@
   },
   {
     "ankama_id": 34285,
-    "name": "Truhe des Söldners (21–40)",
+    "name": "Truhe des Söldners (30 und 40)",
     "level": 40,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70297,7 +70345,7 @@
   },
   {
     "ankama_id": 34286,
-    "name": "Truhe des Söldners (41–60)",
+    "name": "Truhe des Söldners (50 und 60)",
     "level": 60,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70321,7 +70369,7 @@
   },
   {
     "ankama_id": 34287,
-    "name": "Truhe des Söldners (61–80)",
+    "name": "Truhe des Söldners (70 und 80)",
     "level": 80,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70345,7 +70393,7 @@
   },
   {
     "ankama_id": 34288,
-    "name": "Truhe des Söldners (81–100)",
+    "name": "Truhe des Söldners (90 und 100)",
     "level": 100,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70369,7 +70417,7 @@
   },
   {
     "ankama_id": 34289,
-    "name": "Truhe des Söldners (101–120)",
+    "name": "Truhe des Söldners (110 und 120)",
     "level": 120,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70393,7 +70441,7 @@
   },
   {
     "ankama_id": 34290,
-    "name": "Truhe des Söldners (121–140)",
+    "name": "Truhe des Söldners (130 und 140)",
     "level": 140,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70417,7 +70465,7 @@
   },
   {
     "ankama_id": 34291,
-    "name": "Truhe des Söldners (141–160)",
+    "name": "Truhe des Söldners (150 und 160)",
     "level": 160,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70441,7 +70489,7 @@
   },
   {
     "ankama_id": 34292,
-    "name": "Truhe des Söldners (161–180)",
+    "name": "Truhe des Söldners (170 und 180)",
     "level": 180,
     "type": "Schatztruhe",
     "slot": "other",
@@ -70465,8 +70513,8 @@
   },
   {
     "ankama_id": 34293,
-    "name": "Truhe des Söldners (181–199)",
-    "level": 199,
+    "name": "Truhe des Söldners (190)",
+    "level": 190,
     "type": "Schatztruhe",
     "slot": "other",
     "effects": [
@@ -72332,6 +72380,54 @@
     "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
   },
   {
+    "ankama_id": 34653,
+    "name": "Geschichte von Zabelle – Kapitel 7",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 780,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
+    "ankama_id": 34654,
+    "name": "Geschichte von Zabelle – Kapitel 8",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 781,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
     "ankama_id": 34686,
     "name": "Geschichte von Zabelle – Gesamtausgabe",
     "level": 1,
@@ -72354,6 +72450,24 @@
     "set_id": null,
     "image_url": "/img/item/25010-128.png",
     "description": "Diese apokryphe Geschichte der Schwarzen Königin wird von der skandalträchtigen Titevile erzählt und kann durchaus lehrreich sein."
+  },
+  {
+    "ankama_id": 34691,
+    "name": "Die Bellaphon-Familie",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 787,
+        "max": 0,
+        "effect_id": 192
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25131-128.png",
+    "description": "Verschiedene Informationen über die Bellaphonen."
   },
   {
     "ankama_id": 34704,
@@ -72444,50 +72558,6 @@
     "description": "Keine Sorge, in dieser Brühe ist keine Katze enthalten. Viel hat allerdings nicht gefehlt ... Achtet also lieber auf eventuelle Haarbüschel, die auf eurem Teller gelandet sein könnten."
   },
   {
-    "ankama_id": 34712,
-    "name": "Apfelkompott",
-    "level": 1,
-    "type": "Event-Nahrung",
-    "slot": "other",
-    "effects": [],
-    "set_id": null,
-    "image_url": "/img/item/49170-128.png",
-    "description": "Dieses Kompott ist in der Gegend der Quelle äußerst beliebt, da es aus regionalem Obst zubereitet wird – den Belläpfeln."
-  },
-  {
-    "ankama_id": 34713,
-    "name": "Zwiebelsuppe",
-    "level": 1,
-    "type": "Event-Nahrung",
-    "slot": "other",
-    "effects": [],
-    "set_id": null,
-    "image_url": "/img/item/49171-128.png",
-    "description": "So einfach und doch so lecker! Diese Suppe ist so köstlich, dass man vor Freude weinen könnte."
-  },
-  {
-    "ankama_id": 34714,
-    "name": "Zimt-Madeleines",
-    "level": 1,
-    "type": "Event-Nahrung",
-    "slot": "other",
-    "effects": [],
-    "set_id": null,
-    "image_url": "/img/item/49172-128.png",
-    "description": "Ihre fluffige Konsistenz ist ebenso unwiderstehlich wie der Duft, den diese frisch gebackenen Madeleines verströmen."
-  },
-  {
-    "ankama_id": 34715,
-    "name": "Welsh und Shedar",
-    "level": 1,
-    "type": "Event-Nahrung",
-    "slot": "other",
-    "effects": [],
-    "set_id": null,
-    "image_url": "/img/item/49173-128.png",
-    "description": "Käse schließt den Magen! Was könnte es also Besseres geben, um eine Mahlzeit zu beenden? In Käse marinierter Käse, mit Käse bestreut und auf einem Bett aus Käse. Danach kann man einfach nichts anderes mehr essen."
-  },
-  {
     "ankama_id": 34799,
     "name": "Diplom „König der Küche“",
     "level": 1,
@@ -72511,6 +72581,580 @@
     "image_url": "/img/item/76046-128.png",
     "description": "Dieses Diplom verleiht den Titel „König der Küche“.",
     "ability": "Titel: Meister der Kochkünste"
+  },
+  {
+    "ankama_id": 34811,
+    "name": "Ein Paar Ski für das Wrack der Black Rogg",
+    "level": 150,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24911-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Wrack der Black Rogg hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34812,
+    "name": "Ein Paar Ski für das Grabgewölbe der Obsidianter",
+    "level": 160,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24909-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Grabgewölbe der Obsidianter hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34813,
+    "name": "Ein Paar Ski für den Eisfuxbau",
+    "level": 170,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24910-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Eisfuxbaus hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34814,
+    "name": "Ein Paar Ski für das Verschüttete Dorf",
+    "level": 180,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24908-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Verschütteten Dorfs hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34815,
+    "name": "Ein Paar Ski für den Unterschlupf des Korrianders",
+    "level": 180,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24908-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Unterschlupf des Korrianders hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34816,
+    "name": "Ein Paar Ski für das Königreich der Eishammer",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24910-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Königreichs der Eishammer hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34817,
+    "name": "Ein Paar Ski für die Höhlen des Daxolossus",
+    "level": 190,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24911-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu den Höhlen des Daxolossus hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34818,
+    "name": "Ein Paar Ski für den Barbärenstock",
+    "level": 190,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24909-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Barbärenstocks hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34819,
+    "name": "Ein Paar Ski für das Schloss von Graf Primzahl",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24909-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Schlosses von Graf Primzahl hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34820,
+    "name": "Ein Paar Ski für Nilezas Laboratorium",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24908-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu Nilezas Laboratorium hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34821,
+    "name": "Ein Paar Ski für Sylarghs Transport",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24911-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu Sylarghs Transport hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34822,
+    "name": "Ein Paar Ski für R. Klimms privates Gesellschaftszimmer",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24909-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu R. Klimms privatem Gesellschaftszimmer hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34823,
+    "name": "Ein Paar Ski für Missiz Frizz' Kaltschmiede",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24910-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu Missiz Frizz' Kaltschmiede hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34824,
+    "name": "Ein Paar Ski für den Clepsydre-Turm",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24911-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Clepsydre-Turms hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34825,
+    "name": "Ein Paar Ski für die Kaserne des Ewigen Tages",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24908-128.png",
+    "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang der Kaserne des Ewigen Tages hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
+  },
+  {
+    "ankama_id": 34838,
+    "name": "Bellaphon-Elixier",
+    "level": 15,
+    "type": "Teleportationstrank",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/12817-128.png",
+    "description": "Ein guter Schluck und ihr werdet zum Sram-Tempel teleportiert. Bekannte Nebenwirkungen: Koliken, Erscheinung der Schwiegermutter, Haarausfall, Schakalgestank, offene Schnürsenkel, rote Ampelwelle.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "!",
+        "value": 45
+      }
+    ]
+  },
+  {
+    "ankama_id": 34857,
+    "name": "Bellaphon – Körper (Avantgarde)",
+    "level": 1,
+    "type": "Körper",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Schaltet einen Körper frei",
+        "min": 0,
+        "max": 0,
+        "effect_id": 272
+      },
+      {
+        "stat": "Schaltet einen Körper frei",
+        "min": 0,
+        "max": 0,
+        "effect_id": 272
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/327019-128.png",
+    "description": "Diese neue Körperform bietet euch eine weitere Gelegenheit, eure Erscheinung im Spiegel zu bewundern."
+  },
+  {
+    "ankama_id": 34858,
+    "name": "Bellaphon – Gesicht (Avantgarde)",
+    "level": 1,
+    "type": "Gesicht",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Zusätzliches Gesicht",
+        "min": 0,
+        "max": 0,
+        "effect_id": 247
+      },
+      {
+        "stat": "Zusätzliches Gesicht",
+        "min": 0,
+        "max": 0,
+        "effect_id": 247
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/326019-128.png",
+    "description": "Vergewissert euch, dass eure Frisur gut sitzt, bevor ihr euch in die Haare bekommt."
+  },
+  {
+    "ankama_id": 34859,
+    "name": "Bellaphon – Avantgarde-Pose",
+    "level": 1,
+    "type": "Posen",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Schaltet eine Pose frei",
+        "min": 0,
+        "max": 0,
+        "effect_id": 266
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/325019-128.png",
+    "description": "Mit dieser neuen Pose könnt ihr für ein bisschen mehr Abwechslung sorgen."
   },
   {
     "ankama_id": 34892,
@@ -72561,5 +73205,227 @@
     "image_url": "/img/item/76046-128.png",
     "description": "Dieses Diplom verleiht den Titel „Auserwählter der Drachen“.",
     "ability": "Titel: Auserwählter der Drachen"
+  },
+  {
+    "ankama_id": 34997,
+    "name": "Diplom „Verrückter von Incarnam“",
+    "level": 1,
+    "type": "Titel-Schriftrolle",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titel:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Dieses Diplom verleiht den Titel „Verrückter von Incarnam“.",
+    "ability": "Titel: Verrückter von Incarnam"
+  },
+  {
+    "ankama_id": 35012,
+    "name": "Arsenal",
+    "level": 1,
+    "type": "Emote-Schriftrolle",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Emote",
+        "min": 354,
+        "max": 0,
+        "effect_id": 98
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25286-128.png",
+    "description": "Mit dieser Schriftrolle könnt ihr das Emote „Arsenal“ erlernen."
+  },
+  {
+    "ankama_id": 35013,
+    "name": "Quellen-Prunkset",
+    "level": 1,
+    "type": "Prunkset",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Was ist da drin?",
+        "min": 1,
+        "max": 0,
+        "effect_id": 196
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/165215-128.png",
+    "description": "Eine kleine Box voll wunderbarer Gegenstände."
+  },
+  {
+    "ankama_id": 35057,
+    "name": "Diplom „Adventsgardist“",
+    "level": 1,
+    "type": "Titel-Schriftrolle",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titel:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76046-128.png",
+    "description": "Dieses Diplom verleiht den Titel „Adventsgardist“.",
+    "ability": "Titel: Adventsgardist"
+  },
+  {
+    "ankama_id": 35075,
+    "name": "„Epi Manie 657“-Diplom",
+    "level": 1,
+    "type": "Titel-Schriftrolle",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titel:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "An den Charakter gebunden",
+        "min": 0,
+        "max": 0,
+        "effect_id": 81
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76045-128.png",
+    "description": "Dieses Diplom verleiht den Titel „Epi Manie 657“.",
+    "ability": "Titel: Epi Manie 657"
+  },
+  {
+    "ankama_id": 35076,
+    "name": "„Figuwensammlew 657“-Diplom",
+    "level": 1,
+    "type": "Titel-Schriftrolle",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titel:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "An den Charakter gebunden",
+        "min": 0,
+        "max": 0,
+        "effect_id": 81
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76045-128.png",
+    "description": "Dieses Diplom verleiht den Titel „Figuwensammlew 657“.",
+    "ability": "Titel: Figuwensammlew 657"
+  },
+  {
+    "ankama_id": 35077,
+    "name": "„Kwönig für einen Tag 657“-Diplom",
+    "level": 1,
+    "type": "Titel-Schriftrolle",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Titel:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 35
+      },
+      {
+        "stat": "An den Charakter gebunden",
+        "min": 0,
+        "max": 0,
+        "effect_id": 81
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/76045-128.png",
+    "description": "Dieses Diplom verleiht den Titel „Kwönig für einen Tag 657“.",
+    "ability": "Titel: Kwönig für einen Tag 657"
+  },
+  {
+    "ankama_id": 35078,
+    "name": "Erneute Abschrift eines Trauergedichts",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 805,
+        "max": 0,
+        "effect_id": 192
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/126026-128.png",
+    "description": "Eine wortwörtliche Wiedergabe der Worte, die damals an die Bellaphone gerichtet wurden."
+  },
+  {
+    "ankama_id": 35093,
+    "name": "Ein Paar Skier vom Schiff zum Qualbatross-Felsen",
+    "level": 200,
+    "type": "Gebrauchsgegenstände",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      },
+      {
+        "stat": "Teleportiert",
+        "min": 0,
+        "max": 0,
+        "effect_id": 53
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/24909-128.png",
+    "description": "Mit diesem billigen Paar Skier könnt ihr über den Schnee bis zum Schiff gleiten, das zum Qualbatross-Felsen fährt.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+    "conditions": [
+      {
+        "stat": "Anderes Gebiet als: {0}",
+        "operator": "=",
+        "value": 48
+      }
+    ]
   }
 ]

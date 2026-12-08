@@ -28630,6 +28630,13 @@
     "level": 1
   },
   {
+    "id": 34577,
+    "name": "Dofus der Quelle",
+    "type": "Dofus",
+    "slot": "dofus",
+    "level": 40
+  },
+  {
     "id": 34612,
     "name": "Dresseur",
     "type": "Trophy",
@@ -28663,5 +28670,320 @@
     "type": "Trophy",
     "slot": "dofus",
     "level": 150
+  },
+  {
+    "id": 34695,
+    "name": "Vergrautes Ruder",
+    "type": "Shovel",
+    "slot": "weapon",
+    "level": 3
+  },
+  {
+    "id": 34696,
+    "name": "Verwaschene Toga",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 4
+  },
+  {
+    "id": 34697,
+    "name": "Angelaufener Reif",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 5
+  },
+  {
+    "id": 34698,
+    "name": "Antiker Helm",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 6
+  },
+  {
+    "id": 34699,
+    "name": "Ausgelatschte Sandalen",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 7
+  },
+  {
+    "id": 34700,
+    "name": "Schartiger Rundschild",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 3
+  },
+  {
+    "id": 34701,
+    "name": "Abgetragener Lendenschurz",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 8
+  },
+  {
+    "id": 34702,
+    "name": "Rostige Armschiene",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 9
+  },
+  {
+    "id": 34703,
+    "name": "Korrodierter Ring",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 10
+  },
+  {
+    "id": 34719,
+    "name": "Sari der Kohlensaurier",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 11
+  },
+  {
+    "id": 34720,
+    "name": "Siegel der Kohlensaurier",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 13
+  },
+  {
+    "id": 34721,
+    "name": "Kohlensaurier-Hammer",
+    "type": "Hammer",
+    "slot": "weapon",
+    "level": 15
+  },
+  {
+    "id": 34722,
+    "name": "Tatzephyrwurm-Flügel",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 16
+  },
+  {
+    "id": 34723,
+    "name": "Tatzephyrwurm-Pelta",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 18
+  },
+  {
+    "id": 34724,
+    "name": "Tatzephyrwurm-Chakrams",
+    "type": "Dagger",
+    "slot": "weapon",
+    "level": 20
+  },
+  {
+    "id": 34725,
+    "name": "Drachaunen-Ziergewand",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 21
+  },
+  {
+    "id": 34726,
+    "name": "Drachaunen-Trauring",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 23
+  },
+  {
+    "id": 34727,
+    "name": "Drachaunen-Axt",
+    "type": "Axe",
+    "slot": "weapon",
+    "level": 25
+  },
+  {
+    "id": 34728,
+    "name": "Prismantischer Standspiegel",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 31
+  },
+  {
+    "id": 34729,
+    "name": "Prismantischer Lorbeerkranz",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 33
+  },
+  {
+    "id": 34730,
+    "name": "Prismantisches Schwert",
+    "type": "Sword",
+    "slot": "weapon",
+    "level": 35
+  },
+  {
+    "id": 34731,
+    "name": "Schmuck der Schattenseele",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 26
+  },
+  {
+    "id": 34732,
+    "name": "Diadem der Schattenseele",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 28
+  },
+  {
+    "id": 34733,
+    "name": "Sense der Schattenseele",
+    "type": "Scythe",
+    "slot": "weapon",
+    "level": 30
+  },
+  {
+    "id": 34734,
+    "name": "Wasserhydra-Sandalen",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 36
+  },
+  {
+    "id": 34735,
+    "name": "Wasserhydra-Sari",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 38
+  },
+  {
+    "id": 34736,
+    "name": "Wasserhydra-Wurfspeer",
+    "type": "Lance",
+    "slot": "weapon",
+    "level": 40
+  },
+  {
+    "id": 34737,
+    "name": "Guiras Sari",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 200
+  },
+  {
+    "id": 34738,
+    "name": "Guiras Siegel",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 200
+  },
+  {
+    "id": 34739,
+    "name": "Guiras Hammer",
+    "type": "Hammer",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34740,
+    "name": "Elils Flügel",
+    "type": "Cloak",
+    "slot": "cape",
+    "level": 200
+  },
+  {
+    "id": 34741,
+    "name": "Elils Pelta",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 200
+  },
+  {
+    "id": 34742,
+    "name": "Elils Chakrams",
+    "type": "Dagger",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34743,
+    "name": "Ninmas Schmuck",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 200
+  },
+  {
+    "id": 34744,
+    "name": "Ninmas Reif",
+    "type": "Ring",
+    "slot": "ring",
+    "level": 200
+  },
+  {
+    "id": 34745,
+    "name": "Ninmas Axt",
+    "type": "Axe",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34746,
+    "name": "Utus Standspiegel",
+    "type": "Shield",
+    "slot": "shield",
+    "level": 200
+  },
+  {
+    "id": 34747,
+    "name": "Utus Lorbeerkranz",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 200
+  },
+  {
+    "id": 34748,
+    "name": "Utus Schwert",
+    "type": "Sword",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34749,
+    "name": "Ereshs Schmuck",
+    "type": "Amulet",
+    "slot": "amulet",
+    "level": 200
+  },
+  {
+    "id": 34750,
+    "name": "Ereshs Diadem",
+    "type": "Hat",
+    "slot": "hat",
+    "level": 200
+  },
+  {
+    "id": 34751,
+    "name": "Ereshs Sense",
+    "type": "Scythe",
+    "slot": "weapon",
+    "level": 200
+  },
+  {
+    "id": 34752,
+    "name": "Tiamas Sandalen",
+    "type": "Boots",
+    "slot": "boots",
+    "level": 200
+  },
+  {
+    "id": 34753,
+    "name": "Tiamas Sari",
+    "type": "Belt",
+    "slot": "belt",
+    "level": 200
+  },
+  {
+    "id": 34754,
+    "name": "Tiamas Lanze",
+    "type": "Lance",
+    "slot": "weapon",
+    "level": 200
   }
 ]
