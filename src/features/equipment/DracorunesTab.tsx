@@ -30,7 +30,7 @@ export function DracorunesTab({ slotId: slot }: { slotId: SlotId }) {
   const id = useId()
   const b = useBuildStore()
   const applied = useDracorunes(s => s.applied)
-  const equipment = useDataStore(s => s.equipment)
+  const dracorunes = useDataStore(s => s.dracorunes)
   const [kind, setKind] = useState<Kind>('air')
   const [from, setFrom] = useState<ResistanceElement>('earth')
   const [to, setTo] = useState<ResistanceElement>('fire')
@@ -46,10 +46,9 @@ export function DracorunesTab({ slotId: slot }: { slotId: SlotId }) {
   const value = (rows: typeof original, stat: string) => rows.filter(e => e.stat === stat).map(e => fmtValue(e.min, e.max)).join(' · ') || '0'
   const changed = stats.filter(stat => effects && value(original, stat) !== value(effects, stat))
   const unchanged = stats.filter(stat => !changed.includes(stat))
-  // The 6 Dracorune items themselves (names/icons/flavor text) ride in on the
-  // same equipment catalog as everything else — once the stable data pipeline
-  // picks up Dofus 3.8 nothing special needs to fetch them.
-  const dracoItem = (k: Kind) => equipment?.find(it => it.ankama_id === DRACORUNE_IDS[k])
+  // The 6 Dracorune items themselves (names/icons/flavor text) are resources,
+  // not equipment: scripts/fetch-dracorunes.ts ships them on their own.
+  const dracoItem = (k: Kind) => dracorunes.get(DRACORUNE_IDS[k])
   const description = dracoItem(shownKind)
   const name = (k: Kind) => dracoItem(k)?.name ?? t(k === 'air' ? 'beta_draco_air' : k === 'water' ? 'beta_draco_water' : k === 'earth' ? 'beta_draco_earth' : k === 'fire' ? 'beta_draco_fire' : k === 'ivory' ? 'beta_draco_ivory' : 'beta_draco_ebony')
   const elemLabel = (el: Element | 'neutral') => t(el === 'air' ? 'elem_air' : el === 'water' ? 'elem_water' : el === 'earth' ? 'elem_earth' : el === 'fire' ? 'elem_fire' : 'elem_neutral')

@@ -41,8 +41,8 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
   const runesForSlot = useBuildStore(s => (slotId && s.runes[slotId]) || {})
   const dracoEffects = dracoActive ? transformDracorune(item, runesForSlot, dracoApplied!.rune) : null
   const effectiveItem = dracoEffects ? { ...item, effects: dracoEffects } : item
-  const equipment = useDataStore(s => s.equipment)
-  const dracoIcon = dracoActive ? equipment?.find(it => it.ankama_id === DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
+  const dracorunes = useDataStore(s => s.dracorunes)
+  const dracoIcon = dracoActive ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
 
   // The slot's shortcuts work here too: C, R, P, Delete.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})

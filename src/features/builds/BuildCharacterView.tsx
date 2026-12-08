@@ -6,6 +6,7 @@ import { SlotIcon } from '@/ui'
 import { ItemHoverTooltip } from '@/features/equipment/ItemHoverTooltip.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { useCharacterStage } from '@/components/useCharacterStage.ts'
+import { useDataStore } from '@/store/dataStore.ts'
 import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
 
 const CharacterStage = lazy(() => import('@/components/CharacterStage.tsx').then(m => ({ default: m.CharacterStage })))
@@ -52,6 +53,7 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
   const showStage = Boolean(stage) && characterStage.show
   const companionId = snapshot.e[ALL_SLOTS.indexOf('companion')] ?? undefined
   const map = new Map((equipment ?? []).map(it => [it.ankama_id, it]))
+  const dracorunes = useDataStore(s => s.dracorunes)
   const itemFor = (slot: SlotId) => {
     const id = snapshot.e[ALL_SLOTS.indexOf(slot)]
     return id != null ? map.get(id) : undefined
@@ -124,7 +126,7 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
         const rune = dracoRune(hovered.slot, hovered.item)
         const effects = rune ? transformDracorune(hovered.item, snapshot.r?.[hovered.slot] ?? {}, rune) : null
         const effectiveItem = effects ? { ...hovered.item, effects } : hovered.item
-        const dracoIcon = rune ? map.get(DRACORUNE_IDS[dracoruneShownKind(rune)])?.image_url : undefined
+        const dracoIcon = rune ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(rune)])?.image_url : undefined
         return (
           <ItemHoverTooltip
             item={effectiveItem}

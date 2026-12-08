@@ -104,6 +104,14 @@ export async function loadEquipment(lang: string, bust: string): Promise<AppItem
   return mapped
 }
 
+/** Dofus 3.8 Dracorunes (resources, not equipment): names, flavor text and
+ *  icons, keyed by item id. Optional: before 3.8, or on an older deploy that
+ *  lacks the file, it is an empty map and callers fall back to their own text. */
+export async function loadDracorunes(lang: string, bust: string): Promise<Map<number, AppItem>> {
+  const file = await fetchJson<{ gameVersion: string; items: AppItem[] }>(`data/${lang}/dracorunes.json`, bust)
+  return new Map(file.items.map(item => [item.ankama_id, { ...item, image_url: itemImageUrl(item.image_url) }]))
+}
+
 export async function loadSets(lang: string, bust: string): Promise<AppSet[]> {
   return fetchJson<AppSet[]>(`data/${lang}/sets.json`, bust)
 }
