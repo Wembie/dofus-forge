@@ -8,6 +8,7 @@ import type { AppSpell, AppSpellCondition, AppSpellElement } from "@/data/spellL
 import type { AppEffect } from "@/data/loaders.ts";
 import type { StatBlock } from "@/engine/types.ts";
 import { SPELL_ITEM_EFFECT_IDS } from "@/data/effectIds.ts";
+import { bellaphoneGateOpen } from "@/data/versionGate.ts";
 import { DamageHover } from "@/features/spells/DamageHover.tsx";
 import { fmtRange, spellGrade, conditionKey } from "@/features/spells/spellCalc.ts";
 import {
@@ -639,6 +640,9 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
           : t("spells_hint_base")}{" "}
         {t("spells_hint_simulation")}
       </p>
+      {b.selectedClass === "bellaphone" && bellaphoneGateOpen() && (
+        <p className="sp-partial" role="note">{t("spells_bellaphone_partial")}</p>
+      )}
       <section className="sp-section" aria-label={t("spells_weapon_attack")}>
         <h3 className="sp-section-title">{t("spells_weapon_attack")}</h3>
         <Weapon stats={stats} />

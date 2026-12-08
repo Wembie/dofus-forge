@@ -77,6 +77,15 @@
   line-height: 1.6;
   color: var(--muted);
 }
+/* Bellaphone (Dofus 3.8): the panel shows base spell damage only. */
+.sp-partial {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  font-size: 12px;
+  line-height: 1.6;
+}
 .sp-section {
   margin-top: 22px;
 }

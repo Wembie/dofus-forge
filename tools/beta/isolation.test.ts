@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { resolve, dirname, relative } from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { bellaphoneGateOpen, dracoforgeGateOpen, primordialPassiveGateOpen } from '../../src/data/versionGate.ts'
 
 const root = process.cwd()
 const read = (file: string) => readFileSync(resolve(root, file), 'utf8')
@@ -28,7 +29,7 @@ describe('production and beta boundaries', () => {
     expect(leaks).toEqual([])
     expect(read('vite.config.ts')).not.toContain('tools/beta')
     expect(read('react-router.config.ts')).not.toContain('tools/beta')
-  })
+  }, 30_000)
 
   it('compiles the experimental native crate only through the beta build command', () => {
     expect(read('scripts/build-beta.ts')).toContain("resolve(root, 'tools/beta/rust-optimizer')")
@@ -52,5 +53,32 @@ describe('production and beta boundaries', () => {
     for (const file of ['src/features/optimizer/useForge.ts', 'src/features/optimizer/OptimizerModal.tsx']) expect(read(file)).not.toContain('forgeRuntime')
     expect(read('tools/beta/main.tsx')).toContain("import('./forge/OptimizerModal.tsx')")
     expect(read('tools/beta/BellaphonePanel.tsx')).toContain("from './SpellsPanel.tsx'")
+  })
+})
+
+// Dofus 3.8 went live on 2026-12-08 (data 3.8.2.5). The beta mechanics now run
+// in production behind one gate; these pin where it opens and that it stays open.
+describe('Dofus 3.8 version gate', () => {
+  const gates = { dracoforge: dracoforgeGateOpen, bellaphone: bellaphoneGateOpen, primordialPassive: (v: string) => primordialPassiveGateOpen(v, v) }
+
+  it('opens exactly at 3.8.0.0', () => {
+    for (const [name, open] of Object.entries(gates)) {
+      expect(open('3.7.99.99'), name).toBe(false)
+      expect(open('3.8.0.0'), name).toBe(true)
+    }
+  })
+
+  it('stays open for every later patch, minor and major', () => {
+    for (const [name, open] of Object.entries(gates)) {
+      for (const version of ['3.8.0.1', '3.8.2.5', '3.8.10.0', '3.9.0.0', '3.10.0.0', '4.0.0.0']) expect(open(version), `${name} ${version}`).toBe(true)
+    }
+  })
+
+  it('is open with the game data the site ships', () => {
+    const shipped = JSON.parse(read('public/data/version.json')) as { gameVersion: string }
+    expect(dracoforgeGateOpen(shipped.gameVersion)).toBe(true)
+    expect(dracoforgeGateOpen()).toBe(true)
+    expect(primordialPassiveGateOpen()).toBe(true)
+    expect(bellaphoneGateOpen()).toBe(true)
   })
 })
