@@ -1,0 +1,111 @@
+# Forge bench
+
+Runs a fixed set of Forge orders through the Rust engine the site ships and
+compares what it finds with a committed baseline. It answers one question
+for every engine change: does the Forge find builds at least as good as
+before, on the same orders and the same game data?
+
+```sh
+pnpm bench:forge                        # quick tier: 15 scenarios, 1 seed (CI runs it on PRs)
+pnpm bench:forge:full                   # every scenario, 3 seeds (before a release; 1–3 h)
+pnpm bench:forge --only pvp-meta        # a group, scenario ids or id prefixes (repeatable)
+pnpm bench:forge --list                 # what a tier runs
+pnpm bench:forge --update               # accept the results as the baseline
+```
+
+Needs Node and a Rust toolchain (`rustup`; CI pins 1.99.0). The report is printed and
+written to `bench/forge/.work/<tier>-report.md`, the raw results to
+`bench/forge/.work/<tier>-latest.json`.
+
+## What a run measures
+
+For each scenario and seed, `rust-optimizer/tests/forge_bench.rs` reproduces
+a Standard run of the site: 4 Workers of 24 islands, the hammer pass every
+30 generations, the ring migration every 41, then the final 3 s tempering.
+It records:
+
+- the best build (score, minimums met, items with their Dracorunes, exos and
+  transcendence runes, the order's stats) and the best build meeting every
+  minimum;
+- the generation (and time) of the first build meeting every minimum;
+- the best scores at a few generations (10, 50, 150, and 300 in full), to see
+  how fast the search climbs;
+- the five best final scores, the evaluations made and the times;
+- for Explore scenarios, the real build scored with the same order;
+- any build that fails the engine's own verification.
+
+Quick runs 150 generations per seed, full 300.
+
+## Comparing with the baseline
+
+The runner is deterministic: forges run in parallel between fixed sync
+points and tempering reads a simulated clock (0.2 ms per read, about what
+the WASM build manages in a browser). The same engine on the same data
+gives the same builds on any machine, so a change in quality always comes
+from the engine.
+
+A seed's result is ranked by: meeting every minimum, then minimums met, then
+score. A scenario is
+
+- **better** when a seed improved and none got worse,
+- **worse** when any seed got worse (the run fails),
+- **broken** when a build fails verification (the run fails),
+- **equal** or **new** (no baseline yet).
+
+Times depend on the machine: they are reported, never judged. Compare them
+only between two runs on the same machine.
+
+When an engine change makes a scenario worse on purpose (a trade for speed,
+a fix that removes an impossible build), run the tier with `--update` and
+commit the baseline with the change, saying why in the PR.
+
+## Game data
+
+Items, sets and spells are read from the commit in `pin.json`, not from the
+working tree: the hourly data refresh must not move the baseline. To move
+to a new game version, point `pin.json` at a commit that has it and
+regenerate both baselines (`--update`, quick then full) in one PR.
+
+## Scenarios
+
+`scenarios.ts`, one id per order (a baseline is keyed by id: changing an
+order means a new id or a new baseline). Groups:
+
+| Group | What it holds |
+|---|---|
+| `pvm-meta` | PvM meta builds in stats mode: mono and multi element, full critical, heals, tank, pushback, summons, AP/MP removal, prospecting |
+| `pvp-meta` | PvP builds: damage with 35–50% resistances, parry, lock, dodge, critical and melee/ranged resistance, HP |
+| `damage` | Damage mode: expected, normal and critical hits, mono and four elements, combined with PvP minimums |
+| `options` | One Air order with each Forge option changed: Dracorunes, transcendence, exos, pro exos, passives, legendary, kinds, scrolls |
+| `levels` | Levels 60, 100, 150, 180 and a level cap on items |
+| `constraints` | Pinned, banned and locked pieces, strict caps |
+| `edge` | Impossible, trivial, contradictory and very long orders |
+| `explore` | Real public builds from Explore, each turned into the order it meets; the build itself is scored with the same order |
+| `player` | Orders players placed, pasted as order codes |
+
+Demands come from Explore (51 public builds on 3.8.2.5) and community
+guides: 12 AP / 6 MP, 4,400–5,500 HP (tanks 6,000–7,200), one element at
+1,000–1,300 or several at 300–700, 35–45% PvP resistance, AP removal
+100–217, parry 60–140, critical 70–100%. Many scenarios ask above that, so
+some minimums are missed today: the bench shows how close the search gets
+and whether a change brings it closer.
+
+### Adding a scenario
+
+- Write the order in `scenarios.ts` (`goals`, `options`, `damage`, picks),
+  or paste an order code from the Forge's *Share order* into `order`.
+- `tier: 'quick'` only if it is worth running on every PR (keep quick under
+  16 scenarios and a few minutes).
+- Run it (`pnpm bench:forge --tier full --only <id> --update`) and commit
+  the baselines.
+
+### Explore builds
+
+`explore-builds.json` holds the kept Explore builds (id, name, class, level,
+equipped items and the order derived from them). To refresh or add some:
+
+```sh
+BENCH_SUPABASE_URL=… BENCH_SUPABASE_KEY=<public anon key> pnpm bench:forge:explore <build id> …
+```
+
+Only public builds are read.

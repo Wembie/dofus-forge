@@ -1,0 +1,197 @@
+// The bench's own logic: scenarios, order building, comparison and report.
+// Running the engine is bench/forge/run.ts's job (pnpm bench:forge).
+import { describe, expect, it } from 'vitest'
+import { GROUPS, type Scenario } from './scenario.ts'
+import { SCENARIOS, scenariosFor } from './scenarios.ts'
+import { orderConfig, scenarioOrder } from './prepare.ts'
+import { goalsFor } from './explore.ts'
+import { compareRuns, compareScenario, failed, mergeBaseline, rankSeed } from './compare.ts'
+import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
+import { median, renderReport } from './report.ts'
+import type { StatBlock } from '@/engine/types.ts'
+
+describe('scenarios', () => {
+  it('have unique, stable ids', () => {
+    const ids = SCENARIOS.map(s => s.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+  })
+
+  it('every order builds: goals kept, order codes decoded', () => {
+    for (const s of SCENARIOS) expect(() => scenarioOrder(s), s.id).not.toThrow()
+  })
+
+  it('cover every group, and the quick tier the meta, damage and player ones', () => {
+    for (const g of Object.keys(GROUPS)) expect(SCENARIOS.some(s => s.group === g), g).toBe(true)
+    const quick = scenariosFor('quick')
+    for (const g of ['pvm-meta', 'pvp-meta', 'damage', 'options', 'edge', 'player', 'explore']) expect(quick.some(s => s.group === g), g).toBe(true)
+    expect(quick.length).toBeLessThanOrEqual(16)
+    expect(scenariosFor('full')).toHaveLength(SCENARIOS.length)
+  })
+
+  it('filter by id, id prefix or group', () => {
+    expect(scenariosFor('full', ['pvm-tank']).map(s => s.id)).toEqual(['pvm-tank'])
+    expect(scenariosFor('full', ['dmg-air']).map(s => s.id)).toEqual(['dmg-air-expected', 'dmg-air-crit', 'dmg-air-normal'])
+    expect(scenariosFor('quick', ['player']).map(s => s.id)).toEqual(['player-str-crit-res'])
+  })
+
+  it('stay demanding: 12 AP and 6 MP in every level-200 meta order', () => {
+    for (const s of SCENARIOS.filter(x => x.level === 200 && ['pvm-meta', 'pvp-meta'].includes(x.group))) {
+      const stats = orderConfig(s).stats
+      expect(stats.find(r => r.stat === 'ap')?.minimum, s.id).toBe(12)
+      expect(stats.find(r => r.stat === 'mp')?.minimum, s.id).toBe(6)
+    }
+  })
+
+  it("decode the player's order code as placed", () => {
+    const s = SCENARIOS.find(x => x.id === 'player-str-crit-res')!
+    const { config } = scenarioOrder(s)
+    expect(config.stats.filter(r => r.minimum > 0)).toHaveLength(14)
+    expect(config.stats.find(r => r.stat === 'strength')).toMatchObject({ minimum: 1500, weight: 5 })
+    expect(config.exo).toMatchObject({ onlyOnRing: true, maxCount: 3 })
+    expect(config.dracorunes).toBe(true)
+    expect(config.passives).toBe('off')
+  })
+
+  it('reject an order code mixed with goals, and goals the Forge drops', () => {
+    const base: Scenario = { id: 'x', group: 'edge', tier: 'full', title: 'x', class: 'iop', level: 200 }
+    expect(() => scenarioOrder({ ...base, order: SCENARIOS.find(s => s.order)!.order, goals: [['ap', 12]] })).toThrow(/order code/)
+    expect(() => scenarioOrder({ ...base, order: 'f1.nope' })).toThrow(/not a valid/)
+    expect(() => scenarioOrder(base)).toThrow(/goals or an order code/)
+    expect(() => orderConfig({ ...base, goals: [['ap', 0, { w: 0 }]] })).toThrow(/dropped ap/)
+  })
+})
+
+describe('goalsFor (Explore builds)', () => {
+  const stats = (s: Record<string, number>) => s as unknown as StatBlock
+  it('keeps AP/MP/Range, 95% of HP and main characteristics, PvP resistances', () => {
+    const goals = goalsFor(stats({ ap: 12, mp: 6, range: 2, maxHp: 5000, agility: 1200, chance: 700, strength: 100, critChance: 60, neutralResPercent: 40, earthResPercent: 40, fireResPercent: 40, waterResPercent: 30, airResPercent: 30 }))
+    expect(goals).toContainEqual(['ap', 12, 3, 12])
+    expect(goals).toContainEqual(['range', 2, 2, 6])
+    expect(goals).toContainEqual(['maxHp', 4750])
+    expect(goals).toContainEqual(['agility', 1140, 3])
+    expect(goals).toContainEqual(['chance', 665, 3])
+    expect(goals.some(g => g[0] === 'strength')).toBe(false)
+    expect(goals).toContainEqual(['critChance', 55])
+    expect(goals).toContainEqual(['waterResPercent', 27, 2, 50])
+  })
+  it('leaves resistances out of PvM builds and lock that only comes from Agility', () => {
+    const goals = goalsFor(stats({ ap: 12, mp: 6, maxHp: 4000, agility: 1000, lock: 150, neutralResPercent: 10 }))
+    expect(goals.some(g => g[0].endsWith('ResPercent'))).toBe(false)
+    expect(goals.some(g => g[0] === 'lock')).toBe(false)
+    expect(goals.some(g => g[0] === 'range')).toBe(false)
+  })
+})
+
+const build = (score: number, valid: boolean, met: number) => ({ score, valid, met, total: 5, stats: {}, items: [], exo: {}, runes: {} })
+const seed = (n: number, score: number, valid = true, met = 5, firstValid: number | null = 20): SeedResult => ({
+  seed: n, best: build(score, valid, met), validScore: valid ? score : null, firstValid: firstValid == null ? null : { generation: firstValid, ms: 100 },
+  checkpoints: [], ms: { init: 1, search: 2, total: 3 }, evaluations: 10, topScores: [score], reference: null, verifyErrors: [],
+})
+const scenario = (id: string, seeds: SeedResult[]): ScenarioResult => ({ id, group: 'pvm-meta', tier: 'quick', title: id, class: 'iop', level: 200, seeds })
+const benchRun = (scenarios: ScenarioResult[], over: Partial<BenchRun> = {}): BenchRun => ({
+  tier: 'quick', pin: { gameVersion: '3.8.2.5', commit: 'a'.repeat(40) }, generations: 150, date: '2026-12-08', engine: 'b'.repeat(40), scenarios, ...over,
+})
+
+describe('compare', () => {
+  it('ranks validity first, then minimums met, then score', () => {
+    expect(rankSeed(seed(1, 10, true), seed(1, 9_000, false, 4))).toBe(1)
+    expect(rankSeed(seed(1, -500, false, 4), seed(1, 100, false, 3))).toBe(1)
+    expect(rankSeed(seed(1, 100), seed(1, 101))).toBe(-1)
+    expect(rankSeed(seed(1, 100), seed(1, 100 + 1e-9))).toBe(0)
+  })
+
+  it('calls a scenario worse when any seed is worse, even if another improved', () => {
+    const base = scenario('a', [seed(1, 100), seed(2, 100)])
+    expect(compareScenario(scenario('a', [seed(1, 120), seed(2, 99)]), base).verdict).toBe('worse')
+    expect(compareScenario(scenario('a', [seed(1, 120), seed(2, 100)]), base).verdict).toBe('better')
+    expect(compareScenario(scenario('a', [seed(1, 100), seed(2, 100)]), base).verdict).toBe('equal')
+    expect(compareScenario(scenario('a', [seed(1, 100)]), undefined).verdict).toBe('new')
+  })
+
+  it('notes lost validity and a slower first valid build', () => {
+    const d = compareScenario(scenario('a', [seed(1, 50, false, 4, null), seed(2, 100, true, 5, 35)]), scenario('a', [seed(1, 100), seed(2, 100, true, 5, 20)]))
+    expect(d.seeds[0]).toMatchObject({ verdict: 'worse', validity: 'lost', met: -1 })
+    expect(d.notes).toContain('seed 1: no longer meets every minimum')
+    expect(d.notes).toContain('seed 2: first valid build 15 generations later')
+  })
+
+  it('fails on a build that does not verify', () => {
+    const bad = seed(1, 100)
+    bad.verifyErrors = ['score drift']
+    const c = compareRuns(benchRun([scenario('a', [bad])]), benchRun([scenario('a', [seed(1, 100)])]))
+    expect(c.counts.broken).toBe(1)
+    expect(failed(c)).toBe(true)
+  })
+
+  it('refuses to compare against another data pin or budget', () => {
+    const cur = benchRun([scenario('a', [seed(1, 100)])])
+    expect(compareRuns(cur, benchRun([scenario('a', [seed(1, 200)])], { generations: 300 })).mismatch).toMatch(/300 generations/)
+    const other = compareRuns(cur, benchRun([], { pin: { gameVersion: '3.8.2.4', commit: 'c'.repeat(40) } }))
+    expect(other.mismatch).toMatch(/3\.8\.2\.4/)
+    expect(failed(other)).toBe(true)
+    expect(other.counts.new).toBe(1)
+  })
+
+  it('lists baseline scenarios a full run skipped, not a filtered one', () => {
+    const base = benchRun([scenario('a', [seed(1, 1)]), scenario('b', [seed(1, 1)])])
+    expect(compareRuns(benchRun([scenario('a', [seed(1, 1)])]), base).missing).toEqual(['b'])
+    expect(compareRuns(benchRun([scenario('a', [seed(1, 1)])]), base, { partial: true }).missing).toEqual([])
+    expect(failed(compareRuns(benchRun([scenario('a', [seed(1, 1)])]), base))).toBe(false)
+  })
+
+  it('updates only the scenarios a filtered run covered', () => {
+    const base = benchRun([scenario('a', [seed(1, 1)]), scenario('b', [seed(1, 1)])])
+    const merged = mergeBaseline(benchRun([scenario('a', [seed(1, 5)])]), base, true)
+    expect(merged.scenarios.map(s => [s.id, s.seeds[0].best!.score])).toEqual([['b', 1], ['a', 5]])
+    expect(mergeBaseline(benchRun([scenario('a', [seed(1, 5)])]), base, false).scenarios).toHaveLength(1)
+  })
+})
+
+describe('results', () => {
+  const names = new Map([[100, 'Gelano'], [200, 'Ochre Dofus']])
+  it('names items and resolves Dracorune variants to the real item', () => {
+    const b = toBuild(
+      { score: 1, meetsRequired: true, requirementsMet: 2, requirementsTotal: 2, equipped: { dofus1: 200, ring1: 900001 }, exo: { ring1: 'ap' }, runes: { ring1: { stat: 'Critical Damage', value: 8 } }, stats: { ap: 12 } },
+      names, { 900001: { realId: 100, rune: { kind: 'element', from: 'earth', to: 'air' } } },
+    )
+    expect(b.items).toEqual([{ slot: 'ring1', id: 100, name: 'Gelano', dracorune: 'Earth→Air' }, { slot: 'dofus1', id: 200, name: 'Ochre Dofus' }])
+    expect(b.runes).toEqual({ ring1: '8 Critical Damage' })
+  })
+  it('labels every Dracorune kind', () => {
+    expect(dracoruneLabel({ kind: 'ebony' })).toBe('Ebony')
+    expect(dracoruneLabel({ kind: 'ivory', from: 'fire', to: 'water' })).toBe('Ivory Fire→Water')
+  })
+  it('keeps the valid score apart from the best one', () => {
+    const raw: RawRun = {
+      id: 'a', seed: 1, initMs: 1.4, searchMs: 2.6, totalMs: 3.5, evaluations: 9, firstValid: null, checkpoints: [{ generation: 10, ms: 5.5, bestScore: -3, bestValidScore: null, requirementsMet: 1 }],
+      best: { score: -3, meetsRequired: false, requirementsMet: 1, requirementsTotal: 2, equipped: {}, exo: {}, runes: {}, stats: {} }, bestValid: null, topScores: [-3], reference: null, verifyErrors: [],
+    }
+    const r = toSeedResult(raw, names, {})
+    expect(r.validScore).toBeNull()
+    expect(r.best?.score).toBe(-3)
+    expect(r.ms).toEqual({ init: 1, search: 3, total: 4 })
+    expect(r.checkpoints[0]).toEqual({ generation: 10, ms: 6, score: -3, validScore: null, met: 1 })
+  })
+})
+
+describe('report', () => {
+  it('medians', () => {
+    expect(median([])).toBeNull()
+    expect(median([3, 1, 2])).toBe(2)
+    expect(median([4, 1, 2, 3])).toBe(2.5)
+  })
+  it('renders one table per group with the verdict and the best builds', () => {
+    const run = benchRun([scenario('pvm-a', [seed(1, 1200)])])
+    const md = renderReport(run, compareRuns(run, benchRun([scenario('pvm-a', [seed(1, 1000)])])))
+    expect(md).toContain('## PvM meta (stats mode)')
+    expect(md).toContain('| `pvm-a` | pvm-a | 1/1 | 1,200 (+200) | 5/5 | 20 |')
+    expect(md).toContain('🟢 better')
+    expect(md).toContain('**1 better · 0 equal · 0 worse · 0 broken · 0 new**')
+    expect(md).toContain('<summary><code>pvm-a</code>')
+  })
+  it('warns instead of comparing against a mismatched baseline', () => {
+    const run = benchRun([scenario('a', [seed(1, 1)])])
+    expect(renderReport(run, compareRuns(run, benchRun([], { generations: 300 })))).toContain('⚠️ Not compared')
+  })
+})
