@@ -6,7 +6,7 @@ for every engine change: does the Forge find builds at least as good as
 before, on the same orders and the same game data?
 
 ```sh
-pnpm bench:forge                        # quick tier: 15 scenarios, 1 seed (CI: PRs and pushes to dev)
+pnpm bench:forge                        # quick tier: 15 scenarios, 1 seed (CI runs it on PRs)
 pnpm bench:forge:full                   # every scenario, 3 seeds (before a release; 1–3 h)
 pnpm bench:forge --only pvp-meta        # a group, scenario ids or id prefixes (repeatable)
 pnpm bench:forge --list                 # what a tier runs

@@ -4,22 +4,11 @@ name: Forge bench
 # can change what the Forge finds: the engine, the order it is given or the
 # bench itself. It fails when a scenario's best build gets worse than the
 # committed baseline. The full tier runs locally before a release, or here
-# by hand (Run workflow → full). Also runs after every push to dev.
+# by hand (Run workflow → full). No push trigger: the run is deterministic,
+# so the PR into dev and the release PR into main already measure each change.
 on:
   pull_request:
     branches: [main, dev]
-    paths:
-      - 'rust-optimizer/**'
-      - 'src/features/optimizer/**'
-      - 'src/engine/**'
-      - 'src/workers/optimizer.worker.ts'
-      - 'bench/**'
-      - 'tsconfig.bench.json'
-      - '.github/workflows/forge-bench.yml'
-  # Also after every merge into dev, so a regression that slipped past a PR
-  # (or came in a direct push) still shows up.
-  push:
-    branches: [dev]
     paths:
       - 'rust-optimizer/**'
       - 'src/features/optimizer/**'
