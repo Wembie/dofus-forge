@@ -30,7 +30,7 @@ export function MyBuildsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const tab: MyBuildsTab = tabParam === 'bookmarked' || tabParam === 'collections' ? tabParam : 'mine'
-  const setTab = (next: MyBuildsTab) => setSearchParams(next === 'mine' ? {} : { tab: next }, { replace: true })
+  const setTab = (next: MyBuildsTab) => setSearchParams(next === 'mine' ? {} : { tab: next }, { replace: true, preventScrollReset: true })
 
   const [builds, setBuilds]         = useState<MyBuildRow[]>([])
   const [loading, setLoading]       = useState(true)
