@@ -24,10 +24,11 @@ function row(s: ScenarioResult, d: ScenarioDelta | undefined): string {
   const met = s.seeds.map(r => r.best ? r.best.met : null)
   const total = s.seeds.find(r => r.best)?.best?.total ?? 0
   const scoreDelta = median((d?.seeds ?? []).map(x => x.score).filter((v): v is number => v != null))
-  const firstValid = median(s.seeds.map(r => r.firstValid?.generation).filter((v): v is number => v != null))
+  const firstValid = median(s.seeds.map(r => r.firstValid?.temper ? null : r.firstValid?.generation).filter((v): v is number => v != null))
+  const temperOnly = firstValid == null && s.seeds.some(r => r.firstValid?.temper)
   const time = median(s.seeds.map(r => r.ms.total)) ?? 0
   const ref = s.seeds[0]?.reference?.build
-  return `| \`${s.id}\` | ${s.title} | ${valid}/${s.seeds.length} | ${num(median(scores))}${signed(scoreDelta)} | ${met.map(m => m ?? '—').join(' · ')}/${total} | ${num(firstValid)} | ${seconds(time)} | ${ref ? `${num(ref.score)}${ref.valid ? ' ✓' : ` (${ref.met}/${ref.total})`}` : ''} | ${d ? ICON[d.verdict] : ''} |`
+  return `| \`${s.id}\` | ${s.title} | ${valid}/${s.seeds.length} | ${num(median(scores))}${signed(scoreDelta)} | ${met.map(m => m ?? '—').join(' · ')}/${total} | ${temperOnly ? 'temper' : num(firstValid)} | ${seconds(time)} | ${ref ? `${num(ref.score)}${ref.valid ? ' ✓' : ` (${ref.met}/${ref.total})`}` : ''} | ${d ? ICON[d.verdict] : ''} |`
 }
 
 function buildLines(b: Build): string[] {
@@ -48,7 +49,7 @@ export function renderReport(run: BenchRun, comparison: Comparison): string {
       ? `> ⚠️ Not compared: ${comparison.mismatch}. Regenerate the baseline (\`pnpm bench:forge --tier ${run.tier} --update\`).`
       : `**${c.better} better · ${c.equal} equal · ${c.worse} worse · ${c.broken} broken · ${c.new} new**${comparison.missing.length ? ` · not run: ${comparison.missing.join(', ')}` : ''}`,
     '',
-    'Score: median over seeds (Δ vs baseline). Minimums: met per seed / total. First valid: generation of the first build meeting every minimum. Time: wall clock on this machine (not compared). Explore: the real build scored with the same order.',
+    'Score: median over seeds (Δ vs baseline). Minimums: met per seed / total. First valid: generation of the first build meeting every minimum ("temper" when only the final temper found one). Time: wall clock on this machine (not compared). Explore: the real build scored with the same order.',
   ]
   for (const group of Object.keys(GROUPS) as Group[]) {
     const list = run.scenarios.filter(s => s.group === group)

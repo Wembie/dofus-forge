@@ -173,6 +173,11 @@ fn run_seed(input: &Input, seed: u64) -> Value {
         }
     }
     let m = merged(&forges);
+    // A build that first meets every minimum during the final temper has no
+    // generation of its own: report the budget and flag it.
+    if first_valid.is_none() && m.best_valid.is_some() {
+        first_valid = Some(json!({ "generation": budget, "ms": total_ms, "temper": true }));
+    }
     let mut finals: Vec<BuildResult> = forges.iter().flat_map(Forge::results).collect();
     finals.sort_by(|a, b| b.score.total_cmp(&a.score));
     let reference = input.reference.as_ref().map(|equipped| {

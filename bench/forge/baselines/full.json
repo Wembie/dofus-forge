@@ -5,8 +5,8 @@
   "commit": "1ac658bfdd3e7a17aae725a7e76ecc54307302d3"
  },
  "generations": 300,
- "date": "2026-12-09T18:02:17.739Z",
- "engine": "5c6d1d6a4a7503ffae46ceab0156ebe810545cbd",
+ "date": "2026-12-10T14:22:39.849Z",
+ "engine": "d1d76e17759fbf2e11b0334d8454869359e0b369",
  "scenarios": [
   {
    "id": "pvm-air-mono",
@@ -13698,41 +13698,45 @@
       }
      },
      "validScore": 1246,
-     "firstValid": null,
+     "firstValid": {
+      "generation": 300,
+      "ms": 52968,
+      "temper": true
+     },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 978,
+       "ms": 1144,
        "score": -1475,
        "validScore": null,
        "met": 11
       },
       {
        "generation": 50,
-       "ms": 3960,
+       "ms": 12266,
        "score": -105,
        "validScore": null,
        "met": 13
       },
       {
        "generation": 150,
-       "ms": 12235,
+       "ms": 30425,
        "score": -60,
        "validScore": null,
        "met": 12
       },
       {
        "generation": 300,
-       "ms": 24411,
+       "ms": 45218,
        "score": -45,
        "validScore": null,
        "met": 13
       }
      ],
      "ms": {
-      "init": 424,
-      "search": 24434,
-      "total": 32229
+      "init": 482,
+      "search": 45245,
+      "total": 52968
      },
      "evaluations": 30902174,
      "topScores": [
@@ -13877,37 +13881,37 @@
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 1239,
+       "ms": 1151,
        "score": -1260,
        "validScore": null,
        "met": 8
       },
       {
        "generation": 50,
-       "ms": 5318,
+       "ms": 4596,
        "score": -295,
        "validScore": null,
        "met": 10
       },
       {
        "generation": 150,
-       "ms": 16047,
+       "ms": 14046,
        "score": -165,
        "validScore": null,
        "met": 13
       },
       {
        "generation": 300,
-       "ms": 31050,
+       "ms": 30422,
        "score": -60,
        "validScore": null,
        "met": 13
       }
      ],
      "ms": {
-      "init": 511,
-      "search": 31070,
-      "total": 38482
+      "init": 485,
+      "search": 30446,
+      "total": 39968
      },
      "evaluations": 30953088,
      "topScores": [
@@ -14052,37 +14056,37 @@
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 1275,
+       "ms": 1564,
        "score": -1865,
        "validScore": null,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 5192,
+       "ms": 6023,
        "score": -200,
        "validScore": null,
        "met": 13
       },
       {
        "generation": 150,
-       "ms": 15808,
+       "ms": 17645,
        "score": -200,
        "validScore": null,
        "met": 13
       },
       {
        "generation": 300,
-       "ms": 30587,
+       "ms": 31397,
        "score": -200,
        "validScore": null,
        "met": 13
       }
      ],
      "ms": {
-      "init": 532,
-      "search": 30610,
-      "total": 37043
+      "init": 556,
+      "search": 31420,
+      "total": 38764
      },
      "evaluations": 31161256,
      "topScores": [
