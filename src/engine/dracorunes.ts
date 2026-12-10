@@ -96,6 +96,22 @@ export function transformDracorune(item: AppItem, runes: Record<string, number>,
   })
 }
 
+/**
+ * Every stat a line of `stat` can end up as on an item under `rune`: itself,
+ * the converted stat when the rune moves it, or the Power and Damage an Ebony
+ * turns characteristics and elemental damage into. Adding a rune to `stat`
+ * changes nothing outside this list, so a caller that only cares about some
+ * stats can skip the conversion when none of these is one of them.
+ */
+export function dracoruneTouches(stat: string, rune: Dracorune): string[] {
+  if (rune.kind === 'ebony') return [stat, 'Power', 'Damage']
+  const names = (el: ResistanceElement) => rune.kind === 'ivory'
+    ? [`${PREFIX[el]} Resistance`, `% ${PREFIX[el]} Resistance`]
+    : [CHARACTERISTIC[el as Element], ...damageNames(el as Element)]
+  const index = names(rune.from).indexOf(stat)
+  return index >= 0 ? [stat, names(rune.to)[index]] : [stat]
+}
+
 /** The Dracorune item (air/water/earth/fire/ivory/ebony) a conversion actually
  * applies — the destination element for an 'element' conversion, its own kind otherwise. */
 export function dracoruneShownKind(rune: Dracorune): keyof typeof DRACORUNE_IDS {

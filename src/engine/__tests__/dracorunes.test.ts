@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { AppItem, AppEffect } from '../../data/loaders.ts'
-import { combinedEffects, dracoruneIssue, transformDracorune } from '../dracorunes.ts'
+import { combinedEffects, dracoruneIssue, dracoruneTouches, transformDracorune, type Dracorune } from '../dracorunes.ts'
+import { dracoruneOptions, ALL_DRACORUNE_KINDS } from '../../features/optimizer/dracoCatalog.ts'
+import { TRANSCENDENCE } from '../../features/equipment/transcendence.ts'
 
 const effect = (stat: string, min: number, max = min): AppEffect => ({ stat, min, max })
 const item = (effects: AppEffect[], extra: Partial<AppItem> = {}): AppItem => ({ ankama_id: 1, name: 'Fixture', slot: 'hat', level: 200, type: 'Hat', effects, set_id: null, image_url: null, ...extra })
@@ -87,5 +89,48 @@ describe('Dracorunas (pure engine functions)', () => {
   it('matches the exact examples supplied in the official devblog', () => {
     expect(transformDracorune(item([effect('Strength', 100), effect('Chance', 50), effect('Earth Damage', 10), effect('Water Damage', 5)]), {}, { kind: 'ebony' })).toEqual([effect('Power', 70), effect('Damage', 7)])
     expect(transformDracorune(item([effect('Strength', 100), effect('Chance', 100), effect('Agility', -100)]), {}, { kind: 'ebony' })).toEqual([effect('Agility', -100), effect('Power', 70)])
+  })
+})
+
+describe('dracoruneTouches', () => {
+  it('names the stat itself, its converted stat, or the Power and Damage an Ebony makes', () => {
+    expect(dracoruneTouches('Strength', { kind: 'element', from: 'earth', to: 'air' })).toEqual(['Strength', 'Agility'])
+    expect(dracoruneTouches('Earth damage', { kind: 'element', from: 'earth', to: 'fire' })).toEqual(['Earth damage', 'Fire damage'])
+    expect(dracoruneTouches('% Water Resistance', { kind: 'ivory', from: 'water', to: 'neutral' })).toEqual(['% Water Resistance', '% Neutral Resistance'])
+    expect(dracoruneTouches('Vitality', { kind: 'element', from: 'earth', to: 'air' })).toEqual(['Vitality'])
+    expect(dracoruneTouches('Chance', { kind: 'ebony' })).toEqual(['Chance', 'Power', 'Damage'])
+  })
+
+  // The Forge skips a transcendence rune whose touched stats the order does
+  // not read, without converting: that is only exact if the rune never moves
+  // any other stat. Check it on every conversion and every rune.
+  it('covers every stat a transcendence rune changes under any conversion', () => {
+    const sum = (rows: AppEffect[]) => {
+      const out = new Map<string, number>()
+      for (const e of rows) out.set(e.stat, (out.get(e.stat) ?? 0) + e.min + e.max)
+      return out
+    }
+    const pieces = [
+      item([effect('Strength', 60, 80), effect('Earth Damage', 10), effect('% Fire Resistance', 5), effect('Fire Resistance', -10), effect('Vitality', 300)]),
+      item([effect('Agility', 40), effect('Air damage', 8), effect('Chance', 30), effect('Water Damage', 6), effect('% Neutral Resistance', 7), effect('Power', 15)], { slot: 'ring' }),
+      item([{ ...effect('Earth damage', 10, 20), effect_id: 194 }, effect('Intelligence', 50), effect('Fire Damage', 9), effect('Damage', 4)], { slot: 'weapon' }),
+    ]
+    let checked = 0
+    for (const piece of pieces) {
+      for (const rune of dracoruneOptions(ALL_DRACORUNE_KINDS) as Dracorune[]) {
+        const before = transformDracorune(piece, {}, rune)
+        if (!before) continue
+        for (const row of TRANSCENDENCE) {
+          const after = transformDracorune(piece, { [`exo:${row.stat}`]: row.ranks[2] }, rune)
+          if (!after) continue
+          const a = sum(before), b = sum(after), touched = dracoruneTouches(row.stat, rune)
+          for (const stat of new Set([...a.keys(), ...b.keys()])) {
+            if ((a.get(stat) ?? 0) !== (b.get(stat) ?? 0)) expect(touched, `${row.stat} under ${JSON.stringify(rune)} moved ${stat}`).toContain(stat)
+          }
+          checked++
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(500)
   })
 })

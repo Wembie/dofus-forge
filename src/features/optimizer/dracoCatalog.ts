@@ -6,7 +6,7 @@ import { TRANSCENDENCE, bestRank } from '@/features/equipment/transcendence.ts'
 import { RUNE_WEIGHT } from '@/features/equipment/runeRules.ts'
 import { itemStatEffects } from '@/engine/stats.ts'
 import { STAT_MAP } from '@/engine/statMap.ts'
-import { ELEMENTS, transformDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
+import { ELEMENTS, dracoruneTouches, transformDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
 import { effectCaps } from '@/engine/statCaps.ts'
 import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 
@@ -79,6 +79,10 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
       const trans = new Map<string, ForgeRune>(), pro = new Map<string, ForgeRune>()
       const forgeRunes: ForgeRune[] = [], forgePro: ForgeRune[] = []
       for (const source of runes) {
+        // Most of an item's ~35 transcendence runes add a stat the order does
+        // not read; the full conversion below would only find that out after
+        // the fact. Same outcome, without the work.
+        if (!dracoruneTouches(source.stat, rune).some(relevant)) continue
         const after = transformDracorune(item, { [`exo:${source.stat}`]: source.value }, rune)
         if (!after) continue
         const delta = difference(item, effects, after)
