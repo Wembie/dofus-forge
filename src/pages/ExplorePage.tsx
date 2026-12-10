@@ -236,7 +236,7 @@ export function ExplorePage() {
         else out.delete(param)
       }
       return out
-    }, { replace: true })
+    }, { replace: true, preventScrollReset: true })
   }, [setParams])
 
   const [search, setSearch] = useState('')

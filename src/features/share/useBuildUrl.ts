@@ -75,7 +75,7 @@ export function useBuildUrl() {
       // Preserve the current language path (/es, /fr, /pt) — hardcoding
       // '/' here would silently bounce the user back to English on
       // every build mutation.
-      navigate(`${location.pathname}?${query.toString()}`, { replace: true })
+      navigate(`${location.pathname}?${query.toString()}`, { replace: true, preventScrollReset: true })
     })
   }, [navigate, location.search])
 }

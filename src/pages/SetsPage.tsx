@@ -58,7 +58,7 @@ export function SetsPage() {
         else out.delete(key)
       }
       return out
-    }, { replace: true })
+    }, { replace: true, preventScrollReset: true })
   }
   useEffect(() => {
     if (!hydrated || query === (params.get('q') ?? '')) return

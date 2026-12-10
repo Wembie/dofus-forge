@@ -166,7 +166,7 @@ function BuilderContent() {
     // useBuildUrl skips updating the URL once selectedClass is null (nothing
     // to encode), so without this the old ?b=... stays stuck in the address
     // bar even though the build itself was reset.
-    navigate(routerLocation.pathname, { replace: true })
+    navigate(routerLocation.pathname, { replace: true, preventScrollReset: true })
   }
 
   const navToLangPath = (path: string) => {

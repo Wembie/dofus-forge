@@ -1,5 +1,5 @@
 import { Suspense, lazy, useContext, useEffect, useState, type ReactNode } from 'react'
-import { Links, Outlet, Scripts, isRouteErrorResponse, useLocation, useRouteError, Link } from 'react-router'
+import { Links, Outlet, ScrollRestoration, Scripts, isRouteErrorResponse, useLocation, useRouteError, Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import stylesheet from './index.css?url'
 import { Toaster } from './components/Toaster.tsx'
@@ -244,6 +244,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <body>
         <a href="#main-content" className="skip-link">Skip to main content</a>
         {children}
+        {/* New pages open at the top; back/forward returns to where the reader was. */}
+        <ScrollRestoration />
         <Scripts />
       </body>
     </html>
