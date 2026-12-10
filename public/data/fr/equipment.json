@@ -219379,20 +219379,20 @@
       },
       {
         "stat": "% Résistance Feu",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
         "stat": "Dommage",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "Vitalité",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -219415,20 +219415,20 @@
       },
       {
         "stat": "% Résistance Feu",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
         "stat": "Vitalité",
-        "min": 6,
-        "max": 10,
+        "min": 10,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Initiative",
-        "min": 51,
-        "max": 100,
+        "min": 100,
+        "max": 0,
         "effect_id": 24
       }
     ],
@@ -219445,20 +219445,20 @@
     "effects": [
       {
         "stat": "Initiative",
-        "min": 51,
-        "max": 100,
+        "min": 100,
+        "max": 0,
         "effect_id": 24
       },
       {
         "stat": "Puissance",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "% Résistance Feu",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
@@ -219505,14 +219505,14 @@
       },
       {
         "stat": "% Résistance Air",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Dommage",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       },
       {
@@ -219547,20 +219547,20 @@
       },
       {
         "stat": "% Résistance Air",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Vitalité",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Fuite",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 59
       }
     ],
@@ -219583,20 +219583,20 @@
       },
       {
         "stat": "% Résistance Air",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Puissance",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Fuite",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 59
       },
       {
@@ -219637,14 +219637,14 @@
       },
       {
         "stat": "% Résistance Terre",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Vitalité",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -219661,8 +219661,8 @@
       },
       {
         "stat": "Tacle",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 26
       }
     ],
@@ -219685,20 +219685,20 @@
       },
       {
         "stat": "% Résistance Terre",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Vitalité",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Dommage",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       }
     ],
@@ -219721,20 +219721,20 @@
       },
       {
         "stat": "% Résistance Terre",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Puissance",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Tacle",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 26
       },
       {
@@ -219763,26 +219763,26 @@
     "effects": [
       {
         "stat": "Résistance Terre",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 15
       },
       {
         "stat": "Résistance Feu",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 14
       },
       {
         "stat": "Résistance Eau",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 82
       },
       {
         "stat": "Résistance Air",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 60
       },
       {
@@ -219805,44 +219805,44 @@
     "effects": [
       {
         "stat": "Sagesse",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 10
       },
       {
         "stat": "Dommage",
-        "min": 3,
-        "max": 5,
+        "min": 5,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "Résistance Terre",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 15
       },
       {
         "stat": "Résistance Feu",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 14
       },
       {
         "stat": "Résistance Eau",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 82
       },
       {
         "stat": "Résistance Air",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 60
       },
       {
         "stat": "Vitalité",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -219859,20 +219859,20 @@
     "effects": [
       {
         "stat": "Vitalité",
-        "min": 31,
-        "max": 40,
+        "min": 40,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Sagesse",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 10
       },
       {
         "stat": "Puissance",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 32
       },
       {
@@ -219919,14 +219919,14 @@
     "effects": [
       {
         "stat": "Dommage",
-        "min": 3,
-        "max": 5,
+        "min": 5,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "% Résistance Neutre",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -219979,20 +219979,20 @@
     "effects": [
       {
         "stat": "Vitalité",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Puissance",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "% Résistance Neutre",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -220039,20 +220039,20 @@
     "effects": [
       {
         "stat": "Puissance",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Dommage",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "% Résistance Neutre",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -220093,8 +220093,8 @@
       },
       {
         "stat": "Vitalité",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -220123,14 +220123,14 @@
       },
       {
         "stat": "% Résistance Eau",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "Vitalité",
-        "min": 41,
-        "max": 50,
+        "min": 50,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -220147,8 +220147,8 @@
       },
       {
         "stat": "% Critique",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 29
       }
     ],
@@ -220171,20 +220171,20 @@
       },
       {
         "stat": "% Résistance Eau",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "% Critique",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 29
       },
       {
         "stat": "Dommage",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 30
       }
     ],
@@ -220207,14 +220207,14 @@
       },
       {
         "stat": "% Résistance Eau",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "Vitalité",
-        "min": 41,
-        "max": 50,
+        "min": 50,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -220225,8 +220225,8 @@
       },
       {
         "stat": "Puissance",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 32
       }
     ],

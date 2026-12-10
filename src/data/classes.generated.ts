@@ -1,5 +1,5 @@
 // Generated from game breeds by scripts/fetch-spells.ts. Do not edit.
-export const GAME_CLASSES_VERSION = {"schema":1,"gameVersion":"3.8.2.5","channel":"dofus3"} as const
+export const GAME_CLASSES_VERSION = {"schema":1,"gameVersion":"3.8.4.8","channel":"dofus3"} as const
 export const GAME_CLASSES = [
   {
     "id": "cra",

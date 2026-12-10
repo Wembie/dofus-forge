@@ -5704,7 +5704,7 @@
     "set_id": null,
     "image_url": "/img/item/23002-128.png",
     "description": "Del dofus Esmeralda, del mismo color que un tofu enfermo, nació Aerafal. El dragón de los vientos debió de salir con vértigo de un huevo tan verde. El colmo, ¿no te parece?",
-    "ability": "Verde Esmeralda:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él. Los efectos se reducen a la mitad si el enemigo es una invocación."
+    "ability": "Verde Esmeralda:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él (acumulable 4 veces). Los efectos se reducen a la mitad si el enemigo es una invocación."
   },
   {
     "ankama_id": 739,
@@ -219019,7 +219019,7 @@
     "set_id": null,
     "image_url": "/img/item/23040-128.png",
     "description": "Dicen que un auténtico huevo de dragón puede reaparecer, intacto, después de una eclosión. Pero existen otros tipos de magia capaces de transformar trozos de cáscara en dofus... como el poder de la Fuente, vinculado a un poder en ciernes.",
-    "ability": "Dofus de la Fuente:\n• Cuando el portador tiene menos de un 50% de vida, gana un 30% de resistencias (2 turnos, 1 vez por combate)."
+    "ability": "Despertar de la Fuente:\n• Cuando el portador tiene menos de un 50% de vida, gana un 30% de resistencias (2 turnos, 1 vez por combate)."
   },
   {
     "ankama_id": 34612,
@@ -219379,20 +219379,20 @@
       },
       {
         "stat": "% resistencia al fuego",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
         "stat": "de daño",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "vitalidad",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -219415,20 +219415,20 @@
       },
       {
         "stat": "% resistencia al fuego",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
         "stat": "vitalidad",
-        "min": 6,
-        "max": 10,
+        "min": 10,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "iniciativa",
-        "min": 51,
-        "max": 100,
+        "min": 100,
+        "max": 0,
         "effect_id": 24
       }
     ],
@@ -219445,20 +219445,20 @@
     "effects": [
       {
         "stat": "iniciativa",
-        "min": 51,
-        "max": 100,
+        "min": 100,
+        "max": 0,
         "effect_id": 24
       },
       {
         "stat": "potencia (daños generales)",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "% resistencia al fuego",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
@@ -219505,14 +219505,14 @@
       },
       {
         "stat": "% resistencia al aire",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "de daño",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       },
       {
@@ -219547,20 +219547,20 @@
       },
       {
         "stat": "% resistencia al aire",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "vitalidad",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "huida",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 59
       }
     ],
@@ -219583,20 +219583,20 @@
       },
       {
         "stat": "% resistencia al aire",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "potencia (daños generales)",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "huida",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 59
       },
       {
@@ -219637,14 +219637,14 @@
       },
       {
         "stat": "% resistencia a la tierra",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "vitalidad",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -219661,8 +219661,8 @@
       },
       {
         "stat": "placaje",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 26
       }
     ],
@@ -219685,20 +219685,20 @@
       },
       {
         "stat": "% resistencia a la tierra",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "vitalidad",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "de daño",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       }
     ],
@@ -219721,20 +219721,20 @@
       },
       {
         "stat": "% resistencia a la tierra",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "potencia (daños generales)",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "placaje",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 26
       },
       {
@@ -219763,26 +219763,26 @@
     "effects": [
       {
         "stat": "de resistencia a la tierra",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 15
       },
       {
         "stat": "de resistencia al fuego",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 14
       },
       {
         "stat": "de resistencia al agua",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 82
       },
       {
         "stat": "de resistencia al aire",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 60
       },
       {
@@ -219805,44 +219805,44 @@
     "effects": [
       {
         "stat": "sabiduría",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 10
       },
       {
         "stat": "de daño",
-        "min": 3,
-        "max": 5,
+        "min": 5,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "de resistencia a la tierra",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 15
       },
       {
         "stat": "de resistencia al fuego",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 14
       },
       {
         "stat": "de resistencia al agua",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 82
       },
       {
         "stat": "de resistencia al aire",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 60
       },
       {
         "stat": "vitalidad",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -219859,20 +219859,20 @@
     "effects": [
       {
         "stat": "vitalidad",
-        "min": 31,
-        "max": 40,
+        "min": 40,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "sabiduría",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 10
       },
       {
         "stat": "potencia (daños generales)",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 32
       },
       {
@@ -219919,14 +219919,14 @@
     "effects": [
       {
         "stat": "de daño",
-        "min": 3,
-        "max": 5,
+        "min": 5,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "% resistencia neutral",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -219979,20 +219979,20 @@
     "effects": [
       {
         "stat": "vitalidad",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "potencia (daños generales)",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "% resistencia neutral",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -220039,20 +220039,20 @@
     "effects": [
       {
         "stat": "potencia (daños generales)",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "de daño",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "% resistencia neutral",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -220093,8 +220093,8 @@
       },
       {
         "stat": "vitalidad",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -220123,14 +220123,14 @@
       },
       {
         "stat": "% resistencia al agua",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "vitalidad",
-        "min": 41,
-        "max": 50,
+        "min": 50,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -220147,8 +220147,8 @@
       },
       {
         "stat": "% crítico",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 29
       }
     ],
@@ -220171,20 +220171,20 @@
       },
       {
         "stat": "% resistencia al agua",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "% crítico",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 29
       },
       {
         "stat": "de daño",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 30
       }
     ],
@@ -220207,14 +220207,14 @@
       },
       {
         "stat": "% resistencia al agua",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "vitalidad",
-        "min": 41,
-        "max": 50,
+        "min": 50,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -220225,8 +220225,8 @@
       },
       {
         "stat": "potencia (daños generales)",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 32
       }
     ],
@@ -220322,7 +220322,7 @@
     ],
     "set_id": 1119,
     "image_url": "/img/item/10371-128.png",
-    "description": "[!] La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume."
+    "description": "La ira es como un incendio descontrolado: si no la controlas, te consume."
   },
   {
     "ankama_id": 34738,
@@ -220832,7 +220832,7 @@
     ],
     "set_id": 1121,
     "image_url": "/img/item/1344-128.png",
-    "description": "[!] Le plus lourd fardeau, c'est d'exister sans vivre."
+    "description": "La carga más pesada es existir sin vivir."
   },
   {
     "ankama_id": 34744,
@@ -221390,7 +221390,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/1346-128.png",
-    "description": "[!] « Le thé doit être amer comme la vie, mousseux comme l'amour et sucré comme la mort. »\n\n— un Bellaphone de la nécropole Ébène"
+    "description": "«El té debe ser amargo como la vida, espumoso como el amor y dulce como la muerte.»\n\n— un belíade de la necrópolis ébano"
   },
   {
     "ankama_id": 34750,
@@ -221654,7 +221654,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/11391-128.png",
-    "description": "[!] « Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu'elle répondit à l'appel du dragon turquoise, Aguabrial."
+    "description": "«Proteger el lago sagrado». Esa fue la misión que se le encomendó a Tiama cuando respondió a la llamada del dragón turquesa, Aguabrial."
   },
   {
     "ankama_id": 34753,
@@ -221738,7 +221738,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/10373-128.png",
-    "description": "[!] Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées."
+    "description": "Al principio, seis dragones primordiales depositaron sus dofus en el Mundo de los Diez y crearon así la Fuente. Esta isla rocosa, semejante a un huevo de dragón roto, es un santuario de jardines colgantes y manglares. En su corazón, seis ríos de wakfu líquido, uno por cada dofus, confluyen en un lago central y arrastran consigo fragmentos de cáscaras encantadas."
   },
   {
     "ankama_id": 34754,

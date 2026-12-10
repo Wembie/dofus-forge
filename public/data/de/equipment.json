@@ -5704,7 +5704,7 @@
     "set_id": null,
     "image_url": "/img/item/23002-128.png",
     "description": "Der Smaragd-Dofus hat die gleiche Farbe wie ein kranker Tofu und gebar Aerafal. Als er aus einem derart grünen Ei schlüpfte, war der Drache der Winde bestimmt flugkrank. Der Gipfel der Seltsamkeit, nicht wahr?",
-    "ability": "Smaragdgrün:\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Reichweite 100 % seiner Stufe als Schild. Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
+    "ability": "Smaragdgrün:\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Nahkampfentfernung 100 % seiner Stufe als Schildpunkte (4 Mal kumulierbar). Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
   },
   {
     "ankama_id": 739,
@@ -219019,7 +219019,7 @@
     "set_id": null,
     "image_url": "/img/item/23040-128.png",
     "description": "Es heißt, ein authentisches Drachenei könne nach dem Ausschlüpfen wieder erscheinen, und zwar intakt. Aber es gibt andere Arten der Magie, die Schalenstücke in Dofus verwandeln können ... wie zum Beispiel die Macht der Quelle, die mit einer Entstehungskraft in Verbindung gebracht wird.",
-    "ability": "Dofus der Quelle:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf)."
+    "ability": "Erwachen der Quelle:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf)."
   },
   {
     "ankama_id": 34612,
@@ -219379,20 +219379,20 @@
       },
       {
         "stat": "% Feuerresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
         "stat": "Schaden",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "Vitalität",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -219415,20 +219415,20 @@
       },
       {
         "stat": "% Feuerresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
         "stat": "Vitalität",
-        "min": 6,
-        "max": 10,
+        "min": 10,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Initiative",
-        "min": 51,
-        "max": 100,
+        "min": 100,
+        "max": 0,
         "effect_id": 24
       }
     ],
@@ -219445,20 +219445,20 @@
     "effects": [
       {
         "stat": "Initiative",
-        "min": 51,
-        "max": 100,
+        "min": 100,
+        "max": 0,
         "effect_id": 24
       },
       {
         "stat": "Schlagkraft",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "% Feuerresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
@@ -219505,14 +219505,14 @@
       },
       {
         "stat": "% Luftresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Schaden",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       },
       {
@@ -219530,7 +219530,7 @@
     ],
     "set_id": 1114,
     "image_url": "/img/item/17720-128.png",
-    "description": "Wyvern sind Kreaturen mit großen, seidigen Schwingen. Ihre Federn sind das Erbe des Smaragd-Drachen, Aerafal."
+    "description": "Tatzephyrwürmer sind Kreaturen mit großen, seidigen Schwingen. Ihre Federn sind das Erbe des Smaragd-Drachen, Aerafal."
   },
   {
     "ankama_id": 34723,
@@ -219547,20 +219547,20 @@
       },
       {
         "stat": "% Luftresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Vitalität",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Ausweichen",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 59
       }
     ],
@@ -219583,20 +219583,20 @@
       },
       {
         "stat": "% Luftresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Schlagkraft",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Ausweichen",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 59
       },
       {
@@ -219614,7 +219614,7 @@
     ],
     "set_id": 1114,
     "image_url": "/img/item/5113-128.png",
-    "description": "Die Wyvern haben messerscharfe Federn entwickelt, um sich verteidigen zu können.",
+    "description": "Die Tatzephyrwürmer haben messerscharfe Federn entwickelt, um sich verteidigen zu können.",
     "ap_cost": 3,
     "crit_chance": 20,
     "crit_bonus": 10,
@@ -219637,14 +219637,14 @@
       },
       {
         "stat": "% Erdresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Vitalität",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -219661,8 +219661,8 @@
       },
       {
         "stat": "Blocken",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 26
       }
     ],
@@ -219685,20 +219685,20 @@
       },
       {
         "stat": "% Erdresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Vitalität",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Schaden",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       }
     ],
@@ -219721,20 +219721,20 @@
       },
       {
         "stat": "% Erdresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Schlagkraft",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Blocken",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 26
       },
       {
@@ -219763,26 +219763,26 @@
     "effects": [
       {
         "stat": "Resistenz gegen Erdschaden",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 15
       },
       {
         "stat": "Resistenz gegen Feuerschaden",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 14
       },
       {
         "stat": "Resistenz gegen Wasserschaden",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 82
       },
       {
         "stat": "Resistenz gegen Luftschaden",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 60
       },
       {
@@ -219805,44 +219805,44 @@
     "effects": [
       {
         "stat": "Weisheit",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 10
       },
       {
         "stat": "Schaden",
-        "min": 3,
-        "max": 5,
+        "min": 5,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "Resistenz gegen Erdschaden",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 15
       },
       {
         "stat": "Resistenz gegen Feuerschaden",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 14
       },
       {
         "stat": "Resistenz gegen Wasserschaden",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 82
       },
       {
         "stat": "Resistenz gegen Luftschaden",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 60
       },
       {
         "stat": "Vitalität",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -219859,20 +219859,20 @@
     "effects": [
       {
         "stat": "Vitalität",
-        "min": 31,
-        "max": 40,
+        "min": 40,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Weisheit",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 10
       },
       {
         "stat": "Schlagkraft",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 32
       },
       {
@@ -219919,14 +219919,14 @@
     "effects": [
       {
         "stat": "Schaden",
-        "min": 3,
-        "max": 5,
+        "min": 5,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "% Neutralresistenz",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -219979,20 +219979,20 @@
     "effects": [
       {
         "stat": "Vitalität",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Schlagkraft",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "% Neutralresistenz",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -220039,20 +220039,20 @@
     "effects": [
       {
         "stat": "Schlagkraft",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Schaden",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "% Neutralresistenz",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -220093,8 +220093,8 @@
       },
       {
         "stat": "Vitalität",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -220123,14 +220123,14 @@
       },
       {
         "stat": "% Wasserresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "Vitalität",
-        "min": 41,
-        "max": 50,
+        "min": 50,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -220147,8 +220147,8 @@
       },
       {
         "stat": "% KT",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 29
       }
     ],
@@ -220171,20 +220171,20 @@
       },
       {
         "stat": "% Wasserresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "% KT",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 29
       },
       {
         "stat": "Schaden",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 30
       }
     ],
@@ -220207,14 +220207,14 @@
       },
       {
         "stat": "% Wasserresistenz",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "Vitalität",
-        "min": 41,
-        "max": 50,
+        "min": 50,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -220225,8 +220225,8 @@
       },
       {
         "stat": "Schlagkraft",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 32
       }
     ],
@@ -220322,7 +220322,7 @@
     ],
     "set_id": 1119,
     "image_url": "/img/item/10371-128.png",
-    "description": "[!] La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume."
+    "description": "Wut ist wie ein Lauffeuer: Wenn ihr sie nicht beherrscht, verzehrt sie euch."
   },
   {
     "ankama_id": 34738,
@@ -220832,7 +220832,7 @@
     ],
     "set_id": 1121,
     "image_url": "/img/item/1344-128.png",
-    "description": "[!] Le plus lourd fardeau, c'est d'exister sans vivre."
+    "description": "Die schwerste Last ist es, zu existieren, ohne zu leben."
   },
   {
     "ankama_id": 34744,
@@ -221390,7 +221390,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/1346-128.png",
-    "description": "[!] « Le thé doit être amer comme la vie, mousseux comme l'amour et sucré comme la mort. »\n\n— un Bellaphone de la nécropole Ébène"
+    "description": "„Tee muss bitter sein wie das Leben, schaumig wie die Liebe und süß wie der Tod.“\n\n— ein Bellaphon aus der Ebenholz-Nekropole"
   },
   {
     "ankama_id": 34750,
@@ -221654,7 +221654,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/11391-128.png",
-    "description": "[!] « Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu'elle répondit à l'appel du dragon turquoise, Aguabrial."
+    "description": "„Den heiligen See beschützen“. Das war die Mission, die Tiama anvertraut wurde, als sie dem Ruf des türkisfarbenen Drachen Aguabrial folgte."
   },
   {
     "ankama_id": 34753,
@@ -221738,7 +221738,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/10373-128.png",
-    "description": "[!] Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées."
+    "description": "Am Anfang legten sechs Urdrachen ihre Dofus in der Welt der Zehn ab und erschufen so die Quelle. Diese felsige Insel, die einem zerbrochenen Drachenei gleicht, ist ein Heiligtum aus hängenden Gärten und Mangroven. In ihrem Herzen fließen sechs Flüsse aus flüssigem Wakfu, einer für jedes Dofus, zu einem zentralen See zusammen und tragen verzauberte Schalensplitter mit sich."
   },
   {
     "ankama_id": 34754,

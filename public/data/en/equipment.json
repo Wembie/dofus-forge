@@ -5704,7 +5704,7 @@
     "set_id": null,
     "image_url": "/img/item/23002-128.png",
     "description": "Although the Emerald Dofus is the same colour as a sick tofu, it gave life to Aerafal. After emerging from such a green egg, the Wind Dragon must have been suffering from airsickness. Doesn't that just take the cake?",
-    "ability": "Emerald Green:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy. The effects are halved if the enemy is a summons."
+    "ability": "Emerald Green:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy (stackable 4 times). The effects are halved if the enemy is a summons."
   },
   {
     "ankama_id": 739,
@@ -219019,7 +219019,7 @@
     "set_id": null,
     "image_url": "/img/item/23040-128.png",
     "description": "They say that a real dragon egg can reappear intact after hatching. But there are other forms of magic that can transform pieces of shell into a Dofus... such as the power of the Source combined with a power in the making.",
-    "ability": "Source Dofus:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
+    "ability": "Source Awakening:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
   },
   {
     "ankama_id": 34612,
@@ -219379,20 +219379,20 @@
       },
       {
         "stat": "% Fire Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
         "stat": "Damage",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "Vitality",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -219415,20 +219415,20 @@
       },
       {
         "stat": "% Fire Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
         "stat": "Vitality",
-        "min": 6,
-        "max": 10,
+        "min": 10,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Initiative",
-        "min": 51,
-        "max": 100,
+        "min": 100,
+        "max": 0,
         "effect_id": 24
       }
     ],
@@ -219445,20 +219445,20 @@
     "effects": [
       {
         "stat": "Initiative",
-        "min": 51,
-        "max": 100,
+        "min": 100,
+        "max": 0,
         "effect_id": 24
       },
       {
         "stat": "Power",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "% Fire Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 37
       },
       {
@@ -219505,14 +219505,14 @@
       },
       {
         "stat": "% Air Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Damage",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       },
       {
@@ -219547,20 +219547,20 @@
       },
       {
         "stat": "% Air Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Vitality",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Dodge",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 59
       }
     ],
@@ -219583,20 +219583,20 @@
       },
       {
         "stat": "% Air Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 16
       },
       {
         "stat": "Power",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Dodge",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 59
       },
       {
@@ -219637,14 +219637,14 @@
       },
       {
         "stat": "% Earth Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Vitality",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -219661,14 +219661,14 @@
       },
       {
         "stat": "Lock",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 26
       }
     ],
     "set_id": 1115,
     "image_url": "/img/item/1348-128.png",
-    "description": "The Bellaphones would often touch the bark of a salamandrake to protect against bad luck. So this finery should at least protect you from that."
+    "description": "Bellaphones would often touch Salamandrake bark to ward off bad luck – touch wood, as it were. So this jewellery should at least protect you from that."
   },
   {
     "ankama_id": 34726,
@@ -219685,26 +219685,26 @@
       },
       {
         "stat": "% Earth Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Vitality",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Damage",
-        "min": 1,
-        "max": 2,
+        "min": 2,
+        "max": 0,
         "effect_id": 30
       }
     ],
     "set_id": 1115,
     "image_url": "/img/item/9422-128.png",
-    "description": "Bellaphones would use salamandrake sap to make jewellery."
+    "description": "Bellaphones used Salamandrake sap to make jewellery."
   },
   {
     "ankama_id": 34727,
@@ -219721,20 +219721,20 @@
       },
       {
         "stat": "% Earth Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 63
       },
       {
         "stat": "Power",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Lock",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 26
       },
       {
@@ -219746,7 +219746,7 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/19090-128.png",
-    "description": "Salamandrakes were named by the first Bellaphones. Their name combines aspects of their environment, where mangroves proliferate, their mandrake-root-like protrusions, as well as their general draconic and reptilian appearance.",
+    "description": "Salamandrakes were given their name by the first Bellaphones. It comes from their draconic, salamander-like build and the mangroves full of mandrake-like roots where they live.",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 20,
@@ -219763,26 +219763,26 @@
     "effects": [
       {
         "stat": "Earth Resistance",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 15
       },
       {
         "stat": "Fire Resistance",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 14
       },
       {
         "stat": "Water Resistance",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 82
       },
       {
         "stat": "Air Resistance",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 60
       },
       {
@@ -219805,44 +219805,44 @@
     "effects": [
       {
         "stat": "Wisdom",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 10
       },
       {
         "stat": "Damage",
-        "min": 3,
-        "max": 5,
+        "min": 5,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "Earth Resistance",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 15
       },
       {
         "stat": "Fire Resistance",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 14
       },
       {
         "stat": "Water Resistance",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 82
       },
       {
         "stat": "Air Resistance",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 60
       },
       {
         "stat": "Vitality",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -219859,20 +219859,20 @@
     "effects": [
       {
         "stat": "Vitality",
-        "min": 31,
-        "max": 40,
+        "min": 40,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Wisdom",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 10
       },
       {
         "stat": "Power",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 32
       },
       {
@@ -219919,14 +219919,14 @@
     "effects": [
       {
         "stat": "Damage",
-        "min": 3,
-        "max": 5,
+        "min": 5,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "% Neutral Resistance",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -219979,20 +219979,20 @@
     "effects": [
       {
         "stat": "Vitality",
-        "min": 16,
-        "max": 20,
+        "min": 20,
+        "max": 0,
         "effect_id": 9
       },
       {
         "stat": "Power",
-        "min": 21,
-        "max": 30,
+        "min": 30,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "% Neutral Resistance",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -220039,20 +220039,20 @@
     "effects": [
       {
         "stat": "Power",
-        "min": 11,
-        "max": 15,
+        "min": 15,
+        "max": 0,
         "effect_id": 32
       },
       {
         "stat": "Damage",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 30
       },
       {
         "stat": "% Neutral Resistance",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 34
       },
       {
@@ -220093,8 +220093,8 @@
       },
       {
         "stat": "Vitality",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 9
       }
     ],
@@ -220123,14 +220123,14 @@
       },
       {
         "stat": "% Water Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "Vitality",
-        "min": 41,
-        "max": 50,
+        "min": 50,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -220147,14 +220147,14 @@
       },
       {
         "stat": "% Critical",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 29
       }
     ],
     "set_id": 1116,
     "image_url": "/img/item/11393-128.png",
-    "description": "These sandals are both comfortable to wear and effective for kicking enemies when they're down."
+    "description": "These sandals are both comfortable to wear and great for putting the boot in."
   },
   {
     "ankama_id": 34735,
@@ -220171,26 +220171,26 @@
       },
       {
         "stat": "% Water Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "% Critical",
-        "min": 3,
-        "max": 4,
+        "min": 4,
+        "max": 0,
         "effect_id": 29
       },
       {
         "stat": "Damage",
-        "min": 4,
-        "max": 6,
+        "min": 6,
+        "max": 0,
         "effect_id": 30
       }
     ],
     "set_id": 1116,
     "image_url": "/img/item/10374-128.png",
-    "description": "This sari could be used as swimwear."
+    "description": "This sari can double as a swimsuit."
   },
   {
     "ankama_id": 34736,
@@ -220207,14 +220207,14 @@
       },
       {
         "stat": "% Water Resistance",
-        "min": 2,
-        "max": 3,
+        "min": 3,
+        "max": 0,
         "effect_id": 17
       },
       {
         "stat": "Vitality",
-        "min": 41,
-        "max": 50,
+        "min": 50,
+        "max": 0,
         "effect_id": 9
       },
       {
@@ -220225,14 +220225,14 @@
       },
       {
         "stat": "Power",
-        "min": 16,
-        "max": 25,
+        "min": 25,
+        "max": 0,
         "effect_id": 32
       }
     ],
     "set_id": 1116,
     "image_url": "/img/item/183022-128.png",
-    "description": "Because of the shape of Hydragon scales, they are often used on weapons.",
+    "description": "The shape of Hydragon scales makes them particularly popular for use on weapons.",
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 15,
@@ -220322,7 +220322,7 @@
     ],
     "set_id": 1119,
     "image_url": "/img/item/10371-128.png",
-    "description": "[!] La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume."
+    "description": "Anger is like a wildfire: if you don't control it, it consumes you."
   },
   {
     "ankama_id": 34738,
@@ -220832,7 +220832,7 @@
     ],
     "set_id": 1121,
     "image_url": "/img/item/1344-128.png",
-    "description": "[!] Le plus lourd fardeau, c'est d'exister sans vivre."
+    "description": "The heaviest burden is to exist without living."
   },
   {
     "ankama_id": 34744,
@@ -221390,7 +221390,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/1346-128.png",
-    "description": "[!] « Le thé doit être amer comme la vie, mousseux comme l'amour et sucré comme la mort. »\n\n— un Bellaphone de la nécropole Ébène"
+    "description": "\"Tea should be bitter like life, frothy like love and sweet like death.\"\n\n— a Bellaphone from the Ebony necropolis"
   },
   {
     "ankama_id": 34750,
@@ -221462,7 +221462,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/16929-128.png",
-    "description": "\"Skies bring shadow, depths bring light,\n\nGlorious muses, priestesses of the night,\n\nFor the spirits, may your songs console,\n\nMay the cycle continue for every soul.\"\n\n\n— Bellaphone ritual chant"
+    "description": "\"Skies bring shadow, depths bring light,\n\nGlorious muses, priestesses of the night,\n\nMay your songs make the departed whole,\n\nMay the cycle continue for every soul.\"\n\n\n— Bellaphone ritual chant"
   },
   {
     "ankama_id": 34751,
@@ -221654,7 +221654,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/11391-128.png",
-    "description": "[!] « Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu'elle répondit à l'appel du dragon turquoise, Aguabrial."
+    "description": "\"Protect the sacred lake\". This was the mission entrusted to Tiama when she answered the call of the turquoise dragon, Aguabrial."
   },
   {
     "ankama_id": 34753,
@@ -221738,7 +221738,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/10373-128.png",
-    "description": "[!] Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées."
+    "description": "In the beginning, six Primordial dragons laid their Dofus on the World of Ten, creating the Source. This rocky island, resembling a broken dragon egg, is a sanctuary of hanging gardens and mangroves. At its heart, six rivers of liquid Wakfu, one for each Dofus, converge towards a central lake, carrying fragments of enchanted shells with them."
   },
   {
     "ankama_id": 34754,

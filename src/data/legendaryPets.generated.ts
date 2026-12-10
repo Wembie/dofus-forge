@@ -5,7 +5,7 @@
 // stable key the way item passives are.
 import type { GeneratedEffect } from './passives.generated.ts'
 
-export const LEGENDARY_PET_DATA_VERSION = { gameVersion: '3.8.2.5' } as const
+export const LEGENDARY_PET_DATA_VERSION = { gameVersion: '3.8.4.8' } as const
 
 export type LegendaryPool = 'bakushana' | 'poukachi' | 'kwakarticho' | 'magicrabe'
 export type LegendaryPetSource = { pool: LegendaryPool; spell: number; itemId: number; effects: GeneratedEffect[] }
