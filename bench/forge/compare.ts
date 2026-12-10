@@ -49,7 +49,9 @@ export function compareSeed(current: SeedResult, baseline: SeedResult | undefine
     verdict: rank > 0 ? 'better' : rank < 0 ? 'worse' : 'equal',
     score: both ? current.best!.score - baseline.best!.score : null,
     met: both ? current.best!.met - baseline.best!.met : null,
-    firstValid: current.firstValid && baseline.firstValid ? current.firstValid.generation - baseline.firstValid.generation : null,
+    firstValid: current.firstValid && baseline.firstValid && !current.firstValid.temper && !baseline.firstValid.temper
+      ? current.firstValid.generation - baseline.firstValid.generation
+      : null,
     validity: cv === bv ? null : cv ? 'gained' : 'lost',
   }
 }

@@ -5,7 +5,7 @@ import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { orderConfig, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
-import { compareRuns, compareScenario, failed, mergeBaseline, rankSeed } from './compare.ts'
+import { compareRuns, compareScenario, compareSeed, failed, mergeBaseline, rankSeed } from './compare.ts'
 import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
 import type { StatBlock } from '@/engine/types.ts'
@@ -116,6 +116,12 @@ describe('compare', () => {
     expect(d.notes).toContain('seed 2: first valid build 15 generations later')
   })
 
+  it('does not count generations against a first valid build found while tempering', () => {
+    const late = { ...seed(1, 100), firstValid: { generation: 300, ms: 900, temper: true as const } }
+    expect(compareSeed(late, seed(1, 100, true, 5, 20)).firstValid).toBeNull()
+    expect(compareSeed(seed(1, 100, true, 5, 20), late).firstValid).toBeNull()
+  })
+
   it('fails on a build that does not verify', () => {
     const bad = seed(1, 100)
     bad.verifyErrors = ['score drift']
@@ -173,6 +179,15 @@ describe('results', () => {
     expect(r.ms).toEqual({ init: 1, search: 3, total: 4 })
     expect(r.checkpoints[0]).toEqual({ generation: 10, ms: 6, score: -3, validScore: null, met: 1 })
   })
+
+  it('keeps the flag of a first valid build found while tempering', () => {
+    const raw: RawRun = {
+      id: 'a', seed: 1, initMs: 1, searchMs: 2, totalMs: 3, evaluations: 9, firstValid: { generation: 300, ms: 2.6, temper: true }, checkpoints: [],
+      best: null, bestValid: null, topScores: [], reference: null, verifyErrors: [],
+    }
+    expect(toSeedResult(raw, names, {}).firstValid).toEqual({ generation: 300, ms: 3, temper: true })
+    expect(toSeedResult({ ...raw, firstValid: { generation: 15, ms: 2 } }, names, {}).firstValid).toEqual({ generation: 15, ms: 2 })
+  })
 })
 
 describe('report', () => {
@@ -189,6 +204,13 @@ describe('report', () => {
     expect(md).toContain('🟢 better')
     expect(md).toContain('**1 better · 0 equal · 0 worse · 0 broken · 0 new**')
     expect(md).toContain('<summary><code>pvm-a</code>')
+  })
+  it('shows temper when only the final temper found a valid build', () => {
+    const late = { ...seed(1, 1200), firstValid: { generation: 150, ms: 900, temper: true as const } }
+    const run = benchRun([scenario('pvm-a', [late, seed(2, 900, false, 4, null)]), scenario('pvm-b', [late, seed(2, 1200, true, 5, 40)])])
+    const md = renderReport(run, compareRuns(run, null))
+    expect(md).toMatch(/\| `pvm-a` \|[^\n]*\| temper \|/)
+    expect(md).toMatch(/\| `pvm-b` \|[^\n]*\| 40 \|/)
   })
   it('warns instead of comparing against a mismatched baseline', () => {
     const run = benchRun([scenario('a', [seed(1, 1)])])

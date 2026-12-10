@@ -26,7 +26,7 @@ export type RawRun = {
   searchMs: number
   totalMs: number
   evaluations: number
-  firstValid: { generation: number; ms: number } | null
+  firstValid: { generation: number; ms: number; temper?: true } | null
   checkpoints: { generation: number; ms: number; bestScore: number | null; bestValidScore: number | null; requirementsMet: number | null }[]
   best: RawBuild | null
   bestValid: RawBuild | null
@@ -54,7 +54,8 @@ export type SeedResult = {
   best: Build | null
   /** Its score when it meets every minimum, else null. */
   validScore: number | null
-  firstValid: { generation: number; ms: number } | null
+  /** When the first build meeting every minimum appeared; temper: during the final temper, not at a generation. */
+  firstValid: { generation: number; ms: number; temper?: true } | null
   checkpoints: { generation: number; ms: number; score: number | null; validScore: number | null; met: number | null }[]
   ms: { init: number; search: number; total: number }
   evaluations: number
@@ -125,7 +126,7 @@ export function toSeedResult(raw: RawRun, names: Map<number, string>, variants: 
     seed: raw.seed,
     best: raw.best && toBuild(raw.best, names, variants),
     validScore: raw.bestValid?.score ?? null,
-    firstValid: raw.firstValid && { generation: raw.firstValid.generation, ms: round(raw.firstValid.ms) },
+    firstValid: raw.firstValid && { generation: raw.firstValid.generation, ms: round(raw.firstValid.ms), ...(raw.firstValid.temper ? { temper: true as const } : {}) },
     checkpoints: raw.checkpoints.map(c => ({ generation: c.generation, ms: round(c.ms), score: c.bestScore, validScore: c.bestValidScore, met: c.requirementsMet })),
     ms: { init: round(raw.initMs), search: round(raw.searchMs), total: round(raw.totalMs) },
     evaluations: raw.evaluations,
