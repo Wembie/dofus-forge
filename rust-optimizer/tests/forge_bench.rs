@@ -14,7 +14,9 @@
 // machine. Wall-clock times are measured too, but only compare on one machine.
 use dofus_forge_optimizer::forge::{Forge, MIGRATION_EVERY};
 use dofus_forge_optimizer::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig};
+use dofus_forge_optimizer::stat_map::stat_key;
 use dofus_forge_optimizer::stats::get_stat;
+use dofus_forge_optimizer::types::StatBlock;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::cell::Cell;
@@ -76,6 +78,64 @@ fn describe(r: &BuildResult, watch: &[String]) -> Value {
 struct Merged {
     best: Option<BuildResult>,
     best_valid: Option<BuildResult>,
+}
+
+/// Equip conditions of the worn items, read from the result's own stat sheet.
+/// `Forge::verify` checks minimums and caps; this covers what it does not: a
+/// build claimed wearable (`conditions_ok`) the game would refuse to equip.
+fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String, i64>, stats: &StatBlock, conditions_ok: bool) -> Vec<String> {
+    if !conditions_ok {
+        return Vec::new();
+    }
+    let worn: Vec<&CatalogItem> = equipped.values().filter_map(|id| items.iter().find(|it| it.ankama_id == *id)).collect();
+    let mut per_set: HashMap<i64, i64> = HashMap::new();
+    for it in &worn {
+        if let Some(set) = it.set_id {
+            *per_set.entry(set).or_default() += 1;
+        }
+    }
+    let max_pieces = per_set.values().copied().max().unwrap_or(0);
+    let mut errors = Vec::new();
+    for it in &worn {
+        for c in it.conditions.iter().flatten() {
+            let actual = match c.stat.as_str() {
+                "Be level {0} or higher" => level,
+                "Set bonus" => max_pieces,
+                // stat_key names fields in snake_case, get_stat reads them in camelCase
+                s => match stat_key(s) {
+                    Some(key) => get_stat(stats, &snake_to_camel(key)),
+                    None => continue,
+                },
+            };
+            let ok = match c.operator.as_str() {
+                ">" => actual > c.value,
+                "<" => actual < c.value,
+                ">=" => actual >= c.value,
+                "<=" => actual <= c.value,
+                _ => actual == c.value,
+            };
+            if !ok {
+                errors.push(format!("{} worn but its condition {} {} {} fails at {actual}", it.name, c.stat, c.operator, c.value));
+            }
+        }
+    }
+    errors
+}
+
+fn snake_to_camel(key: &str) -> String {
+    let mut out = String::with_capacity(key.len());
+    let mut upper = false;
+    for ch in key.chars() {
+        if ch == '_' {
+            upper = true;
+        } else if upper {
+            out.extend(ch.to_uppercase());
+            upper = false;
+        } else {
+            out.push(ch);
+        }
+    }
+    out
 }
 
 fn merged(forges: &[Forge]) -> Merged {
@@ -170,6 +230,7 @@ fn run_seed(input: &Input, seed: u64) -> Value {
             if let Err(e) = f.verify(&r) {
                 errors.push(e);
             }
+            errors.extend(condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, r.conditions_ok));
         }
     }
     let m = merged(&forges);
@@ -199,6 +260,29 @@ fn run_seed(input: &Input, seed: u64) -> Value {
         "reference": reference,
         "verifyErrors": errors,
     })
+}
+
+#[test]
+fn flags_a_worn_item_whose_condition_the_sheet_breaks() {
+    let spear: CatalogItem = serde_json::from_value(json!({
+        "ankama_id": 19267, "name": "Corrupted Spear", "level": 200, "type": "Spear", "slot": "weapon", "effects": [], "set_id": null,
+        "conditions": [{ "stat": "Agility", "operator": ">", "value": 299 }, { "stat": "% Critical", "operator": ">", "value": 20 }, { "stat": "Be level {0} or higher", "operator": ">", "value": 199 }]
+    }))
+    .unwrap();
+    let items = [spear];
+    let equipped = HashMap::from([("weapon".to_string(), 19267)]);
+    let mut stats = StatBlock { agility: 300, crit_chance: 21, ..Default::default() };
+    assert!(condition_errors(&items, 200, &equipped, &stats, true).is_empty());
+    stats.agility = 299;
+    stats.crit_chance = 20;
+    let errors = condition_errors(&items, 199, &equipped, &stats, true);
+    assert_eq!(errors, [
+        "Corrupted Spear worn but its condition Agility > 299 fails at 299",
+        "Corrupted Spear worn but its condition % Critical > 20 fails at 20",
+        "Corrupted Spear worn but its condition Be level {0} or higher > 199 fails at 199",
+    ]);
+    // A build that never claimed to be wearable is the engine's own business
+    assert!(condition_errors(&items, 199, &equipped, &stats, false).is_empty());
 }
 
 #[test]
