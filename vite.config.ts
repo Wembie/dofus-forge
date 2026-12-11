@@ -97,5 +97,8 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     exclude: [...configDefaults.exclude, 'e2e/**', '.claude/**'],
+    // The jsdom pages that render every portrait and banner (account, appearance picker, item catalog)
+    // take 5-9 s under a parallel local run; the 5 s default made them fail at random
+    testTimeout: 20_000,
   },
 })
