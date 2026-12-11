@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
-import type { AppItem } from '@/data/loaders.ts'
+import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { OptimizerModal } from '../OptimizerModal.tsx'
 import { activatedReq, makeDefaultConfig, persistConfig, STORAGE_KEY } from '../forgeConfig.ts'
 import { useForgePicks } from '../forgePicks.ts'
@@ -11,8 +11,10 @@ import { decodeOrder, encodeOrder } from '../forgeShare.ts'
 import { useBuildStore, type SlotId } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { ITEM_PASSIVES } from '@/engine/passives.ts'
-import { useForge } from '../useForge.ts'
-import type { BuildResult } from '../types.ts'
+import { META_MAP, useForge } from '../useForge.ts'
+import type { BuildResult, OptimizerBuildBase } from '../types.ts'
+import { prepareDracoCatalog } from '../dracoCatalog.ts'
+import type { DracoruneMap } from '@/engine/dracorunes.ts'
 import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
 
 vi.mock('@/features/builds/api.ts', () => ({
@@ -149,6 +151,18 @@ describe('OptimizerModal picks', () => {
     const worn = screen.getByRole('group', { name: 'fg_worn_aria' })
     fireEvent.click(within(worn).getByRole('button', { name: 'fg_pin_item' }))
     expect(useForgePicks.getState().required).toEqual([1])
+  })
+
+  it('vetoes a worn piece with a right click and lifts the veto with another', () => {
+    open({ weapon: 1 })
+    const piece = within(screen.getByRole('group', { name: 'fg_worn_aria' })).getByRole('button', { name: 'fg_pin_item' })
+    fireEvent.click(piece)
+    expect(fireEvent.contextMenu(piece)).toBe(false) // the browser menu stays closed
+    expect(useForgePicks.getState()).toMatchObject({ required: [], banned: [1] })
+    expect(piece.getAttribute('aria-description')).toBe('fg_worn_banned')
+    fireEvent.contextMenu(piece)
+    expect(useForgePicks.getState()).toMatchObject({ required: [], banned: [] })
+    expect(piece.getAttribute('aria-description')).toBeNull()
   })
 })
 
@@ -619,12 +633,13 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
   }
 
   it('excludes forbidden variants and loads the displayed legal conversion into the first shared snapshot', () => {
-    const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: { type: string; items?: (AppItem & { identity_id?: number })[] }[] }[] = []
+    type Init = { type: string; config: Parameters<typeof prepareDracoCatalog>[0]; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; draco?: { applied: DracoruneMap; sendVariants: boolean } }
+    const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Init[] }[] = []
     class FakeWorker {
       onmessage: ((event: MessageEvent) => void) | null = null
-      messages: { type: string; items?: (AppItem & { identity_id?: number })[] }[] = []
+      messages: Init[] = []
       constructor() { workers.push(this) }
-      postMessage(message: { type: string }) { this.messages.push(message) }
+      postMessage(message: Init) { this.messages.push(message) }
       terminate() {}
     }
     vi.stubGlobal('Worker', FakeWorker)
@@ -638,12 +653,23 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
 
+    // The page sends the plain catalog; each Worker expands it (as the real
+    // one does) and only the first sends back which real item each copy is.
+    const inits = workers.map(w => w.messages.find(m => m.type === 'init')!)
+    expect(inits[0].items).toBe(equipment)
+    expect(inits.map(m => m.draco?.sendVariants)).toEqual(inits.map((_, i) => i === 0))
+    const prepared = prepareDracoCatalog(inits[0].config, inits[0].items, inits[0].sets, inits[0].base, inits[0].draco!.applied)
+    act(() => {
+      workers.forEach((w, i) => w.onmessage?.({ data: { type: 'ready', ...(i === 0 ? { variants: structuredClone(prepared.variants) } : {}) } } as MessageEvent))
+    })
+    expect(workers.every(w => w.messages.some(m => m.type === 'run'))).toBe(true)
+
     // The search gets a synthetic Earth -> Air copy of the cloak, under a new id.
-    const init = workers[0].messages.find(m => m.type === 'init')!
-    const variant = init.items!.find(it => it.identity_id === CLOAK.ankama_id && it.effects.some(e => e.stat === 'Air Damage'))!
+    const items = prepared.items as (AppItem & { identity_id?: number })[]
+    const variant = items.find(it => it.identity_id === CLOAK.ankama_id && it.effects.some(e => e.stat === 'Air Damage'))!
     expect(variant.ankama_id).not.toBe(CLOAK.ankama_id)
-    expect(init.items!.some(it => it.ankama_id === RHINEETLE_RING.ankama_id)).toBe(true)
-    expect(init.items!.some(it => it.identity_id === RHINEETLE_RING.ankama_id)).toBe(false)
+    expect(items.some(it => it.ankama_id === RHINEETLE_RING.ankama_id)).toBe(true)
+    expect(items.some(it => it.identity_id === RHINEETLE_RING.ankama_id)).toBe(false)
 
     const result = {
       equipped: { cape: variant.ankama_id }, stats: { airDamage: 15 }, score: 10, meetsRequired: true, conditionsOk: true,
@@ -675,5 +701,25 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     })
     expect(useBuildStore.getState().stats?.airDamage).toBe(result.stats.airDamage)
     useDataStore.setState({ dracorunes: new Map() })
+  })
+})
+
+describe('OptimizerModal smith scale', () => {
+  it('shows the ten heaviest stats and opens the rest on demand', () => {
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: [], sets: [] })
+    const order = makeDefaultConfig()
+    // Vitality is never a goal of its own (loading folds it into HP).
+    const shown = order.stats.filter(r => META_MAP.has(r.stat) && r.stat !== 'vitality').slice(0, 13).map(r => r.stat)
+    persistConfig({ ...order, stats: order.stats.map(r => shown.includes(r.stat) ? { ...r, weight: shown.indexOf(r.stat) + 1 } : r) })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    const scale = screen.getByRole('region', { name: 'optimizer_scale_title' })
+    expect(within(scale).getAllByRole('listitem')).toHaveLength(10)
+    const toggle = within(scale).getByRole('button', { name: /optimizer_scale_more/ })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(toggle)
+    expect(within(scale).getAllByRole('listitem')).toHaveLength(13)
+    fireEvent.click(within(scale).getByRole('button', { name: /optimizer_scale_less/ }))
+    expect(within(scale).getAllByRole('listitem')).toHaveLength(10)
   })
 })
