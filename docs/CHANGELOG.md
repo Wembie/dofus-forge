@@ -5,8 +5,10 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
-## [0.4.45] · 2026-12-10
+## [0.4.46] · 2026-12-10
 - A build's page, its card in Explore and My builds, the compare view and its share image now apply the build's own Dracorunes. Before, they showed the stats without them (or with the ones open in the planner), so characteristics, elemental damage and resistances could differ from the planner
+
+## [0.4.45] · 2026-12-10
 - La Forjadora no longer freezes the page when you light the forge with Dracorunes on: the optimizer's workers now prepare every forgeable piece themselves, and that preparation is also up to ten times faster, with the same results
 - La Forjadora can add a Summons exo (+1 Summons on a piece that has none) where it completes a Summons minimum. It is off by default; turn it on next to the AP, MP and Range exos
 - La Forjadora: the smith's scale shows its ten heaviest stats and a "Show all" toggle for the rest of a long order
