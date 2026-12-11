@@ -1,52 +1,15 @@
 import { create } from 'zustand'
-import { CHARACTERISTICS } from '@/engine/types.ts'
 import { isDofusClass } from '@/engine/types.ts'
-import type { DofusClass, AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine/types.ts'
-import { ALL_SLOTS, type BuildSnapshot, type SlotId, type RuneMap } from '@/store/buildStore.ts'
-import { computeStats } from '@/engine/stats.ts'
-import { runeEffectsForSlots } from '@/engine/runes.ts'
+import { ALL_SLOTS, type BuildSnapshot, type SlotId } from '@/store/buildStore.ts'
+import { snapshotStats } from '@/features/builds/snapshotStats.ts'
 import { sanitizeSnapshot } from '@/engine/snapshot.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 
+// Same numbers as the build's own page and card, Dracorunes included.
 function snapshotToStats(snap: BuildSnapshot, equipment: AppItem[], sets: AppSet[]): StatBlock | null {
   if (!isDofusClass(snap.c)) return null
-
-  const allocated = Object.fromEntries(
-    CHARACTERISTICS.map((c, i) => [c, snap.a[i] ?? 0])
-  ) as AllocatedCharacteristics
-
-  const scrolled = Object.fromEntries(
-    CHARACTERISTICS.map((c, i) => [c, Boolean(snap.s & (1 << i))])
-  ) as ScrolledCharacteristics
-
-  const equippedMap = Object.fromEntries(
-    ALL_SLOTS.map((slot, i) => [slot, snap.e[i] ?? undefined]).filter(([, v]) => v != null)
-  ) as Partial<Record<SlotId, number>>
-
-  const runes = (snap.r ?? {}) as Partial<Record<SlotId, RuneMap>>
-
-  const equipMap = new Map(equipment.map(it => [it.ankama_id, it]))
-  const items = ALL_SLOTS
-    .map(slot => {
-      const id = equippedMap[slot]
-      if (id == null) return null
-      const it = equipMap.get(id)
-      return it ? { ankama_id: it.ankama_id, effects: it.effects, set_id: it.set_id, slot: it.slot } : null
-    })
-    .filter((x): x is NonNullable<typeof x> => x !== null)
-
-  const runeEffects = runeEffectsForSlots(runes, slot => equipMap.has(equippedMap[slot as SlotId] ?? -1))
-
-  return computeStats({
-    class:     snap.c as DofusClass,
-    level:     Math.max(1, Math.min(200, snap.l)),
-    allocated,
-    scrolled,
-    items,
-    sets,
-    runeEffects,
-  })
+  return snapshotStats({ ...snap, l: Math.max(1, Math.min(200, snap.l)) }, equipment, sets)
 }
 
 interface CompareState {
