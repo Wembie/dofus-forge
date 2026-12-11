@@ -56,7 +56,7 @@ export function ResetPasswordModal() {
           <form className="access-form" onSubmit={submit} aria-busy={busy}>
             <p className="access-intro">{t('auth_reset_password_subtitle')}</p>
             <AccessPassword id={`${id}-new`} label={t('auth_new_password')} value={password} onChange={setPassword} autoFocus rules />
-            <AccessPassword id={`${id}-confirm`} label={t('auth_confirm_password')} value={confirm} onChange={setConfirm} />
+            <AccessPassword id={`${id}-confirm`} label={t('auth_confirm_password')} value={confirm} onChange={setConfirm} matches={password} />
             {error && <p className="access-error" role="alert">{error}</p>}
             <button type="submit" className="site-primary access-submit" disabled={busy}>
               {t(busy ? 'auth_loading' : 'auth_reset_btn')}

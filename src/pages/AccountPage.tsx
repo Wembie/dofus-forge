@@ -11,7 +11,7 @@ import { useAuthStore } from '@/store/authStore.ts'
 import { AccountAvatar, FollowListModal } from '@/features/builds/FollowListModal.tsx'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { PASSWORD_MIN_LENGTH, USERNAME_PATTERN, USERNAME_RE, passwordGaps } from '@/features/auth/authRules.ts'
-import { PasswordChecklist } from '@/features/auth/PasswordChecklist.tsx'
+import { PasswordChecklist, PasswordMatch } from '@/features/auth/PasswordChecklist.tsx'
 import { ProfileAppearancePicker, type ProfileAppearancePickerHandle } from '@/features/account/ProfileAppearancePicker.tsx'
 import { fetchMyExclusiveUnlocks, type ExclusiveUnlock } from '@/features/profile/exclusiveUnlocks.ts'
 import { StreakPanel } from '@/features/profile/StreakPanel.tsx'
@@ -391,8 +391,9 @@ export function AccountPage() {
                       <PasswordField label={t('auth_new_password')} id={`${id}-password`} value={password} disabled={passwordBusy} describedBy={`${id}-password-rules`}
                         onChange={v => { setPassword(v); setPasswordError(null); setPasswordDone(false) }} />
                       <PasswordChecklist id={`${id}-password-rules`} password={password} />
-                      <PasswordField label={t('auth_confirm_password')} id={`${id}-confirm`} value={confirm} disabled={passwordBusy}
+                      <PasswordField label={t('auth_confirm_password')} id={`${id}-confirm`} value={confirm} disabled={passwordBusy} describedBy={`${id}-confirm-match`}
                         onChange={v => { setConfirm(v); setPasswordError(null); setPasswordDone(false) }} />
+                      <PasswordMatch id={`${id}-confirm-match`} password={password} confirm={confirm} />
                       {passwordError && <Message error>{passwordError}</Message>}
                       {passwordDone && <Message>{t('account_password_saved')}</Message>}
                       <button type="submit" className="site-primary account-password-submit" disabled={passwordBusy}>

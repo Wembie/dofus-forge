@@ -495,6 +495,7 @@
   "auth_new_password": "Nova senha",
   "auth_confirm_password": "Confirmar senha",
   "auth_password_mismatch": "As senhas não coincidem.",
+  "auth_password_match": "As senhas coincidem.",
   "auth_password_updated": "Senha atualizada!",
   "auth_password_updated_subtitle": "Você já pode continuar usando sua conta.",
   "auth_reset_btn": "Salvar nova senha",

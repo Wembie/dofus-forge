@@ -495,6 +495,7 @@
   "auth_new_password": "Nouveau mot de passe",
   "auth_confirm_password": "Confirmer le mot de passe",
   "auth_password_mismatch": "Les mots de passe ne correspondent pas.",
+  "auth_password_match": "Les mots de passe correspondent.",
   "auth_password_updated": "Mot de passe mis à jour !",
   "auth_password_updated_subtitle": "Vous pouvez continuer à utiliser votre compte.",
   "auth_reset_btn": "Enregistrer le nouveau mot de passe",
