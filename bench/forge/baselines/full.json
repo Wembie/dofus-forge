@@ -5,8 +5,8 @@
   "commit": "1ac658bfdd3e7a17aae725a7e76ecc54307302d3"
  },
  "generations": 300,
- "date": "2026-12-10T14:22:39.849Z",
- "engine": "d1d76e17759fbf2e11b0334d8454869359e0b369",
+ "date": "2026-12-11T16:51:30.565Z",
+ "engine": "4c770ff0e0f7597b5a6d745af818906515baaa67",
  "scenarios": [
   {
    "id": "pvm-air-mono",
@@ -20567,27 +20567,27 @@
     {
      "seed": 1,
      "best": {
-      "score": 7291,
+      "score": 6276,
       "valid": true,
       "met": 9,
       "total": 9,
       "stats": {
-       "agility": 921,
-       "airDamage": 138,
+       "agility": 931,
+       "airDamage": 103,
        "ap": 12,
-       "critChance": 60,
-       "critDamage": 118,
+       "critChance": 61,
+       "critDamage": 110,
        "maxHp": 5001,
        "mp": 6,
-       "power": 712,
+       "power": 706,
        "range": 6
       },
       "items": [
        {
         "slot": "weapon",
-        "id": 33607,
-        "name": "Karkanik Bow",
-        "dracorune": "Ebony"
+        "id": 34739,
+        "name": "Guira Hammer",
+        "dracorune": "Fire→Air"
        },
        {
         "slot": "hat",
@@ -20596,14 +20596,13 @@
        },
        {
         "slot": "cape",
-        "id": 34740,
-        "name": "Elil Wings"
+        "id": 15747,
+        "name": "Krosscape"
        },
        {
         "slot": "amulet",
-        "id": 33608,
-        "name": "Potbellion Collar",
-        "dracorune": "Ebony"
+        "id": 15746,
+        "name": "Neckross"
        },
        {
         "slot": "ring1",
@@ -20629,8 +20628,8 @@
        },
        {
         "slot": "shield",
-        "id": 18715,
-        "name": "Stalak Shield",
+        "id": 30858,
+        "name": "Mama Ayuto's Parasail",
         "dracorune": "Ebony"
        },
        {
@@ -20645,23 +20644,23 @@
        },
        {
         "slot": "dofus2",
-        "id": 13825,
-        "name": "Major Dynamo"
-       },
-       {
-        "slot": "dofus3",
         "id": 12714,
         "name": "Major Acrobat"
        },
        {
+        "slot": "dofus3",
+        "id": 7043,
+        "name": "Ice Dofus"
+       },
+       {
         "slot": "dofus4",
-        "id": 12687,
-        "name": "Major Air Destroyer"
+        "id": 13825,
+        "name": "Major Dynamo"
        },
        {
         "slot": "dofus5",
-        "id": 27803,
-        "name": "Pine Done"
+        "id": 20286,
+        "name": "Sparkling Silver Dofus"
        },
        {
         "slot": "dofus6",
@@ -20669,67 +20668,66 @@
         "name": "Ochre Dofus"
        }
       ],
-      "exo": {
-       "ring1": "ap",
-       "ring2": "mp"
-      },
+      "exo": {},
       "runes": {
-       "amulet": "2 % Critical",
+       "amulet": "6 Air Damage",
        "belt": "15 Agility",
        "boots": "8 Critical Damage",
-       "cape": "8 Critical Damage",
+       "cape": "6 Air Damage",
        "hat": "8 Critical Damage",
+       "ring1": "10 Power",
+       "ring2": "12 Power",
        "shield": "8 Critical Damage",
        "weapon": "8 Critical Damage"
       }
      },
-     "validScore": 7291,
+     "validScore": 6276,
      "firstValid": {
       "generation": 5,
-      "ms": 629
+      "ms": 2572
      },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 917,
-       "score": 4716,
-       "validScore": 4716,
+       "ms": 3687,
+       "score": 4006,
+       "validScore": 4006,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 3743,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 13919,
+       "score": 6078,
+       "validScore": 6078,
        "met": 9
       },
       {
        "generation": 150,
-       "ms": 11200,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 38450,
+       "score": 6078,
+       "validScore": 6078,
        "met": 9
       },
       {
        "generation": 300,
-       "ms": 21187,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 77194,
+       "score": 6078,
+       "validScore": 6078,
        "met": 9
       }
      ],
      "ms": {
-      "init": 343,
-      "search": 21209,
-      "total": 24342
+      "init": 1275,
+      "search": 77315,
+      "total": 88509
      },
-     "evaluations": 25746726,
+     "evaluations": 26115643,
      "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
-      7271
+      6276,
+      6276,
+      6276,
+      6276,
+      6078
      ],
      "reference": null,
      "verifyErrors": []
@@ -20737,27 +20735,27 @@
     {
      "seed": 2,
      "best": {
-      "score": 7291,
+      "score": 6276,
       "valid": true,
       "met": 9,
       "total": 9,
       "stats": {
-       "agility": 921,
-       "airDamage": 126,
+       "agility": 931,
+       "airDamage": 103,
        "ap": 12,
-       "critChance": 62,
-       "critDamage": 126,
+       "critChance": 61,
+       "critDamage": 110,
        "maxHp": 5001,
        "mp": 6,
-       "power": 712,
+       "power": 706,
        "range": 6
       },
       "items": [
        {
         "slot": "weapon",
-        "id": 33607,
-        "name": "Karkanik Bow",
-        "dracorune": "Ebony"
+        "id": 34739,
+        "name": "Guira Hammer",
+        "dracorune": "Fire→Air"
        },
        {
         "slot": "hat",
@@ -20766,14 +20764,13 @@
        },
        {
         "slot": "cape",
-        "id": 34740,
-        "name": "Elil Wings"
+        "id": 15747,
+        "name": "Krosscape"
        },
        {
         "slot": "amulet",
-        "id": 33608,
-        "name": "Potbellion Collar",
-        "dracorune": "Ebony"
+        "id": 15746,
+        "name": "Neckross"
        },
        {
         "slot": "ring1",
@@ -20799,8 +20796,8 @@
        },
        {
         "slot": "shield",
-        "id": 18715,
-        "name": "Stalak Shield",
+        "id": 30858,
+        "name": "Mama Ayuto's Parasail",
         "dracorune": "Ebony"
        },
        {
@@ -20820,18 +20817,18 @@
        },
        {
         "slot": "dofus3",
-        "id": 739,
-        "name": "Turquoise Dofus"
-       },
-       {
-        "slot": "dofus4",
         "id": 13825,
         "name": "Major Dynamo"
        },
        {
+        "slot": "dofus4",
+        "id": 7043,
+        "name": "Ice Dofus"
+       },
+       {
         "slot": "dofus5",
-        "id": 6980,
-        "name": "Vulbis Dofus"
+        "id": 20286,
+        "name": "Sparkling Silver Dofus"
        },
        {
         "slot": "dofus6",
@@ -20839,67 +20836,66 @@
         "name": "Ochre Dofus"
        }
       ],
-      "exo": {
-       "ring1": "range",
-       "ring2": "ap"
-      },
+      "exo": {},
       "runes": {
-       "amulet": "8 Critical Damage",
+       "amulet": "6 Air Damage",
        "belt": "15 Agility",
        "boots": "8 Critical Damage",
-       "cape": "8 Critical Damage",
+       "cape": "6 Air Damage",
        "hat": "8 Critical Damage",
+       "ring1": "10 Power",
+       "ring2": "12 Power",
        "shield": "8 Critical Damage",
        "weapon": "8 Critical Damage"
       }
      },
-     "validScore": 7291,
+     "validScore": 6276,
      "firstValid": {
       "generation": 5,
-      "ms": 518
+      "ms": 1483
      },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 754,
-       "score": 5073,
-       "validScore": 5073,
+       "ms": 2157,
+       "score": 3217,
+       "validScore": 3217,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 2957,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 8634,
+       "score": 5651,
+       "validScore": 5651,
        "met": 9
       },
       {
        "generation": 150,
-       "ms": 8875,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 29015,
+       "score": 5926,
+       "validScore": 5926,
        "met": 9
       },
       {
        "generation": 300,
-       "ms": 18320,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 58018,
+       "score": 6276,
+       "validScore": 6276,
        "met": 9
       }
      ],
      "ms": {
-      "init": 296,
-      "search": 18347,
-      "total": 22491
+      "init": 873,
+      "search": 58126,
+      "total": 68840
      },
-     "evaluations": 25906794,
+     "evaluations": 26156538,
      "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
-      7271
+      6276,
+      6276,
+      6276,
+      6236,
+      6226
      ],
      "reference": null,
      "verifyErrors": []
@@ -20907,27 +20903,27 @@
     {
      "seed": 3,
      "best": {
-      "score": 7291,
+      "score": 6276,
       "valid": true,
       "met": 9,
       "total": 9,
       "stats": {
-       "agility": 921,
-       "airDamage": 138,
+       "agility": 931,
+       "airDamage": 103,
        "ap": 12,
-       "critChance": 60,
-       "critDamage": 118,
+       "critChance": 61,
+       "critDamage": 110,
        "maxHp": 5001,
        "mp": 6,
-       "power": 712,
+       "power": 706,
        "range": 6
       },
       "items": [
        {
         "slot": "weapon",
-        "id": 33607,
-        "name": "Karkanik Bow",
-        "dracorune": "Ebony"
+        "id": 34739,
+        "name": "Guira Hammer",
+        "dracorune": "Fire→Air"
        },
        {
         "slot": "hat",
@@ -20936,14 +20932,14 @@
        },
        {
         "slot": "cape",
-        "id": 34740,
-        "name": "Elil Wings"
+        "id": 15747,
+        "name": "Krosscape",
+        "dracorune": "Ivory Fire→Earth"
        },
        {
         "slot": "amulet",
-        "id": 33608,
-        "name": "Potbellion Collar",
-        "dracorune": "Ebony"
+        "id": 15746,
+        "name": "Neckross"
        },
        {
         "slot": "ring1",
@@ -20969,8 +20965,8 @@
        },
        {
         "slot": "shield",
-        "id": 18715,
-        "name": "Stalak Shield",
+        "id": 30858,
+        "name": "Mama Ayuto's Parasail",
         "dracorune": "Ebony"
        },
        {
@@ -20990,18 +20986,18 @@
        },
        {
         "slot": "dofus3",
+        "id": 20286,
+        "name": "Sparkling Silver Dofus"
+       },
+       {
+        "slot": "dofus4",
         "id": 12714,
         "name": "Major Acrobat"
        },
        {
-        "slot": "dofus4",
-        "id": 12687,
-        "name": "Major Air Destroyer"
-       },
-       {
         "slot": "dofus5",
-        "id": 29136,
-        "name": "Sylvan Dofus"
+        "id": 7043,
+        "name": "Ice Dofus"
        },
        {
         "slot": "dofus6",
@@ -21009,67 +21005,66 @@
         "name": "Ochre Dofus"
        }
       ],
-      "exo": {
-       "ring1": "ap",
-       "ring2": "mp"
-      },
+      "exo": {},
       "runes": {
-       "amulet": "2 % Critical",
+       "amulet": "6 Air Damage",
        "belt": "15 Agility",
        "boots": "8 Critical Damage",
-       "cape": "8 Critical Damage",
+       "cape": "6 Air Damage",
        "hat": "8 Critical Damage",
+       "ring1": "10 Power",
+       "ring2": "12 Power",
        "shield": "8 Critical Damage",
        "weapon": "8 Critical Damage"
       }
      },
-     "validScore": 7291,
+     "validScore": 6276,
      "firstValid": {
       "generation": 5,
-      "ms": 618
+      "ms": 1548
      },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 878,
-       "score": 5292,
-       "validScore": 5292,
+       "ms": 2447,
+       "score": 3358,
+       "validScore": 3358,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 3639,
-       "score": 7241,
-       "validScore": 7241,
+       "ms": 10041,
+       "score": 6078,
+       "validScore": 6078,
        "met": 9
       },
       {
        "generation": 150,
-       "ms": 10864,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 29438,
+       "score": 6276,
+       "validScore": 6276,
        "met": 9
       },
       {
        "generation": 300,
-       "ms": 21139,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 58792,
+       "score": 6276,
+       "validScore": 6276,
        "met": 9
       }
      ],
      "ms": {
-      "init": 346,
-      "search": 21159,
-      "total": 24945
+      "init": 871,
+      "search": 58873,
+      "total": 68140
      },
-     "evaluations": 25735358,
+     "evaluations": 26259593,
      "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
-      7271
+      6276,
+      6276,
+      6276,
+      6276,
+      6236
      ],
      "reference": null,
      "verifyErrors": []
@@ -21077,29 +21072,29 @@
    ]
   },
   {
-   "id": "opt-exo-ring-only",
+   "id": "opt-exo-any-slot",
    "group": "options",
    "tier": "full",
-   "title": "Air order, exos on rings only",
+   "title": "Air order, exos on any piece, up to 2",
    "class": "cra",
    "level": 200,
    "seeds": [
     {
      "seed": 1,
      "best": {
-      "score": 7291,
+      "score": 7321,
       "valid": true,
       "met": 9,
       "total": 9,
       "stats": {
-       "agility": 921,
+       "agility": 906,
        "airDamage": 138,
        "ap": 12,
        "critChance": 60,
        "critDamage": 118,
        "maxHp": 5001,
        "mp": 6,
-       "power": 712,
+       "power": 724,
        "range": 6
       },
       "items": [
@@ -21165,13 +21160,13 @@
        },
        {
         "slot": "dofus2",
-        "id": 13825,
-        "name": "Major Dynamo"
+        "id": 12714,
+        "name": "Major Acrobat"
        },
        {
         "slot": "dofus3",
-        "id": 12714,
-        "name": "Major Acrobat"
+        "id": 29136,
+        "name": "Sylvan Dofus"
        },
        {
         "slot": "dofus4",
@@ -21180,8 +21175,8 @@
        },
        {
         "slot": "dofus5",
-        "id": 27803,
-        "name": "Pine Done"
+        "id": 13825,
+        "name": "Major Dynamo"
        },
        {
         "slot": "dofus6",
@@ -21190,66 +21185,66 @@
        }
       ],
       "exo": {
-       "ring1": "ap",
-       "ring2": "mp"
+       "belt": "mp",
+       "ring1": "ap"
       },
       "runes": {
        "amulet": "2 % Critical",
-       "belt": "15 Agility",
        "boots": "8 Critical Damage",
        "cape": "8 Critical Damage",
        "hat": "8 Critical Damage",
+       "ring2": "12 Power",
        "shield": "8 Critical Damage",
        "weapon": "8 Critical Damage"
       }
      },
-     "validScore": 7291,
+     "validScore": 7321,
      "firstValid": {
       "generation": 5,
-      "ms": 625
+      "ms": 2907
      },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 892,
-       "score": 4716,
-       "validScore": 4716,
+       "ms": 4028,
+       "score": 4916,
+       "validScore": 4916,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 3758,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 15928,
+       "score": 7321,
+       "validScore": 7321,
        "met": 9
       },
       {
        "generation": 150,
-       "ms": 11352,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 45725,
+       "score": 7321,
+       "validScore": 7321,
        "met": 9
       },
       {
        "generation": 300,
-       "ms": 20373,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 90947,
+       "score": 7321,
+       "validScore": 7321,
        "met": 9
       }
      ],
      "ms": {
-      "init": 346,
-      "search": 20399,
-      "total": 23508
+      "init": 1543,
+      "search": 91033,
+      "total": 107582
      },
-     "evaluations": 25746726,
+     "evaluations": 25816823,
      "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
-      7271
+      7321,
+      7321,
+      7321,
+      7321,
+      7301
      ],
      "reference": null,
      "verifyErrors": []
@@ -21257,19 +21252,19 @@
     {
      "seed": 2,
      "best": {
-      "score": 7291,
+      "score": 7321,
       "valid": true,
       "met": 9,
       "total": 9,
       "stats": {
-       "agility": 921,
+       "agility": 906,
        "airDamage": 126,
        "ap": 12,
        "critChance": 62,
        "critDamage": 126,
        "maxHp": 5001,
        "mp": 6,
-       "power": 712,
+       "power": 724,
        "range": 6
       },
       "items": [
@@ -21335,18 +21330,18 @@
        },
        {
         "slot": "dofus2",
+        "id": 13825,
+        "name": "Major Dynamo"
+       },
+       {
+        "slot": "dofus3",
         "id": 12714,
         "name": "Major Acrobat"
        },
        {
-        "slot": "dofus3",
+        "slot": "dofus4",
         "id": 739,
         "name": "Turquoise Dofus"
-       },
-       {
-        "slot": "dofus4",
-        "id": 13825,
-        "name": "Major Dynamo"
        },
        {
         "slot": "dofus5",
@@ -21360,65 +21355,65 @@
        }
       ],
       "exo": {
-       "ring1": "range",
-       "ring2": "ap"
+       "belt": "range",
+       "ring1": "ap"
       },
       "runes": {
        "amulet": "8 Critical Damage",
-       "belt": "15 Agility",
        "boots": "8 Critical Damage",
        "cape": "8 Critical Damage",
        "hat": "8 Critical Damage",
+       "ring2": "12 Power",
        "shield": "8 Critical Damage",
        "weapon": "8 Critical Damage"
       }
      },
-     "validScore": 7291,
+     "validScore": 7321,
      "firstValid": {
       "generation": 5,
-      "ms": 576
+      "ms": 2500
      },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 834,
-       "score": 5073,
-       "validScore": 5073,
+       "ms": 3748,
+       "score": 5188,
+       "validScore": 5188,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 3012,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 16406,
+       "score": 7321,
+       "validScore": 7321,
        "met": 9
       },
       {
        "generation": 150,
-       "ms": 9433,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 44711,
+       "score": 7321,
+       "validScore": 7321,
        "met": 9
       },
       {
        "generation": 300,
-       "ms": 19928,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 123781,
+       "score": 7321,
+       "validScore": 7321,
        "met": 9
       }
      ],
      "ms": {
-      "init": 328,
-      "search": 19958,
-      "total": 23928
+      "init": 1166,
+      "search": 123876,
+      "total": 164731
      },
-     "evaluations": 25906794,
+     "evaluations": 25654973,
      "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
+      7321,
+      7321,
+      7321,
+      7321,
       7271
      ],
      "reference": null,
@@ -21427,19 +21422,19 @@
     {
      "seed": 3,
      "best": {
-      "score": 7291,
+      "score": 7321,
       "valid": true,
       "met": 9,
       "total": 9,
       "stats": {
-       "agility": 921,
+       "agility": 906,
        "airDamage": 138,
        "ap": 12,
        "critChance": 60,
        "critDamage": 118,
        "maxHp": 5001,
        "mp": 6,
-       "power": 712,
+       "power": 724,
        "range": 6
       },
       "items": [
@@ -21520,8 +21515,8 @@
        },
        {
         "slot": "dofus5",
-        "id": 29136,
-        "name": "Sylvan Dofus"
+        "id": 13830,
+        "name": "Voyager"
        },
        {
         "slot": "dofus6",
@@ -21530,66 +21525,66 @@
        }
       ],
       "exo": {
-       "ring1": "ap",
-       "ring2": "mp"
+       "belt": "range",
+       "ring1": "ap"
       },
       "runes": {
        "amulet": "2 % Critical",
-       "belt": "15 Agility",
        "boots": "8 Critical Damage",
        "cape": "8 Critical Damage",
        "hat": "8 Critical Damage",
+       "ring2": "12 Power",
        "shield": "8 Critical Damage",
        "weapon": "8 Critical Damage"
       }
      },
-     "validScore": 7291,
+     "validScore": 7321,
      "firstValid": {
       "generation": 5,
-      "ms": 676
+      "ms": 10186
      },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 975,
-       "score": 5292,
-       "validScore": 5292,
+       "ms": 13801,
+       "score": 4876,
+       "validScore": 4876,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 3745,
-       "score": 7241,
-       "validScore": 7241,
+       "ms": 42954,
+       "score": 7271,
+       "validScore": 7271,
        "met": 9
       },
       {
        "generation": 150,
-       "ms": 11240,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 106090,
+       "score": 7321,
+       "validScore": 7321,
        "met": 9
       },
       {
        "generation": 300,
-       "ms": 21567,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 136101,
+       "score": 7321,
+       "validScore": 7321,
        "met": 9
       }
      ],
      "ms": {
-      "init": 372,
-      "search": 21592,
-      "total": 25664
+      "init": 5960,
+      "search": 136186,
+      "total": 147700
      },
-     "evaluations": 25735358,
+     "evaluations": 25770255,
      "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
-      7271
+      7321,
+      7321,
+      7321,
+      7321,
+      7301
      ],
      "reference": null,
      "verifyErrors": []
@@ -23596,70 +23591,69 @@
     {
      "seed": 1,
      "best": {
-      "score": 7291,
+      "score": 6231,
       "valid": true,
       "met": 9,
       "total": 9,
       "stats": {
-       "agility": 921,
-       "airDamage": 138,
+       "agility": 986,
+       "airDamage": 104,
        "ap": 12,
        "critChance": 60,
-       "critDamage": 118,
+       "critDamage": 92,
        "maxHp": 5001,
        "mp": 6,
-       "power": 712,
+       "power": 698,
        "range": 6
       },
       "items": [
        {
         "slot": "weapon",
-        "id": 33607,
-        "name": "Karkanik Bow",
-        "dracorune": "Ebony"
+        "id": 31787,
+        "name": "Gargandyas's Fury"
        },
        {
         "slot": "hat",
-        "id": 14053,
-        "name": "Vicious Hat"
+        "id": 14076,
+        "name": "Count Harebourg's Hat",
+        "dracorune": "Earth→Air"
        },
        {
         "slot": "cape",
-        "id": 34740,
-        "name": "Elil Wings"
+        "id": 15747,
+        "name": "Krosscape"
        },
        {
         "slot": "amulet",
-        "id": 33608,
-        "name": "Potbellion Collar",
-        "dracorune": "Ebony"
+        "id": 15746,
+        "name": "Neckross"
        },
        {
         "slot": "ring1",
-        "id": 34738,
-        "name": "Guira Seal",
-        "dracorune": "Ebony"
+        "id": 22186,
+        "name": "Misery's Greed"
        },
        {
         "slot": "ring2",
-        "id": 14054,
-        "name": "Vicious Ring"
+        "id": 14077,
+        "name": "Count Harebourg's Ring",
+        "dracorune": "Earth→Air"
        },
        {
         "slot": "belt",
-        "id": 34737,
-        "name": "Guira Sari",
-        "dracorune": "Fire→Air"
+        "id": 22188,
+        "name": "Misery's Girdle",
+        "dracorune": "Earth→Air"
        },
        {
         "slot": "boots",
-        "id": 14056,
-        "name": "Vicious Boots"
+        "id": 22187,
+        "name": "Misery's Treads"
        },
        {
         "slot": "shield",
-        "id": 18715,
-        "name": "Stalak Shield",
+        "id": 18700,
+        "name": "Four-Leaf",
         "dracorune": "Ebony"
        },
        {
@@ -23674,23 +23668,23 @@
        },
        {
         "slot": "dofus2",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13765,
+        "name": "Major Gymnast"
+       },
+       {
+        "slot": "dofus4",
         "id": 13825,
         "name": "Major Dynamo"
        },
        {
-        "slot": "dofus3",
+        "slot": "dofus5",
         "id": 12714,
         "name": "Major Acrobat"
-       },
-       {
-        "slot": "dofus4",
-        "id": 12687,
-        "name": "Major Air Destroyer"
-       },
-       {
-        "slot": "dofus5",
-        "id": 27803,
-        "name": "Pine Done"
        },
        {
         "slot": "dofus6",
@@ -23703,62 +23697,62 @@
        "ring2": "mp"
       },
       "runes": {
-       "amulet": "2 % Critical",
-       "belt": "15 Agility",
-       "boots": "8 Critical Damage",
-       "cape": "8 Critical Damage",
-       "hat": "8 Critical Damage",
-       "shield": "8 Critical Damage",
-       "weapon": "8 Critical Damage"
+       "amulet": "6 Air Damage",
+       "belt": "2 % Critical",
+       "boots": "20 Agility",
+       "cape": "6 Air Damage",
+       "hat": "2 % Critical",
+       "shield": "12 Power",
+       "weapon": "20 Agility"
       }
      },
-     "validScore": 7291,
+     "validScore": 6231,
      "firstValid": {
       "generation": 5,
-      "ms": 503
+      "ms": 1555
      },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 709,
-       "score": 4716,
-       "validScore": 4716,
+       "ms": 2171,
+       "score": 4281,
+       "validScore": 4281,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 2808,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 8187,
+       "score": 6041,
+       "validScore": 6041,
        "met": 9
       },
       {
        "generation": 150,
-       "ms": 8281,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 25544,
+       "score": 6098,
+       "validScore": 6098,
        "met": 9
       },
       {
        "generation": 300,
-       "ms": 16711,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 53639,
+       "score": 6231,
+       "validScore": 6231,
        "met": 9
       }
      ],
      "ms": {
-      "init": 286,
-      "search": 16732,
-      "total": 20851
+      "init": 874,
+      "search": 53715,
+      "total": 62283
      },
-     "evaluations": 25746726,
+     "evaluations": 25733345,
      "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
-      7271
+      6231,
+      6231,
+      6231,
+      6231,
+      6098
      ],
      "reference": null,
      "verifyErrors": []
@@ -23766,240 +23760,69 @@
     {
      "seed": 2,
      "best": {
-      "score": 7291,
+      "score": 6231,
       "valid": true,
       "met": 9,
       "total": 9,
       "stats": {
-       "agility": 921,
-       "airDamage": 126,
-       "ap": 12,
-       "critChance": 62,
-       "critDamage": 126,
-       "maxHp": 5001,
-       "mp": 6,
-       "power": 712,
-       "range": 6
-      },
-      "items": [
-       {
-        "slot": "weapon",
-        "id": 33607,
-        "name": "Karkanik Bow",
-        "dracorune": "Ebony"
-       },
-       {
-        "slot": "hat",
-        "id": 14053,
-        "name": "Vicious Hat"
-       },
-       {
-        "slot": "cape",
-        "id": 34740,
-        "name": "Elil Wings"
-       },
-       {
-        "slot": "amulet",
-        "id": 33608,
-        "name": "Potbellion Collar",
-        "dracorune": "Ebony"
-       },
-       {
-        "slot": "ring1",
-        "id": 34738,
-        "name": "Guira Seal",
-        "dracorune": "Ebony"
-       },
-       {
-        "slot": "ring2",
-        "id": 14054,
-        "name": "Vicious Ring"
-       },
-       {
-        "slot": "belt",
-        "id": 34737,
-        "name": "Guira Sari",
-        "dracorune": "Fire→Air"
-       },
-       {
-        "slot": "boots",
-        "id": 14056,
-        "name": "Vicious Boots"
-       },
-       {
-        "slot": "shield",
-        "id": 18715,
-        "name": "Stalak Shield",
-        "dracorune": "Ebony"
-       },
-       {
-        "slot": "companion",
-        "id": 33023,
-        "name": "Ebony and Ivory Dragoturkey"
-       },
-       {
-        "slot": "dofus1",
-        "id": 22020,
-        "name": "Prywitchment"
-       },
-       {
-        "slot": "dofus2",
-        "id": 12714,
-        "name": "Major Acrobat"
-       },
-       {
-        "slot": "dofus3",
-        "id": 739,
-        "name": "Turquoise Dofus"
-       },
-       {
-        "slot": "dofus4",
-        "id": 13825,
-        "name": "Major Dynamo"
-       },
-       {
-        "slot": "dofus5",
-        "id": 6980,
-        "name": "Vulbis Dofus"
-       },
-       {
-        "slot": "dofus6",
-        "id": 7754,
-        "name": "Ochre Dofus"
-       }
-      ],
-      "exo": {
-       "ring1": "range",
-       "ring2": "ap"
-      },
-      "runes": {
-       "amulet": "8 Critical Damage",
-       "belt": "15 Agility",
-       "boots": "8 Critical Damage",
-       "cape": "8 Critical Damage",
-       "hat": "8 Critical Damage",
-       "shield": "8 Critical Damage",
-       "weapon": "8 Critical Damage"
-      }
-     },
-     "validScore": 7291,
-     "firstValid": {
-      "generation": 5,
-      "ms": 650
-     },
-     "checkpoints": [
-      {
-       "generation": 10,
-       "ms": 929,
-       "score": 5073,
-       "validScore": 5073,
-       "met": 9
-      },
-      {
-       "generation": 50,
-       "ms": 3527,
-       "score": 7291,
-       "validScore": 7291,
-       "met": 9
-      },
-      {
-       "generation": 150,
-       "ms": 10559,
-       "score": 7291,
-       "validScore": 7291,
-       "met": 9
-      },
-      {
-       "generation": 300,
-       "ms": 20854,
-       "score": 7291,
-       "validScore": 7291,
-       "met": 9
-      }
-     ],
-     "ms": {
-      "init": 376,
-      "search": 20874,
-      "total": 24664
-     },
-     "evaluations": 25906794,
-     "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
-      7271
-     ],
-     "reference": null,
-     "verifyErrors": []
-    },
-    {
-     "seed": 3,
-     "best": {
-      "score": 7291,
-      "valid": true,
-      "met": 9,
-      "total": 9,
-      "stats": {
-       "agility": 921,
-       "airDamage": 138,
+       "agility": 986,
+       "airDamage": 104,
        "ap": 12,
        "critChance": 60,
-       "critDamage": 118,
+       "critDamage": 92,
        "maxHp": 5001,
        "mp": 6,
-       "power": 712,
+       "power": 698,
        "range": 6
       },
       "items": [
        {
         "slot": "weapon",
-        "id": 33607,
-        "name": "Karkanik Bow",
-        "dracorune": "Ebony"
+        "id": 31787,
+        "name": "Gargandyas's Fury"
        },
        {
         "slot": "hat",
-        "id": 14053,
-        "name": "Vicious Hat"
+        "id": 14076,
+        "name": "Count Harebourg's Hat",
+        "dracorune": "Earth→Air"
        },
        {
         "slot": "cape",
-        "id": 34740,
-        "name": "Elil Wings"
+        "id": 15747,
+        "name": "Krosscape"
        },
        {
         "slot": "amulet",
-        "id": 33608,
-        "name": "Potbellion Collar",
-        "dracorune": "Ebony"
+        "id": 15746,
+        "name": "Neckross"
        },
        {
         "slot": "ring1",
-        "id": 34738,
-        "name": "Guira Seal",
-        "dracorune": "Ebony"
+        "id": 22186,
+        "name": "Misery's Greed"
        },
        {
         "slot": "ring2",
-        "id": 14054,
-        "name": "Vicious Ring"
+        "id": 14077,
+        "name": "Count Harebourg's Ring",
+        "dracorune": "Earth→Air"
        },
        {
         "slot": "belt",
-        "id": 34737,
-        "name": "Guira Sari",
-        "dracorune": "Fire→Air"
+        "id": 22188,
+        "name": "Misery's Girdle",
+        "dracorune": "Earth→Air"
        },
        {
         "slot": "boots",
-        "id": 14056,
-        "name": "Vicious Boots"
+        "id": 22187,
+        "name": "Misery's Treads"
        },
        {
         "slot": "shield",
-        "id": 18715,
-        "name": "Stalak Shield",
+        "id": 18700,
+        "name": "Four-Leaf",
         "dracorune": "Ebony"
        },
        {
@@ -24014,23 +23837,23 @@
        },
        {
         "slot": "dofus2",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus3",
         "id": 13825,
         "name": "Major Dynamo"
        },
        {
-        "slot": "dofus3",
+        "slot": "dofus4",
         "id": 12714,
         "name": "Major Acrobat"
        },
        {
-        "slot": "dofus4",
-        "id": 12687,
-        "name": "Major Air Destroyer"
-       },
-       {
         "slot": "dofus5",
-        "id": 29136,
-        "name": "Sylvan Dofus"
+        "id": 13765,
+        "name": "Major Gymnast"
        },
        {
         "slot": "dofus6",
@@ -24043,62 +23866,231 @@
        "ring2": "mp"
       },
       "runes": {
-       "amulet": "2 % Critical",
-       "belt": "15 Agility",
-       "boots": "8 Critical Damage",
-       "cape": "8 Critical Damage",
-       "hat": "8 Critical Damage",
-       "shield": "8 Critical Damage",
-       "weapon": "8 Critical Damage"
+       "amulet": "6 Air Damage",
+       "belt": "2 % Critical",
+       "boots": "20 Agility",
+       "cape": "6 Air Damage",
+       "hat": "2 % Critical",
+       "shield": "12 Power",
+       "weapon": "20 Agility"
       }
      },
-     "validScore": 7291,
+     "validScore": 6231,
      "firstValid": {
       "generation": 5,
-      "ms": 619
+      "ms": 1302
      },
      "checkpoints": [
       {
        "generation": 10,
-       "ms": 902,
-       "score": 5292,
-       "validScore": 5292,
+       "ms": 1884,
+       "score": 4151,
+       "validScore": 4151,
        "met": 9
       },
       {
        "generation": 50,
-       "ms": 3516,
-       "score": 7241,
-       "validScore": 7241,
+       "ms": 11465,
+       "score": 5868,
+       "validScore": 5868,
        "met": 9
       },
       {
        "generation": 150,
-       "ms": 10706,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 30111,
+       "score": 6098,
+       "validScore": 6098,
        "met": 9
       },
       {
        "generation": 300,
-       "ms": 21055,
-       "score": 7291,
-       "validScore": 7291,
+       "ms": 53308,
+       "score": 6231,
+       "validScore": 6231,
        "met": 9
       }
      ],
      "ms": {
-      "init": 354,
-      "search": 21075,
-      "total": 25055
+      "init": 757,
+      "search": 53377,
+      "total": 61737
      },
-     "evaluations": 25735358,
+     "evaluations": 25930384,
      "topScores": [
-      7291,
-      7291,
-      7291,
-      7291,
-      7271
+      6231,
+      6231,
+      6231,
+      6098,
+      6098
+     ],
+     "reference": null,
+     "verifyErrors": []
+    },
+    {
+     "seed": 3,
+     "best": {
+      "score": 6098,
+      "valid": true,
+      "met": 9,
+      "total": 9,
+      "stats": {
+       "agility": 893,
+       "airDamage": 105,
+       "ap": 12,
+       "critChance": 63,
+       "critDamage": 80,
+       "maxHp": 5203,
+       "mp": 6,
+       "power": 746,
+       "range": 6
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 33607,
+        "name": "Karkanik Bow",
+        "dracorune": "Ebony"
+       },
+       {
+        "slot": "hat",
+        "id": 15442,
+        "name": "Rassler Mask"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 34738,
+        "name": "Guira Seal",
+        "dracorune": "Ebony"
+       },
+       {
+        "slot": "ring2",
+        "id": 15440,
+        "name": "Rassler Ring"
+       },
+       {
+        "slot": "belt",
+        "id": 34737,
+        "name": "Guira Sari",
+        "dracorune": "Fire→Air"
+       },
+       {
+        "slot": "boots",
+        "id": 15441,
+        "name": "Rassler Boots"
+       },
+       {
+        "slot": "shield",
+        "id": 18715,
+        "name": "Stalak Shield",
+        "dracorune": "Water→Air"
+       },
+       {
+        "slot": "companion",
+        "id": 33030,
+        "name": "Emerald and Ivory Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 7043,
+        "name": "Ice Dofus"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13765,
+        "name": "Major Gymnast"
+       },
+       {
+        "slot": "dofus4",
+        "id": 13825,
+        "name": "Major Dynamo"
+       },
+       {
+        "slot": "dofus5",
+        "id": 12714,
+        "name": "Major Acrobat"
+       },
+       {
+        "slot": "dofus6",
+        "id": 7754,
+        "name": "Ochre Dofus"
+       }
+      ],
+      "exo": {
+       "ring1": "ap",
+       "ring2": "mp"
+      },
+      "runes": {
+       "amulet": "8 Critical Damage",
+       "belt": "15 Agility",
+       "boots": "8 Critical Damage",
+       "cape": "8 Critical Damage",
+       "hat": "8 Critical Damage",
+       "shield": "6 Air Damage",
+       "weapon": "8 Critical Damage"
+      }
+     },
+     "validScore": 6098,
+     "firstValid": {
+      "generation": 5,
+      "ms": 1293
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 1843,
+       "score": 4078,
+       "validScore": 4078,
+       "met": 9
+      },
+      {
+       "generation": 50,
+       "ms": 8864,
+       "score": 5848,
+       "validScore": 5848,
+       "met": 9
+      },
+      {
+       "generation": 150,
+       "ms": 24593,
+       "score": 6098,
+       "validScore": 6098,
+       "met": 9
+      },
+      {
+       "generation": 300,
+       "ms": 48783,
+       "score": 6098,
+       "validScore": 6098,
+       "met": 9
+      }
+     ],
+     "ms": {
+      "init": 737,
+      "search": 48875,
+      "total": 61486
+     },
+     "evaluations": 25866614,
+     "topScores": [
+      6098,
+      6098,
+      6098,
+      6098,
+      6068
      ],
      "reference": null,
      "verifyErrors": []
@@ -29160,6 +29152,1482 @@
       3005,
       3005,
       2995
+     ],
+     "reference": null,
+     "verifyErrors": []
+    }
+   ]
+  },
+  {
+   "id": "cons-cond-two-stats",
+   "group": "constraints",
+   "tier": "full",
+   "title": "Iop Strength with the Corrupted Spear (Agility and Strength over 299)",
+   "class": "iop",
+   "level": 200,
+   "seeds": [
+    {
+     "seed": 1,
+     "best": {
+      "score": 10993,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "ap": 12,
+       "maxHp": 5003,
+       "mp": 6,
+       "range": 6,
+       "strength": 1443
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 19267,
+        "name": "Corrupted Spear"
+       },
+       {
+        "slot": "hat",
+        "id": 14076,
+        "name": "Count Harebourg's Hat"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 14077,
+        "name": "Count Harebourg's Ring"
+       },
+       {
+        "slot": "ring2",
+        "id": 13115,
+        "name": "Broucey Ring"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt"
+       },
+       {
+        "slot": "boots",
+        "id": 15748,
+        "name": "Kroks"
+       },
+       {
+        "slot": "shield",
+        "id": 18693,
+        "name": "Broucey Bark"
+       },
+       {
+        "slot": "companion",
+        "id": 33044,
+        "name": "Ivory and Crimson Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13344,
+        "name": "Dolmanax"
+       },
+       {
+        "slot": "dofus4",
+        "id": 12724,
+        "name": "Major Maniac"
+       },
+       {
+        "slot": "dofus5",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13759,
+        "name": "Major Goliath"
+       }
+      ],
+      "exo": {
+       "ring1": "ap",
+       "ring2": "mp"
+      },
+      "runes": {
+       "amulet": "20 Strength",
+       "belt": "12 Power",
+       "boots": "20 Strength",
+       "cape": "20 Strength",
+       "hat": "12 Power",
+       "shield": "12 Power"
+      }
+     },
+     "validScore": 10993,
+     "firstValid": {
+      "generation": 5,
+      "ms": 516
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 714,
+       "score": 10273,
+       "validScore": 10273,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 2617,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 7670,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 24084,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 302,
+      "search": 24224,
+      "total": 30066
+     },
+     "evaluations": 21394980,
+     "topScores": [
+      10993,
+      10993,
+      10993,
+      10993,
+      10943
+     ],
+     "reference": null,
+     "verifyErrors": []
+    },
+    {
+     "seed": 2,
+     "best": {
+      "score": 10993,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "ap": 12,
+       "maxHp": 5003,
+       "mp": 6,
+       "range": 6,
+       "strength": 1443
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 19267,
+        "name": "Corrupted Spear"
+       },
+       {
+        "slot": "hat",
+        "id": 14076,
+        "name": "Count Harebourg's Hat"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 14077,
+        "name": "Count Harebourg's Ring"
+       },
+       {
+        "slot": "ring2",
+        "id": 13115,
+        "name": "Broucey Ring"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt"
+       },
+       {
+        "slot": "boots",
+        "id": 15748,
+        "name": "Kroks"
+       },
+       {
+        "slot": "shield",
+        "id": 18693,
+        "name": "Broucey Bark"
+       },
+       {
+        "slot": "companion",
+        "id": 33044,
+        "name": "Ivory and Crimson Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 13759,
+        "name": "Major Goliath"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       },
+       {
+        "slot": "dofus4",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus5",
+        "id": 12724,
+        "name": "Major Maniac"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13344,
+        "name": "Dolmanax"
+       }
+      ],
+      "exo": {
+       "ring1": "ap",
+       "ring2": "mp"
+      },
+      "runes": {
+       "amulet": "20 Strength",
+       "belt": "12 Power",
+       "boots": "20 Strength",
+       "cape": "20 Strength",
+       "hat": "12 Power",
+       "shield": "12 Power"
+      }
+     },
+     "validScore": 10993,
+     "firstValid": {
+      "generation": 5,
+      "ms": 1437
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 2159,
+       "score": 10243,
+       "validScore": 10243,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 8952,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 15879,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 33107,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 721,
+      "search": 33213,
+      "total": 38476
+     },
+     "evaluations": 21392765,
+     "topScores": [
+      10993,
+      10993,
+      10993,
+      10993,
+      10943
+     ],
+     "reference": null,
+     "verifyErrors": []
+    },
+    {
+     "seed": 3,
+     "best": {
+      "score": 10993,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "ap": 12,
+       "maxHp": 5003,
+       "mp": 6,
+       "range": 6,
+       "strength": 1443
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 19267,
+        "name": "Corrupted Spear"
+       },
+       {
+        "slot": "hat",
+        "id": 14076,
+        "name": "Count Harebourg's Hat"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 14077,
+        "name": "Count Harebourg's Ring"
+       },
+       {
+        "slot": "ring2",
+        "id": 13115,
+        "name": "Broucey Ring"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt"
+       },
+       {
+        "slot": "boots",
+        "id": 15748,
+        "name": "Kroks"
+       },
+       {
+        "slot": "shield",
+        "id": 18693,
+        "name": "Broucey Bark"
+       },
+       {
+        "slot": "companion",
+        "id": 33044,
+        "name": "Ivory and Crimson Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13344,
+        "name": "Dolmanax"
+       },
+       {
+        "slot": "dofus4",
+        "id": 12724,
+        "name": "Major Maniac"
+       },
+       {
+        "slot": "dofus5",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13759,
+        "name": "Major Goliath"
+       }
+      ],
+      "exo": {
+       "ring1": "ap",
+       "ring2": "mp"
+      },
+      "runes": {
+       "amulet": "20 Strength",
+       "belt": "12 Power",
+       "boots": "20 Strength",
+       "cape": "20 Strength",
+       "hat": "12 Power",
+       "shield": "12 Power"
+      }
+     },
+     "validScore": 10993,
+     "firstValid": {
+      "generation": 5,
+      "ms": 1219
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 1837,
+       "score": 10443,
+       "validScore": 10443,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 7604,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 22989,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 47242,
+       "score": 10993,
+       "validScore": 10993,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 635,
+      "search": 47265,
+      "total": 49053
+     },
+     "evaluations": 21391516,
+     "topScores": [
+      10993,
+      10993,
+      10993,
+      10993,
+      10943
+     ],
+     "reference": null,
+     "verifyErrors": []
+    }
+   ]
+  },
+  {
+   "id": "cons-cond-off-element",
+   "group": "constraints",
+   "tier": "full",
+   "title": "Sram Agility with Dark Vlad's Flamberge (Intelligence over 666)",
+   "class": "sram",
+   "level": 200,
+   "seeds": [
+    {
+     "seed": 1,
+     "best": {
+      "score": 10423,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "agility": 1381,
+       "ap": 12,
+       "maxHp": 4903,
+       "mp": 6,
+       "range": 6
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 30861,
+        "name": "Dark Vlad's Flamberge"
+       },
+       {
+        "slot": "hat",
+        "id": 15442,
+        "name": "Rassler Mask"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 15440,
+        "name": "Rassler Ring"
+       },
+       {
+        "slot": "ring2",
+        "id": 27284,
+        "name": "Khardboard Gelano"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt",
+        "dracorune": "Earth→Air"
+       },
+       {
+        "slot": "boots",
+        "id": 15441,
+        "name": "Rassler Boots"
+       },
+       {
+        "slot": "shield",
+        "id": 27280,
+        "name": "Khardboard Bowisse's Shield"
+       },
+       {
+        "slot": "companion",
+        "id": 33023,
+        "name": "Ebony and Ivory Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       },
+       {
+        "slot": "dofus3",
+        "id": 12714,
+        "name": "Major Acrobat"
+       },
+       {
+        "slot": "dofus4",
+        "id": 13344,
+        "name": "Dolmanax"
+       },
+       {
+        "slot": "dofus5",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13765,
+        "name": "Major Gymnast"
+       }
+      ],
+      "exo": {
+       "ring1": "ap"
+      },
+      "runes": {
+       "amulet": "20 Agility",
+       "belt": "12 Power",
+       "boots": "12 Power",
+       "cape": "20 Agility",
+       "hat": "12 Power",
+       "ring2": "20 Agility",
+       "shield": "20 Agility"
+      }
+     },
+     "validScore": 10423,
+     "firstValid": {
+      "generation": 5,
+      "ms": 440
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 672,
+       "score": 8993,
+       "validScore": 8993,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 3823,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 23493,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 45647,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 238,
+      "search": 45732,
+      "total": 51799
+     },
+     "evaluations": 22139204,
+     "topScores": [
+      10423,
+      10423,
+      10423,
+      10423,
+      10353
+     ],
+     "reference": null,
+     "verifyErrors": []
+    },
+    {
+     "seed": 2,
+     "best": {
+      "score": 10423,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "agility": 1381,
+       "ap": 12,
+       "maxHp": 4903,
+       "mp": 6,
+       "range": 6
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 30861,
+        "name": "Dark Vlad's Flamberge"
+       },
+       {
+        "slot": "hat",
+        "id": 15442,
+        "name": "Rassler Mask"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 15440,
+        "name": "Rassler Ring"
+       },
+       {
+        "slot": "ring2",
+        "id": 27284,
+        "name": "Khardboard Gelano"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt",
+        "dracorune": "Earth→Air"
+       },
+       {
+        "slot": "boots",
+        "id": 15441,
+        "name": "Rassler Boots"
+       },
+       {
+        "slot": "shield",
+        "id": 27280,
+        "name": "Khardboard Bowisse's Shield"
+       },
+       {
+        "slot": "companion",
+        "id": 33023,
+        "name": "Ebony and Ivory Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13344,
+        "name": "Dolmanax"
+       },
+       {
+        "slot": "dofus4",
+        "id": 12714,
+        "name": "Major Acrobat"
+       },
+       {
+        "slot": "dofus5",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13765,
+        "name": "Major Gymnast"
+       }
+      ],
+      "exo": {
+       "ring1": "ap"
+      },
+      "runes": {
+       "amulet": "20 Agility",
+       "belt": "12 Power",
+       "boots": "12 Power",
+       "cape": "20 Agility",
+       "hat": "12 Power",
+       "ring2": "20 Agility",
+       "shield": "20 Agility"
+      }
+     },
+     "validScore": 10423,
+     "firstValid": {
+      "generation": 5,
+      "ms": 491
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 717,
+       "score": 9103,
+       "validScore": 9103,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 2881,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 18490,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 40001,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 269,
+      "search": 40023,
+      "total": 44783
+     },
+     "evaluations": 22145075,
+     "topScores": [
+      10423,
+      10423,
+      10423,
+      10423,
+      10353
+     ],
+     "reference": null,
+     "verifyErrors": []
+    },
+    {
+     "seed": 3,
+     "best": {
+      "score": 10423,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "agility": 1381,
+       "ap": 12,
+       "maxHp": 4903,
+       "mp": 6,
+       "range": 6
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 30861,
+        "name": "Dark Vlad's Flamberge"
+       },
+       {
+        "slot": "hat",
+        "id": 15442,
+        "name": "Rassler Mask"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 27284,
+        "name": "Khardboard Gelano"
+       },
+       {
+        "slot": "ring2",
+        "id": 15440,
+        "name": "Rassler Ring"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt",
+        "dracorune": "Earth→Air"
+       },
+       {
+        "slot": "boots",
+        "id": 15441,
+        "name": "Rassler Boots"
+       },
+       {
+        "slot": "shield",
+        "id": 27280,
+        "name": "Khardboard Bowisse's Shield"
+       },
+       {
+        "slot": "companion",
+        "id": 33023,
+        "name": "Ebony and Ivory Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 12714,
+        "name": "Major Acrobat"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       },
+       {
+        "slot": "dofus4",
+        "id": 13765,
+        "name": "Major Gymnast"
+       },
+       {
+        "slot": "dofus5",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13344,
+        "name": "Dolmanax"
+       }
+      ],
+      "exo": {
+       "ring2": "ap"
+      },
+      "runes": {
+       "amulet": "20 Agility",
+       "belt": "12 Power",
+       "boots": "12 Power",
+       "cape": "20 Agility",
+       "hat": "12 Power",
+       "ring1": "20 Agility",
+       "shield": "20 Agility"
+      }
+     },
+     "validScore": 10423,
+     "firstValid": {
+      "generation": 5,
+      "ms": 576
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 861,
+       "score": 8771,
+       "validScore": 8771,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 2873,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 8331,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 20591,
+       "score": 10423,
+       "validScore": 10423,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 286,
+      "search": 20663,
+      "total": 24961
+     },
+     "evaluations": 22148633,
+     "topScores": [
+      10423,
+      10423,
+      10423,
+      10423,
+      10353
+     ],
+     "reference": null,
+     "verifyErrors": []
+    }
+   ]
+  },
+  {
+   "id": "cons-cond-vitality",
+   "group": "constraints",
+   "tier": "full",
+   "title": "Iop Strength with Gargandyas's Claw (Vitality over 3949)",
+   "class": "iop",
+   "level": 200,
+   "seeds": [
+    {
+     "seed": 1,
+     "best": {
+      "score": 12371,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "ap": 12,
+       "maxHp": 5001,
+       "mp": 6,
+       "range": 6,
+       "strength": 1401
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 31786,
+        "name": "Gargandyas's Claw"
+       },
+       {
+        "slot": "hat",
+        "id": 31798,
+        "name": "Sleeping Venerable One's Horns"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 13115,
+        "name": "Broucey Ring"
+       },
+       {
+        "slot": "ring2",
+        "id": 31799,
+        "name": "Sleeping Venerable One's Curse",
+        "dracorune": "Fire→Earth"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt"
+       },
+       {
+        "slot": "boots",
+        "id": 15748,
+        "name": "Kroks"
+       },
+       {
+        "slot": "shield",
+        "id": 18693,
+        "name": "Broucey Bark"
+       },
+       {
+        "slot": "companion",
+        "id": 33044,
+        "name": "Ivory and Crimson Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 12724,
+        "name": "Major Maniac"
+       },
+       {
+        "slot": "dofus3",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus4",
+        "id": 13344,
+        "name": "Dolmanax"
+       },
+       {
+        "slot": "dofus5",
+        "id": 13759,
+        "name": "Major Goliath"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       }
+      ],
+      "exo": {
+       "ring1": "ap",
+       "ring2": "mp"
+      },
+      "runes": {
+       "amulet": "20 Strength",
+       "belt": "12 Power",
+       "boots": "20 Strength",
+       "cape": "20 Strength",
+       "hat": "12 Power",
+       "shield": "12 Power"
+      }
+     },
+     "validScore": 12371,
+     "firstValid": {
+      "generation": 5,
+      "ms": 956
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 1505,
+       "score": 11663,
+       "validScore": 11663,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 5576,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 17469,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 34331,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 536,
+      "search": 34416,
+      "total": 37717
+     },
+     "evaluations": 21352553,
+     "topScores": [
+      12371,
+      12371,
+      12371,
+      12371,
+      12343
+     ],
+     "reference": null,
+     "verifyErrors": []
+    },
+    {
+     "seed": 2,
+     "best": {
+      "score": 12371,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "ap": 12,
+       "maxHp": 5001,
+       "mp": 6,
+       "range": 6,
+       "strength": 1401
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 31786,
+        "name": "Gargandyas's Claw"
+       },
+       {
+        "slot": "hat",
+        "id": 31798,
+        "name": "Sleeping Venerable One's Horns"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 31799,
+        "name": "Sleeping Venerable One's Curse",
+        "dracorune": "Fire→Earth"
+       },
+       {
+        "slot": "ring2",
+        "id": 13115,
+        "name": "Broucey Ring"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt"
+       },
+       {
+        "slot": "boots",
+        "id": 15748,
+        "name": "Kroks"
+       },
+       {
+        "slot": "shield",
+        "id": 18693,
+        "name": "Broucey Bark"
+       },
+       {
+        "slot": "companion",
+        "id": 33044,
+        "name": "Ivory and Crimson Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       },
+       {
+        "slot": "dofus4",
+        "id": 13759,
+        "name": "Major Goliath"
+       },
+       {
+        "slot": "dofus5",
+        "id": 12724,
+        "name": "Major Maniac"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13344,
+        "name": "Dolmanax"
+       }
+      ],
+      "exo": {
+       "ring1": "ap",
+       "ring2": "mp"
+      },
+      "runes": {
+       "amulet": "20 Strength",
+       "belt": "12 Power",
+       "boots": "20 Strength",
+       "cape": "20 Strength",
+       "hat": "12 Power",
+       "shield": "12 Power"
+      }
+     },
+     "validScore": 12371,
+     "firstValid": {
+      "generation": 5,
+      "ms": 954
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 1421,
+       "score": 11773,
+       "validScore": 11773,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 5716,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 16854,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 29861,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 517,
+      "search": 29882,
+      "total": 34917
+     },
+     "evaluations": 21361781,
+     "topScores": [
+      12371,
+      12371,
+      12371,
+      12371,
+      12343
+     ],
+     "reference": null,
+     "verifyErrors": []
+    },
+    {
+     "seed": 3,
+     "best": {
+      "score": 12371,
+      "valid": true,
+      "met": 5,
+      "total": 5,
+      "stats": {
+       "ap": 12,
+       "maxHp": 5001,
+       "mp": 6,
+       "range": 6,
+       "strength": 1401
+      },
+      "items": [
+       {
+        "slot": "weapon",
+        "id": 31786,
+        "name": "Gargandyas's Claw"
+       },
+       {
+        "slot": "hat",
+        "id": 31798,
+        "name": "Sleeping Venerable One's Horns"
+       },
+       {
+        "slot": "cape",
+        "id": 15747,
+        "name": "Krosscape"
+       },
+       {
+        "slot": "amulet",
+        "id": 15746,
+        "name": "Neckross"
+       },
+       {
+        "slot": "ring1",
+        "id": 13115,
+        "name": "Broucey Ring"
+       },
+       {
+        "slot": "ring2",
+        "id": 31799,
+        "name": "Sleeping Venerable One's Curse",
+        "dracorune": "Fire→Earth"
+       },
+       {
+        "slot": "belt",
+        "id": 13114,
+        "name": "Broucey Belt"
+       },
+       {
+        "slot": "boots",
+        "id": 15748,
+        "name": "Kroks"
+       },
+       {
+        "slot": "shield",
+        "id": 18693,
+        "name": "Broucey Bark"
+       },
+       {
+        "slot": "companion",
+        "id": 33044,
+        "name": "Ivory and Crimson Dragoturkey"
+       },
+       {
+        "slot": "dofus1",
+        "id": 22020,
+        "name": "Prywitchment"
+       },
+       {
+        "slot": "dofus2",
+        "id": 12724,
+        "name": "Major Maniac"
+       },
+       {
+        "slot": "dofus3",
+        "id": 13828,
+        "name": "Major Powerhouse"
+       },
+       {
+        "slot": "dofus4",
+        "id": 13344,
+        "name": "Dolmanax"
+       },
+       {
+        "slot": "dofus5",
+        "id": 694,
+        "name": "Crimson Dofus"
+       },
+       {
+        "slot": "dofus6",
+        "id": 13759,
+        "name": "Major Goliath"
+       }
+      ],
+      "exo": {
+       "ring1": "ap",
+       "ring2": "mp"
+      },
+      "runes": {
+       "amulet": "20 Strength",
+       "belt": "12 Power",
+       "boots": "20 Strength",
+       "cape": "20 Strength",
+       "hat": "12 Power",
+       "shield": "12 Power"
+      }
+     },
+     "validScore": 12371,
+     "firstValid": {
+      "generation": 5,
+      "ms": 945
+     },
+     "checkpoints": [
+      {
+       "generation": 10,
+       "ms": 1538,
+       "score": 11583,
+       "validScore": 11583,
+       "met": 5
+      },
+      {
+       "generation": 50,
+       "ms": 6609,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      },
+      {
+       "generation": 150,
+       "ms": 22779,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      },
+      {
+       "generation": 300,
+       "ms": 43763,
+       "score": 12371,
+       "validScore": 12371,
+       "met": 5
+      }
+     ],
+     "ms": {
+      "init": 525,
+      "search": 43834,
+      "total": 47801
+     },
+     "evaluations": 21370340,
+     "topScores": [
+      12371,
+      12371,
+      12371,
+      12371,
+      12343
      ],
      "reference": null,
      "verifyErrors": []
