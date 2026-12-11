@@ -126,7 +126,7 @@ const HANDMADE: Scenario[] = [
   { id: 'opt-no-dracorunes', group: 'options', tier: 'quick', title: 'Air order, no Dracorunes', class: 'cra', level: 200, goals: AIR_PVM, options: { dracorunes: false } },
   { id: 'opt-no-transcendence', group: 'options', tier: 'full', title: 'Air order, no transcendence runes', class: 'cra', level: 200, goals: AIR_PVM, options: { transcendence: false } },
   { id: 'opt-no-exo', group: 'options', tier: 'full', title: 'Air order, no AP/MP/Range exos', class: 'cra', level: 200, goals: AIR_PVM, options: { exo: { ap: false, mp: false, range: false } } },
-  { id: 'opt-exo-ring-only', group: 'options', tier: 'full', title: 'Air order, exos on rings only', class: 'cra', level: 200, goals: AIR_PVM, options: { exo: { onlyOnRing: true } } },
+  { id: 'opt-exo-any-slot', group: 'options', tier: 'full', title: 'Air order, exos on any piece, up to 2', class: 'cra', level: 200, goals: AIR_PVM, options: { exo: { onlyOnRing: false, maxCount: 2 } } },
   { id: 'opt-pro-exo', group: 'options', tier: 'full', title: 'Air order with 35% resistances, pro exos', class: 'cra', level: 200, goals: [...AIR_PVM, ...RES(35)], options: { proExo: { lines: ['resElemental', 'spellDamagePercent'], max: 3 } } },
   { id: 'opt-passives-max', group: 'options', tier: 'quick', title: 'Air order, item passives at their best', class: 'cra', level: 200, goals: AIR_PVM, options: { passives: 'max' } },
   { id: 'opt-no-legendary', group: 'options', tier: 'full', title: 'Air order, no legendary items', class: 'cra', level: 200, goals: AIR_PVM, options: { legendary: false } },
@@ -156,6 +156,13 @@ const HANDMADE: Scenario[] = [
     goals: AIR_PVM, banned: PSYCHOPUMP_SET },
   { id: 'cons-strict-caps', group: 'constraints', tier: 'full', title: 'Strict caps: 12 AP and 50% resistances, never over', class: 'feca', level: 200,
     goals: [['ap', 12, 3, 12, true], ['mp', 6, 3, 6, true], ...(RES(45, 50).map(([k, m, l, c]) => [k, m, l, c, true] as Goal)), ['maxHp', 5200]] },
+  // Locked weapons with equip conditions the order itself does not ask for: the points must cover them
+  { id: 'cons-cond-two-stats', group: 'constraints', tier: 'full', title: 'Iop Strength with the Corrupted Spear (Agility and Strength over 299)', class: 'iop', level: 200,
+    goals: [...CORE(4), ['strength', 1000, 3], ['maxHp', 5000]], locked: { weapon: 19267 } },
+  { id: 'cons-cond-off-element', group: 'constraints', tier: 'full', title: "Sram Agility with Dark Vlad's Flamberge (Intelligence over 666)", class: 'sram', level: 200,
+    goals: [...CORE(5), ['agility', 900, 3], ['maxHp', 4800]], locked: { weapon: 30861 } },
+  { id: 'cons-cond-vitality', group: 'constraints', tier: 'full', title: "Iop Strength with Gargandyas's Claw (Vitality over 3949)", class: 'iop', level: 200,
+    goals: [...CORE(4), ['strength', 900, 3], ['maxHp', 5000]], locked: { weapon: 31786 } },
 
   // ── Edge cases ──────────────────────────────────────────────────────────
   { id: 'edge-impossible', group: 'edge', tier: 'quick', title: 'Impossible order: everything at once', class: 'iop', level: 200,

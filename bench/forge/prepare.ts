@@ -5,7 +5,7 @@
 import { CHARACTERISTICS, type AllocatedCharacteristics, type ScrolledCharacteristics } from '@/engine/types.ts'
 import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { parseConfig, toWireConfig, withLegendaryBans, isActive } from '@/features/optimizer/forgeConfig.ts'
+import { DEFAULTS_REV, parseConfig, toWireConfig, withLegendaryBans, isActive } from '@/features/optimizer/forgeConfig.ts'
 import { leyPreset, OPTIMIZER_STATS } from '@/features/optimizer/statList.ts'
 import { decodeOrder } from '@/features/optimizer/forgeShare.ts'
 import { forgePassiveEffects, forgePassiveState, petBonusWire, withOverrides } from '@/features/optimizer/forgePassives.ts'
@@ -62,9 +62,12 @@ export function orderConfig(s: Scenario): OptimizerConfig {
     stat, minimum, weight: typeof ley === 'number' ? leyPreset(stat, ley) : ley.w, cap: cap ?? null, strictCap: Boolean(strict && cap != null),
   }))
   const config = parseConfig({
+    // parseConfig only trusts exo and scroll settings saved under the current defaults
+    // revision; without it a scenario's options were silently replaced by the defaults.
+    defaultsRev: DEFAULTS_REV,
     stats,
-    // Summons exo off: the committed baselines were measured without it.
-    exo: { ap: true, mp: true, range: true, summons: false, onlyOnRing: false, maxCount: 2, ...o.exo },
+    // A fresh Forge's exos (rings only, up to 3, Summons off): what every baseline ran with.
+    exo: { ap: true, mp: true, range: true, summons: false, onlyOnRing: true, maxCount: 3, ...o.exo },
     ...(o.transcendence != null && { transcendence: o.transcendence }),
     ...(o.dracorunes != null && { dracorunes: o.dracorunes }),
     ...(o.passives && { passives: o.passives }),

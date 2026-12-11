@@ -40,6 +40,9 @@ type Props = Appearance & {
 }
 
 const newestHead = Math.max(...AVATAR_HEAD_SLOTS)
+// Cards rendered at first and per step: drawing all ~280 portraits at once took over a second
+// to open the gallery on a phone-speed CPU, and the catalog grows with every release
+export const GALLERY_PAGE = 36
 
 export function ProfileAppearancePicker({ ref, streakTier = null, username, displayName, bio, avatar, banner, exclusiveAvatarSlug, exclusiveBannerSlug, frameMode = 'auto', frameCosmeticId = null, inventory = [], unlocks, disabled, onChange }: Props) {
   const { t, i18n } = useTranslation()
@@ -60,8 +63,14 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   const [availableOnly, setAvailableOnly] = useState(false)
   const onlyExclusive = source !== 'all'
   const [inspection, setInspection] = useState<Inspection | null>(null)
+  const [paging, setPaging] = useState({ key: '', limit: GALLERY_PAGE })
+  // State, not a ref: the modal mounts its content a render after opening, and the observer must follow the node
+  const [moreNode, setMoreNode] = useState<HTMLDivElement | null>(null)
   const [mobilePreview, setMobilePreview] = useState(false)
   const galleryRef = useRef<HTMLDivElement>(null)
+  const libraryRef = useRef<HTMLDivElement>(null)
+  // Phones scroll the whole library (filters included), wider screens only the gallery
+  const scroller = () => { const g = galleryRef.current; return g && getComputedStyle(g).overflowY !== 'visible' ? g : libraryRef.current }
   const backRef = useRef<HTMLButtonElement>(null)
   const buttons = useRef(new Map<string, HTMLButtonElement>())
   const returnTo = useRef({ url: '', scrollTop: 0 })
@@ -85,6 +94,13 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   const visibleExclusives = filteredExclusives.filter(r => source === 'all' ? !classFiltersActive && !onlyNew : source === 'event' ? !!r.eventSlug : !r.eventSlug)
   const visibleAvatars = onlyExclusive ? [] : filteredAvatars
   const visibleBanners = onlyExclusive ? [] : filteredBanners
+  // A new list (tab, filter or search) starts again from the first page
+  const listKey = [tab, classId, gender, head, category, onlyNew, source, query].join('|')
+  if (paging.key !== listKey) setPaging({ key: listKey, limit: GALLERY_PAGE })
+  const limit = paging.key === listKey ? paging.limit : GALLERY_PAGE
+  const listLength = tab === 'avatars' ? visibleAvatars.length : visibleBanners.length
+  const remaining = Math.max(0, listLength - limit)
+  const showMore = () => setPaging({ key: listKey, limit: limit + GALLERY_PAGE })
   const sourceCounts = tab === 'frames' ? { all: filteredFrames.length, streak: filteredFrames.filter(f => !f.eventSlug).length, event: filteredFrames.filter(f => f.eventSlug).length }
     : { all: (tab === 'avatars' ? filteredAvatars.length : filteredBanners.length) + (!classFiltersActive && !onlyNew ? filteredExclusives.length : 0), streak: filteredExclusives.filter(r => !r.eventSlug).length, event: filteredExclusives.filter(r => r.eventSlug).length }
   const count = tab === 'frames' ? frameMatches.length : visibleExclusives.length + (tab === 'avatars' ? visibleAvatars.length : visibleBanners.length)
@@ -122,18 +138,34 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
     if (inspection) backRef.current?.focus({ preventScroll: true })
   }, [inspection])
 
+  // Loads the next page when the end of the list comes within reach of whichever element scrolls.
+  // Re-armed after every page, so a tall screen keeps loading until the list overflows it.
+  useEffect(() => {
+    const node = moreNode
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const gallery = galleryRef.current
+    const root = gallery && getComputedStyle(gallery).overflowY !== 'visible' ? gallery : libraryRef.current
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) setPaging(p => ({ key: listKey, limit: (p.key === listKey ? p.limit : GALLERY_PAGE) + GALLERY_PAGE }))
+    }, { root, rootMargin: '0px 0px 600px 0px' })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [moreNode, listKey, remaining])
+
   function openGallery(next: Tab) {
     setDraft({ avatar, banner, exclusiveAvatarSlug, exclusiveBannerSlug, frameMode, frameCosmeticId })
     setTab(next)
     setInspection(null)
     setMobilePreview(false)
+    setPaging({ key: '', limit: GALLERY_PAGE })
     setOpen(true)
   }
 
   function switchTab(next: Tab) {
     setTab(next)
     setInspection(null)
-    if (galleryRef.current) galleryRef.current.scrollTop = 0
+    const el = scroller()
+    if (el) el.scrollTop = 0
   }
 
   function navigateTabs(e: KeyboardEvent<HTMLButtonElement>) {
@@ -146,14 +178,17 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   }
 
   function inspect(next: Inspection) {
-    returnTo.current = { url: inspectionUrl(next), scrollTop: galleryRef.current?.scrollTop ?? 0 }
+    const el = scroller()
+    returnTo.current = { url: inspectionUrl(next), scrollTop: el?.scrollTop ?? 0 }
+    if (el) el.scrollTop = 0
     setInspection(next)
   }
 
   function back() {
     setInspection(null)
     requestAnimationFrame(() => {
-      if (galleryRef.current) galleryRef.current.scrollTop = returnTo.current.scrollTop
+      const el = scroller()
+      if (el) el.scrollTop = returnTo.current.scrollTop
       buttons.current.get(returnTo.current.url)?.focus({ preventScroll: true })
     })
   }
@@ -214,7 +249,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
             <button type="button" className="appearance-mobile-preview" aria-expanded={mobilePreview} aria-controls={`${id}-preview`} onClick={() => setMobilePreview(v => !v)}><User size={16} aria-hidden="true" />{t('appearance_preview')}</button>
           </header>
           <div className="appearance-body">
-            <div className="appearance-library">
+            <div ref={libraryRef} className="appearance-library">
               <div className="appearance-tabs" role="tablist" aria-label={t('appearance_collection')}>
                 {(['avatars', 'banners', 'frames'] as const).map(v => (
                   <button key={v} id={`${id}-${v}-tab`} type="button" role="tab" aria-selected={tab === v} aria-controls={`${id}-gallery`} tabIndex={tab === v ? 0 : -1} onClick={() => switchTab(v)} onKeyDown={navigateTabs}>
@@ -275,7 +310,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                   </div>
                   <div ref={galleryRef} id={`${id}-gallery`} className="appearance-gallery" role="tabpanel" aria-labelledby={`${id}-${tab}-tab`} tabIndex={0}>
                     <div className={'appearance-art-grid ' + (tab === 'banners' ? 'is-banners' : '')}>
-                      {tab === 'avatars' ? visibleAvatars.map(a => (
+                      {tab === 'avatars' ? visibleAvatars.slice(0, limit).map(a => (
                         <article className={'appearance-art-card' + (draft.avatar === a.url ? ' is-selected' : '')} key={a.url}>
                           <button type="button" className="appearance-art-inspect" onClick={() => inspect({ kind: 'avatars', art: a })} aria-label={t('account_avatar_view', { class: className(a.classId), gender: t('account_avatar_gender_look', { gender: t(`gender_${a.gender}`), number: a.headSlot }) })} ref={node => { if (node) buttons.current.set(a.url, node); else buttons.current.delete(a.url) }}>
                             <img src={a.url} alt="" width={512} height={512} loading="lazy" decoding="async" />
@@ -283,7 +318,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                           </button>
                           <label className="appearance-art-choice"><input type="radio" name={`${id}-avatar`} value={a.url} checked={draft.avatar === a.url && !draft.exclusiveAvatarSlug} onChange={() => setDraft(d => ({ ...d, avatar: a.url, exclusiveAvatarSlug: null }))} aria-label={avatarLabel(a)} /><span><strong>{className(a.classId)}</strong><small>{t('account_avatar_gender_look', { gender: t(`gender_${a.gender}`), number: a.headSlot })}</small></span></label>
                         </article>
-                      )) : visibleBanners.map(b => (
+                      )) : visibleBanners.slice(0, limit).map(b => (
                         <article className={'appearance-art-card' + (draft.banner === b.url ? ' is-selected' : '')} key={b.id}>
                           <button type="button" className="appearance-art-inspect" onClick={() => inspect({ kind: 'banners', art: b })} aria-label={t('account_banner_view', { location: bannerLabel(b) })} ref={node => { if (node) buttons.current.set(b.url, node); else buttons.current.delete(b.url) }}>
                             <img src={b.url} alt="" width={1920} height={640} loading="lazy" decoding="async" />{b.isNew && <span className="appearance-new-badge">{t('appearance_new_badge')}</span>}
@@ -293,7 +328,12 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                       ))}
                     </div>
                     {count === 0 && <div className="appearance-empty"><SlidersHorizontal size={25} aria-hidden="true" /><h3>{t('appearance_empty_title')}</h3><p>{t('appearance_empty_hint')}</p><button type="button" onClick={clearFilters}>{t('appearance_clear')}</button></div>}
-                    {visibleExclusives.length > 0 && (
+                    {remaining > 0 && (
+                      <div ref={setMoreNode} className="appearance-more">
+                        <button type="button" onClick={showMore}>{t('appearance_show_more', { count: remaining })}</button>
+                      </div>
+                    )}
+                    {remaining === 0 && visibleExclusives.length > 0 && (
                       <div className="appearance-exclusive-section">
                         <h4><Lock size={14} aria-hidden="true" />{t(source === 'all' ? 'cosmetic_collectibles_heading' : `cosmetic_source_${source}`)}</h4>
                         <div className={'appearance-art-grid ' + (tab === 'banners' ? 'is-banners' : '')}>

@@ -67,8 +67,9 @@ temp/
 tools/beta/data/
 tools/beta/rust-optimizer/target/
 tools/beta/rust-optimizer/pkg/
-# Local marketing work (YouTube thumbnails): kept on disk, not in the public repo
+# Local marketing work (YouTube thumbnails, launch video): kept on disk, not in the public repo
 docs/brand/youtube-thumbnail/
+marketing/
 
 # Forge bench scratch (inputs, raw output, latest report)
 bench/forge/.work/

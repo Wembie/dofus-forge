@@ -10,7 +10,8 @@ import { langPathPrefix } from '@/i18n/langPath.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import { AccountAvatar, FollowListModal } from '@/features/builds/FollowListModal.tsx'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
-import { PASSWORD_MIN_LENGTH, USERNAME_PATTERN, USERNAME_RE } from '@/features/auth/authRules.ts'
+import { PASSWORD_MIN_LENGTH, USERNAME_PATTERN, USERNAME_RE, passwordGaps } from '@/features/auth/authRules.ts'
+import { PasswordChecklist, PasswordMatch } from '@/features/auth/PasswordChecklist.tsx'
 import { ProfileAppearancePicker, type ProfileAppearancePickerHandle } from '@/features/account/ProfileAppearancePicker.tsx'
 import { fetchMyExclusiveUnlocks, type ExclusiveUnlock } from '@/features/profile/exclusiveUnlocks.ts'
 import { StreakPanel } from '@/features/profile/StreakPanel.tsx'
@@ -27,7 +28,7 @@ type Tab = 'profile' | 'appearance' | 'security' | 'session'
 const EMPTY_COSMETICS: OwnedCosmetic[] = []
 const TABS: Tab[] = ['profile', 'appearance', 'security', 'session']
 
-function PasswordField({ label, value, onChange, id, disabled }: { label: string; value: string; onChange: (v: string) => void; id: string; disabled?: boolean }) {
+function PasswordField({ label, value, onChange, id, disabled, describedBy }: { label: string; value: string; onChange: (v: string) => void; id: string; disabled?: boolean; describedBy?: string }) {
   const { t } = useTranslation()
   const [visible, setVisible] = useState(false)
   return (
@@ -35,7 +36,7 @@ function PasswordField({ label, value, onChange, id, disabled }: { label: string
       <label htmlFor={id}>{label}</label>
       <span className="account-password">
         <input id={id} type={visible ? 'text' : 'password'} minLength={PASSWORD_MIN_LENGTH} required disabled={disabled}
-          autoComplete="new-password" value={value} onChange={e => onChange(e.target.value)} />
+          autoComplete="new-password" aria-describedby={describedBy} value={value} onChange={e => onChange(e.target.value)} />
         <button type="button" aria-label={`${t(visible ? 'auth_password_hide' : 'auth_password_show')}: ${label}`} aria-pressed={visible} onClick={() => setVisible(!visible)}>
           {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
         </button>
@@ -227,12 +228,13 @@ export function AccountPage() {
     e.preventDefault()
     if (passwordBusy) return
     setPasswordDone(false)
+    if (passwordGaps(password).length) { setPasswordError(t('auth_password_weak')); return }
     if (password !== confirm) { setPasswordError(t('auth_password_mismatch')); return }
     setPasswordBusy(true)
     setPasswordError(null)
     const { error: err } = await updatePassword(password)
     setPasswordBusy(false)
-    if (err) { setPasswordError(err); return }
+    if (err) { setPasswordError(err === 'weak_password' ? t('auth_password_weak') : err); return }
     setPassword('')
     setConfirm('')
     setPasswordDone(true)
@@ -386,11 +388,12 @@ export function AccountPage() {
                       <span>{t('account_private_email')}<b>{email}</b></span>
                     </div>
                     <form className="account-form" onSubmit={changePassword} aria-busy={passwordBusy}>
-                      <PasswordField label={t('auth_new_password')} id={`${id}-password`} value={password} disabled={passwordBusy}
+                      <PasswordField label={t('auth_new_password')} id={`${id}-password`} value={password} disabled={passwordBusy} describedBy={`${id}-password-rules`}
                         onChange={v => { setPassword(v); setPasswordError(null); setPasswordDone(false) }} />
-                      <small>{t('auth_password_hint', { count: PASSWORD_MIN_LENGTH })}</small>
-                      <PasswordField label={t('auth_confirm_password')} id={`${id}-confirm`} value={confirm} disabled={passwordBusy}
+                      <PasswordChecklist id={`${id}-password-rules`} password={password} />
+                      <PasswordField label={t('auth_confirm_password')} id={`${id}-confirm`} value={confirm} disabled={passwordBusy} describedBy={`${id}-confirm-match`}
                         onChange={v => { setConfirm(v); setPasswordError(null); setPasswordDone(false) }} />
+                      <PasswordMatch id={`${id}-confirm-match`} password={password} confirm={confirm} />
                       {passwordError && <Message error>{passwordError}</Message>}
                       {passwordDone && <Message>{t('account_password_saved')}</Message>}
                       <button type="submit" className="site-primary account-password-submit" disabled={passwordBusy}>

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import '@/test/i18n.ts'
-import { ProfileAppearancePicker } from './ProfileAppearancePicker.tsx'
+import { GALLERY_PAGE, ProfileAppearancePicker } from './ProfileAppearancePicker.tsx'
+import { CLASS_AVATARS } from './classAvatars.ts'
 import { EXCLUSIVE_REWARDS } from '@/features/profile/exclusiveRewards.ts'
 import { parseCosmeticAsset, useCosmeticAssets } from '@/features/cosmetics/assets.ts'
 
@@ -67,5 +68,99 @@ describe('ProfileAppearancePicker — exclusives filter', () => {
     const lockedOne = radios.find(r => r.value === 'goultard')!
     expect(unlockedOne.disabled).toBe(false)
     expect(lockedOne.disabled).toBe(true)
+  })
+})
+
+describe('ProfileAppearancePicker — scrolling', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  // CSS is not loaded in jsdom: stub the gallery's overflow the way each breakpoint sets it
+  const frames: FrameRequestCallback[] = []
+
+  function mount(galleryOverflow: 'auto' | 'visible') {
+    const real = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo)
+      if (el.classList.contains('appearance-gallery')) Object.defineProperty(style, 'overflowY', { value: galleryOverflow })
+      return style
+    })
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { frames.push(cb); return frames.length })
+    render(<ProfileAppearancePicker {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    return { library: document.querySelector('.appearance-library') as HTMLElement, gallery: () => document.querySelector('.appearance-gallery') as HTMLElement }
+  }
+
+  function inspectAndReturn(scrolled: HTMLElement) {
+    scrolled.scrollTop = 800
+    fireEvent.click(document.querySelector('.appearance-art-inspect') as HTMLElement)
+    expect(scrolled.scrollTop).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: 'account_avatar_back' }))
+    act(() => { for (const cb of frames.splice(0)) cb(0) })
+  }
+
+  it('on phones the whole library scrolls: opening a portrait starts at its top and going back restores the spot', () => {
+    const { library } = mount('visible')
+    inspectAndReturn(library)
+    expect(library.scrollTop).toBe(800)
+    library.scrollTop = 500
+    fireEvent.click(screen.getByRole('tab', { name: /appearance_tab_banners/ }))
+    expect(library.scrollTop).toBe(0)
+  })
+
+  it('on wider screens only the gallery scrolls and keeps its position across an inspection', () => {
+    const { library, gallery } = mount('auto')
+    inspectAndReturn(gallery())
+    expect(gallery().scrollTop).toBe(800)
+    expect(library.scrollTop).toBe(0)
+  })
+})
+
+describe('ProfileAppearancePicker — progressive gallery', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  // Plain selectors: role queries compute the accessible name of every card on each call, which
+  // made paging through the whole catalog take 25 s+ under a parallel run.
+  const cards = () => document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect').length
+  const more = () => document.querySelector<HTMLButtonElement>('.appearance-more > button')
+
+  it('opens on the first page and adds one page per "show more" until the catalog is complete', () => {
+    render(<ProfileAppearancePicker {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    expect(cards()).toBe(GALLERY_PAGE)
+    fireEvent.click(more()!)
+    expect(cards()).toBe(2 * GALLERY_PAGE)
+    while (more()) fireEvent.click(more()!)
+    expect(cards()).toBe(CLASS_AVATARS.length)
+  })
+
+  it('starts a new list from the first page and keeps collectibles until every portrait is shown', () => {
+    render(<ProfileAppearancePicker {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    expect(document.querySelector('.appearance-exclusive-section')).toBeNull()
+    fireEvent.click(more()!)
+    fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'iop' } })
+    expect(cards()).toBe(CLASS_AVATARS.filter(a => a.classId === 'iop').length)
+    expect(more()).toBeNull()
+    fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'all' } })
+    expect(cards()).toBe(GALLERY_PAGE)
+    while (more()) fireEvent.click(more()!)
+    expect(document.querySelector('.appearance-exclusive-section')).not.toBeNull()
+  })
+
+  it('loads the next page by itself when the end of the list comes into view', () => {
+    const observers: { cb: IntersectionObserverCallback; node?: Element }[] = []
+    vi.stubGlobal('IntersectionObserver', class {
+      entry: { cb: IntersectionObserverCallback; node?: Element }
+      constructor(cb: IntersectionObserverCallback) { this.entry = { cb }; observers.push(this.entry) }
+      observe(node: Element) { this.entry.node = node }
+      disconnect() { observers.splice(observers.indexOf(this.entry), 1) }
+    })
+    render(<ProfileAppearancePicker {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    expect(observers).toHaveLength(1)
+    expect(observers[0].node?.className).toBe('appearance-more')
+    act(() => observers[0].cb([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver))
+    expect(cards()).toBe(GALLERY_PAGE)
+    act(() => observers[0].cb([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver))
+    expect(cards()).toBe(2 * GALLERY_PAGE)
   })
 })

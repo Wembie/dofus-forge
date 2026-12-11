@@ -173,6 +173,31 @@ describe('authStore.updateProfile banners', () => {
   })
 })
 
+describe('authStore password policy errors', () => {
+  const original = useAuthStore.getState()
+  const weak = { code: 'weak_password', message: 'Password should contain at least one character of each: abcdefghijklmnopqrstuvwxyz, ...' }
+  beforeEach(() => getSupabase.mockReset())
+  afterEach(() => { useAuthStore.setState(original); vi.unstubAllGlobals() })
+
+  it('turns the weak_password rejection into a code the forms translate, on sign-up and on a password change', async () => {
+    const updateUser = vi.fn().mockResolvedValue({ error: weak })
+    const signUp = vi.fn().mockResolvedValue({ error: weak })
+    const maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null })
+    const from = vi.fn(() => ({ select: () => ({ eq: () => ({ maybeSingle }) }) }))
+    getSupabase.mockResolvedValue({ auth: { updateUser, signUp }, from, rpc: vi.fn().mockResolvedValue({ data: false, error: null }) })
+    vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com' } })
+    useAuthStore.setState({ session: { user: { id: 'pw-user' } } as Session })
+    await expect(useAuthStore.getState().updatePassword('Forge2026')).resolves.toEqual({ error: 'weak_password' })
+    await expect(useAuthStore.getState().signUp('a@b.co', 'Forge2026', 'brasa', 'token')).resolves.toEqual({ error: 'weak_password' })
+  })
+
+  it('keeps any other server message as it was', async () => {
+    getSupabase.mockResolvedValue({ auth: { updateUser: vi.fn().mockResolvedValue({ error: { code: 'same_password', message: 'New password should be different' } }) } })
+    useAuthStore.setState({ session: { user: { id: 'pw-user' } } as Session })
+    await expect(useAuthStore.getState().updatePassword('Forge2026!')).resolves.toEqual({ error: 'New password should be different' })
+  })
+})
+
 describe('shrinkAvatar', () => {
   it('keeps the original file when the browser cannot decode it', async () => {
     const file = new File(['x'], 'a.png', { type: 'image/png' })

@@ -1,12 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Eye, EyeOff, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { BRAND } from '@/data/brand.ts'
 import { itemImageUrl } from '@/data/loaders.ts'
-import { PASSWORD_MIN_LENGTH } from './authRules.ts'
 import type { LegalDoc } from './legal.ts'
 import './auth.css'
 
@@ -53,33 +52,6 @@ export function AccessLayout({ onClose, children }: { onClose?: () => void; chil
         </aside>
         <section className="access-main" aria-label={t('auth_eyebrow')}>{children}</section>
       </div>
-    </div>
-  )
-}
-
-/** Password field with show/hide, and an optional hint below. */
-export function AccessPassword({ id, label, value, onChange, hint, autoComplete = 'new-password', autoFocus }: {
-  id: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-  hint?: string
-  autoComplete?: string
-  autoFocus?: boolean
-}) {
-  const { t } = useTranslation()
-  const [visible, setVisible] = useState(false)
-  return (
-    <div className="access-field">
-      <label htmlFor={id}>{label}</label>
-      <div className="access-password">
-        <input id={id} type={visible ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} autoComplete={autoComplete}
-          autoFocus={autoFocus} required minLength={PASSWORD_MIN_LENGTH} aria-describedby={hint ? `${id}-hint` : undefined} />
-        <button type="button" aria-label={t(visible ? 'auth_password_hide' : 'auth_password_show')} aria-pressed={visible} onClick={() => setVisible(!visible)}>
-          {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-        </button>
-      </div>
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
     </div>
   )
 }

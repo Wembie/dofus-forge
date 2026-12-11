@@ -120,6 +120,12 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
   return data
 }
 
+// Supabase rejects a password that misses its policy with code weak_password and an English message;
+// return a code the forms translate instead
+function passwordError(error: { code?: string; message: string } | null): string | null {
+  return error ? (error.code === 'weak_password' ? 'weak_password' : error.message) : null
+}
+
 function streakBumpCacheKey(userId: string): string {
   return `df:streak-bumped:${userId}`
 }
@@ -240,7 +246,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // kept with the account as the record of consent.
       options: { emailRedirectTo: redirectTo, data: { username, ...legalAcceptance(LEGAL_DOCS) }, captchaToken },
     })
-    return { error: error?.message ?? null }
+    return { error: passwordError(error) }
   },
 
   acceptLegal: async (docs) => {
@@ -337,7 +343,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   updatePassword: async (newPassword) => {
     const supabase = await getSupabase()
     const { error } = await supabase.auth.updateUser({ password: newPassword })
-    if (error) return { error: error.message }
+    if (error) return { error: passwordError(error) }
     set({ passwordRecovery: false })
     return { error: null }
   },

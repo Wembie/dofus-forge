@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, Check } from 'lucide-react'
 import { Modal } from '@/ui'
 import { useAuthStore } from '@/store/authStore.ts'
-import { PASSWORD_MIN_LENGTH } from './authRules.ts'
-import { AccessLayout, AccessPassword } from './AccessParts.tsx'
+import { passwordGaps } from './authRules.ts'
+import { AccessLayout } from './AccessParts.tsx'
+import { AccessPassword } from './AccessPassword.tsx'
 
 /** Opens itself whenever authStore.passwordRecovery is true — i.e. the user
  * followed the "reset your password" email link and Supabase fired a
@@ -32,12 +33,13 @@ export function ResetPasswordModal() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (busy) return
+    if (passwordGaps(password).length) { setError(t('auth_password_weak')); return }
     if (password !== confirm) { setError(t('auth_password_mismatch')); return }
     setError(null)
     setBusy(true)
     const { error: err } = await updatePassword(password)
     setBusy(false)
-    if (err) { setError(err); return }
+    if (err) { setError(err === 'weak_password' ? t('auth_password_weak') : err); return }
     setDone(true)
   }
 
@@ -54,9 +56,8 @@ export function ResetPasswordModal() {
         ) : (
           <form className="access-form" onSubmit={submit} aria-busy={busy}>
             <p className="access-intro">{t('auth_reset_password_subtitle')}</p>
-            <AccessPassword id={`${id}-new`} label={t('auth_new_password')} value={password} onChange={setPassword} autoFocus
-              hint={t('auth_password_hint', { count: PASSWORD_MIN_LENGTH })} />
-            <AccessPassword id={`${id}-confirm`} label={t('auth_confirm_password')} value={confirm} onChange={setConfirm} />
+            <AccessPassword id={`${id}-new`} label={t('auth_new_password')} value={password} onChange={setPassword} autoFocus rules />
+            <AccessPassword id={`${id}-confirm`} label={t('auth_confirm_password')} value={confirm} onChange={setConfirm} matches={password} />
             {error && <p className="access-error" role="alert">{error}</p>}
             <button type="submit" className="site-primary access-submit" disabled={busy}>
               {t(busy ? 'auth_loading' : 'auth_reset_btn')}
