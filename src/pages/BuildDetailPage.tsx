@@ -21,6 +21,7 @@ import { BuildCharacterView } from '@/features/builds/BuildCharacterView.tsx'
 import { StarRating } from '@/features/builds/StarRating.tsx'
 import { PassivesPanel } from '@/features/passives/PassivesPanel.tsx'
 import { hasPassive } from '@/engine/passives.ts'
+import { savedDracorunes } from '@/engine/dracorunes.ts'
 import { legendaryBonusOf } from '@/engine/petLegendary.ts'
 import { STAT_META, fmtValue, isIgnored, statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { computeActiveSets } from '@/features/equipment/SetBonusesPanel.tsx'
@@ -449,7 +450,10 @@ export function BuildDetailPage() {
       ALL_SLOTS.map((slot, i) => [slot, snap.e[i] ?? undefined]).filter(([, v]) => v != null)
     ) as Partial<Record<SlotId, number>>
     const runes = (snap.r ?? {}) as Partial<Record<SlotId, RuneMap>>
-    return recompute(snap.c as DofusClass, snap.l, allocated, scrolledMap, equipped, equipmentData, setsData, runes)
+    // The build's own Dracorunes, not whatever the planner has staged.
+    const byId = new Map(equipmentData.map(it => [it.ankama_id, it]))
+    const dracorunes = savedDracorunes(snap.dr, equipped, id => byId.get(id))
+    return recompute(snap.c as DofusClass, snap.l, allocated, scrolledMap, equipped, equipmentData, setsData, runes, dracorunes)
   }, [build, equipmentData, setsData, scrolledMap])
 
   const activeSets = useMemo(() => {

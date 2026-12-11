@@ -1,6 +1,9 @@
 import { computeStats } from '../engine/stats.ts'
 import { runeEffectsForSlots } from '../engine/runes.ts'
 import { sanitizeSnapshot } from '../engine/snapshot.ts'
+import { savedDracorunes, transformDracorune } from '../engine/dracorunes.ts'
+import { dracoforgeGateOpen } from '../data/versionGate.ts'
+import type { AppItem } from '../data/loaders.ts'
 import { CHARACTERISTICS } from '../engine/types.ts'
 import type { AllocatedCharacteristics, DofusClass, ScrolledCharacteristics, StatBlock } from '../engine/types.ts'
 import type { BuildMeta } from './supabase.ts'
@@ -45,13 +48,21 @@ function decodeSnapshot(build: BuildMeta) {
     ALL_SLOTS.map((slot, i) => [slot, snap.e[i] ?? undefined]).filter(([, v]) => v != null),
   ) as Partial<Record<string, number>>
 
-  return { allocated, scrolled, equipped, runes: snap.r }
+  return { allocated, scrolled, equipped, runes: snap.r, dr: snap.dr }
 }
 
 function computeBuildStats(build: BuildMeta, equipment: WorkerAppItem[], sets: WorkerAppSet[]): { stats: StatBlock | null; equippedItems: WorkerAppItem[] } {
-  const { allocated, scrolled, equipped, runes } = decodeSnapshot(build)
+  const { allocated, scrolled, equipped, runes, dr } = decodeSnapshot(build)
   const equipMap = new Map(equipment.map(it => [it.ankama_id, it]))
-  const runeEffects = runeEffectsForSlots(runes, slot => equipMap.has(equipped[slot] ?? -1))
+  // The build's Dracorunes, as the planner applies them: a converted slot
+  // carries its transformed effects, which already fold in that slot's runes.
+  const dracorunes = dracoforgeGateOpen() ? savedDracorunes(dr, equipped, id => equipMap.get(id)) : {}
+  const converted = new Map<string, AppItem['effects']>()
+  for (const [slot, { itemId, rune }] of Object.entries(dracorunes)) {
+    const effects = transformDracorune(equipMap.get(itemId) as unknown as AppItem, runes?.[slot as keyof typeof runes] ?? {}, rune)
+    if (effects) converted.set(slot, effects)
+  }
+  const runeEffects = runeEffectsForSlots(runes, slot => !converted.has(slot) && equipMap.has(equipped[slot] ?? -1))
   const equippedItems = ALL_SLOTS
     .map(slot => {
       const id = equipped[slot]
@@ -63,7 +74,10 @@ function computeBuildStats(build: BuildMeta, equipment: WorkerAppItem[], sets: W
   const dofusClass = (build.class_slug || null) as DofusClass | null
   if (!dofusClass) return { stats: null, equippedItems }
 
-  const items = equippedItems.map(it => ({ ankama_id: it.ankama_id, effects: it.effects, set_id: it.set_id, slot: it.slot }))
+  const items = ALL_SLOTS.flatMap(slot => {
+    const it = equipMap.get(equipped[slot] ?? -1)
+    return it ? [{ ankama_id: it.ankama_id, effects: converted.get(slot) ?? it.effects, set_id: it.set_id, slot: it.slot }] : []
+  })
   const stats = computeStats({ class: dofusClass, level: build.level, allocated, scrolled, items, sets, runeEffects })
   return { stats, equippedItems }
 }

@@ -125,3 +125,27 @@ export function validDracorune(raw: unknown): raw is Dracorune {
   const elements: readonly unknown[] = r.kind === 'element' ? ELEMENTS : r.kind === 'ivory' ? [...ELEMENTS, 'neutral'] : []
   return elements.includes(r.from) && elements.includes(r.to) && r.from !== r.to
 }
+
+/** A saved build's Dracorunes (snapshot `dr`). */
+export type SavedDracorunes = Record<string, { i: number; k: string; f?: string; t?: string }>
+
+/**
+ * The conversions a saved build applies, under the planner's own rules: only
+ * on the item still worn in that slot, with a valid rune, and never on an
+ * item the game marks incompatible. Read-only views (build page, cards,
+ * compare, share image) must apply these, not the planner's staged ones.
+ */
+export function savedDracorunes(
+  dr: SavedDracorunes | undefined,
+  equipped: Partial<Record<string, number>>,
+  itemById: (id: number) => Pick<AppItem, 'effects'> | undefined,
+): DracoruneMap {
+  const applied: DracoruneMap = {}
+  for (const [slot, entry] of Object.entries(dr ?? {})) {
+    const rune = entry.k === 'ebony' ? { kind: 'ebony' } : { kind: entry.k, from: entry.f, to: entry.t }
+    const item = itemById(entry.i)
+    if (equipped[slot] !== entry.i || !validDracorune(rune) || !item || isDracoruneForbidden(item)) continue
+    applied[slot] = { itemId: entry.i, rune }
+  }
+  return applied
+}

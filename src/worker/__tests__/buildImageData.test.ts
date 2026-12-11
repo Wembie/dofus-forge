@@ -28,4 +28,18 @@ describe('OG image data', () => {
     const broken = meta({ snapshot: { v: 1 } as unknown as BuildSnapshot })
     await expect(run(broken)).resolves.toMatchObject({ title: 'Build' })
   })
+
+  it("shows the stats with the build's Dracorunes applied", async () => {
+    const cape = { ankama_id: 2, name: 'Cape', slot: 'cape', set_id: null, image_url: null, effects: [{ stat: 'Intelligence', min: 190, max: 190 }] }
+    const e = Array.from({ length: 17 }, (_, i) => (i === 1 ? 2 : null))
+    const snapshot = (dr?: object) => ({ v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e, dr }) as unknown as BuildSnapshot
+    const chars = async (dr?: object) => {
+      const data = await buildOgImageData({} as Fetcher, 'https://x', meta({ snapshot: snapshot(dr) }), [cape], [], 'Yopuka', {})
+      return Object.fromEntries(data.chars.map(c => [c.label, c.value]))
+    }
+    expect(await chars()).toMatchObject({ intelligence: 190 })
+    const converted = await chars({ cape: { i: 2, k: 'element', f: 'fire', t: 'water' } })
+    expect(converted.intelligence).toBeUndefined()
+    expect(converted).toMatchObject({ chance: 190 })
+  })
 })
