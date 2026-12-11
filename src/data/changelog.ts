@@ -9,6 +9,13 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.45', date: '2026-12-10', notes: [
+    "La Forjadora no longer freezes the page when you light the forge with Dracorunes on: the optimizer's workers now prepare every forgeable piece themselves, and that preparation is also up to ten times faster, with the same results",
+    "La Forjadora can add a Summons exo (+1 Summons on a piece that has none) where it completes a Summons minimum. It is off by default; turn it on next to the AP, MP and Range exos",
+    "La Forjadora: the smith's scale shows its ten heaviest stats and a \"Show all\" toggle for the rest of a long order",
+    "La Forjadora: right click a piece under \"From your gear\" to veto it, and again to lift the veto; left click still pins it",
+    "Opening a build from Explore (or any new page) starts at the top of the page, and going back returns to where you were",
+  ] },
   { version: '0.4.44', date: '2026-12-08', notes: [
     "La Forjadora applies the result's Dracorunes when you load a build, so the planner and its share link include the conversions in the displayed stats. Dracorunes on kept items are preserved.",
     "The Forge skips Dracorune conversions for items marked incompatible in Dofus 3.8. The planner also clears those conversions when opening older builds and keeps the items and their regular forgemagic.",

@@ -2,6 +2,8 @@
 import type { OptimizerBuildBase, ForgeReport } from '@/features/optimizer/types.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { SlotId } from '@/store/buildStore.ts'
+import type { DracoruneMap } from '@/engine/dracorunes.ts'
+import { prepareDracoCatalog } from '@/features/optimizer/dracoCatalog.ts'
 
 // One share of a forging run. The Rust side keeps the whole search state
 // between calls; this Worker drives it in short steps from a setTimeout loop
@@ -9,11 +11,17 @@ import type { SlotId } from '@/store/buildStore.ts'
 type Equipped = Partial<Record<SlotId, number>>
 
 type IncomingMessage =
-  | { type: 'init'; config: unknown; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; seed: number; seedBuilds?: Equipped[] }
+  | { type: 'init'; config: unknown; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; seed: number; seedBuilds?: Equipped[]; draco?: Draco }
   | { type: 'stoke' }
   | { type: 'run' }
   | { type: 'finish'; temperMs: number }
   | { type: 'inject'; builds: Equipped[] }
+
+// Dofus 3.8 Dracorunas: each Worker expands the catalog itself, off the page's
+// thread. prepareDracoCatalog is deterministic, so every Worker numbers the
+// synthetic items alike and migrants keep meaning the same piece; the one
+// asked for it sends the id map back so the page can name the real items.
+type Draco = { applied: DracoruneMap; sendVariants: boolean }
 
 type WasmForge = {
   step:      (budgetMs: number) => ForgeReport
@@ -106,9 +114,10 @@ async function handleMessage(msg: IncomingMessage) {
     }
     try {
       forge?.free()
-      forge = new wasm.WasmForge(msg.config, msg.items, msg.sets, msg.base, msg.seed)
+      const draco = msg.draco ? prepareDracoCatalog(msg.config as Parameters<typeof prepareDracoCatalog>[0], msg.items, msg.sets, msg.base, msg.draco.applied) : null
+      forge = new wasm.WasmForge(draco?.config ?? msg.config, draco?.items ?? msg.items, draco?.sets ?? msg.sets, draco?.base ?? msg.base, msg.seed)
       if (msg.seedBuilds?.length) forge.inject(msg.seedBuilds)
-      self.postMessage({ type: 'ready' })
+      self.postMessage({ type: 'ready', ...(draco && msg.draco?.sendVariants ? { variants: draco.variants } : {}) })
     } catch (err) {
       forge = null
       fail(err)

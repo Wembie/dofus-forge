@@ -425,8 +425,9 @@ struct Item {
     prysmaradite: bool,
     // A Pet or Petsmount: can take a pet legendary bonus.
     pet: bool,
-    // Bit k-1 set: an AP (k=1) / MP (2) / Range (3) exo fits, since the item
-    // has no such line (2 Range already weigh 102, past the 101 limit).
+    // Bit k-1 set: an AP (k=1) / MP (2) / Range (3) / Summons (4) exo fits,
+    // since the item has no such line (2 Range already weigh 102, past the
+    // 101 limit; an exo is a line the item lacks, not an over).
     exo_free: u8,
     // Has a heavy line (AP, MP, Range or Summons): what a pro exo is made
     // on, the line feeding the well and then raised again.
@@ -661,6 +662,7 @@ pub struct Forge {
     exo_ap: bool,
     exo_mp: bool,
     exo_range: bool,
+    exo_summons: bool,
     exo_only_ring: bool,
     exo_max: usize,
     // Pro exo lines this order scores: (stat, biggest value the budget buys).
@@ -852,7 +854,7 @@ impl Forge {
                     Vec::new()
                 };
                 let lines = vec;
-                let exo_free = if it.forge_locked { 0 } else { [AP, MP, RANGE].iter().enumerate().fold(0u8, |m, (k, &st)| if lines[st] == 0 { m | 1 << k } else { m }) };
+                let exo_free = if it.forge_locked { 0 } else { [AP, MP, RANGE, SUMMONS].iter().enumerate().fold(0u8, |m, (k, &st)| if lines[st] == 0 { m | 1 << k } else { m }) };
                 let pro_host = forgeable && [AP, MP, RANGE, SUMMONS].iter().any(|&st| lines[st] > 0);
                 let identity_id = it.identity_id.unwrap_or(it.ankama_id);
                 // After the runes: a passive is not a line on the item, so it
@@ -985,6 +987,7 @@ impl Forge {
             exo_ap: config.exo.ap,
             exo_mp: config.exo.mp,
             exo_range: config.exo.range,
+            exo_summons: config.exo.summons,
             exo_only_ring: config.exo.only_on_ring,
             exo_max: config.exo.max_count.clamp(0, 3) as usize,
             pro_max: if pro_table.is_empty() && !variant_pro { 0 } else { config.pro_exo_max.min(FORGEABLE.len()) },
@@ -1014,7 +1017,7 @@ impl Forge {
         // The character cannot wear anything above its own level.
         let max_level = config.max_level.min(base.level);
         let relevant_set: Vec<bool> = forge.set_bonus.iter().map(|tiers| tiers.iter().any(|v| forge.useful(v))).collect();
-        let exo_wanted = forge.exo_max > 0 && (forge.exo_ap || forge.exo_mp || forge.exo_range);
+        let exo_wanted = forge.exo_max > 0 && (forge.exo_ap || forge.exo_mp || forge.exo_range || forge.exo_summons);
         for &s in &forge.free_slots.clone() {
             let exempt = s >= DOFUS_FIRST || ALL_SLOTS[s] == "companion" || ALL_SLOTS[s] == "sidekick";
             let rune_host = FORGEABLE.contains(&s) && exo_wanted && (!forge.exo_only_ring || s == RING1 || s == RING2);
@@ -1300,7 +1303,7 @@ impl Forge {
             let it = &self.items[i];
             it.set.is_some() || !it.conds.is_empty() || it.prysmaradite
         };
-        let exo_kinds = if self.exo_max > 0 { u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 } else { 0 };
+        let exo_kinds = if self.exo_max > 0 { u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 | u8::from(self.exo_summons) << 3 } else { 0 };
         let dominates = |b: usize, a: usize| -> bool {
             if protected(b) {
                 return false;
@@ -1987,7 +1990,7 @@ impl Forge {
             final_pct = self.pets[best.1].final_pct;
             pet = Some(best.1);
         }
-        // Exo runes first: +1 AP/MP/Range only where it closes a goal. Which
+        // Exo runes first: +1 AP/MP/Range/Summons only where it closes a goal. Which
         // item hosts each one is decided after the transcendence runes, so an
         // exo never takes the only item a valuable rune fits on.
         let mut exo = [0u8; NSLOT];
@@ -2003,7 +2006,7 @@ impl Forge {
                     host_len += 1;
                 }
             }
-            for (kind, stat, allowed) in [(1u8, AP, self.exo_ap), (2, MP, self.exo_mp), (3, RANGE, self.exo_range)] {
+            for (kind, stat, allowed) in [(1u8, AP, self.exo_ap), (2, MP, self.exo_mp), (3, RANGE, self.exo_range), (4, SUMMONS, self.exo_summons)] {
                 if !allowed || kind_len >= self.exo_max {
                     continue;
                 }
@@ -2012,6 +2015,7 @@ impl Forge {
                 let cap = match stat {
                     AP => self.eval_caps.get()[0],
                     RANGE => self.eval_caps.get()[2],
+                    SUMMONS => self.eval_caps.get()[3],
                     _ => self.eval_caps.get()[1],
                 };
                 if pre[stat].min(cap) < goal && self.exo_assign(g, &host_slots[..host_len], &kind_slots[..=kind_len], 0).is_some() {
@@ -2751,6 +2755,7 @@ impl Forge {
                 1 => Some(("ap", "AP")),
                 2 => Some(("mp", "MP")),
                 3 => Some(("range", "Range")),
+                4 => Some(("summons", "Summons")),
                 _ => None,
             };
             if let Some((key, stat)) = kind {
@@ -2880,7 +2885,9 @@ impl Forge {
             let bit = match kind.as_str() {
                 "ap" => 1,
                 "mp" => 2,
-                _ => 4,
+                "range" => 4,
+                "summons" => 8,
+                _ => return Err(format!("unknown exo {kind}")),
             };
             let id = r.equipped.get(slot).ok_or("exo on an empty slot")?;
             let i = self.catalog.iter().position(|c| c.ankama_id == *id).ok_or("unknown item")?;
@@ -2912,7 +2919,7 @@ mod tests {
     fn config(stats: Vec<StatConfig>, open: &[&str]) -> OptimizerConfig {
         OptimizerConfig {
             stats,
-            exo: ExoConfig { ap: false, mp: false, range: false, only_on_ring: true, max_count: 0 },
+            exo: ExoConfig { ap: false, mp: false, range: false, summons: false, only_on_ring: true, max_count: 0 },
             max_level: 200,
             locked_slots: ALL_SLOTS.iter().filter(|s| !open.contains(s)).map(|s| s.to_string()).collect(),
             assume_fully_scrolled: false,
@@ -3280,7 +3287,7 @@ mod tests {
         let mut items = vec![item(1, "ring", None, vec![effect("Strength", 1)]), item(2, "hat", None, vec![effect("AP", 4)])];
         items.iter_mut().for_each(|it| it.level = 190);
         let mut cfg = config(vec![cond("ap", 12, 100)], &["ring1", "hat"]);
-        cfg.exo = ExoConfig { ap: true, mp: false, range: false, only_on_ring: true, max_count: 1 };
+        cfg.exo = ExoConfig { ap: true, mp: false, range: false, summons: false, only_on_ring: true, max_count: 1 };
         let mut f = Forge::new(cfg, items, vec![], base(200), 9);
         let r = &run(&mut f, 5)[0];
         assert_eq!(get_stat(&r.stats, "ap"), 12);
@@ -3289,11 +3296,38 @@ mod tests {
     }
 
     #[test]
+    fn exo_closes_a_summons_deficit_and_only_when_asked() {
+        let items = || {
+            let mut v = vec![item(1, "ring", None, vec![effect("Strength", 1)]), item(2, "hat", None, vec![effect("Summons", 1)])];
+            v.iter_mut().for_each(|it| it.level = 190);
+            v
+        };
+        let goal = || config(vec![cond("summons", 3, 100)], &["ring1", "hat"]);
+        let summons = |r: &BuildResult| get_stat(&r.stats, "summons");
+
+        let mut cfg = goal();
+        cfg.exo = ExoConfig { ap: true, mp: true, range: true, summons: true, only_on_ring: true, max_count: 1 };
+        let mut f = Forge::new(cfg, items(), vec![], base(200), 9);
+        let r = &run(&mut f, 5)[0];
+        let without = summons(r) - 1;
+        assert_eq!(r.exo.get("ring1").map(|s| s.as_str()), Some("summons"));
+        assert!(r.meets_required, "{:?}", r.exo);
+        assert!(f.verify(r).is_ok());
+
+        let mut cfg = goal();
+        cfg.exo = ExoConfig { ap: true, mp: true, range: true, summons: false, only_on_ring: true, max_count: 1 };
+        let mut f = Forge::new(cfg, items(), vec![], base(200), 9);
+        let r = &run(&mut f, 5)[0];
+        assert!(r.exo.is_empty(), "{:?}", r.exo);
+        assert_eq!(summons(r), without);
+    }
+
+    #[test]
     fn an_exo_never_doubles_a_line_the_item_already_has() {
         // 2 Range on one item weigh 102, past the 101 limit; 2 AP weigh 200.
         let ring = item(1, "ring", None, vec![effect("Range", 1), effect("AP", 1)]);
         let mut cfg = config(vec![cond("ap", 12, 100), cond("range", 6, 100)], &["ring1"]);
-        cfg.exo = ExoConfig { ap: true, mp: false, range: true, only_on_ring: true, max_count: 2 };
+        cfg.exo = ExoConfig { ap: true, mp: false, range: true, summons: false, only_on_ring: true, max_count: 2 };
         let mut f = Forge::new(cfg, vec![ring], vec![], base(1), 9);
         let r = &run(&mut f, 3)[0];
         assert!(r.exo.is_empty(), "{:?}", r.exo);
@@ -3307,7 +3341,7 @@ mod tests {
         let bare = item(2, "ring", None, vec![effect("Strength", 1)]);
         let sets = vec![CatalogSet { ankama_id: 5, items: vec![1], bonuses: HashMap::new(), dofus_id: None }];
         let mut cfg = config(vec![cond("range", 2, 100)], &["ring1", "ring2"]);
-        cfg.exo = ExoConfig { ap: false, mp: false, range: true, only_on_ring: true, max_count: 1 };
+        cfg.exo = ExoConfig { ap: false, mp: false, range: true, summons: false, only_on_ring: true, max_count: 1 };
         let mut f = Forge::new(cfg, vec![with_range, bare], sets, base(1), 9);
         let r = &run(&mut f, 3)[0];
         let host = r.exo.keys().next().expect("one exo");
@@ -3642,7 +3676,7 @@ mod tests {
             StatConfig { stat: "neutralResPercent".into(), goal: 20, weight: 30, max: Some(50), absolute: false },
         ];
         let mut cfg = config(stats, &ALL_SLOTS);
-        cfg.exo = ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 2 };
+        cfg.exo = ExoConfig { ap: true, mp: true, range: true, summons: false, only_on_ring: true, max_count: 2 };
         cfg.assume_fully_scrolled = true;
         cfg.islands = 1;
         let f = Forge::new(cfg, items, sets, base(200), 1);
@@ -3751,7 +3785,7 @@ mod tests {
         let cape = item(2, "cape", None, vec![effect("Vitality", 400)]);
         let mut cfg = config(vec![cond("ap", BASE_AP + 1, 100), cond("vitality", 0, 1)], &["hat", "cape"]);
         cfg.transcendence = true;
-        cfg.exo = ExoConfig { ap: true, mp: false, range: false, only_on_ring: false, max_count: 1 };
+        cfg.exo = ExoConfig { ap: true, mp: false, range: false, summons: false, only_on_ring: false, max_count: 1 };
         let mut f = Forge::new(cfg, vec![hat, cape], vec![], base(1), 5);
         let r = &run(&mut f, 5)[0];
         assert_eq!(r.exo.get("cape").map(|s| s.as_str()), Some("ap"));
@@ -3776,7 +3810,7 @@ mod tests {
         let cape = item(2, "cape", None, vec![effect("Strength", 1)]);
         let mut cfg = config(vec![cond("ap", BASE_AP + 1, 100), cond("vitality", 0, 1)], &["hat", "cape"]);
         cfg.transcendence = true;
-        cfg.exo = ExoConfig { ap: true, mp: false, range: false, only_on_ring: false, max_count: 1 };
+        cfg.exo = ExoConfig { ap: true, mp: false, range: false, summons: false, only_on_ring: false, max_count: 1 };
         let mut f = Forge::new(cfg, vec![hat, cape], vec![], base(1), 5);
         let r = &run(&mut f, 5)[0];
         assert_eq!(r.exo.len(), 1);

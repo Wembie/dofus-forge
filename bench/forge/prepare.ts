@@ -63,7 +63,8 @@ export function orderConfig(s: Scenario): OptimizerConfig {
   }))
   const config = parseConfig({
     stats,
-    exo: { ap: true, mp: true, range: true, onlyOnRing: false, maxCount: 2, ...o.exo },
+    // Summons exo off: the committed baselines were measured without it.
+    exo: { ap: true, mp: true, range: true, summons: false, onlyOnRing: false, maxCount: 2, ...o.exo },
     ...(o.transcendence != null && { transcendence: o.transcendence }),
     ...(o.dracorunes != null && { dracorunes: o.dracorunes }),
     ...(o.passives && { passives: o.passives }),

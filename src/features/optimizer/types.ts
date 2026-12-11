@@ -21,6 +21,7 @@ export type ExoConfig = {
   ap:         boolean
   mp:         boolean
   range:      boolean
+  summons:    boolean
   onlyOnRing: boolean
   maxCount:   number
 }
@@ -96,7 +97,7 @@ export type OptimizerBuildBase = {
   runes:         Partial<Record<SlotId, RuneMap>>
 }
 
-export type ExoKind = 'ap' | 'mp' | 'range'
+export type ExoKind = 'ap' | 'mp' | 'range' | 'summons'
 /** `exotic`: a pro forgemagie exo line rather than a transcendence rune. */
 export type RuneChoice = { stat: string; value: number; exotic?: boolean }
 

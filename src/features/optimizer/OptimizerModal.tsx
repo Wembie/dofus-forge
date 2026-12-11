@@ -254,23 +254,28 @@ function GoalRow({
   );
 }
 
+// Rows the scale shows before "show all": a long order would bury the goals below it.
+const SCALE_ROWS = 10;
+
 /** How much each active stat is worth next to the lightest one, from their leys. */
 function LeyScale({ reqs }: { reqs: ForgeRequirement[] }) {
   const { t } = useTranslation();
+  const [showAll, setShowAll] = useState(false);
   const weighted = reqs.filter((r) => r.weight > 0).sort((a, b) => b.weight - a.weight);
   if (weighted.length < 2) return null;
   const lightest = weighted[weighted.length - 1],
     light = META_MAP.get(lightest.stat),
     maxLog = Math.log10(weighted[0].weight + 1);
   const ratio = (n: number) => (n >= 10 ? String(Math.round(n)) : String(Math.round(n * 10) / 10));
+  // Only stats the scale can draw count toward "show all".
+  const rows = weighted.filter((r) => META_MAP.has(r.stat));
   return (
     <section className="fg-scale" aria-label={t("optimizer_scale_title")}>
       <h4>{t("optimizer_scale_title")}</h4>
       <p>{t("optimizer_scale_hint")}</p>
       <ul>
-        {weighted.slice(0, 10).map((r) => {
-          const meta = META_MAP.get(r.stat);
-          if (!meta) return null;
+        {(showAll ? rows : rows.slice(0, SCALE_ROWS)).map((r) => {
+          const meta = META_MAP.get(r.stat)!;
           return (
             <li key={r.stat}>
               <img src={statIconUrl(meta.icon)} alt="" />
@@ -285,6 +290,12 @@ function LeyScale({ reqs }: { reqs: ForgeRequirement[] }) {
           );
         })}
       </ul>
+      {rows.length > SCALE_ROWS && (
+        <button type="button" className="fg-scale-toggle" aria-expanded={showAll} onClick={() => setShowAll((x) => !x)}>
+          <ChevronDown size={14} className={showAll ? "is-open" : ""} aria-hidden="true" />
+          {showAll ? t("optimizer_scale_less") : t("optimizer_scale_more", { n: rows.length - SCALE_ROWS })}
+        </button>
+      )}
     </section>
   );
 }
@@ -346,7 +357,7 @@ function MagesmithySummary({ forge }: { forge: ForgeState }) {
     });
     parts.push(t("fg_damage_fm_pro", { count: c.proExoMax, lines: lines.join(", ") }));
   }
-  if (c.exo.maxCount > 0 && (c.exo.ap || c.exo.mp || c.exo.range)) parts.push(t("fg_damage_fm_exo"));
+  if (c.exo.maxCount > 0 && (c.exo.ap || c.exo.mp || c.exo.range || c.exo.summons)) parts.push(t("fg_damage_fm_exo"));
   return <p className="fg-lead">{t("fg_damage_magesmithy", { list: parts.length ? parts.join(" · ") : t("fg_damage_fm_none") })}</p>;
 }
 
@@ -768,17 +779,27 @@ function Picks({ forge }: { forge: ForgeState }) {
         <div className="fg-worn" role="group" aria-label={t("fg_worn_aria")}>
           <span>{t("fg_worn")}</span>
           {worn.map((item) => {
-            const on = required.includes(item.ankama_id);
+            const on = required.includes(item.ankama_id),
+              off = banned.includes(item.ankama_id);
             return (
               <button
                 key={item.ankama_id}
+                className={off ? "is-banned" : undefined}
                 aria-pressed={on}
                 aria-label={on ? t("fg_unpin_item", { name: item.name }) : t("fg_pin_item", { name: item.name })}
-                title={item.name}
+                aria-description={off ? t("fg_worn_banned") : undefined}
+                title={`${item.name}\n${t("fg_worn_hint")}`}
                 onClick={() => toggleRequired(item.ankama_id)}
+                // Right click vetoes the piece (or lifts the veto), left click pins it.
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  if (off) release(item.ankama_id);
+                  else ban(item.ankama_id);
+                }}
               >
                 <ItemArt item={item} size={30} />
                 {on && <Pin size={11} className="fg-pin-mark" />}
+                {off && <Ban size={11} className="fg-pin-mark fg-ban-mark" />}
               </button>
             );
           })}
@@ -1409,7 +1430,7 @@ function Rules({ forge }: { forge: ForgeState }) {
         <div className="fg-forge-group" role="group" aria-labelledby={exosId}>
           <h5 id={exosId}>{t("fg_forge_exos")}</h5>
         <div className="fg-inline">
-          {(["ap", "mp", "range"] as const).map((k) => (
+          {(["ap", "mp", "range", "summons"] as const).map((k) => (
             <label key={k} className="fg-check">
               <input
                 type="checkbox"
@@ -1452,7 +1473,7 @@ function Rules({ forge }: { forge: ForgeState }) {
   );
 }
 
-const EXO_ICON = { ap: "ap", mp: "mp", range: "range" } as const;
+const EXO_ICON = { ap: "ap", mp: "mp", range: "range", summons: "summons" } as const;
 
 /** A forged piece: what it wears, how it scores against the order, and what to do with it. */
 function ResultCard({

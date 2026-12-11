@@ -126,6 +126,19 @@ describe('legendary items', () => {
   })
 })
 
+describe('summons exo', () => {
+  it('is off by default and in orders saved before it existed, kept when turned on', () => {
+    expect(makeDefaultConfig().exo.summons).toBe(false)
+    expect(toWireConfig(makeDefaultConfig(), 96, 200).exo.summons).toBe(false)
+    const { summons: _, ...older } = makeDefaultConfig().exo
+    persistConfig({ ...makeDefaultConfig(), exo: older as OptimizerConfig['exo'] })
+    expect(loadSavedConfig().exo.summons).toBe(false)
+    persistConfig({ ...makeDefaultConfig(), exo: { ...makeDefaultConfig().exo, summons: true } })
+    expect(loadSavedConfig().exo.summons).toBe(true)
+    expect(toWireConfig(loadSavedConfig(), 96, 200).exo.summons).toBe(true)
+  })
+})
+
 describe('pro magesmithy exos', () => {
   beforeEach(() => localStorage.clear())
 

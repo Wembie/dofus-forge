@@ -13,10 +13,10 @@ export const exoticKey = (stat: string) => EXOTIC_PREFIX + stat
 
 export type Exotic = { key: string; stat: string; value: number }
 
-const EXO_RUNE_STAT = { ap: 'AP', mp: 'MP', range: 'Range' } as const
+const EXO_RUNE_STAT = { ap: 'AP', mp: 'MP', range: 'Range', summons: 'Summons' } as const
 
 /**
- * The rune map a Forge result puts on one slot: its exo (one AP, MP or Range
+ * The rune map a Forge result puts on one slot: its exo (one AP, MP, Range or Summons
  * rune) and its rune choice. A pro exo is made with regular runes, so it joins
  * the item's normal forgemagie; anything else is the transcendence rune.
  */
