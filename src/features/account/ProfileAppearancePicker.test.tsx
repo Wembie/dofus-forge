@@ -117,8 +117,10 @@ describe('ProfileAppearancePicker — scrolling', () => {
 
 describe('ProfileAppearancePicker — progressive gallery', () => {
   afterEach(() => vi.unstubAllGlobals())
-  const cards = () => screen.getAllByRole('button', { name: /^account_avatar_view/ }).length
-  const more = () => screen.queryByRole('button', { name: 'appearance_show_more' })
+  // Plain selectors: role queries compute the accessible name of every card on each call, which
+  // made paging through the whole catalog take 25 s+ under a parallel run.
+  const cards = () => document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect').length
+  const more = () => document.querySelector<HTMLButtonElement>('.appearance-more > button')
 
   it('opens on the first page and adds one page per "show more" until the catalog is complete', () => {
     render(<ProfileAppearancePicker {...baseProps} />)

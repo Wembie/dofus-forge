@@ -320,8 +320,9 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'appearance_clear' }))
     // Back to the whole catalog: first page, then the rest one page at a time
     expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(GALLERY_PAGE)
-    while (screen.queryByRole('button', { name: 'appearance_show_more' })) fireEvent.click(screen.getByRole('button', { name: 'appearance_show_more' }))
-    expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(266)
+    // Plain selectors from here: a role query names every card on each pass (slow under load)
+    for (let more; (more = document.querySelector<HTMLButtonElement>('.appearance-more > button'));) fireEvent.click(more)
+    expect(document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect')).toHaveLength(266)
     expect(updateProfile).not.toHaveBeenCalled()
   })
 })
