@@ -6,7 +6,8 @@ import { useAuthFlow, type AuthMode } from './useAuthFlow.ts'
 import { USERNAME_PATTERN } from './authRules.ts'
 import { Turnstile } from '@/components/Turnstile.tsx'
 import { LEGAL_DOCS } from './legal.ts'
-import { AccessLayout, AccessLegalChecks, AccessPassword } from './AccessParts.tsx'
+import { AccessLayout, AccessLegalChecks } from './AccessParts.tsx'
+import { AccessPassword } from './AccessPassword.tsx'
 
 /** Sign in, sign up or ask for a reset link, in one window that switches between them. */
 export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boolean; onClose: () => void; initialMode?: AuthMode }) {

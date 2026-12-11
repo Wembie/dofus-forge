@@ -4,7 +4,8 @@ import { ArrowRight, Check } from 'lucide-react'
 import { Modal } from '@/ui'
 import { useAuthStore } from '@/store/authStore.ts'
 import { passwordGaps } from './authRules.ts'
-import { AccessLayout, AccessPassword } from './AccessParts.tsx'
+import { AccessLayout } from './AccessParts.tsx'
+import { AccessPassword } from './AccessPassword.tsx'
 
 /** Opens itself whenever authStore.passwordRecovery is true — i.e. the user
  * followed the "reset your password" email link and Supabase fired a
