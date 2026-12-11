@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AlertCircle, ArrowLeft, ArrowRight, LoaderCircle, MailCheck } from 'lucide-react'
 import { Modal } from '@/ui'
 import { useAuthFlow, type AuthMode } from './useAuthFlow.ts'
-import { USERNAME_PATTERN, PASSWORD_MIN_LENGTH } from './authRules.ts'
+import { USERNAME_PATTERN } from './authRules.ts'
 import { Turnstile } from '@/components/Turnstile.tsx'
 import { LEGAL_DOCS } from './legal.ts'
 import { AccessLayout, AccessLegalChecks, AccessPassword } from './AccessParts.tsx'
@@ -70,7 +70,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boo
               {mode !== 'forgot' && (
                 <AccessPassword key={mode} id={`${id}-password`} label={t('auth_password')} value={flow.password} onChange={flow.setPassword}
                   autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  hint={mode === 'signup' ? t('auth_password_hint', { count: PASSWORD_MIN_LENGTH }) : undefined} />
+                  rules={mode === 'signup'} />
               )}
               {mode === 'signin' && (
                 <button className="access-forgot" type="button" onClick={() => switchMode('forgot')}>{t('auth_forgot_password')}</button>

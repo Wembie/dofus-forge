@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/store/authStore.ts'
 import { LEGAL_DOCS, type LegalDoc } from './legal.ts'
-import { USERNAME_RE, PASSWORD_MIN_LENGTH } from './authRules.ts'
+import { USERNAME_RE, PASSWORD_MIN_LENGTH, passwordGaps } from './authRules.ts'
 
 export type AuthMode = 'signin' | 'signup' | 'forgot'
 export type AuthServices = Pick<ReturnType<typeof useAuthStore.getState>, 'signIn' | 'signUp' | 'requestPasswordReset'>
@@ -38,7 +38,8 @@ export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
     if (submitting.current || !captchaToken || !legalOk) return
     const normalizedUsername = username.trim().toLowerCase()
     if (mode === 'signup' && !USERNAME_RE.test(normalizedUsername)) { setError(t('auth_username_invalid')); return }
-    if (mode !== 'forgot' && password.length < PASSWORD_MIN_LENGTH) { setError(t('auth_password_hint', { count: PASSWORD_MIN_LENGTH })); return }
+    if (mode === 'signup' && passwordGaps(password).length) { setError(t('auth_password_weak')); return }
+    if (mode === 'signin' && password.length < PASSWORD_MIN_LENGTH) { setError(t('auth_password_hint', { count: PASSWORD_MIN_LENGTH })); return }
     const mine = ++request.current
     submitting.current = true; setBusy(true); setError(null)
     try {
@@ -48,7 +49,7 @@ export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
         : await api.signIn(email.trim(), password, captchaToken)
       if (mine !== request.current) return
       if (result.error) {
-        setError(result.error === 'invalid_username' ? t('auth_username_invalid') : result.error === 'username_taken' ? t('auth_username_taken') : result.error)
+        setError(result.error === 'invalid_username' ? t('auth_username_invalid') : result.error === 'username_taken' ? t('auth_username_taken') : result.error === 'weak_password' ? t('auth_password_weak') : result.error)
         refreshChallenge(); return
       }
       setPassword('')

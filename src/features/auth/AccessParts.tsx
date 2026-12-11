@@ -7,6 +7,7 @@ import { langPathPrefix } from '@/i18n/langPath.ts'
 import { BRAND } from '@/data/brand.ts'
 import { itemImageUrl } from '@/data/loaders.ts'
 import { PASSWORD_MIN_LENGTH } from './authRules.ts'
+import { PasswordChecklist } from './PasswordChecklist.tsx'
 import type { LegalDoc } from './legal.ts'
 import './auth.css'
 
@@ -57,13 +58,13 @@ export function AccessLayout({ onClose, children }: { onClose?: () => void; chil
   )
 }
 
-/** Password field with show/hide, and an optional hint below. */
-export function AccessPassword({ id, label, value, onChange, hint, autoComplete = 'new-password', autoFocus }: {
+/** Password field with show/hide, and optionally the live policy checklist below. */
+export function AccessPassword({ id, label, value, onChange, rules = false, autoComplete = 'new-password', autoFocus }: {
   id: string
   label: string
   value: string
   onChange: (value: string) => void
-  hint?: string
+  rules?: boolean
   autoComplete?: string
   autoFocus?: boolean
 }) {
@@ -74,12 +75,12 @@ export function AccessPassword({ id, label, value, onChange, hint, autoComplete 
       <label htmlFor={id}>{label}</label>
       <div className="access-password">
         <input id={id} type={visible ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} autoComplete={autoComplete}
-          autoFocus={autoFocus} required minLength={PASSWORD_MIN_LENGTH} aria-describedby={hint ? `${id}-hint` : undefined} />
+          autoFocus={autoFocus} required minLength={PASSWORD_MIN_LENGTH} aria-describedby={rules ? `${id}-rules` : undefined} />
         <button type="button" aria-label={t(visible ? 'auth_password_hide' : 'auth_password_show')} aria-pressed={visible} onClick={() => setVisible(!visible)}>
           {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
         </button>
       </div>
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
+      {rules && <PasswordChecklist id={`${id}-rules`} password={value} />}
     </div>
   )
 }
