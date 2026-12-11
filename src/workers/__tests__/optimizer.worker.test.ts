@@ -84,4 +84,3 @@ describe('optimizer worker', () => {
     expect(other.ready).toEqual({ type: 'ready' })
   })
 })
-
