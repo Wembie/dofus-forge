@@ -69,6 +69,14 @@ export default defineConfig({
       '@': resolve(__dirname, 'src'),
     },
   },
+  // Dev: the watcher crawls the whole repo on start. Local folders with tens of thousands of
+  // files (marketing/ video frames) saturated the I/O threads, so module loads queued for 30 s+
+  // and the SSR entry hit Vite's 60 s "transport invoke timed out". None of these are imported.
+  server: {
+    watch: {
+      ignored: ['**/marketing/**', '**/temp/**', '**/dist/**', '**/rust-optimizer/target/**', '**/graphify-out/**'],
+    },
+  },
   // Dev: the route modules are only crawled on first request, so these were
   // discovered late and re-optimized mid-load, leaving the page with two React
   // copies ("Cannot read properties of null (reading 'useContext')").
