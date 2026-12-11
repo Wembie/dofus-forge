@@ -75,7 +75,7 @@ fn base(level: i64) -> OptimizerBuildBase {
 }
 
 fn rings_exo(max: i64) -> ExoConfig {
-    ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: max }
+    ExoConfig { ap: true, mp: true, range: true, summons: false, only_on_ring: true, max_count: max }
 }
 
 fn earth_order() -> Vec<StatConfig> {
@@ -111,7 +111,7 @@ fn cases() -> Vec<Case> {
 
     vec![
         Case { name: "earth-runes", config: config(earth_order(), rings_exo(2), true, 200), base: base(200) },
-        Case { name: "earth-plain", config: config(earth_order(), ExoConfig { ap: true, mp: true, range: false, only_on_ring: false, max_count: 3 }, false, 200), base: base(200) },
+        Case { name: "earth-plain", config: config(earth_order(), ExoConfig { ap: true, mp: true, range: false, summons: false, only_on_ring: false, max_count: 3 }, false, 200), base: base(200) },
         Case {
             name: "tank-strict",
             config: config(
@@ -134,7 +134,7 @@ fn cases() -> Vec<Case> {
                     c("mpParry", 40, 10, None), c("initiative", 3000, 1, None), c("prospecting", 150, 2, None), c("pods", 2000, 0, None),
                     c("dodge", 60, 5, Some(90)), c("summons", 4, 100, Some(6)),
                 ],
-                ExoConfig { ap: false, mp: true, range: true, only_on_ring: false, max_count: 2 },
+                ExoConfig { ap: false, mp: true, range: true, summons: false, only_on_ring: false, max_count: 2 },
                 true,
                 200,
             ),

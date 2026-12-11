@@ -99,7 +99,7 @@ export interface BuildState {
     equipped:  Partial<Record<SlotId, number>>
     allocated: AllocatedCharacteristics
     scrolled:  ScrolledCharacteristics
-    exo:       Partial<Record<SlotId, 'ap' | 'mp' | 'range'>>
+    exo:       Partial<Record<SlotId, 'ap' | 'mp' | 'range' | 'summons'>>
     runes:     Partial<Record<SlotId, { stat: string; value: number; exotic?: boolean }>>
     dracorunes?: DracoruneMap
     /** Passive settings to merge in (the ones the Forge counted). */

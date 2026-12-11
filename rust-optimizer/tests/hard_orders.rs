@@ -75,7 +75,7 @@ fn all_pet_bonuses() -> Vec<PetBonusConfig> {
 fn base_config(stats: Vec<StatConfig>) -> OptimizerConfig {
     OptimizerConfig {
         stats,
-        exo: ExoConfig { ap: true, mp: true, range: true, only_on_ring: true, max_count: 3 },
+        exo: ExoConfig { ap: true, mp: true, range: true, summons: false, only_on_ring: true, max_count: 3 },
         max_level: 200,
         locked_slots: vec![],
         assume_fully_scrolled: true,

@@ -348,6 +348,8 @@
   "optimizer_exo_mp_hint": "incluir ítems con +1 PM forjamagiado",
   "optimizer_exo_range": "Exo Alcance",
   "optimizer_exo_range_hint": "incluir ítems con +1 Alcance forjamagiado",
+  "optimizer_exo_summons": "Exo Invo",
+  "optimizer_exo_summons_hint": "incluir ítems con +1 Invocación forjamagiada",
   "optimizer_max_level": "NIVEL MÁXIMO",
   "optimizer_max_level_hint": "Nivel del personaje / máx ítems",
   "optimizer_slots": "SLOTS A OPTIMIZAR",

@@ -348,6 +348,8 @@
   "optimizer_exo_mp_hint": "include items with +1 MP exo-maged",
   "optimizer_exo_range": "Exo Range",
   "optimizer_exo_range_hint": "include items with +1 Range exo-maged",
+  "optimizer_exo_summons": "Exo Summons",
+  "optimizer_exo_summons_hint": "include items with +1 Summons exo-maged",
   "optimizer_max_level": "MAX LEVEL",
   "optimizer_max_level_hint": "Character level / max item level",
   "optimizer_slots": "SLOTS TO OPTIMIZE",

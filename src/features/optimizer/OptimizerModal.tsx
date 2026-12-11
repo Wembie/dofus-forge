@@ -357,7 +357,7 @@ function MagesmithySummary({ forge }: { forge: ForgeState }) {
     });
     parts.push(t("fg_damage_fm_pro", { count: c.proExoMax, lines: lines.join(", ") }));
   }
-  if (c.exo.maxCount > 0 && (c.exo.ap || c.exo.mp || c.exo.range)) parts.push(t("fg_damage_fm_exo"));
+  if (c.exo.maxCount > 0 && (c.exo.ap || c.exo.mp || c.exo.range || c.exo.summons)) parts.push(t("fg_damage_fm_exo"));
   return <p className="fg-lead">{t("fg_damage_magesmithy", { list: parts.length ? parts.join(" · ") : t("fg_damage_fm_none") })}</p>;
 }
 
@@ -1430,7 +1430,7 @@ function Rules({ forge }: { forge: ForgeState }) {
         <div className="fg-forge-group" role="group" aria-labelledby={exosId}>
           <h5 id={exosId}>{t("fg_forge_exos")}</h5>
         <div className="fg-inline">
-          {(["ap", "mp", "range"] as const).map((k) => (
+          {(["ap", "mp", "range", "summons"] as const).map((k) => (
             <label key={k} className="fg-check">
               <input
                 type="checkbox"
@@ -1473,7 +1473,7 @@ function Rules({ forge }: { forge: ForgeState }) {
   );
 }
 
-const EXO_ICON = { ap: "ap", mp: "mp", range: "range" } as const;
+const EXO_ICON = { ap: "ap", mp: "mp", range: "range", summons: "summons" } as const;
 
 /** A forged piece: what it wears, how it scores against the order, and what to do with it. */
 function ResultCard({

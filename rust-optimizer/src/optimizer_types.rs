@@ -91,6 +91,9 @@ pub struct ExoConfig {
     pub ap: bool,
     pub mp: bool,
     pub range: bool,
+    /// Older orders (and builds of the app) never send it: off.
+    #[serde(default)]
+    pub summons: bool,
     pub only_on_ring: bool,
     pub max_count: i64,
 }
@@ -281,7 +284,7 @@ pub struct BuildResult {
     pub conditions_ok: bool,
     pub allocated: AllocatedCharacteristics,
     pub scrolled: ScrolledCharacteristics,
-    /// slot -> "ap" | "mp" | "range": exo runes the Forge chose to add.
+    /// slot -> "ap" | "mp" | "range" | "summons": exo runes the Forge chose to add.
     pub exo: HashMap<String, String>,
     /// slot -> transcendence rune the Forge chose for that item.
     pub runes: HashMap<String, RuneChoice>,

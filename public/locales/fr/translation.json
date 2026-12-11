@@ -348,6 +348,8 @@
   "optimizer_exo_mp_hint": "inclure les objets avec +1 PM forgemagie",
   "optimizer_exo_range": "Exo Portée",
   "optimizer_exo_range_hint": "inclure les objets avec +1 Portée forgemagie",
+  "optimizer_exo_summons": "Exo Invocation",
+  "optimizer_exo_summons_hint": "inclure les objets avec +1 Invocation forgemagie",
   "optimizer_max_level": "NIVEAU MAXIMUM",
   "optimizer_max_level_hint": "Niveau du personnage / niveau max des objets",
   "optimizer_slots": "EMPLACEMENTS À OPTIMISER",

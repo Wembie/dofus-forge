@@ -6,7 +6,7 @@ describe('forgeSlotRunes', () => {
     expect(forgeSlotRunes(undefined, undefined)).toEqual({})
   })
 
-  it.each([['ap', 'AP'], ['mp', 'MP'], ['range', 'Range']] as const)('turns a %s exo into one %s rune', (exo, stat) => {
+  it.each([['ap', 'AP'], ['mp', 'MP'], ['range', 'Range'], ['summons', 'Summons']] as const)('turns a %s exo into one %s rune', (exo, stat) => {
     expect(forgeSlotRunes(exo, undefined)).toEqual({ [stat]: 1 })
   })
 

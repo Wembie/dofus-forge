@@ -104,7 +104,7 @@ export function activatedReq(stat: OptimizerStatKey): ForgeRequirement {
 export function makeDefaultConfig(): OptimizerConfig {
   return {
     stats:               OPTIMIZER_STATS.map(s => emptyReq(s.key)),
-    exo:                 { ap: true, mp: true, range: true, onlyOnRing: true, maxCount: 3 },
+    exo:                 { ap: true, mp: true, range: true, summons: false, onlyOnRing: true, maxCount: 3 },
     transcendence:       true,
     maxLevel:            MAX_LEVEL,
     lockedSlots:         new Set(),
@@ -167,7 +167,7 @@ function boundedReq(r: ForgeRequirement): ForgeRequirement {
   return { ...r, minimum: n(r.minimum, 10000), weight: n(r.weight, 10000), cap }
 }
 
-const EXO_KEYS = ['ap', 'mp', 'range', 'onlyOnRing'] as const
+const EXO_KEYS = ['ap', 'mp', 'range', 'summons', 'onlyOnRing'] as const
 
 /** A saved or shared order, untrusted: anything unknown or out of range falls back to the default. */
 export function parseConfig(input: unknown): OptimizerConfig {

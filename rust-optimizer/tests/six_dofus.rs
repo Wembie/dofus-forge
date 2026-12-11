@@ -59,6 +59,7 @@ fn config(open_slots: &[&str], required_items: Vec<i64>) -> OptimizerConfig {
             ap: false,
             mp: false,
             range: false,
+            summons: false,
             only_on_ring: true,
             max_count: 0,
         },
