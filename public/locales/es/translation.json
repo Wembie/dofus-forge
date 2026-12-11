@@ -2720,6 +2720,7 @@
   "appearance_save_hint": "Aplica la combinación y después guarda los cambios del perfil para publicarla.",
   "appearance_pending": "Una nueva combinación por estrenar.",
   "appearance_footer_hint": "Prueba tu próxima combinación.",
+  "appearance_show_more": "Ver más ({{count}} restantes)",
   "appearance_apply": "Aplicar selección",
   "appearance_close_preview": "Cerrar vista previa",
   "appearance_avatar_count_one": "{{count}} retrato",

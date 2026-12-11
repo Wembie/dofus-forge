@@ -4,6 +4,7 @@ import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
 import { AccountPage } from '../AccountPage.tsx'
+import { GALLERY_PAGE } from '@/features/account/ProfileAppearancePicker.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
 import { COSMETICS_CHANGED, useCosmeticsStore } from '@/features/cosmetics/store.ts'
 import { parseCosmeticAsset, useCosmeticAssets } from '@/features/cosmetics/assets.ts'
@@ -32,6 +33,10 @@ const page = (appearance = true) => {
   return result
 }
 
+// The gallery renders its first page only: narrow it down the way a player would
+const pickClass = (value: string) => fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value } })
+const searchBanners = (value: string) => fireEvent.change(screen.getByPlaceholderText('account_banner_search'), { target: { value } })
+
 describe('AccountPage', () => {
   it('preserves an unsaved biography when cosmetic ownership refreshes', () => {
     page(false)
@@ -55,6 +60,7 @@ describe('AccountPage', () => {
   it.each(['bonta', 'moon', 'osavora', 'gisgoul', 'kontatras-castle', 'obscure-dimension'])('inspects %s without selecting it, then saves the explicit choice', async location => {
     page()
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_change' }))
+    searchBanners(location)
     const inspect = screen.getAllByRole('button', { name: 'account_banner_view' }).find(button => button.querySelector('img')?.getAttribute('src') === `/banners/locations/v1/${location}.webp`)!
     inspect.focus()
     fireEvent.click(inspect)
@@ -93,6 +99,7 @@ describe('AccountPage', () => {
     updateProfile.mockRejectedValueOnce(new Error('offline'))
     page()
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_change' }))
+    searchBanners('frigost')
     fireEvent.click(screen.getByDisplayValue('/banners/locations/v1/frigost.webp'))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     const save = screen.getByRole('button', { name: /account_save/ })
@@ -172,6 +179,7 @@ describe('AccountPage', () => {
     page()
     const url = '/avatars/classes/v1/xelor-m.webp'
     fireEvent.click(screen.getByRole('button', { name: 'auth_avatar_change' }))
+    pickClass('xelor')
     fireEvent.click(screen.getByDisplayValue(url))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     const save = screen.getByRole('button', { name: /account_save/ }) as HTMLButtonElement
@@ -196,6 +204,7 @@ describe('AccountPage', () => {
   it('opens the full illustration without choosing it and restores focus when returning', async () => {
     page()
     fireEvent.click(screen.getByRole('button', { name: 'auth_avatar_change' }))
+    pickClass('iop')
     const card = screen.getByDisplayValue('/avatars/classes/v1/iop-f.webp').closest('article')!
     fireEvent.click(within(card).getByRole('button'))
     expect(screen.getByRole('img', { name: 'account_avatar_option' }).getAttribute('src')).toBe('/avatars/classes/v1/iop-f.webp')
@@ -214,6 +223,7 @@ describe('AccountPage', () => {
   it('applies a portrait from its large preview only after the explicit action', async () => {
     page()
     fireEvent.click(screen.getByRole('button', { name: 'auth_avatar_change' }))
+    pickClass('iop')
     fireEvent.click(within(screen.getByDisplayValue('/avatars/classes/v1/iop-f.webp').closest('article')!).getByRole('button'))
     fireEvent.click(screen.getByRole('button', { name: 'account_avatar_use' }))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
@@ -229,6 +239,7 @@ describe('AccountPage', () => {
     useAuthStore.setState({ profile: { ...profile, avatar_url: '/avatars/classes/v1/iop-f.webp' } } as never)
     page()
     fireEvent.click(screen.getByRole('button', { name: 'auth_avatar_change' }))
+    pickClass('iop')
     const card = screen.getByDisplayValue(`/avatars/classes/v1/iop-look-${headSlot}-f.webp`).closest('article')!
     fireEvent.click(within(card).getByRole('button'))
     expect(screen.getByRole('img', { name: 'account_avatar_option' }).getAttribute('src')).toBe(`/avatars/classes/v1/iop-look-${headSlot}-f.webp`)
@@ -259,8 +270,10 @@ describe('AccountPage', () => {
     page()
     const chooseCombination = () => {
       fireEvent.click(screen.getByRole('button', { name: 'appearance_open' }))
+      pickClass('pandawa')
       fireEvent.click(screen.getByDisplayValue('/avatars/classes/v1/pandawa-look-5-m.webp'))
       fireEvent.click(screen.getByRole('tab', { name: /appearance_tab_banners/ }))
+      searchBanners('grobe')
       fireEvent.click(screen.getByDisplayValue('/banners/locations/v1/grobe.webp'))
     }
     chooseCombination()
@@ -305,6 +318,9 @@ describe('AccountPage', () => {
     expect(screen.getByRole('button', { name: 'gender_female' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'appearance_clear' }))
+    // Back to the whole catalog: first page, then the rest one page at a time
+    expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(GALLERY_PAGE)
+    while (screen.queryByRole('button', { name: 'appearance_show_more' })) fireEvent.click(screen.getByRole('button', { name: 'appearance_show_more' }))
     expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(266)
     expect(updateProfile).not.toHaveBeenCalled()
   })

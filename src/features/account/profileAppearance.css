@@ -90,7 +90,7 @@
 .appearance-footer { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-top: 1px solid var(--line); background: var(--surface-panel); }
 .appearance-footer > p { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 9px; margin: 0; line-height: 1.5; }
 .appearance-footer > div { display: flex; gap: 10px; flex-shrink: 0; }
-.appearance-footer button, .appearance-inspection > button, .appearance-empty > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 14px; border-radius: 5px; border: 1px solid var(--line); background: transparent; font-size: 12px; }
+.appearance-footer button, .appearance-inspection > button, .appearance-empty > button, .appearance-more > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 14px; border-radius: 5px; border: 1px solid var(--line); background: transparent; font-size: 12px; }
 .appearance-workspace .site-primary { background: var(--accent); color: var(--accent-ink, #171c1a); border-color: var(--accent); font-weight: 600; }
 .appearance-workspace .site-primary:hover:not(:disabled) { filter: brightness(1.06); }
 .appearance-inspection { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 24px; }
@@ -98,6 +98,8 @@
 .appearance-inspection > .is-banner { max-width: none; }
 .appearance-inspection img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 6px; max-height: 420px; }
 .appearance-inspection figcaption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.6; }
+.appearance-more { display: flex; justify-content: center; padding: 18px 0 6px; }
+.appearance-more > button { color: var(--text); }
 .appearance-empty { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--muted); padding: 32px 16px; }
 .appearance-empty h3 { font: 600 25px Alegreya, serif; margin: 14px 0 8px; color: var(--text); }
 .appearance-empty p { font-size: 12px; line-height: 1.7; margin: 0 0 16px; }

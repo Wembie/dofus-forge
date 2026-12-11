@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import '@/test/i18n.ts'
-import { ProfileAppearancePicker } from './ProfileAppearancePicker.tsx'
+import { GALLERY_PAGE, ProfileAppearancePicker } from './ProfileAppearancePicker.tsx'
+import { CLASS_AVATARS } from './classAvatars.ts'
 import { EXCLUSIVE_REWARDS } from '@/features/profile/exclusiveRewards.ts'
 import { parseCosmeticAsset, useCosmeticAssets } from '@/features/cosmetics/assets.ts'
 
@@ -111,5 +112,53 @@ describe('ProfileAppearancePicker — scrolling', () => {
     inspectAndReturn(gallery())
     expect(gallery().scrollTop).toBe(800)
     expect(library.scrollTop).toBe(0)
+  })
+})
+
+describe('ProfileAppearancePicker — progressive gallery', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const cards = () => screen.getAllByRole('button', { name: /^account_avatar_view/ }).length
+  const more = () => screen.queryByRole('button', { name: 'appearance_show_more' })
+
+  it('opens on the first page and adds one page per "show more" until the catalog is complete', () => {
+    render(<ProfileAppearancePicker {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    expect(cards()).toBe(GALLERY_PAGE)
+    fireEvent.click(more()!)
+    expect(cards()).toBe(2 * GALLERY_PAGE)
+    while (more()) fireEvent.click(more()!)
+    expect(cards()).toBe(CLASS_AVATARS.length)
+  })
+
+  it('starts a new list from the first page and keeps collectibles until every portrait is shown', () => {
+    render(<ProfileAppearancePicker {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    expect(document.querySelector('.appearance-exclusive-section')).toBeNull()
+    fireEvent.click(more()!)
+    fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'iop' } })
+    expect(cards()).toBe(CLASS_AVATARS.filter(a => a.classId === 'iop').length)
+    expect(more()).toBeNull()
+    fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'all' } })
+    expect(cards()).toBe(GALLERY_PAGE)
+    while (more()) fireEvent.click(more()!)
+    expect(document.querySelector('.appearance-exclusive-section')).not.toBeNull()
+  })
+
+  it('loads the next page by itself when the end of the list comes into view', () => {
+    const observers: { cb: IntersectionObserverCallback; node?: Element }[] = []
+    vi.stubGlobal('IntersectionObserver', class {
+      entry: { cb: IntersectionObserverCallback; node?: Element }
+      constructor(cb: IntersectionObserverCallback) { this.entry = { cb }; observers.push(this.entry) }
+      observe(node: Element) { this.entry.node = node }
+      disconnect() { observers.splice(observers.indexOf(this.entry), 1) }
+    })
+    render(<ProfileAppearancePicker {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    expect(observers).toHaveLength(1)
+    expect(observers[0].node?.className).toBe('appearance-more')
+    act(() => observers[0].cb([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver))
+    expect(cards()).toBe(GALLERY_PAGE)
+    act(() => observers[0].cb([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver))
+    expect(cards()).toBe(2 * GALLERY_PAGE)
   })
 })

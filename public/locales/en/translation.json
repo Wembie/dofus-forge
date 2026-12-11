@@ -2720,6 +2720,7 @@
   "appearance_save_hint": "Apply the combination, then save your profile changes to publish it.",
   "appearance_pending": "A new combination to call your own.",
   "appearance_footer_hint": "Try your next combination.",
+  "appearance_show_more": "Show more ({{count}} left)",
   "appearance_apply": "Apply selection",
   "appearance_close_preview": "Close profile preview",
   "appearance_avatar_count_one": "{{count}} portrait",
