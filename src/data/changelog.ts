@@ -11,9 +11,9 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.47', date: '2026-12-11', notes: [
     "On phones, the profile style gallery (portraits, banners and frames) scrolls as a whole: the search and filters move out of the way so the pictures get the screen, and the tabs stay on top. Opening a portrait starts at its top, and going back returns you to where you were",
-    "Creating an account, resetting or changing your password lists what the password needs (length, a lowercase and an uppercase letter, a number and a symbol) and ticks each one off as you type, in your language. Before, a missing symbol only showed up after submitting, as the server's error in English",,
+    "Creating an account, resetting or changing your password lists what the password needs (length, a lowercase and an uppercase letter, a number and a symbol) and ticks each one off as you type, in your language. Before, a missing symbol only showed up after submitting, as the server's error in English",
     "Changing or resetting your password tells you under the second field whether both passwords match as you type, instead of only after you submit",
-    "The profile style gallery opens faster, most of all on phones: it shows the first pictures right away and adds the rest as you scroll, or with \"Show more\""
+    "The profile style gallery opens faster, most of all on phones: it shows the first pictures right away and adds the rest as you scroll, or with \"Show more\"",
   ] },
   { version: '0.4.46', date: '2026-12-10', notes: [
     "A build's page, its card in Explore and My builds, the compare view and its share image now apply the build's own Dracorunes. Before, they showed the stats without them (or with the ones open in the planner), so characteristics, elemental damage and resistances could differ from the planner",
