@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import '@/test/i18n.ts'
 import { ProfileAppearancePicker } from './ProfileAppearancePicker.tsx'
 import { EXCLUSIVE_REWARDS } from '@/features/profile/exclusiveRewards.ts'
@@ -67,5 +67,49 @@ describe('ProfileAppearancePicker — exclusives filter', () => {
     const lockedOne = radios.find(r => r.value === 'goultard')!
     expect(unlockedOne.disabled).toBe(false)
     expect(lockedOne.disabled).toBe(true)
+  })
+})
+
+describe('ProfileAppearancePicker — scrolling', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  // CSS is not loaded in jsdom: stub the gallery's overflow the way each breakpoint sets it
+  const frames: FrameRequestCallback[] = []
+
+  function mount(galleryOverflow: 'auto' | 'visible') {
+    const real = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo)
+      if (el.classList.contains('appearance-gallery')) Object.defineProperty(style, 'overflowY', { value: galleryOverflow })
+      return style
+    })
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { frames.push(cb); return frames.length })
+    render(<ProfileAppearancePicker {...baseProps} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    return { library: document.querySelector('.appearance-library') as HTMLElement, gallery: () => document.querySelector('.appearance-gallery') as HTMLElement }
+  }
+
+  function inspectAndReturn(scrolled: HTMLElement) {
+    scrolled.scrollTop = 800
+    fireEvent.click(document.querySelector('.appearance-art-inspect') as HTMLElement)
+    expect(scrolled.scrollTop).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: 'account_avatar_back' }))
+    act(() => { for (const cb of frames.splice(0)) cb(0) })
+  }
+
+  it('on phones the whole library scrolls: opening a portrait starts at its top and going back restores the spot', () => {
+    const { library } = mount('visible')
+    inspectAndReturn(library)
+    expect(library.scrollTop).toBe(800)
+    library.scrollTop = 500
+    fireEvent.click(screen.getByRole('tab', { name: /appearance_tab_banners/ }))
+    expect(library.scrollTop).toBe(0)
+  })
+
+  it('on wider screens only the gallery scrolls and keeps its position across an inspection', () => {
+    const { library, gallery } = mount('auto')
+    inspectAndReturn(gallery())
+    expect(gallery().scrollTop).toBe(800)
+    expect(library.scrollTop).toBe(0)
   })
 })

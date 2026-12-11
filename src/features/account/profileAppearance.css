@@ -109,7 +109,10 @@
 @media (max-width: 760px) {
   .appearance-workspace { height: min(850px, calc(94dvh - 50px)); }
   .appearance-body { display: flex; flex-direction: column; }
-  .appearance-library { flex: 1; }
+  /* On phones the filters would pin the gallery to a sliver: the whole library scrolls instead, tabs stay on top */
+  .appearance-library { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .appearance-library > .appearance-tabs { position: sticky; top: 0; z-index: 2; background: var(--surface-panel); }
+  .appearance-library > .appearance-gallery, .appearance-library > .appearance-inspection { flex: none; min-height: auto; overflow: visible; }
   .appearance-header { padding: 14px 16px; }
   .appearance-header h3 { font-size: 25px; }
   .appearance-header .appearance-eyebrow, .appearance-header p { display: none; }

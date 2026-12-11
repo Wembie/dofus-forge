@@ -62,6 +62,9 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   const [inspection, setInspection] = useState<Inspection | null>(null)
   const [mobilePreview, setMobilePreview] = useState(false)
   const galleryRef = useRef<HTMLDivElement>(null)
+  const libraryRef = useRef<HTMLDivElement>(null)
+  // Phones scroll the whole library (filters included), wider screens only the gallery
+  const scroller = () => { const g = galleryRef.current; return g && getComputedStyle(g).overflowY !== 'visible' ? g : libraryRef.current }
   const backRef = useRef<HTMLButtonElement>(null)
   const buttons = useRef(new Map<string, HTMLButtonElement>())
   const returnTo = useRef({ url: '', scrollTop: 0 })
@@ -133,7 +136,8 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   function switchTab(next: Tab) {
     setTab(next)
     setInspection(null)
-    if (galleryRef.current) galleryRef.current.scrollTop = 0
+    const el = scroller()
+    if (el) el.scrollTop = 0
   }
 
   function navigateTabs(e: KeyboardEvent<HTMLButtonElement>) {
@@ -146,14 +150,17 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   }
 
   function inspect(next: Inspection) {
-    returnTo.current = { url: inspectionUrl(next), scrollTop: galleryRef.current?.scrollTop ?? 0 }
+    const el = scroller()
+    returnTo.current = { url: inspectionUrl(next), scrollTop: el?.scrollTop ?? 0 }
+    if (el) el.scrollTop = 0
     setInspection(next)
   }
 
   function back() {
     setInspection(null)
     requestAnimationFrame(() => {
-      if (galleryRef.current) galleryRef.current.scrollTop = returnTo.current.scrollTop
+      const el = scroller()
+      if (el) el.scrollTop = returnTo.current.scrollTop
       buttons.current.get(returnTo.current.url)?.focus({ preventScroll: true })
     })
   }
@@ -214,7 +221,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
             <button type="button" className="appearance-mobile-preview" aria-expanded={mobilePreview} aria-controls={`${id}-preview`} onClick={() => setMobilePreview(v => !v)}><User size={16} aria-hidden="true" />{t('appearance_preview')}</button>
           </header>
           <div className="appearance-body">
-            <div className="appearance-library">
+            <div ref={libraryRef} className="appearance-library">
               <div className="appearance-tabs" role="tablist" aria-label={t('appearance_collection')}>
                 {(['avatars', 'banners', 'frames'] as const).map(v => (
                   <button key={v} id={`${id}-${v}-tab`} type="button" role="tab" aria-selected={tab === v} aria-controls={`${id}-gallery`} tabIndex={tab === v ? 0 : -1} onClick={() => switchTab(v)} onKeyDown={navigateTabs}>
