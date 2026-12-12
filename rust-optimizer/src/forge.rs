@@ -642,6 +642,9 @@ pub struct Forge {
     // the per-build cap recompute below is skipped entirely pre-gate.
     item_stat_caps: bool,
     eval_caps: std::cell::Cell<[i64; 4]>,
+    // Exo kinds to place (bit k-1: AP, MP, Range, Summons) instead of the
+    // search's own pick: set only while to_result tries every combination.
+    exo_forced: std::cell::Cell<Option<u8>>,
     base_pre: Vec60,
     targets: Vec<Target>,
     stat_targets: Vec<Vec<usize>>, // [dense stat] -> targets it feeds
@@ -972,6 +975,7 @@ impl Forge {
             required_identity,
             item_stat_caps,
             eval_caps: std::cell::Cell::new([12, 6, 6, 6]),
+            exo_forced: std::cell::Cell::new(None),
             base_pre,
             targets,
             stat_targets,
@@ -2006,19 +2010,50 @@ impl Forge {
                     host_len += 1;
                 }
             }
-            for (kind, stat, allowed) in [(1u8, AP, self.exo_ap), (2, MP, self.exo_mp), (3, RANGE, self.exo_range), (4, SUMMONS, self.exo_summons)] {
-                if !allowed || kind_len >= self.exo_max {
+            // Which lines get an exo, in the fixed AP > MP > Range > Summons
+            // order: a line short of its minimum, or one a worn item's
+            // condition needs (a weapon asking for more MP than the build
+            // has). Ordering them here by ley instead measured worse on a
+            // player's own order (bench player-str-crit-res, 4 of 15 seeds),
+            // because it steers the search; to_result scores every allowed
+            // combination in full, so a heavier minimum still gets its exo
+            // in the build handed out.
+            let caps = self.eval_caps.get();
+            let mut wanted: [(u8, usize); 4] = [(0, 0); 4];
+            let mut wanted_len = 0;
+            for (kind, stat, allowed, cap) in [(1u8, AP, self.exo_ap, caps[0]), (2, MP, self.exo_mp, caps[1]), (3, RANGE, self.exo_range, caps[2]), (4, SUMMONS, self.exo_summons, caps[3])] {
+                if !allowed {
                     continue;
                 }
+                let have = pre[stat].min(cap);
                 let goal = self.targets.iter().filter(|t| t.idx == stat).map(|t| t.goal).max().unwrap_or(0);
+                let cond_short = g.iter().filter(|&&i| i >= 0).any(|&item| {
+                    self.items[item as usize].conds.iter().any(|c| matches!(c.kind, CondKind::Stat(i) if i == stat) && matches!(c.op, b'>' | b'g') && !compare(have, c.op, c.value))
+                });
+                // An exo that breaks an "AP < 12" condition is still placed
+                // here: the heavy penalty steers the search off such builds
+                // (skipping it measured worse on the PvP bench orders), and
+                // to_result's full check of every combination drops it.
+                if have < goal || cond_short {
+                    wanted[wanted_len] = (kind, stat);
+                    wanted_len += 1;
+                }
+            }
+            if let Some(mask) = self.exo_forced.get() {
+                wanted_len = 0;
+                for (kind, stat) in [(1u8, AP), (2, MP), (3, RANGE), (4, SUMMONS)] {
+                    if mask & 1 << (kind - 1) != 0 {
+                        wanted[wanted_len] = (kind, stat);
+                        wanted_len += 1;
+                    }
+                }
+            }
+            for &(kind, stat) in wanted[..wanted_len].iter() {
+                if kind_len >= self.exo_max {
+                    break;
+                }
                 kind_slots[kind_len] = kind;
-                let cap = match stat {
-                    AP => self.eval_caps.get()[0],
-                    RANGE => self.eval_caps.get()[2],
-                    SUMMONS => self.eval_caps.get()[3],
-                    _ => self.eval_caps.get()[1],
-                };
-                if pre[stat].min(cap) < goal && self.exo_assign(g, &host_slots[..host_len], &kind_slots[..=kind_len], 0).is_some() {
+                if self.exo_assign(g, &host_slots[..host_len], &kind_slots[..=kind_len], 0).is_some() {
                     pre[stat] += 1;
                     kind_len += 1;
                 }
@@ -2076,13 +2111,26 @@ impl Forge {
                     if let Some((i, top, gain)) = pick {
                         // The smallest exo worth as much (no 5% where 3% reaches the cap).
                         let v = (1..top).find(|&v| self.memo_gain::<D>(memo, &mut pre, &mut ch, i, v) >= gain - 1e-9).unwrap_or(top);
-                        // Worth the same on any item: it goes on the one whose
-                        // best rune on another stat is worth the least.
-                        let mut slot = NSLOT;
-                        let mut slot_loss = f64::INFINITY;
+                        // Each item takes the biggest value up to `v` that keeps
+                        // it within the 101 limit (+3% where +5% would pass it;
+                        // dropping the whole line threw away a legal exo). It
+                        // goes on the item that nets the most: its exo's gain
+                        // less its best rune on another stat, which it gives up.
+                        let mut choice: Option<(usize, i64, f64)> = None;
                         for &s in &open[..open_len] {
                             let host = &self.items[g[s] as usize];
-                            if !host.pro_host || host.pro_runes.is_some() || (host.lines[i] + v) as f64 * fm_weight(i) > EXOTIC_WEIGHT_LIMIT {
+                            if !host.pro_host || host.pro_runes.is_some() {
+                                continue;
+                            }
+                            let mut hv = v;
+                            while hv > 0 && (host.lines[i] + hv) as f64 * fm_weight(i) > EXOTIC_WEIGHT_LIMIT {
+                                hv -= 1;
+                            }
+                            if hv == 0 {
+                                continue;
+                            }
+                            let host_gain = if hv == v { gain } else { self.memo_gain::<D>(memo, &mut pre, &mut ch, i, hv) };
+                            if host_gain <= best_gain {
                                 continue;
                             }
                             let loss = self.items[g[s] as usize]
@@ -2091,13 +2139,12 @@ impl Forge {
                                 .filter(|&&(ri, _)| ri != i)
                                 .map(|&(ri, rv)| self.memo_gain::<D>(memo, &mut pre, &mut ch, ri, rv))
                                 .fold(0.0f64, f64::max);
-                            if loss < slot_loss {
-                                slot_loss = loss;
-                                slot = s;
+                            if choice.is_none_or(|(_, _, net)| host_gain - loss > net) {
+                                choice = Some((s, hv, host_gain - loss));
                             }
                         }
-                        if slot < NSLOT {
-                            best = Some((slot, i, v));
+                        if let Some((slot, hv, _)) = choice {
+                            best = Some((slot, i, hv));
                             is_pro = true;
                         }
                     }
@@ -2736,9 +2783,35 @@ impl Forge {
             .collect()
     }
 
+    // The search picks exos line by line to stay fast; a build it hands out
+    // gets every allowed combination (up to exo_max of the enabled kinds)
+    // scored in full, points and runes included, and keeps the best.
+    fn evaluate_best_exos(&self, g: &[i32; NSLOT]) -> Eval {
+        let mut best = self.evaluate(g);
+        let allowed = u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 | u8::from(self.exo_summons) << 3;
+        if self.exo_max == 0 || allowed == 0 {
+            return best;
+        }
+        for mask in 0..16u8 {
+            if mask & !allowed != 0 || mask.count_ones() as usize > self.exo_max {
+                continue;
+            }
+            self.exo_forced.set(Some(mask));
+            let ev = self.evaluate(g);
+            self.exo_forced.set(None);
+            // A tie on score goes to the combination that closes more
+            // minimums (+1 MP that meets one over +1 AP that meets none).
+            let tie = (ev.score - best.score).abs() <= 1e-9 && ev.unmet.count_ones() < best.unmet.count_ones();
+            if ev.score > best.score + 1e-9 || tie {
+                best = ev;
+            }
+        }
+        best
+    }
+
     fn to_result(&self, g: &[i32; NSLOT]) -> BuildResult {
         let g = &self.arrange(g);
-        let ev = self.evaluate(g);
+        let ev = self.evaluate_best_exos(g);
         let mut items = Vec::new();
         let mut exo = HashMap::new();
         let mut runes = HashMap::new();
@@ -3293,6 +3366,108 @@ mod tests {
         assert_eq!(get_stat(&r.stats, "ap"), 12);
         assert_eq!(r.exo.get("ring1").map(|s| s.as_str()), Some("ap"));
         assert!(r.meets_required);
+    }
+
+    // AP and MP both one short, one exo allowed: the MP minimum's ley (100)
+    // outweighs AP's (1), so the exo goes to MP whatever the line order.
+    #[test]
+    fn a_single_exo_goes_to_the_minimum_with_the_heavier_ley() {
+        let items = || {
+            let mut v = vec![item(1, "ring", None, vec![effect("Strength", 1)]), item(2, "hat", None, vec![effect("Vitality", 10)])];
+            v.iter_mut().for_each(|it| it.level = 190);
+            v
+        };
+        let mut f = Forge::new(config(vec![cond("vitality", 1, 1)], &["ring1", "hat"]), items(), vec![], base(200), 9);
+        let r = &run(&mut f, 3)[0];
+        let (ap, mp) = (get_stat(&r.stats, "ap"), get_stat(&r.stats, "mp"));
+
+        let mut cfg = config(vec![cond("ap", ap + 1, 1), cond("mp", mp + 1, 100)], &["ring1", "hat"]);
+        cfg.exo = ExoConfig { ap: true, mp: true, range: false, summons: false, only_on_ring: true, max_count: 1 };
+        let mut f = Forge::new(cfg, items(), vec![], base(200), 9);
+        let r = &run(&mut f, 5)[0];
+        assert_eq!(r.exo.get("ring1").map(|s| s.as_str()), Some("mp"), "{:?}", r.exo);
+        assert_eq!(get_stat(&r.stats, "mp"), mp + 1);
+    }
+
+    // AP two short (one exo can't close it), MP one short, same ley: the exo
+    // that closes a minimum wins, so one minimum is met instead of none.
+    #[test]
+    fn a_single_exo_prefers_the_minimum_it_closes() {
+        let items = || {
+            let mut v = vec![item(1, "ring", None, vec![effect("Strength", 1)]), item(2, "hat", None, vec![effect("Vitality", 10)])];
+            v.iter_mut().for_each(|it| it.level = 190);
+            v
+        };
+        let mut f = Forge::new(config(vec![cond("vitality", 1, 1)], &["ring1", "hat"]), items(), vec![], base(200), 9);
+        let r = &run(&mut f, 3)[0];
+        let (ap, mp) = (get_stat(&r.stats, "ap"), get_stat(&r.stats, "mp"));
+
+        let mut cfg = config(vec![cond("ap", ap + 2, 50), cond("mp", mp + 1, 50)], &["ring1", "hat"]);
+        cfg.exo = ExoConfig { ap: true, mp: true, range: false, summons: false, only_on_ring: true, max_count: 1 };
+        let mut f = Forge::new(cfg, items(), vec![], base(200), 9);
+        let r = &run(&mut f, 5)[0];
+        assert_eq!(r.exo.get("ring1").map(|s| s.as_str()), Some("mp"), "{:?}", r.exo);
+    }
+
+    // A pinned weapon that needs one more MP than the build has, and an AP
+    // minimum one short: the MP exo makes the weapon wearable, which the
+    // AP minimum can never outweigh.
+    #[test]
+    fn an_exo_meets_a_worn_items_mp_condition() {
+        let items = |cond_mp: Option<i64>| {
+            let mut weapon = item(3, "weapon", None, vec![effect("Strength", 50)]);
+            if let Some(v) = cond_mp {
+                weapon.conditions = Some(vec![CatalogCondition { stat: "MP".to_string(), operator: ">".to_string(), value: v }]);
+            }
+            let mut v = vec![item(1, "ring", None, vec![effect("Strength", 1)]), weapon];
+            v.iter_mut().for_each(|it| it.level = 190);
+            v
+        };
+        let mut cfg = config(vec![cond("strength", 1, 1)], &["ring1", "weapon"]);
+        cfg.required_items = vec![3];
+        let mut f = Forge::new(cfg, items(None), vec![], base(200), 9);
+        let r = &run(&mut f, 3)[0];
+        let (ap, mp) = (get_stat(&r.stats, "ap"), get_stat(&r.stats, "mp"));
+
+        let mut cfg = config(vec![cond("ap", ap + 1, 100)], &["ring1", "weapon"]);
+        cfg.required_items = vec![3];
+        cfg.exo = ExoConfig { ap: true, mp: true, range: false, summons: false, only_on_ring: true, max_count: 1 };
+        let mut f = Forge::new(cfg, items(Some(mp)), vec![], base(200), 9);
+        let r = &run(&mut f, 5)[0];
+        assert_eq!(r.equipped.get("weapon"), Some(&3));
+        assert_eq!(r.exo.get("ring1").map(|s| s.as_str()), Some("mp"), "{:?}", r.exo);
+        assert!(r.conditions_ok);
+    }
+
+    // A pinned hat that needs AP below what +1 AP would give, and an AP
+    // minimum one short. The search's line-by-line pick adds the AP exo and
+    // unequips the hat; the build handed out has every combination scored in
+    // full, so it keeps the hat wearable and skips that exo.
+    #[test]
+    fn the_build_handed_out_skips_an_exo_that_breaks_a_worn_items_condition() {
+        let items = |cond_ap: Option<i64>| {
+            let mut hat = item(2, "hat", None, vec![effect("Vitality", 50)]);
+            if let Some(v) = cond_ap {
+                hat.conditions = Some(vec![CatalogCondition { stat: "AP".to_string(), operator: "<".to_string(), value: v }]);
+            }
+            let mut v = vec![item(1, "ring", None, vec![effect("Strength", 1)]), hat];
+            v.iter_mut().for_each(|it| it.level = 190);
+            v
+        };
+        let mut cfg = config(vec![cond("vitality", 1, 1)], &["ring1", "hat"]);
+        cfg.required_items = vec![2];
+        let mut f = Forge::new(cfg, items(None), vec![], base(200), 9);
+        let ap = get_stat(&run(&mut f, 3)[0].stats, "ap");
+
+        let mut cfg = config(vec![cond("ap", ap + 1, 1)], &["ring1", "hat"]);
+        cfg.required_items = vec![2];
+        cfg.exo = ExoConfig { ap: true, mp: true, range: false, summons: false, only_on_ring: true, max_count: 1 };
+        let mut f = Forge::new(cfg, items(Some(ap + 1)), vec![], base(200), 9);
+        let r = &run(&mut f, 5)[0];
+        assert_eq!(r.equipped.get("hat"), Some(&2));
+        assert!(r.exo.is_empty(), "{:?}", r.exo);
+        assert!(r.conditions_ok);
+        assert_eq!(get_stat(&r.stats, "ap"), ap);
     }
 
     #[test]
@@ -3932,6 +4107,19 @@ mod tests {
         let mut f = Forge::new(cfg, vec![hat], vec![], base(1), 8);
         let r = &run(&mut f, 3)[0];
         assert_eq!(r.runes.get("hat").map(|x| x.value), Some(16));
+    }
+
+    // The hat already has 13% Earth Resistance: +5% would weigh (13+5)*6 =
+    // 108, past the 101 limit, but +3% weighs 96. The line used to be dropped
+    // whole; now the hat takes the biggest value that fits.
+    #[test]
+    fn pro_exo_takes_a_smaller_value_when_the_full_one_passes_the_101_limit() {
+        let hat = item(1, "hat", None, vec![effect("Range", 1), effect("% Earth Resistance", 13)]);
+        let mut cfg = config(vec![cond("earthResPercent", 20, 30)], &["hat"]);
+        pro(&mut cfg, 1, 5);
+        let mut f = Forge::new(cfg, vec![hat], vec![], base(1), 8);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(exotic(r), vec![("hat".to_string(), "% Earth Resistance".to_string(), 3)]);
     }
 
     #[test]
