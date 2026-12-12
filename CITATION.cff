@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Dofus Forge in your work, please cite it as below."
+title: "Dofus Forge"
+abstract: "A build planner and browser-based optimizer for Dofus 3."
+type: software
+authors:
+  - given-names: Juan
+    family-names: Acosta
+    alias: Wembie
+repository-code: "https://github.com/Wembie/dofus-forge"
+url: "https://dofusforge.com"
+license: MIT
+keywords:
+  - dofus
+  - build planner
+  - optimizer
+  - webassembly
