@@ -9,12 +9,14 @@
     <a href="./README.md">README</a>
     &nbsp;·&nbsp;
     <a href="./SECURITY.md">Security policy</a>
+    &nbsp;·&nbsp;
+    <a href="./CODE_OF_CONDUCT.md">Code of conduct</a>
   </p>
 </div>
 
 <br>
 
-> **Thanks for helping improve Dofus Forge.** Keep each change focused, explain the player problem it solves, and add screenshots when you change something visual.
+> **Thanks for helping improve Dofus Forge.** Keep each change focused, explain the player problem it solves, and add screenshots when you change something visual. Everyone taking part follows the [code of conduct](./CODE_OF_CONDUCT.md).
 
 <p align="center">
   <a href="#before-you-start">Before you start</a> &nbsp;·&nbsp;
@@ -33,7 +35,7 @@
 |---|---|
 | Fix a small bug or typo | Open the pull request directly |
 | Add a feature or change behavior | Open an issue so we can agree on the direction before you invest time |
-| Report a bug | Open an issue with the steps to reproduce, what you expected, what happened, and your browser/device |
+| Report a bug | Open a [bug report](https://github.com/Wembie/dofus-forge/issues/new?template=bug_report.yml); the form asks for the steps, what you expected, what happened, and your browser/device |
 | Report a **security** problem | **Don't open an issue.** Follow [SECURITY.md](./SECURITY.md) |
 
 ## Set up
@@ -123,7 +125,7 @@ PR workflows run without repository secrets, so they're safe for contributions f
 
 ## Open the pull request
 
-In the description:
+The description opens with the [pull request template](./.github/pull_request_template.md). In it:
 
 - **Summarize** the change and the problem it solves.
 - **List the checks** you ran.

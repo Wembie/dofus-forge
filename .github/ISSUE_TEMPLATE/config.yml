@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Wembie/dofus-forge/security/advisories/new
+    about: Please don't open a public issue for security problems. Report them privately instead (see SECURITY.md).
+  - name: Ask a question or get help
+    url: https://discord.gg/Rv8q4C8C5j
+    about: Questions about builds, the planner or The Forger are answered fastest on the Dofus Forge Discord.

@@ -261,11 +261,13 @@ Item and character images are served through the project's asset routes. Local e
 | Planned work and completed features | [Roadmap](./docs/ROADMAP.md) |
 | Release history | [Changelog](./docs/CHANGELOG.md) |
 | A private vulnerability report | [Security policy](./SECURITY.md#reporting-a-vulnerability) |
+| Help with a build or the app | [Support](./SUPPORT.md) |
+| How we treat each other | [Code of conduct](./CODE_OF_CONDUCT.md) |
 
-For a bug report, include reproduction steps, expected and actual behavior, and your browser or device. For a feature proposal, [open an issue](https://github.com/Wembie/dofus-forge/issues) before starting a larger change.
+To report a bug or propose a feature, [open an issue](https://github.com/Wembie/dofus-forge/issues/new/choose): the forms ask for what's needed. Open one before starting a larger change.
 
 ## License and credits
 
 Source code is available under the [MIT License](./LICENSE). **DOFUS**, the Krosmoz universe and related game assets belong to Ankama and their respective owners. Dofus Forge is an independent fan project and is not affiliated with Ankama Games.
 
-Created and maintained by [Wembie](https://github.com/Wembie).
+Created and maintained by [Wembie](https://github.com/Wembie). If Dofus Forge helps you, you can [sponsor it](https://github.com/sponsors/Wembie) or, from Colombia, donate by Bre-B ([details](./SUPPORT.md#support-the-project)).

@@ -1,0 +1,76 @@
+name: Bug report
+description: Something on dofusforge.com doesn't work or shows the wrong result.
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Found a security problem? Don't use this form: follow [SECURITY.md](https://github.com/Wembie/dofus-forge/blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect instead?
+      placeholder: When I equip the Ochre Dofus, my AP goes down instead of up.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the workshop
+        2. Pick Cra, level 200
+        3. Equip ...
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Build link
+      description: A link to the build or page where it happens, if there is one. Use Share in the workshop to get one.
+      placeholder: https://dofusforge.com/en/build/...
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Build planner (gear, characteristics, set bonuses)
+        - The Forger (optimizer)
+        - Magesmithy (runes, exos, transcendence)
+        - Spells and combat simulation
+        - Explore, profiles and publishing builds
+        - Account and sign-in
+        - Translations
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Desktop
+        - Phone
+        - Tablet
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: Chrome 131 on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Dofus Forge version
+      description: Shown in the app's "What's new" dialog.
+      placeholder: "0.4.48"
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recording
+      description: Drag images or a short video here. For game numbers, a screenshot of the same stats in Dofus helps a lot.
