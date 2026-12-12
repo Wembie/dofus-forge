@@ -658,6 +658,8 @@
   "profile_joined": "Inscrit le {{date}}",
   "profile_public_builds": "Builds publiques",
   "profile_likes_received": "Likes reçus",
+  "profile_card_kicker": "Profil de joueur",
+  "profile_card_streak": "Meilleure série",
   "profile_comments_posted": "Commentaires postés",
   "profile_builds_title": "Builds de {{username}}",
   "profile_no_builds": "Pas encore de build publique.",

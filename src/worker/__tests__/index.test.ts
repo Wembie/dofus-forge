@@ -24,6 +24,10 @@ vi.mock('../data.ts', () => ({
   statIconDataUri: vi.fn(async () => undefined),
 }))
 
+vi.mock('../webpCodec.ts', () => ({ decodeWebp: vi.fn() }))
+const renderProfileSvg = vi.fn(async () => '<svg/>')
+vi.mock('../ogProfile.ts', async importOriginal => ({ ...(await importOriginal<typeof import('../ogProfile.ts')>()), renderProfileSvg }))
+
 const { default: worker } = await import('../index.ts')
 const { buildCardKey, pageCardKey } = await import('../ogRender.ts')
 
@@ -406,5 +410,95 @@ describe('pages that are all prerendered', () => {
       expect(res.status, path).toBe(404)
       expect(await res.text()).toBe(FALLBACK)
     }
+  })
+})
+
+describe('public profile previews', () => {
+  const FALLBACK = '<html><head><title>Dofus Forge</title></head><body>app</body></html>'
+  let profile: Record<string, unknown> | null
+  let summary: Record<string, unknown>
+  let tags: Record<string, string>
+
+  const siteEnv = () => env({
+    ASSETS: {
+      fetch: async (req: Request) => {
+        const path = new URL(req.url).pathname
+        if (path === '/__spa-fallback') return new Response(FALLBACK, { headers: { 'Content-Type': 'text/html' } })
+        if (path === '/u/someone') return new Response('<html>prerendered profile</html>', { headers: { 'Content-Type': 'text/html' } })
+        return new Response('Not found', { status: 404 })
+      },
+    },
+  })
+  const get = (path: string, init?: RequestInit) => worker.fetch(new Request(`https://dofusforge.com${path}`, init), siteEnv())
+
+  beforeEach(() => {
+    renderProfileSvg.mockClear()
+    tags = {}
+    profile = {
+      id: 'u1', username: 'someone', display_name: 'Some One', bio: 'Iop main 🔥', avatar_url: null, banner_url: null,
+      exclusive_avatar_slug: null, exclusive_banner_slug: null, frame_mode: 'auto', cosmetic_frame_id: null, followers_count: 4, login_streak_best: 9,
+    }
+    summary = { build_count: 3, like_count: 7, ranks: [] }
+    // Records what each selector was set to, so a test can read the final tags.
+    vi.stubGlobal('HTMLRewriter', class {
+      private handlers: [string, { element(el: { setInnerContent(v: string): void; setAttribute(k: string, v: string): void }): void }][] = []
+      on(selector: string, handler: (typeof this.handlers)[number][1]) { this.handlers.push([selector, handler]); return this }
+      async transform(res: Response) {
+        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v } })
+        return res
+      }
+    })
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const u = new URL(url)
+      if (u.pathname.endsWith('/profiles')) return new Response(JSON.stringify(profile ? [profile] : []))
+      if (u.pathname.endsWith('/rpc/get_public_profile_summary')) return new Response(JSON.stringify(summary))
+      return upstream
+    }))
+  })
+
+  it('gives a prerendered profile its name, bio and share card', async () => {
+    const res = await get('/es/u/someone')
+    expect(res.status).toBe(200)
+    expect(tags['title']).toBe('Some One (@someone) | Dofus Forge')
+    expect(tags['meta[property="og:description"]']).toBe('Iop main')
+    expect(tags['link[rel="canonical"]']).toBe('https://dofusforge.com/es/u/someone')
+    expect(tags['meta[property="og:image"]']).toMatch(/^https:\/\/dofusforge\.com\/og\/es\/u\/someone\.png\?v=[0-9a-z]+$/)
+    expect(tags['meta[name="twitter:image"]']).toBe(tags['meta[property="og:image"]'])
+  })
+
+  it('previews a profile that has no prerendered page too', async () => {
+    profile!.username = 'newcomer'
+    const res = await get('/u/newcomer')
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain('<body>app</body>')
+    expect(tags['meta[property="og:image"]']).toContain('/og/en/u/newcomer.png?v=')
+  })
+
+  it('points the preview at a new image when the counts change', async () => {
+    await get('/u/someone')
+    const before = tags['meta[property="og:image"]']
+    summary.build_count = 4
+    await get('/u/someone')
+    expect(tags['meta[property="og:image"]']).not.toBe(before)
+  })
+
+  it('renders the card once per version and again after the counts change', async () => {
+    expect((await get('/og/en/u/someone.png?x=1')).status).toBe(200)
+    expect((await get('/og/en/u/someone.png?x=2')).status).toBe(200)
+    expect(renderProfileSvg).toHaveBeenCalledTimes(1)
+    profile!.followers_count = 5
+    await get('/og/en/u/someone.png')
+    expect(renderProfileSvg).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops serving the card once the profile is gone', async () => {
+    expect((await get('/og/en/u/someone.png')).status).toBe(200)
+    profile = null
+    expect((await get('/og/en/u/someone.png')).status).toBe(404)
+  })
+
+  it('rejects methods other than GET/HEAD without rendering', async () => {
+    expect((await get('/og/en/u/someone.png', { method: 'POST' })).status).toBe(405)
+    expect(renderProfileSvg).not.toHaveBeenCalled()
   })
 })

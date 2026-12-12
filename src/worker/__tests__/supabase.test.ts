@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchBuildMeta, fetchBuildPageMeta } from '../supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta } from '../supabase.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -30,5 +30,44 @@ describe('fetchBuildMeta', () => {
     expect(url).toContain('select=name,class_slug,level,visibility,updated_at')
     expect(url).not.toContain('snapshot')
     expect(init.cf?.cacheTtl).toBe(60)
+  })
+})
+
+describe('fetchProfileMeta', () => {
+  const row = { id: 'u1', username: 'someone', display_name: null, bio: null, followers_count: 2, login_streak_best: 8 }
+  const respond = (profile: unknown, summary: Response | (() => never)) => vi.fn(async (url: string) => {
+    if (url.includes('/profiles?')) return new Response(JSON.stringify(profile))
+    return typeof summary === 'function' ? summary() : summary
+  })
+
+  it('reads the public columns, then the counts from the profile page\'s own RPC, both cached at the edge', async () => {
+    const fetchMock = respond([row], new Response(JSON.stringify({ build_count: 5, like_count: 9, ranks: [{ rank_name: 'Owner', rank_color: '#FF0000' }] })))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchProfileMeta(env, 'someone')).resolves.toMatchObject({ username: 'someone', followers_count: 2, build_count: 5, like_count: 9, rank: { name: 'Owner', color: '#FF0000' } })
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit & { cf?: { cacheTtl?: number } }][]
+    expect(calls[0][0]).toContain('profiles?username=eq.someone&select=id,username,display_name,bio,')
+    expect(calls[1][0]).toBe('https://x.supabase.co/rest/v1/rpc/get_public_profile_summary?p_user_id=u1')
+    expect(calls.every(([, init]) => init.cf?.cacheTtl === 60 && !init.method)).toBe(true)
+  })
+
+  it('still answers with zero counts when only the RPC fails', async () => {
+    vi.stubGlobal('fetch', respond([row], () => { throw new Error('network') }))
+    await expect(fetchProfileMeta(env, 'someone')).resolves.toMatchObject({ build_count: 0, like_count: 0, rank: null })
+    vi.stubGlobal('fetch', respond([row], new Response('no', { status: 404 })))
+    await expect(fetchProfileMeta(env, 'someone')).resolves.toMatchObject({ build_count: 0 })
+  })
+
+  it('is null for an unknown username, and throws when the lookup itself fails', async () => {
+    vi.stubGlobal('fetch', respond([], new Response('{}')))
+    await expect(fetchProfileMeta(env, 'nobody')).resolves.toBeNull()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })))
+    await expect(fetchProfileMeta(env, 'someone')).rejects.toThrow('503')
+  })
+
+  it('never queries for something that cannot be a username', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchProfileMeta(env, 'a,b)or(x')).resolves.toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })

@@ -6,7 +6,9 @@ import interRegular from './fonts/SourceSans3-Regular.ttf'
 import jetBrainsMonoBold from './fonts/IBMPlexMono-Medium.ttf'
 import type { OgFont } from './ogImage.ts'
 import { buildCardKey, interpolate, pageCardKey, renderBuildCard, renderClassCard, renderSetCard, type OgSources } from './ogRender.ts'
-import { fetchBuildMeta, fetchBuildPageMeta, profileExists, type BuildPageMeta } from './supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
+import { profileCardFor, profileCardKey, profileCardVersion, renderProfileSvg, type ProfileCardInput } from './ogProfile.ts'
+import { decodeWebp } from './webpCodec.ts'
 import { getClassNames, getTranslation, type Lang } from './data.ts'
 import { withSecurityHeaders } from './securityHeaders.ts'
 
@@ -31,7 +33,8 @@ const SAFE_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const LANGS: Lang[] = ['en', 'es', 'fr', 'pt']
 // Also matches the page's .data file (client-side navigation data).
 const BUILD_ROUTE = /^\/(?:(en|es|fr|pt)\/)?build\/([0-9a-f-]{36})(\.data)?\/?$/i
-const PROFILE_ROUTE = /^\/(?:en\/|es\/|fr\/|pt\/)?u\/([^/]+?)(\.data)?\/?$/
+const PROFILE_ROUTE = /^\/(?:(en|es|fr|pt)\/)?u\/([^/]+?)(\.data)?\/?$/
+const PROFILE_OG_ROUTE = /^\/og\/(en|es|fr|pt)\/u\/([a-z0-9_-]{3,30})\.png$/
 const OG_IMAGE_ROUTE = /^\/og\/(en|es|fr|pt)\/([0-9a-f-]{36})\.png$/i
 const PAGE_OG_ROUTE = /^\/og\/(en|es|fr|pt)\/(set|class)\/([a-z0-9-]{1,80})\.png$/
 const CHAR_ROUTE = /^\/char\/((?:[\w-]+\/)*[\w.-]+\.(?:json|bin|webp))$/
@@ -98,14 +101,35 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   }
 }
 
-async function serveProfilePage(env: Env, request: Request, username: string, isData: boolean): Promise<Response> {
-  const exists = await profileExists(env, username).catch(() => undefined)
-  if (isData) return exists ? env.ASSETS.fetch(request) : NOT_FOUND()
-  if (exists) {
+async function serveProfilePage(env: Env, request: Request, lang: Lang, username: string, isData: boolean): Promise<Response> {
+  const profile = await fetchProfileMeta(env, username).catch(() => undefined)
+  if (isData) return profile ? env.ASSETS.fetch(request) : NOT_FOUND()
+  let page: Response | undefined
+  if (profile) {
     const prerendered = await env.ASSETS.fetch(request)
-    if (prerendered.status !== 404) return prerendered
+    if (prerendered.status !== 404) page = prerendered
   }
-  return serveFallback(env, request, exists === false ? 404 : 200)
+  page ??= await serveFallback(env, request, profile === null ? 404 : 200)
+  if (!profile) return page
+  // Prerendered or not, the page gets the profile's own preview: its name,
+  // bio and share card (the prerender only knows the username).
+  try {
+    return await rewriteProfileMeta(env, new URL(request.url).origin, lang, profile, page)
+  } catch {
+    return page
+  }
+}
+
+async function rewriteProfileMeta(env: Env, origin: string, lang: Lang, profile: ProfileMeta, page: Response): Promise<Response> {
+  const card = await profileCardFor({ assets: env.ASSETS, origin }, lang, profile)
+  const translation = await getTranslation(env.ASSETS, origin, lang)
+  const handle = card.name.toLowerCase() === profile.username ? profile.username : `${card.name} (@${profile.username})`
+  const title = interpolate(translation.profile_seo_title ?? '{{username}} | Dofus Forge', { username: handle })
+  const description = card.bio || interpolate(translation.profile_seo_description ?? '{{username}} | Dofus Forge', { username: card.name })
+  const langPrefix = lang === 'en' ? '' : `/${lang}`
+  const canonicalUrl = `${origin}${langPrefix}/u/${profile.username}`
+  const imageUrl = `${origin}/og/${lang}/u/${profile.username}.png?v=${profileCardVersion(card)}`
+  return rewriteMeta(page, lang, { title, description, canonicalUrl, imageUrl })
 }
 
 const FONTS: OgFont[] = [
@@ -233,22 +257,27 @@ async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string
   const imageVersion = Date.parse(build.updated_at) || Date.now()
   const imageUrl = `${origin}/og/${lang}/${id}.png?v=${imageVersion}-${VISUAL_REVISION}`
 
+  return rewriteMeta(assetResponse, lang, { title, description, canonicalUrl, imageUrl })
+}
+
+/** Fills a page's title, description, canonical URL and link-preview tags. */
+function rewriteMeta(page: Response, lang: Lang, m: { title: string; description: string; canonicalUrl: string; imageUrl: string }): Response {
   return new HTMLRewriter()
     .on('html', { element(el) { el.setAttribute('lang', lang) } })
-    .on('title', { element(el) { el.setInnerContent(title) } })
-    .on('meta[name="description"]', { element(el) { el.setAttribute('content', description) } })
-    .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', title) } })
-    .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', description) } })
-    .on('meta[name="twitter:title"]', { element(el) { el.setAttribute('content', title) } })
-    .on('meta[name="twitter:description"]', { element(el) { el.setAttribute('content', description) } })
-    .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', canonicalUrl) } })
-    .on('link[rel="canonical"]', { element(el) { el.setAttribute('href', canonicalUrl) } })
-    .on('meta[property="og:image"]', { element(el) { el.setAttribute('content', imageUrl) } })
+    .on('title', { element(el) { el.setInnerContent(m.title) } })
+    .on('meta[name="description"]', { element(el) { el.setAttribute('content', m.description) } })
+    .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', m.title) } })
+    .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', m.description) } })
+    .on('meta[name="twitter:title"]', { element(el) { el.setAttribute('content', m.title) } })
+    .on('meta[name="twitter:description"]', { element(el) { el.setAttribute('content', m.description) } })
+    .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', m.canonicalUrl) } })
+    .on('link[rel="canonical"]', { element(el) { el.setAttribute('href', m.canonicalUrl) } })
+    .on('meta[property="og:image"]', { element(el) { el.setAttribute('content', m.imageUrl) } })
     .on('meta[property="og:image:type"]', { element(el) { el.setAttribute('content', 'image/png') } })
-    .on('meta[property="og:image:alt"]', { element(el) { el.setAttribute('content', title) } })
-    .on('meta[name="twitter:image"]', { element(el) { el.setAttribute('content', imageUrl) } })
-    .on('meta[name="twitter:image:alt"]', { element(el) { el.setAttribute('content', title) } })
-    .transform(assetResponse)
+    .on('meta[property="og:image:alt"]', { element(el) { el.setAttribute('content', m.title) } })
+    .on('meta[name="twitter:image"]', { element(el) { el.setAttribute('content', m.imageUrl) } })
+    .on('meta[name="twitter:image:alt"]', { element(el) { el.setAttribute('content', m.title) } })
+    .transform(page)
 }
 
 // Animated character assets (scripts/extract-characters.py) live in R2, not
@@ -336,6 +365,26 @@ async function serveOgImage(request: Request, env: Env, ctx: ExecutionContext | 
   )
 }
 
+// Like a build card, the visibility check (here: the profile still exists)
+// runs before any cache lookup, and the key comes from what the card draws,
+// never from the request's query.
+async function serveProfileOg(request: Request, env: Env, ctx: ExecutionContext | undefined, url: URL, lang: Lang, username: string): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
+  const profile = await fetchProfileMeta(env, username)
+  if (!profile) return new Response('Not found', { status: 404 })
+  const card: ProfileCardInput = await profileCardFor({ assets: env.ASSETS, origin: url.origin }, lang, profile)
+  const version = profileCardVersion(card)
+  return serveCard(
+    request, env, ctx,
+    `${url.origin}/og/${lang}/u/${profile.username}.png?v=${version}`,
+    profileCardKey(profile.username, lang, version),
+    BUILD_CARD_CACHE,
+    () => renderProfileSvg({ assets: env.ASSETS, origin: url.origin, fonts: FONTS, decodeWebp }, card, lang),
+  )
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
@@ -368,6 +417,17 @@ export default {
       }
     }
 
+    const profileOgMatch = url.pathname.match(PROFILE_OG_ROUTE)
+    if (profileOgMatch) {
+      const [, lang, username] = profileOgMatch
+      try {
+        return withSecurityHeaders(await serveProfileOg(request, env, ctx, url, lang as Lang, username))
+      } catch (e) {
+        console.error('profile OG image render failed', e)
+        return withSecurityHeaders(new Response('Internal error', { status: 500 }))
+      }
+    }
+
     const buildMatch = url.pathname.match(BUILD_ROUTE)
     if (buildMatch) {
       const [, langSeg, id, data] = buildMatch
@@ -377,8 +437,9 @@ export default {
 
     const profileMatch = url.pathname.match(PROFILE_ROUTE)
     if (profileMatch) {
-      const [, username, data] = profileMatch
-      return withSecurityHeaders(await serveProfilePage(env, request, decodeURIComponent(username), !!data))
+      const [, langSeg, username, data] = profileMatch
+      const lang = (LANGS.includes(langSeg as Lang) ? langSeg : 'en') as Lang
+      return withSecurityHeaders(await serveProfilePage(env, request, lang, decodeURIComponent(username), !!data))
     }
 
     const assetResponse = await serveAsset(env, request)
