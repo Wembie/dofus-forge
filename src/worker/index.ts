@@ -220,7 +220,7 @@ async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string
   const titleTpl = translation.build_detail_seo_title ?? '{{class}} | Dofus Forge'
   const descTpl = translation.build_detail_seo_description ?? '{{class}} build, level {{level}} | Dofus Forge'
   const title = build.name
-    ? `${build.name} — ${interpolate(titleTpl, { class: classLabel, level: build.level })}`
+    ? `${build.name} | ${interpolate(titleTpl, { class: classLabel, level: build.level })}`
     : interpolate(titleTpl, { class: classLabel, level: build.level })
   const description = interpolate(descTpl, { class: classLabel, level: build.level })
 

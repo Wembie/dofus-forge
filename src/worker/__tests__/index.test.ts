@@ -313,7 +313,7 @@ describe('prerendered build and profile pages', () => {
     buildRow!.visibility = 'unlisted'
     const html = await (await get(`/es/build/${ID}`)).text()
     expect(html).not.toContain('prerendered')
-    expect(html).toContain('content="B — ')
+    expect(html).toContain('content="B | ')
   })
 
   it('treats a failed lookup as not public', async () => {
