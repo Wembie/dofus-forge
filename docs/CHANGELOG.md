@@ -5,6 +5,14 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.49] · 2026-12-12
+- Sharing a public profile link (/u/name) now shows a preview card in Discord, WhatsApp and other apps, like a shared build does: the profile's banner, its portrait in its frame, name, rank, bio, public builds, likes received, followers and best streak. The link's title and description use the profile's name and bio
+- La Forjadora picks exos better: the build it hands out tries every allowed combination of AP, MP, Range and Summons exos and keeps the best one, so an exo goes to the minimum that counts most (or the one it completes) instead of always to AP first. It also adds an exo when a piece you wear needs it, such as a weapon that asks for one more MP
+- La Forjadora: a pro exo that would pass the 101 limit at its full value now takes the biggest value that fits (+3% where +5% would not) instead of being dropped
+- The forge guide explains how La Forjadora works inside (Rust compiled to WebAssembly, how it searches and scores a build, the final polish and the bench it is held to) and links to 14 other community optimizers, with their logos, so you can compare results
+- The site's text no longer uses long dashes: sentences read as plain sentences in all four languages, and page titles end in "| Dofus Forge"
+- Security updates for the site's routing and build tools
+
 ## [0.4.48] · 2026-12-11
 - On phones, the item search and the sets catalogue scroll as a whole: with the filters open, the search and filters move out of the way so the results get the screen, instead of a thin strip at the bottom
 - Build cards in Explore and on profiles show every tag the author picked (up to five), not just the first three

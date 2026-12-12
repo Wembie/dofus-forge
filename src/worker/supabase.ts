@@ -68,13 +68,61 @@ async function fetchBuildRow<T extends { visibility: BuildMeta['visibility'] }>(
 // so it never reaches PostgREST.
 const USERNAME = /^[a-z0-9_-]{3,30}$/
 
-/** Whether a public profile with this username exists (profiles are publicly readable). */
-export async function profileExists(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, username: string): Promise<boolean> {
-  if (!USERNAME.test(username)) return false
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?username=eq.${username}&select=username`, {
-    cf: { cacheTtl: 60 },
-    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` },
-  })
+/** What a profile's page title and share card show: public columns only (profiles are publicly readable). */
+export type ProfileMeta = {
+  id: string
+  username: string
+  display_name: string | null
+  bio: string | null
+  avatar_url: string | null
+  banner_url: string | null
+  exclusive_avatar_slug: string | null
+  exclusive_banner_slug: string | null
+  frame_mode: 'auto' | 'none' | 'custom' | null
+  cosmetic_frame_id: string | null
+  followers_count: number
+  login_streak_best: number
+  /** Public builds and the likes on them (get_public_profile_summary); 0 when it could not be read. */
+  build_count: number
+  like_count: number
+  /** The first custom rank the profile page shows (Owner, Moderator...), if any. */
+  rank: { name: string; color: string } | null
+}
+
+const PROFILE_FIELDS = 'id,username,display_name,bio,avatar_url,banner_url,exclusive_avatar_slug,exclusive_banner_slug,frame_mode,cosmetic_frame_id,followers_count,login_streak_best'
+
+type Env = { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }
+
+const anonGet = (env: Env, path: string) => fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
+  // Same minute of edge cache as builds: link previews come in bursts.
+  cf: { cacheTtl: 60 },
+  headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` },
+})
+
+/**
+ * The profile with this username, or null when there is none. Throws when
+ * the lookup itself fails, so callers never read an outage as "no such
+ * profile". The build and like counts come from the same RPC the profile
+ * page uses (GET: it is a stable function, so the edge can cache it); if
+ * only that call fails the card still shows, with zeros.
+ */
+export async function fetchProfileMeta(env: Env, username: string): Promise<ProfileMeta | null> {
+  if (!USERNAME.test(username)) return null
+  const res = await anonGet(env, `profiles?username=eq.${username}&select=${PROFILE_FIELDS}`)
   if (!res.ok) throw new Error(`Supabase profiles lookup failed (${res.status})`)
-  return ((await res.json()) as unknown[]).length > 0
+  const row = ((await res.json()) as Omit<ProfileMeta, 'build_count' | 'like_count' | 'rank'>[])[0]
+  if (!row) return null
+  let summary: { build_count?: number; like_count?: number; ranks?: { rank_name?: string; rank_color?: string }[] } = {}
+  try {
+    const sres = await anonGet(env, `rpc/get_public_profile_summary?p_user_id=${encodeURIComponent(row.id)}`)
+    if (sres.ok) summary = (await sres.json()) as typeof summary
+  } catch { /* counts are extras: the card shows without them */ }
+  return {
+    ...row,
+    followers_count: Number(row.followers_count) || 0,
+    login_streak_best: Number(row.login_streak_best) || 0,
+    build_count: Number(summary.build_count) || 0,
+    like_count: Number(summary.like_count) || 0,
+    rank: summary.ranks?.[0]?.rank_name ? { name: summary.ranks[0].rank_name, color: summary.ranks[0].rank_color ?? '' } : null,
+  }
 }

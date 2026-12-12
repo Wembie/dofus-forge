@@ -118,7 +118,7 @@ const WEB_APPLICATION_LD = {
   '@type': 'WebApplication',
   name: 'Dofus Forge',
   alternateName: 'dofus-forge',
-  description: 'Dofus 3 build planner and stuff builder — item catalog, set bonuses, magesmithy runes, stat optimizer and calculator, and shareable build URLs.',
+  description: 'Dofus 3 build planner and stuff builder: item catalog, set bonuses, magesmithy runes, stat optimizer and calculator, and shareable build URLs.',
   url: `${SITE}/`,
   image: DEFAULT_IMAGE,
   applicationCategory: 'GameApplication',

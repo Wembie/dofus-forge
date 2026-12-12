@@ -10,6 +10,7 @@ vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
 
 const { ForgeGuidePage } = await import('../ForgeGuidePage.tsx')
+const { OTHER_TOOLS } = await import('../otherTools.ts')
 
 afterEach(cleanup)
 
@@ -42,7 +43,7 @@ describe('ForgeGuidePage', () => {
     renderGuide()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     const sections = screen.getAllByRole('heading', { level: 2 })
-    expect(sections).toHaveLength(10)
+    expect(sections).toHaveLength(12)
     const toc = screen.getByRole('navigation', { name: 'forgeguide_toc' })
     for (const a of toc.querySelectorAll('a')) {
       expect(document.getElementById(a.getAttribute('href')!.slice(1))).not.toBeNull()
@@ -50,6 +51,31 @@ describe('ForgeGuidePage', () => {
     const open = screen.getAllByRole('link', { name: /forgeguide_cta_open/ })
     expect(open.length).toBe(2)
     for (const a of open) expect(a.getAttribute('href')).toMatch(/\?forge=1$/)
+  })
+
+  it('lists the other optimizers as safe external links, each with its own icon or its initial', () => {
+    renderGuide()
+    const group = screen.getByRole('group', { name: 'forgeguide_compare_label' })
+    const links = [...group.querySelectorAll('a')]
+    expect(links.map(a => a.getAttribute('href'))).toEqual(OTHER_TOOLS.map(t => t.url))
+    expect(links.map(a => a.textContent)).toContain('RoxxSolverforgeguide_compare_new_tab')
+    for (const a of links) {
+      expect(a.getAttribute('href')).toMatch(/^https:\/\//)
+      expect(a.getAttribute('target')).toBe('_blank')
+      expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+    }
+    for (const tool of OTHER_TOOLS) {
+      if (!tool.icon) continue
+      // Served from our own domain, never hotlinked.
+      expect(readFileSync(join(ROOT, 'public', 'brand', 'tools', `${tool.icon}.png`)).subarray(1, 4).toString()).toBe('PNG')
+    }
+    const icons = group.querySelectorAll('img')
+    expect(icons).toHaveLength(OTHER_TOOLS.filter(t => t.icon).length)
+    for (const img of icons) {
+      expect(img.getAttribute('src')).toMatch(/^\/brand\/tools\//)
+      expect(img.getAttribute('alt')).toBe('')
+    }
+    expect(new Set(OTHER_TOOLS.map(t => t.url)).size).toBe(OTHER_TOOLS.length)
   })
 
   it('the guide is linked from the footer, the order screen and the prerendered sitemap pages', () => {

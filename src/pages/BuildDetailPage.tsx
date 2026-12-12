@@ -242,7 +242,7 @@ export function BuildDetailPage() {
   const baseSeoTitle = build ? t('build_detail_seo_title', { class: resolvedClassLabel, level: build.level }) : undefined
 
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, `build/${id ?? ''}`, {
-    title: build ? (build.name ? `${build.name} — ${baseSeoTitle}` : baseSeoTitle) : undefined,
+    title: build ? (build.name ? `${build.name} | ${baseSeoTitle}` : baseSeoTitle) : undefined,
     description: build ? t('build_detail_seo_description', { class: resolvedClassLabel, level: build.level }) : undefined,
     // ?v= changes with every edit, so link previews (Discord, WhatsApp) that
     // cache by exact image URL pick up the new image; same as the Worker.

@@ -383,6 +383,67 @@
   letter-spacing: 0.06em;
   color: var(--accent);
 }
+/* Forge guide: other optimizers, one external link each. */
+.rd-tools {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+}
+.rd-tools b {
+  display: block;
+  margin-bottom: 10px;
+  font: 600 11px "IBM Plex Mono";
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.rd-tools ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rd-tools a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+}
+.rd-tools a:hover {
+  border-color: var(--accent);
+}
+.rd-tools a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.rd-tools a svg {
+  color: var(--muted);
+}
+.rd-tools img,
+.rd-tools-initial {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 4px;
+}
+.rd-tools-initial {
+  display: grid;
+  place-items: center;
+  background: var(--stage);
+  font: 600 11px "IBM Plex Mono";
+  color: var(--muted);
+}
+
 .rd-faq details {
   border-bottom: 1px solid var(--line);
 }
