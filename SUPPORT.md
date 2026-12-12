@@ -25,7 +25,16 @@
 
 Before you ask, check whether the answer is already in the app's *What's new* dialog or in an [existing issue](https://github.com/Wembie/dofus-forge/issues?q=is%3Aissue).
 
-Dofus Forge is maintained by one person in their own time, so answers may take a few days. If the project helps you, you can [sponsor it](https://github.com/sponsors/Wembie).
+Dofus Forge is maintained by one person in their own time, so answers may take a few days.
+
+## Support the project
+
+If Dofus Forge helps you, a donation helps keep it running:
+
+| Where you are | How |
+|---|---|
+| Anywhere | [GitHub Sponsors](https://github.com/sponsors/Wembie) |
+| Colombia | Bre-B, key `@WQG183` |
 
 <p align="center">
   <sub>Maintained by <a href="https://github.com/Wembie">Juan (Wembie)</a>.</sub>

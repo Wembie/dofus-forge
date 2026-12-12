@@ -270,4 +270,4 @@ To report a bug or propose a feature, [open an issue](https://github.com/Wembie/
 
 Source code is available under the [MIT License](./LICENSE). **DOFUS**, the Krosmoz universe and related game assets belong to Ankama and their respective owners. Dofus Forge is an independent fan project and is not affiliated with Ankama Games.
 
-Created and maintained by [Wembie](https://github.com/Wembie). If Dofus Forge helps you, you can [sponsor it](https://github.com/sponsors/Wembie).
+Created and maintained by [Wembie](https://github.com/Wembie). If Dofus Forge helps you, you can [sponsor it](https://github.com/sponsors/Wembie) or, from Colombia, donate by Bre-B ([details](./SUPPORT.md#support-the-project)).

@@ -1,2 +1,4 @@
 # Shows the Sponsor button on the repository page.
 github: [Wembie]
+# Bre-B (Colombia) has no URL of its own: link to the key in SUPPORT.md.
+custom: ["https://github.com/Wembie/dofus-forge/blob/main/SUPPORT.md#support-the-project"]
