@@ -12,6 +12,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.48', date: '2026-12-11', notes: [
     "On phones, the item search and the sets catalogue scroll as a whole: with the filters open, the search and filters move out of the way so the results get the screen, instead of a thin strip at the bottom",
     "Build cards in Explore and on profiles show every tag the author picked (up to five), not just the first three",
+    "The sign-in button no longer goes missing when the saved session check never answers: after a few seconds the header shows \"Sign in\", or your account while its profile finishes loading",
   ] },
   { version: '0.4.47', date: '2026-12-11', notes: [
     "On phones, the profile style gallery (portraits, banners and frames) scrolls as a whole: the search and filters move out of the way so the pictures get the screen, and the tabs stay on top. Opening a portrait starts at its top, and going back returns you to where you were",

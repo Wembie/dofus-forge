@@ -6,7 +6,7 @@ import { PROFILE_BANNERS } from '@/features/account/profileBanners.ts'
 const getSupabase = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/supabase.ts', () => ({ getSupabase }))
 
-import { useAuthStore, shrinkAvatar } from '../authStore.ts'
+import { useAuthStore, shrinkAvatar, AUTH_DEADLINE_MS } from '../authStore.ts'
 
 describe('authStore.init', () => {
   it('stops loading (signed out) when supabase-js fails to load, and allows a retry', async () => {
@@ -117,6 +117,53 @@ describe('authStore auth events', () => {
     fake.emit('SIGNED_IN', { user: { id: 'u1' }, access_token: 't1' })
     await vi.waitFor(() => expect(useAuthStore.getState().profile).toEqual({ id: 'u1', username: 'me' }))
     err.mockRestore()
+  })
+})
+
+describe('authStore.init deadline', () => {
+  type Listener = (event: string, session: unknown) => void
+  afterEach(() => vi.useRealTimers())
+
+  function start(profile: () => Promise<unknown>) {
+    let listener: Listener = () => {}
+    getSupabase.mockResolvedValue({
+      auth: { onAuthStateChange: (cb: Listener) => { listener = cb; return { data: { subscription: { unsubscribe() {} } } } } },
+      from: () => ({ select: () => ({ eq: () => ({ single: profile }) }) }),
+    })
+    useAuthStore.setState({ session: null, profile: null, loading: true, initialized: false, passwordRecovery: false })
+    vi.useFakeTimers()
+    useAuthStore.getState().init()
+    return (event: string, session: unknown) => listener(event, session)
+  }
+
+  it('shows signed out when the stored session never resolves (token refresh hangs)', async () => {
+    start(async () => ({ data: null, error: null }))
+    await vi.advanceTimersByTimeAsync(AUTH_DEADLINE_MS - 1)
+    expect(useAuthStore.getState().loading).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(useAuthStore.getState()).toMatchObject({ loading: false, session: null, profile: null })
+  })
+
+  it('shows the session without its profile when the profile fetch hangs, then takes a late profile', async () => {
+    let release: (v: unknown) => void = () => {}
+    const emit = start(() => new Promise(r => { release = r }))
+    await vi.advanceTimersByTimeAsync(0)
+    const session = { user: { id: 'u1' } }
+    emit('INITIAL_SESSION', session)
+    await vi.advanceTimersByTimeAsync(AUTH_DEADLINE_MS)
+    expect(useAuthStore.getState()).toMatchObject({ loading: false, session, profile: null })
+    release({ data: { id: 'u1', username: 'late' }, error: null })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(useAuthStore.getState().profile).toMatchObject({ username: 'late' })
+  })
+
+  it('a session check that answers in time is not overridden by the deadline', async () => {
+    const emit = start(async () => ({ data: { id: 'u1', username: 'ok' }, error: null }))
+    await vi.advanceTimersByTimeAsync(0)
+    const session = { user: { id: 'u1' } }
+    emit('INITIAL_SESSION', session)
+    await vi.advanceTimersByTimeAsync(AUTH_DEADLINE_MS * 2)
+    expect(useAuthStore.getState()).toMatchObject({ loading: false, session, profile: { username: 'ok' } })
   })
 })
 

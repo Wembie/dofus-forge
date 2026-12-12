@@ -168,6 +168,9 @@ async function bumpLoginStreak(userId: string): Promise<{ current: number; best:
   }
 }
 
+/** How long the header waits on the first session check before giving up on it. */
+export const AUTH_DEADLINE_MS = 8000
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   session:     null,
   profile:     null,
@@ -178,6 +181,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   init: () => {
     if (get().initialized) return
     set({ initialized: true })
+
+    // With a stored session, auth-js refreshes the token and we fetch the
+    // profile before `loading` drops; if either request hangs, the header
+    // never shows a sign-in or account button. Past the deadline, show what
+    // is known (the session without its profile, or signed out). A late
+    // answer still lands through apply() below.
+    let latest: Session | null = null
+    const deadline = setTimeout(() => {
+      if (get().loading) set({ session: latest, profile: null, loading: false })
+    }, AUTH_DEADLINE_MS)
 
     getSupabase().then(supabase => {
       // Every auth change bumps `seq`; a profile fetch that finishes after a
@@ -191,7 +204,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // on it would otherwise refetch its data on each tab switch.
       let seq = 0
       let profileUser: string | null = null
-      let latest: Session | null = null
       const apply = async (event: string, session: Session | null) => {
         latest = session
         if (session && session.user.id === profileUser) {
@@ -203,6 +215,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const profile = session ? await fetchProfile(session.user.id) : null
         if (mine !== seq) return
         if (session && !profile) profileUser = null
+        clearTimeout(deadline)
         set({ session: latest, profile, loading: false })
         if (session && profile) void bumpLoginStreak(profile.id).then(streak => {
           const active = get().profile
@@ -222,6 +235,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }).catch(() => {
       // Signed-out fallback so the auth button stops spinning; a later
       // init() call (next mount) can try again.
+      clearTimeout(deadline)
       set({ session: null, profile: null, loading: false, initialized: false })
     })
   },
