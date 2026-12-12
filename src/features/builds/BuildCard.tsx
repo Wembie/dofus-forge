@@ -10,7 +10,7 @@ import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { BuildEquipmentPreview } from './BuildEquipmentPreview.tsx'
 import { BuildActivity } from './BuildActivity.tsx'
 import { snapshotStats } from './snapshotStats.ts'
-import { buildTags, type BuildRow } from './api.ts'
+import { buildTags, MAX_BUILD_TAGS, type BuildRow } from './api.ts'
 import './buildCard.css'
 
 const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
@@ -35,7 +35,8 @@ export function BuildCard({ build, onTag, activeTag }: { build: BuildRow; onTag?
   // Always the username, never display_name: attribution is the nickname people know.
   const owner = build.profiles?.username ?? ''
   const avatar = build.profiles?.avatar_url
-  const tags = buildTags(build).slice(0, 3)
+  // Every tag the author picked (publishing allows up to MAX_BUILD_TAGS); the row wraps.
+  const tags = buildTags(build).slice(0, MAX_BUILD_TAGS)
 
   return (
     <article className="product-build explore-card" aria-label={build.name}>

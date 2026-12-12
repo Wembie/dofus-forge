@@ -9,6 +9,10 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.48', date: '2026-12-11', notes: [
+    "On phones, the item search and the sets catalogue scroll as a whole: with the filters open, the search and filters move out of the way so the results get the screen, instead of a thin strip at the bottom",
+    "Build cards in Explore and on profiles show every tag the author picked (up to five), not just the first three",
+  ] },
   { version: '0.4.47', date: '2026-12-11', notes: [
     "On phones, the profile style gallery (portraits, banners and frames) scrolls as a whole: the search and filters move out of the way so the pictures get the screen, and the tabs stay on top. Opening a portrait starts at its top, and going back returns you to where you were",
     "Creating an account, resetting or changing your password lists what the password needs (length, a lowercase and an uppercase letter, a number and a symbol) and ticks each one off as you type, in your language. Before, a missing symbol only showed up after submitting, as the server's error in English",
