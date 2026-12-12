@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { Anvil, BookOpen, ChevronDown, Flame, Gauge, Gem, HelpCircle, Lock, Pin, Scale, Sparkles, Trophy, type LucideIcon } from 'lucide-react'
+import { Anvil, BookOpen, ChevronDown, Cpu, ExternalLink, Flame, Gauge, Gem, HelpCircle, Lock, Pin, Scale, Sparkles, Swords, Trophy, type LucideIcon } from 'lucide-react'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { ForgeScene } from '@/features/optimizer/ForgeParts.tsx'
 import { Actions, GoLink, Reading, SectionHead } from '@/features/reading/Reading.tsx'
+import { OTHER_TOOLS } from './otherTools.ts'
 
-type Section = { id: string; Icon: LucideIcon; count: number; layout: 'steps' | 'grid' | 'heat' | 'faq'; example?: boolean }
+type Section = { id: string; Icon: LucideIcon; count: number; layout: 'steps' | 'grid' | 'heat' | 'faq' | 'links'; example?: boolean }
 
 const SECTIONS: Section[] = [
   { id: 'start',      Icon: Flame,      count: 5, layout: 'steps' },
@@ -17,6 +18,8 @@ const SECTIONS: Section[] = [
   { id: 'dracorunes', Icon: Gem,        count: 4, layout: 'grid' },
   { id: 'forging',    Icon: Anvil,      count: 4, layout: 'grid' },
   { id: 'results',    Icon: Trophy,     count: 5, layout: 'grid' },
+  { id: 'engine',     Icon: Cpu,        count: 5, layout: 'grid' },
+  { id: 'compare',    Icon: Swords,     count: 0, layout: 'links' },
   { id: 'faq',        Icon: HelpCircle, count: 5, layout: 'faq' },
 ]
 const HEAT = [35, 60, 85, 100]
@@ -54,7 +57,28 @@ export function ForgeGuidePage() {
           <section key={s.id} id={s.id} className="rd-section">
             <SectionHead Icon={s.Icon}>{t(`forgeguide_${s.id}_title`)}</SectionHead>
             <p className="rd-lead">{t(`forgeguide_${s.id}_intro`)}</p>
-            {s.layout === 'faq' ? (
+            {s.layout === 'links' ? (
+              <>
+                <div className="rd-tools" role="group" aria-labelledby="forgeguide-compare-label">
+                  <b id="forgeguide-compare-label">{t('forgeguide_compare_label')}</b>
+                  <ul>
+                    {OTHER_TOOLS.map(tool => (
+                      <li key={tool.url}>
+                        <a href={tool.url} target="_blank" rel="noopener noreferrer">
+                          {tool.icon
+                            ? <img src={`/brand/tools/${tool.icon}.png`} width={18} height={18} alt="" loading="lazy" decoding="async" />
+                            : <span className="rd-tools-initial" aria-hidden="true">{tool.name[0]}</span>}
+                          {tool.name}
+                          <ExternalLink size={13} aria-hidden="true" />
+                          <span className="sr-only">{t('forgeguide_compare_new_tab')}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="rd-lead">{t('forgeguide_compare_outro')}</p>
+              </>
+            ) : s.layout === 'faq' ? (
               <div className="rd-faq">
                 {items.map(n => (
                   <details key={n}>
