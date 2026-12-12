@@ -637,11 +637,16 @@
     height: 100dvh !important;
     width: 100vw !important;
   }
+  /* The whole window scrolls: with the filters open the toolbar took most of the screen and
+     left the results a sliver. Search and filters move away; the count stays on top. */
   .catalog-composition {
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .catalog-toolbar {
+    flex-shrink: 0;
     padding: 12px 16px;
     gap: 10px;
     display: flex;
@@ -685,7 +690,8 @@
     min-height: 40px;
   }
   .catalog-browse {
-    flex: 1;
+    flex: 1 0 auto;
+    overflow: visible;
     border: 0;
     padding: 0 12px 20px;
   }
