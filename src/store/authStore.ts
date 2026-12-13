@@ -54,8 +54,12 @@ type AuthState = {
   /** Records the signed-in user's acceptance of the current version of each document. */
   acceptLegal:          (docs: LegalDoc[]) => Promise<{ error: string | null }>
   signIn:               (email: string, password: string, captchaToken: string) => Promise<{ error: string | null }>
+  /** Leaves for Google's sign-in page; the session arrives when it sends the player back to this page. */
+  signInWithGoogle:     () => Promise<{ error: string | null }>
   signOut:              () => Promise<void>
   updateUsername:       (username: string) => Promise<{ error: string | null }>
+  /** First choice of username for an account made with Google: saves it on the profile and in the auth metadata. */
+  chooseUsername:       (username: string) => Promise<{ error: string | null }>
   updateProfile:        (edits: ProfileEdits) => Promise<{ error: string | null }>
   uploadAvatar:         (file: File) => Promise<{ url: string | null; error: string | null }>
   requestPasswordReset: (email: string, captchaToken: string) => Promise<{ error: string | null }>
@@ -277,6 +281,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return { error: error?.message ?? null }
   },
 
+  signInWithGoogle: async () => {
+    const supabase = await getSupabase()
+    // Back to the page the player started from. The hash is left out: Supabase
+    // returns the session in it. The URL must match the Redirect URLs allow
+    // list in the Supabase dashboard (https://dofusforge.com/**).
+    const { origin, pathname, search } = window.location
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${origin}${pathname}${search}` } })
+    return { error: error?.message ?? null }
+  },
+
   signOut: async () => {
     const supabase = await getSupabase()
     await supabase.auth.signOut()
@@ -296,6 +310,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return { error: error.code === '23505' ? 'username_taken' : error.message }
     }
     set(s => ({ profile: s.profile ? { ...s.profile, username } : s.profile }))
+    return { error: null }
+  },
+
+  chooseUsername: async (username) => {
+    const { error } = await get().updateUsername(username)
+    if (error) return { error }
+    const supabase = await getSupabase()
+    const { data, error: metaError } = await supabase.auth.updateUser({ data: { username } })
+    if (metaError) return { error: metaError.message }
+    set(s => ({ session: s.session ? { ...s.session, user: data.user } : s.session }))
     return { error: null }
   },
 

@@ -251,3 +251,45 @@ describe('shrinkAvatar', () => {
     await expect(shrinkAvatar(file)).resolves.toBe(file)
   })
 })
+
+describe('authStore Google sign-in', () => {
+  const original = useAuthStore.getState()
+  beforeEach(() => getSupabase.mockReset())
+  afterEach(() => { useAuthStore.setState(original); vi.unstubAllGlobals() })
+
+  it('sends the player to Google and back to the same page, without the hash Supabase fills', async () => {
+    const signInWithOAuth = vi.fn().mockResolvedValue({ data: {}, error: null })
+    getSupabase.mockResolvedValue({ auth: { signInWithOAuth } })
+    vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com', pathname: '/fr/builds', search: '?class=cra', hash: '#top' } })
+    await expect(useAuthStore.getState().signInWithGoogle()).resolves.toEqual({ error: null })
+    expect(signInWithOAuth).toHaveBeenCalledWith({ provider: 'google', options: { redirectTo: 'https://dofusforge.com/fr/builds?class=cra' } })
+  })
+
+  it('reports a provider error instead of leaving', async () => {
+    getSupabase.mockResolvedValue({ auth: { signInWithOAuth: vi.fn().mockResolvedValue({ data: {}, error: { message: 'Unsupported provider' } }) } })
+    vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com', pathname: '/', search: '' } })
+    await expect(useAuthStore.getState().signInWithGoogle()).resolves.toEqual({ error: 'Unsupported provider' })
+  })
+
+  it('saves a chosen username on the profile and in the auth metadata', async () => {
+    const eq = vi.fn().mockResolvedValue({ error: null })
+    const update = vi.fn(() => ({ eq }))
+    const user = { id: 'g-user', user_metadata: { username: 'brasa' } }
+    const updateUser = vi.fn().mockResolvedValue({ data: { user }, error: null })
+    getSupabase.mockResolvedValue({ auth: { updateUser }, from: () => ({ update }) })
+    useAuthStore.setState({ session: { user: { id: 'g-user', user_metadata: {} } } as unknown as Session, profile: null })
+    await expect(useAuthStore.getState().chooseUsername('brasa')).resolves.toEqual({ error: null })
+    expect(update).toHaveBeenCalledWith({ username: 'brasa' })
+    expect(eq).toHaveBeenCalledWith('id', 'g-user')
+    expect(updateUser).toHaveBeenCalledWith({ data: { username: 'brasa' } })
+    expect(useAuthStore.getState().session?.user).toBe(user)
+  })
+
+  it('keeps the account asking when the name is taken', async () => {
+    const updateUser = vi.fn()
+    getSupabase.mockResolvedValue({ auth: { updateUser }, from: () => ({ update: () => ({ eq: vi.fn().mockResolvedValue({ error: { code: '23505', message: 'duplicate' } }) }) }) })
+    useAuthStore.setState({ session: { user: { id: 'g-user', user_metadata: {} } } as unknown as Session })
+    await expect(useAuthStore.getState().chooseUsername('taken')).resolves.toEqual({ error: 'username_taken' })
+    expect(updateUser).not.toHaveBeenCalled()
+  })
+})

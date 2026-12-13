@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { LEGAL_DOCS, LEGAL_VERSIONS, isLegalPage, legalAcceptance, pendingLegalDocs } from '../legal.ts'
+import { LEGAL_DOCS, LEGAL_VERSIONS, isLegalPage, legalAcceptance, needsUsername, pendingLegalDocs } from '../legal.ts'
 
 const ROOT = join(__dirname, '..', '..', '..', '..')
 const user = (meta: Record<string, unknown>) => ({ user_metadata: meta })
@@ -16,6 +16,16 @@ describe('legal acceptance', () => {
       privacy_accepted_at: '2026-11-09T12:00:00.000Z',
     })
     expect(legalAcceptance(['privacy'], now)).not.toHaveProperty('terms_version')
+  })
+
+  it('asks a Google account for a username until it has chosen one, and never an email account', () => {
+    const account = (meta: Record<string, unknown>, app: Record<string, unknown>) => ({ user_metadata: meta, app_metadata: app })
+    expect(needsUsername(account({ full_name: 'Jane' }, { provider: 'google', providers: ['google'] }))).toBe(true)
+    expect(needsUsername(account({ username: 'jane' }, { provider: 'google', providers: ['google'] }))).toBe(false)
+    expect(needsUsername(account({ username: 'brasa' }, { provider: 'email', providers: ['email', 'google'] }))).toBe(false)
+    expect(needsUsername(account({}, { provider: 'email', providers: ['email'] }))).toBe(false)
+    expect(needsUsername(account({}, { provider: 'google' }))).toBe(true)
+    expect(needsUsername(null)).toBe(false)
   })
 
   it('asks accounts created before the checkboxes to accept both documents', () => {

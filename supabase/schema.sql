@@ -534,8 +534,10 @@ begin
   if requested_username is not null and requested_username ~ '^[a-z0-9_-]{3,30}$' then
     base_username := requested_username;
   else
-    base_username := lower(regexp_replace(split_part(new.email, '@', 1), '[^a-z0-9_-]', '_', 'gi'));
-    base_username := left(base_username, 25);
+    -- Accounts made with Google arrive without a username. They get a
+    -- placeholder built from the account id, never the email (usernames are
+    -- public), and choose their own name in the app's consent window.
+    base_username := 'player_' || left(replace(new.id::text, '-', ''), 10);
   end if;
   loop
     candidate := case when suffix = 0 then base_username else base_username || suffix::text end;
