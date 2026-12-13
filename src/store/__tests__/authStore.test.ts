@@ -6,7 +6,7 @@ import { PROFILE_BANNERS } from '@/features/account/profileBanners.ts'
 const getSupabase = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/supabase.ts', () => ({ getSupabase }))
 
-import { useAuthStore, shrinkAvatar, AUTH_DEADLINE_MS } from '../authStore.ts'
+import { useAuthStore, shrinkAvatar, AUTH_DEADLINE_MS, authReturnUrl, withoutAuthLeftovers } from '../authStore.ts'
 
 describe('authStore.init', () => {
   it('stops loading (signed out) when supabase-js fails to load, and allows a retry', async () => {
@@ -105,6 +105,20 @@ describe('authStore auth events', () => {
     fake.emit('USER_UPDATED', updated)
     expect(useAuthStore.getState().session).toBe(updated)
     expect(profile).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears what an OAuth return left in the address once auth-js has read it', async () => {
+    const replaceState = vi.fn()
+    vi.stubGlobal('window', { location: { href: 'https://dofusforge.com/es?error=access_denied&error_description=#access_token=t&refresh_token=r' }, history: { state: { idx: 3 }, replaceState } })
+    const fake = fakeClient({ getSession: async () => ({ data: { session: null } }), profile: async () => ({ data: null, error: null }) })
+    freshInit(fake.client)
+    await vi.waitFor(() => expect(getSupabase).toHaveBeenCalled())
+    await Promise.resolve()
+    fake.emit('SIGNED_IN', null)
+    expect(replaceState).not.toHaveBeenCalled()
+    fake.emit('INITIAL_SESSION', null)
+    expect(replaceState).toHaveBeenCalledWith({ idx: 3 }, '', 'https://dofusforge.com/es')
+    vi.unstubAllGlobals()
   })
 
   it('retries the profile on the next event when the first fetch failed', async () => {
@@ -265,6 +279,14 @@ describe('authStore Google sign-in', () => {
     expect(signInWithOAuth).toHaveBeenCalledWith({ provider: 'google', options: { redirectTo: 'https://dofusforge.com/fr/builds?class=cra' } })
   })
 
+  it('drops a previous attempt\'s error from the return address, keeping the page\'s own query', async () => {
+    const signInWithOAuth = vi.fn().mockResolvedValue({ data: {}, error: null })
+    getSupabase.mockResolvedValue({ auth: { signInWithOAuth } })
+    vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com', pathname: '/es', search: '?error=access_denied&error_code=&error_description=&tab=builds', hash: '' } })
+    await useAuthStore.getState().signInWithGoogle()
+    expect(signInWithOAuth).toHaveBeenCalledWith({ provider: 'google', options: { redirectTo: 'https://dofusforge.com/es?tab=builds' } })
+  })
+
   it('reports a provider error instead of leaving', async () => {
     getSupabase.mockResolvedValue({ auth: { signInWithOAuth: vi.fn().mockResolvedValue({ data: {}, error: { message: 'Unsupported provider' } }) } })
     vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com', pathname: '/', search: '' } })
@@ -291,5 +313,22 @@ describe('authStore Google sign-in', () => {
     useAuthStore.setState({ session: { user: { id: 'g-user', user_metadata: {} } } as unknown as Session })
     await expect(useAuthStore.getState().chooseUsername('taken')).resolves.toEqual({ error: 'username_taken' })
     expect(updateUser).not.toHaveBeenCalled()
+  })
+})
+
+describe('OAuth return address', () => {
+  it('keeps the page and its own query, without an error or the hash', () => {
+    expect(authReturnUrl({ origin: 'https://dofusforge.com', pathname: '/fr/builds', search: '' })).toBe('https://dofusforge.com/fr/builds')
+    expect(authReturnUrl({ origin: 'https://dofusforge.com', pathname: '/es', search: '?error=access_denied&error_description=' })).toBe('https://dofusforge.com/es')
+  })
+
+  it('finds leftovers in the query and the hash, and leaves ordinary addresses alone', () => {
+    expect(withoutAuthLeftovers('https://dofusforge.com/es?error=access_denied&error_description=')).toBe('https://dofusforge.com/es')
+    expect(withoutAuthLeftovers('https://dofusforge.com/es#access_token=t&refresh_token=r&provider_token=g')).toBe('https://dofusforge.com/es')
+    expect(withoutAuthLeftovers('https://dofusforge.com/es#error=access_denied&error_code=otp_expired')).toBe('https://dofusforge.com/es')
+    expect(withoutAuthLeftovers('https://dofusforge.com/es/builds?class=cra&error=x#access_token=t')).toBe('https://dofusforge.com/es/builds?class=cra')
+    expect(withoutAuthLeftovers('https://dofusforge.com/es/u/brasa#streak')).toBeNull()
+    expect(withoutAuthLeftovers('https://dofusforge.com/es/account?tab=cosmetics#appearance')).toBeNull()
+    expect(withoutAuthLeftovers('https://dofusforge.com/')).toBeNull()
   })
 })

@@ -172,6 +172,33 @@ async function bumpLoginStreak(userId: string): Promise<{ current: number; best:
   }
 }
 
+// What an OAuth return leaves in the address bar: an error in the query, or
+// the session itself in the hash. Supabase reads the query too and puts an
+// error ahead of any tokens, so a failed attempt's ?error=... carried into the
+// next attempt's return URL discarded a good sign-in and left its tokens showing.
+const AUTH_ERROR_PARAMS = ['error', 'error_code', 'error_description']
+const AUTH_HASH_PARAMS = [...AUTH_ERROR_PARAMS, 'access_token', 'refresh_token', 'provider_token', 'provider_refresh_token', 'expires_at', 'expires_in', 'token_type', 'type', 'sb']
+
+/** Where Google sends the player back: this page, without a previous attempt's error or the hash. */
+export function authReturnUrl({ origin, pathname, search }: Pick<Location, 'origin' | 'pathname' | 'search'>): string {
+  const params = new URLSearchParams(search)
+  for (const key of AUTH_ERROR_PARAMS) params.delete(key)
+  const query = params.toString()
+  return `${origin}${pathname}${query ? `?${query}` : ''}`
+}
+
+/** The address without what an OAuth return left in it, or null when there is nothing to remove. */
+export function withoutAuthLeftovers(href: string): string | null {
+  const url = new URL(href)
+  const hash = new URLSearchParams(url.hash.slice(1))
+  const inQuery = AUTH_ERROR_PARAMS.some(key => url.searchParams.has(key))
+  const inHash = url.hash.length > 1 && AUTH_HASH_PARAMS.some(key => hash.has(key)) && (hash.has('access_token') || hash.has('error'))
+  if (!inQuery && !inHash) return null
+  for (const key of AUTH_ERROR_PARAMS) url.searchParams.delete(key)
+  if (inHash) url.hash = ''
+  return url.toString()
+}
+
 /** How long the header waits on the first session check before giving up on it. */
 export const AUTH_DEADLINE_MS = 8000
 
@@ -234,6 +261,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // so no separate getSession() round is needed.
       supabase.auth.onAuthStateChange((event, newSession) => {
         if (event === 'PASSWORD_RECOVERY') set({ passwordRecovery: true })
+        // By INITIAL_SESSION auth-js has read the address; whatever it left
+        // (a failed attempt's error, tokens it refused) goes.
+        if (event === 'INITIAL_SESSION' && typeof window !== 'undefined') {
+          const clean = withoutAuthLeftovers(window.location.href)
+          if (clean) window.history.replaceState(window.history.state, '', clean)
+        }
         void apply(event, newSession)
       })
     }).catch(() => {
@@ -283,11 +316,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signInWithGoogle: async () => {
     const supabase = await getSupabase()
-    // Back to the page the player started from. The hash is left out: Supabase
-    // returns the session in it. The URL must match the Redirect URLs allow
-    // list in the Supabase dashboard (https://dofusforge.com/**).
-    const { origin, pathname, search } = window.location
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${origin}${pathname}${search}` } })
+    // Back to the page the player started from. The URL must match the
+    // Redirect URLs allow list in the Supabase dashboard (https://dofusforge.com/**).
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: authReturnUrl(window.location) } })
     return { error: error?.message ?? null }
   },
 
