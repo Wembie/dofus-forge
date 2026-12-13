@@ -23,7 +23,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 select is((select username from public.profiles where id = '00000000-0000-4000-8000-0000000000d4'), 'player_00000000001',
   'a placeholder already taken gets a numeric suffix');
 
-select ok((select proconfig @> array['search_path=public'] from pg_proc where oid = 'public.handle_new_user'::regprocedure),
+select ok((select proconfig @> array['search_path=public'] from pg_proc where oid = 'public.handle_new_user()'::regprocedure),
   'handle_new_user keeps its fixed search_path');
 
 select * from finish();
