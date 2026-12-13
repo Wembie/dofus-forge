@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.51', date: '2026-12-13', notes: [
+    "Fourteen new Bellaphone profile portraits: male and female versions of faces 1 through 7, with the usual outfit and the Forge ink-and-watercolor style. Find all of them under New in the profile style gallery",
+  ] },
   { version: '0.4.50', date: '2026-12-13', notes: [
     "Sign in or create your account with Google: \"Continue with Google\" sits at the top of the sign-in window. The first time, you choose the username other players will see; it is never taken from your email. If you already have an account with that email, Google signs you into it and your name stays the same",
     "The Privacy Policy now says what Google sends when you sign in with Google (your email, name and profile picture; the name and picture are not shown on your profile). Signed-in accounts are asked to accept the updated policy once",

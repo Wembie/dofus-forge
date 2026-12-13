@@ -8,7 +8,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000000c2', 'avatar-b@test.invalid', '{"username":"avatar_b"}');
 
 set local role anon;
-select is((select count(*) from public.profile_avatar_catalog), 266::bigint,
+select is((select count(*) from public.profile_avatar_catalog), 280::bigint,
   'anonymous readers see all shipped portraits');
 select throws_ok($$ insert into public.profile_avatar_catalog (path) values ('/avatars/classes/v1/fake-m.webp') $$,
   '42501', null, 'anonymous clients cannot expand the catalog');

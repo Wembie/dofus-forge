@@ -1,0 +1,328 @@
+{
+  "reviewedOn": "2026-12-13",
+  "scope": "Only the 14 first-generation Bellaphone portraits. Not a new audit of the existing 266 portraits.",
+  "sourceClientVersion": "3.8.4.8",
+  "breed": 21,
+  "headSlots": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "selectionPolicy": "Keep the FIRST generation for each future image. Finish the batch for user review; edit only the specific images requested by the user. Preserve the established collection framing.",
+  "userReviewPending": true,
+  "previousPortraitsPreserved": 266,
+  "portraits": [
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-m.webp",
+      "sha256": "908f56799ac8c27102c3111277be40808cdacb52e46433a4fb0b65c289edcb28",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-m.png",
+      "masterSha256": "840ad42fc303745c2c07c0a4f905f465ed8018ec8c9cfda873664d68bd2b9fce",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 1,
+        "headId": 676,
+        "headSkin": 6247,
+        "bodySlot": 1,
+        "bodyId": 128,
+        "bodySkin": 6245
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native square and 150/48px circles inspected. Correct spiky mint head, gold horns, chartreuse eyes, bare chest and scaled outer arms; one continuous shoulder pair and torso. Resting hand has overlapping relaxed fingers and partially occluded thumb, so a fully exposed five-tip count is not claimed. Hair remains readable in circle; upper horn has very little native top margin. First generation retained for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-f.webp",
+      "sha256": "dfd9e8899f25e38662119165891c1ce3cba9bb428bbc7d356b36e2ed278e1585",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-f.png",
+      "masterSha256": "e9cdb3752494130d053d41771de89720bc9d6e051583473bfcd3cb856e5cc1f3",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 1,
+        "headId": 677,
+        "headSkin": 6248,
+        "bodySlot": 1,
+        "bodyId": 129,
+        "bodySkin": 6246
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native square and both avatar circles inspected. Exact long flowing green hair, paired ochre horns, oval cheek marks, chartreuse eyes and leaf-edged olive gold bodice retained. Two scaled arms continue naturally below frame; hands are outside the crop, no visible digit issue. One coherent clothed chest and ribcage, clear face at 48px. Original square torso continues to bottom. First generation saved for user selection."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-2-m.webp",
+      "sha256": "bfb4d2e0bd21959cd6654f062ecf2741c8b8e5e673ac6302eee4717a96b7ca23",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-2-m.png",
+      "masterSha256": "623647250ec6c34124b5c4602df062d6ef85e2b1205e499187a86f4cced565e8",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 2,
+        "headId": 679,
+        "headSkin": 6258,
+        "bodySlot": 1,
+        "bodyId": 128,
+        "bodySkin": 6245
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Inspected native square and 150/48px circles. Closed crescent eyes, swept-up green hair, arched olive-gold headband and tied ends match slot 2. One torso and two scaled arms, hands naturally below crop. Flag for user review: an additional gold shape at the upper center plus the curved gold shape behind the right hair can read as a third horn; target model has only two. First generation retained without automatic correction, face remains clear at 48px."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-2-f.webp",
+      "sha256": "053b63c3bac822f9c020c8542e774f95c40ee52892ffe8e17a23681f399fb468",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-2-f.png",
+      "masterSha256": "8a8bb0f1566d11f8458f96073d3393f725726150e53d38df911c644cb66b5334",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 2,
+        "headId": 678,
+        "headSkin": 6249,
+        "bodySlot": 1,
+        "bodyId": 129,
+        "bodySkin": 6246
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Inspected native, enlarged palm detail and 150/48px circles. High ponytail, diagonal arch headband, cuffed side locks and cheek scales match head 2. Left hand has one naturally rooted thumb and four traceable separate fingers at different depths; elbow and wrist continuous. One ribcage and two shoulders. Raised palm partly crops in circle while face and defining headband stay readable. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-3-m.webp",
+      "sha256": "def7040d98ce398dc59a9e18784215e060cd11ffd7724a1d1bd567a4c3e8052b",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-3-m.png",
+      "masterSha256": "41ecc8b8c51ffae3418cd581de573fa3a27b3cb60aa3e86d37f124485a712fe3",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 3,
+        "headId": 681,
+        "headSkin": 6259,
+        "bodySlot": 1,
+        "bodyId": 128,
+        "bodySkin": 6245
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native, enlarged hand detail and both circular sizes inspected. Correct asymmetric bob fully hides left eye; visible chartreuse right eye and green palette retained. Four long curled fingers trace from one palm while thumb is occluded around the hair lock, not a fully exposed five-tip hand. Continuous two arms and one chest. Flag: three separate gold horn shapes were drawn although reference has two; keep first generation for user review. Face and silhouette read in small circle."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-3-f.webp",
+      "sha256": "f12471d4a785f8d6fc040256a0e474a77b5061fb66d456aa93571230c3433a3f",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-3-f.png",
+      "masterSha256": "e0e497dc9acb4a74de91aaecc69fc214172ae86793e488a0a54564d859dc4b4a",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 3,
+        "headId": 680,
+        "headSkin": 6250,
+        "bodySlot": 1,
+        "bodyId": 129,
+        "bodySkin": 6246
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Inspected full square and 150/48px circles against both game angles. Correct heavy side fringe hides left eye, visible half-lidded right eye, green lips, pale cheek oval, gold hair cuffs and exactly two horns. Long flared hair and usual leaf-edged gold olive bodice retained. Single coherent torso, two scaled arms with hands below rectangle; no duplicated limb or chest contour seen. Face readable at 48px. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-4-m.webp",
+      "sha256": "d2d6dbb47bb70070085c261872be38748a1a2ddd7da9fcc5236fcb3f55aa5d5f",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-4-m.png",
+      "masterSha256": "43d74e45c8f6b1e75e86e5f948da2fb49b4c1aeb7865cdf5bc7f9bec422f53af",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 4,
+        "headId": 683,
+        "headSkin": 6260,
+        "bodySlot": 1,
+        "bodyId": 128,
+        "bodySkin": 6245
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Inspected native and 150/48px circles. Correct small upright green tuft, pointed fringe, low nape ponytail, narrow chartreuse eyes and no headband; exactly two gold horns. Raised shoulder belongs to one continuous arm, opposite arm and single bare torso read coherently; hands below crop. Normal collection bust scale retained. Tall hair tuft meets circle edge but face remains central and readable. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-4-f.webp",
+      "sha256": "457dde77fd6a58d399d4b26de5d860b4519d18483c3b9fe5d8f5d603c357d596",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-4-f.png",
+      "masterSha256": "ea26be739f71fc13065784859df9f8df5833c5c2e7206cd50e0fe6de4a7cf10f",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 4,
+        "headId": 682,
+        "headSkin": 6251,
+        "bodySlot": 1,
+        "bodyId": 129,
+        "bodySkin": 6246
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular sizes inspected. Smooth side-swept cap fringe, short face locks, long tapered low ponytail, gold geometric earrings, pale cheek ovals and two horns match head 4. Bright forward smile is distinct from earlier quiet poses. Two scaled arms angle behind the body, hands hidden beyond crop; no extra cuff or limb. One clothed ribcage with usual leaf bodice. Clear small-circle face, first generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-5-m.webp",
+      "sha256": "862d6e0fd14ed4d9b628937c5d0418b84d1116736962b6390bdd150132e4b37e",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-5-m.png",
+      "masterSha256": "fb830fd1144b3ae14ba64832ab37d8be17a984a79fa2bd401a8fbbf7514c49ad",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 5,
+        "headId": 685,
+        "headSkin": 6261,
+        "bodySlot": 1,
+        "bodyId": 128,
+        "bodySkin": 6245
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native, enlarged open palm and 150/48px circles inspected. Left greeting palm has four separate fingers plus a naturally rooted medial thumb and coherent wrist/elbow. Single shoulder pair and torso; two horns, cheek scales and one bound front hair lock identify slot 5. Minor design variation: the reference single gold cuff is drawn as two adjacent bands. Green hair remains within square and face reads well in circles. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-5-f.webp",
+      "sha256": "f8195d8e3301aebfec2724ffc0bbc2161e88dce15f51b3bad03e4634c27aaf3d",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-5-f.png",
+      "masterSha256": "2761bb1d86f72512a6cb82d045efca691d3855895b8f95c27732b2393809ed92",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 5,
+        "headId": 684,
+        "headSkin": 6252,
+        "bodySlot": 1,
+        "bodyId": 129,
+        "bodySkin": 6246
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Full square and 150/48px circles inspected. High curled ponytail, curled face locks and tall two-pronged decorative gold leaf crest match head 5; the crest is distinct from the two small side horns. Pale oval cheek marks and leaf bodice retained. Two scaled arms and a single clothed torso, hands below crop. Native crest almost reaches top edge and its tip is trimmed by circular display; central face stays clear at 48px. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-6-m.webp",
+      "sha256": "1eb660b890a19a064cc8e5ca60a89a135aab80d5197a33219d13dfea3690bbe4",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-6-m.png",
+      "masterSha256": "f4e2c9ea4397c3a3499f64c81bee8b411a88f8277cfe76db15ba5cca84d1a394",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 6,
+        "headId": 687,
+        "headSkin": 6262,
+        "bodySlot": 1,
+        "bodyId": 128,
+        "bodySkin": 6245
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Inspected native and 150/48px circles. Short angular spiky hair, large teal cheek scale patches and serious narrowed chartreuse eyes match sixth head; no invented headband. Exactly two horn roots, each with its ridged pointed silhouette. Continuous shoulder pair and two scaled arms, one bare chest and waist wrap, hands below crop. Focused side glance distinct from first-head grin. Some top hair meets circle boundary, central face remains readable. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-6-f.webp",
+      "sha256": "97351bab7e18a8320ac597a6b6acc8d8aa3405a75768a7193b080b1c5e21185e",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-6-f.png",
+      "masterSha256": "f2d7744759b4ab99b402967f1c3c63219a650c5a54d08cd450f41440fc6f335f",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 6,
+        "headId": 686,
+        "headSkin": 6253,
+        "bodySlot": 1,
+        "bodyId": 129,
+        "bodySkin": 6246
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native square and both circle sizes inspected against exact model. Long loose fan-like green hair, rounded front locks, teal cheek patches and narrowed chartreuse eyes retained without headband/cuffs. Two horn roots and two arms; near shoulder and far upper arm trace to the same single torso, hands outside frame. Twisted bodice is stylized but no extra breast or separate ribcage seen. Over-shoulder composition differs from earlier front busts, face remains clear at 48px. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-7-m.webp",
+      "sha256": "e3bf78bfc20f25d2e64704a3dc31968a630e509080b339d32510f5f39af7b95c",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-7-m.png",
+      "masterSha256": "593af297be343bd740d4ed691e36e655ee714631a744b2a95d01f48661bfea96",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 7,
+        "headId": 689,
+        "headSkin": 6263,
+        "bodySlot": 1,
+        "bodyId": 128,
+        "bodySkin": 6245
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Inspected native, enlarged lower-hand detail and 150/48px circles. Correct eye-diamond olive headband, tied ends, swept-up green hair, cheek scales and closed smiling eyes. Two horn roots, one laughing face, a single ribcage and two continuous arms. Foreground forearm ends in one hand with four long finger outlines; tips meet the lower rectangle and thumb is not visible, so five-digit verification is inconclusive for this partially cropped pose. Keep first result for user review. Face reads clearly in circle."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-7-f.webp",
+      "sha256": "25f0fbec2fb34c6f845f2ed612416f732f7c8208f9fb14615dbb0a83d84128ea",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-7-f.png",
+      "masterSha256": "86e3401ed9eb28e7b12180dcc78515fd26b96666eea33d78601dff1499e0ca8c",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 7,
+        "headId": 688,
+        "headSkin": 6254,
+        "bodySlot": 1,
+        "bodyId": 129,
+        "bodySkin": 6246
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Inspected native, enlarged resting-hand detail and 150/48px circles. Angular chevron headband, high ponytail, cuffed front locks, teal cheek scales and narrowed chartreuse eyes match slot 7; forehead has additional stylized teal scales. Two horn roots and one coherent leaf-clothed torso, two continuous arms. Resting hand shows four long fingers with overlapping inner palm against chest; fifth digit is not visible, so a fully exposed five-tip verification is not claimed. Head remains readable at 48px. First generation retained."
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ export const CLASS_AVATARS = CLASS_DATA.filter(c => c.profileAvatars).flatMap(c 
   classId: c.id,
   gender,
   headSlot,
+  isNew: c.id === 'bellaphone' || headSlot === Math.max(...AVATAR_HEAD_SLOTS),
   url: `${import.meta.env.BASE_URL}avatars/classes/v1/${c.id}${headSlot === 1 ? '' : `-look-${headSlot}`}-${gender === 'male' ? 'm' : 'f'}.webp`,
 }))))
 

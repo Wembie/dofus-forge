@@ -322,7 +322,7 @@ describe('AccountPage', () => {
     expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(GALLERY_PAGE)
     // Plain selectors from here: a role query names every card on each pass (slow under load)
     for (let more; (more = document.querySelector<HTMLButtonElement>('.appearance-more > button'));) fireEvent.click(more)
-    expect(document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect')).toHaveLength(266)
+    expect(document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect')).toHaveLength(280)
     expect(updateProfile).not.toHaveBeenCalled()
   })
 })

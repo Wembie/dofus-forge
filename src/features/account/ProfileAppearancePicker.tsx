@@ -39,7 +39,6 @@ type Props = Appearance & {
   onChange: (appearance: Appearance) => void
 }
 
-const newestHead = Math.max(...AVATAR_HEAD_SLOTS)
 // Cards rendered at first and per step: drawing all ~280 portraits at once took over a second
 // to open the gallery on a phone-speed CPU, and the catalog grows with every release
 export const GALLERY_PAGE = 36
@@ -80,7 +79,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
   const query = normalizeSearch(queries[tab].trim())
   const filteredAvatars = CLASS_AVATARS.filter(a => (classId === 'all' || a.classId === classId)
     && (gender === 'all' || a.gender === gender) && (head === 'all' || String(a.headSlot) === head)
-    && (!onlyNew || a.headSlot === newestHead) && normalizeSearch(className(a.classId)).includes(query))
+    && (!onlyNew || a.isNew) && normalizeSearch(className(a.classId)).includes(query))
   const filteredBanners = PROFILE_BANNERS.filter(b => (category === 'all' || b.category === category)
     && (!onlyNew || b.isNew) && normalizeSearch(bannerLabel(b)).includes(query))
   const eligibleFor = (slug: string) => {
@@ -314,7 +313,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                         <article className={'appearance-art-card' + (draft.avatar === a.url ? ' is-selected' : '')} key={a.url}>
                           <button type="button" className="appearance-art-inspect" onClick={() => inspect({ kind: 'avatars', art: a })} aria-label={t('account_avatar_view', { class: className(a.classId), gender: t('account_avatar_gender_look', { gender: t(`gender_${a.gender}`), number: a.headSlot }) })} ref={node => { if (node) buttons.current.set(a.url, node); else buttons.current.delete(a.url) }}>
                             <img src={a.url} alt="" width={512} height={512} loading="lazy" decoding="async" />
-                            {a.headSlot === newestHead && <span className="appearance-new-badge">{t('appearance_new_badge')}</span>}
+                            {a.isNew && <span className="appearance-new-badge">{t('appearance_new_badge')}</span>}
                           </button>
                           <label className="appearance-art-choice"><input type="radio" name={`${id}-avatar`} value={a.url} checked={draft.avatar === a.url && !draft.exclusiveAvatarSlug} onChange={() => setDraft(d => ({ ...d, avatar: a.url, exclusiveAvatarSlug: null }))} aria-label={avatarLabel(a)} /><span><strong>{className(a.classId)}</strong><small>{t('account_avatar_gender_look', { gender: t(`gender_${a.gender}`), number: a.headSlot })}</small></span></label>
                         </article>

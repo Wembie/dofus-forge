@@ -1,11 +1,29 @@
 # Retratos de perfil de Forge
 
-Colección original de fan art de las 19 clases de Dofus, basada en los modelos reales del cliente. Los primeros siete rostros/peinados tienen versiones masculinas y femeninas: **266 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
+Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Los primeros siete rostros/peinados tienen versiones masculinas y femeninas: **280 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
 
 - [Progreso por clase, sexo y modelo](PROGRESS.md): lista completa con casillas de los rostros hechos y pendientes; los trajes alternativos van al final.
-- [Inventario del juego](game-looks.json): 600 rostros/peinados y 76 cuerpos de creación, incluidos los 38 trajes habituales y los 38 alternativos reservados para después.
+- [Inventario del juego](game-looks.json): 620 rostros/peinados y 78 cuerpos de creación, incluidos los 40 trajes habituales y los 38 alternativos reservados para después.
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
+
+## Belíade / Bellaphone — Forge 0.4.51 — 2026-12-13
+
+14 primeras generaciones nuevas: hombre y mujer de los rostros **1–7**, con traje habitual y los modelos exactos del cliente oficial **DOFUS 3.8.4.8**, raza **21**. Cada imagen tiene prompt, pose, referencias con hashes, IDs de cabeza/cuerpo y observación individual ampliada y en círculos de 150/48 px. Se conserva la primera generación para revisión del usuario, sin retoques automáticos. [Registro de revisión](bellaphone-review.json).
+
+![Belíade: siete rostros masculinos y femeninos](bellaphone-preview.webp)
+
+**Observaciones pendientes de elección del usuario:** los hombres de los rostros 2 y 3 presentan formas doradas que pueden sugerir un tercer cuerno. En el hombre del rostro 7, la mano queda parcialmente recortada y no permite comprobar todos los dedos. Las demás observaciones de encuadre y oclusión de manos están registradas por imagen; la revisión no equivale a una aprobación del usuario. Los 266 retratos anteriores conservan sus archivos y registros.
+
+La colección queda en **280/620 rostros terminados, 340 pendientes**. Belíade tiene diez rostros por género en este cliente: quedan el **8, 9 y 10**, con ambos sexos, para las próximas tandas. Solo tiene el traje habitual disponible en los datos de creación; los 38 trajes alternativos históricos siguen mapeados para después. No se regeneran los inventarios antiguos con el cliente nuevo.
+
+PNG nativos inmutables: `temp/profile-avatars/masters/v1/bellaphone[-look-<n>]-<m|f>.png`. WebP de 512 × 512 px: `public/avatars/classes/v1/`. El original es cuadrado y el círculo se aplica en la interfaz. Las rutas del primer rostro no llevan `look-1`.
+
+Aplicar [la migración aditiva de Belíade](../../../supabase/migrations/20261213220000_profile_bellaphone_heads.sql) antes del despliegue. Inserta solo estas 14 rutas autorizadas; no cambia perfiles, permisos ni banners. No se ejecutó SQL alojado.
+
+Para continuar únicamente esta clase, usar `python scripts/extract-avatar-looks.py --class bellaphone --export-head <n>`; la extracción usa el catálogo generado y conserva los registros de las otras clases.
+
+Validación: **1.085 pruebas** de Vitest y `pnpm build` correctos, sin avisos de Vite; catálogo oficial de 20 clases verificado. **385 comprobaciones SQL** en PostgreSQL local desechable (PGlite): repetición de la migración, rutas seleccionables, conservación de perfiles/permisos y rechazo de URLs externas. Navegador: carga y zoom de las 14 imágenes, filtros de rostro/género/Novedades, aplicación explícita y anchos de 320/390 px sin desbordamiento. La extracción dirigida conserva intactos los 38 registros históricos del inventario. Los resultados visuales siguen pendientes de elección del usuario.
 
 ## Rostro 7 — Forge 0.4.26 — 2026-11-26
 
