@@ -53,12 +53,23 @@ describe('ForgeGuidePage', () => {
     for (const a of open) expect(a.getAttribute('href')).toMatch(/\?forge=1$/)
   })
 
-  it('lists the other optimizers as safe external links, each with its own icon or its initial', () => {
+  it('explains how to compare fairly in three steps before the tools', () => {
     renderGuide()
-    const group = screen.getByRole('group', { name: 'forgeguide_compare_label' })
+    const steps = screen.getByRole('list', { name: 'forgeguide_compare_how_title' })
+    expect([...steps.querySelectorAll('li')].map(li => li.textContent)).toEqual(
+      [1, 2, 3].map(n => `forgeguide_compare_how_${n}_titleforgeguide_compare_how_${n}_body`),
+    )
+    const tools = screen.getByRole('list', { name: 'forgeguide_compare_label' })
+    expect(steps.compareDocumentPosition(tools) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('lists the other optimizers as safe external links, each with its own icon or its initial and its domain', () => {
+    renderGuide()
+    const group = screen.getByRole('list', { name: 'forgeguide_compare_label' })
     const links = [...group.querySelectorAll('a')]
     expect(links.map(a => a.getAttribute('href'))).toEqual(OTHER_TOOLS.map(t => t.url))
-    expect(links.map(a => a.textContent)).toContain('RoxxSolverforgeguide_compare_new_tab')
+    expect(links.map(a => a.textContent)).toContain('RoxxSolverroxxsolver.comforgeguide_compare_new_tab')
+    expect(links.map(a => a.querySelector('small')?.textContent)).toContain('dofustoolkit.net')
     for (const a of links) {
       expect(a.getAttribute('href')).toMatch(/^https:\/\//)
       expect(a.getAttribute('target')).toBe('_blank')

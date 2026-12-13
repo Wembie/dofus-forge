@@ -59,23 +59,35 @@ export function ForgeGuidePage() {
             <p className="rd-lead">{t(`forgeguide_${s.id}_intro`)}</p>
             {s.layout === 'links' ? (
               <>
-                <div className="rd-tools" role="group" aria-labelledby="forgeguide-compare-label">
-                  <b id="forgeguide-compare-label">{t('forgeguide_compare_label')}</b>
-                  <ul>
-                    {OTHER_TOOLS.map(tool => (
-                      <li key={tool.url}>
-                        <a href={tool.url} target="_blank" rel="noopener noreferrer">
+                <h3 className="rd-sub" id="forgeguide-compare-how">{t('forgeguide_compare_how_title')}</h3>
+                <ol className="rd-fair" aria-labelledby="forgeguide-compare-how">
+                  {[1, 2, 3].map(n => (
+                    <li key={n}>
+                      <b>{t(`forgeguide_compare_how_${n}_title`)}</b>
+                      <span>{t(`forgeguide_compare_how_${n}_body`)}</span>
+                    </li>
+                  ))}
+                </ol>
+                <h3 className="rd-sub" id="forgeguide-compare-label">{t('forgeguide_compare_label')}</h3>
+                <ul className="rd-tools" aria-labelledby="forgeguide-compare-label">
+                  {OTHER_TOOLS.map(tool => (
+                    <li key={tool.url}>
+                      <a href={tool.url} target="_blank" rel="noopener noreferrer">
+                        <span className="rd-tools-mark" aria-hidden="true">
                           {tool.icon
-                            ? <img src={`/brand/tools/${tool.icon}.png`} width={18} height={18} alt="" loading="lazy" decoding="async" />
-                            : <span className="rd-tools-initial" aria-hidden="true">{tool.name[0]}</span>}
+                            ? <img src={`/brand/tools/${tool.icon}.png`} width={24} height={24} alt="" loading="lazy" decoding="async" />
+                            : tool.name[0]}
+                        </span>
+                        <span className="rd-tools-name">
                           {tool.name}
-                          <ExternalLink size={13} aria-hidden="true" />
-                          <span className="sr-only">{t('forgeguide_compare_new_tab')}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                          <small>{new URL(tool.url).hostname.replace(/^www\./, '')}</small>
+                        </span>
+                        <ExternalLink className="rd-tools-go" size={14} aria-hidden="true" />
+                        <span className="sr-only">{t('forgeguide_compare_new_tab')}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
                 <p className="rd-lead">{t('forgeguide_compare_outro')}</p>
               </>
             ) : s.layout === 'faq' ? (
