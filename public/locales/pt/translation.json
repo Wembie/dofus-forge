@@ -856,6 +856,8 @@
   "character_motion_idle": "Parado",
   "character_motion_walk": "Andar",
   "character_motion_run": "Correr",
+  "character_motion_combat": "Postura de combate",
+  "character_motion_enter": "Entrada em combate",
   "optimizer_group_damage": "Dano",
   "optimizer_group_res": "Resistências",
   "optimizer_sub_fixed": "Fixo",

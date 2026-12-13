@@ -8,6 +8,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 ## [0.4.51] · 2026-12-13
 - New Year 2027 brings exclusive Bakara and Percedal portraits, two new scenic banners and a Midnight frame with 2027 engraved on it. Claim one portrait and one banner independently on December 31 and January 1 (UTC), and keep your rewards permanently
 - Fourteen new Bellaphone profile portraits: male and female versions of faces 1 through 7, with the usual outfit and the Forge ink-and-watercolor style. Find all of them under New in the profile style gallery
+- Bellaphone now has its own animated 3D character model in La Forjadora and the build view, matching every other class, instead of the flat fallback
+- Two new poses previewable per class: the battle-entrance transition and the combat stance (en garde), selectable independently alongside idle, walk and run
+- Character asset pipeline (looks, gear, animations) can now be resynced with one command after a game patch, and a scheduled task checks for new Dofus client versions automatically
 
 ## [0.4.50] · 2026-12-13
 - Sign in or create your account with Google: "Continue with Google" sits at the top of the sign-in window. The first time, you choose the username other players will see; it is never taken from your email. If you already have an account with that email, Google signs you into it and your name stays the same

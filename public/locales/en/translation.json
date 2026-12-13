@@ -856,6 +856,8 @@
   "character_motion_idle": "Stand still",
   "character_motion_walk": "Walk",
   "character_motion_run": "Run",
+  "character_motion_combat": "Combat stance",
+  "character_motion_enter": "Combat entrance",
   "optimizer_group_damage": "Damage",
   "optimizer_group_res": "Resistances",
   "optimizer_sub_fixed": "Flat",
