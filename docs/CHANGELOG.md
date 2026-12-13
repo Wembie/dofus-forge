@@ -11,6 +11,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 - Bellaphone now has its own animated 3D character model in La Forjadora and the build view, matching every other class, instead of the flat fallback
 - Two new poses previewable per class: the battle-entrance transition and the combat stance (en garde), selectable independently alongside idle, walk and run
 - Character asset pipeline (looks, gear, animations) can now be resynced with one command after a game patch, and a scheduled task checks for new Dofus client versions automatically
+- Fixed a bug where a single class failing to load its 3D model (as Bellaphone briefly did) would silently drop every other class to its flat portrait too, until the page was reloaded
 
 ## [0.4.50] · 2026-12-13
 - Sign in or create your account with Google: "Continue with Google" sits at the top of the sign-in window. The first time, you choose the username other players will see; it is never taken from your email. If you already have an account with that email, Google signs you into it and your name stays the same

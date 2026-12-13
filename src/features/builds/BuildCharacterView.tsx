@@ -48,7 +48,7 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
 }) {
   const { t } = useTranslation()
   const [hovered, setHovered] = useState<Hovered | null>(null)
-  const characterStage = useCharacterStage()
+  const characterStage = useCharacterStage(stage ? `${stage.breed}-${stage.gender}` : undefined)
   const narrow = useNarrow()
   const showStage = Boolean(stage) && characterStage.show
   const companionId = snapshot.e[ALL_SLOTS.indexOf('companion')] ?? undefined
