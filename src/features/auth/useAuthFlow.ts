@@ -5,7 +5,7 @@ import { LEGAL_DOCS, type LegalDoc } from './legal.ts'
 import { USERNAME_RE, PASSWORD_MIN_LENGTH, passwordGaps } from './authRules.ts'
 
 export type AuthMode = 'signin' | 'signup' | 'forgot'
-export type AuthServices = Pick<ReturnType<typeof useAuthStore.getState>, 'signIn' | 'signUp' | 'requestPasswordReset'>
+export type AuthServices = Pick<ReturnType<typeof useAuthStore.getState>, 'signIn' | 'signUp' | 'requestPasswordReset' | 'signInWithGoogle'>
 
 /** Shared access flow. A preview can inject local services without replacing the account store. */
 export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
@@ -62,5 +62,20 @@ export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
       if (mine === request.current) { submitting.current = false; setBusy(false) }
     }
   }
-  return { mode, email, setEmail, password, setPassword, username, setUsername, busy, error, signedUp, resetSent, captchaToken, setCaptchaToken, turnstileKey, accepted, setAccepted, legalOk, switchMode, close, submit }
+  /** Hands off to Google's page. On success the browser leaves, so the form stays busy until then. */
+  async function google() {
+    if (submitting.current) return
+    const mine = ++request.current
+    submitting.current = true; setBusy(true); setError(null)
+    try {
+      const { error: err } = await (services ?? useAuthStore.getState()).signInWithGoogle()
+      if (mine !== request.current || !err) return
+      setError(err)
+    } catch {
+      if (mine !== request.current) return
+      setError(t('auth_connection_error'))
+    }
+    submitting.current = false; setBusy(false)
+  }
+  return { mode, email, setEmail, password, setPassword, username, setUsername, busy, error, signedUp, resetSent, captchaToken, setCaptchaToken, turnstileKey, accepted, setAccepted, legalOk, switchMode, close, submit, google }
 }
