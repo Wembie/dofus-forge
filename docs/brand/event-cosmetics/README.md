@@ -1,4 +1,10 @@
-# Cosméticos de eventos — Navidad 2026
+# Cosméticos de eventos
+
+## Año Nuevo 2027 · 0.4.51
+
+Bakara y Tristepin, dos retratos, dos escenarios propios y el marco Medianoche con **2027 grabado**. Una elección independiente de retrato y banner más marco común, durante todo el 31 de diciembre y el 1 de enero en UTC. Campaña publicada y programada mediante el mismo gestor; el popup se abre cuando empieza el evento. [Arte, ventana y migración](new-year-2027/README.md).
+
+## Navidad 2026 · 0.4.40
 
 Entrega **0.4.40** con seis commits por tema, integrados en `dev` por indicación del usuario. El PR de entrega va de `dev` a `main`; no se hace push directo ni fusión automática a `main`. Esta tarea no aplicó SQL al servicio alojado.
 

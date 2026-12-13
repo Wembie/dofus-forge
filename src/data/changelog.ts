@@ -10,6 +10,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.51', date: '2026-12-13', notes: [
+    "New Year 2027 brings exclusive Bakara and Percedal portraits, two new scenic banners and a Midnight frame with 2027 engraved on it. Claim one portrait and one banner independently on December 31 and January 1 (UTC), and keep your rewards permanently",
     "Fourteen new Bellaphone profile portraits: male and female versions of faces 1 through 7, with the usual outfit and the Forge ink-and-watercolor style. Find all of them under New in the profile style gallery",
   ] },
   { version: '0.4.50', date: '2026-12-13', notes: [

@@ -1,0 +1,140 @@
+{
+  "campaign": {
+    "slug": "new_year_2027",
+    "revision": 0,
+    "title": {
+      "es": "Año Nuevo 2027",
+      "en": "New Year 2027",
+      "fr": "Nouvel An 2027",
+      "pt": "Ano Novo 2027"
+    },
+    "description": {
+      "es": "Despide el año con Bakara y Tristepin. Elige un retrato y un banner por separado y recibe el marco Medianoche. Tus recompensas serán tuyas para siempre.",
+      "en": "Welcome the new year with Bakara and Percedal. Choose one portrait and one banner independently and receive the Midnight frame. Your rewards are yours to keep.",
+      "fr": "Fêtez la nouvelle année avec Bakara et Tristepin. Choisissez séparément un portrait et une bannière et recevez le cadre Minuit. Vos récompenses restent à vous.",
+      "pt": "Celebre o Ano Novo com Bakara e Tristepin. Escolha um retrato e um banner separadamente e receba a moldura Meia-noite. Suas recompensas ficam com você para sempre."
+    },
+    "starts_at": "2026-12-31T00:00:00Z",
+    "ends_at": "2027-01-02T00:00:00Z",
+    "status": "published",
+    "popup_mode": "auto",
+    "audience": "everyone",
+    "recipients": [],
+    "groups": [
+      {
+        "slug": "avatar",
+        "title": {
+          "es": "Elige un retrato",
+          "en": "Choose one portrait",
+          "fr": "Choisissez un portrait",
+          "pt": "Escolha um retrato"
+        },
+        "mode": "one",
+        "items": [
+          "bakara_new_year_2027_avatar",
+          "tristepin_new_year_2027_avatar"
+        ]
+      },
+      {
+        "slug": "banner",
+        "title": {
+          "es": "Elige un banner",
+          "en": "Choose one banner",
+          "fr": "Choisissez une bannière",
+          "pt": "Escolha um banner"
+        },
+        "mode": "one",
+        "items": [
+          "bakara_new_year_2027_banner",
+          "tristepin_new_year_2027_banner"
+        ]
+      },
+      {
+        "slug": "included",
+        "title": {
+          "es": "Incluido con tu elección",
+          "en": "Included with your choice",
+          "fr": "Inclus avec votre choix",
+          "pt": "Incluído com sua escolha"
+        },
+        "mode": "all",
+        "items": [
+          "frame_new_year_2027"
+        ]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "bakara_new_year_2027_avatar",
+      "kind": "avatar",
+      "appearance_slug": "bakara_new_year_2027",
+      "asset_path": "/avatars/exclusive/v1/bakara-new-year-2027.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "name_i18n": {
+        "es": "Bakara · Año Nuevo 2027",
+        "en": "Bakara · New Year 2027",
+        "fr": "Bakara · Nouvel An 2027",
+        "pt": "Bakara · Ano Novo 2027"
+      }
+    },
+    {
+      "id": "bakara_new_year_2027_banner",
+      "kind": "banner",
+      "appearance_slug": "bakara_new_year_2027",
+      "asset_path": "/banners/exclusive/v1/bakara-new-year-2027.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "name_i18n": {
+        "es": "Bakara · Año Nuevo 2027",
+        "en": "Bakara · New Year 2027",
+        "fr": "Bakara · Nouvel An 2027",
+        "pt": "Bakara · Ano Novo 2027"
+      }
+    },
+    {
+      "id": "tristepin_new_year_2027_avatar",
+      "kind": "avatar",
+      "appearance_slug": "tristepin_new_year_2027",
+      "asset_path": "/avatars/exclusive/v1/tristepin-new-year-2027.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "name_i18n": {
+        "es": "Tristepin · Año Nuevo 2027",
+        "en": "Percedal · New Year 2027",
+        "fr": "Tristepin · Nouvel An 2027",
+        "pt": "Tristepin · Ano Novo 2027"
+      }
+    },
+    {
+      "id": "tristepin_new_year_2027_banner",
+      "kind": "banner",
+      "appearance_slug": "tristepin_new_year_2027",
+      "asset_path": "/banners/exclusive/v1/tristepin-new-year-2027.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "name_i18n": {
+        "es": "Tristepin · Año Nuevo 2027",
+        "en": "Percedal · New Year 2027",
+        "fr": "Tristepin · Nouvel An 2027",
+        "pt": "Tristepin · Ano Novo 2027"
+      }
+    },
+    {
+      "id": "frame_new_year_2027",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-new-year-2027.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Medianoche · Año Nuevo 2027",
+        "en": "Midnight · New Year 2027",
+        "fr": "Minuit · Nouvel An 2027",
+        "pt": "Meia-noite · Ano Novo 2027"
+      }
+    }
+  ]
+}

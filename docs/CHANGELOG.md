@@ -6,6 +6,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 ---
 
 ## [0.4.51] · 2026-12-13
+- New Year 2027 brings exclusive Bakara and Percedal portraits, two new scenic banners and a Midnight frame with 2027 engraved on it. Claim one portrait and one banner independently on December 31 and January 1 (UTC), and keep your rewards permanently
 - Fourteen new Bellaphone profile portraits: male and female versions of faces 1 through 7, with the usual outfit and the Forge ink-and-watercolor style. Find all of them under New in the profile style gallery
 
 ## [0.4.50] · 2026-12-13
