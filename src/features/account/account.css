@@ -439,7 +439,8 @@
   max-width: 420px;
   margin: 0;
 }
-.account-empty a {
+/* Plain links only: a .site-primary button keeps its own dark-on-accent colors. */
+.account-empty a:not(.site-primary) {
   color: var(--accent);
   text-decoration: none;
 }

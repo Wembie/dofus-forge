@@ -12,6 +12,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 - The forge guide explains how La Forjadora works inside (Rust compiled to WebAssembly, how it searches and scores a build, the final polish and the bench it is held to) and links to 14 other community optimizers, with their logos, so you can compare results
 - The site's text no longer uses long dashes: sentences read as plain sentences in all four languages, and page titles end in "| Dofus Forge"
 - Security updates for the site's routing and build tools
+- The "Explore builds" button on a profile that doesn't exist is readable again: its text had the same color as the button
 
 ## [0.4.48] · 2026-12-11
 - On phones, the item search and the sets catalogue scroll as a whole: with the filters open, the search and filters move out of the way so the results get the screen, instead of a thin strip at the bottom
