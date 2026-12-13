@@ -17,6 +17,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Two new poses previewable per class: the battle-entrance transition and the combat stance (en garde), selectable independently alongside idle, walk and run",
     "Character asset pipeline (looks, gear, animations) can now be resynced with one command after a game patch, and a scheduled task checks for new Dofus client versions automatically",
     "Fixed a bug where a single class failing to load its 3D model (as Bellaphone briefly did) would silently drop every other class to its flat portrait too, until the page was reloaded",
+    "Each class now shows its own faint crest behind its character in La Forjadora and the build view (crossed arrows for Cra, a dragon for Belíade, and so on)",
   ] },
   { version: '0.4.50', date: '2026-12-13', notes: [
     "Sign in or create your account with Google: \"Continue with Google\" sits at the top of the sign-in window. The first time, you choose the username other players will see; it is never taken from your email. If you already have an account with that email, Google signs you into it and your name stays the same",

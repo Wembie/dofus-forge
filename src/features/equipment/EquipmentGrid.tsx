@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef, useEffect, useSyncExternalStore, lazy, Suspense } from 'react'
+import { useState, useMemo, useCallback, useRef, useEffect, useSyncExternalStore, lazy, Suspense, type CSSProperties } from 'react'
 import { ArrowLeftRight, Pin, X } from 'lucide-react'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { createPortal } from 'react-dom'
@@ -330,7 +330,8 @@ function CharacterCenter({ compact }: { compact: boolean }) {
   return (
     <div className="workshop-character" style={{ width }}>
       <div className="workshop-figure" style={{ minHeight: height + 28 }}>
-        <div className="workshop-arch" aria-hidden="true" />
+        <div className="workshop-arch" aria-hidden="true"
+          style={info ? ({ '--logo': `url(${info.logoUrl})` } as CSSProperties) : undefined} />
         {stage.show && info ? (
           <Suspense fallback={<div style={{ width, height: height + 28 }} />}>
             <CharacterStage breed={info.breed} gender={gender} companion={companion} gear={gear}

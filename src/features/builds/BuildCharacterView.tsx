@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from 'react'
+import { useEffect, useState, lazy, Suspense, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SlotId, BuildSnapshot } from '@/store/buildStore.ts'
 import { ALL_SLOTS } from '@/store/buildStore.ts'
@@ -6,6 +6,7 @@ import { SlotIcon } from '@/ui'
 import { ItemHoverTooltip } from '@/features/equipment/ItemHoverTooltip.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { useCharacterStage } from '@/components/useCharacterStage.ts'
+import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
 
@@ -89,6 +90,7 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
   const worn = [...LEFT, ...RIGHT, ...DOFUS].filter(slot => itemFor(slot)).length
   const sidekick = itemFor('sidekick')
   const portraitImage = <img className="detail-stage-portrait" src={portrait} alt={classLabel} />
+  const logoUrl = stage ? CLASS_DATA.find(c => c.breed === stage.breed)?.logoUrl : undefined
 
   return (
     <section className="detail-gear" aria-labelledby="detail-gear-title">
@@ -98,7 +100,7 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
       </div>
       <div className="detail-stage-grid">
         <div className="detail-slots">{LEFT.map(tile)}</div>
-        <div className="detail-stage">
+        <div className="detail-stage" style={logoUrl ? ({ '--logo': `url(${logoUrl})` } as CSSProperties) : undefined}>
           {showStage && stage ? (
             <Suspense fallback={portraitImage}>
               <CharacterStage
