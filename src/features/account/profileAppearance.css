@@ -30,6 +30,11 @@
 .appearance-header p { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 0; }
 .appearance-body { display: grid; grid-template-columns: minmax(0, 1fr) 286px; min-height: 0; flex: 1; }
 .appearance-library { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The search, filters and tabs above the gallery can take most of the window (a laptop, or any phone):
+   the whole library scrolls as one block instead of the gallery alone, with the tabs sticky on top */
+.appearance-library { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: stable; }
+.appearance-library > .appearance-tabs { position: sticky; top: 0; z-index: 2; background: var(--surface-panel); }
+.appearance-library > .appearance-gallery, .appearance-library > .appearance-inspection { flex: none; min-height: auto; overflow: visible; }
 .appearance-tabs { display: flex; flex-shrink: 0; padding: 0 24px; gap: 24px; border-bottom: 1px solid var(--line); }
 .appearance-tabs > button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 10px 2px; background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; font-size: 13px; font-weight: 600; }
 .appearance-tabs > button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
@@ -111,10 +116,7 @@
 @media (max-width: 760px) {
   .appearance-workspace { height: min(850px, calc(94dvh - 50px)); }
   .appearance-body { display: flex; flex-direction: column; }
-  /* On phones the filters would pin the gallery to a sliver: the whole library scrolls instead, tabs stay on top */
-  .appearance-library { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  .appearance-library > .appearance-tabs { position: sticky; top: 0; z-index: 2; background: var(--surface-panel); }
-  .appearance-library > .appearance-gallery, .appearance-library > .appearance-inspection { flex: none; min-height: auto; overflow: visible; }
+  .appearance-library { flex: 1; }
   .appearance-header { padding: 14px 16px; }
   .appearance-header h3 { font-size: 25px; }
   .appearance-header .appearance-eyebrow, .appearance-header p { display: none; }
