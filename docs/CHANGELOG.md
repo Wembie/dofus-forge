@@ -8,6 +8,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 ## [0.4.50] · 2026-12-13
 - Sign in or create your account with Google: "Continue with Google" sits at the top of the sign-in window. The first time, you choose the username other players will see; it is never taken from your email. If you already have an account with that email, Google signs you into it and your name stays the same
 - The Privacy Policy now says what Google sends when you sign in with Google (your email, name and profile picture; the name and picture are not shown on your profile). Signed-in accounts are asked to accept the updated policy once
+- The profile style gallery scrolls as a whole on computers too: on a laptop-sized window the search and filters filled the space and only a thin strip of portraits could scroll
 
 ## [0.4.49] · 2026-12-12
 - Sharing a public profile link (/u/name) now shows a preview card in Discord, WhatsApp and other apps, like a shared build does: the profile's banner, its portrait in its frame, name, rank, bio, public builds, likes received, followers and best streak. The link's title and description use the profile's name and bio

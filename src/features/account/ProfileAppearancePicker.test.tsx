@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import '@/test/i18n.ts'
@@ -74,7 +76,7 @@ describe('ProfileAppearancePicker — exclusives filter', () => {
 describe('ProfileAppearancePicker — scrolling', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  // CSS is not loaded in jsdom: stub the gallery's overflow the way each breakpoint sets it
+  // CSS is not loaded in jsdom: stub the gallery's overflow (visible: the library scrolls; auto: the gallery does)
   const frames: FrameRequestCallback[] = []
 
   function mount(galleryOverflow: 'auto' | 'visible') {
@@ -98,7 +100,7 @@ describe('ProfileAppearancePicker — scrolling', () => {
     act(() => { for (const cb of frames.splice(0)) cb(0) })
   }
 
-  it('on phones the whole library scrolls: opening a portrait starts at its top and going back restores the spot', () => {
+  it('when the whole library scrolls, opening a portrait starts at its top and going back restores the spot', () => {
     const { library } = mount('visible')
     inspectAndReturn(library)
     expect(library.scrollTop).toBe(800)
@@ -107,11 +109,24 @@ describe('ProfileAppearancePicker — scrolling', () => {
     expect(library.scrollTop).toBe(0)
   })
 
-  it('on wider screens only the gallery scrolls and keeps its position across an inspection', () => {
+  it('if the gallery is its own scroller, it keeps its position across an inspection', () => {
     const { library, gallery } = mount('auto')
     inspectAndReturn(gallery())
     expect(gallery().scrollTop).toBe(800)
     expect(library.scrollTop).toBe(0)
+  })
+})
+
+describe('ProfileAppearancePicker — scroll layout', () => {
+  // The filters above the gallery fill most of a laptop window too (not only a phone): the whole
+  // library must scroll at every width, outside any media query.
+  const css = readFileSync(join(__dirname, 'profileAppearance.css'), 'utf8')
+  const outsideMedia = css.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+
+  it('scrolls the whole library at every width, with the tabs on top and the gallery in its flow', () => {
+    expect(outsideMedia).toMatch(/\.appearance-library\s*\{[^}]*overflow-y:\s*auto/)
+    expect(outsideMedia).toMatch(/\.appearance-library > \.appearance-tabs\s*\{[^}]*position:\s*sticky/)
+    expect(outsideMedia).toMatch(/\.appearance-library > \.appearance-gallery, \.appearance-library > \.appearance-inspection\s*\{[^}]*overflow:\s*visible/)
   })
 })
 
