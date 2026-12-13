@@ -326,3 +326,16 @@ describe('AccountPage', () => {
     expect(updateProfile).not.toHaveBeenCalled()
   })
 })
+
+describe('account empty states', () => {
+  // ".account-empty a" outranks ".site-primary", and painted the "Explore
+  // builds" button's text in the accent color on its own accent background
+  // (profile not found). Plain links only.
+  it('keeps the accent link color off the primary buttons inside an empty state', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const css = readFileSync(join(__dirname, '..', '..', 'features', 'account', 'account.css'), 'utf8')
+    expect(css).not.toMatch(/\.account-empty a\s*[,{]/)
+    expect(css).toMatch(/\.account-empty a:not\(\.site-primary\)\s*\{[^}]*color:\s*var\(--accent\)/)
+  })
+})

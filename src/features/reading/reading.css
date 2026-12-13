@@ -384,64 +384,127 @@
   color: var(--accent);
 }
 /* Forge guide: other optimizers, one external link each. */
-.rd-tools {
-  margin: 14px 0;
-  padding: 14px 16px;
-  border: 1px dashed var(--line);
-  border-radius: 6px;
+/* Forge guide, "compare": how to compare fairly, then the other tools. */
+.rd-sub {
+  margin: 26px 0 12px;
+  font: 600 18px Alegreya;
+  color: var(--text);
 }
-.rd-tools b {
-  display: block;
-  margin-bottom: 10px;
-  font: 600 11px "IBM Plex Mono";
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-}
-.rd-tools ul {
+.rd-fair {
+  counter-reset: fair;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.rd-fair li {
+  counter-increment: fair;
+  position: relative;
+  padding: 14px 16px 14px 52px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 6px 6px 0;
+  line-height: 1.55;
+}
+.rd-fair li::before {
+  content: counter(fair);
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font: 600 13px "IBM Plex Mono";
+}
+.rd-fair b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.rd-fair span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.rd-tools {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
 }
 .rd-tools a {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 12px;
+  gap: 12px;
+  height: 100%;
+  min-height: 64px;
+  padding: 10px 34px 10px 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--surface);
-  color: inherit;
-  font-size: 14px;
+  color: var(--text);
   text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
 }
 .rd-tools a:hover {
   border-color: var(--accent);
+  transform: translateY(-1px);
 }
 .rd-tools a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.rd-tools a svg {
-  color: var(--muted);
-}
-.rd-tools img,
-.rd-tools-initial {
-  width: 18px;
-  height: 18px;
+.rd-tools-mark {
   flex: none;
-  border-radius: 4px;
-}
-.rd-tools-initial {
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
+  border-radius: 8px;
   background: var(--stage);
-  font: 600 11px "IBM Plex Mono";
+  border: 1px solid var(--line);
+  font: 600 16px Alegreya;
+  color: var(--accent);
+}
+.rd-tools-mark img {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+.rd-tools-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+.rd-tools-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 12px "IBM Plex Mono";
   color: var(--muted);
+}
+.rd-tools-go {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--muted);
+}
+.rd-tools a:hover .rd-tools-go {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-tools a { transition: none; }
+  .rd-tools a:hover { transform: none; }
 }
 
 .rd-faq details {
