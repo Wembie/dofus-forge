@@ -13580,10 +13580,10 @@
       "pose": "Determined over-the-shoulder glance toward viewer right, torso angled away left but one coherent shoulder pair and ribcage; a few loose hair strands lifted by a breeze, restrained confident smile, hands below frame.",
       "prompt": "Use case: illustration-story. Create ONE original FAN ART PROFILE PORTRAIT for Dofus Forge: FEMALE BELLAPHONE / BELIADE, the actual DOFUS class breed 21. IMAGE 1 is the approved COLLECTION ART TECHNIQUE AND NORMAL BUST SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the exact target head from two angles; IMAGE 4 is the same whole game model for usual costume and species. Official installed client DOFUS 3.8.4.8, face/hairstyle slot 6, head id 686, head texture 6253, default body id 129, texture 6246. Preserve this precise selected face/hairstyle and outfit, not an earlier face.\nIDENTITY: Pale light sage/lime-green skin, vivid emerald/mint-green hair, long pointed ears, two small ridged ochre-gold dragon horns. Humanoid face, NOT cat or human tan skin. Teal dragon scales along outer arms and forearms. Long loose green hair, large rounded curled front locks around cheeks and broad pointed fan-like back lengths. No headband, no gold cuffs or crest. Wide teal scale-shaped cheek patches beneath narrowed chartreuse eyes, arched intent brows. Default female costume: opaque dark olive strapless leaf-edged bodice with symmetrical antique-gold seed and curling motifs below bust, layered leaf dress; one modestly clothed coherent ribcage, no invented sleeves or shoulder straps.\nUNIQUE POSE AND EXPRESSION: Determined over-the-shoulder glance toward viewer right, torso angled away left but one coherent shoulder pair and ribcage; a few loose hair strands lifted by a breeze, restrained confident smile, hands below frame.\nFRAMING: same head-and-upper-torso bust size as image 1, not full body, not extreme face close-up. Head large near center; complete defining hairstyle and horns within square with top breathing room. Natural shoulders and torso continue to bottom and side rectangular edges. Fully painted SQUARE original, no circular or oval cutout, no medallion, no vignette framing. Readable inside a centered 48px and 150px circle when the app crops it later. The square illustration itself has NO circle. One character, no other people, no weapons or invented props.\nSTYLE: original expressive French fantasy comic fan drawing in confident varied-width tapered brush-pen black ink, selective rough graphite and hatching, charming hand-drawn asymmetry and economical forms. Matte hand-placed loose watercolor fills with little paper gaps and natural pigment boundaries, rich but understated original game colors. Warm off-white paper and one restrained irregular desaturated sage/blue-green watercolor wash. Follow approved illustration, not a polished generic fantasy render: no photorealism, 3D, airbrushing, plastic gloss, cinematic glow, rim light, artificial grunge overlay or perfect vector shapes. No text, labels, signature, logo, watermark, border, collage or multiple views.\nANATOMY REQUIREMENTS: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. Exactly two continuous arms, one natural torso and pair of shoulders. Four fingers plus one thumb when a humanlike hand is fully exposed; thumb naturally rooted on the proper side of the palm. No detached or superimposed digits. Keep the first generation of this new composition for user review.\nHEAD CONSTRUCTION: exactly TWO anatomical gold horns TOTAL, rooted at left and right temples. No extra third gold spike at crown, behind hair or top center. The multiple game-reference views show the SAME pair, not different extra horns. Hair is entirely GREEN. Only female head 5 also has its explicitly referenced decorative leaf crest, a separate costume ornament; all other heads have no crown ornament beyond their listed headband/hair cuffs.",
       "asset": "public/avatars/classes/v1/bellaphone-look-6-f.webp",
-      "master": "temp/profile-avatars/masters/v1/bellaphone-look-6-f.png",
-      "sha256": "97351bab7e18a8320ac597a6b6acc8d8aa3405a75768a7193b080b1c5e21185e",
-      "bytes": 58138,
-      "masterSha256": "f2d7744759b4ab99b402967f1c3c63219a650c5a54d08cd450f41440fc6f335f",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-6-f-back-fix-20261213.png",
+      "sha256": "bad9a2a155b6353e31b0674199f71816f9fadca69fdf8ec1f7e624b606a9622b",
+      "bytes": 52534,
+      "masterSha256": "cef2b11f54ab184128129ac14507e05be8d1511bdb475d0ca439bb8788e8fbbb",
       "masterWidth": 1254,
       "masterHeight": 1254,
       "generator": "Built-in image_gen",
@@ -13594,8 +13594,115 @@
         "fullSizeInspected": true,
         "circularCropInspected": true,
         "gameReferencesInspected": true,
-        "note": "Native square and both circle sizes inspected against exact model. Long loose fan-like green hair, rounded front locks, teal cheek patches and narrowed chartreuse eyes retained without headband/cuffs. Two horn roots and two arms; near shoulder and far upper arm trace to the same single torso, hands outside frame. Twisted bodice is stylized but no extra breast or separate ribcage seen. Over-shoulder composition differs from earlier front busts, face remains clear at 48px. First generation retained."
-      }
+        "markedRegionInspected": true,
+        "rearGameReferencesInspected": true,
+        "note": "User marked a breast-shaped bulge and curved underbust seam on the back. The original review missed this defect. Inspected official rear facings 5/6 and front identity before editing; inspected the edited native portrait, exact marked-region enlargement and 150/48px circles. Back now reads as one flat fitted olive panel following a single scapula/ribcage and waist, with no cup-shaped back volume or horizontal underbust seam. Gold waist motifs remain flat ornament, consistent with rear game views. Face, sixth hairstyle, two horns, cheek scales, over-shoulder pose and ordinary bust framing preserved. Two continuous arms, hands remain below crop. No duplicated torso or back breast seen in the corrected region. User-requested correction, not an automatic regeneration of the collection."
+      },
+      "originalGeneration": {
+        "key": "bellaphone-look-6-f",
+        "classId": "bellaphone",
+        "className": "Belíade",
+        "gender": "female",
+        "gameLook": {
+          "headSlot": 6,
+          "headId": 686,
+          "headSkin": 6253,
+          "bodySlot": 1,
+          "bodyId": 129,
+          "bodySkin": 6246
+        },
+        "sourceClientVersion": "3.8.4.8",
+        "referenceImages": [
+          "public/avatars/classes/v1/iop-m.webp",
+          "temp/profile-avatars/bellaphone/references/bellaphone-look-6-f-1.png",
+          "temp/profile-avatars/bellaphone/references/bellaphone-look-6-f-2.png",
+          "temp/profile-avatars/bellaphone/references/bellaphone-look-6-f-full.png"
+        ],
+        "referenceHashes": {
+          "public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "temp/profile-avatars/bellaphone/references/bellaphone-look-6-f-1.png": "3f460354bfccf4b5c0f7825e33db9df0465aa85140a8852d94f351f6b8c04a04",
+          "temp/profile-avatars/bellaphone/references/bellaphone-look-6-f-2.png": "479e1f5d72ff4ced4d6bc001884fb3d0ac3d25cb1e958b20a08e451ed658d7db",
+          "temp/profile-avatars/bellaphone/references/bellaphone-look-6-f-full.png": "7925e4de5221eb6b03c882fab2660c6ca2a156a74dbd7d4d728de56a84eda60e"
+        },
+        "referenceRoles": [
+          "approved collection technique and bust scale only",
+          "exact target head, angle 1",
+          "exact target head, angle 2",
+          "same complete game model, species and default outfit"
+        ],
+        "identityNotes": "Pale light sage/lime-green skin, vivid emerald/mint-green hair, long pointed ears, two small ridged ochre-gold dragon horns. Humanoid face, NOT cat or human tan skin. Teal dragon scales along outer arms and forearms. Long loose green hair, large rounded curled front locks around cheeks and broad pointed fan-like back lengths. No headband, no gold cuffs or crest. Wide teal scale-shaped cheek patches beneath narrowed chartreuse eyes, arched intent brows. Default female costume: opaque dark olive strapless leaf-edged bodice with symmetrical antique-gold seed and curling motifs below bust, layered leaf dress; one modestly clothed coherent ribcage, no invented sleeves or shoulder straps.",
+        "pose": "Determined over-the-shoulder glance toward viewer right, torso angled away left but one coherent shoulder pair and ribcage; a few loose hair strands lifted by a breeze, restrained confident smile, hands below frame.",
+        "prompt": "Use case: illustration-story. Create ONE original FAN ART PROFILE PORTRAIT for Dofus Forge: FEMALE BELLAPHONE / BELIADE, the actual DOFUS class breed 21. IMAGE 1 is the approved COLLECTION ART TECHNIQUE AND NORMAL BUST SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the exact target head from two angles; IMAGE 4 is the same whole game model for usual costume and species. Official installed client DOFUS 3.8.4.8, face/hairstyle slot 6, head id 686, head texture 6253, default body id 129, texture 6246. Preserve this precise selected face/hairstyle and outfit, not an earlier face.\nIDENTITY: Pale light sage/lime-green skin, vivid emerald/mint-green hair, long pointed ears, two small ridged ochre-gold dragon horns. Humanoid face, NOT cat or human tan skin. Teal dragon scales along outer arms and forearms. Long loose green hair, large rounded curled front locks around cheeks and broad pointed fan-like back lengths. No headband, no gold cuffs or crest. Wide teal scale-shaped cheek patches beneath narrowed chartreuse eyes, arched intent brows. Default female costume: opaque dark olive strapless leaf-edged bodice with symmetrical antique-gold seed and curling motifs below bust, layered leaf dress; one modestly clothed coherent ribcage, no invented sleeves or shoulder straps.\nUNIQUE POSE AND EXPRESSION: Determined over-the-shoulder glance toward viewer right, torso angled away left but one coherent shoulder pair and ribcage; a few loose hair strands lifted by a breeze, restrained confident smile, hands below frame.\nFRAMING: same head-and-upper-torso bust size as image 1, not full body, not extreme face close-up. Head large near center; complete defining hairstyle and horns within square with top breathing room. Natural shoulders and torso continue to bottom and side rectangular edges. Fully painted SQUARE original, no circular or oval cutout, no medallion, no vignette framing. Readable inside a centered 48px and 150px circle when the app crops it later. The square illustration itself has NO circle. One character, no other people, no weapons or invented props.\nSTYLE: original expressive French fantasy comic fan drawing in confident varied-width tapered brush-pen black ink, selective rough graphite and hatching, charming hand-drawn asymmetry and economical forms. Matte hand-placed loose watercolor fills with little paper gaps and natural pigment boundaries, rich but understated original game colors. Warm off-white paper and one restrained irregular desaturated sage/blue-green watercolor wash. Follow approved illustration, not a polished generic fantasy render: no photorealism, 3D, airbrushing, plastic gloss, cinematic glow, rim light, artificial grunge overlay or perfect vector shapes. No text, labels, signature, logo, watermark, border, collage or multiple views.\nANATOMY REQUIREMENTS: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. Exactly two continuous arms, one natural torso and pair of shoulders. Four fingers plus one thumb when a humanlike hand is fully exposed; thumb naturally rooted on the proper side of the palm. No detached or superimposed digits. Keep the first generation of this new composition for user review.\nHEAD CONSTRUCTION: exactly TWO anatomical gold horns TOTAL, rooted at left and right temples. No extra third gold spike at crown, behind hair or top center. The multiple game-reference views show the SAME pair, not different extra horns. Hair is entirely GREEN. Only female head 5 also has its explicitly referenced decorative leaf crest, a separate costume ornament; all other heads have no crown ornament beyond their listed headband/hair cuffs.",
+        "asset": "public/avatars/classes/v1/bellaphone-look-6-f.webp",
+        "master": "temp/profile-avatars/masters/v1/bellaphone-look-6-f.png",
+        "sha256": "97351bab7e18a8320ac597a6b6acc8d8aa3405a75768a7193b080b1c5e21185e",
+        "bytes": 58138,
+        "masterSha256": "f2d7744759b4ab99b402967f1c3c63219a650c5a54d08cd450f41440fc6f335f",
+        "masterWidth": 1254,
+        "masterHeight": 1254,
+        "generator": "Built-in image_gen",
+        "generationAttempt": 1,
+        "userReviewPending": true,
+        "anatomyReview": {
+          "reviewedOn": "2026-12-13",
+          "fullSizeInspected": true,
+          "circularCropInspected": true,
+          "gameReferencesInspected": true,
+          "note": "Native square and both circle sizes inspected against exact model. Long loose fan-like green hair, rounded front locks, teal cheek patches and narrowed chartreuse eyes retained without headband/cuffs. Two horn roots and two arms; near shoulder and far upper arm trace to the same single torso, hands outside frame. Twisted bodice is stylized but no extra breast or separate ribcage seen. Over-shoulder composition differs from earlier front busts, face remains clear at 48px. First generation retained."
+        },
+        "webArchive": "docs/brand/profile-avatars/archive/bellaphone-look-6-f-before-back-fix.webp"
+      },
+      "correctionHistory": [
+        {
+          "date": "2026-12-13",
+          "userRequest": "2026-12-13: female Bellaphone head 6, user marks strange back/bodice region",
+          "generator": "Built-in image_gen",
+          "editAttempt": 1,
+          "prompt": "Use case: image-edit. Make ONE tightly LOCALIZED ANATOMY/CLOTHING CORRECTION to IMAGE 1, the existing Dofus Forge female BELLAPHONE/BELIADE head-6 avatar. IMAGE 1 is the EDIT TARGET, not just a style reference. IMAGE 2 is a crop identifying the exact USER-MARKED DEFECT on her BACK beneath the nearer shoulder. IMAGE 3 shows the actual SAME game head and usual outfit FROM BEHIND at facings 5 and 6; IMAGE 4 shows the exact same game identity from the front. References 3/4 are identity/outfit checks ONLY: do not replace the illustrated pose with a static game-model pose.\nTHE DEFECT: the olive garment on the visible BACK, to the viewer LEFT of the nearer scaled upper arm, has a rounded bulging cup and curved underbust seam. It reads as an EXTRA BREAST on her back, or a second front torso. This exact rounded bulge and its dark curved lower rim are WRONG. The character is glancing back over her shoulder, so that surface is her BACK/SIDE RIBCAGE, not another frontal bust.\nREQUIRED LOCAL FIX: redraw only this garment/back region as a single FLAT, softly fitted olive-green back panel following one coherent shoulder blade, side ribcage and tapering waist. Remove the breast-shaped dome, cup shading, bulging lower silhouette and curved under-breast seam from the back. Use simple restrained vertical or oblique fabric shading, WITHOUT a rounded cup, horizontal boob crease or a second chest. The green cloth should wrap naturally around one torso, with a modest leaf-edged upper hem appropriate to the actual usual dress. Keep the existing gold waist motifs as flat painted ornament on the cloth; the rear game render confirms gold waist ornament continues around the costume. Do not reinterpret the gold motifs as anatomical volume. Only the small genuine FRONT/SIDE bust on the far viewer-right side beyond the nearer arm may retain its natural front-facing volume. Trace the neckline/underarm/waist connections so it clearly reads as ONE back, ONE ribcage and ONE front chest.\nPRESERVE: the exact original head-6 face, narrowed chartreuse eyes, teal cheek scales, slight smile, long mint-green hairstyle and all its curls, exactly two gold horns, pointed ears, pale green skin, scaled arms, over-shoulder pose, head angle, shoulder and arm positions, ordinary collection bust distance, square framing, background wash, warm paper and existing ink/watercolor technique. Do not zoom, recenter or reframe the character. Do not hide the defect behind new hair, a cape, a new arm or a new prop: actually correct the specified back/cloth shape. Hands remain naturally outside the original crop. Preserve the other areas as closely as possible; no new pose or whole-portrait redesign.\nMEDIUM: same confident varied-weight brush-pen/graphite contours and selective hatching, matte hand-placed loose watercolor, paper gaps and original green/olive/gold palette. No polished airbrush, 3D, plastic, glow, synthetic grunge or vector-perfect shading. Opaque square illustration with torso naturally continuing through the rectangular bottom edge. No baked circle, oval, border, medallion, text, watermark, signature, labels, collage or extra views.\nANATOMY REVIEW: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. Exactly two continuous arms from one pair of shoulders, a SINGLE coherent torso and no breast-shaped form on the back. Inspect the exact marked clothing region, not just the face or hands. Keep all identifying character traits and the chosen original illustration.",
+          "referenceImages": [
+            "temp/profile-avatars/masters/v1/bellaphone-look-6-f.png",
+            "temp/profile-avatars/bellaphone-look-6-f-fix/references/marked-back.png",
+            "temp/profile-avatars/bellaphone-look-6-f-fix/references/game-back-board.png",
+            "temp/profile-avatars/bellaphone/references/bellaphone-look-6-f-identity.png"
+          ],
+          "referenceRoles": [
+            "Existing full portrait EDIT TARGET",
+            "Exact user-marked back/clothing defect, location only",
+            "Actual default outfit from rear angles 5/6",
+            "Exact head-6 game identity and usual outfit, front/three-quarter"
+          ],
+          "referenceHashes": {
+            "temp/profile-avatars/masters/v1/bellaphone-look-6-f.png": "f2d7744759b4ab99b402967f1c3c63219a650c5a54d08cd450f41440fc6f335f",
+            "temp/profile-avatars/bellaphone-look-6-f-fix/references/marked-back.png": "734641cde3a02510ea11ddf96abdf990a6827396a6e1f3481bcc4de43d03d3b7",
+            "temp/profile-avatars/bellaphone-look-6-f-fix/references/game-back-board.png": "d07289e079f9b317b875057b68758b23623f877a4813f394ab7955f630015a93",
+            "temp/profile-avatars/bellaphone/references/bellaphone-look-6-f-identity.png": "641dc8b32f7034652456532ca3b9c154f56824af683d3dd5f8aeeab005cefb36"
+          },
+          "previousAssetSha256": "97351bab7e18a8320ac597a6b6acc8d8aa3405a75768a7193b080b1c5e21185e",
+          "previousMaster": "temp/profile-avatars/masters/v1/bellaphone-look-6-f.png",
+          "previousMasterSha256": "f2d7744759b4ab99b402967f1c3c63219a650c5a54d08cd450f41440fc6f335f",
+          "previousWebArchive": "docs/brand/profile-avatars/archive/bellaphone-look-6-f-before-back-fix.webp",
+          "previousReview": {
+            "reviewedOn": "2026-12-13",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "note": "Native square and both circle sizes inspected against exact model. Long loose fan-like green hair, rounded front locks, teal cheek patches and narrowed chartreuse eyes retained without headband/cuffs. Two horn roots and two arms; near shoulder and far upper arm trace to the same single torso, hands outside frame. Twisted bodice is stylized but no extra breast or separate ribcage seen. Over-shoulder composition differs from earlier front busts, face remains clear at 48px. First generation retained."
+          },
+          "master": "temp/profile-avatars/masters/v1/bellaphone-look-6-f-back-fix-20261213.png",
+          "masterSha256": "cef2b11f54ab184128129ac14507e05be8d1511bdb475d0ca439bb8788e8fbbb",
+          "generatedImageFile": "exec-6f5f5bce-9e63-440b-a09d-df51c47a859f.png",
+          "sha256": "bad9a2a155b6353e31b0674199f71816f9fadca69fdf8ec1f7e624b606a9622b",
+          "anatomyReview": {
+            "reviewedOn": "2026-12-13",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "markedRegionInspected": true,
+            "rearGameReferencesInspected": true,
+            "note": "User marked a breast-shaped bulge and curved underbust seam on the back. The original review missed this defect. Inspected official rear facings 5/6 and front identity before editing; inspected the edited native portrait, exact marked-region enlargement and 150/48px circles. Back now reads as one flat fitted olive panel following a single scapula/ribcage and waist, with no cup-shaped back volume or horizontal underbust seam. Gold waist motifs remain flat ornament, consistent with rear game views. Face, sixth hairstyle, two horns, cheek scales, over-shoulder pose and ordinary bust framing preserved. Two continuous arms, hands remain below crop. No duplicated torso or back breast seen in the corrected region. User-requested correction, not an automatic regeneration of the collection."
+          }
+        }
+      ]
     },
     {
       "key": "bellaphone-look-7-m",

@@ -1,6 +1,6 @@
 {
   "reviewedOn": "2026-12-13",
-  "scope": "Only the 14 first-generation Bellaphone portraits. Not a new audit of the existing 266 portraits.",
+  "scope": "The 14 Bellaphone portraits, including the user-requested female head-6 back correction. Not a new audit of the previous 266 portraits.",
   "sourceClientVersion": "3.8.4.8",
   "breed": 21,
   "headSlots": [
@@ -260,9 +260,9 @@
     },
     {
       "asset": "public/avatars/classes/v1/bellaphone-look-6-f.webp",
-      "sha256": "97351bab7e18a8320ac597a6b6acc8d8aa3405a75768a7193b080b1c5e21185e",
-      "master": "temp/profile-avatars/masters/v1/bellaphone-look-6-f.png",
-      "masterSha256": "f2d7744759b4ab99b402967f1c3c63219a650c5a54d08cd450f41440fc6f335f",
+      "sha256": "bad9a2a155b6353e31b0674199f71816f9fadca69fdf8ec1f7e624b606a9622b",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-6-f-back-fix-20261213.png",
+      "masterSha256": "cef2b11f54ab184128129ac14507e05be8d1511bdb475d0ca439bb8788e8fbbb",
       "gender": "female",
       "gameLook": {
         "headSlot": 6,
@@ -277,7 +277,22 @@
         "fullSizeInspected": true,
         "circularCropInspected": true,
         "gameReferencesInspected": true,
+        "markedRegionInspected": true,
+        "rearGameReferencesInspected": true,
+        "note": "User marked a breast-shaped bulge and curved underbust seam on the back. The original review missed this defect. Inspected official rear facings 5/6 and front identity before editing; inspected the edited native portrait, exact marked-region enlargement and 150/48px circles. Back now reads as one flat fitted olive panel following a single scapula/ribcage and waist, with no cup-shaped back volume or horizontal underbust seam. Gold waist motifs remain flat ornament, consistent with rear game views. Face, sixth hairstyle, two horns, cheek scales, over-shoulder pose and ordinary bust framing preserved. Two continuous arms, hands remain below crop. No duplicated torso or back breast seen in the corrected region. User-requested correction, not an automatic regeneration of the collection."
+      },
+      "previousReview": {
+        "reviewedOn": "2026-12-13",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
         "note": "Native square and both circle sizes inspected against exact model. Long loose fan-like green hair, rounded front locks, teal cheek patches and narrowed chartreuse eyes retained without headband/cuffs. Two horn roots and two arms; near shoulder and far upper arm trace to the same single torso, hands outside frame. Twisted bodice is stylized but no extra breast or separate ribcage seen. Over-shoulder composition differs from earlier front busts, face remains clear at 48px. First generation retained."
+      },
+      "correction": {
+        "date": "2026-12-13",
+        "webArchive": "docs/brand/profile-avatars/archive/bellaphone-look-6-f-before-back-fix.webp",
+        "previousSha256": "97351bab7e18a8320ac597a6b6acc8d8aa3405a75768a7193b080b1c5e21185e",
+        "exactPrompt": "manifest.json: correctionHistory"
       }
     },
     {

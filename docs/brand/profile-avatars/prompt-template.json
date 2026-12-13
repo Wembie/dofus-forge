@@ -74,7 +74,8 @@
     "Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds.",
     "Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy.",
     "For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP.",
-    "When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction."
+    "When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction.",
+    "For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing."
   ],
   "selectionPolicy": "Keep the FIRST generation for each future image. Finish the batch for user review; edit only the specific images requested by the user. Preserve the established collection framing."
 }

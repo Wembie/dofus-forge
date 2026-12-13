@@ -13,6 +13,10 @@ Colección original de fan art de las 20 clases de Dofus, basada en los modelos 
 
 ![Belíade: siete rostros masculinos y femeninos](bellaphone-preview.webp)
 
+**Corrección solicitada del rostro 6 femenino (0.4.51):** se eliminó el volumen y la costura curva del vestido que parecían un pecho en la espalda. La tela sigue ahora un único dorso y cintura, conservando la cara, el sexto peinado, la pose y el encuadre. Se contrastaron también las vistas traseras 5/6 del traje real y se revisaron la zona marcada ampliada y los círculos de 150/48 px. La revisión original no detectó el defecto; queda conservada junto al PNG inicial, [el WebP anterior](archive/bellaphone-look-6-f-before-back-fix.webp), el prompt exacto de edición y los hashes en `correctionHistory` del manifiesto. Los otros 279 retratos mantienen sus archivos. La corrección usa la misma ruta autorizada y no requiere otra migración.
+
+![Belíade mujer 6: espalda antes y después](bellaphone-look-6-f-back-review.webp)
+
 **Observaciones pendientes de elección del usuario:** los hombres de los rostros 2 y 3 presentan formas doradas que pueden sugerir un tercer cuerno. En el hombre del rostro 7, la mano queda parcialmente recortada y no permite comprobar todos los dedos. Las demás observaciones de encuadre y oclusión de manos están registradas por imagen; la revisión no equivale a una aprobación del usuario. Los 266 retratos anteriores conservan sus archivos y registros.
 
 La colección queda en **280/620 rostros terminados, 340 pendientes**. Belíade tiene diez rostros por género en este cliente: quedan el **8, 9 y 10**, con ambos sexos, para las próximas tandas. Solo tiene el traje habitual disponible en los datos de creación; los 38 trajes alternativos históricos siguen mapeados para después. No se regeneran los inventarios antiguos con el cliente nuevo.
