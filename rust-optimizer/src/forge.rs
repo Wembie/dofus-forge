@@ -2637,6 +2637,30 @@ impl Forge {
         island.pop.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
     }
 
+    // `g` with every "Set bonus < 2" trophy (outside `keep`) traded for the
+    // best loose item of its slot, when it wears any. A trophy worn with one
+    // set blocks a second: the piece that would complete it breaks the
+    // trophy's condition, so no single swap gets past the trophy. None when
+    // there is no trophy to let go.
+    fn without_trophies(&self, g: &[i32; NSLOT], keep: usize) -> Option<[i32; NSLOT]> {
+        let trophy = |item: i32| item >= 0 && self.items[item as usize].conds.iter().any(|c| matches!(c.kind, CondKind::ActiveSets));
+        let mut out = *g;
+        let mut freed = false;
+        for &s in &self.free_slots {
+            if s == keep || !trophy(out[s]) {
+                continue;
+            }
+            out[s] = -1;
+            freed = true;
+            for &item in &self.short_pools[s] {
+                if self.items[item as usize].conds.is_empty() && self.try_place(&mut out, s, item) {
+                    break;
+                }
+            }
+        }
+        (freed && self.valid(&out)).then_some(out)
+    }
+
     // Single-slot steepest ascent until no swap helps or time runs out.
     fn ascend(&self, mut current: Individual, full: bool, deadline: f64, now: &dyn Fn() -> f64) -> Individual {
         loop {
@@ -2657,7 +2681,12 @@ impl Forge {
                     if !self.valid(&g) {
                         continue;
                     }
-                    let cand = self.make_from(g, Some((&rest, s)));
+                    let mut cand = self.make_from(g, Some((&rest, s)));
+                    if cand.score <= TIER_CONDITION && cand.score > TIER_ILLEGAL {
+                        if let Some(freed) = self.without_trophies(&g, s) {
+                            cand = self.make(freed);
+                        }
+                    }
                     if cand.score > best.score + 1e-9 {
                         best = cand;
                     }
@@ -4518,6 +4547,42 @@ mod tests {
         assert!(f.evaluate(&g).conditions_ok, "a lone piece of a second set grants no bonus");
         g[3] = 3;
         assert!(!f.evaluate(&g).conditions_ok, "two active sets");
+    }
+
+    // A trophy worn with one set: completing a second set breaks its
+    // condition, so the swap is tried with the trophy traded for a loose
+    // Dofus, and the polish gets past it.
+    #[test]
+    fn the_polish_lets_a_trophy_go_to_complete_a_second_set() {
+        let set = |id: i64, a: i64, b: i64, bonus: i64| {
+            let mut bonuses = HashMap::new();
+            bonuses.insert("2".to_string(), vec![effect("Vitality", bonus)]);
+            CatalogSet { ankama_id: id, items: vec![a, b], bonuses, dofus_id: None }
+        };
+        let mut items = vec![
+            item(1, "hat", Some(9), vec![]),
+            item(2, "cape", Some(9), vec![]),
+            item(3, "amulet", Some(8), vec![]),
+            item(4, "belt", Some(8), vec![]),
+            with_conditions(item(5, "dofus", None, vec![effect("Vitality", 100)]), &[("Set bonus", "<", 2)]),
+            item(6, "dofus", None, vec![effect("Vitality", 50)]),
+        ];
+        items.iter_mut().for_each(|it| it.level = 1);
+        let f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "cape", "amulet", "belt", "dofus1"]), items, vec![set(9, 1, 2, 50), set(8, 3, 4, 500)], base(1), 1);
+        let id = |a: i64| f.items.iter().position(|it| it.ankama_id == a).unwrap() as i32;
+        let slot = |name: &str| ALL_SLOTS.iter().position(|s| *s == name).unwrap();
+        let mut g = f.fixed;
+        g[slot("hat")] = id(1);
+        g[slot("cape")] = id(2);
+        g[slot("amulet")] = id(3);
+        g[slot("dofus1")] = id(5);
+        let trapped = f.make(g);
+        let mut blocked = g;
+        blocked[slot("belt")] = id(4);
+        assert!(!f.evaluate(&blocked).conditions_ok, "the belt alone breaks the trophy");
+        let out = f.ascend(trapped, true, f64::INFINITY, &|| 0.0);
+        assert!(out.score > trapped.score);
+        assert_eq!((out.genes[slot("belt")], out.genes[slot("dofus1")]), (id(4), id(6)));
     }
 
     // An item worn for its condition only (boots with the MP a required
