@@ -269,8 +269,6 @@ impl std::hash::BuildHasher for IdentityBuild {
 pub const HALL_SIZE: usize = 10;
 /// Best distinct pieces of the hall the final polish starts from.
 const POLISH_STARTS: usize = 3;
-// Candidates per slot for the final two-slot moves.
-const POLISH_PAIR_POOL: usize = 12;
 
 fn obtainable(item: &CatalogItem) -> bool {
     if [6894, 6895, 7913, 9031, 34569].contains(&item.identity_id.unwrap_or(item.ankama_id)) {
@@ -2772,78 +2770,10 @@ impl Forge {
     /// It only ever replaces a piece with a better one, so the result is never
     /// worse than the temper's, and a swap the deadline left untried (a
     /// trophy for a Dofus) is not missed.
-    /// The set-family seeds (alloys) the tempering deadline never reached are
-    /// polished as well. Then, from the best result, two kinds of moves a single swap cannot
-    /// make: each top-ranked set worn whole, and every pair of slots changed
-    /// together over the head of their short pools, each followed by a full
-    /// re-polish. Only a strictly better build is ever kept.
     pub fn polish(&mut self) {
-        let never = || 0.0;
         let starts: Vec<Individual> = self.hall.iter().take(POLISH_STARTS).copied().collect();
-        let mut polished: Vec<Individual> = starts.into_iter().map(|ind| self.ascend(ind, true, f64::INFINITY, &never)).collect();
-        // Alloys (set families) the tempering deadline left unpolished get
-        // their attempt too; the best few are polished over the whole pools.
-        let mut extra: Vec<Individual> = self.alloy_pool[self.alloy_cursor.min(self.alloy_pool.len())..].iter().map(|&g| self.ascend(self.make(g), false, f64::INFINITY, &never)).collect();
-        extra.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
-        extra.truncate(POLISH_STARTS);
-        polished.extend(extra.into_iter().map(|ind| self.ascend(ind, true, f64::INFINITY, &never)));
-        let Some(mut best) = polished.iter().chain(self.hall.iter()).copied().max_by(|a, b| a.score.partial_cmp(&b.score).unwrap()) else {
-            return;
-        };
-        loop {
-            let mut improved = false;
-            for &st in self.set_rank.iter().take(SET_SWAP_SETS) {
-                for g in self.set_placements(&best.genes, st) {
-                    let cand = self.ascend(self.make(g), false, f64::INFINITY, &never);
-                    if cand.score > best.score + 1e-9 {
-                        best = self.ascend(cand, true, f64::INFINITY, &never);
-                        improved = true;
-                    }
-                }
-            }
-            if let Some(cand) = self.pair_move(&best) {
-                best = self.ascend(cand, true, f64::INFINITY, &never);
-                improved = true;
-            }
-            if !improved {
-                break;
-            }
-        }
-        polished.push(best);
+        let polished: Vec<Individual> = starts.into_iter().map(|ind| self.ascend(ind, true, f64::INFINITY, &|| 0.0)).collect();
         self.merge_into_hall(polished);
-    }
-
-    // Best strictly better build reached by changing two free slots at once
-    // over the first POLISH_PAIR_POOL candidates of their short pools.
-    fn pair_move(&self, current: &Individual) -> Option<Individual> {
-        let mut best = *current;
-        for (k, &a) in self.free_slots.iter().enumerate() {
-            for &b in &self.free_slots[k + 1..] {
-                for &ia in std::iter::once(&-1).chain(self.short_pools[a].iter().take(POLISH_PAIR_POOL)) {
-                    if ia == current.genes[a] {
-                        continue;
-                    }
-                    let mut ga = current.genes;
-                    ga[a] = ia;
-                    let rest = self.worn(&ga, b);
-                    for &ib in std::iter::once(&-1).chain(self.short_pools[b].iter().take(POLISH_PAIR_POOL)) {
-                        if ib == current.genes[b] {
-                            continue;
-                        }
-                        let mut g = ga;
-                        g[b] = ib;
-                        if !self.valid(&g) {
-                            continue;
-                        }
-                        let cand = self.make_from(g, Some((&rest, b)));
-                        if cand.score > best.score + 1e-9 {
-                            best = cand;
-                        }
-                    }
-                }
-            }
-        }
-        (best.hash != current.hash).then_some(best)
     }
 
     /// Scores a given build exactly as the search would (points, exos and
@@ -3933,34 +3863,6 @@ mod tests {
             tick.get()
         };
         f.temper(5000.0, &now);
-        assert_eq!(get_stat(&f.results()[0].stats, "vitality"), 520);
-    }
-
-    #[test]
-    fn polish_escapes_a_two_slot_trap_without_tempering() {
-        let mut items = vec![
-            item(1, "hat", Some(5), vec![effect("Vitality", 10)]),
-            item(2, "cape", Some(5), vec![effect("Vitality", 10)]),
-            item(3, "hat", None, vec![effect("Vitality", 60)]),
-            item(4, "cape", None, vec![effect("Vitality", 60)]),
-        ];
-        items.iter_mut().for_each(|it| it.level = 1);
-        let mut bonuses = HashMap::new();
-        bonuses.insert("2".to_string(), vec![effect("Vitality", 500)]);
-        let sets = vec![CatalogSet { ankama_id: 5, items: vec![1, 2], bonuses, dofus_id: None }];
-        let mut cfg = config(vec![cond("vitality", 0, 1)], &["hat", "cape"]);
-        cfg.islands = 1;
-        let mut f = Forge::new(cfg, items, sets, base(1), 4);
-        let mut g = f.fixed;
-        g[0] = 2;
-        g[1] = 3;
-        let loose = f.make(g);
-        let paired = f.pair_move(&loose).expect("the set pair beats the loose pair");
-        assert!(paired.score > loose.score);
-        f.set_rank.clear();
-        f.hall = vec![loose];
-        f.polish();
-        assert!(f.best_score() >= loose.score);
         assert_eq!(get_stat(&f.results()[0].stats, "vitality"), 520);
     }
 

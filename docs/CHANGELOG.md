@@ -7,7 +7,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ## [0.4.52] · 2026-12-14
 - Corrected the ninth-face hands for male Sadida, female Ouginak, male Masqueraider and male Feca: missing fingers are restored and the scroll grip no longer looks like six digits. Their faces, poses and framing are preserved
-- La Forjadora ends every run with a deeper polish that can only improve the result: each slot against all its candidates (a better trophy instead of a Dofus is no longer missed), the set families it had no time to try, whole sets worn on the best build and two pieces changed at once
+- La Forjadora ends every run by trying each slot against all its candidates, not just the shortlist: a better piece one swap away (a trophy instead of a Dofus) is no longer missed, and the result can only improve
 - Forty more profile portraits add the ninth face and hairstyle for all 20 classes, male and female. Eighth and ninth faces share this release and appear under New; previous portraits remain available
 - La Forjadora: a minimum with purity 0 now has to be met too (it just earns nothing past it). Before, a build that missed it could rank above one that met everything
 - La Forjadora: a strict cap set below its own minimum is no longer raised behind your back. The row warns that no build can meet both, and the cap is kept
