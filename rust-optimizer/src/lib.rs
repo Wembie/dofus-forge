@@ -63,6 +63,14 @@ impl WasmForge {
         to_js(&self.inner.report())
     }
 
+    /// The run's last step: the final temper, then the polish of every slot
+    /// against its whole pool (never lowers a build), then the final report.
+    pub fn finish(&mut self, budget_ms: f64) -> Result<JsValue, JsValue> {
+        self.inner.temper(budget_ms, &js_sys::Date::now);
+        self.inner.polish();
+        to_js(&self.inner.report())
+    }
+
     /// Bellows: fresh material for every island but the best one.
     pub fn stoke(&mut self) {
         self.inner.stoke();

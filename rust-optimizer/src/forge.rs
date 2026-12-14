@@ -267,6 +267,8 @@ impl std::hash::BuildHasher for IdentityBuild {
     }
 }
 pub const HALL_SIZE: usize = 10;
+/// Best distinct pieces of the hall the final polish starts from.
+const POLISH_STARTS: usize = 3;
 
 fn obtainable(item: &CatalogItem) -> bool {
     if [6894, 6895, 7913, 9031, 34569].contains(&item.identity_id.unwrap_or(item.ankama_id)) {
@@ -2762,6 +2764,18 @@ impl Forge {
         self.merge_into_hall(found);
     }
 
+    /// Final polish, after the last temper: every free slot against its whole
+    /// candidate pool (tempering mostly uses the short pools, under a
+    /// deadline) until no single swap helps, from the best pieces of the hall.
+    /// It only ever replaces a piece with a better one, so the result is never
+    /// worse than the temper's, and a swap the deadline left untried (a
+    /// trophy for a Dofus) is not missed.
+    pub fn polish(&mut self) {
+        let starts: Vec<Individual> = self.hall.iter().take(POLISH_STARTS).copied().collect();
+        let polished: Vec<Individual> = starts.into_iter().map(|ind| self.ascend(ind, true, f64::INFINITY, &|| 0.0)).collect();
+        self.merge_into_hall(polished);
+    }
+
     /// Scores a given build exactly as the search would (points, exos and
     /// runes re-decided), and lists the items the search could never pick
     /// because they are missing from that slot's candidate pool.
@@ -3793,6 +3807,20 @@ mod tests {
         let r = &f.results()[0];
         assert_eq!(r.equipped.get("hat"), Some(&58));
         assert_eq!(r.equipped.get("cape"), Some(&59));
+    }
+
+    #[test]
+    fn polish_finds_a_swap_outside_the_short_pools_and_never_lowers_the_best() {
+        // 300 hats: far more than a short pool holds. A lone single-slot
+        // polish over the whole pool must reach the best one.
+        let items: Vec<CatalogItem> = (0..300).map(|i| item(i, "hat", None, vec![effect("Vitality", (i * 7919) % 1000)])).collect();
+        let best = (0..300).max_by_key(|i| (i * 7919) % 1000).unwrap();
+        let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat"]), items, vec![], base(1), 3);
+        run(&mut f, 1);
+        let before = f.best_score();
+        f.polish();
+        assert!(f.best_score() >= before);
+        assert_eq!(f.results()[0].equipped.get("hat"), Some(&best));
     }
 
     #[test]

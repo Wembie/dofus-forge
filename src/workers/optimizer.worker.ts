@@ -26,6 +26,7 @@ type Draco = { applied: DracoruneMap; sendVariants: boolean }
 type WasmForge = {
   step:      (budgetMs: number) => ForgeReport
   temper:    (budgetMs: number) => ForgeReport
+  finish:    (budgetMs: number) => ForgeReport
   stoke:     () => void
   emigrants: () => Equipped[]
   inject:    (builds: unknown) => void
@@ -134,7 +135,7 @@ async function handleMessage(msg: IncomingMessage) {
     running = false
     if (!forge) return
     try {
-      self.postMessage({ type: 'tempered', report: forge.temper(msg.temperMs) })
+      self.postMessage({ type: 'tempered', report: forge.finish(msg.temperMs) })
     } catch (err) {
       fail(err)
     }

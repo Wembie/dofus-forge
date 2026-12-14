@@ -220,7 +220,10 @@ fn run_seed(input: &Input, seed: u64) -> Value {
     let search_ms = started.elapsed().as_secs_f64() * 1000.0;
     std::thread::scope(|s| {
         for forge in forges.iter_mut() {
-            s.spawn(move || forge.temper(input.temper_ms, &simulated_clock(input.clock_step)));
+            s.spawn(move || {
+                forge.temper(input.temper_ms, &simulated_clock(input.clock_step));
+                forge.polish();
+            });
         }
     });
     let total_ms = started.elapsed().as_secs_f64() * 1000.0;

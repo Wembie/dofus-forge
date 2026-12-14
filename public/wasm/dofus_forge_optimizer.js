@@ -26,6 +26,19 @@ export class WasmForge {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
+     * The run's last step: the final temper, then the polish of every slot
+     * against its whole pool (never lowers a build), then the final report.
+     * @param {number} budget_ms
+     * @returns {any}
+     */
+    finish(budget_ms) {
+        const ret = wasm.wasmforge_finish(this.__wbg_ptr, budget_ms);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
      * @param {any} builds
      */
     inject(builds) {

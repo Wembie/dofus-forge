@@ -13,6 +13,7 @@ export class WasmForge {
   constructor(...args) { (globalThis.__forgeArgs ??= []).push(args) }
   step() { return { generation: 0, evaluations: 0, bestScore: 0, results: [] } }
   temper() { return { generation: 1, evaluations: 0, bestScore: 0, results: [] } }
+  finish() { return { generation: 1, evaluations: 0, bestScore: 0, results: [] } }
   stoke() {}
   emigrants() { return [] }
   inject() {}

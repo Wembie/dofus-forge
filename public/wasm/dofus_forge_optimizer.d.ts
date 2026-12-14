@@ -9,6 +9,11 @@ export class WasmForge {
     free(): void;
     [Symbol.dispose](): void;
     emigrants(): any;
+    /**
+     * The run's last step: the final temper, then the polish of every slot
+     * against its whole pool (never lowers a build), then the final report.
+     */
+    finish(budget_ms: number): any;
     inject(builds: any): void;
     constructor(config: any, items: any, sets: any, base: any, seed: number);
     /**
@@ -40,6 +45,7 @@ export interface InitOutput {
     readonly __wbg_wasmforge_free: (a: number, b: number) => void;
     readonly init_panic_hook: () => void;
     readonly wasmforge_emigrants: (a: number) => [number, number, number];
+    readonly wasmforge_finish: (a: number, b: number) => [number, number, number];
     readonly wasmforge_inject: (a: number, b: any) => void;
     readonly wasmforge_new: (a: any, b: any, c: any, d: any, e: number) => [number, number, number];
     readonly wasmforge_step: (a: number, b: number) => [number, number, number];
