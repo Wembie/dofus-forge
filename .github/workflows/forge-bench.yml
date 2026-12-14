@@ -240,10 +240,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # By name: a pattern matching one artifact unpacks it without its folder.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: runner-*
-          path: runners
+          name: runner-head
+          path: runners/runner-head
+
+      - if: needs.plan.outputs.base_cached != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: runner-base
+          path: runners/runner-base
 
       # Every shard splits by the same run's times, or none does.
       - name: Take the times that balance the shards
