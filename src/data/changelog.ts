@@ -9,6 +9,10 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.53', date: '2026-12-14', notes: [
+    "Forty new profile portraits add the tenth face and hairstyle for all 20 classes, male and female, bringing the gallery to 400. Preview this batch under New; earlier portraits remain available. Bellaphone now has all ten faces for both genders",
+    "The tenth female Steamer portrait has a corrected right hand: both crossed gloves show four long fingers over the opposite arm, with the thumbs behind. Its original artwork and edit prompt are preserved",
+  ] },
   { version: '0.4.52', date: '2026-12-14', notes: [
     "Corrected the ninth-face hands for male Sadida, female Ouginak, male Masqueraider and male Feca: missing fingers are restored and the scroll grip no longer looks like six digits. Their faces, poses and framing are preserved",
     'La Forjadora ends every run by trying each slot against all its candidates, not just the shortlist: a better piece one swap away (a trophy instead of a Dofus) is no longer missed, and the result can only improve',

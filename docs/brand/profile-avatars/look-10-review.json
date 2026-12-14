@@ -1,0 +1,1057 @@
+{
+  "reviewedOn": "2026-12-14",
+  "scope": "Only the 40 new tenth-head portraits; previous 360 records and files unchanged. Technical inspection is not user approval.",
+  "sourceClientVersion": "3.8.4.8",
+  "sourceTableSha256": {
+    "breeds": "1fb07171ea6dbe8818c32f4d2635e2210638e5dfaca295a29daafa056997c5c1",
+    "bodies": "2289580bbacd26dae6f6fa23b7f6bf94a7c6e00df2fd7dab88744dc0487dd3c6",
+    "heads": "d3b71de8f492424354d0a3d73dd1f168fedaa71cdea7dfcf30b35582628629f5"
+  },
+  "headSlots": [
+    10
+  ],
+  "selectionPolicy": "Keep the FIRST generation for each future image. Finish the batch for user review; edit only the specific images requested by the user. Preserve the established collection framing.",
+  "userReviewPending": true,
+  "previousPortraitsPreserved": 360,
+  "correctionsRequestedByUser": [
+    "foggernaut-look-10-f: right crossed hand corrected to four long fingers; both hands inspected independently"
+  ],
+  "observations": [
+    {
+      "asset": "public/avatars/classes/v1/cra-look-10-f.webp",
+      "note": "Native and both circular crops inspected. Three-point orange tail, oval olive clip and both orange cheek spirals match tenth references. Fist has four folded long finger contours plus one opposed thumb outside curl, continuous glove/wrist. Exactly two arms and coherent gold-edged top/chest. Crown margin is close but contained. First generation retained pending user review."
+    },
+    {
+      "asset": "public/avatars/classes/v1/ecaflip-look-10-f.webp",
+      "note": "Native and both circular crops inspected. Single high orange ponytail, broad teal front band, cheek freckles and amber-red eyes match tenth model. Two continuous furry arms angle toward hips, hands naturally outside lower crop; coherent single halter/chest. Framing observation: upper ponytail margin is very tight at square top edge. First generation retained for user review, no automatic reframing."
+    },
+    {
+      "asset": "public/avatars/classes/v1/enutrof-look-10-m.webp",
+      "note": "Native and both circles inspected. Tenth central ivory mohawk, bald sides and three gold-bound beard tufts match game model. Ledger grip has FOUR distinct long fingers on cover, thumb coherently behind opaque book, no extra flesh nub. Two arms and one tunic torso. Framing observation: tallest mohawk tip touches square top edge. First generation retained without automatic reframing, user review pending."
+    },
+    {
+      "asset": "public/avatars/classes/v1/iop-look-10-m.webp",
+      "note": "Native, enlarged V-hand detail and both circles inspected. Tenth red left-eye patch with white cross, high tied ponytail, crest and long cheek locks retained. OBSERVATION FOR USER: two raised and two folded long fingers are traceable, but thumb/root cannot be independently traced from this back-of-hand view; folded fingers overlap palm-side, do not claim all five fully readable. Two continuous arms and coherent tunic. First generation retained without automatic edit."
+    },
+    {
+      "asset": "public/avatars/classes/v1/iop-look-10-f.webp",
+      "note": "Native and both circles inspected. Tenth twin compact spiky ponytails, two red right-temple clips, pointed fringe and pale grey eyes retained. Right greeting palm clearly has FOUR long fingers and ONE opposed thumb with separate roots, continuous bracer/wrist. Two arms and coherent tunic chest. Framing observation: image-right ponytail tip meets square upper edge; first generation retained without reframing."
+    },
+    {
+      "asset": "public/avatars/classes/v1/masqueraider-look-10-m.webp",
+      "note": "Native and both circles inspected. Narrow tall crimson mohawk, two round teal hoops and vertically segmented ivory mask match tenth model. Thumbs-up has FOUR individually folded long fingers and ONE raised thumb, continuous wrist and natural palm roots. Two arms and one vest torso. Framing observation: tallest mohawk point touches square upper edge. First generation retained pending user review."
+    },
+    {
+      "asset": "public/avatars/classes/v1/osamodas-look-10-m.webp",
+      "note": "Native and 150/48px circles inspected. Exact swept ivory tenth hair, short black-based horns and pointed ears retained. Laughing Piwi shoulder composition differs from earlier hand gestures. Hands below crop, two continuous arms and one torso, bird feet distinct from shoulder. First generation retained; highest hair point has a narrow but visible top margin."
+    },
+    {
+      "asset": "public/avatars/classes/v1/osamodas-look-10-f.webp",
+      "note": "Native, enlarged hip hands and 150/48px circles inspected. Exact short bob, low coiled buns and teal band retained. Two coherent arms; hands unexpectedly enter bottom edge despite pose request. Image-left four long fingers traceable with thumb behind hip; image-right lowest finger partly outside rectangular bottom. Do not claim five fully visible. First generation retained, horn tip has tight top margin."
+    },
+    {
+      "asset": "public/avatars/classes/v1/ouginak-look-10-m.webp",
+      "note": "Native and both circular sizes inspected. Short gold fringe, two temple studs, canine ears/muzzle and furry hands match tenth identity. Chest hand has FOUR clearly separated long clawed fingers plus ONE naturally rooted thumb, five tips/roots, continuous wrist. Two arms and one furry chest. First generation retained; ear tip has narrow top clearance."
+    },
+    {
+      "asset": "public/avatars/classes/v1/ouginak-look-10-f.webp",
+      "note": "Native and both circular sizes inspected. Tenth rolled gold fringe, bone-bound ponytail, canine muzzle/ears and freckles retained. Laughing low-arm pose distinct from earlier. Both hands outside square, exactly two shoulder/guard/arm paths, one coherent halter chest. First generation retained with narrow visible bone top clearance."
+    },
+    {
+      "asset": "public/avatars/classes/v1/pandawa-look-10-m.webp",
+      "note": "Native, enlarged V-sign hand and both circular sizes inspected. Exact upright white crest and red forehead dot retained. Five distinct furred digit roots: two extended, two separately folded, one opposed thumb. No detached wrist digit, two continuous arms, single torso. First generation retained; highest crest tips have tight but visible margin."
+    },
+    {
+      "asset": "public/avatars/classes/v1/rogue-look-10-f.webp",
+      "note": "Native, enlarged BOTH crossed gloves and 150/48px circles inspected. Each hand independently shows FOUR long fingers over opposite arm with thumb behind it. Exactly two continuous glove/shoulder paths and one coherent chest. Tenth plain black bow, chunky teal back braid and triangular gold earrings retained. First generation retained; bow top has tight square clearance."
+    },
+    {
+      "asset": "public/avatars/classes/v1/sadida-look-10-m.webp",
+      "note": "Native and 150/48px circles inspected. Exact green leaf mask, orange cheek dots and tied leaf goatee retained. Thumbs-up has four individually folded long fingers and one upright thumb with continuous wrist/cuff. Two arms, single chest. FRAMING OBSERVATION: highest topknot leaf tip intersects square top. First generation retained without reframing for user review."
+    },
+    {
+      "asset": "public/avatars/classes/v1/xelor-look-10-m.webp",
+      "note": "Native and both circular sizes inspected. Exact three loose bandage flaps, blue star headband and bandaged face retained. Chest hand clearly has FOUR long fingers and ONE lower opposed thumb, five roots/tips and continuous cuff. Two arms, coherent robe. Pose deviation: eyes look upward rather than directly at viewer. First generation retained, top bandage flap has tight margin."
+    },
+    {
+      "asset": "public/avatars/classes/v1/xelor-look-10-f.webp",
+      "note": "Native and 150/48px circles inspected. Exact short ivory hair, round gold-rim blue goggles and bent blue cloth hat with two brown X stitches retained. Four separately folded long fingers plus one upright thumb clearly rooted, continuous blue cuff and wrist. Two arms and one coherent ivory top. First generation retained; hat contained with narrow top margin."
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-10-f.webp",
+      "note": "Native and both circular sizes inspected. Exact high emerald coiled bun, curled sidelocks, low ridged horns and swept gold leaf crown retained. One extended index, THREE distinct curled long fingers and ONE opposed thumb traceable, five roots/tips. Two scaled arms and one coherent front leaf bodice. FRAMING OBSERVATION: upper gold leaf crown tip meets square top. First generation retained for user review."
+    }
+  ],
+  "portraits": [
+    {
+      "asset": "public/avatars/classes/v1/cra-look-10-m.webp",
+      "sha256": "8cef0a59aced28db9b86e4251e7fc48a488a520e12756e60d5c347a07655fd76",
+      "master": "temp/profile-avatars/masters/v1/cra-look-10-m.png",
+      "masterSha256": "4efbe92828162e26bd9ad0e2e4f53978d47afb60acf401d128023980649eda0c",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 335,
+        "headSkin": 5194,
+        "bodySlot": 1,
+        "bodyId": 21,
+        "bodySkin": 90
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circular crops inspected against both tenth game angles. Small orange ponytail, swept forelock and angular olive spectacle rims retained. Raised glove shows FOUR long fingers and ONE opposed thumb with distinct roots. Actual raised hand is left rather than prompt-right; coherent wrist/arm and no duplicated limb. Two arms, one armored torso. First generation kept for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/cra-look-10-f.webp",
+      "sha256": "d8e79d2eccc353a8f7d21d434a09f2c9f28b0513ed193e8eef888ab883a974fa",
+      "master": "temp/profile-avatars/masters/v1/cra-look-10-f.png",
+      "masterSha256": "dec17f729c1502771d564eea9c861488735716ddaee3c4c64c39bcd5db73c30b",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 339,
+        "headSkin": 5198,
+        "bodySlot": 1,
+        "bodyId": 22,
+        "bodySkin": 91
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular crops inspected. Three-point orange tail, oval olive clip and both orange cheek spirals match tenth references. Fist has four folded long finger contours plus one opposed thumb outside curl, continuous glove/wrist. Exactly two arms and coherent gold-edged top/chest. Crown margin is close but contained. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/ecaflip-look-10-m.webp",
+      "sha256": "905f4dcb7073c9b89bbd5f17327f90c3806eb05961660a3512c2a2a94a442897",
+      "master": "temp/profile-avatars/masters/v1/ecaflip-look-10-m.png",
+      "masterSha256": "ebde8d7d09153037d7531712700eb5927913bf16cf96162ccafc7968623ce242",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 451,
+        "headSkin": 5382,
+        "bodySlot": 1,
+        "bodyId": 14,
+        "bodySkin": 60
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular crops inspected. Exact tenth right-eye black slash markings, amber-red eyes, short ivory tuft and forehead dots retained. Furry fist has four folded long fingers plus opposed furry thumb, five visible claw tips with continuous roots; no human skin/nails. Two arms and single furry chest, no extra limb. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/ecaflip-look-10-f.webp",
+      "sha256": "d797a84fe12746b07ae25e347bcb78265a2e7c695f75263dbfeed8a1fd7e1462",
+      "master": "temp/profile-avatars/masters/v1/ecaflip-look-10-f.png",
+      "masterSha256": "504b60dc6c4896c2ebb6e33d335e1b025c433279724d88dc42e4e4a3b9b1cb3d",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 443,
+        "headSkin": 5390,
+        "bodySlot": 1,
+        "bodyId": 16,
+        "bodySkin": 61
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular crops inspected. Single high orange ponytail, broad teal front band, cheek freckles and amber-red eyes match tenth model. Two continuous furry arms angle toward hips, hands naturally outside lower crop; coherent single halter/chest. Framing observation: upper ponytail margin is very tight at square top edge. First generation retained for user review, no automatic reframing."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/eniripsa-look-10-m.webp",
+      "sha256": "383ec9e1b14115383688f09353c716139a4cb80cf14fca86fc649c89920cff06",
+      "master": "temp/profile-avatars/masters/v1/eniripsa-look-10-m.png",
+      "masterSha256": "309abb350b8edfa2bbe5a2aea7b6ca5661362ceec809ca878197c595e45d6e70",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 415,
+        "headSkin": 5340,
+        "bodySlot": 1,
+        "bodyId": 17,
+        "bodySkin": 70
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and circular 150/48px inspected. Left short gold-tied braid, both cheek freckles, amber eyes and tousled chestnut hair match tenth references. Natural cropped wing edges preserve usual bust distance. Two arms down out of lower crop and single coherent vest/chest, no extra anatomy. New candid laugh retained as first generation pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/eniripsa-look-10-f.webp",
+      "sha256": "876f3ac309aa0186546f3c7c3fc5502bccedb49111a89aab9af552c1312afd84",
+      "master": "temp/profile-avatars/masters/v1/eniripsa-look-10-f.png",
+      "masterSha256": "c45c4a8a2954d7bd202cc640ca6f3687c855dbb9a65e87435e0e5069806fb23d",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 406,
+        "headSkin": 5352,
+        "bodySlot": 1,
+        "bodyId": 18,
+        "bodySkin": 71
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circle crops inspected. Red stitched forehead cap with dark heart, paired ivory curls, amber eyes and usual red sleeves/butterfly wings match tenth model. V hand has two extended fingers, ring and little folded separately plus opposed thumb, five roots total. Natural wrist, two continuous arms and single coherent top/chest. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/enutrof-look-10-m.webp",
+      "sha256": "97e74c0b102245bc9a90b9c0dea48edd1c93498cf20954db81213b0c8f1c51ff",
+      "master": "temp/profile-avatars/masters/v1/enutrof-look-10-m.png",
+      "masterSha256": "b44396f09be08fa237f54f13b375bc8b68061015542901dd244c70825f2fe112",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 498,
+        "headSkin": 5442,
+        "bodySlot": 1,
+        "bodyId": 8,
+        "bodySkin": 30
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circles inspected. Tenth central ivory mohawk, bald sides and three gold-bound beard tufts match game model. Ledger grip has FOUR distinct long fingers on cover, thumb coherently behind opaque book, no extra flesh nub. Two arms and one tunic torso. Framing observation: tallest mohawk tip touches square top edge. First generation retained without automatic reframing, user review pending."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/enutrof-look-10-f.webp",
+      "sha256": "8b20d535793bbb48d97b9d47ed49c5b504e76ee2df0e0b464735ff01b7673648",
+      "master": "temp/profile-avatars/masters/v1/enutrof-look-10-f.png",
+      "masterSha256": "059fb2635c1ec38c1534e525a2f6d696bd60f2dbb7e07472b6954cd481ba596e",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 507,
+        "headSkin": 5446,
+        "bodySlot": 1,
+        "bodyId": 9,
+        "bodySkin": 31
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and circular 150/48px inspected. Jagged ivory fringe, short back tail with two gold-ball pins, low round gold spectacles and usual toggle coat match tenth references. Laughing lifted-shoulder pose has two arms outside lower crop and single coherent clothed chest, no extra limb or exposed hand. Pins contained at square top. First generation retained for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/eliotrope-look-10-m.webp",
+      "sha256": "8e507b10bfbf99e2edb44ca584ea9a3648a6d28b21f36796f0b68cfe8ba36379",
+      "master": "temp/profile-avatars/masters/v1/eliotrope-look-10-m.png",
+      "masterSha256": "95de74874a4a3ccbf93ba6adcc616033f4a1945fade093c73d3fbde415e60a5e",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 345,
+        "headSkin": 5172,
+        "bodySlot": 1,
+        "bodyId": 36,
+        "bodySkin": 3179
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular crops inspected. Tenth upright double-banded hood ears, paired cream X forehead stitches, pointed hood rim and face markings match references. Hand at sternum has FOUR distinct long fingertips/nails and ONE opposed thumb, five continuous roots. Wrist connects to same bracer/arm; two arms, coherent tunic torso. First generation retained for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/eliotrope-look-10-f.webp",
+      "sha256": "4604d9a7e4d316afc11987a6e45dc16a83bae450ece5d704b87d303a25acf234",
+      "master": "temp/profile-avatars/masters/v1/eliotrope-look-10-f.png",
+      "masterSha256": "96969ef494af68571535d3040cd5f6a0acf87f8681a5ba848c24267d956803f4",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 350,
+        "headSkin": 5181,
+        "bodySlot": 1,
+        "bodyId": 37,
+        "bodySkin": 3180
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circles inspected. Tenth upright double-banded conical hood ears, circular four-point symbol and round slate bob match model. Thumbs-up has FOUR folded long finger contours plus ONE raised opposed thumb, five roots, continuous bracer/wrist. Exactly two arms and single coherent two-cup top/chest. First generation retained for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/feca-look-10-m.webp",
+      "sha256": "71b0d5f82a2f44dd57a0c79f1b288121bd47551ff174a43d574b2d298820553c",
+      "master": "temp/profile-avatars/masters/v1/feca-look-10-m.png",
+      "masterSha256": "5057aab77b03d741a44a11a8d9b13fc1ec33421e145ba08f83a5d41736adc7d7",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 359,
+        "headSkin": 5247,
+        "bodySlot": 1,
+        "bodyId": 2,
+        "bodySkin": 10
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circle crops inspected. Exact tenth high ponytail, dark-wrapped right side braid and right-cheek X scar, brown eyes match references. Thumbs-up has four separately folded long fingers and one raised opposed thumb, continuous wrist into wrap. Two arms and one athletic male tunic torso. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/feca-look-10-f.webp",
+      "sha256": "05aa80d5bfe054868962e50f05511a1706b118009e39520cfa8d9531b9d873b9",
+      "master": "temp/profile-avatars/masters/v1/feca-look-10-f.png",
+      "masterSha256": "969b8ea9a0f53fc78b4beb72c2df73fb084bc80e2ea50cfd955889e298851527",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 354,
+        "headSkin": 5251,
+        "bodySlot": 1,
+        "bodyId": 3,
+        "bodySkin": 11
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circles inspected. Long loose chestnut hair, orange right-temple diamond barrette and brown eyes match tenth references. OK sign has index/thumb circle plus THREE separately raised remaining long fingers, five continuous roots/tips. Natural left wrist, two arms and coherent single orange/green top and chest. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/foggernaut-look-10-m.webp",
+      "sha256": "e0df2e9b27de628cc5ef78d04f05dce0b839d66d2b274c77b8e1770f51f9a055",
+      "master": "temp/profile-avatars/masters/v1/foggernaut-look-10-m.png",
+      "masterSha256": "3b33d21be8f255e716f4c62f2ff5532b3ce1a98a276694d31a50969c39d6fb8d",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 466,
+        "headSkin": 5397,
+        "bodySlot": 1,
+        "bodyId": 34,
+        "bodySkin": 1663
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circles inspected. Exact tenth M-shaped ivory forelocks and short raised crown, brown eyes without headband/eyewear retained. Hand over chest shows FOUR distinct long glove fingers plus one opposed thumb, five continuous roots and connected device cuff/wrist. Two arms and coherent bronze chestplate. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/foggernaut-look-10-f.webp",
+      "sha256": "3887715c6f74842a17a5938807364c0998057d69c2d76f1ed69018907714e08f",
+      "master": "temp/profile-avatars/masters/v1/foggernaut-look-10-f-crossed-hand-fix.png",
+      "masterSha256": "dea292efb5600a7e41ca04233c5590ed95f3ed233d5a4a5a3768b9aefcc8e8fc",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 459,
+        "headSkin": 5403,
+        "bodySlot": 1,
+        "bodyId": 35,
+        "bodySkin": 1664
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "markedRegionInspected": true,
+        "detailCropInspected": true,
+        "note": "User-requested immediate correction. Native, enlarged BOTH crossed hands and 150/48px circular crops inspected. Anatomical RIGHT hand at image-left now has FOUR distinct long glove fingers with continuous roots; image-right hand retains FOUR. Thumbs naturally behind opposite upper arms, no extra cuff or wrist digit. Exactly two continuous arms and device cuffs, one coherent chest; same face, braided crown, pose and framing. Original PNG/WebP and exact edit prompt archived."
+      },
+      "correctionHistory": [
+        {
+          "date": "2026-12-14",
+          "userRequest": "Explicit correction requested during tenth-face production",
+          "prompt": "Use case: precise-object-edit. IMAGE 1 selected portrait EDIT TARGET, IMAGE 2 enlarged defect across both hands, IMAGE 3 exact official tenth-head identity to preserve. USER REQUESTS ONLY the anatomical RIGHT hand at IMAGE-LEFT, resting on the opposite upper arm, corrected from THREE long fingers to FOUR. Redraw THAT SAME olive-gloved hand with FOUR clearly separate long fingers (INDEX, MIDDLE, RING, LITTLE) over the sleeve, each with its own visible fingertip and continuous knuckle/root into same palm. The little finger should be shorter and clearly traceable, not a cuff crease or detached patch. Thumb naturally behind opposite upper arm, not an extra fifth long finger on top. Preserve the OTHER hand at IMAGE-RIGHT with its FOUR visible long fingers. Inspect BOTH hands independently; four long visible fingers on EACH. Exactly two continuous arms, two device cuffs, two wrists and one coherent torso, no extra sleeve. Keep face, ivory braided crown, curled sidelocks, expression, pose, outfit, framing and ink/watercolor square original unchanged. Only localized missing long finger correction, no new props/text/circle/border.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. A thumb wrapping behind a cylindrical prop must not create two disconnected skin protrusions that read as a sixth finger. Prefer an unambiguous single visible thumb and four traceable long fingers; do not excuse an apparent extra digit by assuming two disconnected bumps are the same thumb. For folded-finger pinches, trace all three remaining fingers independently alongside index and thumb.",
+          "referenceImages": [
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-10/results/foggernaut-look-10-f.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-10/review/foggernaut-look-10-f-detail.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-10/references/foggernaut-look-10-f-identity.png"
+          ],
+          "referenceRoles": [
+            "original selected portrait edit target",
+            "enlarged marked defect",
+            "exact official tenth head/default body"
+          ],
+          "referenceHashes": {
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-10/results/foggernaut-look-10-f.png": "532df2f5edc5b1168f642bde53f20dbdae4dc1ebd72dab1f04e67e7853cf055c",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-10/review/foggernaut-look-10-f-detail.png": "6f721af662e5f764070322da07dfa55fe2c7eecad7ebab94350e592aef7ab9f7",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-10/references/foggernaut-look-10-f-identity.png": "75c7ce7e1e433ff3c8b4050d5857b7453be01a9a5e6650e52849f95255b21d9e"
+          },
+          "previousMaster": "temp/profile-avatars/masters/v1/foggernaut-look-10-f.png",
+          "previousMasterSha256": "532df2f5edc5b1168f642bde53f20dbdae4dc1ebd72dab1f04e67e7853cf055c",
+          "previousAssetSha256": "fbab85b6c8919369f2c137fbf7f57940c036531eab7053cceae971a36af22a85",
+          "previousWebArchive": "docs/brand/profile-avatars/archive/foggernaut-look-10-f-before-crossed-hand-fix.webp",
+          "previousReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "note": "Native, 150/48px circles and BOTH crossed hands enlarged inspected. Ivory braided crown and side curls match tenth model. USER CONFIRMED DEFECT: anatomical RIGHT hand at image-left shows only THREE clearly rooted long fingers; top cuff/crease is not a fourth finger. Image-right hand shows four long glove fingers. Two arms and coherent chest. First original retained and archived before specifically authorized immediate hand edit."
+          },
+          "master": "temp/profile-avatars/masters/v1/foggernaut-look-10-f-crossed-hand-fix.png",
+          "masterSha256": "dea292efb5600a7e41ca04233c5590ed95f3ed233d5a4a5a3768b9aefcc8e8fc",
+          "sha256": "3887715c6f74842a17a5938807364c0998057d69c2d76f1ed69018907714e08f",
+          "generator": "Built-in image_gen",
+          "generationAttempt": 1,
+          "outputHint": "Generated images are saved to C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b as C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b\\exec-ee33879e-8850-4a1a-b2d7-7ac13468ee00.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+          "anatomyReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "markedRegionInspected": true,
+            "detailCropInspected": true,
+            "note": "User-requested immediate correction. Native, enlarged BOTH crossed hands and 150/48px circular crops inspected. Anatomical RIGHT hand at image-left now has FOUR distinct long glove fingers with continuous roots; image-right hand retains FOUR. Thumbs naturally behind opposite upper arms, no extra cuff or wrist digit. Exactly two continuous arms and device cuffs, one coherent chest; same face, braided crown, pose and framing. Original PNG/WebP and exact edit prompt archived."
+          }
+        }
+      ]
+    },
+    {
+      "asset": "public/avatars/classes/v1/forgelance-look-10-m.webp",
+      "sha256": "6504dcc95d94cab20f29544968ea295d68af332fe1c8d1e38debe0ed8fcce2a9",
+      "master": "temp/profile-avatars/masters/v1/forgelance-look-10-m.png",
+      "masterSha256": "d166c189df1b9e23e80a46b123a21c583ed6878adf6eb0df986ac37f09bf060d",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 551,
+        "headSkin": 5506,
+        "bodySlot": 1,
+        "bodyId": 5,
+        "bodySkin": 3221
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular crops inspected. Tenth high ponytail with pale tie, narrow central ivory streak, dark hoop earrings and short chin beard retained. Closed-eye bowed proud pose distinct from prior nine. Two arms continue down/behind torso, coherent steel breastplate and two attached pauldrons, no invented hands. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/forgelance-look-10-f.webp",
+      "sha256": "c620002398b9862e9dddd8afaed55e32c97c6b2d075012d73a8d1b6d623e5f67",
+      "master": "temp/profile-avatars/masters/v1/forgelance-look-10-f.png",
+      "masterSha256": "8b28ba0f3402105b142f42029d42fdbd5ec66965f708b56d289aff9159f64616",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 558,
+        "headSkin": 5516,
+        "bodySlot": 1,
+        "bodyId": 4,
+        "bodySkin": 3633
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circle crops inspected. Tenth short high ponytail, broad right ivory streak and black under-eye triangles retained with grey eyes. Open left hand has FOUR long fingers and ONE opposed thumb, five distinct roots/tips and continuous cuff/wrist. Exactly two arms and coherent cropped top, fur collar and pauldrons. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/huppermage-look-10-m.webp",
+      "sha256": "98d1439995bb9b8ab3edd24018bbfe09d337b746157ca5a70521c4356e08b2d7",
+      "master": "temp/profile-avatars/masters/v1/huppermage-look-10-m.png",
+      "masterSha256": "a1889d81b309833b1bb5a435a34b6138ea14cbacfe482df217216458bc750bb0",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 434,
+        "headSkin": 5360,
+        "bodySlot": 1,
+        "bodyId": 38,
+        "bodySkin": 3285
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circles inspected. Tenth large left-eye-covering ivory fringe, short raised crest, shaved sides, triangular gold studs and right-eye teal star retained. Two sleeves/arms down outside lower crop, single male tunic torso with natural shoulders. New laughing expression keeps normal bust scale. First generation retained for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/huppermage-look-10-f.webp",
+      "sha256": "7638566d285fbefdbd61a8622e613fa28682a039fe63c49acb9d0c07259ca444",
+      "master": "temp/profile-avatars/masters/v1/huppermage-look-10-f.png",
+      "masterSha256": "c7c27f56482d7ab011fd579fb9e20bc0e49ce7702763bc5d02adf4b0ef507f66",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 423,
+        "headSkin": 5368,
+        "bodySlot": 1,
+        "bodyId": 39,
+        "bodySkin": 3286
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular crops inspected. Round teal hood with twin cream scrolls, mint V rim and wing side flaps, ivory fringe and teal eyes match tenth model. Open glove clearly has FOUR long fingers and ONE opposed thumb with separate roots, connected wrist/cuff. Two puff shoulder caps and continuous sleeves, single bodice/chest. First generation retained for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/iop-look-10-m.webp",
+      "sha256": "a49ecc2a73da89607a36445ad5ecad37e6b67b6a729dc6766f558949225497c5",
+      "master": "temp/profile-avatars/masters/v1/iop-look-10-m.png",
+      "masterSha256": "7605b53359698e07fc20f5ee1edfb4fab68ef8d39db41fd7591be2794daa2c63",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 317,
+        "headSkin": 5229,
+        "bodySlot": 1,
+        "bodyId": 19,
+        "bodySkin": 80
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native, enlarged V-hand detail and both circles inspected. Tenth red left-eye patch with white cross, high tied ponytail, crest and long cheek locks retained. OBSERVATION FOR USER: two raised and two folded long fingers are traceable, but thumb/root cannot be independently traced from this back-of-hand view; folded fingers overlap palm-side, do not claim all five fully readable. Two continuous arms and coherent tunic. First generation retained without automatic edit."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/iop-look-10-f.webp",
+      "sha256": "6d7088fe5618cfe033c12f14d7d445d3be8d2a06c8362d0951a979aa97bc1845",
+      "master": "temp/profile-avatars/masters/v1/iop-look-10-f.png",
+      "masterSha256": "258fd0821ef012a1d8f537263bf6a9db00b435caf55fa3c337e3f94f71c9238c",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 319,
+        "headSkin": 5233,
+        "bodySlot": 1,
+        "bodyId": 20,
+        "bodySkin": 81
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circles inspected. Tenth twin compact spiky ponytails, two red right-temple clips, pointed fringe and pale grey eyes retained. Right greeting palm clearly has FOUR long fingers and ONE opposed thumb with separate roots, continuous bracer/wrist. Two arms and coherent tunic chest. Framing observation: image-right ponytail tip meets square upper edge; first generation retained without reframing."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/masqueraider-look-10-m.webp",
+      "sha256": "6789c08a675125e145f9f558cf9102365d20e73fa3319feb9fc3133300fa29af",
+      "master": "temp/profile-avatars/masters/v1/masqueraider-look-10-m.png",
+      "masterSha256": "88ce0b8143d0f427609dacd9a3430472fe9c48e7915e476528f266f5f41c0cc8",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 519,
+        "headSkin": 5455,
+        "bodySlot": 1,
+        "bodyId": 32,
+        "bodySkin": 1437
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circles inspected. Narrow tall crimson mohawk, two round teal hoops and vertically segmented ivory mask match tenth model. Thumbs-up has FOUR individually folded long fingers and ONE raised thumb, continuous wrist and natural palm roots. Two arms and one vest torso. Framing observation: tallest mohawk point touches square upper edge. First generation retained pending user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/masqueraider-look-10-f.webp",
+      "sha256": "00146da7d3d1644e043412df04187e84aeedc13140fbb4c381f29c0c43a35a32",
+      "master": "temp/profile-avatars/masters/v1/masqueraider-look-10-f.png",
+      "masterSha256": "46b7b1638e43a51cc0406183403085883d8785935902de0bc7ca486d5702a928",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 514,
+        "headSkin": 5461,
+        "bodySlot": 1,
+        "bodyId": 33,
+        "bodySkin": 1438
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circles inspected. Tenth two short red side tails linked by olive-gold/teal top band, thin long forelock, red U earrings and round mask eyes retained. Palm-front V sign shows two extended fingers, two individually folded fingers and one separately visible opposed thumb: five roots/tips. Two continuous arms, coherent bodice/chest. First generation retained for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/osamodas-look-10-m.webp",
+      "sha256": "d516743265945fe4538dbea9bdf60e522faa4c8bfa5015bfa338c6d3731278be",
+      "master": "temp/profile-avatars/masters/v1/osamodas-look-10-m.png",
+      "masterSha256": "360776926d9412c1f404ae4cafe87f22f216584a074abe14c474d8b85516fb43",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 584,
+        "headSkin": 5544,
+        "bodySlot": 1,
+        "bodyId": 6,
+        "bodySkin": 20
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circles inspected. Exact swept ivory tenth hair, short black-based horns and pointed ears retained. Laughing Piwi shoulder composition differs from earlier hand gestures. Hands below crop, two continuous arms and one torso, bird feet distinct from shoulder. First generation retained; highest hair point has a narrow but visible top margin."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/osamodas-look-10-f.webp",
+      "sha256": "e6c3eaf3d6147d14b1af0bd1334a0428c9a30f7d1f7938ed9eeb3ebe5acfd75d",
+      "master": "temp/profile-avatars/masters/v1/osamodas-look-10-f.png",
+      "masterSha256": "27df8f0d3c88341ae9122f4e9e046784611a4272d9bf6ced98b1f7503d1a8d10",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 578,
+        "headSkin": 5550,
+        "bodySlot": 1,
+        "bodyId": 7,
+        "bodySkin": 21
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native, enlarged hip hands and 150/48px circles inspected. Exact short bob, low coiled buns and teal band retained. Two coherent arms; hands unexpectedly enter bottom edge despite pose request. Image-left four long fingers traceable with thumb behind hip; image-right lowest finger partly outside rectangular bottom. Do not claim five fully visible. First generation retained, horn tip has tight top margin."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/ouginak-look-10-m.webp",
+      "sha256": "f1464230185ecc96bc48501d943b8d25a49256349da20f255bee1db46a867be8",
+      "master": "temp/profile-avatars/masters/v1/ouginak-look-10-m.png",
+      "masterSha256": "e80fb4a31e231d65124036b58c94470a5dbf2981589006d642383f63e2ff1cc2",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 594,
+        "headSkin": 5531,
+        "bodySlot": 1,
+        "bodyId": 40,
+        "bodySkin": 3498
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular sizes inspected. Short gold fringe, two temple studs, canine ears/muzzle and furry hands match tenth identity. Chest hand has FOUR clearly separated long clawed fingers plus ONE naturally rooted thumb, five tips/roots, continuous wrist. Two arms and one furry chest. First generation retained; ear tip has narrow top clearance."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/ouginak-look-10-f.webp",
+      "sha256": "b36e3bc78846d5dd3eeb526169cfc974d949ccaccc97d7264c328aec473b9051",
+      "master": "temp/profile-avatars/masters/v1/ouginak-look-10-f.png",
+      "masterSha256": "a427ac37b11438c21d53fc010f554f8ec50eb8da9c629549985799abc02ef17c",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 589,
+        "headSkin": 5537,
+        "bodySlot": 1,
+        "bodyId": 42,
+        "bodySkin": 3499
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular sizes inspected. Tenth rolled gold fringe, bone-bound ponytail, canine muzzle/ears and freckles retained. Laughing low-arm pose distinct from earlier. Both hands outside square, exactly two shoulder/guard/arm paths, one coherent halter chest. First generation retained with narrow visible bone top clearance."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/pandawa-look-10-m.webp",
+      "sha256": "3f2afafa9ee63ac8232605944f4ec88097e9aee40becaebc66b6cf1a851a2002",
+      "master": "temp/profile-avatars/masters/v1/pandawa-look-10-m.png",
+      "masterSha256": "cde8768f6dd8be4577290738f370b419b833253c44b67a38b1774cafc11c4948",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 531,
+        "headSkin": 5466,
+        "bodySlot": 1,
+        "bodyId": 28,
+        "bodySkin": 120
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native, enlarged V-sign hand and both circular sizes inspected. Exact upright white crest and red forehead dot retained. Five distinct furred digit roots: two extended, two separately folded, one opposed thumb. No detached wrist digit, two continuous arms, single torso. First generation retained; highest crest tips have tight but visible margin."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/pandawa-look-10-f.webp",
+      "sha256": "a00169d5c04851c16ba95ce57de92cbb7837a1864ecff326cf0ee400b28bf1ec",
+      "master": "temp/profile-avatars/masters/v1/pandawa-look-10-f.png",
+      "masterSha256": "0f3f95031ae4f085bb7219edd368a0567bd9d6070400d9285d771e89d46b73d6",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 526,
+        "headSkin": 5476,
+        "bodySlot": 1,
+        "bodyId": 29,
+        "bodySkin": 121
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circles inspected. Exact dark short fringe and two spiky pigtails with large red ties retained. Winking front-facing pose with both hands behind back outside crop. Two arms with coherent wraps, one torso, natural paired front bodice cups, no rear or duplicated chest. First generation retained; upper pigtail tips are close but inside square."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/rogue-look-10-m.webp",
+      "sha256": "32ef2f0786050625eb3eb068f033915eeeb5787a615bae825baef0e0dbf5dd51",
+      "master": "temp/profile-avatars/masters/v1/rogue-look-10-m.png",
+      "masterSha256": "cc5c4c6473a312ee76a8229bbae8ffaa5e64a43489ea34b6a43dcbef161aadff",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 539,
+        "headSkin": 5478,
+        "bodySlot": 1,
+        "bodyId": 30,
+        "bodySkin": 1405
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular sizes inspected. Short triangular skull bandana, teal fringe and brown jaw beard match tenth source, both eyes uncovered. Raised left palm shows four separated long glove fingers and one opposed thumb, five clear roots/tips with continuous wrist. Two arms, coherent vest. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/rogue-look-10-f.webp",
+      "sha256": "0b7c9294a413cab5fbed5109bbdf1b4ac03961ea2dfe417e55fc9c8cae6064ce",
+      "master": "temp/profile-avatars/masters/v1/rogue-look-10-f.png",
+      "masterSha256": "7a874d006db9b20ce108b0386cbb77a9e6c20d91e99d39cb816980dd8481a147",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 545,
+        "headSkin": 5487,
+        "bodySlot": 1,
+        "bodyId": 31,
+        "bodySkin": 1407
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native, enlarged BOTH crossed gloves and 150/48px circles inspected. Each hand independently shows FOUR long fingers over opposite arm with thumb behind it. Exactly two continuous glove/shoulder paths and one coherent chest. Tenth plain black bow, chunky teal back braid and triangular gold earrings retained. First generation retained; bow top has tight square clearance."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/sacrier-look-10-m.webp",
+      "sha256": "7d13568eb090a16164da7f4e5982c091f3aedf2dd29b62ecad2a35827d6781ec",
+      "master": "temp/profile-avatars/masters/v1/sacrier-look-10-m.png",
+      "masterSha256": "b1274e234559e2b7c1b46eb4791f23bb21cdd546495df418d219e09a2df944fd",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 397,
+        "headSkin": 5313,
+        "bodySlot": 1,
+        "bodyId": 26,
+        "bodySkin": 110
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circles inspected. Exact broad orange fringe, narrow tied band and red eye-mask/cheek markings retained. Thumbs-up clearly shows FOUR separately folded fingers plus ONE upright thumb, five coherent roots/tips. Two arms, wraps continuous, one torso. First generation retained with contained hairstyle."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/sacrier-look-10-f.webp",
+      "sha256": "c0c263ad90ba8ccdc47b47f012cb28085867302a28924b737539fc6cdb90cea5",
+      "master": "temp/profile-avatars/masters/v1/sacrier-look-10-f.png",
+      "masterSha256": "686b3012b6a17da6519a3051729e9993eefef363b5dd14391ae8f33003a15068",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 388,
+        "headSkin": 5325,
+        "bodySlot": 1,
+        "bodyId": 27,
+        "bodySkin": 111
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circles inspected. Tenth stitched narrow band, high spiky orange ponytail and vertical under-eye red bars retained. Palm-front V has two extended fingers, two separately folded fingers and one opposed thumb: five rooted digits. Exactly two continuous arms, one coherent strapless chest. First generation retained with tight contained ponytail tip."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/sadida-look-10-m.webp",
+      "sha256": "2a78965b2580064597faab31dc443b6ed91f7c01218d5c084e07ef00cabba969",
+      "master": "temp/profile-avatars/masters/v1/sadida-look-10-m.png",
+      "masterSha256": "6b3bbb70c4eef00701b492adb73e9dbea54434a9df0bc79d3f4ad65e181fb3ee",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 478,
+        "headSkin": 5414,
+        "bodySlot": 1,
+        "bodyId": 23,
+        "bodySkin": 100
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circles inspected. Exact green leaf mask, orange cheek dots and tied leaf goatee retained. Thumbs-up has four individually folded long fingers and one upright thumb with continuous wrist/cuff. Two arms, single chest. FRAMING OBSERVATION: highest topknot leaf tip intersects square top. First generation retained without reframing for user review."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/sadida-look-10-f.webp",
+      "sha256": "5647525a69b6117d5510ea2c7d21fbaded9d34e24b562c79fe5390a07594c413",
+      "master": "temp/profile-avatars/masters/v1/sadida-look-10-f.png",
+      "masterSha256": "d0bd8e259f682d9da5bf920229476cec55d0dea52cac87d9c9a66fe14d6ec2db",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 471,
+        "headSkin": 5420,
+        "bodySlot": 1,
+        "bodyId": 25,
+        "bodySkin": 101
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native, enlarged BOTH crossed hands and 150/48px circles inspected. Each independently shows FOUR separate long fingers over ivory sleeve, thumbs behind arms. Exactly two connected sleeves/shoulders and one coherent fur-top chest. Tenth long green hair, eye-covering fringe, brown three-petal band and right large ivory flower retained. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/sram-look-10-m.webp",
+      "sha256": "449da1e19dc1482f80d1c828143ecfcb46af44098f60415967df12d9f237645c",
+      "master": "temp/profile-avatars/masters/v1/sram-look-10-m.png",
+      "masterSha256": "0101eb3578c0723bc3096cad5a7dd6ad14067e2e840bbc45c9bae7edb8a39e19",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 564,
+        "headSkin": 5518,
+        "bodySlot": 1,
+        "bodyId": 10,
+        "bodySkin": 40
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circles inspected. Exact bare horned skull with forehead marks and inner brow tusks retained. Raised glove shows one extended index, THREE separate curled long fingers and ONE opposed thumb: five. Two continuous skeletal arms to one ribcage, coherent shoulder collar and cape. First generation retained, horns contained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/sram-look-10-f.webp",
+      "sha256": "5cdac5d53edb5847c7cb388ba595712f860f0d9ff902b03fed05d5c214f31401",
+      "master": "temp/profile-avatars/masters/v1/sram-look-10-f.png",
+      "masterSha256": "e14fa998b1dccec6fe0612ccca404d65acd3961a862a2225e31749e086ad50a3",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 570,
+        "headSkin": 5524,
+        "bodySlot": 1,
+        "bodyId": 11,
+        "bodySkin": 41
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular sizes inspected. Exact ivory high ponytail, blue tie and triangular forehead band retained. New laughing front pose, both hands naturally behind back outside square. Two separate continuous glove sleeves and shoulders, one coherent abdomen and paired front cups, no rear chest bulge or extra arm. First generation retained."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/xelor-look-10-m.webp",
+      "sha256": "5f262ff1acae376d2ca24c55eec47baa64c04eab4046086bc5c19c4c5e092ed6",
+      "master": "temp/profile-avatars/masters/v1/xelor-look-10-m.png",
+      "masterSha256": "83b6ee351c737ed8742532b4703dcb2b5c90176fa62425d812928e7f7a8ba45f",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 493,
+        "headSkin": 5428,
+        "bodySlot": 1,
+        "bodyId": 12,
+        "bodySkin": 50
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular sizes inspected. Exact three loose bandage flaps, blue star headband and bandaged face retained. Chest hand clearly has FOUR long fingers and ONE lower opposed thumb, five roots/tips and continuous cuff. Two arms, coherent robe. Pose deviation: eyes look upward rather than directly at viewer. First generation retained, top bandage flap has tight margin."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/xelor-look-10-f.webp",
+      "sha256": "35a846da6686f4162646f4e775511d6a3ca2cd71228907eb485a1eae1c2fdcae",
+      "master": "temp/profile-avatars/masters/v1/xelor-look-10-f.png",
+      "masterSha256": "abb1e528ddffa4d157e5f4616f7590dc41308cd0243210fdcd7885802576771f",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 484,
+        "headSkin": 5437,
+        "bodySlot": 1,
+        "bodyId": 13,
+        "bodySkin": 51
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and 150/48px circles inspected. Exact short ivory hair, round gold-rim blue goggles and bent blue cloth hat with two brown X stitches retained. Four separately folded long fingers plus one upright thumb clearly rooted, continuous blue cuff and wrist. Two arms and one coherent ivory top. First generation retained; hat contained with narrow top margin."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-10-m.webp",
+      "sha256": "dfae981d9d6e185d02863bd0d8d48513e3d7d2b6498f22c8cb29d0babded92da",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-10-m.png",
+      "masterSha256": "ad1cbda794cd60111773b92e3cdb5a61687e07c155f3750d46ab30885d8c2eb2",
+      "gender": "male",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 695,
+        "headSkin": 6266,
+        "bodySlot": 1,
+        "bodyId": 128,
+        "bodySkin": 6245
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular sizes inspected. Exact rounded emerald fringe, gold-cuffed long front locks, low ridged horns and cheek scales retained. Palm-facing V shows two extended, two folded long fingers plus one opposed thumb, five clear roots/tips. Two scaled arms, one chest. First generation retained with contained hair tips."
+      }
+    },
+    {
+      "asset": "public/avatars/classes/v1/bellaphone-look-10-f.webp",
+      "sha256": "9e351ea38afc64bcaff6e8d922ea057f5d83c2b0a308880d7f1e4d10c503c51b",
+      "master": "temp/profile-avatars/masters/v1/bellaphone-look-10-f.png",
+      "masterSha256": "84cd9e8ac2d57ba3813901d75bfd0449730735dd8b5e997b8996d4b2270119eb",
+      "gender": "female",
+      "gameLook": {
+        "headSlot": 10,
+        "headId": 694,
+        "headSkin": 6257,
+        "bodySlot": 1,
+        "bodyId": 129,
+        "bodySkin": 6246
+      },
+      "anatomyReview": {
+        "reviewedOn": "2026-12-14",
+        "fullSizeInspected": true,
+        "circularCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both circular sizes inspected. Exact high emerald coiled bun, curled sidelocks, low ridged horns and swept gold leaf crown retained. One extended index, THREE distinct curled long fingers and ONE opposed thumb traceable, five roots/tips. Two scaled arms and one coherent front leaf bodice. FRAMING OBSERVATION: upper gold leaf crown tip meets square top. First generation retained for user review."
+      }
+    }
+  ],
+  "validation": {
+    "preservedPreviousPortraits": 360,
+    "totalPortraits": 400,
+    "distinctPoses": 400,
+    "historicalInventoryRowsUnchanged": 40,
+    "initialVitest": {
+      "total": 1098,
+      "passed": 1096,
+      "timedOut": 2
+    },
+    "focusedVitest": {
+      "files": 5,
+      "passed": 55,
+      "workers": 1,
+      "note": "Both previously timed-out modal tests passed in this rerun; includes all changed catalog/picker and account tests."
+    },
+    "sqlChecks": 505,
+    "browser": {
+      "newImagesLoadedAndInspected": 40,
+      "widths": [
+        1366,
+        390,
+        320
+      ],
+      "explicitApply": true,
+      "filters": [
+        "class",
+        "head",
+        "gender",
+        "new"
+      ],
+      "horizontalOverflow": false,
+      "pageErrors": 0
+    },
+    "build": {
+      "passed": true,
+      "typescriptErrors": 0,
+      "viteWarnings": 0
+    }
+  }
+}

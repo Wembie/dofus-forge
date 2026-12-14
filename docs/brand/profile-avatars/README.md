@@ -1,11 +1,31 @@
 # Retratos de perfil de Forge
 
-Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Los primeros nueve rostros/peinados tienen versiones masculinas y femeninas: **360 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
+Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Los primeros diez rostros/peinados tienen versiones masculinas y femeninas: **400 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
 
 - [Progreso por clase, sexo y modelo](PROGRESS.md): lista completa con casillas de los rostros hechos y pendientes; los trajes alternativos van al final.
 - [Inventario del juego](game-looks.json): 620 rostros/peinados y 78 cuerpos de creación, incluidos los 40 trajes habituales y los 38 alternativos reservados para después.
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
+
+## Rostro 10 — Forge 0.4.53 — 2026-12-14
+
+40 retratos del décimo rostro/peinado de las **20 clases**, hombre y mujer, con traje habitual y poses propias. Cada modelo se contrastó con dos ángulos de cabeza y el cuerpo completo del cliente **DOFUS 3.8.4.8**, y con sus nueve retratos anteriores. La galería llega a **400/620 rostros producidos; 220 pendientes**, con **0/38 trajes alternativos**. Belíade completa los diez rostros disponibles para cada género; las demás clases continúan desde el 11.
+
+![Décimo rostro de las 20 clases](look-10-preview.webp)
+
+![Décimo rostro en recortes circulares](look-10-circular-preview.webp)
+
+[Revisión individual de las 40 imágenes](look-10-review.json): tamaño nativo y círculos de 150/48 px inspeccionados antes de pasar a la siguiente imagen. Las manos ambiguas y ambas manos cruzadas se ampliaron para comprobar sus raíces por separado. Se conserva la **primera generación** para revisión del usuario, sin regeneraciones automáticas. Esta inspección técnica no equivale a su aprobación visual.
+
+**Corrección solicitada:** la primera Steamer mujer tenía solo tres dedos largos en su mano derecha (extremo izquierdo de la imagen). La edición localizada muestra ahora cuatro dedos largos en CADA mano cruzada, con los pulgares detrás de los brazos. Se conserva rostro, corona trenzada, traje, pose y encuadre. Se guardan el PNG inicial, [WebP original](archive/foggernaut-look-10-f-before-crossed-hand-fix.webp), prompt exacto de edición, hashes y revisión original en originalGeneration/correctionHistory del manifiesto.
+
+**Observaciones pendientes del usuario:** en el yopuka hombre no se puede seguir de forma independiente la raíz del pulgar en el gesto de espaldas; no se da por validada su anatomía completa. En la Osamodas las manos entran en el borde inferior, con parte del dedo más bajo fuera del cuadrado. Varias puntas del peinado/corona quedan muy próximas al borde superior, o lo tocan (zurcarák mujer, anutrof hombre, yopuka mujer, zobal hombre, sadida hombre y Belíade mujer). Las notas exactas están por imagen. No se recortan ni se sustituyen esas primeras versiones sin una petición específica.
+
+Los 360 archivos y registros anteriores permanecen idénticos, incluidas sus correcciones y observaciones pendientes. Originales PNG opacos cuadrados en temp/profile-avatars/masters/v1/; WebP de 512 × 512 px en public/avatars/classes/v1/. Prompts exactos, poses, referencias con hashes e historial en [manifest.json](manifest.json). Herramienta integrada image_gen. El círculo pertenece a la interfaz, no al dibujo.
+
+Novedades muestra el rostro 10; los anteriores siguen disponibles mediante los filtros normales. Aplicar [la migración aditiva del décimo rostro](../../../supabase/migrations/20261214030000_profile_tenth_heads.sql), después de las anteriores, antes del despliegue. Inserta únicamente las 40 rutas exactas y conserva perfiles, catálogos y permisos. No se ejecutó SQL alojado.
+
+Validación: auditoría de los 360 archivos/registros anteriores y de los 40 nuevos PNG/WebP/prompts/referencias; 400 poses distintas y filas históricas del inventario intactas. Suite de 1.098 pruebas: 1.096 correctas inicialmente y dos esperas de modal agotadas bajo carga; repetidos esos archivos junto con los del selector/catálogo/cuenta con un trabajador, las 55 pruebas pasaron. Compilación de producción correcta, sin errores TypeScript ni avisos de Vite. 505 comprobaciones SQL locales en PGlite correctas, con las 400 rutas seleccionables, repetición de migración, conservación de perfiles/permisos y rechazo de URLs inyectadas. Navegador: carga y zoom de las 40 imágenes, filtros combinados, aplicación explícita y anchos de 320/390 px sin desbordamiento ni errores de página.
 
 ## Rostro 9 — Forge 0.4.52 — 2026-12-14
 

@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Rostro 10: las 20 clases, masculino y femenino** (0.4.53, 2026-12-14) — 40 primeras generaciones con traje habitual, referencias exactas del cliente 3.8.4.8, poses propias y revisión nativa/circular individual. Corregida por petición del usuario la mano derecha de la Steamer; original y prompt archivados. Colección en 400/620, 220 rostros pendientes; Belíade completa sus diez rostros por género. Selector, Novedades, zoom y catálogo SQL aditivo actualizados, con observaciones pendientes de revisión del usuario. [Arte y progreso](brand/profile-avatars/README.md).
+
 - [x] **Rostro 9: las 20 clases, masculino y femenino** (0.4.52, 2026-12-14) — 40 primeras generaciones del noveno rostro/peinado del cliente 3.8.4.8 con traje habitual y composiciones propias. Comparte versión con el rostro 8: 80 retratos nuevos, 360/620 terminados y 260 pendientes. Selector, Novedades, zoom y catálogo SQL aditivo actualizados; progreso y prompts guardados. Zurcarák hombre corregido a petición del usuario; corregidas también las manos del sadida hombre, uginak mujer, zobal hombre y feca hombre, conservando originales y prompts. Observaciones de manos y encuadre pendientes de revisión, sin regeneración automática. [Arte y revisión individual](brand/profile-avatars/README.md).
 
 - [x] **Rostro 8: las 20 clases, masculino y femenino** (0.4.52, 2026-12-13) — 40 primeras generaciones basadas en los modelos exactos del cliente 3.8.4.8, traje habitual y poses propias; 320 retratos disponibles. Revisión individual ampliada y circular con observaciones, sin aprobación automática. Corregidas a petición del usuario las mangas/cuatro dedos de la hipermaga y los cuatro dedos del agarre de la uginak; originales y prompts archivados. Galería, Novedades y catálogo SQL aditivo actualizados. Rostro 9 completado en esta misma versión. [Arte y seguimiento](brand/profile-avatars/README.md).
@@ -711,7 +713,7 @@ Hallazgos concretos de una segunda pasada sobre el resto del código, mismo esti
 
  - [] agregar un atajo en la parte de cuando selecciona los items... algo para equipar todo el set de una, como shift + cllick iZQUIERDO O ALGO ASi, no se pensarle bien
 
-- [ ] **Continuar los rostros y peinados de los avatares** — 340 de los 620 rostros inventariados siguen pendientes, siempre con el traje habitual, conservando la técnica y creando poses propias. Belíade llega también al rostro 7; quedan sus rostros 8–10 en ambos sexos. Avanzar por tandas desde el rostro 8 y tachar modelos verificados en [el seguimiento](brand/profile-avatars/PROGRESS.md).
+- [ ] **Continuar los rostros y peinados de los avatares** — 220 de los 620 rostros inventariados siguen pendientes, siempre con el traje habitual, conservando la técnica y creando poses propias. Belíade completó sus diez rostros en ambos sexos. Las demás clases continúan desde el rostro 11; los 38 trajes alternativos quedan para después. Tachar modelos verificados en [el seguimiento](brand/profile-avatars/PROGRESS.md).
 
 - [ ] **Trajes alternativos de los avatares, después de los rostros** — 38 trajes alternativos mapeados con sus ids y texturas; reservar su producción hasta terminar la prioridad de rostros/peinados.
 
