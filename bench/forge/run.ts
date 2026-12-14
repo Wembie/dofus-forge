@@ -15,6 +15,7 @@
 //          [--weights run.json]                        split by the times of that run
 //   run.ts --merge a.json b.json … --out run.json      join shards into one run
 //   run.ts --merge … [--against base.json]             join and compare, with the baseline or another run
+//   run.ts --tier full --only <id> --seeds 4,5,6       other seeds than the tier's (confirm.ts)
 //
 // Every finished scenario seed is saved to a progress file: a run that stops
 // (Ctrl+C, the PC turned off) resumes where it left off when started again,
@@ -80,7 +81,7 @@ const ENGINE_PATHS = ['rust-optimizer/src', 'rust-optimizer/tests/forge_bench.rs
 const BENCH_PATHS = ['bench/forge', 'src/features/optimizer', 'src/engine', 'tsconfig.bench.json']
 
 /** Bench files that run, compare or report but never change a result. */
-const ORCHESTRATION = /[\\/]bench[\\/]forge[\\/](run|shard|compare|report|rescore)\.ts$|\.test\.ts$/
+const ORCHESTRATION = /[\\/]bench[\\/]forge[\\/](run|shard|compare|report|rescore|confirm)\.ts$|\.test\.ts$/
 
 function fingerprint(settings: unknown, paths = [...ENGINE_PATHS, ...BENCH_PATHS]): string {
   const hash = createHash('sha256').update(JSON.stringify(settings))
@@ -189,6 +190,7 @@ async function main() {
       runner: { type: 'string' },
       engine: { type: 'string' },
       weights: { type: 'string' },
+      seeds: { type: 'string' },
     },
   })
   if (positionals.length && !values.merge) throw new Error(`unexpected arguments: ${positionals.join(' ')} (the shard files of --merge?)`)
@@ -214,7 +216,8 @@ async function main() {
       for (const s of scenarios) console.log(`${s.id.padEnd(28)} ${s.group.padEnd(12)} ${s.tier.padEnd(6)} ${s.title}`)
       return
     }
-    const { seeds, checkpoints } = TIERS[tier]
+    const { checkpoints } = TIERS[tier]
+    const seeds = values.seeds ? values.seeds.split(',').map(s => positive('seeds', s)) : TIERS[tier].seeds
     const settings = { tier, seeds, checkpoints, pin: readPin(), WORKERS, HAMMER_EVERY, HAMMER_MS, TEMPER_MS, CLOCK_STEP }
     let selected: Unit[] = units(scenarios.map(s => s.id), seeds)
     if (values.plan) {

@@ -4,9 +4,10 @@ name: Forge bench
 # change and the base engine run the same orders on the same machines, split
 # into shards that run at once, and a report compares them order by order
 # (score before → after, Δ and Δ %). It fails when a build fails verification
-# or a seed got worse while the old build is still legal (a search
-# regression); a drop that comes from a corrected game rule is reported, not
-# failed.
+# or a search regression holds: a seed got worse while the old build is still
+# legal, and the order's median stays lower once both engines run it again
+# with 3 more seeds (one unlucky seed is noise). A drop that comes from a
+# corrected game rule is reported, not failed.
 #
 #   push to dev       full tier (every order, 3 seeds) against the commit before
 #   PR into dev       quick tier (15 orders, 1 seed)
@@ -84,6 +85,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       tier: ${{ steps.plan.outputs.tier }}
+      extra_seeds: ${{ steps.plan.outputs.extra_seeds }}
       base: ${{ steps.plan.outputs.base }}
       head: ${{ steps.plan.outputs.head }}
       shards: ${{ steps.plan.outputs.shards }}
@@ -91,7 +93,6 @@ jobs:
       base_key: ${{ steps.plan.outputs.base_key }}
       base_cached: ${{ steps.base-cache.outputs.cache-hit == 'true' }}
       weights_key: ${{ steps.base-cache.outputs.cache-matched-key }}
-      engines: ${{ steps.base-cache.outputs.cache-hit == 'true' && '["head"]' || '["head","base"]' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -136,8 +137,12 @@ jobs:
           # harness and the engine's sources.
           engine() { git rev-parse "$1:rust-optimizer/src" "$1:rust-optimizer/Cargo.toml" "$1:rust-optimizer/Cargo.lock" | sha256sum | cut -c1-16; }
           prefix="forge-bench-v1-$tier-$(jq -r .benchKey <<<"$plan" | cut -c1-16)-$(git rev-parse HEAD:rust-optimizer/tests/forge_bench.rs | cut -c1-12)"
+          # The 3 seeds after the tier's own, to confirm a drop.
+          extra_seeds=4,5,6
+          if [ "$tier" = quick ]; then extra_seeds=2,3,4; fi
           {
             echo "tier=$tier"
+            echo "extra_seeds=$extra_seeds"
             echo "base=$base"
             echo "head=$(git rev-parse HEAD)"
             echo "shards=$(jq -c .shard <<<"$plan")"
@@ -156,15 +161,16 @@ jobs:
           restore-keys: forge-bench-v1-${{ steps.plan.outputs.tier }}-
           lookup-only: true
 
-  # Each engine's runner is built once; the shards only run it. The base
-  # engine is not built when its results are cached.
+  # Each engine's runner is built once; the shards only run it. The base one
+  # is built even when its results are cached: a drop is confirmed with more
+  # seeds of both engines.
   build:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       matrix:
-        engine: ${{ fromJSON(needs.plan.outputs.engines) }}
+        engine: [head, base]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -290,9 +296,8 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      pull-requests: write
+    outputs:
+      confirm: ${{ steps.compare.outputs.confirm }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -357,6 +362,7 @@ jobs:
       # A/B: this change against the base engine. Controls: the base engine
       # against the baseline committed at the base, and this change against
       # its own committed baseline (both reported, neither fails the run).
+      # The orders with a search regression go on to the confirm job.
       - name: Compare the engines
         id: compare
         env:
@@ -379,7 +385,8 @@ jobs:
           control_head=$?
           pnpm bench:forge --merge "$head" --against "$work/base.json"
           status=$?
-          pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest "$work/$TIER-latest.json" --baseline "$work/base.json" --runner runners/runner-head/forge_bench --md "$work/rescore.md"
+          rm -f "$work/regressed.json"
+          pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest "$work/$TIER-latest.json" --baseline "$work/base.json" --runner runners/runner-head/forge_bench --md "$work/rescore.md" --ids "$work/regressed.json"
           rescore=$?
           verdict() { case "$1" in 0) echo "✅ same builds" ;; none) echo "— no baseline at the base" ;; *) echo "⚠️ differs (see the artifact)" ;; esac; }
           {
@@ -391,7 +398,128 @@ jobs:
           } | tee "$work/controls.md" >> "$GITHUB_STEP_SUMMARY"
           if [ "$SHARDS" != success ]; then echo "::error::A shard did not finish: its orders are missing from the comparison"; exit 1; fi
           if [ "$status" = 1 ]; then echo "::error::A build failed verification or the runs cannot be compared"; exit 1; fi
-          if [ "$rescore" != 0 ]; then echo "::error::A seed got worse while the old build is still legal: a search regression"; exit 1; fi
+          if [ ! -s "$work/regressed.json" ]; then echo "::error::The drops could not be rescored (exit $rescore)"; exit 1; fi
+          echo "confirm=$(jq -c . "$work/regressed.json")" >> "$GITHUB_OUTPUT"
+          if [ "$rescore" != 0 ]; then echo "::warning::A seed got worse while the old build is still legal: confirming with more seeds"; fi
+
+      - name: Keep the results
+        if: ${{ success() || failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: forge-bench-${{ needs.plan.outputs.tier }}
+          path: |
+            bench/forge/.work/*.json
+            bench/forge/.work/*.md
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  # Each order with a search regression, run again by both engines with 3
+  # more seeds: one job per order and engine, all at once.
+  confirm:
+    needs: [plan, build, merge]
+    if: ${{ !cancelled() && needs.merge.result == 'success' && needs.merge.outputs.confirm != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.merge.outputs.confirm) }}
+        engine: [head, base]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Fetch the pinned game data
+        run: git fetch --depth=1 origin "$(jq -r .commit bench/forge/pin.json)"
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: runner-${{ matrix.engine }}
+          path: runners/runner-${{ matrix.engine }}
+
+      - name: Run the order with more seeds
+        env:
+          ID: ${{ matrix.id }}
+          ENGINE: ${{ matrix.engine }}
+          TIER: ${{ needs.plan.outputs.tier }}
+          SEEDS: ${{ needs.plan.outputs.extra_seeds }}
+          SHA: ${{ matrix.engine == 'head' && needs.plan.outputs.head || needs.plan.outputs.base }}
+        run: |
+          chmod +x "runners/runner-$ENGINE/forge_bench"
+          pnpm bench:forge --tier "$TIER" --only "$ID" --seeds "$SEEDS" --runner "runners/runner-$ENGINE/forge_bench" --engine "$SHA" --out "out/$ENGINE-$ID.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: confirm-${{ matrix.engine }}-${{ matrix.id }}
+          path: out/*.json
+          retention-days: 7
+
+  # The verdict: the A/B's, and whether each search regression holds with
+  # the extra seeds. Posts it on the PR.
+  verdict:
+    needs: [plan, merge, confirm]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - if: needs.merge.result == 'success' || needs.merge.result == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: forge-bench-${{ needs.plan.outputs.tier }}
+          path: bench/forge/.work
+
+      - if: needs.confirm.result == 'success' || needs.confirm.result == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: confirm-*
+          path: extra
+          merge-multiple: true
+
+      - name: Confirm the drops
+        id: confirm
+        env:
+          TIER: ${{ needs.plan.outputs.tier }}
+          MERGE: ${{ needs.merge.result }}
+          CONFIRM: ${{ needs.confirm.result }}
+          IDS: ${{ needs.merge.outputs.confirm }}
+        run: |
+          work=bench/forge/.work
+          if [ "$MERGE" != success ]; then echo "::error::The A/B did not finish (merge: $MERGE)"; exit 1; fi
+          if [ "$IDS" = '[]' ]; then echo "No search regression to confirm."; exit 0; fi
+          if [ "$CONFIRM" != success ]; then echo "::error::An order could not be run again with more seeds (confirm: $CONFIRM)"; exit 1; fi
+          printf '%s' "$IDS" > "$work/regressed.json"
+          pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/confirm.ts --head "$work/$TIER-latest.json" --base "$work/base.json" --ids "$work/regressed.json" --md "$work/confirm.md" extra/*.json || {
+            echo "::error::A search regression holds with more seeds: the order's median is still lower"
+            exit 1
+          }
 
       - name: Comment on the PR
         if: ${{ (success() || failure()) && github.event_name == 'pull_request' }}
@@ -399,7 +527,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           TIER: ${{ needs.plan.outputs.tier }}
-          STATUS: ${{ steps.compare.outcome }}
+          STATUS: ${{ steps.confirm.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           node --input-type=module <<'NODE'
@@ -415,6 +543,7 @@ jobs:
             '',
             report.split('\n## ')[0].replace(/^# .*\n/, '').trim() || 'No report: see the run.',
             read(`${work}/rescore.md`),
+            read(`${work}/confirm.md`),
             read(`${work}/controls.md`),
             '',
             `[Full report, order by order ↗](${RUN_URL})`,
@@ -439,13 +568,12 @@ jobs:
           else await api(`repos/${repo}/issues/${PR_NUMBER}/comments`, { method: 'POST', body: payload })
           NODE
 
-      - name: Keep the results
+      - name: Keep the verdict
         if: ${{ success() || failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: forge-bench-${{ needs.plan.outputs.tier }}
+          name: forge-bench-confirm
           path: |
-            bench/forge/.work/*.json
-            bench/forge/.work/*.md
-          include-hidden-files: true
+            bench/forge/.work/confirm.md
+            extra/*.json
           if-no-files-found: ignore

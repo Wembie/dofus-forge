@@ -5,7 +5,7 @@ import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { orderConfig, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
-import { compareRuns, compareScenario, compareSeed, failed, mergeBaseline, rankSeed, summarize } from './compare.ts'
+import { compareRuns, compareScenario, compareSeed, failed, medianDrop, mergeBaseline, rankSeed, summarize } from './compare.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
 import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
@@ -288,5 +288,30 @@ describe('shards', () => {
     expect(mergeRuns(parts, ids)).toEqual(whole)
     expect(() => mergeRuns([shard(1, 3), shard(1, 3)], ids)).toThrow(/two shards/)
     expect(() => mergeRuns([shard(1, 3), { ...shard(2, 3), generations: 300 }], ids)).toThrow(/shards differ/)
+  })
+})
+
+describe('drops confirmed with more seeds', () => {
+  const seeds = (...scores: number[]) => scores.map((s, i) => seed(i + 1, s))
+
+  it('holds when the median over every seed is lower', () => {
+    // The best build found 5 of 6 times before, 2 of 6 now.
+    expect(medianDrop(seeds(11299, 11249, 11249, 11249, 11299, 11249), seeds(11299, 11299, 11299, 11249, 11299, 11299))).toBe(true)
+  })
+
+  it('is noise when one unlucky seed does not move the median', () => {
+    expect(medianDrop(seeds(7291, 7298, 7298, 7298, 7298, 7298), seeds(7298, 7298, 7298, 7298, 7298, 7291))).toBe(false)
+    expect(medianDrop(seeds(19750, 19750, 19750, 19362, 19750, 19750), seeds(19750, 19750, 19750, 19750, 19362, 19862))).toBe(false)
+  })
+
+  it('ranks a build meeting every minimum above any score', () => {
+    const invalid = [seed(1, 9e9, false, 4), seed(2, 9e9, false, 4), seed(3, 9e9, false, 4)]
+    expect(medianDrop(invalid, seeds(100, 100, 100))).toBe(true)
+    expect(medianDrop(seeds(100, 100, 100), invalid)).toBe(false)
+  })
+
+  it('never holds without results on both sides', () => {
+    expect(medianDrop([], seeds(1, 2, 3))).toBe(false)
+    expect(medianDrop(seeds(1, 2, 3), [])).toBe(false)
   })
 })

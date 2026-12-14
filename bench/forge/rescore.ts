@@ -10,7 +10,9 @@
 //
 // In the cloud A/B: --latest <run.json> --baseline <base run.json> compare
 // two saved runs, --runner reuses a built runner, --md writes the verdicts
-// as Markdown. Exit code 1 on a search regression.
+// as Markdown, --ids writes the scenarios with a search regression as a
+// JSON list (the workflow reruns them with more seeds: confirm.ts). Exit
+// code 1 on a search regression.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -43,6 +45,7 @@ function main() {
       baseline: { type: 'string' },
       runner: { type: 'string' },
       md: { type: 'string' },
+      ids: { type: 'string' },
     },
   })
   const tier = values.tier as 'quick' | 'full'
@@ -55,6 +58,7 @@ function main() {
   const catalog = loadCatalog()
   const input = join(WORK, 'rescore-input.json')
   let regressions = 0
+  const regressed = new Set<string>()
 
   for (const now of latest.scenarios) {
     if (only?.length && !only.includes(now.id)) continue
@@ -82,7 +86,10 @@ function main() {
       const r = JSON.parse(line) as { result: { score: number; meetsRequired: boolean; requirementsMet: number; stats: Record<string, number> } | null; conditionsOk: boolean | null; unreachable: string[]; conditionErrors: string[] }
       const rescored = r.result && { score: r.result.score, valid: r.result.meetsRequired, met: r.result.requirementsMet } as Build
       const verdict = !rescored ? 'old build illegal now' : cmp(rescored, found) > 0 ? 'SEARCH REGRESSION' : 'rule change'
-      if (verdict === 'SEARCH REGRESSION') regressions++
+      if (verdict === 'SEARCH REGRESSION') {
+        regressions++
+        regressed.add(now.id)
+      }
       drops++
       md.push(`| \`${now.id}\` | ${seed.seed} | ${num(old.score)} (${old.met}/${old.total}${old.valid ? ' ✓' : ''}) | ${num(found.score)} (${found.met}/${found.total}${found.valid ? ' ✓' : ''}) | ${rescored ? `${num(rescored.score)} (${rescored.met}${rescored.valid ? ' ✓' : ''})` : 'illegal'}${r.conditionsOk === false ? ', condition fails' : ''} | ${verdict === 'SEARCH REGRESSION' ? '🔴 search regression' : verdict === 'rule change' ? '⚪ rule change' : '⚪ old build illegal now'} |`)
       console.log(`${now.id} seed ${seed.seed}: baseline ${old.score} (valid ${old.valid}, ${old.met}/${old.total}) → now ${found.score} (valid ${found.valid}, ${found.met}/${found.total}); old build under current rules: ${rescored ? `${rescored.score} (valid ${rescored.valid}, ${rescored.met})` : 'illegal'}${r.conditionsOk === false ? ', a worn item\'s condition fails' : ''} → ${verdict}`)
@@ -97,6 +104,7 @@ function main() {
     ? ['', '## Drops rescored', '', 'Each seed that got worse: the old best build scored with the new engine\'s rules. A rule change (the old build breaks a corrected rule or is now worth less) is accepted; a search regression (the old build is still legal and worth more) is not.', '', '| Scenario | Seed | Before | After | Old build, new rules | Verdict |', '|---|---|---|---|---|---|', ...md, '']
     : ['', '## Drops rescored', '', 'No seed got worse.', '']
   if (values.md) writeFileSync(values.md, summary.join('\n'))
+  if (values.ids) writeFileSync(values.ids, JSON.stringify([...regressed]))
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n'))
   if (regressions) {
     console.error(`[rescore] ${regressions} search regression(s)`)

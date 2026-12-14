@@ -85,8 +85,15 @@ met, the first valid build and both builds, and on top the median and mean
 Every seed that got worse is rescored (`rescore.ts`): the old build scored
 with the new engine's rules. A **rule change** (the old build breaks a
 corrected game rule, or is now worth less) is accepted; a **search
-regression** (the old build is still legal and worth more) fails the run, as
-does a build that fails verification or a shard that did not finish.
+regression** (the old build is still legal and worth more) goes on to a
+confirm job: both engines run that order again with 3 more seeds (4–6 in the
+full tier, 2–4 in the quick one), one job per order and engine, all at once.
+With 3 seeds, any change that moves the search's path makes some orders
+"drop" by luck; the regression holds, and fails the run, only when the
+order's median over all 6 seeds is still lower (`confirm.ts`), so a search
+that reaches the best builds less often is caught and one unlucky seed is
+not. A build that fails verification or a shard that did not finish fails
+the run too.
 
 Two controls are reported without failing: the base engine against the
 baseline committed at the base, and this change against its own committed
@@ -99,7 +106,9 @@ pnpm bench:forge --tier full --plan                                   # {"units"
 pnpm bench:forge --tier full --shard 3/20 --out out/head-3of20.json   # one shard, not compared
 pnpm bench:forge --merge out/head-*.json --out head.json              # join the shards
 pnpm bench:forge --merge head.json --against base.json                # compare with another run
-tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest bench/forge/.work/full-latest.json --baseline base.json
+tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest bench/forge/.work/full-latest.json --baseline base.json --ids regressed.json
+pnpm bench:forge --tier full --only pvm-tank --seeds 4,5,6 --out extra/head-pvm-tank.json   # more seeds
+tsx --tsconfig tsconfig.bench.json bench/forge/confirm.ts --head bench/forge/.work/full-latest.json --base base.json --ids regressed.json extra/*.json
 ```
 
 `--runner <file>` runs an already built runner, `--engine <sha>` names it in

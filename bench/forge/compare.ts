@@ -159,3 +159,26 @@ export function mergeBaseline(current: BenchRun, baseline: BenchRun | null, part
   const ran = new Set(current.scenarios.map(s => s.id))
   return { ...current, scenarios: [...baseline.scenarios.filter(s => !ran.has(s.id)), ...current.scenarios] }
 }
+
+/**
+ * Whether a scenario's drop still holds with more seeds. Each engine's seed
+ * results, best first; its middle (the median seed, the two middle seeds of
+ * an even count) is summed as (builds meeting every minimum, minimums met,
+ * score). The drop holds when the current engine's middle ranks lower: one
+ * unlucky seed out of six does not move it, a search that reaches the best
+ * builds less often does.
+ */
+export function medianDrop(current: readonly SeedResult[], baseline: readonly SeedResult[]): boolean {
+  const middle = (seeds: readonly SeedResult[]) => {
+    const sorted = [...seeds].sort((a, b) => rankSeed(b, a))
+    const mid = sorted.length % 2 ? [sorted[(sorted.length - 1) / 2]] : sorted.slice(sorted.length / 2 - 1, sorted.length / 2 + 1)
+    return mid.reduce((sum, r) => [sum[0] + (r.best?.valid ? 1 : 0), sum[1] + (r.best?.met ?? -1), sum[2] + (r.best?.score ?? -1e12)], [0, 0, 0])
+  }
+  if (!current.length || !baseline.length) return false
+  const [c, b] = [middle(current), middle(baseline)]
+  for (let i = 0; i < c.length; i++) {
+    const d = c[i] - b[i]
+    if (Math.abs(d) > EPSILON) return d < 0
+  }
+  return false
+}
