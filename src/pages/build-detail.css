@@ -425,7 +425,7 @@ span.detail-tile[tabindex]:focus-visible {
   background-image: var(--logo, none);
   background-repeat: no-repeat;
   background-position: 50% 38%;
-  background-size: 60% auto;
+  background-size: 70% auto;
 }
 .detail-stage canvas {
   max-width: 100%;
