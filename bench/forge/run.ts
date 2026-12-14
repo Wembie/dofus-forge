@@ -12,6 +12,7 @@
 //
 //   run.ts --tier full --plan                          the shard list, as JSON
 //   run.ts --tier full --shard 3/20 --out a.json       one shard's results, not compared
+//          [--weights run.json]                        split by the times of that run
 //   run.ts --merge a.json b.json … --out run.json      join shards into one run
 //   run.ts --merge … [--against base.json]             join and compare, with the baseline or another run
 //
@@ -187,6 +188,7 @@ async function main() {
       report: { type: 'string' },
       runner: { type: 'string' },
       engine: { type: 'string' },
+      weights: { type: 'string' },
     },
   })
   if (positionals.length && !values.merge) throw new Error(`unexpected arguments: ${positionals.join(' ')} (the shard files of --merge?)`)
@@ -225,8 +227,12 @@ async function main() {
     }
     if (values.shard) {
       const { index, count } = parseShard(values.shard)
-      // Balanced by each unit's time in the committed baseline: the same on every shard job.
-      selected = shardUnits(selected, index, count, unitWeights(readRun(join(BENCH_DIR, 'baselines', `${tier}.json`))))
+      // Balanced by each unit's time in a saved run (--weights, the last cloud
+      // run in CI; else the committed baseline): every shard job must read the
+      // same file to get the same split.
+      const weights = values.weights ? readRun(resolve(values.weights)) : readRun(join(BENCH_DIR, 'baselines', `${tier}.json`))
+      if (values.weights && !weights) throw new Error(`--weights: ${values.weights} does not exist`)
+      selected = shardUnits(selected, index, count, unitWeights(weights))
     }
     partial = Boolean(only?.length || values.shard)
     const jobs = positive('jobs', values.jobs)

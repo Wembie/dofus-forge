@@ -104,7 +104,10 @@ tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest bench/forge/.
 
 `--runner <file>` runs an already built runner, `--engine <sha>` names it in
 the results. A shard is a slice of the order seeds, balanced by each seed's
-time in the committed baseline (longest first, to the least loaded shard),
+time (longest first, to the least loaded shard) in the run given with
+`--weights`, else the committed baseline; the workflow passes its newest
+cloud run of the tier, since times on the work PC predict cloud times poorly
+(correlation 0.53 against 0.82 between two cloud runs),
 so every machine finishes at about the same time; the runner is
 deterministic per seed, so the joined shards give the same builds as one
 whole run. Adding an order adds shards, not time, and needs no workflow
@@ -117,8 +120,10 @@ base engine already ran with the same bench (the commit before a push to
 new engine runs: about half the time. Changing the bench runs both again.
 
 The first cloud full (2026-12-14, 20 shards of 4 vCPU, both engines, round
-robin) took 33 min with the slowest shard at 26 min; balanced, the slowest
-shard drops to about 15 min, and with the base engine cached to about 7.
+robin) took 33 min with the slowest shard at 26 min. Balanced by the
+baseline's times it still took 31 min (shards of 9 to 26 min): the PC's
+times were the wrong weights. Balanced by the previous cloud run, each
+engine's slowest shard takes about 9 min.
 
 ## Game data
 

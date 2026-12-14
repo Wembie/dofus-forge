@@ -17,8 +17,8 @@ name: Forge bench
 # TypeScript that turns an order into the engine's input, the bench itself.
 # The Forge's UI (.tsx), texts, tests and docs do not.
 #
-# Each shard job runs about 12 order seeds, balanced by their time in the
-# committed baseline; adding orders adds shard jobs, not time. The merged
+# Each shard job runs about 12 order seeds, balanced by their times in the
+# newest cloud run of the tier (the committed baseline's before the first); adding orders adds shard jobs, not time. The merged
 # results of every engine are cached: when the base engine already ran with
 # the same bench (the commit before a push is the last push), its results are
 # reused and only this change's engine runs.
@@ -90,6 +90,7 @@ jobs:
       head_key: ${{ steps.plan.outputs.head_key }}
       base_key: ${{ steps.plan.outputs.base_key }}
       base_cached: ${{ steps.base-cache.outputs.cache-hit == 'true' }}
+      weights_key: ${{ steps.base-cache.outputs.cache-matched-key }}
       engines: ${{ steps.base-cache.outputs.cache-hit == 'true' && '["head"]' || '["head","base"]' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -144,12 +145,15 @@ jobs:
             echo "base_key=$prefix-$(engine "$base")"
           } >> "$GITHUB_OUTPUT"
 
+      # The base engine's results if cached; else the newest run of this tier,
+      # whose times balance the shards (cloud times, not the baseline's).
       - name: Look for the base engine's results
         id: base-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: bench/forge/.work/cache/run.json
           key: ${{ steps.plan.outputs.base_key }}
+          restore-keys: forge-bench-v1-${{ steps.plan.outputs.tier }}-
           lookup-only: true
 
   # Each engine's runner is built once; the shards only run it. The base
@@ -241,6 +245,15 @@ jobs:
           pattern: runner-*
           path: runners
 
+      # Every shard splits by the same run's times, or none does.
+      - name: Take the times that balance the shards
+        if: needs.plan.outputs.weights_key != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bench/forge/.work/cache/run.json
+          key: ${{ needs.plan.outputs.weights_key }}
+          fail-on-cache-miss: true
+
       - name: Run the shard with each engine
         env:
           SHARD: ${{ matrix.shard }}
@@ -251,9 +264,11 @@ jobs:
         run: |
           chmod +x runners/*/forge_bench
           name="${SHARD/\//of}"
-          pnpm bench:forge --tier "$TIER" --shard "$SHARD" --runner runners/runner-head/forge_bench --engine "$HEAD_SHA" --out "out/head-$name.json"
+          weights=()
+          if [ -f bench/forge/.work/cache/run.json ]; then weights=(--weights bench/forge/.work/cache/run.json); fi
+          pnpm bench:forge --tier "$TIER" --shard "$SHARD" "${weights[@]}" --runner runners/runner-head/forge_bench --engine "$HEAD_SHA" --out "out/head-$name.json"
           if [ "$BASE_CACHED" != true ]; then
-            pnpm bench:forge --tier "$TIER" --shard "$SHARD" --runner runners/runner-base/forge_bench --engine "$BASE_SHA" --out "out/base-$name.json"
+            pnpm bench:forge --tier "$TIER" --shard "$SHARD" "${weights[@]}" --runner runners/runner-base/forge_bench --engine "$BASE_SHA" --out "out/base-$name.json"
           fi
           echo "SHARD_NAME=$name" >> "$GITHUB_ENV"
 
