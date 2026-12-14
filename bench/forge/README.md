@@ -11,7 +11,11 @@ pnpm bench:forge:full                   # every scenario, 3 seeds (before a rele
 pnpm bench:forge --only pvp-meta        # a group, scenario ids or id prefixes (repeatable)
 pnpm bench:forge --list                 # what a tier runs
 pnpm bench:forge --update               # accept the results as the baseline
+pnpm bench:forge:full --jobs 6          # 6 order seeds at once (each uses 4 threads)
 ```
+
+A stopped run (Ctrl+C, the PC turned off) resumes where it left off when
+started again with the same engine, bench and data (`--fresh` starts over).
 
 Needs Node and a Rust toolchain (`rustup`; CI pins 1.99.0). The report is printed and
 written to `bench/forge/.work/<tier>-report.md`, the raw results to
@@ -58,6 +62,51 @@ only between two runs on the same machine.
 When an engine change makes a scenario worse on purpose (a trade for speed,
 a fix that removes an impossible build), run the tier with `--update` and
 commit the baseline with the change, saying why in the PR.
+
+## In the cloud: A/B by shards
+
+`.github/workflows/forge-bench.yml` runs the bench on GitHub Actions as an
+A/B. The runner of this change's engine and the runner of the base engine
+are built once; every order seed (scenario × seed) goes to one of up to 20
+shard jobs, which runs it with **both** engines on the same machine. A merge
+job joins the shards and compares the two engines order by order.
+
+| When | Tier | Base |
+|---|---|---|
+| push to `dev` touching the engine (`rust-optimizer/src`), the TypeScript that builds an order (`src/features/optimizer/*.ts`, `src/engine`) or the bench; not the UI (`.tsx`), texts, tests or docs | full | the commit before the push |
+| PR into `dev` | quick | the PR's base |
+| PR into `main` | full | the PR's base |
+| Actions → Forge bench → Run workflow | quick or full | any branch, tag or commit (default `main`) |
+
+The report (job summary, PR comment, `forge-bench-<tier>` artifact) gives
+for each order the score before → after with Δ and Δ % per seed, minimums
+met, the first valid build and both builds, and on top the median and mean
+Δ %, the biggest gain and drop and the seeds that gained or lost validity.
+Every seed that got worse is rescored (`rescore.ts`): the old build scored
+with the new engine's rules. A **rule change** (the old build breaks a
+corrected game rule, or is now worth less) is accepted; a **search
+regression** (the old build is still legal and worth more) fails the run, as
+does a build that fails verification or a shard that did not finish.
+
+Two controls are reported without failing: the base engine against the
+baseline committed at the base, and this change against its own committed
+baseline (does the committed baseline still match what the engine finds?).
+
+The same steps run locally:
+
+```sh
+pnpm bench:forge --tier full --plan                                   # {"units":234,"shard":["1/20",…]}
+pnpm bench:forge --tier full --shard 3/20 --out out/head-3of20.json   # one shard, not compared
+pnpm bench:forge --merge out/head-*.json --out head.json              # join the shards
+pnpm bench:forge --merge head.json --against base.json                # compare with another run
+tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest bench/forge/.work/full-latest.json --baseline base.json
+```
+
+`--runner <file>` runs an already built runner, `--engine <sha>` names it in
+the results. A shard is a slice of the order seeds (round robin, so the
+seeds of one order land on different machines); the runner is deterministic
+per seed, so the joined shards give the same builds as one whole run. Adding
+an order adds shards, not time, and needs no workflow change.
 
 ## Game data
 

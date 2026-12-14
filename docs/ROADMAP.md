@@ -614,7 +614,7 @@ Pedido del usuario (2026-12-13). Validar el cambio M189.1 de 0.4.53 exigió el t
 - **Job `build`:** compila una vez el runner Rust (`forge_bench`, release) del motor **nuevo** y del motor **base** (merge-base con `dev` o el ref elegido) y los sube como artefactos. Así ninguna máquina recompila. Prepara también los inputs de cada encargo (`prepareScenario`, TypeScript), que son deterministas y comunes a los dos motores.
 - **Matriz dinámica `shard`:** un job `plan` calcula la lista encargo × semilla y la reparte en N partes de ~10 min. N se ajusta solo al número de encargos. Cada parte corre las ejecuciones con el motor base **y** el nuevo (A/B real en el mismo hardware) y sube su JSON parcial.
 - **Job `merge`:** junta las partes, compara, re-puntúa con `bench/forge/rescore.ts` cada baja y publica el informe en el resumen del workflow, como comentario del PR y como artefacto (`*-latest.json`, `*-report.md`).
-- **Disparadores:** quick en cada PR que toque el motor (como hoy); full con la etiqueta `bench:full` en el PR, con «Run workflow → full» y automáticamente en el PR de `dev` a `main`.
+- **Disparadores:** full automático en cada push a `dev` que toque lo que cambia las builds (motor Rust, el TypeScript que arma el encargo, el bench; no la UI `.tsx`, textos, tests ni docs), contra el commit anterior; full en el PR de `dev` a `main`; quick en PR a `dev`; «Run workflow» con cualquier tier y base. Decisión del usuario (2026-12-14): automático, sin rama aparte.
 - **Local:** golden (~10 s) y quick (~5 min) para iterar. Opción `--jobs N` en `bench/forge/run.ts` para correr varios encargos a la vez (~30–40 min el full) como plan B. El guardado de progreso ya existe desde 0.4.53: un full local cortado sigue donde quedó.
 
 ##### Informe (por encargo y semilla, y resumen)
@@ -640,12 +640,12 @@ Pedido del usuario (2026-12-13). Validar el cambio M189.1 de 0.4.53 exigió el t
 
 ##### Entregas y criterios de cierre
 
-- [ ] `run.ts`: `--shard i/N` y `--merge <archivos>`. Prueba local: el quick partido en 3 y juntado da **exactamente** el mismo JSON que una corrida entera.
-- [ ] `--jobs N` local con el mismo resultado que en serie.
+- [x] `run.ts`: `--shard i/N` y `--merge <archivos>`. Prueba local: el quick partido en 3 y juntado da **exactamente** el mismo JSON que una corrida entera. Hecho 2026-12-14: entero, 3 shards juntados y `--jobs 4` dan las mismas builds (fuera de los tiempos). También `--plan`, `--out`, `--against`, `--runner`, `--engine` y `--report`.
+- [x] `--jobs N` local con el mismo resultado que en serie. El quick bajó de 7,1 a 4,0 min con `--jobs 4`.
 - [ ] Workflow `forge-bench.yml` con `plan` → `build` → `shard` (matriz) → `merge`, artefactos y comentario en el PR. Un full real en la nube con tiempo total medido (objetivo ≤ 25 min para 78 encargos × 3 semillas).
 - [ ] A/B en la nube: motor base y nuevo en las mismas máquinas. Comprobar que el motor base reproduce el baseline commiteado (control).
-- [ ] Informe con Δ y Δ % por encargo y semilla, resumen global y veredictos de `rescore.ts`.
-- [ ] Documentar en `bench/forge/README.md` cómo lanzarlo, leer el informe y aceptar baselines. Agregar un encargo nuevo no debe exigir tocar el workflow.
+- [x] Informe con Δ y Δ % por encargo y semilla, resumen global y veredictos de `rescore.ts` (`--latest`, `--baseline`, `--runner`, `--md`).
+- [x] Documentar en `bench/forge/README.md` cómo lanzarlo, leer el informe y aceptar baselines. Agregar un encargo nuevo no debe exigir tocar el workflow.
 - [ ] Estimación: ~1–1,5 h de código, ~20 min de prueba local y 1–2 vueltas de prueba en GitHub (~25 min cada una). El A/B dentro del workflow suma ~1 h.
 
 ### Social / Supabase — usar el resto de las tablas ya existentes

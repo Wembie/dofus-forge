@@ -1,53 +1,93 @@
 name: Forge bench
 
-# The quick tier of the Forge bench (bench/forge/README.md) on every PR that
-# can change what the Forge finds: the engine, the order it is given or the
-# bench itself. It fails when a scenario's best build gets worse than the
-# committed baseline. The full tier runs locally before a release, or here
-# by hand (Run workflow → full). No push trigger: the run is deterministic,
-# so the PR into dev and the release PR into main already measure each change.
+# The Forge bench (bench/forge/README.md) as an A/B: the engine of this
+# change and the base engine run the same orders on the same machines, split
+# into shards that run at once, and a report compares them order by order
+# (score before → after, Δ and Δ %). It fails when a build fails verification
+# or a seed got worse while the old build is still legal (a search
+# regression); a drop that comes from a corrected game rule is reported, not
+# failed.
+#
+#   push to dev       full tier (every order, 3 seeds) against the commit before
+#   PR into dev       quick tier (15 orders, 1 seed)
+#   PR into main      full tier against main
+#   Run workflow      either tier, against any base (a branch, a tag, a commit)
+#
+# Only what can change the builds the bench finds starts it: the engine, the
+# TypeScript that turns an order into the engine's input, the bench itself.
+# The Forge's UI (.tsx), texts, tests and docs do not.
+#
+# Each shard job runs about 12 order seeds per engine; adding orders adds
+# shard jobs, not time.
 on:
-  pull_request:
-    branches: [main, dev]
+  push:
+    branches: [dev]
     paths:
-      - 'rust-optimizer/**'
-      - 'src/features/optimizer/**'
-      - 'src/engine/**'
-      - 'src/workers/optimizer.worker.ts'
+      - 'rust-optimizer/src/**'
+      - 'rust-optimizer/Cargo.toml'
+      - 'rust-optimizer/Cargo.lock'
+      - 'rust-optimizer/tests/forge_bench.rs'
+      - 'src/features/optimizer/**/*.ts'
+      - 'src/engine/**/*.ts'
+      - 'src/features/builds/snapshotStats.ts'
+      - 'src/data/versionGate.ts'
       - 'bench/**'
       - 'tsconfig.bench.json'
       - '.github/workflows/forge-bench.yml'
+      - '!**/*.test.ts'
+      - '!**/__tests__/**'
+      - '!**/*.md'
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'rust-optimizer/src/**'
+      - 'rust-optimizer/Cargo.toml'
+      - 'rust-optimizer/Cargo.lock'
+      - 'rust-optimizer/tests/forge_bench.rs'
+      - 'src/features/optimizer/**/*.ts'
+      - 'src/engine/**/*.ts'
+      - 'src/features/builds/snapshotStats.ts'
+      - 'src/data/versionGate.ts'
+      - 'bench/**'
+      - 'tsconfig.bench.json'
+      - '.github/workflows/forge-bench.yml'
+      - '!**/*.test.ts'
+      - '!**/__tests__/**'
+      - '!**/*.md'
   workflow_dispatch:
     inputs:
       tier:
         description: Scenarios to run
         type: choice
         options: [quick, full]
-        default: quick
+        default: full
+      base_ref:
+        description: Base engine to compare with (branch, tag or commit)
+        type: string
+        default: main
 
 permissions:
   contents: read
 
+# A newer commit on a PR replaces its run; each push to dev keeps its own,
+# since each measures its own change against the commit before.
 concurrency:
-  group: forge-bench-${{ github.event.pull_request.number || github.ref }}
+  group: forge-bench-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  bench:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 10
+    outputs:
+      tier: ${{ steps.plan.outputs.tier }}
+      base: ${{ steps.plan.outputs.base }}
+      head: ${{ steps.plan.outputs.head }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
-      # Full history: the bench reads its game data from the pinned commit.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-          fetch-depth: 0
-
-      - uses: dtolnay/rust-toolchain@92e73e19cbfb3981e63ef478a16f95f415e634d3 # 1.99.0
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: rust-optimizer
 
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
 
@@ -59,17 +99,275 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run the Forge bench
+      - name: Plan the shards
+        id: plan
         env:
-          TIER: ${{ inputs.tier || 'quick' }}
-        run: pnpm bench:forge --tier "$TIER"
+          EVENT: ${{ github.event_name }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          INPUT_TIER: ${{ inputs.tier }}
+          INPUT_BASE: ${{ inputs.base_ref }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            tier=quick
+            if [ "$PR_BASE_REF" = main ]; then tier=full; fi
+            base="$PR_BASE_SHA"
+          elif [ "$EVENT" = push ]; then
+            tier=full
+            base="$PUSH_BEFORE"
+          else
+            tier="$INPUT_TIER"
+            git fetch --depth=1 origin "$INPUT_BASE"
+            base=$(git rev-parse FETCH_HEAD)
+          fi
+          plan=$(pnpm -s bench:forge --tier "$tier" --plan)
+          echo "$plan"
+          {
+            echo "tier=$tier"
+            echo "base=$base"
+            echo "head=$(git rev-parse HEAD)"
+            echo "shards=$(jq -c .shard <<<"$plan")"
+          } >> "$GITHUB_OUTPUT"
+
+  # Each engine's runner is built once; the shards only run it.
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        engine: [head, base]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # The base engine with this change's runner, so both read the same
+      # inputs; its own runner when this one no longer builds against it.
+      - name: Take the base engine
+        if: matrix.engine == 'base'
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          git fetch --depth=1 origin "$BASE"
+          rm -rf rust-optimizer/src
+          git checkout FETCH_HEAD -- rust-optimizer/src rust-optimizer/Cargo.toml rust-optimizer/Cargo.lock
+
+      - uses: dtolnay/rust-toolchain@92e73e19cbfb3981e63ef478a16f95f415e634d3 # 1.99.0
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust-optimizer
+          key: bench-${{ matrix.engine }}
+
+      - name: Build the runner
+        working-directory: rust-optimizer
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          build() {
+            cargo test --release --locked --test forge_bench --no-run --message-format=json \
+              | jq -r 'select(.reason == "compiler-artifact" and .target.name == "forge_bench" and .executable != null) | .executable' | tail -1
+          }
+          exe=$(build) || true
+          if [ -z "$exe" ] && [ "$ENGINE" = base ]; then
+            echo "::notice::The base engine does not build with this runner: using its own tests/forge_bench.rs"
+            git checkout FETCH_HEAD -- tests/forge_bench.rs
+            exe=$(build)
+          fi
+          test -n "$exe"
+          mkdir -p ../runner
+          cp "$exe" ../runner/forge_bench
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: runner-${{ matrix.engine }}
+          path: runner/forge_bench
+          retention-days: 3
+
+  shard:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # The bench reads its game data from the commit in pin.json.
+      - name: Fetch the pinned game data
+        run: git fetch --depth=1 origin "$(jq -r .commit bench/forge/pin.json)"
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: runner-*
+          path: runners
+
+      - name: Run the shard with both engines
+        env:
+          SHARD: ${{ matrix.shard }}
+          TIER: ${{ needs.plan.outputs.tier }}
+          HEAD_SHA: ${{ needs.plan.outputs.head }}
+          BASE_SHA: ${{ needs.plan.outputs.base }}
+        run: |
+          chmod +x runners/*/forge_bench
+          name="${SHARD/\//of}"
+          pnpm bench:forge --tier "$TIER" --shard "$SHARD" --runner runners/runner-head/forge_bench --engine "$HEAD_SHA" --out "out/head-$name.json"
+          pnpm bench:forge --tier "$TIER" --shard "$SHARD" --runner runners/runner-base/forge_bench --engine "$BASE_SHA" --out "out/base-$name.json"
+          echo "SHARD_NAME=$name" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shard-${{ env.SHARD_NAME }}
+          path: out/*.json
+          retention-days: 7
+
+  merge:
+    needs: [plan, shard]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Fetch the pinned game data and the base baseline
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: git fetch --depth=1 origin "$(jq -r .commit bench/forge/pin.json)" "$BASE"
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: shard-*
+          path: out
+          merge-multiple: true
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: runner-head
+          path: runners/runner-head
+
+      # A/B: this change against the base engine. Controls: the base engine
+      # against the baseline committed at the base, and this change against
+      # its own committed baseline (both reported, neither fails the run).
+      - name: Compare the engines
+        id: compare
+        env:
+          TIER: ${{ needs.plan.outputs.tier }}
+          BASE: ${{ needs.plan.outputs.base }}
+          SHARDS: ${{ needs.shard.result }}
+        run: |
+          chmod +x runners/runner-head/forge_bench
+          work=bench/forge/.work
+          mkdir -p "$work"
+          pnpm bench:forge --merge out/base-*.json --out "$work/base.json"
+          set +e
+          git show "$BASE:bench/forge/baselines/$TIER.json" > "$work/base-baseline.json" 2>/dev/null
+          if [ -s "$work/base-baseline.json" ]; then
+            pnpm bench:forge --merge "$work/base.json" --against "$work/base-baseline.json" --report "$work/control-base.md" > /dev/null
+            control_base=$?
+          else
+            control_base=none
+          fi
+          pnpm bench:forge --merge out/head-*.json --report "$work/control-head.md" > /dev/null
+          control_head=$?
+          pnpm bench:forge --merge out/head-*.json --against "$work/base.json"
+          status=$?
+          pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest "$work/$TIER-latest.json" --baseline "$work/base.json" --runner runners/runner-head/forge_bench --md "$work/rescore.md"
+          rescore=$?
+          verdict() { case "$1" in 0) echo "✅ same builds" ;; none) echo "— no baseline at the base" ;; *) echo "⚠️ differs (see the artifact)" ;; esac; }
+          {
+            echo
+            echo "## Controls"
+            echo
+            echo "- Base engine vs the baseline committed at the base: $(verdict "$control_base")"
+            echo "- This change vs its own committed baseline: $(verdict "$control_head")"
+          } | tee "$work/controls.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$SHARDS" != success ]; then echo "::error::A shard did not finish: its orders are missing from the comparison"; exit 1; fi
+          if [ "$status" = 1 ]; then echo "::error::A build failed verification or the runs cannot be compared"; exit 1; fi
+          if [ "$rescore" != 0 ]; then echo "::error::A seed got worse while the old build is still legal: a search regression"; exit 1; fi
+
+      - name: Comment on the PR
+        if: ${{ (success() || failure()) && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          TIER: ${{ needs.plan.outputs.tier }}
+          STATUS: ${{ steps.compare.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from 'node:fs'
+          const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR_NUMBER, TIER, STATUS, RUN_URL } = process.env
+          const read = path => existsSync(path) ? readFileSync(path, 'utf8') : ''
+          const work = 'bench/forge/.work'
+          const report = read(`${work}/${TIER}-report.md`)
+          const marker = '<!-- forge-bench -->'
+          const body = [
+            marker,
+            `## ${STATUS === 'success' ? '✅' : '❌'} Forge bench, ${TIER} tier`,
+            '',
+            report.split('\n## ')[0].replace(/^# .*\n/, '').trim() || 'No report: see the run.',
+            read(`${work}/rescore.md`),
+            read(`${work}/controls.md`),
+            '',
+            `[Full report, order by order ↗](${RUN_URL})`,
+          ].join('\n').slice(0, 60000)
+          const api = async (path, init = {}) => {
+            const res = await fetch(`https://api.github.com/${path}`, {
+              ...init,
+              headers: { Authorization: `Bearer ${GH_TOKEN}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+            })
+            if (!res.ok) throw new Error(`GitHub API ${res.status} on ${path}`)
+            return res.json()
+          }
+          const comments = []
+          for (let page = 1; ; page++) {
+            const batch = await api(`repos/${repo}/issues/${PR_NUMBER}/comments?per_page=100&page=${page}`)
+            comments.push(...batch)
+            if (batch.length < 100) break
+          }
+          const existing = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker))
+          const payload = JSON.stringify({ body })
+          if (existing) await api(`repos/${repo}/issues/comments/${existing.id}`, { method: 'PATCH', body: payload })
+          else await api(`repos/${repo}/issues/${PR_NUMBER}/comments`, { method: 'POST', body: payload })
+          NODE
 
       - name: Keep the results
-        if: always()
+        if: ${{ success() || failure() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: forge-bench-${{ inputs.tier || 'quick' }}
+          name: forge-bench-${{ needs.plan.outputs.tier }}
           path: |
-            bench/forge/.work/*-latest.json
-            bench/forge/.work/*-report.md
+            bench/forge/.work/*.json
+            bench/forge/.work/*.md
           if-no-files-found: ignore
