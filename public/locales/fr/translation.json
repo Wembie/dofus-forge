@@ -2200,6 +2200,8 @@
   "account_save": "Enregistrer le profil",
   "account_password_intro": "Choisissez un nouveau mot de passe. Votre profil et vos builds sont conservés.",
   "account_private_email": "E-mail de connexion · visible uniquement par vous",
+  "account_linked_provider": "Connecté avec · ",
+  "account_linked_google": "Google",
   "account_password_saved": "Mot de passe modifié. Les champs ont été vidés.",
   "account_session_intro": "Déconnectez votre compte de ce navigateur. Le brouillon de l’atelier reste sur cet appareil.",
   "account_signout_title": "Fermer cette session ?",

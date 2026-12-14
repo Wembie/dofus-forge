@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.52', date: '2026-12-13', notes: [
+    "The Security tab in Your Account now shows \"Signed in with Google\" next to your sign-in email when that's how you joined, so it's clear which method unlocks your account",
+  ] },
   { version: '0.4.51', date: '2026-12-13', notes: [
     "The sixth female Bellaphone portrait has a corrected back: a rounded clothing fold looked like an extra chest. The original face, hairstyle and over-the-shoulder pose are preserved",
     "New Year 2027 brings exclusive Bakara and Percedal portraits, two new scenic banners and a Midnight frame with 2027 engraved on it. Claim one portrait and one banner independently on December 31 and January 1 (UTC), and keep your rewards permanently",

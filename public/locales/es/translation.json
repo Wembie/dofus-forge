@@ -2200,6 +2200,8 @@
   "account_save": "Guardar perfil",
   "account_password_intro": "Elige una contraseña nueva. Tu perfil y tus builds se conservan.",
   "account_private_email": "Correo de acceso · solo tú lo ves",
+  "account_linked_provider": "Iniciaste sesión con · ",
+  "account_linked_google": "Google",
   "account_password_saved": "Contraseña actualizada. Los campos se han vaciado.",
   "account_session_intro": "Cierra el acceso a tu cuenta en este navegador. El borrador del taller permanece en este dispositivo.",
   "account_signout_title": "¿Cerrar esta sesión?",

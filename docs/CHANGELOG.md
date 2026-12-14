@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.52] · 2026-12-13
+- The Security tab in Your Account now shows "Signed in with Google" next to your sign-in email when that's how you joined, so it's clear which method unlocks your account
+
 ## [0.4.51] · 2026-12-13
 - The sixth female Bellaphone portrait has a corrected back: a rounded clothing fold looked like an extra chest. The original face, hairstyle and over-the-shoulder pose are preserved
 - New Year 2027 brings exclusive Bakara and Percedal portraits, two new scenic banners and a Midnight frame with 2027 engraved on it. Claim one portrait and one banner independently on December 31 and January 1 (UTC), and keep your rewards permanently

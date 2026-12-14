@@ -2200,6 +2200,8 @@
   "account_save": "Save profile",
   "account_password_intro": "Choose a new password. Your profile and builds stay available.",
   "account_private_email": "Sign-in email · visible only to you",
+  "account_linked_provider": "Signed in with · ",
+  "account_linked_google": "Google",
   "account_password_saved": "Password updated. The fields have been cleared.",
   "account_session_intro": "Sign out of your account in this browser. Your workshop draft stays on this device.",
   "account_signout_title": "Sign out of this session?",

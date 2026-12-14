@@ -2200,6 +2200,8 @@
   "account_save": "Salvar perfil",
   "account_password_intro": "Escolha uma nova senha. Seu perfil e suas builds são mantidos.",
   "account_private_email": "E-mail de acesso · apenas você vê",
+  "account_linked_provider": "Você entrou com · ",
+  "account_linked_google": "Google",
   "account_password_saved": "Senha atualizada. Os campos foram limpos.",
   "account_session_intro": "Saia da conta neste navegador. O rascunho da oficina permanece neste dispositivo.",
   "account_signout_title": "Sair desta sessão?",

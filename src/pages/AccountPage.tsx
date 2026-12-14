@@ -10,6 +10,7 @@ import { langPathPrefix } from '@/i18n/langPath.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import { AccountAvatar, FollowListModal } from '@/features/builds/FollowListModal.tsx'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
+import { GoogleMark } from '@/features/auth/AuthModal.tsx'
 import { PASSWORD_MIN_LENGTH, USERNAME_PATTERN, USERNAME_RE, passwordGaps } from '@/features/auth/authRules.ts'
 import { PasswordChecklist, PasswordMatch } from '@/features/auth/PasswordChecklist.tsx'
 import { ProfileAppearancePicker, type ProfileAppearancePickerHandle } from '@/features/account/ProfileAppearancePicker.tsx'
@@ -387,6 +388,12 @@ export function AccountPage() {
                       <Lock size={16} aria-hidden="true" />
                       <span>{t('account_private_email')}<b>{email}</b></span>
                     </div>
+                    {session?.user.identities?.some(i => i.provider === 'google') && (
+                      <div className="account-private-email">
+                        <GoogleMark />
+                        <span>{t('account_linked_provider')}<b>{t('account_linked_google')}</b></span>
+                      </div>
+                    )}
                     <form className="account-form" onSubmit={changePassword} aria-busy={passwordBusy}>
                       <PasswordField label={t('auth_new_password')} id={`${id}-password`} value={password} disabled={passwordBusy} describedBy={`${id}-password-rules`}
                         onChange={v => { setPassword(v); setPasswordError(null); setPasswordDone(false) }} />
