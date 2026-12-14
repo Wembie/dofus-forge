@@ -1,6 +1,6 @@
 {
   "collection": "Forge class portraits",
-  "revision": 9,
+  "revision": 10,
   "generator": "Built-in image_gen",
   "approvedStyleReference": "public/avatars/classes/v1/iop-m.webp",
   "exactPromptsForExistingImages": "docs/brand/profile-avatars/manifest.json",

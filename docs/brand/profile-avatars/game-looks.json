@@ -6338,6 +6338,19 @@
         "heads": "d3b71de8f492424354d0a3d73dd1f168fedaa71cdea7dfcf30b35582628629f5"
       },
       "note": "Actual eighth-head identities and default bodies checked against the installed client. Existing 40 class/gender inventory records and historical source mappings preserved."
+    },
+    {
+      "headSlots": [
+        9
+      ],
+      "classes": 20,
+      "clientVersion": "3.8.4.8",
+      "tableSha256": {
+        "breeds": "1fb07171ea6dbe8818c32f4d2635e2210638e5dfaca295a29daafa056997c5c1",
+        "bodies": "2289580bbacd26dae6f6fa23b7f6bf94a7c6e00df2fd7dab88744dc0487dd3c6",
+        "heads": "d3b71de8f492424354d0a3d73dd1f168fedaa71cdea7dfcf30b35582628629f5"
+      },
+      "note": "Ninth-head identities and usual bodies checked against the installed client; original inventory rows preserved."
     }
   ]
 }

@@ -1,11 +1,29 @@
 # Retratos de perfil de Forge
 
-Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Los primeros ocho rostros/peinados tienen versiones masculinas y femeninas: **320 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
+Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Los primeros nueve rostros/peinados tienen versiones masculinas y femeninas: **360 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
 
 - [Progreso por clase, sexo y modelo](PROGRESS.md): lista completa con casillas de los rostros hechos y pendientes; los trajes alternativos van al final.
 - [Inventario del juego](game-looks.json): 620 rostros/peinados y 78 cuerpos de creación, incluidos los 40 trajes habituales y los 38 alternativos reservados para después.
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
+
+## Rostro 9 — Forge 0.4.52 — 2026-12-14
+
+40 retratos nuevos: noveno rostro/peinado de las **20 clases**, hombre y mujer, con traje habitual y poses propias, contrastados con dos ángulos de cabeza y el cuerpo completo del cliente **DOFUS 3.8.4.8**. Comparte entrega con el rostro 8: **80 retratos nuevos en 0.4.52**. Novedades incluye ambas tandas; el filtro de rostro permite separarlas.
+
+![Noveno rostro de las 20 clases](look-9-preview.webp)
+
+![Noveno rostro en recortes circulares](look-9-circular-preview.webp)
+
+[Registro individual de revisión](look-9-review.json). Cada ilustración se inspeccionó en tamaño nativo y círculos de 150/48 px. Las manos ambiguas se ampliaron por separado. Se conserva la **primera generación**, excepto la corrección expresamente pedida del zurcarák hombre: ahora tiene cuatro dedos largos y un pulgar en la pata abierta, con pelaje y raíces continuas. Su PNG original, [WebP anterior](archive/ecaflip-look-9-m-before-paw-fix.webp), prompt de edición y hashes quedan archivados en el manifiesto.
+
+**Pendientes de revisión del usuario, sin aprobación anatómica automática:** la ocra mujer muestra tres dedos largos y un pulgar en el guante de la pluma; al zobal hombre le falta un dedo plegado en el agarre del dominó; la uginak mujer muestra tres dedos largos en la mano del extremo derecho; la tymadora mujer tiene tres dedos largos y pulgar en la palma abierta; el sadida hombre muestra tres dedos largos y pulgar bajo la hoja. La xelor mujer conserva la primera generación, con una punta del casco tocando el borde superior. No se supone que un dedo está oculto sin una oclusión coherente, ni se sustituyen estas versiones sin indicación del usuario.
+
+La colección llega a **360/620 rostros producidos; 260 pendientes**, con **0/38 trajes alternativos**, reservados para después. El progreso marca producción verificada por archivo/hash/modelo, no aprobación visual del usuario. Los 320 archivos y registros anteriores permanecen idénticos. Originales PNG opacos cuadrados en temp/profile-avatars/masters/v1/; WebP de 512 × 512 px en public/avatars/classes/v1/. Prompts exactos, poses, referencias con hashes e historial de correcciones en [manifest.json](manifest.json). Generación mediante la herramienta integrada image_gen.
+
+Aplicar [la migración aditiva del noveno rostro](../../../supabase/migrations/20261214020000_profile_ninth_heads.sql) después de la del octavo antes del despliegue. Añade únicamente las 40 rutas exactas; conserva perfiles, catálogos, permisos e imágenes anteriores. No se ejecutó SQL alojado.
+
+Validación del rostro 9: **1.094 pruebas** correctas, compilación de producción sin errores TypeScript ni avisos de Vite, **465 comprobaciones SQL** locales y revisión de navegador de las 40 imágenes/zoom, filtros combinados, aplicación explícita y anchos de 320/390 px sin desbordamiento ni errores de página. Auditoría: los 320 archivos y registros previos, las 40 filas del inventario histórico y sus modelos permanecen idénticos; los 40 nuevos PNG/WebP, prompts y referencias coinciden con sus hashes. Estas comprobaciones técnicas no cierran las observaciones visuales pendientes indicadas arriba.
 
 ## Rostro 8 — Forge 0.4.52 — 2026-12-13
 
@@ -21,7 +39,7 @@ Colección original de fan art de las 20 clases de Dofus, basada en los modelos 
 
 La colección llega a **320/620 rostros terminados, 300 pendientes**. Los **38 trajes alternativos** siguen reservados para después. PNG nativos opacos en temp/profile-avatars/masters/v1/<clase>-look-8-<m|f>.png; WebP de 512 × 512 px en public/avatars/classes/v1/. Herramienta integrada image_gen. El original es cuadrado; el círculo se aplica en la interfaz.
 
-Aplicar [la migración aditiva del octavo rostro](../../../supabase/migrations/20261214010000_profile_eighth_heads.sql) antes de desplegar. Agrega únicamente las 40 rutas exactas; no cambia perfiles, permisos, banners ni las imágenes anteriores. No se ejecutó SQL alojado. La galería permite filtrar el rostro 8, inspeccionar y aplicar explícitamente cada retrato; Novedades identifica esta tanda. El rostro 9 solicitado por el usuario compartirá esta misma versión.
+Aplicar [la migración aditiva del octavo rostro](../../../supabase/migrations/20261214010000_profile_eighth_heads.sql) antes de desplegar. Agrega únicamente las 40 rutas exactas; no cambia perfiles, permisos, banners ni las imágenes anteriores. No se ejecutó SQL alojado. La galería permite filtrar el rostro 8, inspeccionar y aplicar explícitamente cada retrato; Novedades identifica esta tanda. El rostro 9 comparte esta misma versión.
 
 Validación del rostro 8: **1.087 pruebas** de Vitest correctas; compilación de producción sin errores de TypeScript ni avisos de Vite; **425 comprobaciones SQL** locales (PGlite) de catálogo, selección, repetición de migración, conservación de perfiles/permisos y rechazo de URLs inyectadas. Navegador: las 40 imágenes cargan y se amplían, filtros combinados de clase/rostro/género/Novedades, aplicación explícita y anchos de 320/390 px sin desbordamiento. Los 280 archivos y registros anteriores conservan exactamente sus hashes y datos.
 
