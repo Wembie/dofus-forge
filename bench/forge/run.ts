@@ -27,13 +27,13 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
-import { BENCH_DIR, loadCatalog, type Catalog } from './catalog.ts'
+import { BENCH_DIR, loadCatalog, readPin, type Catalog } from './catalog.ts'
 import { HAMMER_EVERY, HAMMER_MS, TEMPER_MS, WORKERS, prepareScenario } from './prepare.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { toScenarioResult, toSeedResult, type BenchRun, type RawRun, type ScenarioResult } from './results.ts'
 import { compareRuns, failed, mergeBaseline } from './compare.ts'
 import { renderReport } from './report.ts'
-import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, units, type Unit } from './shard.ts'
+import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units, type Unit } from './shard.ts'
 import type { Scenario, Tier } from './scenario.ts'
 
 /** Per tier: the seeds each scenario runs and the generations recorded (the last is the budget). */
@@ -74,14 +74,16 @@ function readRun(path: string): BenchRun | null {
 }
 
 /** What a saved result depends on: a change to any of it starts the run over. */
-const FINGERPRINT_PATHS = ['rust-optimizer/src', 'rust-optimizer/tests/forge_bench.rs', 'rust-optimizer/Cargo.lock', 'bench/forge', 'src/features/optimizer', 'src/engine', 'src/workers/optimizer.worker.ts', 'tsconfig.bench.json']
+const ENGINE_PATHS = ['rust-optimizer/src', 'rust-optimizer/tests/forge_bench.rs', 'rust-optimizer/Cargo.lock']
+/** The bench's side of a result: how orders are built and read back. */
+const BENCH_PATHS = ['bench/forge', 'src/features/optimizer', 'src/engine', 'tsconfig.bench.json']
 
 /** Bench files that run, compare or report but never change a result. */
 const ORCHESTRATION = /[\\/]bench[\\/]forge[\\/](run|shard|compare|report|rescore)\.ts$|\.test\.ts$/
 
-function fingerprint(settings: unknown): string {
+function fingerprint(settings: unknown, paths = [...ENGINE_PATHS, ...BENCH_PATHS]): string {
   const hash = createHash('sha256').update(JSON.stringify(settings))
-  for (const path of FINGERPRINT_PATHS) {
+  for (const path of paths) {
     const abs = join(ROOT, path)
     const files = statSync(abs).isDirectory()
       ? readdirSync(abs, { recursive: true, withFileTypes: true }).filter(d => d.isFile()).map(d => join(d.parentPath, d.name))
@@ -211,15 +213,20 @@ async function main() {
       return
     }
     const { seeds, checkpoints } = TIERS[tier]
+    const settings = { tier, seeds, checkpoints, pin: readPin(), WORKERS, HAMMER_EVERY, HAMMER_MS, TEMPER_MS, CLOCK_STEP }
     let selected: Unit[] = units(scenarios.map(s => s.id), seeds)
     if (values.plan) {
       const count = shardCount(selected.length, positive('per-shard', values['per-shard']), positive('max-shards', values['max-shards']))
-      console.log(JSON.stringify({ units: selected.length, shard: Array.from({ length: count }, (_, i) => `${i + 1}/${count}`) }))
+      // benchKey: everything but the engine that a result depends on. Two runs
+      // of one engine with the same benchKey give the same builds, so the
+      // workflow reuses the base engine's results from an earlier run.
+      console.log(JSON.stringify({ units: selected.length, shard: Array.from({ length: count }, (_, i) => `${i + 1}/${count}`), benchKey: fingerprint(settings, BENCH_PATHS) }))
       return
     }
     if (values.shard) {
       const { index, count } = parseShard(values.shard)
-      selected = shardUnits(selected, index, count)
+      // Balanced by each unit's time in the committed baseline: the same on every shard job.
+      selected = shardUnits(selected, index, count, unitWeights(readRun(join(BENCH_DIR, 'baselines', `${tier}.json`))))
     }
     partial = Boolean(only?.length || values.shard)
     const jobs = positive('jobs', values.jobs)
@@ -235,7 +242,7 @@ async function main() {
     const stem = values.out ? join(WORK, basename(values.out).replace(/\.json$/, '')) : join(WORK, tier)
     const progressPath = `${stem}-progress.jsonl`
     const key = fingerprint({
-      tier, seeds, checkpoints, pin: catalog.pin, WORKERS, HAMMER_EVERY, HAMMER_MS, TEMPER_MS, CLOCK_STEP,
+      ...settings,
       shard: values.shard, runner: values.runner && createHash('sha256').update(readFileSync(runner)).digest('hex'),
     })
     const results = values.fresh ? new Map<string, ScenarioResult>() : readProgress(progressPath, key)

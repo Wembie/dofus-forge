@@ -103,10 +103,22 @@ tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest bench/forge/.
 ```
 
 `--runner <file>` runs an already built runner, `--engine <sha>` names it in
-the results. A shard is a slice of the order seeds (round robin, so the
-seeds of one order land on different machines); the runner is deterministic
-per seed, so the joined shards give the same builds as one whole run. Adding
-an order adds shards, not time, and needs no workflow change.
+the results. A shard is a slice of the order seeds, balanced by each seed's
+time in the committed baseline (longest first, to the least loaded shard),
+so every machine finishes at about the same time; the runner is
+deterministic per seed, so the joined shards give the same builds as one
+whole run. Adding an order adds shards, not time, and needs no workflow
+change.
+
+Each run caches its engine's joined results, keyed by the bench (orders,
+settings, game data), the runner harness and the engine's sources. When the
+base engine already ran with the same bench (the commit before a push to
+`dev` is the previous push), its results come from the cache and only the
+new engine runs: about half the time. Changing the bench runs both again.
+
+The first cloud full (2026-12-14, 20 shards of 4 vCPU, both engines, round
+robin) took 33 min with the slowest shard at 26 min; balanced, the slowest
+shard drops to about 15 min, and with the base engine cached to about 7.
 
 ## Game data
 

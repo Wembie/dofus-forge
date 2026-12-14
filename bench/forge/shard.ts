@@ -19,12 +19,44 @@ export function parseShard(spec: string): { index: number; count: number } {
 }
 
 /**
- * The units of shard `index` of `count`. Seeds of one scenario go to
- * different shards (round robin over scenario × seed), so slow scenarios
- * spread out instead of piling on one machine.
+ * The units of shard `index` of `count`, balanced by expected time: longest
+ * first, each to the shard with the least work so far (ties to the lowest
+ * shard, then the earlier unit), so every machine finishes at about the same
+ * time. Deterministic: every shard job computes the same split from the same
+ * weights. Without weights the units are dealt round robin, which also sends
+ * the seeds of one scenario to different shards.
  */
-export function shardUnits(all: readonly Unit[], index: number, count: number): Unit[] {
-  return all.filter((_, i) => i % count === index - 1)
+export function shardUnits(all: readonly Unit[], index: number, count: number, weight?: (u: Unit) => number): Unit[] {
+  if (!weight) return all.filter((_, i) => i % count === index - 1)
+  const order = all.map((u, i) => ({ u, i, w: weight(u) })).sort((a, b) => b.w - a.w || a.i - b.i)
+  const load = new Array<number>(count).fill(0)
+  const mine: { u: Unit; i: number }[] = []
+  for (const x of order) {
+    let to = 0
+    for (let k = 1; k < count; k++) if (load[k] < load[to]) to = k
+    load[to] += x.w
+    if (to === index - 1) mine.push(x)
+  }
+  return mine.sort((a, b) => a.i - b.i).map(x => x.u)
+}
+
+/**
+ * Expected time of each unit: its time in a saved run (the baseline), else
+ * the median of the scenario's seeds, else the median of all.
+ */
+export function unitWeights(run: BenchRun | null): (u: Unit) => number {
+  const bySeed = new Map<string, number>()
+  const byId = new Map<string, number[]>()
+  for (const s of run?.scenarios ?? []) {
+    for (const x of s.seeds) {
+      bySeed.set(`${s.id}:${x.seed}`, x.ms.total)
+      byId.set(s.id, [...(byId.get(s.id) ?? []), x.ms.total])
+    }
+  }
+  const mid = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)]
+  const all = [...bySeed.values()]
+  const fallback = all.length ? mid(all) : 1
+  return u => bySeed.get(`${u.id}:${u.seed}`) ?? (byId.has(u.id) ? mid(byId.get(u.id)!) : fallback)
 }
 
 /** How many shards give each about `perShard` units, at most `max`. */

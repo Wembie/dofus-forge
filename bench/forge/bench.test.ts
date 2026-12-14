@@ -6,7 +6,7 @@ import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { orderConfig, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
 import { compareRuns, compareScenario, compareSeed, failed, mergeBaseline, rankSeed, summarize } from './compare.ts'
-import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, units } from './shard.ts'
+import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
 import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
 import type { StatBlock } from '@/engine/types.ts'
@@ -248,6 +248,24 @@ describe('shards', () => {
       expect(Math.max(...shards.map(s => s.length)) - Math.min(...shards.map(s => s.length))).toBeLessThanOrEqual(1)
     }
     expect(seedsByScenario(shardUnits(all, 1, 3))).toEqual(new Map(ids.map(id => [id, [1]])))
+  })
+
+  it('balance by expected time: every unit once, no shard far above the mean', () => {
+    const many = units(Array.from({ length: 78 }, (_, i) => `s${i}`), [1, 2, 3])
+    const weight = (u: { id: string; seed: number }) => 10 + ((Number(u.id.slice(1)) * 37 + u.seed * 11) % 90)
+    const shards = Array.from({ length: 20 }, (_, i) => shardUnits(many, i + 1, 20, weight))
+    expect(shards.flat().map(u => `${u.id}:${u.seed}`).sort()).toEqual(many.map(u => `${u.id}:${u.seed}`).sort())
+    const loads = shards.map(s => s.reduce((n, u) => n + weight(u), 0))
+    const mean = loads.reduce((a, b) => a + b) / loads.length
+    expect(Math.max(...loads)).toBeLessThanOrEqual(mean + 100)
+    expect(shardUnits(many, 7, 20, weight)).toEqual(shards[6])
+  })
+
+  it('weigh a unit by its baseline time, else its scenario, else every seed', () => {
+    const base = benchRun([scenario('a', [{ ...seed(1, 1), ms: { init: 0, search: 0, total: 40 } }, { ...seed(2, 1), ms: { init: 0, search: 0, total: 60 } }]), scenario('b', [{ ...seed(1, 1), ms: { init: 0, search: 0, total: 10 } }])])
+    const w = unitWeights(base)
+    expect([w({ id: 'a', seed: 1 }), w({ id: 'a', seed: 3 }), w({ id: 'z', seed: 1 })]).toEqual([40, 60, 40])
+    expect(unitWeights(null)({ id: 'a', seed: 1 })).toBe(1)
   })
 
   it('parse i/N and size the matrix', () => {
