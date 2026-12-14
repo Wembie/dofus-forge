@@ -646,11 +646,49 @@ Pedido del usuario (2026-12-13). Validar el cambio M189.1 de 0.4.52 exigió el t
 
 - [x] `run.ts`: `--shard i/N` y `--merge <archivos>`. Prueba local: el quick partido en 3 y juntado da **exactamente** el mismo JSON que una corrida entera. Hecho 2026-12-14: entero, 3 shards juntados y `--jobs 4` dan las mismas builds (fuera de los tiempos). También `--plan`, `--out`, `--against`, `--runner`, `--engine` y `--report`.
 - [x] `--jobs N` local con el mismo resultado que en serie. El quick bajó de 7,1 a 4,0 min con `--jobs 4`.
-- [ ] Workflow `forge-bench.yml` con `plan` → `build` → `shard` (matriz) → `merge`, artefactos y comentario en el PR. Un full real en la nube con tiempo total medido (objetivo ≤ 25 min para 78 encargos × 3 semillas).
-- [ ] A/B en la nube: motor base y nuevo en las mismas máquinas. Comprobar que el motor base reproduce el baseline commiteado (control).
+- [x] Workflow `forge-bench.yml` con `plan` → `build` → `shard` (matriz) → `merge` → `confirm` → `verdict`, artefactos y comentario en el PR. Full real medido: **16–27 min** para 78 encargos × 3 semillas (con o sin el motor base en caché).
+- [x] A/B en la nube: motor base y nuevo en las mismas máquinas, con dos controles contra los baselines commiteados.
+- [x] Confirmación con más semillas (2026-12-14): con 3 semillas, cualquier cambio que mueva la trayectoria hace «bajar» encargos por azar. Cada regresión de `rescore.ts` se repite con 3 semillas más en ambos motores (un job por encargo y motor) y solo falla si la mediana de las 6 sigue abajo (`confirm.ts`, `compare.ts` `medianDrop`).
 - [x] Informe con Δ y Δ % por encargo y semilla, resumen global y veredictos de `rescore.ts` (`--latest`, `--baseline`, `--runner`, `--md`).
 - [x] Documentar en `bench/forge/README.md` cómo lanzarlo, leer el informe y aceptar baselines. Agregar un encargo nuevo no debe exigir tocar el workflow.
 - [ ] Estimación: ~1–1,5 h de código, ~20 min de prueba local y 1–2 vueltas de prueba en GitHub (~25 min cada una). El A/B dentro del workflow suma ~1 h.
+
+#### M191 — La Forjadora nunca baja: experimentos de búsqueda tras M189.1
+
+Pedido del usuario (2026-12-14). M189.1 corrige reglas del juego (mínimos de ley 0, topes 3.8, piso de nivel, trofeos) y gana fuerte en muchos encargos, pero algunos bajan frente al motor anterior. **No se publica 0.4.52 hasta que todo suba**: puntaje (con la ley de cada stat: más alto encuentra mejores combinaciones), confiabilidad (cuántas veces llega a la mejor build), velocidad, runas, exos y características, siempre dentro de las reglas del juego. Esta sección registra cada intento con su resultado, lo que funciona y lo que no, y lo que sigue.
+
+##### Método de validación
+
+- **20 semillas por encargo en la misma máquina** sobre los 11 encargos sospechosos (`--seeds 1,…,20`, scripts de tabla en el scratchpad). Con 3 o incluso 6 semillas la diferencia es ruido: una orden «baja» o «sube» por azar.
+- Se mide por encargo: **aciertos** (semillas que llegan a la mejor build conocida), **mediana** y **media** del puntaje, builds válidas, y tiempo por semilla.
+- Luego el **full en la nube** (78 encargos × 3 semillas) contra el commit anterior, con confirmación de 3 semillas extra en cada bajada (M190).
+- Un intento solo entra si iguala o supera al motor anterior en todo eso, encargo por encargo.
+
+##### Diagnóstico
+
+- Con 20 semillas, dev (M189.1 + pulido v1, `d47f8dc5`) contra el motor anterior (`72b79e2d`): **65 contra 68 aciertos de 220**, misma velocidad (84,6 s contra 84,8 s por semilla en la misma máquina; el +14 % de la nube era ruido de máquina).
+- Bajada robusta: **pvm-prospecting** (mejor build en 8 de 20 semillas contra 15). **pvp-extreme**: 1 de 20 válidas antes, 0 ahora. El resto, parejo dentro del ruido.
+- Causa (bisect, 2026-12-14): el arreglo de trofeos. Los 73 trofeos «Set bonus < 2» (Shaker +1 PA, Nomad +1 PM, Major Vigour +80 potencia, Major Rabid +120 fuerza…) ahora valen con un set entero. De ahí vienen las ganancias grandes (70 de 234 builds finales los usan; antes 8). Pero abren **dos familias de builds**: trofeos con un set, o varios sets sin trofeos. La búsqueda reparte su esfuerzo entre las dos, y el pulido de una ranura queda atrapado: con un trofeo puesto, la pieza que completaría un segundo set rompe la condición del trofeo.
+
+##### Intentos
+
+| Intento | Commit / parche | Resultado | Veredicto |
+|---|---|---|---|
+| Pulido final de cada ranura contra todo su pool | `d47f8dc5` | Sobre M189.1: 3 encargos mejores, 75 iguales, 0 peores | ✅ queda |
+| Pulido v2: sets enteros, pares de piezas y aleaciones sin probar en el pulido final | `fe607a22`, revertido en `1f8ce7dc` | 1 semilla mejor y **+6,6 % de tiempo** | ❌ más lento |
+| Intercambio de sets en el templado (poner un set soltando otro) | parche local | 6 semillas: pvm-prospecting sube, pvp-crit-res baja | ❌ mixto |
+| Nicho multiset: workers impares con la regla vieja del trofeo | parche local | 20 semillas: 62 aciertos de 220 (dev 65); pvm-prospecting 8→12, opt-no-legendary 4→1 | ❌ peor en total |
+| Reparación de trofeo: el ascenso suelta los trofeos cuando una pieza rompe su condición | `4d526ec1`, revertido en `65e49742` | 20 semillas: 69 de 220 (mejor total), pvm-prospecting 8→11, pvm-bi-air-water 3→8. Nube: 3 mejores, 10 peores; confirmadas pvm-pushback −8,75 %, pvp-full-res, explore-b7fb6a52 y explore-94a84534 | ❌ baja los encargos de trofeos |
+| Reparación + intercambio de sets | parche local | pvm-prospecting **18/20**, pero bajan pvm-bi-air-water, pvp-crit-res y dmg-fire-eniripsa | ❌ mixto |
+
+Patrón: todo ajuste que cambia la trayectoria de la búsqueda favorece una familia y castiga la otra.
+
+##### Próximos candidatos (en orden)
+
+- [ ] **Movimientos solo en el pulido final, después de toda la búsqueda.** No cambian la trayectoria: cada semilla parte de la misma build que dev y solo acepta mejoras, así que por construcción **no puede bajar ninguna semilla frente a dev**. Probar ahí el intercambio de sets y la reparación de trofeos, con el costo de tiempo medido y acotado.
+- [ ] **Las dos familias a propósito**: guardar aparte la mejor build con trofeos y la mejor de varios sets (archivo por familia) y templar ambas, sin quitarle esfuerzo a ninguna.
+- [ ] **Medir velocidad limpia** (misma máquina, sin otra carga) de cada candidato: el tiempo no puede subir.
+- [ ] Cuando un candidato pase las 20 semillas y la nube: actualizar los baselines quick y full (`--update`) y publicar 0.4.52.
 
 ### Social / Supabase — usar el resto de las tablas ya existentes
 Orden recomendado (impacto/esfuerzo, de mayor a menor). M50-M52 ya hechos — ver Completados.
