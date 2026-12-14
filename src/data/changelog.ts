@@ -10,6 +10,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.52', date: '2026-12-14', notes: [
+    "Corrected the ninth-face hands for male Sadida, female Ouginak, male Masqueraider and male Feca: missing fingers are restored and the scroll grip no longer looks like six digits. Their faces, poses and framing are preserved",
     'La Forjadora ends every run by trying each slot against all its candidates, not just the shortlist: a better piece one swap away (a trophy instead of a Dofus) is no longer missed, and the result can only improve',
     "Forty more profile portraits add the ninth face and hairstyle for all 20 classes, male and female. Eighth and ninth faces share this release and appear under New; previous portraits remain available",
     'La Forjadora: a minimum with purity 0 now has to be met too (it just earns nothing past it). Before, a build that missed it could rank above one that met everything',

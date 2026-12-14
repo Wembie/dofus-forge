@@ -1,6 +1,6 @@
 {
   "collection": "Forge class portraits",
-  "revision": 10,
+  "revision": 11,
   "generator": "Built-in image_gen",
   "approvedStyleReference": "public/avatars/classes/v1/iop-m.webp",
   "exactPromptsForExistingImages": "docs/brand/profile-avatars/manifest.json",
@@ -76,7 +76,8 @@
     "For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP.",
     "When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction.",
     "For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing.",
-    "For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb."
+    "For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb.",
+    "A thumb wrapping behind a cylindrical prop must not create two disconnected skin protrusions that read as a sixth finger. Prefer an unambiguous single visible thumb and four traceable long fingers; do not excuse an apparent extra digit by assuming two disconnected bumps are the same thumb. For folded-finger pinches, trace all three remaining fingers independently alongside index and thumb."
   ],
   "selectionPolicy": "Keep the FIRST generation for each future image. Finish the batch for user review; edit only the specific images requested by the user. Preserve the established collection framing."
 }

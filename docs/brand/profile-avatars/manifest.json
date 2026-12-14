@@ -1,6 +1,6 @@
 {
   "collection": "Forge class portraits",
-  "revision": 10,
+  "revision": 11,
   "created": "2026-11-22",
   "generator": "Built-in image_gen",
   "referenceSource": "Dofus 3 client character assets rendered locally from multiple angles",
@@ -16857,10 +16857,10 @@
       "pose": "Thoughtfully peering over his low spectacles toward viewer with a slight amused raised eyebrow, chin forward. LEFT hand holds a rolled plain parchment vertically low beside his chest; four long fingers wrap visible front of roll, thumb on opposite side. Other arm relaxed down. Not touching glasses or face, no shield or book.",
       "prompt": "Use case: illustration-story. Create ONE NEW ORIGINAL FAN ART USER PROFILE PORTRAIT for the Dofus Forge collection, MALE FECA (Feca), exact DOFUS class breed 1. IMAGE 1 is the approved collection INK/WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the EXACT target ninth face/hairstyle from two angles; IMAGE 4 is the same complete game model defining the usual outfit and species. Official installed client 3.8.4.8, head slot 9, head id 358, head texture 5242, default body id 2, texture 10. This is a NEW DRAWING, not an edit of image 1 or a copy of a game-model pose.\nEXACT OBSERVED IDENTITY: Young male tan Feca, brown eyes, chestnut huge smooth swept forelock with low single rear ponytail tied charcoal, small low-set ROUND TEAL RIMMED SPECTACLES. Usual orange sleeveless jagged shoulder collar with charcoal X closure, dark forearm wraps. No headband, beard or round buns; male flat athletic chest.\nNEW INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: Thoughtfully peering over his low spectacles toward viewer with a slight amused raised eyebrow, chin forward. LEFT hand holds a rolled plain parchment vertically low beside his chest; four long fingers wrap visible front of roll, thumb on opposite side. Other arm relaxed down. Not touching glasses or face, no shield or book.\nFRAMING: match normal collection head-and-upper-torso distance in image 1; not full-body, not extreme face close-up. Face large near center, defining hairstyle/headgear contained with top breathing room, natural shoulders and torso continuing to the rectangular bottom/side edges. This is a FULL OPAQUE SQUARE original with the drawing reaching the square, NOT a circle, oval vignette, medallion or framed portrait. App will crop a centered 150/48px circle later; keep facial identity readable there. Hands only if the chosen pose calls for them, never arbitrarily add hand gestures.\nSTYLE/MEDIUM: expressive original French fantasy comic fan illustration, confident varied-width tapered dark brush-pen ink, selective light graphite and hatching, hand-drawn asymmetry, economical forms. Matte hand-placed loose watercolor with small paper gaps and natural pigment boundaries. Rich but understated exact game palette. Warm off-white paper with a restrained irregular desaturated sage ochre watercolor wash. No glossy generic fantasy rendering, 3D, plastic, airbrush gradients, cinematic glow/rim light, embers, artificial grunge, vector-perfect cut-paper shapes. One character only, no text, caption, lettering, signature, logo, watermark, border, collage or multiple views. Preserve selected head 9 and usual costume; alternate outfits are for later.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. Exactly two continuous arms, one coherent torso/ribcage and natural pair of shoulders. Four fingers plus one correctly rooted thumb on a fully exposed humanlike hand, without detached/superimposed digits. Real animal furry hands/claws when relevant, no human hands on animal characters. Only the natural visible digits when a coherent object occludes the rest. Keep the first generation for user review; do not automatically generate alternatives.",
       "asset": "public/avatars/classes/v1/feca-look-9-m.webp",
-      "master": "temp/profile-avatars/masters/v1/feca-look-9-m.png",
-      "sha256": "e547cb377942dbba701b114567eee864f2b963865bdc55c9a750fb610558eb01",
-      "bytes": 62242,
-      "masterSha256": "d559b039e5dc2cb27c74c5d6ac34ddbcd8fa256ffa10a4eaec43bcfb8a28956d",
+      "master": "temp/profile-avatars/masters/v1/feca-look-9-m-scroll-hand-fix.png",
+      "sha256": "321055f69ac4f19d89f3f677ded2dee3c05aeba63a8ad4c30f587bf27ae99cb6",
+      "bytes": 55562,
+      "masterSha256": "e848d7e8a35894ca31424486c238cf668b41080d632f4b827474ae54bb0dc53d",
       "masterWidth": 1254,
       "masterHeight": 1254,
       "generator": "Built-in image_gen",
@@ -16871,8 +16871,112 @@
         "fullSizeInspected": true,
         "circularCropInspected": true,
         "gameReferencesInspected": true,
-        "note": "Native, both circular crops and enlarged roll grip inspected. Low teal spectacles, swept chestnut fringe and low ponytail match ninth model. Four long fingers curl over roll; opposing thumb wraps behind cylinder with base and tip visible on opposite edges, its hidden middle occluded by opaque paper. No separate sixth root observed. Two arms, male chest coherent. First generation retained for user review."
-      }
+        "markedRegionInspected": true,
+        "detailCropInspected": true,
+        "note": "User-requested correction of six-digit appearance. Native, enlarged scroll grip and both 150/48px circles inspected. FOUR long front fingers individually rooted with clear tips/nails plus ONE thumb at opposite right side: five total. Extra flesh nub at left paper edge removed entirely; no second apparent thumb, detached digit or wrist-level bump. Same parchment, glasses, hairstyle, expression, outfit, pose and framing. Original PNG/WebP and exact edit prompt archived."
+      },
+      "originalGeneration": {
+        "key": "feca-look-9-m",
+        "classId": "feca",
+        "className": "Feca",
+        "gender": "male",
+        "gameLook": {
+          "headSlot": 9,
+          "headId": 358,
+          "headSkin": 5242,
+          "bodySlot": 1,
+          "bodyId": 2,
+          "bodySkin": 10
+        },
+        "sourceClientVersion": "3.8.4.8",
+        "referenceImages": [
+          "public/avatars/classes/v1/iop-m.webp",
+          "temp/profile-avatars/look-9/references/feca-look-9-m-1.png",
+          "temp/profile-avatars/look-9/references/feca-look-9-m-2.png",
+          "temp/profile-avatars/look-9/references/feca-look-9-m-full.png"
+        ],
+        "referenceRoles": [
+          "approved collection technique and normal bust scale only",
+          "exact ninth head, angle 1",
+          "exact ninth head, angle 2",
+          "same complete game model, usual outfit and species"
+        ],
+        "referenceHashes": {
+          "public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "temp/profile-avatars/look-9/references/feca-look-9-m-1.png": "64dab0dc804296dbd01644d383429bcad25498c57a3beefc6e07d401435d0d88",
+          "temp/profile-avatars/look-9/references/feca-look-9-m-2.png": "ee04e9b3d5bbb4de9d615d153afda4ca25f9692ba7d98054d62f37b65ddbd161",
+          "temp/profile-avatars/look-9/references/feca-look-9-m-full.png": "4c191380e049317c0542ba30fdb457d303f0423ee7e3bbf45ec62420728c6e07"
+        },
+        "identityNotes": "Young male tan Feca, brown eyes, chestnut huge smooth swept forelock with low single rear ponytail tied charcoal, small low-set ROUND TEAL RIMMED SPECTACLES. Usual orange sleeveless jagged shoulder collar with charcoal X closure, dark forearm wraps. No headband, beard or round buns; male flat athletic chest.",
+        "pose": "Thoughtfully peering over his low spectacles toward viewer with a slight amused raised eyebrow, chin forward. LEFT hand holds a rolled plain parchment vertically low beside his chest; four long fingers wrap visible front of roll, thumb on opposite side. Other arm relaxed down. Not touching glasses or face, no shield or book.",
+        "prompt": "Use case: illustration-story. Create ONE NEW ORIGINAL FAN ART USER PROFILE PORTRAIT for the Dofus Forge collection, MALE FECA (Feca), exact DOFUS class breed 1. IMAGE 1 is the approved collection INK/WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the EXACT target ninth face/hairstyle from two angles; IMAGE 4 is the same complete game model defining the usual outfit and species. Official installed client 3.8.4.8, head slot 9, head id 358, head texture 5242, default body id 2, texture 10. This is a NEW DRAWING, not an edit of image 1 or a copy of a game-model pose.\nEXACT OBSERVED IDENTITY: Young male tan Feca, brown eyes, chestnut huge smooth swept forelock with low single rear ponytail tied charcoal, small low-set ROUND TEAL RIMMED SPECTACLES. Usual orange sleeveless jagged shoulder collar with charcoal X closure, dark forearm wraps. No headband, beard or round buns; male flat athletic chest.\nNEW INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: Thoughtfully peering over his low spectacles toward viewer with a slight amused raised eyebrow, chin forward. LEFT hand holds a rolled plain parchment vertically low beside his chest; four long fingers wrap visible front of roll, thumb on opposite side. Other arm relaxed down. Not touching glasses or face, no shield or book.\nFRAMING: match normal collection head-and-upper-torso distance in image 1; not full-body, not extreme face close-up. Face large near center, defining hairstyle/headgear contained with top breathing room, natural shoulders and torso continuing to the rectangular bottom/side edges. This is a FULL OPAQUE SQUARE original with the drawing reaching the square, NOT a circle, oval vignette, medallion or framed portrait. App will crop a centered 150/48px circle later; keep facial identity readable there. Hands only if the chosen pose calls for them, never arbitrarily add hand gestures.\nSTYLE/MEDIUM: expressive original French fantasy comic fan illustration, confident varied-width tapered dark brush-pen ink, selective light graphite and hatching, hand-drawn asymmetry, economical forms. Matte hand-placed loose watercolor with small paper gaps and natural pigment boundaries. Rich but understated exact game palette. Warm off-white paper with a restrained irregular desaturated sage ochre watercolor wash. No glossy generic fantasy rendering, 3D, plastic, airbrush gradients, cinematic glow/rim light, embers, artificial grunge, vector-perfect cut-paper shapes. One character only, no text, caption, lettering, signature, logo, watermark, border, collage or multiple views. Preserve selected head 9 and usual costume; alternate outfits are for later.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. Exactly two continuous arms, one coherent torso/ribcage and natural pair of shoulders. Four fingers plus one correctly rooted thumb on a fully exposed humanlike hand, without detached/superimposed digits. Real animal furry hands/claws when relevant, no human hands on animal characters. Only the natural visible digits when a coherent object occludes the rest. Keep the first generation for user review; do not automatically generate alternatives.",
+        "asset": "public/avatars/classes/v1/feca-look-9-m.webp",
+        "master": "temp/profile-avatars/masters/v1/feca-look-9-m.png",
+        "sha256": "e547cb377942dbba701b114567eee864f2b963865bdc55c9a750fb610558eb01",
+        "bytes": 62242,
+        "masterSha256": "d559b039e5dc2cb27c74c5d6ac34ddbcd8fa256ffa10a4eaec43bcfb8a28956d",
+        "masterWidth": 1254,
+        "masterHeight": 1254,
+        "generator": "Built-in image_gen",
+        "generationAttempt": 1,
+        "userReviewPending": true,
+        "anatomyReview": {
+          "reviewedOn": "2026-12-14",
+          "fullSizeInspected": true,
+          "circularCropInspected": true,
+          "gameReferencesInspected": true,
+          "note": "Native, both circular crops and enlarged roll grip inspected. Low teal spectacles, swept chestnut fringe and low ponytail match ninth model. Four long fingers curl over roll; opposing thumb wraps behind cylinder with base and tip visible on opposite edges, its hidden middle occluded by opaque paper. No separate sixth root observed. Two arms, male chest coherent. First generation retained for user review."
+        },
+        "webArchive": "docs/brand/profile-avatars/archive/feca-look-9-m-before-scroll-hand-fix.webp"
+      },
+      "correctionHistory": [
+        {
+          "date": "2026-12-14",
+          "userRequest": "2026-12-14: user explicitly requested the ninth-head feca-look-9-m hand correction",
+          "prompt": "Use case: precise-object-edit. IMAGE 1 is selected portrait edit target; IMAGE 2 enlarged defective scroll grip; IMAGE 3 exact ninth-head identity only. Correct ONLY the LEFT hand gripping the scroll at IMAGE-RIGHT. The current four long fingers plus two separate flesh protrusions behind the paper read as SIX fingers. Redraw a CLEAR FIVE-DIGIT hand in the same grip: FOUR long fingers (index,middle,ring,little) wrapping leftward over FRONT of cylindrical parchment in four distinct rows, with ONE naturally opposed thumb on IMAGE-RIGHT far side of scroll. Make exactly ONE thumb tip/base readable at that right side, organically continuous to same palm. REMOVE THE EXTRA SKIN NUB sticking out at the LEFT EDGE of parchment near index level entirely: that edge should be uninterrupted PAPER, no flesh/nail/finger peeking around left side. Do not create another finger, knuckle bump, detached thumb or wrist digit. Four front long fingertips plus ONE thumb, FIVE total. Keep scroll position/shape, wrist wrap, face, glasses, hair/ponytail, expression, outfit, pose, camera/framing and full opaque square ink/watercolor artwork. Local hand correction only, no text, extra props, circle or border.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb.",
+          "referenceImages": [
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/results/feca-look-9-m.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/review/feca-look-9-m-detail.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/references/feca-look-9-m-identity.png"
+          ],
+          "referenceRoles": [
+            "original selected portrait edit target",
+            "enlarged marked defect",
+            "exact official ninth head/default body"
+          ],
+          "referenceHashes": {
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/results/feca-look-9-m.png": "d559b039e5dc2cb27c74c5d6ac34ddbcd8fa256ffa10a4eaec43bcfb8a28956d",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/review/feca-look-9-m-detail.png": "2a35ba75fb0e76663a232abc19ed112c3841123fcddd953dffce57444a2190c6",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/references/feca-look-9-m-identity.png": "61e35dc5a66cbaf7276a453585a365f9385307cf44c7c0e8bf0256353ddd7b90"
+          },
+          "previousMaster": "temp/profile-avatars/masters/v1/feca-look-9-m.png",
+          "previousMasterSha256": "d559b039e5dc2cb27c74c5d6ac34ddbcd8fa256ffa10a4eaec43bcfb8a28956d",
+          "previousAssetSha256": "e547cb377942dbba701b114567eee864f2b963865bdc55c9a750fb610558eb01",
+          "previousWebArchive": "docs/brand/profile-avatars/archive/feca-look-9-m-before-scroll-hand-fix.webp",
+          "previousReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "note": "Native, both circular crops and enlarged roll grip inspected. Low teal spectacles, swept chestnut fringe and low ponytail match ninth model. Four long fingers curl over roll; opposing thumb wraps behind cylinder with base and tip visible on opposite edges, its hidden middle occluded by opaque paper. No separate sixth root observed. Two arms, male chest coherent. First generation retained for user review."
+          },
+          "master": "temp/profile-avatars/masters/v1/feca-look-9-m-scroll-hand-fix.png",
+          "masterSha256": "e848d7e8a35894ca31424486c238cf668b41080d632f4b827474ae54bb0dc53d",
+          "sha256": "321055f69ac4f19d89f3f677ded2dee3c05aeba63a8ad4c30f587bf27ae99cb6",
+          "generator": "Built-in image_gen",
+          "generationAttempt": 1,
+          "outputHint": "Generated images are saved to C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b as C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b\\exec-30f8fe07-2411-4d1d-97f3-5d81b7d9208f.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+          "anatomyReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "markedRegionInspected": true,
+            "detailCropInspected": true,
+            "note": "User-requested correction of six-digit appearance. Native, enlarged scroll grip and both 150/48px circles inspected. FOUR long front fingers individually rooted with clear tips/nails plus ONE thumb at opposite right side: five total. Extra flesh nub at left paper edge removed entirely; no second apparent thumb, detached digit or wrist-level bump. Same parchment, glasses, hairstyle, expression, outfit, pose and framing. Original PNG/WebP and exact edit prompt archived."
+          }
+        }
+      ]
     },
     {
       "key": "feca-look-9-f",
@@ -17387,10 +17491,10 @@
       "pose": "Theatrical head tilted slightly toward viewer, one eyebrow tilted through mask, LEFT hand holding a tiny plain ivory domino upright near lower chest by thumb and index; three other fingers separately curled with coherent roots. Four long fingers and one thumb total, not a shushing or blown kiss pose. Other arm lowered.",
       "prompt": "Use case: illustration-story. Create ONE NEW ORIGINAL FAN ART USER PROFILE PORTRAIT for the Dofus Forge collection, MALE MASQUERAIDER (Zobal), exact DOFUS class breed 14. IMAGE 1 is the approved collection INK/WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the EXACT target ninth face/hairstyle from two angles; IMAGE 4 is the same complete game model defining the usual outfit and species. Official installed client 3.8.4.8, head slot 9, head id 518, head texture 5454, default body id 32, texture 1437. This is a NEW DRAWING, not an edit of image 1 or a copy of a game-model pose.\nEXACT OBSERVED IDENTITY: Tan adult male Masqueraider, tall symmetric upright crimson SPIKE CROWN, ivory segmented wooden full face mask with olive heavy brows, red eye circles and pointed red nose; right ear red STAR earring, left red U hoop. No swooping pompadour. Usual dark brown sleeveless jagged shoulder vest teal closures, cream rope belt with mask charms.\nNEW INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: Theatrical head tilted slightly toward viewer, one eyebrow tilted through mask, LEFT hand holding a tiny plain ivory domino upright near lower chest by thumb and index; three other fingers separately curled with coherent roots. Four long fingers and one thumb total, not a shushing or blown kiss pose. Other arm lowered.\nFRAMING: match normal collection head-and-upper-torso distance in image 1; not full-body, not extreme face close-up. Face large near center, defining hairstyle/headgear contained with top breathing room, natural shoulders and torso continuing to the rectangular bottom/side edges. This is a FULL OPAQUE SQUARE original with the drawing reaching the square, NOT a circle, oval vignette, medallion or framed portrait. App will crop a centered 150/48px circle later; keep facial identity readable there. Hands only if the chosen pose calls for them, never arbitrarily add hand gestures.\nSTYLE/MEDIUM: expressive original French fantasy comic fan illustration, confident varied-width tapered dark brush-pen ink, selective light graphite and hatching, hand-drawn asymmetry, economical forms. Matte hand-placed loose watercolor with small paper gaps and natural pigment boundaries. Rich but understated exact game palette. Warm off-white paper with a restrained irregular desaturated muted burgundy grey watercolor wash. No glossy generic fantasy rendering, 3D, plastic, airbrush gradients, cinematic glow/rim light, embers, artificial grunge, vector-perfect cut-paper shapes. One character only, no text, caption, lettering, signature, logo, watermark, border, collage or multiple views. Preserve selected head 9 and usual costume; alternate outfits are for later.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. Exactly two continuous arms, one coherent torso/ribcage and natural pair of shoulders. Four fingers plus one correctly rooted thumb on a fully exposed humanlike hand, without detached/superimposed digits. Real animal furry hands/claws when relevant, no human hands on animal characters. Only the natural visible digits when a coherent object occludes the rest. Keep the first generation for user review; do not automatically generate alternatives.",
       "asset": "public/avatars/classes/v1/masqueraider-look-9-m.webp",
-      "master": "temp/profile-avatars/masters/v1/masqueraider-look-9-m.png",
-      "sha256": "989620de06074f3a26ce7cdfad557b6486a42c6b4c53a3dd9292c879590e730f",
-      "bytes": 62258,
-      "masterSha256": "48daf37b80b2d2ac348db780e4691fe59f4ba59dd418a4493457552b0d9e0bf3",
+      "master": "temp/profile-avatars/masters/v1/masqueraider-look-9-m-domino-hand-fix.png",
+      "sha256": "67eed142796d9eadc6a71afc368f85c0efddad89dd839aefaaf9566e60095eb6",
+      "bytes": 53822,
+      "masterSha256": "05ae5f52089c9a1376b73fe84b1a3e66beb3b0a10dc90096499d68c8cbccbf19",
       "masterWidth": 1254,
       "masterHeight": 1254,
       "generator": "Built-in image_gen",
@@ -17401,8 +17505,112 @@
         "fullSizeInspected": true,
         "circularCropInspected": true,
         "gameReferencesInspected": true,
-        "note": "Native, 150/48px circles and enlarged hand inspected. Exact ninth crimson spike crown and mask details retained. OBSERVATION FOR USER: domino grip exposes index and thumb but only TWO other folded long fingers, little finger is missing or has no traceable root; no coherent occluding object explains it. Not approved anatomically. First generation retained without automatic correction, following user selection policy. Two arms and single torso otherwise coherent."
-      }
+        "markedRegionInspected": true,
+        "detailCropInspected": true,
+        "note": "User-requested correction. Native, enlarged domino grip and both circular crops inspected. Index and thumb pinch top and bottom of domino; THREE separately rooted other fingers (middle, ring, smaller little) fold alongside, all five nails/tips readable with natural wrist. No detached extra finger or sixth root. Same domino, mask, hair, earrings, expression, body and framing. Original PNG/WebP and exact correction prompt archived."
+      },
+      "originalGeneration": {
+        "key": "masqueraider-look-9-m",
+        "classId": "masqueraider",
+        "className": "Zobal",
+        "gender": "male",
+        "gameLook": {
+          "headSlot": 9,
+          "headId": 518,
+          "headSkin": 5454,
+          "bodySlot": 1,
+          "bodyId": 32,
+          "bodySkin": 1437
+        },
+        "sourceClientVersion": "3.8.4.8",
+        "referenceImages": [
+          "public/avatars/classes/v1/iop-m.webp",
+          "temp/profile-avatars/look-9/references/masqueraider-look-9-m-1.png",
+          "temp/profile-avatars/look-9/references/masqueraider-look-9-m-2.png",
+          "temp/profile-avatars/look-9/references/masqueraider-look-9-m-full.png"
+        ],
+        "referenceRoles": [
+          "approved collection technique and normal bust scale only",
+          "exact ninth head, angle 1",
+          "exact ninth head, angle 2",
+          "same complete game model, usual outfit and species"
+        ],
+        "referenceHashes": {
+          "public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "temp/profile-avatars/look-9/references/masqueraider-look-9-m-1.png": "b7a4389e574eea2f74dc0b4c3ece66c2cbb179f518a6ac548e0308d0fe3d354a",
+          "temp/profile-avatars/look-9/references/masqueraider-look-9-m-2.png": "e33bcbd51bb72714bc3f3dc2dc93a301912e7070c81588bc8975289e50f655e7",
+          "temp/profile-avatars/look-9/references/masqueraider-look-9-m-full.png": "5af8cafb6138d85c7b1ffa5948343adcd92530e034ce3d1d8cc2430135290c28"
+        },
+        "identityNotes": "Tan adult male Masqueraider, tall symmetric upright crimson SPIKE CROWN, ivory segmented wooden full face mask with olive heavy brows, red eye circles and pointed red nose; right ear red STAR earring, left red U hoop. No swooping pompadour. Usual dark brown sleeveless jagged shoulder vest teal closures, cream rope belt with mask charms.",
+        "pose": "Theatrical head tilted slightly toward viewer, one eyebrow tilted through mask, LEFT hand holding a tiny plain ivory domino upright near lower chest by thumb and index; three other fingers separately curled with coherent roots. Four long fingers and one thumb total, not a shushing or blown kiss pose. Other arm lowered.",
+        "prompt": "Use case: illustration-story. Create ONE NEW ORIGINAL FAN ART USER PROFILE PORTRAIT for the Dofus Forge collection, MALE MASQUERAIDER (Zobal), exact DOFUS class breed 14. IMAGE 1 is the approved collection INK/WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the EXACT target ninth face/hairstyle from two angles; IMAGE 4 is the same complete game model defining the usual outfit and species. Official installed client 3.8.4.8, head slot 9, head id 518, head texture 5454, default body id 32, texture 1437. This is a NEW DRAWING, not an edit of image 1 or a copy of a game-model pose.\nEXACT OBSERVED IDENTITY: Tan adult male Masqueraider, tall symmetric upright crimson SPIKE CROWN, ivory segmented wooden full face mask with olive heavy brows, red eye circles and pointed red nose; right ear red STAR earring, left red U hoop. No swooping pompadour. Usual dark brown sleeveless jagged shoulder vest teal closures, cream rope belt with mask charms.\nNEW INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: Theatrical head tilted slightly toward viewer, one eyebrow tilted through mask, LEFT hand holding a tiny plain ivory domino upright near lower chest by thumb and index; three other fingers separately curled with coherent roots. Four long fingers and one thumb total, not a shushing or blown kiss pose. Other arm lowered.\nFRAMING: match normal collection head-and-upper-torso distance in image 1; not full-body, not extreme face close-up. Face large near center, defining hairstyle/headgear contained with top breathing room, natural shoulders and torso continuing to the rectangular bottom/side edges. This is a FULL OPAQUE SQUARE original with the drawing reaching the square, NOT a circle, oval vignette, medallion or framed portrait. App will crop a centered 150/48px circle later; keep facial identity readable there. Hands only if the chosen pose calls for them, never arbitrarily add hand gestures.\nSTYLE/MEDIUM: expressive original French fantasy comic fan illustration, confident varied-width tapered dark brush-pen ink, selective light graphite and hatching, hand-drawn asymmetry, economical forms. Matte hand-placed loose watercolor with small paper gaps and natural pigment boundaries. Rich but understated exact game palette. Warm off-white paper with a restrained irregular desaturated muted burgundy grey watercolor wash. No glossy generic fantasy rendering, 3D, plastic, airbrush gradients, cinematic glow/rim light, embers, artificial grunge, vector-perfect cut-paper shapes. One character only, no text, caption, lettering, signature, logo, watermark, border, collage or multiple views. Preserve selected head 9 and usual costume; alternate outfits are for later.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. Exactly two continuous arms, one coherent torso/ribcage and natural pair of shoulders. Four fingers plus one correctly rooted thumb on a fully exposed humanlike hand, without detached/superimposed digits. Real animal furry hands/claws when relevant, no human hands on animal characters. Only the natural visible digits when a coherent object occludes the rest. Keep the first generation for user review; do not automatically generate alternatives.",
+        "asset": "public/avatars/classes/v1/masqueraider-look-9-m.webp",
+        "master": "temp/profile-avatars/masters/v1/masqueraider-look-9-m.png",
+        "sha256": "989620de06074f3a26ce7cdfad557b6486a42c6b4c53a3dd9292c879590e730f",
+        "bytes": 62258,
+        "masterSha256": "48daf37b80b2d2ac348db780e4691fe59f4ba59dd418a4493457552b0d9e0bf3",
+        "masterWidth": 1254,
+        "masterHeight": 1254,
+        "generator": "Built-in image_gen",
+        "generationAttempt": 1,
+        "userReviewPending": true,
+        "anatomyReview": {
+          "reviewedOn": "2026-12-14",
+          "fullSizeInspected": true,
+          "circularCropInspected": true,
+          "gameReferencesInspected": true,
+          "note": "Native, 150/48px circles and enlarged hand inspected. Exact ninth crimson spike crown and mask details retained. OBSERVATION FOR USER: domino grip exposes index and thumb but only TWO other folded long fingers, little finger is missing or has no traceable root; no coherent occluding object explains it. Not approved anatomically. First generation retained without automatic correction, following user selection policy. Two arms and single torso otherwise coherent."
+        },
+        "webArchive": "docs/brand/profile-avatars/archive/masqueraider-look-9-m-before-domino-hand-fix.webp"
+      },
+      "correctionHistory": [
+        {
+          "date": "2026-12-14",
+          "userRequest": "2026-12-14: user explicitly requested the ninth-head masqueraider-look-9-m hand correction",
+          "prompt": "Use case: precise-object-edit. IMAGE 1 is the selected portrait to edit, IMAGE 2 its enlarged defective domino hand, IMAGE 3 the exact official ninth-head identity for preservation. Edit ONLY the LEFT hand holding the domino at IMAGE-RIGHT. Current hand has index over domino and thumb under it, but ONLY TWO other long fingers curled. Correct this SAME hand to exactly FIVE DIGITS: index pinching top of domino, ONE correctly opposed thumb supporting its bottom, and THREE OTHER clearly distinct folded long fingers (middle, ring, LITTLE) to the right. Each of all five has a natural separate continuous root into SAME palm. Add the missing shorter little finger beside/below ring finger with visible tip and nail; do not count a crease, detached nail or knuckle as a finger. Keep domino position, holding gesture and continuous wrist/forearm. No sixth digit or detached extra wrist thumb. Preserve face/mask, red hair spike crown, earrings, expression, body, outfit, exact head-and-bust distance, opaque square and all original ink/matte watercolor. No new pose, text, circle, border, props or other changes.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb.",
+          "referenceImages": [
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/results/masqueraider-look-9-m.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/review/masqueraider-look-9-m-detail.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/references/masqueraider-look-9-m-identity.png"
+          ],
+          "referenceRoles": [
+            "original selected portrait edit target",
+            "enlarged marked defect",
+            "exact official ninth head/default body"
+          ],
+          "referenceHashes": {
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/results/masqueraider-look-9-m.png": "48daf37b80b2d2ac348db780e4691fe59f4ba59dd418a4493457552b0d9e0bf3",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/review/masqueraider-look-9-m-detail.png": "1b9d5ae73197e6c261b838d1ffc0a525672cfcf57b3037f15cf6d916422e473b",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/references/masqueraider-look-9-m-identity.png": "deea8e25c1da77d9db1b68f99c3985d5ce2e2493310ed5cdd8d63b00f21a7635"
+          },
+          "previousMaster": "temp/profile-avatars/masters/v1/masqueraider-look-9-m.png",
+          "previousMasterSha256": "48daf37b80b2d2ac348db780e4691fe59f4ba59dd418a4493457552b0d9e0bf3",
+          "previousAssetSha256": "989620de06074f3a26ce7cdfad557b6486a42c6b4c53a3dd9292c879590e730f",
+          "previousWebArchive": "docs/brand/profile-avatars/archive/masqueraider-look-9-m-before-domino-hand-fix.webp",
+          "previousReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "note": "Native, 150/48px circles and enlarged hand inspected. Exact ninth crimson spike crown and mask details retained. OBSERVATION FOR USER: domino grip exposes index and thumb but only TWO other folded long fingers, little finger is missing or has no traceable root; no coherent occluding object explains it. Not approved anatomically. First generation retained without automatic correction, following user selection policy. Two arms and single torso otherwise coherent."
+          },
+          "master": "temp/profile-avatars/masters/v1/masqueraider-look-9-m-domino-hand-fix.png",
+          "masterSha256": "05ae5f52089c9a1376b73fe84b1a3e66beb3b0a10dc90096499d68c8cbccbf19",
+          "sha256": "67eed142796d9eadc6a71afc368f85c0efddad89dd839aefaaf9566e60095eb6",
+          "generator": "Built-in image_gen",
+          "generationAttempt": 1,
+          "outputHint": "Generated images are saved to C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b as C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b\\exec-cc64f73b-afdd-43b0-8423-9057296e2987.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+          "anatomyReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "markedRegionInspected": true,
+            "detailCropInspected": true,
+            "note": "User-requested correction. Native, enlarged domino grip and both circular crops inspected. Index and thumb pinch top and bottom of domino; THREE separately rooted other fingers (middle, ring, smaller little) fold alongside, all five nails/tips readable with natural wrist. No detached extra finger or sixth root. Same domino, mask, hair, earrings, expression, body and framing. Original PNG/WebP and exact correction prompt archived."
+          }
+        }
+      ]
     },
     {
       "key": "masqueraider-look-9-f",
@@ -17652,10 +17860,10 @@
       "pose": "Confident skeptical half-smile, head slightly turned right, arms crossed low under ribcage. On each hand where long fingers rest over opposite upper arm show FOUR separate furry long fingers with natural roots; each thumb naturally behind its opposite arm, no extra wrist digit. Exactly two continuous arms and sleeves, single chest. No prop.",
       "prompt": "Use case: illustration-story. Create ONE NEW ORIGINAL FAN ART USER PROFILE PORTRAIT for the Dofus Forge collection, FEMALE OUGINAK (Uginak), exact DOFUS class breed 18. IMAGE 1 is the approved collection INK/WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the EXACT target ninth face/hairstyle from two angles; IMAGE 4 is the same complete game model defining the usual outfit and species. Official installed client 3.8.4.8, head slot 9, head id 588, head texture 5540, default body id 42, texture 3499. This is a NEW DRAWING, not an edit of image 1 or a copy of a game-model pose.\nEXACT OBSERVED IDENTITY: Adult female anthropomorphic DOG, olive-brown fur and tan muzzle, black nose, large brown eyes with dark red-brown VERTICAL cheek stripes below eyes. Exact ninth short smooth golden helmet bob with two long flared side locks and DARK GREEN STUDDED forehead band, no skulls, ponytail, bones, horns or human face. Usual burnt orange halter crop top dark green collar gold clasp, studded upper arm bands and long dark green bracers.\nNEW INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: Confident skeptical half-smile, head slightly turned right, arms crossed low under ribcage. On each hand where long fingers rest over opposite upper arm show FOUR separate furry long fingers with natural roots; each thumb naturally behind its opposite arm, no extra wrist digit. Exactly two continuous arms and sleeves, single chest. No prop.\nFRAMING: match normal collection head-and-upper-torso distance in image 1; not full-body, not extreme face close-up. Face large near center, defining hairstyle/headgear contained with top breathing room, natural shoulders and torso continuing to the rectangular bottom/side edges. This is a FULL OPAQUE SQUARE original with the drawing reaching the square, NOT a circle, oval vignette, medallion or framed portrait. App will crop a centered 150/48px circle later; keep facial identity readable there. Hands only if the chosen pose calls for them, never arbitrarily add hand gestures.\nSTYLE/MEDIUM: expressive original French fantasy comic fan illustration, confident varied-width tapered dark brush-pen ink, selective light graphite and hatching, hand-drawn asymmetry, economical forms. Matte hand-placed loose watercolor with small paper gaps and natural pigment boundaries. Rich but understated exact game palette. Warm off-white paper with a restrained irregular desaturated muted sienna sage watercolor wash. No glossy generic fantasy rendering, 3D, plastic, airbrush gradients, cinematic glow/rim light, embers, artificial grunge, vector-perfect cut-paper shapes. One character only, no text, caption, lettering, signature, logo, watermark, border, collage or multiple views. Preserve selected head 9 and usual costume; alternate outfits are for later.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. Exactly two continuous arms, one coherent torso/ribcage and natural pair of shoulders. Four fingers plus one correctly rooted thumb on a fully exposed humanlike hand, without detached/superimposed digits. Real animal furry hands/claws when relevant, no human hands on animal characters. Only the natural visible digits when a coherent object occludes the rest. Keep the first generation for user review; do not automatically generate alternatives.",
       "asset": "public/avatars/classes/v1/ouginak-look-9-f.webp",
-      "master": "temp/profile-avatars/masters/v1/ouginak-look-9-f.png",
-      "sha256": "4e5a51915043861a0731940ce21d443091b4be6c4a47d07e6a5d682341993969",
-      "bytes": 58912,
-      "masterSha256": "a85f5e13fb7dab6b3ab324062e837e3a8bfcc3630478cc34b488e1a48661a7ec",
+      "master": "temp/profile-avatars/masters/v1/ouginak-look-9-f-crossed-hand-fix.png",
+      "sha256": "2588ae1a543d36d369132813d33b9f29b428e304dc0e254adcad20b72985c90c",
+      "bytes": 53350,
+      "masterSha256": "826f5b4a4bdf96d20ec4205d450db63abbd9fced8cbde95974aae524b0530322",
       "masterWidth": 1254,
       "masterHeight": 1254,
       "generator": "Built-in image_gen",
@@ -17666,8 +17874,112 @@
         "fullSizeInspected": true,
         "circularCropInspected": true,
         "gameReferencesInspected": true,
-        "note": "Native, circles and BOTH crossed hands enlarged inspected. Exact ninth smooth golden bob, studded band and vertical cheek marks retained. OBSERVATION FOR USER: hand on image-left has FOUR long claw fingers, but hand on image-right shows only THREE long fingers; fourth root cannot be traced. Thumbs naturally behind opposite arms do not explain missing long finger. Retain first generation without automatic correction; anatomy approval pending. Two sleeves and single torso coherent."
-      }
+        "markedRegionInspected": true,
+        "detailCropInspected": true,
+        "note": "User-requested correction. Native, enlarged BOTH crossed hands and both 150/48px circular crops inspected. Image-right hand now has FOUR long furry fingers/claws with separate continuous roots; image-left hand retains FOUR long fingers/claws. Thumbs naturally behind opposite upper arms, no detached extra wrist digit. Olive-brown fur and bracers preserved, exactly two continuous arms and one chest. Same head, bob, expression, pose and framing; original PNG/WebP and exact prompt archived."
+      },
+      "originalGeneration": {
+        "key": "ouginak-look-9-f",
+        "classId": "ouginak",
+        "className": "Uginak",
+        "gender": "female",
+        "gameLook": {
+          "headSlot": 9,
+          "headId": 588,
+          "headSkin": 5540,
+          "bodySlot": 1,
+          "bodyId": 42,
+          "bodySkin": 3499
+        },
+        "sourceClientVersion": "3.8.4.8",
+        "referenceImages": [
+          "public/avatars/classes/v1/iop-m.webp",
+          "temp/profile-avatars/look-9/references/ouginak-look-9-f-1.png",
+          "temp/profile-avatars/look-9/references/ouginak-look-9-f-2.png",
+          "temp/profile-avatars/look-9/references/ouginak-look-9-f-full.png"
+        ],
+        "referenceRoles": [
+          "approved collection technique and normal bust scale only",
+          "exact ninth head, angle 1",
+          "exact ninth head, angle 2",
+          "same complete game model, usual outfit and species"
+        ],
+        "referenceHashes": {
+          "public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "temp/profile-avatars/look-9/references/ouginak-look-9-f-1.png": "604b67449030087973d72c83291feea0b0cbaeb0083c3ace3edda67fb9ba5ea3",
+          "temp/profile-avatars/look-9/references/ouginak-look-9-f-2.png": "b254b336f2e09d3be03b83f380d25a91a318977e46aa92359ad607919eb5db46",
+          "temp/profile-avatars/look-9/references/ouginak-look-9-f-full.png": "d346b9eaee08d3a8e4bfd31001898e66e71e60a9f88b233e3d8e7027c4e18b90"
+        },
+        "identityNotes": "Adult female anthropomorphic DOG, olive-brown fur and tan muzzle, black nose, large brown eyes with dark red-brown VERTICAL cheek stripes below eyes. Exact ninth short smooth golden helmet bob with two long flared side locks and DARK GREEN STUDDED forehead band, no skulls, ponytail, bones, horns or human face. Usual burnt orange halter crop top dark green collar gold clasp, studded upper arm bands and long dark green bracers.",
+        "pose": "Confident skeptical half-smile, head slightly turned right, arms crossed low under ribcage. On each hand where long fingers rest over opposite upper arm show FOUR separate furry long fingers with natural roots; each thumb naturally behind its opposite arm, no extra wrist digit. Exactly two continuous arms and sleeves, single chest. No prop.",
+        "prompt": "Use case: illustration-story. Create ONE NEW ORIGINAL FAN ART USER PROFILE PORTRAIT for the Dofus Forge collection, FEMALE OUGINAK (Uginak), exact DOFUS class breed 18. IMAGE 1 is the approved collection INK/WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the EXACT target ninth face/hairstyle from two angles; IMAGE 4 is the same complete game model defining the usual outfit and species. Official installed client 3.8.4.8, head slot 9, head id 588, head texture 5540, default body id 42, texture 3499. This is a NEW DRAWING, not an edit of image 1 or a copy of a game-model pose.\nEXACT OBSERVED IDENTITY: Adult female anthropomorphic DOG, olive-brown fur and tan muzzle, black nose, large brown eyes with dark red-brown VERTICAL cheek stripes below eyes. Exact ninth short smooth golden helmet bob with two long flared side locks and DARK GREEN STUDDED forehead band, no skulls, ponytail, bones, horns or human face. Usual burnt orange halter crop top dark green collar gold clasp, studded upper arm bands and long dark green bracers.\nNEW INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: Confident skeptical half-smile, head slightly turned right, arms crossed low under ribcage. On each hand where long fingers rest over opposite upper arm show FOUR separate furry long fingers with natural roots; each thumb naturally behind its opposite arm, no extra wrist digit. Exactly two continuous arms and sleeves, single chest. No prop.\nFRAMING: match normal collection head-and-upper-torso distance in image 1; not full-body, not extreme face close-up. Face large near center, defining hairstyle/headgear contained with top breathing room, natural shoulders and torso continuing to the rectangular bottom/side edges. This is a FULL OPAQUE SQUARE original with the drawing reaching the square, NOT a circle, oval vignette, medallion or framed portrait. App will crop a centered 150/48px circle later; keep facial identity readable there. Hands only if the chosen pose calls for them, never arbitrarily add hand gestures.\nSTYLE/MEDIUM: expressive original French fantasy comic fan illustration, confident varied-width tapered dark brush-pen ink, selective light graphite and hatching, hand-drawn asymmetry, economical forms. Matte hand-placed loose watercolor with small paper gaps and natural pigment boundaries. Rich but understated exact game palette. Warm off-white paper with a restrained irregular desaturated muted sienna sage watercolor wash. No glossy generic fantasy rendering, 3D, plastic, airbrush gradients, cinematic glow/rim light, embers, artificial grunge, vector-perfect cut-paper shapes. One character only, no text, caption, lettering, signature, logo, watermark, border, collage or multiple views. Preserve selected head 9 and usual costume; alternate outfits are for later.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. Exactly two continuous arms, one coherent torso/ribcage and natural pair of shoulders. Four fingers plus one correctly rooted thumb on a fully exposed humanlike hand, without detached/superimposed digits. Real animal furry hands/claws when relevant, no human hands on animal characters. Only the natural visible digits when a coherent object occludes the rest. Keep the first generation for user review; do not automatically generate alternatives.",
+        "asset": "public/avatars/classes/v1/ouginak-look-9-f.webp",
+        "master": "temp/profile-avatars/masters/v1/ouginak-look-9-f.png",
+        "sha256": "4e5a51915043861a0731940ce21d443091b4be6c4a47d07e6a5d682341993969",
+        "bytes": 58912,
+        "masterSha256": "a85f5e13fb7dab6b3ab324062e837e3a8bfcc3630478cc34b488e1a48661a7ec",
+        "masterWidth": 1254,
+        "masterHeight": 1254,
+        "generator": "Built-in image_gen",
+        "generationAttempt": 1,
+        "userReviewPending": true,
+        "anatomyReview": {
+          "reviewedOn": "2026-12-14",
+          "fullSizeInspected": true,
+          "circularCropInspected": true,
+          "gameReferencesInspected": true,
+          "note": "Native, circles and BOTH crossed hands enlarged inspected. Exact ninth smooth golden bob, studded band and vertical cheek marks retained. OBSERVATION FOR USER: hand on image-left has FOUR long claw fingers, but hand on image-right shows only THREE long fingers; fourth root cannot be traced. Thumbs naturally behind opposite arms do not explain missing long finger. Retain first generation without automatic correction; anatomy approval pending. Two sleeves and single torso coherent."
+        },
+        "webArchive": "docs/brand/profile-avatars/archive/ouginak-look-9-f-before-crossed-hand-fix.webp"
+      },
+      "correctionHistory": [
+        {
+          "date": "2026-12-14",
+          "userRequest": "2026-12-14: user explicitly requested the ninth-head ouginak-look-9-f hand correction",
+          "prompt": "Use case: precise-object-edit. IMAGE 1 is the SELECTED PORTRAIT to edit, preserve it. IMAGE 2 is its enlarged defective hand region, NOT a separate composition. IMAGE 3 is the exact official head-9 identity and usual body for preservation only. This is a specifically USER-REQUESTED LOCAL HAND CORRECTION, not a new drawing or a new pose.\nEdit ONLY the crossed furry hand at IMAGE-RIGHT in image 1, also visible at RIGHT in image 2. It has THREE long fingers over the opposite upper arm; redraw it with FOUR distinct long furry fingers each with its own clear claw and root (index/middle/ring/little). Thumb is naturally behind opposite arm, NOT on top as a fifth long finger. Four visible long claws in THIS hand, no detached extra wrist digit. Keep the OTHER hand at IMAGE-LEFT unchanged with its FOUR long fingers/claws. Inspect BOTH hands independently, four long visible fingers on EACH, thumbs naturally occluded behind respective upper arms. Preserve olive-brown fur, dark green bracers, crossed pose, face and exact head-9 gold bob/studded band, clothing, one torso and two continuous arms.\nPreserve the full original opaque square, exact face/hairstyle, expression, camera distance and ink-and-matte-watercolor medium, warm paper/wash. No text, circle, frame, added props, other body changes or glossy rendering. The correction should be confined to the defective hand.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb.",
+          "referenceImages": [
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/results/ouginak-look-9-f.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/review/ouginak-look-9-f-detail.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/references/ouginak-look-9-f-identity.png"
+          ],
+          "referenceRoles": [
+            "original selected portrait edit target",
+            "enlarged marked defect",
+            "exact official ninth head/default body"
+          ],
+          "referenceHashes": {
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/results/ouginak-look-9-f.png": "a85f5e13fb7dab6b3ab324062e837e3a8bfcc3630478cc34b488e1a48661a7ec",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/review/ouginak-look-9-f-detail.png": "4739566725799d332144a9c46f842580a272944c0793b57e7a2bcac79bff4418",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/references/ouginak-look-9-f-identity.png": "24bc2453768c704b44a8749c99b423080627285a9765dc8be614b06d5f03fd03"
+          },
+          "previousMaster": "temp/profile-avatars/masters/v1/ouginak-look-9-f.png",
+          "previousMasterSha256": "a85f5e13fb7dab6b3ab324062e837e3a8bfcc3630478cc34b488e1a48661a7ec",
+          "previousAssetSha256": "4e5a51915043861a0731940ce21d443091b4be6c4a47d07e6a5d682341993969",
+          "previousWebArchive": "docs/brand/profile-avatars/archive/ouginak-look-9-f-before-crossed-hand-fix.webp",
+          "previousReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "note": "Native, circles and BOTH crossed hands enlarged inspected. Exact ninth smooth golden bob, studded band and vertical cheek marks retained. OBSERVATION FOR USER: hand on image-left has FOUR long claw fingers, but hand on image-right shows only THREE long fingers; fourth root cannot be traced. Thumbs naturally behind opposite arms do not explain missing long finger. Retain first generation without automatic correction; anatomy approval pending. Two sleeves and single torso coherent."
+          },
+          "master": "temp/profile-avatars/masters/v1/ouginak-look-9-f-crossed-hand-fix.png",
+          "masterSha256": "826f5b4a4bdf96d20ec4205d450db63abbd9fced8cbde95974aae524b0530322",
+          "sha256": "2588ae1a543d36d369132813d33b9f29b428e304dc0e254adcad20b72985c90c",
+          "generator": "Built-in image_gen",
+          "generationAttempt": 1,
+          "outputHint": "Generated images are saved to C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b as C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b\\exec-c018c20c-6bb5-42cd-a711-99abfe59bb24.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+          "anatomyReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "markedRegionInspected": true,
+            "detailCropInspected": true,
+            "note": "User-requested correction. Native, enlarged BOTH crossed hands and both 150/48px circular crops inspected. Image-right hand now has FOUR long furry fingers/claws with separate continuous roots; image-left hand retains FOUR long fingers/claws. Thumbs naturally behind opposite upper arms, no detached extra wrist digit. Olive-brown fur and bracers preserved, exactly two continuous arms and one chest. Same head, bob, expression, pose and framing; original PNG/WebP and exact prompt archived."
+          }
+        }
+      ]
     },
     {
       "key": "pandawa-look-9-m",
@@ -18023,10 +18335,10 @@
       "pose": "Tender curious half-smile, head tilted toward left shoulder, RIGHT bare dark-brown palm holding a large flat green leaf horizontally just below chest. Four long brown fingers support lower leaf edge separately, thumb opposed against near stem, five rooted digits. Left arm down. No doll, sprout pot, pinched seed or staff, no human hair under leaf face.",
       "prompt": "Use case: illustration-story. Create ONE NEW ORIGINAL FAN ART USER PROFILE PORTRAIT for the Dofus Forge collection, MALE SADIDA (Sadida), exact DOFUS class breed 10. IMAGE 1 is the approved collection INK/WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the EXACT target ninth face/hairstyle from two angles; IMAGE 4 is the same complete game model defining the usual outfit and species. Official installed client 3.8.4.8, head slot 9, head id 477, head texture 5413, default body id 23, texture 100. This is a NEW DRAWING, not an edit of image 1 or a copy of a game-model pose.\nEXACT OBSERVED IDENTITY: Adult dark warm-brown muscular male Sadida with entire head covered in LIME GREEN LEAFY FUR, exact ninth ROUND LARGE BROWN EYES, small orange oval cheek marks, small leaf moustache and SHORT POINTED CHIN BEARD, short spiky crown and one small high rear ponytail tied brown. No human forehead, goggles, horns or long goatee. Usual bare chest, brown upper-arm bands and cream spiked wrist cuffs.\nNEW INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: Tender curious half-smile, head tilted toward left shoulder, RIGHT bare dark-brown palm holding a large flat green leaf horizontally just below chest. Four long brown fingers support lower leaf edge separately, thumb opposed against near stem, five rooted digits. Left arm down. No doll, sprout pot, pinched seed or staff, no human hair under leaf face.\nFRAMING: match normal collection head-and-upper-torso distance in image 1; not full-body, not extreme face close-up. Face large near center, defining hairstyle/headgear contained with top breathing room, natural shoulders and torso continuing to the rectangular bottom/side edges. This is a FULL OPAQUE SQUARE original with the drawing reaching the square, NOT a circle, oval vignette, medallion or framed portrait. App will crop a centered 150/48px circle later; keep facial identity readable there. Hands only if the chosen pose calls for them, never arbitrarily add hand gestures.\nSTYLE/MEDIUM: expressive original French fantasy comic fan illustration, confident varied-width tapered dark brush-pen ink, selective light graphite and hatching, hand-drawn asymmetry, economical forms. Matte hand-placed loose watercolor with small paper gaps and natural pigment boundaries. Rich but understated exact game palette. Warm off-white paper with a restrained irregular desaturated muted leaf green ochre watercolor wash. No glossy generic fantasy rendering, 3D, plastic, airbrush gradients, cinematic glow/rim light, embers, artificial grunge, vector-perfect cut-paper shapes. One character only, no text, caption, lettering, signature, logo, watermark, border, collage or multiple views. Preserve selected head 9 and usual costume; alternate outfits are for later.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. Exactly two continuous arms, one coherent torso/ribcage and natural pair of shoulders. Four fingers plus one correctly rooted thumb on a fully exposed humanlike hand, without detached/superimposed digits. Real animal furry hands/claws when relevant, no human hands on animal characters. Only the natural visible digits when a coherent object occludes the rest. Keep the first generation for user review; do not automatically generate alternatives.",
       "asset": "public/avatars/classes/v1/sadida-look-9-m.webp",
-      "master": "temp/profile-avatars/masters/v1/sadida-look-9-m.png",
-      "sha256": "fe4750f45317aa1b375541a25ed7c0b84b18a76c6dea5e0b16a3dfa5e71e87f5",
-      "bytes": 65550,
-      "masterSha256": "c1306dba5a322e8c151090f46fa28507a8c4209a0a46e9170ac73e906e77f0a8",
+      "master": "temp/profile-avatars/masters/v1/sadida-look-9-m-leaf-hand-fix.png",
+      "sha256": "204ad40e3482f8cdb0ad8768a817d795ee7517fe1c5167d24549a2cada1c5d42",
+      "bytes": 58116,
+      "masterSha256": "f71574091c6e94df56608088ef17aa9ee216a63ae36aaf25daa6ae8d1d1c0a16",
       "masterWidth": 1254,
       "masterHeight": 1254,
       "generator": "Built-in image_gen",
@@ -18037,8 +18349,112 @@
         "fullSizeInspected": true,
         "circularCropInspected": true,
         "gameReferencesInspected": true,
-        "note": "Native, circles and enlarged hand inspected. Exact ninth round brown eyes, orange cheek patches, leafy full head with short beard and small tied ponytail retained. OBSERVATION FOR USER: leaf support hand shows THREE long fingers and thumb; fourth long finger root cannot be traced. Opaque leaf alone is not sufficient evidence to assume missing finger hidden. First generation retained without automatic edit, anatomy pending. Two arms and single torso coherent."
-      }
+        "markedRegionInspected": true,
+        "detailCropInspected": true,
+        "note": "User-requested correction. Native, enlarged leaf grip and both 150/48px circles inspected. Four separate long brown fingers each with nail and continuous root support leaf edge, plus one opposed thumb near stem: five total. Little finger correctly smaller and rooted to palm, no detached or wrist-level digit. Same leaf, face, hair, expression, torso, arm and bust framing retained; original PNG/WebP and exact prompt archived."
+      },
+      "originalGeneration": {
+        "key": "sadida-look-9-m",
+        "classId": "sadida",
+        "className": "Sadida",
+        "gender": "male",
+        "gameLook": {
+          "headSlot": 9,
+          "headId": 477,
+          "headSkin": 5413,
+          "bodySlot": 1,
+          "bodyId": 23,
+          "bodySkin": 100
+        },
+        "sourceClientVersion": "3.8.4.8",
+        "referenceImages": [
+          "public/avatars/classes/v1/iop-m.webp",
+          "temp/profile-avatars/look-9/references/sadida-look-9-m-1.png",
+          "temp/profile-avatars/look-9/references/sadida-look-9-m-2.png",
+          "temp/profile-avatars/look-9/references/sadida-look-9-m-full.png"
+        ],
+        "referenceRoles": [
+          "approved collection technique and normal bust scale only",
+          "exact ninth head, angle 1",
+          "exact ninth head, angle 2",
+          "same complete game model, usual outfit and species"
+        ],
+        "referenceHashes": {
+          "public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "temp/profile-avatars/look-9/references/sadida-look-9-m-1.png": "3a82eca8e7c6da240755f5bd002ab60ceed52e4f71dc7cd7380ae41c2835625a",
+          "temp/profile-avatars/look-9/references/sadida-look-9-m-2.png": "fe4698a96a9245f9e2b4abbf94da907ba24b6634b1f55c1553ea74d31adde7bd",
+          "temp/profile-avatars/look-9/references/sadida-look-9-m-full.png": "082fd35aae675f97fff0534402a3c89070d01ffdc380ff9940bb269c88c26eeb"
+        },
+        "identityNotes": "Adult dark warm-brown muscular male Sadida with entire head covered in LIME GREEN LEAFY FUR, exact ninth ROUND LARGE BROWN EYES, small orange oval cheek marks, small leaf moustache and SHORT POINTED CHIN BEARD, short spiky crown and one small high rear ponytail tied brown. No human forehead, goggles, horns or long goatee. Usual bare chest, brown upper-arm bands and cream spiked wrist cuffs.",
+        "pose": "Tender curious half-smile, head tilted toward left shoulder, RIGHT bare dark-brown palm holding a large flat green leaf horizontally just below chest. Four long brown fingers support lower leaf edge separately, thumb opposed against near stem, five rooted digits. Left arm down. No doll, sprout pot, pinched seed or staff, no human hair under leaf face.",
+        "prompt": "Use case: illustration-story. Create ONE NEW ORIGINAL FAN ART USER PROFILE PORTRAIT for the Dofus Forge collection, MALE SADIDA (Sadida), exact DOFUS class breed 10. IMAGE 1 is the approved collection INK/WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO SCALE ONLY, never its Iop identity, orange hair, white eyes, sword, costume or pose. IMAGES 2 and 3 are the EXACT target ninth face/hairstyle from two angles; IMAGE 4 is the same complete game model defining the usual outfit and species. Official installed client 3.8.4.8, head slot 9, head id 477, head texture 5413, default body id 23, texture 100. This is a NEW DRAWING, not an edit of image 1 or a copy of a game-model pose.\nEXACT OBSERVED IDENTITY: Adult dark warm-brown muscular male Sadida with entire head covered in LIME GREEN LEAFY FUR, exact ninth ROUND LARGE BROWN EYES, small orange oval cheek marks, small leaf moustache and SHORT POINTED CHIN BEARD, short spiky crown and one small high rear ponytail tied brown. No human forehead, goggles, horns or long goatee. Usual bare chest, brown upper-arm bands and cream spiked wrist cuffs.\nNEW INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: Tender curious half-smile, head tilted toward left shoulder, RIGHT bare dark-brown palm holding a large flat green leaf horizontally just below chest. Four long brown fingers support lower leaf edge separately, thumb opposed against near stem, five rooted digits. Left arm down. No doll, sprout pot, pinched seed or staff, no human hair under leaf face.\nFRAMING: match normal collection head-and-upper-torso distance in image 1; not full-body, not extreme face close-up. Face large near center, defining hairstyle/headgear contained with top breathing room, natural shoulders and torso continuing to the rectangular bottom/side edges. This is a FULL OPAQUE SQUARE original with the drawing reaching the square, NOT a circle, oval vignette, medallion or framed portrait. App will crop a centered 150/48px circle later; keep facial identity readable there. Hands only if the chosen pose calls for them, never arbitrarily add hand gestures.\nSTYLE/MEDIUM: expressive original French fantasy comic fan illustration, confident varied-width tapered dark brush-pen ink, selective light graphite and hatching, hand-drawn asymmetry, economical forms. Matte hand-placed loose watercolor with small paper gaps and natural pigment boundaries. Rich but understated exact game palette. Warm off-white paper with a restrained irregular desaturated muted leaf green ochre watercolor wash. No glossy generic fantasy rendering, 3D, plastic, airbrush gradients, cinematic glow/rim light, embers, artificial grunge, vector-perfect cut-paper shapes. One character only, no text, caption, lettering, signature, logo, watermark, border, collage or multiple views. Preserve selected head 9 and usual costume; alternate outfits are for later.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. Exactly two continuous arms, one coherent torso/ribcage and natural pair of shoulders. Four fingers plus one correctly rooted thumb on a fully exposed humanlike hand, without detached/superimposed digits. Real animal furry hands/claws when relevant, no human hands on animal characters. Only the natural visible digits when a coherent object occludes the rest. Keep the first generation for user review; do not automatically generate alternatives.",
+        "asset": "public/avatars/classes/v1/sadida-look-9-m.webp",
+        "master": "temp/profile-avatars/masters/v1/sadida-look-9-m.png",
+        "sha256": "fe4750f45317aa1b375541a25ed7c0b84b18a76c6dea5e0b16a3dfa5e71e87f5",
+        "bytes": 65550,
+        "masterSha256": "c1306dba5a322e8c151090f46fa28507a8c4209a0a46e9170ac73e906e77f0a8",
+        "masterWidth": 1254,
+        "masterHeight": 1254,
+        "generator": "Built-in image_gen",
+        "generationAttempt": 1,
+        "userReviewPending": true,
+        "anatomyReview": {
+          "reviewedOn": "2026-12-14",
+          "fullSizeInspected": true,
+          "circularCropInspected": true,
+          "gameReferencesInspected": true,
+          "note": "Native, circles and enlarged hand inspected. Exact ninth round brown eyes, orange cheek patches, leafy full head with short beard and small tied ponytail retained. OBSERVATION FOR USER: leaf support hand shows THREE long fingers and thumb; fourth long finger root cannot be traced. Opaque leaf alone is not sufficient evidence to assume missing finger hidden. First generation retained without automatic edit, anatomy pending. Two arms and single torso coherent."
+        },
+        "webArchive": "docs/brand/profile-avatars/archive/sadida-look-9-m-before-leaf-hand-fix.webp"
+      },
+      "correctionHistory": [
+        {
+          "date": "2026-12-14",
+          "userRequest": "2026-12-14: user explicitly requested the ninth-head sadida-look-9-m hand correction",
+          "prompt": "Use case: precise-object-edit. IMAGE 1 is the SELECTED PORTRAIT to edit, preserve it. IMAGE 2 is its enlarged defective hand region, NOT a separate composition. IMAGE 3 is the exact official head-9 identity and usual body for preservation only. This is a specifically USER-REQUESTED LOCAL HAND CORRECTION, not a new drawing or a new pose.\nEdit ONLY the brown hand holding the green leaf in image 1, enlarged in image 2. It currently has only THREE long fingers plus a thumb. Redraw this SAME right hand with EXACTLY FOUR separate long fingers (index, middle, ring, little) supporting the near lower leaf edge, EACH with its own clearly continuous root, visible fingertip and nail, plus ONE naturally opposed thumb at the left near stem. FIVE digits total. Make the little finger visibly smaller and rooted at the outer palm, not a detached added nail or crease. Keep leaf shape, hand wrist/cuff and general holding gesture; adjust the finger spacing minimally so all four long fingers are unambiguous. Preserve all face, green head hair, cheek marks, brown skin, body, pose, framing and original ink/watercolor exactly.\nPreserve the full original opaque square, exact face/hairstyle, expression, camera distance and ink-and-matte-watercolor medium, warm paper/wash. No text, circle, frame, added props, other body changes or glossy rendering. The correction should be confined to the defective hand.\nANATOMY CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb.",
+          "referenceImages": [
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/results/sadida-look-9-m.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/review/sadida-look-9-m-detail.png",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/references/sadida-look-9-m-identity.png"
+          ],
+          "referenceRoles": [
+            "original selected portrait edit target",
+            "enlarged marked defect",
+            "exact official ninth head/default body"
+          ],
+          "referenceHashes": {
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/results/sadida-look-9-m.png": "c1306dba5a322e8c151090f46fa28507a8c4209a0a46e9170ac73e906e77f0a8",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/review/sadida-look-9-m-detail.png": "86feabb4f1505c6422bf01423c5f31a0e3aa43d725ff2613ec9fd65ee4065d12",
+            "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/profile-avatars/look-9/references/sadida-look-9-m-identity.png": "12bd11b433a4d99efbdb37ae9f2ee16e8c73a1e7f209a99558f53232847a112f"
+          },
+          "previousMaster": "temp/profile-avatars/masters/v1/sadida-look-9-m.png",
+          "previousMasterSha256": "c1306dba5a322e8c151090f46fa28507a8c4209a0a46e9170ac73e906e77f0a8",
+          "previousAssetSha256": "fe4750f45317aa1b375541a25ed7c0b84b18a76c6dea5e0b16a3dfa5e71e87f5",
+          "previousWebArchive": "docs/brand/profile-avatars/archive/sadida-look-9-m-before-leaf-hand-fix.webp",
+          "previousReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "note": "Native, circles and enlarged hand inspected. Exact ninth round brown eyes, orange cheek patches, leafy full head with short beard and small tied ponytail retained. OBSERVATION FOR USER: leaf support hand shows THREE long fingers and thumb; fourth long finger root cannot be traced. Opaque leaf alone is not sufficient evidence to assume missing finger hidden. First generation retained without automatic edit, anatomy pending. Two arms and single torso coherent."
+          },
+          "master": "temp/profile-avatars/masters/v1/sadida-look-9-m-leaf-hand-fix.png",
+          "masterSha256": "f71574091c6e94df56608088ef17aa9ee216a63ae36aaf25daa6ae8d1d1c0a16",
+          "sha256": "204ad40e3482f8cdb0ad8768a817d795ee7517fe1c5167d24549a2cada1c5d42",
+          "generator": "Built-in image_gen",
+          "generationAttempt": 1,
+          "outputHint": "Generated images are saved to C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b as C:\\Users\\Wembie\\.codex\\generated_images\\01a20621-f216-7dc3-acb3-e57713119f9b\\exec-4ba10fa6-f0cc-4eb9-a8b3-5901e18c0fcc.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+          "anatomyReview": {
+            "reviewedOn": "2026-12-14",
+            "fullSizeInspected": true,
+            "circularCropInspected": true,
+            "gameReferencesInspected": true,
+            "markedRegionInspected": true,
+            "detailCropInspected": true,
+            "note": "User-requested correction. Native, enlarged leaf grip and both 150/48px circles inspected. Four separate long brown fingers each with nail and continuous root support leaf edge, plus one opposed thumb near stem: five total. Little finger correctly smaller and rooted to palm, no detached or wrist-level digit. Same leaf, face, hair, expression, torso, arm and bust framing retained; original PNG/WebP and exact prompt archived."
+          }
+        }
+      ]
     },
     {
       "key": "sadida-look-9-f",
@@ -18428,5 +18844,17 @@
     "sourceClientVersion": "3.8.4.8",
     "created": "2026-12-14",
     "userReviewPending": true
+  },
+  "latestCorrections": {
+    "date": "2026-12-14",
+    "release": "0.4.52",
+    "assets": [
+      "public/avatars/classes/v1/sadida-look-9-m.webp",
+      "public/avatars/classes/v1/ouginak-look-9-f.webp",
+      "public/avatars/classes/v1/masqueraider-look-9-m.webp",
+      "public/avatars/classes/v1/feca-look-9-m.webp"
+    ],
+    "userRequested": true,
+    "originalsArchived": true
   }
 }
