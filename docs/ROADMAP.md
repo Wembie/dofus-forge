@@ -600,6 +600,52 @@ Las reproducciones ampliadas son `deep-probes.mjs`, `browser-depth.mjs` y `searc
   - [ ] Publicar resultados pareados a **1, 3, 5, 10 y 30 s**, primera válida, porcentaje que satisface todo, tiempo total, memoria y latencia de cancelación. En fases de rendimiento puro exigir equivalencia del evaluador y del catálogo admitido. En cambios de búsqueda, registrar mejoras y regresiones por encargo y semilla bajo el mismo presupuesto. Alternar el orden de ejecución y repetir en cada perfil de dispositivo. Documentar el tamaño de muestra y la incertidumbre del p95, e indicar cuántas ejecuciones no alcanzaron el hito en el plazo. Fijar antes de evaluar la pérdida aceptable de puntuación y de proporción de pedidos válidos.
   - [ ] Exigir regresiones de los casos reproducidos, contrato validado desde el encargo hasta cargar la build y banco largo versionado. Incorporar primero correcciones y preparación, evaluar la nueva estrategia de forma controlada y usar resultados reproducibles para publicar cifras como **2–5×** o «en pocos segundos». Actualizar guía y changelog con alcance, dispositivo, tipo de encargo y medición.
 
+#### M190 — Banco de La Forjadora en la nube: A/B repartido, rápido y con informe de mejora
+
+Pedido del usuario (2026-12-13). Validar el cambio M189.1 de 0.4.53 exigió el tier full en local: 78 encargos × 3 semillas × 300 generaciones, **234 ejecuciones en serie de ~46 s, unas 3 horas**. Esa espera por cada mejora grande frena el trabajo y crece con cada encargo nuevo. Además el i9-14900KF de la máquina de trabajo registra errores de hardware (WHEA «Internal parity error»), que tumbaron compilaciones y ejecuciones del banco. **Regla de la Forjadora: siempre para arriba, nunca para abajo, sin romper nunca las reglas del juego.** Cada cambio mejora o mantiene el puntaje de cada encargo, el rendimiento, la elección de runas y exos y todo lo demás. Una build «mejor» que el juego no permite (un tope roto, un trofeo o una condición inválidos, un mínimo incumplido) no cuenta como mejora.
+
+**Objetivo.** Un full completo en **~20–25 minutos**, sin usar el PC local, que compare el motor anterior con el nuevo encargo por encargo y publique cuánto mejoró cada uno. Agregar encargos debe sumar máquinas, no espera.
+
+##### Diseño
+
+- **Mismo repositorio, GitHub Actions** (sin repo aparte: el resultado queda atado al commit probado y se publica en su PR). Repo público: runners estándar gratuitos, hasta 20 jobs simultáneos, 6 h por job.
+- **Job `build`:** compila una vez el runner Rust (`forge_bench`, release) del motor **nuevo** y del motor **base** (merge-base con `dev` o el ref elegido) y los sube como artefactos. Así ninguna máquina recompila. Prepara también los inputs de cada encargo (`prepareScenario`, TypeScript), que son deterministas y comunes a los dos motores.
+- **Matriz dinámica `shard`:** un job `plan` calcula la lista encargo × semilla y la reparte en N partes de ~10 min. N se ajusta solo al número de encargos. Cada parte corre las ejecuciones con el motor base **y** el nuevo (A/B real en el mismo hardware) y sube su JSON parcial.
+- **Job `merge`:** junta las partes, compara, re-puntúa con `bench/forge/rescore.ts` cada baja y publica el informe en el resumen del workflow, como comentario del PR y como artefacto (`*-latest.json`, `*-report.md`).
+- **Disparadores:** quick en cada PR que toque el motor (como hoy); full con la etiqueta `bench:full` en el PR, con «Run workflow → full» y automáticamente en el PR de `dev` a `main`.
+- **Local:** golden (~10 s) y quick (~5 min) para iterar. Opción `--jobs N` en `bench/forge/run.ts` para correr varios encargos a la vez (~30–40 min el full) como plan B. El guardado de progreso ya existe desde 0.4.53: un full local cortado sigue donde quedó.
+
+##### Informe (por encargo y semilla, y resumen)
+
+- Puntaje antes → después, **Δ absoluto y Δ %**, mínimos cumplidos antes → después, si la build cumple todo.
+- Por encargo: mediana, mejor y peor semilla antes y después; generación y tiempo de la primera build válida; evaluaciones.
+- Resumen global: encargos mejores/iguales/peores, **mejora % mediana y media**, la mayor subida y la mayor bajada, y builds que pasaron de inválidas a válidas o al revés.
+- Cada baja con su veredicto de `rescore.ts`: **«regla»** si la build vieja es ilegal con las reglas corregidas (rompe un tope, un trofeo, un mínimo) o **«regresión»** si sigue siendo legal y vale más que la nueva.
+- Builds de ambos lados con objetos, Dracorunas, exos y runas, para mirar qué cambió.
+
+##### Criterio de aprobación («nunca para abajo»)
+
+- Ningún encargo empeora en la **mediana de sus semillas**.
+- Ninguna semilla queda como «regresión» en el re-puntuado. Una baja de semilla con la build vieja todavía legal se arregla antes de publicar, aunque la mediana suba. El buscador es genético: un cambio que altera su trayectoria mueve semillas en ambos sentidos, y por eso cada baja se explica con datos.
+- Ninguna build «broken» (verificación del motor o condición de un objeto rota).
+- Con todo eso, el merge puede actualizar los baselines (`--update`) en el mismo PR.
+
+##### Velocidad del banco («full performance»)
+
+- El runner ya es Rust nativo y determinista. La ganancia grande está en paralelizar (partes en la nube, `--jobs` en local) y en no recompilar.
+- Medir qué parte de cada ejecución es preparación TypeScript (expansión de Dracorunas) frente a búsqueda Rust. Si la preparación pesa, cachearla por hash de catálogo y encargo o moverla al runner Rust.
+- Mantener el reloj simulado: la velocidad de la máquina no cambia los resultados, solo el tiempo de espera.
+
+##### Entregas y criterios de cierre
+
+- [ ] `run.ts`: `--shard i/N` y `--merge <archivos>`. Prueba local: el quick partido en 3 y juntado da **exactamente** el mismo JSON que una corrida entera.
+- [ ] `--jobs N` local con el mismo resultado que en serie.
+- [ ] Workflow `forge-bench.yml` con `plan` → `build` → `shard` (matriz) → `merge`, artefactos y comentario en el PR. Un full real en la nube con tiempo total medido (objetivo ≤ 25 min para 78 encargos × 3 semillas).
+- [ ] A/B en la nube: motor base y nuevo en las mismas máquinas. Comprobar que el motor base reproduce el baseline commiteado (control).
+- [ ] Informe con Δ y Δ % por encargo y semilla, resumen global y veredictos de `rescore.ts`.
+- [ ] Documentar en `bench/forge/README.md` cómo lanzarlo, leer el informe y aceptar baselines. Agregar un encargo nuevo no debe exigir tocar el workflow.
+- [ ] Estimación: ~1–1,5 h de código, ~20 min de prueba local y 1–2 vueltas de prueba en GitHub (~25 min cada una). El A/B dentro del workflow suma ~1 h.
+
 ### Social / Supabase — usar el resto de las tablas ya existentes
 Orden recomendado (impacto/esfuerzo, de mayor a menor). M50-M52 ya hechos — ver Completados.
 
