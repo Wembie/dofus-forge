@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { AVATAR_HEAD_SLOTS, CLASS_AVATARS } from '@/features/account/classAvatars.ts'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -259,7 +260,7 @@ describe('AccountPage', () => {
     fireEvent.change(search, { target: { value: 'zurcarak' } })
     expect(screen.getByDisplayValue('/avatars/classes/v1/ecaflip-m.webp')).toBeTruthy()
     expect(screen.queryByDisplayValue('/avatars/classes/v1/iop-f.webp')).toBeNull()
-    expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(14)
+    expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(AVATAR_HEAD_SLOTS.length * 2)
     fireEvent.change(search, { target: { value: 'no-such-class' } })
     expect(screen.getByText('appearance_empty_title')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'account_avatar_view' })).toBeNull()
@@ -303,7 +304,7 @@ describe('AccountPage', () => {
     expect(screen.getByDisplayValue('/avatars/classes/v1/ecaflip-look-3-f.webp')).toBeTruthy()
     fireEvent.click(screen.getByRole('checkbox', { name: 'appearance_new' }))
     expect(screen.getByText('appearance_empty_title')).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('appearance_face'), { target: { value: '7' } })
+    fireEvent.change(screen.getByLabelText('appearance_face'), { target: { value: String(Math.max(...AVATAR_HEAD_SLOTS)) } })
     expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(1)
     const avatarsTab = screen.getByRole('tab', { name: /appearance_tab_avatars/ })
     fireEvent.keyDown(avatarsTab, { key: 'ArrowRight' })
@@ -322,7 +323,7 @@ describe('AccountPage', () => {
     expect(screen.getAllByRole('button', { name: 'account_avatar_view' })).toHaveLength(GALLERY_PAGE)
     // Plain selectors from here: a role query names every card on each pass (slow under load)
     for (let more; (more = document.querySelector<HTMLButtonElement>('.appearance-more > button'));) fireEvent.click(more)
-    expect(document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect')).toHaveLength(280)
+    expect(document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect')).toHaveLength(CLASS_AVATARS.length)
     expect(updateProfile).not.toHaveBeenCalled()
   })
 })

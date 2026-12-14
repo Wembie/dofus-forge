@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.53] · 2026-12-13
+- Forty new profile portraits add the eighth face and hairstyle for every class, male and female, with the usual outfit and a distinct Forge ink-and-watercolor composition. Preview them under New; previous portraits stay available
+
 ## [0.4.52] · 2026-12-13
 - The Security tab in Your Account now shows "Signed in with Google" next to your sign-in email when that's how you joined, so it's clear which method unlocks your account
 
