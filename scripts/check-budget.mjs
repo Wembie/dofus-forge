@@ -18,8 +18,12 @@ const CLIENT = 'dist/client'
 // rewards profile features grew the shared header/account bundle every page
 // loads) at 172.2 / 170.2 kB actual, both already over their old budget by a
 // sliver — raised with the same ~5% headroom the other routes already carry.
+//
+// / re-measured 2026-12-13 (0.4.51: CLASS_DATA gained a logoUrl per class for
+// the class-crest background, a few bytes per class loaded on every page) at
+// 210.2 kB actual, already over by a sliver — raised with the same headroom.
 const BUDGETS = {
-  '/':                 { js: 210, css: 16 },
+  '/':                 { js: 212, css: 16 },
   '/explore':          { js: 190, css: 17 },
   '/about':            { js: 180, css: 16 },
   '/classes/iop':      { js: 181, css: 19 },
