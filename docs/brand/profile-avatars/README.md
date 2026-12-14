@@ -7,7 +7,7 @@ Colección original de fan art de las 20 clases de Dofus, basada en los modelos 
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
 
-## Rostro 8 — Forge 0.4.53 — 2026-12-13
+## Rostro 8 — Forge 0.4.52 — 2026-12-13
 
 40 retratos nuevos: octavo rostro/peinado de las **20 clases**, hombre y mujer, con traje habitual. Se contrastaron ambos ángulos y el cuerpo completo del cliente oficial **DOFUS 3.8.4.8**, conservando los identificadores del inventario histórico. Cada composición tiene prompt exacto, referencias con hashes, PNG original y revisión individual ampliada y circular de 150/48 px. Se conserva la primera generación para elección del usuario.
 

@@ -9,10 +9,8 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
-  { version: '0.4.53', date: '2026-12-13', notes: [
-    "Forty new profile portraits add the eighth face and hairstyle for every class, male and female, with the usual outfit and a distinct Forge ink-and-watercolor composition. Preview them under New; previous portraits stay available",
-  ] },
   { version: '0.4.52', date: '2026-12-13', notes: [
+    "Forty new profile portraits add the eighth face and hairstyle for every class, male and female, with the usual outfit and a distinct Forge ink-and-watercolor composition. Preview them under New; previous portraits stay available",
     "The Security tab in Your Account now shows \"Signed in with Google\" next to your sign-in email when that's how you joined, so it's clear which method unlocks your account",
   ] },
   { version: '0.4.51', date: '2026-12-13', notes: [
