@@ -856,6 +856,8 @@
   "character_motion_idle": "Quieto",
   "character_motion_walk": "Caminar",
   "character_motion_run": "Correr",
+  "character_motion_combat": "En guardia",
+  "character_motion_enter": "Entrada en combate",
   "optimizer_group_damage": "Daño",
   "optimizer_group_res": "Resistencias",
   "optimizer_sub_fixed": "Fijo",

@@ -1,0 +1,283 @@
+{
+  "event": "new_year_2027",
+  "forgeVersion": "0.4.51",
+  "createdOn": "2026-12-13",
+  "window": {
+    "start": "2026-12-31T00:00:00Z",
+    "endExclusive": "2027-01-02T00:00:00Z",
+    "timeZone": "UTC"
+  },
+  "rules": {
+    "avatar": "one of two",
+    "banner": "one of two, independently",
+    "frame": "shared, included",
+    "sameEventChoices": "immutable",
+    "futureReoffers": "separate event only"
+  },
+  "technique": "Forge varied-weight brush-pen ink and matte watercolor, normal bust framing and full square portrait originals",
+  "selectionPolicy": "Keep the first generation for every new composition. Inspect and record observations; edit only if the user requests a specific correction.",
+  "generator": "Built-in image_gen for the four raster illustrations; native hand-authored SVG for the frame",
+  "credit": "Isa — independent reward-choice idea, continuing the Christmas event pattern",
+  "sources": [
+    {
+      "character": "Bakara Jurgen",
+      "work": "DOFUS, Book I: Julith (2016), normal animated outfit",
+      "primary": "https://medias.unifrance.org/medias/205/86/153293/presse/dofus-book-1-julith-presskit-french.pdf",
+      "identityFrame": "https://xawpilore.fr/_assets/bakara-jurgen.DJREduhi_Zz6OjB.webp",
+      "note": "Publisher press kit and actual animation frame reproduced by a lore archive; consistent with the user-provided normal-design reference."
+    },
+    {
+      "character": "Tristepin de Percedal",
+      "work": "WAKFU season 1, early white/red tabard, both human arms",
+      "identityCloseUp": "https://ekladata.com/x1vcolBPAsk-EP39RhWAkv7iKBI.jpg",
+      "productionStill": "https://image.tmdb.org/t/p/original/vmiPt7WvqeCjJSVBcWLU1MiMrPh.jpg",
+      "stillListing": "https://watch.plex.tv/show/wakfu/season/1",
+      "officialCharacterContext": "https://www.ankama-shop.com/fr/wakfu/2922-tristepin-figurine-collector-en-resine-wakfu.html",
+      "note": "Actual early animation frames reproduced by an archive/film listing define the selected identity. The later official collector figure and later possessed-frame reference were inspected and rejected as costume/arm references; no mixing of versions."
+    }
+  ],
+  "artwork": [
+    {
+      "key": "bakara-new-year-2027-portrait",
+      "id": "bakara_new_year_2027",
+      "kind": "portrait",
+      "character": "Bakara Jurgen",
+      "asset": "public/avatars/exclusive/v1/bakara-new-year-2027.webp",
+      "references": [
+        "public/avatars/classes/v1/iop-m.webp",
+        "temp/emblematic-expansion/references/bakara-animation-design.webp",
+        "public/avatars/exclusive/v1/bakara.webp"
+      ],
+      "referenceRoles": [
+        "Approved Forge ink/watercolor medium and normal bust distance ONLY",
+        "Actual DOFUS Book I Julith animated normal Bakara identity and outfit",
+        "Existing normal Bakara fan art: identity continuity and a prior pose to AVOID copying"
+      ],
+      "identity": "NORMAL Bakara from DOFUS Book I: Julith (2016), exact animated design: pale blonde blunt short bangs, long rear blonde hair, cyan eyes, delicate pointed pale ears close to head. TEAL fabric headband with two large sideways TEAL-AND-IVORY wing-shaped fabric ends, not anatomical blue animal ears. IVORY WHITE cloak covering shoulders, broad teal collar with thin ivory piping, a teal two-lobed chest clasp and one gold feather/tassel. Keep this recognizable original outfit, not the cloakless drunk design.",
+      "pose": "A hopeful happy new-year moment. Her shoulders angle toward viewer LEFT, her head turns toward viewer RIGHT and her clear cyan eyes glance gently upward. An expressive spontaneous soft open smile, fine film-style brows and delicate narrow nose. Her long rear hair sweeps to the left behind one shoulder. Her LEFT forearm emerges coherently from the ivory cloak at lower chest level; one relaxed palm turned slightly upward supports ONE small folded ivory-and-gold paper wish-star. Four natural fingers and one attached thumb, without extra digits; other arm relaxed under the cloak. This must be different from the old normal left-facing portrait, the arms-open drunk pose, book-reading, raised-finger lecture and cup/toast portraits. No drink, book, pointed party hat, extra person or romantic staging.",
+      "prompt": "Use case: illustration-story. Create ONE new original FAN ART PROFILE PORTRAIT for Dofus Forge NEW YEAR 2027. IMAGE 1 is the approved INK AND MATTE WATERCOLOR TECHNIQUE and NORMAL HEAD-AND-UPPER-TORSO BUST SCALE ONLY, never Iop anatomy, hair, sword, costume or pose. IMAGE 2 is the actual ANIMATED character identity. IMAGE 3 is the previous fan portrait for identity continuity and to AVOID its exact pose, expression, composition and wash. This is a brand-new illustration, NOT the old portrait with festive decorations added.\nIDENTITY: NORMAL Bakara from DOFUS Book I: Julith (2016), exact animated design: pale blonde blunt short bangs, long rear blonde hair, cyan eyes, delicate pointed pale ears close to head. TEAL fabric headband with two large sideways TEAL-AND-IVORY wing-shaped fabric ends, not anatomical blue animal ears. IVORY WHITE cloak covering shoulders, broad teal collar with thin ivory piping, a teal two-lobed chest clasp and one gold feather/tassel. Keep this recognizable original outfit, not the cloakless drunk design.\nNEW COMPOSITION: A hopeful happy new-year moment. Her shoulders angle toward viewer LEFT, her head turns toward viewer RIGHT and her clear cyan eyes glance gently upward. An expressive spontaneous soft open smile, fine film-style brows and delicate narrow nose. Her long rear hair sweeps to the left behind one shoulder. Her LEFT forearm emerges coherently from the ivory cloak at lower chest level; one relaxed palm turned slightly upward supports ONE small folded ivory-and-gold paper wish-star. Four natural fingers and one attached thumb, without extra digits; other arm relaxed under the cloak. This must be different from the old normal left-facing portrait, the arms-open drunk pose, book-reading, raised-finger lecture and cup/toast portraits. No drink, book, pointed party hat, extra person or romantic staging.\nNEW-YEAR ATMOSPHERE: restrained small antique-gold paper confetti and just two tiny loosely painted starbursts against an irregular muted MIDNIGHT BLUE/TEAL watercolor wash, surrounded by warm off-white paper. Gentle amber color accents, no artificial glow. No Christmas tree, holly, Santa costume, presents, champagne, neon, clock text or year digits. Festive details are Forge's original seasonal interpretation, not an official film costume or scene.\nFRAMING: one square opaque illustration, ordinary collection head-and-upper-torso bust distance like image 1. Face large near center, hair and fabric headband ends contained with top breathing room; shoulders and torso naturally continue through the lower rectangular crop. No baked circle/oval, vignette medallion, frame, border, UI or collage. Clear identity inside a centered 150/48px display circle, but full original remains SQUARE.\nMEDIUM: expressive French fantasy comic fan drawing, confident varied-weight tapered brush-pen ink, a few loose graphite construction lines and selective hatching, hand-placed loose matte watercolor, small paper gaps, irregular pigment boundaries and charming hand-drawn asymmetry. Original character colors, economical shapes; never glossy airbrushed digital fantasy art, plastic/3D, photorealism, cinematic bloom, perfect vector or synthetic grunge. No lettering, numerals, captions, signature, logo or watermark.\nANATOMY: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. Exactly one coherent clothed torso/chest, one shoulder pair and two connected arms. One visible left palm with FOUR fingers and ONE naturally rooted thumb; no extra or superimposed finger. Other hand covered by the cloak. Preserve the FIRST generation for user review.",
+      "master": "temp/new-year-2027/masters/bakara-new-year-2027-portrait.png",
+      "referenceHashes": {
+        "public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+        "temp/emblematic-expansion/references/bakara-animation-design.webp": "5279ecba411e4d02cd5645f4c1f96d1fe80096e20a384bb802a44386ed572eea",
+        "public/avatars/exclusive/v1/bakara.webp": "5ce1bf200a5353a7a9758bd2347700d610d74087d58f3419ca76924e11f3826f"
+      },
+      "masterSha256": "be4842b4dd565ffa927cf450ded31b08879ede9add831f1d784630ad9e4b0b47",
+      "masterWidth": 1254,
+      "masterHeight": 1254,
+      "width": 512,
+      "height": 512,
+      "sha256": "ceb077d5f9cc49ea2d9384c88e26c8b906044c3fdec0a1b50c45480879a45e49",
+      "bytes": 75474,
+      "generator": "Built-in image_gen",
+      "generationNumber": 1,
+      "selectedFirstGeneration": true,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-13",
+        "nativeInspected": true,
+        "circularCropInspected": true,
+        "desktopCropInspected": false,
+        "mobileCropInspected": false,
+        "note": "Inspected native square, enlarged left palm and 150/48px circles. Normal animated Bakara retains cyan eyes, blonde fringe, long rear hair, teal-and-ivory headband ornaments, ivory cloak, teal clasp/collar and gold feather. Left palm has four traceable fingers and one naturally attached thumb supporting the folded paper star; one coherent wrist/forearm and a single cloaked torso, other arm covered. Hopeful upward expression, opposite head turn and midnight confetti distinguish it from all earlier normal/drunk portraits. Face and paper star read in circle; first generation retained."
+      },
+      "generatedImageFile": "exec-d21c2a5b-ed9c-4093-bd60-e83f8f6c2473.png"
+    },
+    {
+      "key": "tristepin-new-year-2027-portrait",
+      "id": "tristepin_new_year_2027",
+      "kind": "portrait",
+      "character": "Tristepin de Percedal",
+      "sourceWork": "WAKFU, season 1 (2008–2010), original white/red tabard, before later costume and arm changes",
+      "asset": "public/avatars/exclusive/v1/tristepin-new-year-2027.webp",
+      "master": "temp/new-year-2027/masters/tristepin-new-year-2027-portrait.png",
+      "references": [
+        "public/avatars/classes/v1/iop-m.webp",
+        "temp/new-year-2027/references/tristepin-season-1-design.jpg",
+        "temp/new-year-2027/references/tristepin-season-1-body.png"
+      ],
+      "referenceRoles": [
+        "Forge ink/watercolor technique and normal bust scale ONLY; NOT this generic Iop face, pose, sword or costume",
+        "Actual early WAKFU animated Tristepin close-up; exact facial and eye design",
+        "Same original animated Tristepin usual white/red tabard and lean body; crop of production still distributed by Plex/TMDB"
+      ],
+      "identity": "Original early-series Tristepin / Percedal / Pinpin, NOT generic DOFUS Iop, Goultard, later bare-chested white-scarf collector costume or possessed form. Lean athletic teenage animated hero, warm light tan skin, long pointed ears, broad angular jaw and small pointed chin. Bright ORANGE flame-shaped upright hair, one tall forked central crown tuft and strong pointed V forehead hairline, angular side locks. Expressive WHITE eyes with the small muted TAN/BROWN pupils/irises visible in the actual animated close-up (do not substitute empty pupil-less Iop eyes). Original opaque WHITE sleeveless tabard with a close RED stand collar, narrow RED armhole edging and a long simple RED IOP CROSS down the front. Both ordinary human arms present in this early-series form. No shoulder armor, bare chest, beard, demon arm, scarf redesign or sword.",
+      "pose": "A delighted New Year cheer, torso facing forward and leaning slightly toward the viewer, head turned toward viewer LEFT with a playful broad toothy grin and lifted eyebrows, eyes looking just past the viewer. His RIGHT elbow bends naturally to bring one small closed cheering fist beside the lower chest, thumb resting across the curled fingers, coherent finger roots and one wrist; left arm relaxed downward beyond crop. Upper body and face have the lively lanky proportions of the actual animated teenage hero, not a muscular adult warrior. A few small antique-gold paper confetti strips in the air; no drink, weapon, hat, sparkler, extra person or romantic staging.",
+      "prompt": "Use case: illustration-story. Create ONE NEW original FAN ART PROFILE PORTRAIT for Dofus Forge NEW YEAR 2027: TRISTEPIN / PERCEDAL from the WAKFU ANIMATED SERIES. IMAGE 1 defines only the approved INK/MATTE WATERCOLOR MEDIUM and normal bust distance. IMAGES 2 and 3 define the ACTUAL TARGET ANIMATED CHARACTER, his exact face/eyes/hairstyle and usual outfit. The first reference is a different generic Iop: do NOT copy its sword-over-shoulder pose, empty eyes, bodybuilder arms, armor or costume.\nIDENTITY: Original early-series Tristepin / Percedal / Pinpin, NOT generic DOFUS Iop, Goultard, later bare-chested white-scarf collector costume or possessed form. Lean athletic teenage animated hero, warm light tan skin, long pointed ears, broad angular jaw and small pointed chin. Bright ORANGE flame-shaped upright hair, one tall forked central crown tuft and strong pointed V forehead hairline, angular side locks. Expressive WHITE eyes with the small muted TAN/BROWN pupils/irises visible in the actual animated close-up (do not substitute empty pupil-less Iop eyes). Original opaque WHITE sleeveless tabard with a close RED stand collar, narrow RED armhole edging and a long simple RED IOP CROSS down the front. Both ordinary human arms present in this early-series form. No shoulder armor, bare chest, beard, demon arm, scarf redesign or sword.\nUNIQUE POSE: A delighted New Year cheer, torso facing forward and leaning slightly toward the viewer, head turned toward viewer LEFT with a playful broad toothy grin and lifted eyebrows, eyes looking just past the viewer. His RIGHT elbow bends naturally to bring one small closed cheering fist beside the lower chest, thumb resting across the curled fingers, coherent finger roots and one wrist; left arm relaxed downward beyond crop. Upper body and face have the lively lanky proportions of the actual animated teenage hero, not a muscular adult warrior. A few small antique-gold paper confetti strips in the air; no drink, weapon, hat, sparkler, extra person or romantic staging.\nFRAMING: a square head-and-upper-torso bust, same distance as the collection. Face large near center, all defining flame hair inside the square with breathing room above; shoulders and tunic continue naturally through the bottom rectangular edge. Read inside a centered 150/48px display circle while the full original stays square. No baked circle/oval, medallion, circular silhouette, border, UI or collage. One single character.\nFESTIVE ATMOSPHERE: muted deep indigo/blue-gray loose watercolor wash on clean warm off-white paper, a few small antique-gold paper confetti strokes. New Year celebration drawn as Forge's original interpretation, not an announced official costume. No Christmas decorations, Santa outfit, numerals or text. The canonical red Iop cross on his tabard must remain, but no product logo, signature or watermark.\nSTYLE: expressive French fantasy-comic fan drawing, lively confident tapered varied-weight brush-pen ink, selective graphite and hatching, charming hand-drawn asymmetry, economical readable shapes. Hand-placed matte loose watercolor with small paper gaps and uneven pigment boundaries. Preserve actual orange/white/red colors; no glossy digital fantasy, plastic/3D, photorealism, airbrushed gradients, cinematic glow, artificial grunge or perfect vector cutouts.\nANATOMY: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction. Exactly one coherent torso, one pair of shoulders, two continuous natural human arms. Closed right fist with four distinct naturally curled fingers and one correctly rooted opposed thumb; do not place the thumb on the wrong side or add a detached finger. Keep the FIRST generation for user review.",
+      "referenceHashes": {
+        "public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+        "temp/new-year-2027/references/tristepin-season-1-design.jpg": "4bf89b548c594f016ba4ad48780f75679d8f371fa1c4603a884cda8be5ba28c6",
+        "temp/new-year-2027/references/tristepin-season-1-body.png": "e7ae864f0521da5eaa8c7f5ca7a8460d51ea350abfe969564457a6c5c8004909"
+      },
+      "masterSha256": "51ef94761f19fe1ea22add1686084e1ae4beb3f47b18dbfcdfb759b1098741d7",
+      "masterWidth": 1254,
+      "masterHeight": 1254,
+      "width": 512,
+      "height": 512,
+      "sha256": "962e63a125474e1bca452e2af91aae752ecbe26074635dd86b2da62d0ad6a89a",
+      "bytes": 58206,
+      "generator": "Built-in image_gen",
+      "generationNumber": 1,
+      "selectedFirstGeneration": true,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-13",
+        "nativeInspected": true,
+        "circularCropInspected": true,
+        "desktopCropInspected": false,
+        "mobileCropInspected": false,
+        "note": "Inspected native square, enlarged right fist and 150/48px circles. Early animated Tristepin has flame-shaped forked orange hair, pointed ears, small tan pupils and original white/red high-collar tabard; no later bare-chested costume or demon arm. Four curled knuckle/finger forms and one naturally opposed thumb trace to a coherent right wrist and elbow; two connected arms and one clothed torso. Cheering expression differs from the style-reference sword pose. Native hair has little top margin and the display circle trims the tallest tuft, while face remains readable. First generation retained."
+      },
+      "generatedImageFile": "exec-066d0b0c-fbce-46cf-803e-ec60fa61a6a0.png"
+    },
+    {
+      "key": "bakara-new-year-2027-banner",
+      "id": "bakara_new_year_2027",
+      "character": "Bakara Jurgen",
+      "asset": "public/banners/exclusive/v1/bakara-new-year-2027.webp",
+      "references": [
+        "public/banners/exclusive/v1/bakara.webp",
+        "public/banners/exclusive/v1/bakara-drunk-toast.webp",
+        "temp/emblematic-expansion/references/bakara-animation-design.webp"
+      ],
+      "referenceRoles": [
+        "Approved Forge scenery medium and Bakara teal/ivory/gold visual language; old interior staging to AVOID",
+        "Existing tavern-toast banner, supplied only as another old composition to AVOID",
+        "Actual normal animated Bakara costume motifs and palette; do not draw her or anyone else"
+      ],
+      "composition": "A completely NEW OUTDOOR NEW YEAR MIDNIGHT view of a quiet Bonta-inspired canal, looking diagonally along the water from the lower steps of a pale stone pedestrian bridge. Pale ivory fantasy buildings have elegant teal/slate roofs, tall narrow arched windows and a single slim clock-tower silhouette in the middle distance, on the central-right bank. The clock face is tiny and graphic, with only two hands at midnight, NO numerals or lettering. The central canal reflects warm amber windows and just a FEW small ivory folded paper wish-star lanterns floating on the water, echoing the paper star in the new Bakara portrait. Thin antique-gold ribbons and a teal-and-ivory cloth pennant hang from one low bridge post. One restrained gold feather-shaped brass bridge finial links the scene to her cloak clasp; do not create multiple feathers or a portrait. Two small loose golden fireworks blossom high above the distant rooftops, hand-drawn watercolor marks rather than realistic pyrotechnic bloom. Gentle midnight indigo/teal and warm antique-gold contrast. No snow, Christmas tree, gifts, tavern, barrels, central desk, library or open study window. No live characters, people, faces, animals or anatomy. Original Forge scene, not a claim of an official Bakara location or game map.",
+      "title": "Las luces de medianoche",
+      "kind": "banner",
+      "master": "temp/new-year-2027/masters/bakara-new-year-2027-banner.png",
+      "prompt": "Use case: illustration-story. Generate ONE original PANORAMIC PROFILE BANNER, exactly 3:1 landscape composition, for Dofus Forge NEW YEAR 2027. This is a NEW illustration, never the old banner with festive decorations added. Reference roles in exact order: IMAGE 1: Approved Forge scenery medium and Bakara teal/ivory/gold visual language; old interior staging to AVOID; IMAGE 2: Existing tavern-toast banner, supplied only as another old composition to AVOID; IMAGE 3: Actual normal animated Bakara costume motifs and palette; do not draw her or anyone else.\nNEW SETTING AND CAMERA: A completely NEW OUTDOOR NEW YEAR MIDNIGHT view of a quiet Bonta-inspired canal, looking diagonally along the water from the lower steps of a pale stone pedestrian bridge. Pale ivory fantasy buildings have elegant teal/slate roofs, tall narrow arched windows and a single slim clock-tower silhouette in the middle distance, on the central-right bank. The clock face is tiny and graphic, with only two hands at midnight, NO numerals or lettering. The central canal reflects warm amber windows and just a FEW small ivory folded paper wish-star lanterns floating on the water, echoing the paper star in the new Bakara portrait. Thin antique-gold ribbons and a teal-and-ivory cloth pennant hang from one low bridge post. One restrained gold feather-shaped brass bridge finial links the scene to her cloak clasp; do not create multiple feathers or a portrait. Two small loose golden fireworks blossom high above the distant rooftops, hand-drawn watercolor marks rather than realistic pyrotechnic bloom. Gentle midnight indigo/teal and warm antique-gold contrast. No snow, Christmas tree, gifts, tavern, barrels, central desk, library or open study window. No live characters, people, faces, animals or anatomy. Original Forge scene, not a claim of an official Bakara location or game map.\nLAYOUT: Wide panorama designed for a 1920x640 profile cover and a centered mobile crop around 390x192. Keep the scene's identifying objects and focal path/clock/tent inside the CENTRAL 60 percent; the architecture/landscape continues naturally beyond both sides. Leave the lower LEFT comparatively quiet for the separately overlaid profile avatar. Readable large shapes, coherent simple perspective, avoid repeated windows/objects and dense microdetail. No character portrait in the scene.\nSTYLE: same original French fantasy-comic INK AND MATTE WATERCOLOR collection as the first reference: confident lively varied-weight tapered ink contours, selective hand hatching, loose hand-placed pigment edges, understated character-related colors and warm paper gaps. Economical deliberate shapes with inviting atmosphere. No polished digital fantasy rendering, plastic/3D, photorealism, airbrush, lens glow, cinematic bloom, neon, synthetic grunge or perfect vector shapes. Full opaque rectangular picture. No UI, frame, border, lettering, numerals, date, signature, product logo, watermark, collage or multiple views. A simple red Iop cross is allowed only where specified as a canonical costume/pennant motif. Keep the FIRST generation for user review; inspect the native panorama and both desktop/mobile crops before moving to the next image.",
+      "referenceHashes": {
+        "public/banners/exclusive/v1/bakara.webp": "7f1a628b496fb84855b28a65a3a9ab56c9393d1f3ee4bb721b7dda15ff7b46b0",
+        "public/banners/exclusive/v1/bakara-drunk-toast.webp": "f2b6f285d2b30a46f61d90dff0b42850aeeb57459d529d1fad866e4cff285363",
+        "temp/emblematic-expansion/references/bakara-animation-design.webp": "5279ecba411e4d02cd5645f4c1f96d1fe80096e20a384bb802a44386ed572eea"
+      },
+      "masterSha256": "424bd9d0b7b5a926c1495adf3877afa07c7a3f84fb2d4b3e15853975fe27395d",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "width": 1920,
+      "height": 640,
+      "sha256": "0133f068a989e4f4ac4d39d08b678364884d6907a8b10261e9d1c62855fb1767",
+      "bytes": 425818,
+      "generator": "Built-in image_gen",
+      "generationNumber": 1,
+      "selectedFirstGeneration": true,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-13",
+        "nativeInspected": true,
+        "circularCropInspected": false,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "note": "Inspected native 3:1 panorama and desktop/mobile crops. New outdoor diagonal canal/bridge composition clearly differs from normal Bakara study and drunk-toast tavern. Teal/ivory architecture, gold feather finial, midnight clock and floating paper-star lanterns tie it to the new portrait. No live characters, stray anatomy, visible text or numerals; two restrained fireworks remain within the central mobile view. Bridge perspectives and warm reflections read coherently. Lower-left stairs support a separate profile overlay. First generation retained."
+      },
+      "generatedImageFile": "exec-0fb14cd4-3bf9-4115-8d7b-01c9c8e2811e.png"
+    },
+    {
+      "key": "tristepin-new-year-2027-banner",
+      "id": "tristepin_new_year_2027",
+      "character": "Tristepin de Percedal",
+      "asset": "public/banners/exclusive/v1/tristepin-new-year-2027.webp",
+      "references": [
+        "public/banners/locations/v1/bonta.webp",
+        "temp/new-year-2027/references/tristepin-season-1-body.png"
+      ],
+      "referenceRoles": [
+        "Approved Forge ink/watercolor LANDSCAPE medium ONLY; not this city location or scene layout",
+        "Actual early WAKFU Tristepin white/red tabard and simple travel outfit colors; do not draw the character"
+      ],
+      "composition": "An original FIRST MORNING OF THE NEW YEAR scene associated with Tristepin and his adventurous journeys: an intimate travelling-companions campsite on a grassy bluff above a winding country road and river valley, seen obliquely from beside a rough wooden fence. One small old canvas travel tent with warm IVORY cloth and RED edging is tucked against a wind-shaped tree at one edge; it is open on the valley side, not a military encampment. A plain rolled blanket, worn travel pack and simple WOODEN PRACTICE SWORD rest beside a low stump. This is ordinary wooden training equipment, NOT Rubilax, not an invented magic weapon. A narrow small white pennant with the simple canonical red Iop cross is tied to the fence, fluttering over the valley, and just a few antique-gold paper streamers left from the night celebration hang between two fence posts. A tiny warm paper lantern beside the pack is almost extinguished in the new peach-and-lilac dawn. The sun first appears above soft blue hills in the central distance, gilding dewy grass and the winding path. No Christmas objects, no snow, no castle plaza, forge, tavern, library or arena. No live characters, people, faces, animals or anatomy. The setting and festival are original Forge interpretations of an adventurer starting a new journey, not an official named WAKFU map.",
+      "title": "El primer amanecer",
+      "kind": "banner",
+      "master": "temp/new-year-2027/masters/tristepin-new-year-2027-banner.png",
+      "prompt": "Use case: illustration-story. Generate ONE original PANORAMIC PROFILE BANNER, exactly 3:1 landscape composition, for Dofus Forge NEW YEAR 2027. This is a NEW illustration, never the old banner with festive decorations added. Reference roles in exact order: IMAGE 1: Approved Forge ink/watercolor LANDSCAPE medium ONLY; not this city location or scene layout; IMAGE 2: Actual early WAKFU Tristepin white/red tabard and simple travel outfit colors; do not draw the character.\nNEW SETTING AND CAMERA: An original FIRST MORNING OF THE NEW YEAR scene associated with Tristepin and his adventurous journeys: an intimate travelling-companions campsite on a grassy bluff above a winding country road and river valley, seen obliquely from beside a rough wooden fence. One small old canvas travel tent with warm IVORY cloth and RED edging is tucked against a wind-shaped tree at one edge; it is open on the valley side, not a military encampment. A plain rolled blanket, worn travel pack and simple WOODEN PRACTICE SWORD rest beside a low stump. This is ordinary wooden training equipment, NOT Rubilax, not an invented magic weapon. A narrow small white pennant with the simple canonical red Iop cross is tied to the fence, fluttering over the valley, and just a few antique-gold paper streamers left from the night celebration hang between two fence posts. A tiny warm paper lantern beside the pack is almost extinguished in the new peach-and-lilac dawn. The sun first appears above soft blue hills in the central distance, gilding dewy grass and the winding path. No Christmas objects, no snow, no castle plaza, forge, tavern, library or arena. No live characters, people, faces, animals or anatomy. The setting and festival are original Forge interpretations of an adventurer starting a new journey, not an official named WAKFU map.\nLAYOUT: Wide panorama designed for a 1920x640 profile cover and a centered mobile crop around 390x192. Keep the scene's identifying objects and focal path/clock/tent inside the CENTRAL 60 percent; the architecture/landscape continues naturally beyond both sides. Leave the lower LEFT comparatively quiet for the separately overlaid profile avatar. Readable large shapes, coherent simple perspective, avoid repeated windows/objects and dense microdetail. No character portrait in the scene.\nSTYLE: same original French fantasy-comic INK AND MATTE WATERCOLOR collection as the first reference: confident lively varied-weight tapered ink contours, selective hand hatching, loose hand-placed pigment edges, understated character-related colors and warm paper gaps. Economical deliberate shapes with inviting atmosphere. No polished digital fantasy rendering, plastic/3D, photorealism, airbrush, lens glow, cinematic bloom, neon, synthetic grunge or perfect vector shapes. Full opaque rectangular picture. No UI, frame, border, lettering, numerals, date, signature, product logo, watermark, collage or multiple views. A simple red Iop cross is allowed only where specified as a canonical costume/pennant motif. Keep the FIRST generation for user review; inspect the native panorama and both desktop/mobile crops before moving to the next image.",
+      "referenceHashes": {
+        "public/banners/locations/v1/bonta.webp": "9325bef79219f95aefa43203b4ceb14180b36ee424d5ad18782e039c4bfb0352",
+        "temp/new-year-2027/references/tristepin-season-1-body.png": "e7ae864f0521da5eaa8c7f5ca7a8460d51ea350abfe969564457a6c5c8004909"
+      },
+      "masterSha256": "d8d7c43b4ce1f5ce9355ba19a8108a69fb497e625409047ad55c87db04344ee9",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "width": 1920,
+      "height": 640,
+      "sha256": "f89b22530bbc3976c9b8e60df7c11c3038bdb49d6944bace4f32b8238cd76eb0",
+      "bytes": 439156,
+      "generator": "Built-in image_gen",
+      "generationNumber": 1,
+      "selectedFirstGeneration": true,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-13",
+        "nativeInspected": true,
+        "circularCropInspected": false,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "note": "Inspected native 3:1 panorama and desktop/mobile crops. Dawn travelling camp, ivory/red tent, wooden practice sword, pack and quiet road/river create a distinct character-related scene; no forge, fighting arena, city plaza or Christmas repaint. No live figures, anatomy, lettering or invented named magic weapon. Sunrise, tent edge and camp equipment remain readable in the mobile crop; the far-right Iop flag is outside that centered crop and recorded as a composition limitation. One coherent sword and simple fence/tent perspective. First generation retained."
+      },
+      "generatedImageFile": "exec-dc88c675-44eb-4b08-9653-775c1c5ccbff.png"
+    }
+  ],
+  "frame": {
+    "id": "frame_new_year_2027",
+    "asset": "public/frames/v1/frame-new-year-2027.svg",
+    "sha256": "6240275bd3dcbdda61a552d514acc03b256624282f03f7b82f28ea637af26ab0",
+    "format": "SVG",
+    "viewBox": [
+      0,
+      0,
+      120,
+      120
+    ],
+    "center": [
+      60,
+      60
+    ],
+    "outset": 10,
+    "engravedYear": 2027,
+    "construction": "Matte midnight-metal/gold ring, hour ticks, clock at twelve, paired small side stars, bottom engraved 2027 plate; numeral shapes are vector paths, not a font or generated lettering.",
+    "userReviewPending": true,
+    "visualReview": {
+      "nativeInspected": true,
+      "lightAndDarkInspected": true,
+      "sizesInspected": [
+        48,
+        100,
+        200
+      ],
+      "note": "Inspected on dark/light surfaces at 48/100/200px and in the actual event modal/public profile. Browser measured 18 size/photo/initial combinations plus two public-profile avatars; centers within 0.1px and outer scale 1.2. The 2027 paths remain outside the central face, readable at profile size and naturally very small at 36/48px.",
+      "browserCases": 20,
+      "maxCenterOffsetPx": 0
+    }
+  },
+  "validation": {
+    "vitestTestsPassed": 1087,
+    "productionBuildPassed": true,
+    "viteWarnings": 0,
+    "postgresVersion": 17,
+    "pgTapAssertions": 296,
+    "seedReplayPreservesAdminEdits": true,
+    "hostedSqlApplied": false,
+    "browser": {
+      "languages": [
+        "es",
+        "en",
+        "fr",
+        "pt"
+      ],
+      "mobileWidths": [
+        320,
+        390
+      ],
+      "globalPopupOnBuildRoute": true,
+      "allArtworkZoomed": true,
+      "independentClaimVerified": true,
+      "adminEventEditable": true,
+      "frameCases": 20,
+      "maxFrameCenterOffsetPx": 0
+    },
+    "pgTapSuites": 13
+  }
+}

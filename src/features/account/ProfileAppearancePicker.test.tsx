@@ -137,6 +137,24 @@ describe('ProfileAppearancePicker — progressive gallery', () => {
   const cards = () => document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect').length
   const more = () => document.querySelector<HTMLButtonElement>('.appearance-more > button')
 
+  it('keeps every new Bellaphone head in the new filter and previews before applying', () => {
+    const onChange = vi.fn()
+    render(<ProfileAppearancePicker {...baseProps} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'bellaphone' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: 'appearance_new' }))
+    expect(cards()).toBe(14)
+    fireEvent.change(screen.getByLabelText('appearance_face'), { target: { value: '1' } })
+    expect(cards()).toBe(2)
+    const option = screen.getByDisplayValue('/avatars/classes/v1/bellaphone-f.webp')
+    fireEvent.click(within(option.closest('article')!).getByRole('button'))
+    expect(document.querySelector('.appearance-inspection img')?.getAttribute('src')).toBe('/avatars/classes/v1/bellaphone-f.webp')
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'account_avatar_use' }))
+    fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ avatar: '/avatars/classes/v1/bellaphone-f.webp' }))
+  })
+
   it('opens on the first page and adds one page per "show more" until the catalog is complete', () => {
     render(<ProfileAppearancePicker {...baseProps} />)
     fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))

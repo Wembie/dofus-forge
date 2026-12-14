@@ -7,15 +7,20 @@ import { companionProps, loadCompanionLook, loadWorn, type CompanionLook, type W
 import type { Animation } from '@/lib/character/anim.ts'
 import { hiddenParts } from '@/lib/character/slots.ts'
 
-type Motion = 'idle' | 'walk' | 'run'
+type Motion = 'idle' | 'walk' | 'run' | 'combat' | 'enter'
 type Box = [number, number, number, number]
 
+// Pets/mounts have no combat poses of their own, so they keep standing (idle) for both.
 const MOTIONS: Record<Motion, { bone: string; anim: string; creature: string }> = {
-  idle: { bone: '1-static',   anim: 'AnimStatiqueExplo0', creature: 'AnimStatique' },
-  walk: { bone: '1-movement', anim: 'AnimMarche',         creature: 'AnimMarche' },
-  run:  { bone: '1-movement', anim: 'AnimCourse',         creature: 'AnimCourse' },
+  idle:   { bone: '1-static',   anim: 'AnimStatiqueExplo0',             creature: 'AnimStatique' },
+  walk:   { bone: '1-movement', anim: 'AnimMarche',                     creature: 'AnimMarche' },
+  run:    { bone: '1-movement', anim: 'AnimCourse',                     creature: 'AnimCourse' },
+  // The battle stance held between turns.
+  combat: { bone: '1-static',   anim: 'AnimStatiqueCombat0',            creature: 'AnimStatique' },
+  // The transition the client plays once a fight starts, previewed here as its own pose.
+  enter:  { bone: '1-static',   anim: 'AnimCourse_to_AnimStatiqueCombat0', creature: 'AnimStatique' },
 }
-const NEXT_MOTION: Record<Motion, Motion> = { idle: 'walk', walk: 'run', run: 'idle' }
+const NEXT_MOTION: Record<Motion, Motion> = { idle: 'walk', walk: 'run', run: 'combat', combat: 'enter', enter: 'idle' }
 
 /** Eight facings, clockwise from east. Facings without their own timeline mirror their twin. */
 const FACINGS: { file: number; mirror: boolean }[] = [

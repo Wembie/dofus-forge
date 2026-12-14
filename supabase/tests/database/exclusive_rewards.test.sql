@@ -11,8 +11,9 @@ update public.profiles set login_streak_current = 89, login_streak_best = 89,
 update public.profiles set login_streak_current = 2, login_streak_best = 90
   where id = '00000000-0000-4000-8000-0000000000e2';
 
+select set_config('test.exclusive_catalog',(select jsonb_agg(slug order by slug) from public.exclusive_rewards)::text,true);
 set local role anon;
-select is((select count(*) from public.exclusive_rewards), 18::bigint, 'streak and event appearances are discoverable');
+select is((select jsonb_agg(slug order by slug) from public.exclusive_rewards),current_setting('test.exclusive_catalog')::jsonb,'anonymous readers discover the complete streak and event catalog');
 select throws_ok($$ insert into public.exclusive_rewards (slug, threshold) values ('forged', 1) $$,
   '42501', null, 'anonymous clients cannot add rewards');
 reset role;

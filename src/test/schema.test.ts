@@ -17,6 +17,13 @@ function functionHeaders(sql: string) {
 }
 
 describe('supabase schema guards', () => {
+  it('adds the fourteen Bellaphone heads without rewriting profiles or catalog permissions', () => {
+    const migration = readFileSync(join(ROOT, 'supabase', 'migrations', '20261213220000_profile_bellaphone_heads.sql'), 'utf8').replace(/\r\n/g, '\n')
+    expect(schema).toContain(migration.trim())
+    expect([...migration.matchAll(/\('(\/avatars\/classes\/v1\/bellaphone[^']*\.webp)'\)/g)]).toHaveLength(14)
+    expect(migration).toContain('on conflict (path) do nothing')
+    expect(migration.replace(/--[^\n]*/g, '')).not.toMatch(/\b(?:update|delete|truncate|alter|grant|revoke|drop)\b/i)
+  })
   it.each(['20261123040000_profile_art_third_heads_and_locations.sql', '20261123050000_profile_art_fourth_heads_and_locations.sql', '20261126010000_profile_art_fifth_heads_and_locations.sql', '20261126020000_profile_art_sixth_heads_and_locations.sql', '20261126040000_profile_art_seventh_heads_and_locations.sql'])('adds art without rewriting profiles or permissions: %s', file => {
     const migration = readFileSync(join(ROOT, 'supabase', 'migrations', file), 'utf8').replace(/\r\n/g, '\n')
     expect(schema).toContain(migration.trim())

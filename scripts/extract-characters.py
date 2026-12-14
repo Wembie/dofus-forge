@@ -29,6 +29,7 @@ import os
 import re
 import struct
 import sys
+import time
 import warnings
 
 import UnityPy
@@ -491,6 +492,11 @@ def main():
         json.dump(pets, f, separators=(',', ':'))
 
     export_mounts(args.client, args.out)
+
+    version_source = open(os.path.join(args.client, 'Dofus_Data/StreamingAssets/version'), encoding='utf-8').read()
+    client_version = re.search(r'^Version=(.+)$', version_source, re.M).group(1).strip()
+    with open(os.path.join(args.out, 'manifest.json'), 'w') as f:
+        json.dump({'clientVersion': client_version, 'extractedAt': int(time.time())}, f, separators=(',', ':'))
 
     print('gear')
     export_gear(args.client, args.out)

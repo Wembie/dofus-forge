@@ -29,6 +29,8 @@ describe('class profile portraits', () => {
       '//tracker.example/avatar.png',
       '/avatars/classes/v1/unknown-m.webp',
       '/avatars/classes/v1/iop-look-8-m.webp',
+      '/avatars/classes/v1/bellaphone-look-8-m.webp',
+      '/avatars/classes/v1/bellaphone-look-1-f.webp',
       '/avatars/classes/v1/iop-look-02-m.webp',
       '/avatars/classes/v2/iop-m.webp',
       '/avatars/classes/v1/iop-m.webp?redirect=1',

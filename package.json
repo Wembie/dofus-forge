@@ -1,7 +1,7 @@
 {
   "name": "dofus-forge",
   "private": true,
-  "version": "0.4.50",
+  "version": "0.4.51",
   "type": "module",
   "packageManager": "pnpm@11.20.0",
   "scripts": {
@@ -30,6 +30,7 @@
     "deploy:worker": "tsx scripts/deploy-worker.ts",
     "extract-characters": "python scripts/extract-characters.py",
     "upload-characters": "node scripts/upload-characters.mjs",
+    "sync-characters": "node scripts/sync-characters-if-updated.mjs",
     "upload-items": "node scripts/upload-items.mjs",
     "bench:forge": "tsx --tsconfig tsconfig.bench.json bench/forge/run.ts",
     "bench:forge:full": "tsx --tsconfig tsconfig.bench.json bench/forge/run.ts --tier full",

@@ -41,4 +41,11 @@ describe('a new official class in the generated catalog', () => {
     useBuildStore.getState().applySnapshot({ ...snapshot, c: 'not-a-real-class' })
     expect(useBuildStore.getState().selectedClass).toBeNull()
   })
+  it('offers all seven Bellaphone profile heads while keeping official class-picker art', () => {
+    const info = CLASS_DATA.find(row => row.id === 'bellaphone')!
+    expect(info).toMatchObject({ breed: 21, profileAvatars: true, imageUrl: '/data/classes/bellaphone.png', imageFUrl: '/data/classes/bellaphone-f.png' })
+    const portraits = CLASS_AVATARS.filter(row => row.classId === 'bellaphone')
+    expect(portraits).toHaveLength(14)
+    expect(portraits.every(row => row.isNew)).toBe(true)
+  })
 })

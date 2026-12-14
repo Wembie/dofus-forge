@@ -9,6 +9,16 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.51', date: '2026-12-13', notes: [
+    "The sixth female Bellaphone portrait has a corrected back: a rounded clothing fold looked like an extra chest. The original face, hairstyle and over-the-shoulder pose are preserved",
+    "New Year 2027 brings exclusive Bakara and Percedal portraits, two new scenic banners and a Midnight frame with 2027 engraved on it. Claim one portrait and one banner independently on December 31 and January 1 (UTC), and keep your rewards permanently",
+    "Fourteen new Bellaphone profile portraits: male and female versions of faces 1 through 7, with the usual outfit and the Forge ink-and-watercolor style. Find all of them under New in the profile style gallery",
+    "Bellaphone now has its own animated 3D character model in La Forjadora and the build view, matching every other class, instead of the flat fallback",
+    "Two new poses previewable per class: the battle-entrance transition and the combat stance (en garde), selectable independently alongside idle, walk and run",
+    "Character asset pipeline (looks, gear, animations) can now be resynced with one command after a game patch, and a scheduled task checks for new Dofus client versions automatically",
+    "Fixed a bug where a single class failing to load its 3D model (as Bellaphone briefly did) would silently drop every other class to its flat portrait too, until the page was reloaded",
+    "Each class now shows its own faint crest behind its character in La Forjadora and the build view (crossed arrows for Cra, a dragon for Belíade, and so on)",
+  ] },
   { version: '0.4.50', date: '2026-12-13', notes: [
     "Sign in or create your account with Google: \"Continue with Google\" sits at the top of the sign-in window. The first time, you choose the username other players will see; it is never taken from your email. If you already have an account with that email, Google signs you into it and your name stays the same",
     "The Privacy Policy now says what Google sends when you sign in with Google (your email, name and profile picture; the name and picture are not shown on your profile). Signed-in accounts are asked to accept the updated policy once",

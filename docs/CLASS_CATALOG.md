@@ -23,6 +23,7 @@ La tarea horaria ejecuta ese circuito, comprueba nombres y hechizos en los cuatr
 
 - Las clases actuales conservan sus retratos WebP, colores y orden. Los ajustes de `classData.ts` son presentación curada; una clase sin ajuste sigue apareciendo.
 - `fetch-images` calcula los dos IDs de cabeza a partir del ID de raza y extrae los PNG oficiales. Una clase nueva usa esos PNG y presentación multielemental hasta contar con una decisión editorial propia.
+- La disponibilidad de avatares se registra por separado de los retratos del selector: Belíade (raza 21) incorpora 14 fan arts revisados de los rostros 1–7 y conserva sus PNG oficiales en el selector. Las clases futuras solo se habilitan cuando hay arte y rutas autorizadas.
 - No se fabrican siete retratos de perfil para una clase nueva: la colección de avatares y sus permisos solo incluyen arte realmente incorporado. Sus pruebas verifican la existencia de cada archivo y la lista del servidor.
 - El render animado ya cae al retrato 2D si no encuentra el modelo de una raza. Los recursos animados nuevos siguen requiriendo extracción y revisión.
 - Los hechizos entran por el analizador existente. Detectar una clase no equivale a implementar automáticamente sus estados, invocaciones, turnos o mecánicas nuevas. M170 continúa abierto para efectos/stats y para esa fidelidad del simulador.

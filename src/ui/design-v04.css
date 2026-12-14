@@ -192,7 +192,7 @@ html [role=dialog] button[aria-label]{min-width:32px;min-height:32px}
 .workshop-character{display:flex;flex-direction:column;align-items:center;flex-shrink:0;min-width:0}
 .workshop-figure{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .workshop-figure>:not(.workshop-arch){position:relative}
-.workshop-arch{position:absolute;inset:0 3% 30px;border:1px solid var(--line);border-radius:999px 999px 10px 10px;background:radial-gradient(ellipse at 50% 90%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 68%);pointer-events:none}
+.workshop-arch{position:absolute;inset:0 3% 30px;border:1px solid var(--line);border-radius:999px 999px 10px 10px;background-image:var(--logo,none),radial-gradient(ellipse at 50% 90%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 68%);background-repeat:no-repeat,no-repeat;background-position:50% 42%,50% 90%;background-size:110% auto,100% 100%;pointer-events:none}
 .workshop-portrait{width:62%;margin:auto auto 44px;object-fit:contain}
 .workshop-character-prompt{margin:auto;padding:0 14px;font-size:13px;line-height:1.4;color:var(--muted);text-align:center}
 .workshop-character-controls{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;margin-top:8px}

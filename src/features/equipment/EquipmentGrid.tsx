@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef, useEffect, useSyncExternalStore, lazy, Suspense } from 'react'
+import { useState, useMemo, useCallback, useRef, useEffect, useSyncExternalStore, lazy, Suspense, type CSSProperties } from 'react'
 import { ArrowLeftRight, Pin, X } from 'lucide-react'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { createPortal } from 'react-dom'
@@ -314,7 +314,6 @@ function useIsDesktop() {
 // One stage for both layouts, so a single WebGL context runs.
 function CharacterCenter({ compact }: { compact: boolean }) {
   const { t } = useTranslation()
-  const stage = useCharacterStage()
   const companion = useBuildStore(s => s.equipped.companion)
   const hat = useBuildStore(s => s.equipped.hat)
   const cape = useBuildStore(s => s.equipped.cape)
@@ -322,6 +321,7 @@ function CharacterCenter({ compact }: { compact: boolean }) {
   const gear = useMemo(() => [hat, cape, shield].filter((id): id is number => id != null), [hat, cape, shield])
   const selectedClass = useBuildStore(s => s.selectedClass)
   const gender = useBuildStore(s => s.gender)
+  const stage = useCharacterStage(selectedClass ? `${selectedClass}-${gender}` : undefined)
   const [picking, setPicking] = useState(false)
   const info = CLASS_DATA.find(c => c.id === selectedClass)
   const name = useClassName(selectedClass)
@@ -330,7 +330,8 @@ function CharacterCenter({ compact }: { compact: boolean }) {
   return (
     <div className="workshop-character" style={{ width }}>
       <div className="workshop-figure" style={{ minHeight: height + 28 }}>
-        <div className="workshop-arch" aria-hidden="true" />
+        <div className="workshop-arch" aria-hidden="true"
+          style={info ? ({ '--logo': `url(${info.logoUrl})` } as CSSProperties) : undefined} />
         {stage.show && info ? (
           <Suspense fallback={<div style={{ width, height: height + 28 }} />}>
             <CharacterStage breed={info.breed} gender={gender} companion={companion} gear={gear}

@@ -1,6 +1,6 @@
 {
   "collection": "Forge class portraits",
-  "revision": 7,
+  "revision": 8,
   "generator": "Built-in image_gen",
   "approvedStyleReference": "public/avatars/classes/v1/iop-m.webp",
   "exactPromptsForExistingImages": "docs/brand/profile-avatars/manifest.json",
@@ -25,7 +25,8 @@
     "identityMapping": "docs/brand/profile-avatars/game-looks.json: class, sex, one-based head slot, source head/body ids, skins and original colors",
     "animation": "1-static / AnimStatiqueExplo0, facings 1 and 2",
     "framing": "Render a close view of the head and upper torso at sufficient resolution. Inspect both angles before generation. Game renders are identity references, not the finished portrait.",
-    "lastVerifiedClientVersion": "3.7.14.18"
+    "lastVerifiedClientVersion": "3.8.4.8",
+    "inventoryRefresh": "python scripts/extract-avatar-looks.py --class <slug> --export-head <slot>; targeted refresh preserves other classes and their source IDs"
   },
   "prompt": "Create ONE original FAN ART USER PROFILE PORTRAIT of the {{gender}} {{className}} class from DOFUS, for the Dofus Forge collection. IMAGE 1 is the APPROVED COLLECTION ART STYLE ONLY. IMAGE 2 and IMAGE 3 show the ACTUAL TARGET GAME MODEL from two angles; these define class identity, gender, species, facial features, hairstyle, headwear, original palette and clothing. Never borrow the Iop's orange hair, white eyes, sword, face or pose from the style reference. Keep the target character instantly recognizable from the actual game references. TARGET GAME LOOK: head slot {{headSlot}}, head texture {{headSkin}}, body texture {{bodySkin}}. Preserve this exact face/hairstyle rather than substituting the first head. Use the default outfit while producing the head collection; alternate outfits are a later task. IDENTITY NOTES: {{identityNotes}}. INDIVIDUAL EXPRESSION, POSE AND SMALL STORY: {{individualPose}}. Make an expressive personal fan illustration with its own staging and character, not a gender swap of an existing portrait. Upper torso only, face large near center, readable at 48px. Square avatar that reads inside a centered circular crop; keep headwear and hair contained with top breathing room, shoulders may crop at bottom. Match the approved brush-pen ink and watercolor treatment: lively dark graphite preliminary strokes in a few places, confident tapered black ink with fine and heavy contours, selective hatching, charming asymmetry and expressive French fantasy comic anatomy. Hand-placed loose watercolor fills with small paper gaps near edges, natural varied watercolor boundaries, rich but slightly understated original character colors and a matte finish. Clear main silhouette and economical forms. Clean warm off-white ground with one restrained loose {{watercolorWash}} watercolor wash. No brown paper tint, artificial grunge overlay, generic polished fantasy rendering, plastic, 3D, photorealism, airbrushed gradients, cinematic glow, rim lights, embers, gloss or perfect vector cut-paper shapes. One character and only its small relevant class prop. Opaque square image with watercolor background. No caption, signature, fake notes, lettering, watermark, logo, frame, collage or multiple views.",
   "continuityRules": [
@@ -73,7 +74,8 @@
     "Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds.",
     "Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy.",
     "For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP.",
-    "When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction."
+    "When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; record uncertainty for user review. Keep the first generation unless the user requests a specific correction.",
+    "For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing."
   ],
   "selectionPolicy": "Keep the FIRST generation for each future image. Finish the batch for user review; edit only the specific images requested by the user. Preserve the established collection framing."
 }

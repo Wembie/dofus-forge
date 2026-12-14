@@ -4,7 +4,7 @@ Archivo generado con `node scripts/sync-avatar-progress.mjs` a partir de `game-l
 
 **Orden acordado:** rostros y peinados primero, con el traje habitual. Después los trajes alternativos. El estilo artístico sigue siendo tinta y acuarela.
 
-**Rostros:** 266/600 terminados; 334 pendientes. **Trajes alternativos:** 0/38 terminados, reservados para después.
+**Rostros:** 280/620 terminados; 340 pendientes. **Trajes alternativos:** 0/38 terminados, reservados para después.
 
 La posición del rostro empieza en 1 y sigue el orden del cliente. Cada entrada conserva el id y la textura del juego; no confundir la etiqueta interna con la posición de la galería. Un retrato solo se tacha cuando existe su archivo, coincide su hash y están guardados su prompt y su pose.
 
@@ -50,6 +50,8 @@ La posición del rostro empieza en 1 y sigue el orden del cliente. Cada entrada 
 | Sram | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 |
 | Xelor | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 8, 9, 10, 11, 12, 13, 14, 15 |
 | Xelor | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 8, 9, 10, 11, 12, 13, 14, 15 |
+| Belíade | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 8, 9, 10 |
+| Belíade | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 8, 9, 10 |
 
 ## Rostros y peinados: lista completa
 
@@ -843,6 +845,36 @@ Traje habitual: id 13, textura 51.
 - [ ] Rostro 14 · id 489 · textura 5438 · etiqueta 3.4
 - [ ] Rostro 15 · id 647 · textura 5910 · etiqueta retro
 
+### Belíade · Masculino
+
+Traje habitual: id 128, textura 6245.
+
+- [x] Rostro 1 · id 676 · textura 6247 · etiqueta 1 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-m.webp)
+- [x] Rostro 2 · id 679 · textura 6258 · etiqueta 2 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-2-m.webp)
+- [x] Rostro 3 · id 681 · textura 6259 · etiqueta 3 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-3-m.webp)
+- [x] Rostro 4 · id 683 · textura 6260 · etiqueta 4 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-4-m.webp)
+- [x] Rostro 5 · id 685 · textura 6261 · etiqueta 5 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-5-m.webp)
+- [x] Rostro 6 · id 687 · textura 6262 · etiqueta 6 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-6-m.webp)
+- [x] Rostro 7 · id 689 · textura 6263 · etiqueta 7 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-7-m.webp)
+- [ ] Rostro 8 · id 691 · textura 6264 · etiqueta 8
+- [ ] Rostro 9 · id 693 · textura 6265 · etiqueta 9
+- [ ] Rostro 10 · id 695 · textura 6266 · etiqueta 10
+
+### Belíade · Femenino
+
+Traje habitual: id 129, textura 6246.
+
+- [x] Rostro 1 · id 677 · textura 6248 · etiqueta 1 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-f.webp)
+- [x] Rostro 2 · id 678 · textura 6249 · etiqueta 2 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-2-f.webp)
+- [x] Rostro 3 · id 680 · textura 6250 · etiqueta 3 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-3-f.webp)
+- [x] Rostro 4 · id 682 · textura 6251 · etiqueta 4 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-4-f.webp)
+- [x] Rostro 5 · id 684 · textura 6252 · etiqueta 5 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-5-f.webp)
+- [x] Rostro 6 · id 686 · textura 6253 · etiqueta 6 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-6-f.webp)
+- [x] Rostro 7 · id 688 · textura 6254 · etiqueta 7 · [Ver retrato](../../../public/avatars/classes/v1/bellaphone-look-7-f.webp)
+- [ ] Rostro 8 · id 690 · textura 6255 · etiqueta 8
+- [ ] Rostro 9 · id 692 · textura 6256 · etiqueta 9
+- [ ] Rostro 10 · id 694 · textura 6257 · etiqueta 10
+
 ## Trajes alternativos: después de los rostros
 
 Inventariados sin generar todavía. No se mezclan con la tanda actual de rostros.
@@ -998,3 +1030,11 @@ Inventariados sin generar todavía. No se mezclan con la tanda actual de rostros
 ### Xelor · Femenino
 
 - [ ] Traje 2 · id 99 · textura 5870 · etiqueta retro
+
+### Belíade · Masculino
+
+Sin traje alternativo disponible en los datos de creación de este cliente.
+
+### Belíade · Femenino
+
+Sin traje alternativo disponible en los datos de creación de este cliente.

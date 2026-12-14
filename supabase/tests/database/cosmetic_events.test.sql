@@ -12,7 +12,7 @@ select is(cosmetic_event_state('2026-12-24Z','2026-12-25Z','2026-12-24 23:59:59.
 select is(cosmetic_event_state('2026-12-24Z','2026-12-25Z','2026-12-25Z'),'ended','exclusive UTC end');
 update cosmetic_events set starts_at=clock_timestamp()+interval '1 day',ends_at=clock_timestamp()+interval '2 days';
 set local role anon;
-select is(jsonb_array_length(get_cosmetic_events()),1,'visitors can preview the event');
+select is((select count(*) from jsonb_array_elements(get_cosmetic_events()) e where e->>'slug'='christmas_2026'),1::bigint,'visitors can preview the Christmas event alongside other campaigns');
 select throws_ok($$select claim_cosmetic_event('christmas_2026','{}')$$,'42501',null,'anonymous claim denied');
 reset role;
 set local role authenticated;

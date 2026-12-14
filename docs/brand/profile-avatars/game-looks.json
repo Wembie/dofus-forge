@@ -6094,6 +6094,237 @@
           "assetId": "51_17"
         }
       ]
+    },
+    {
+      "classId": "bellaphone",
+      "className": "Belíade",
+      "breed": 21,
+      "gender": "male",
+      "colors": [
+        14084530,
+        2404206,
+        8692313,
+        7388574,
+        12957805,
+        11313505
+      ],
+      "rawLook": "{1|6245||50}",
+      "bodies": [
+        {
+          "slot": 1,
+          "id": 128,
+          "skin": 6245,
+          "label": "base",
+          "order": 1,
+          "assetId": "210_1"
+        }
+      ],
+      "heads": [
+        {
+          "slot": 1,
+          "id": 676,
+          "skin": 6247,
+          "label": "1",
+          "order": 0,
+          "assetId": "210_1"
+        },
+        {
+          "slot": 2,
+          "id": 679,
+          "skin": 6258,
+          "label": "2",
+          "order": 1,
+          "assetId": "210_2"
+        },
+        {
+          "slot": 3,
+          "id": 681,
+          "skin": 6259,
+          "label": "3",
+          "order": 2,
+          "assetId": "210_3"
+        },
+        {
+          "slot": 4,
+          "id": 683,
+          "skin": 6260,
+          "label": "4",
+          "order": 3,
+          "assetId": "210_4"
+        },
+        {
+          "slot": 5,
+          "id": 685,
+          "skin": 6261,
+          "label": "5",
+          "order": 4,
+          "assetId": "210_5"
+        },
+        {
+          "slot": 6,
+          "id": 687,
+          "skin": 6262,
+          "label": "6",
+          "order": 5,
+          "assetId": "210_6"
+        },
+        {
+          "slot": 7,
+          "id": 689,
+          "skin": 6263,
+          "label": "7",
+          "order": 6,
+          "assetId": "210_7"
+        },
+        {
+          "slot": 8,
+          "id": 691,
+          "skin": 6264,
+          "label": "8",
+          "order": 7,
+          "assetId": "210_8"
+        },
+        {
+          "slot": 9,
+          "id": 693,
+          "skin": 6265,
+          "label": "9",
+          "order": 8,
+          "assetId": "210_9"
+        },
+        {
+          "slot": 10,
+          "id": 695,
+          "skin": 6266,
+          "label": "10",
+          "order": 9,
+          "assetId": "210_10"
+        }
+      ],
+      "sourceClientVersion": "3.8.4.8"
+    },
+    {
+      "classId": "bellaphone",
+      "className": "Belíade",
+      "breed": 21,
+      "gender": "female",
+      "colors": [
+        14084530,
+        2404206,
+        8692313,
+        7388574,
+        12957805,
+        11313505
+      ],
+      "rawLook": "{1|6246||50}",
+      "bodies": [
+        {
+          "slot": 1,
+          "id": 129,
+          "skin": 6246,
+          "label": "base",
+          "order": 1,
+          "assetId": "211_1"
+        }
+      ],
+      "heads": [
+        {
+          "slot": 1,
+          "id": 677,
+          "skin": 6248,
+          "label": "1",
+          "order": 0,
+          "assetId": "211_1"
+        },
+        {
+          "slot": 2,
+          "id": 678,
+          "skin": 6249,
+          "label": "2",
+          "order": 1,
+          "assetId": "211_2"
+        },
+        {
+          "slot": 3,
+          "id": 680,
+          "skin": 6250,
+          "label": "3",
+          "order": 2,
+          "assetId": "211_3"
+        },
+        {
+          "slot": 4,
+          "id": 682,
+          "skin": 6251,
+          "label": "4",
+          "order": 3,
+          "assetId": "211_4"
+        },
+        {
+          "slot": 5,
+          "id": 684,
+          "skin": 6252,
+          "label": "5",
+          "order": 4,
+          "assetId": "211_5"
+        },
+        {
+          "slot": 6,
+          "id": 686,
+          "skin": 6253,
+          "label": "6",
+          "order": 5,
+          "assetId": "211_6"
+        },
+        {
+          "slot": 7,
+          "id": 688,
+          "skin": 6254,
+          "label": "7",
+          "order": 6,
+          "assetId": "211_7"
+        },
+        {
+          "slot": 8,
+          "id": 690,
+          "skin": 6255,
+          "label": "8",
+          "order": 7,
+          "assetId": "211_8"
+        },
+        {
+          "slot": 9,
+          "id": 692,
+          "skin": 6256,
+          "label": "9",
+          "order": 8,
+          "assetId": "211_9"
+        },
+        {
+          "slot": 10,
+          "id": 694,
+          "skin": 6257,
+          "label": "10",
+          "order": 9,
+          "assetId": "211_10"
+        }
+      ],
+      "sourceClientVersion": "3.8.4.8"
+    }
+  ],
+  "additionalSources": [
+    {
+      "classId": "bellaphone",
+      "breed": 21,
+      "clientVersion": "3.8.4.8",
+      "channel": "release",
+      "buildDate": "2026-12-10T17:42:25+00:00",
+      "tableSha256": {
+        "breeds": "1fb07171ea6dbe8818c32f4d2635e2210638e5dfaca295a29daafa056997c5c1",
+        "bodies": "2289580bbacd26dae6f6fa23b7f6bf94a7c6e00df2fd7dab88744dc0487dd3c6",
+        "heads": "d3b71de8f492424354d0a3d73dd1f168fedaa71cdea7dfcf30b35582628629f5"
+      },
+      "note": "Only Bellaphone refreshed. The historical 19-class creation inventory and all previously produced artwork are preserved."
     }
   ]
 }

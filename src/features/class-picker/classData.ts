@@ -12,6 +12,7 @@ export type ClassInfo = {
   breed:     number   // game breed id
   imageUrl:  string   // male portrait
   imageFUrl: string   // female portrait
+  logoUrl:   string   // faint class crest/weapon watermark, behind the character stage
   profileAvatars: boolean
 }
 
@@ -23,12 +24,15 @@ const PRESENTATION: Record<string, Element> = {
   sacrier: 'neutral', sadida: 'earth', sram: 'air', xelor: 'air',
 }
 
+const PROFILE_AVATAR_CLASSES = new Set([...Object.keys(PRESENTATION), 'bellaphone'])
+
 export function classCatalog(rows: readonly { id: string; name: string; breed: number }[]): ClassInfo[] {
   return rows.map(row => {
     const curated = Object.prototype.hasOwnProperty.call(PRESENTATION, row.id)
     const extension = curated ? 'webp' : 'png'
-    return { ...row, id: row.id as DofusClass, element: curated ? PRESENTATION[row.id] : 'multi', profileAvatars: curated,
-      imageUrl: `${BASE}data/classes/${row.id}.${extension}`, imageFUrl: `${BASE}data/classes/${row.id}-f.${extension}` }
+    return { ...row, id: row.id as DofusClass, element: curated ? PRESENTATION[row.id] : 'multi', profileAvatars: PROFILE_AVATAR_CLASSES.has(row.id),
+      imageUrl: `${BASE}data/classes/${row.id}.${extension}`, imageFUrl: `${BASE}data/classes/${row.id}-f.${extension}`,
+      logoUrl: `${BASE}data/classes/logos/${row.breed}.png` }
   })
 }
 
