@@ -94,13 +94,14 @@ fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String
             *per_set.entry(set).or_default() += 1;
         }
     }
-    let max_pieces = per_set.values().copied().max().unwrap_or(0);
+    // Trophies' "Set bonus" (criterion pk) counts sets with an active bonus.
+    let active_sets = per_set.values().filter(|&&n| n >= 2).count() as i64;
     let mut errors = Vec::new();
     for it in &worn {
         for c in it.conditions.iter().flatten() {
             let actual = match c.stat.as_str() {
                 "Be level {0} or higher" => level,
-                "Set bonus" => max_pieces,
+                "Set bonus" => active_sets,
                 // stat_key names fields in snake_case, get_stat reads them in camelCase
                 s => match stat_key(s) {
                     Some(key) => get_stat(stats, &snake_to_camel(key)),

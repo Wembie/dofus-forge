@@ -392,7 +392,9 @@ impl Rng {
 #[derive(Clone, Copy)]
 enum CondKind {
     Level,
-    SetPieces,
+    // "Set bonus" (client criterion `pk`): how many sets have an active
+    // bonus, i.e. 2+ pieces worn. Trophies ask for fewer than 2 (Dofus 3.7).
+    ActiveSets,
     Stat(usize),
 }
 
@@ -460,6 +462,9 @@ struct Target {
     idx: usize,
     goal: i64,
     weight: f64,
+    // What each missing point costs: the weight, but never 0, so a minimum
+    // with ley 0 ("nothing past it") still binds.
+    need: f64,
     max: i64,
     absolute: bool,
     // Strength/Intelligence/Chance/Agility goals also count Power, which
@@ -708,15 +713,20 @@ impl Forge {
             .filter_map(|c| {
                 let idx = FIELDS.iter().position(|f| *f == c.stat)?;
                 let goal = c.goal.max(0);
-                let max = c.max.map(|m| m.max(goal)).unwrap_or(NO_MAX);
+                let absolute = c.absolute && c.max.is_some();
+                // A soft cap only stops the score past it, so it rises to the
+                // minimum. A strict cap stays: a minimum above it is a
+                // contradiction the result reports as unmet.
+                let max = c.max.map(|m| if absolute { m } else { m.max(goal) }).unwrap_or(NO_MAX);
+                // In damage mode a minimum earns nothing past it either way.
+                let weight = if damage.is_some() { c.weight.max(1) } else { c.weight.max(0) } as f64;
                 Some(Target {
                     idx,
                     goal,
-                    // In damage mode every minimum is binding: a ley of 0 ("do not
-                    // pursue it") would let a piece skip it for more damage.
-                    weight: if damage.is_some() { c.weight.max(1) } else { c.weight.max(0) } as f64,
+                    weight,
+                    need: weight.max(1.0),
                     max,
-                    absolute: c.absolute && c.max.is_some(),
+                    absolute,
                     add_power: (STR..=AGI).contains(&idx),
                     surplus: damage.is_none(),
                 })
@@ -807,7 +817,7 @@ impl Forge {
                             .filter_map(|c| {
                                 let kind = match c.stat.as_str() {
                                     "Be level {0} or higher" => CondKind::Level,
-                                    "Set bonus" => CondKind::SetPieces,
+                                    "Set bonus" => CondKind::ActiveSets,
                                     s => {
                                         stat_key(s)?;
                                         let probe = raw_effects_block(&[ItemEffect { stat: s.to_string(), min: 1, max: 1, effect_id: None }], false);
@@ -878,11 +888,14 @@ impl Forge {
                     exo_free,
                     pro_host,
                     lines,
-                    stat_caps: it.stat_caps.unwrap_or([12, 6, 6, 6]),
+                    // The host sends the caps with Dracorunes on; without
+                    // them the item's own "AP Max." lines still count.
+                    stat_caps: it.stat_caps.unwrap_or_else(|| effect_caps(&it.effects)),
                 }
             })
             .collect();
-        let item_stat_caps = catalog.iter().any(|it| it.stat_caps.is_some());
+        let host_caps = catalog.iter().any(|it| it.stat_caps.is_some());
+        let item_stat_caps = host_caps || items.iter().any(|it| it.stat_caps != [12, 6, 6, 6]) || set_caps.iter().flatten().any(|c| *c != [12, 6, 6, 6]);
         let variant_pro = items.iter().any(|it| it.pro_runes.as_ref().is_some_and(|rows| !rows.is_empty()));
         let by_ankama: HashMap<i64, i32> = items.iter().enumerate().map(|(i, it)| (it.ankama_id, i as i32)).collect();
         let passives: Vec<Vec<ItemEffect>> = catalog.iter().map(|it| passive_by_id.get(&it.identity_id.unwrap_or(it.ankama_id)).map(|p| (*p).clone()).unwrap_or_default()).collect();
@@ -1017,11 +1030,14 @@ impl Forge {
         // through their set's bonuses, or by hosting a useful rune) earn a gene.
         let banned_ids: HashSet<i64> = config.banned_items.iter().copied().collect();
         let banned_types: HashSet<&str> = config.banned_types.iter().map(|s| s.as_str()).collect();
-        let floor = level_floor(base.level);
-        // The character cannot wear anything above its own level.
+        // The character cannot wear anything above its own level, and the
+        // floor follows the item limit: a level-200 character limited to
+        // level-50 items must still find level-50 items.
         let max_level = config.max_level.min(base.level);
+        let floor = level_floor(max_level);
         let relevant_set: Vec<bool> = forge.set_bonus.iter().map(|tiers| tiers.iter().any(|v| forge.useful(v))).collect();
         let exo_wanted = forge.exo_max > 0 && (forge.exo_ap || forge.exo_mp || forge.exo_range || forge.exo_summons);
+        let support = forge.support_stats();
         for &s in &forge.free_slots.clone() {
             let exempt = s >= DOFUS_FIRST || ALL_SLOTS[s] == "companion" || ALL_SLOTS[s] == "sidekick";
             let rune_host = FORGEABLE.contains(&s) && exo_wanted && (!forge.exo_only_ring || s == RING1 || s == RING2);
@@ -1039,16 +1055,16 @@ impl Forge {
                         && !banned_ids.contains(&item.identity_id)
                         && required_identity[s].is_none_or(|id| item.identity_id == id)
                         && !banned_types.contains(it.item_type.as_str())
-                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || rune_host || (pro_slot && item.pro_host) || (s == COMPANION && item.pet && !forge.pets.is_empty()))
+                        && (forge.useful(&item.vec) || support.iter().any(|&j| item.vec[j] > 0) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || rune_host || (pro_slot && item.pro_host) || (s == COMPANION && item.pet && !forge.pets.is_empty()))
                 })
                 .map(|(i, _)| i as i32)
                 .collect();
             forge.pools[s] = pool;
         }
-        // A per-item cap can make a raw-stat "dominated" item the better pick
-        // once capped — domination pruning only reasons about raw totals, so
-        // it is unsafe to run once any catalog item actually carries a cap.
-        if config.prune && !forge.item_stat_caps {
+        // Domination reasons about raw totals: an item with a cap of its own
+        // is protected from it, and a host that sends caps (Dracorunes)
+        // turns pruning off for its forged variants anyway.
+        if config.prune && !forge.catalog.iter().any(|it| it.stat_caps.is_some()) {
             forge.prune_dominated();
         }
         forge.mutable_slots = forge.free_slots.iter().copied().filter(|&s| !forge.pools[s].is_empty()).collect();
@@ -1120,6 +1136,11 @@ impl Forge {
             .collect();
         for &s in &forge.free_slots.clone() {
             let mut extra: Vec<i32> = forge.stat_pools.iter().flat_map(|per_slot| per_slot[s].iter().copied()).collect();
+            for &j in &support {
+                let mut by_stat: Vec<i32> = forge.pools[s].iter().copied().filter(|&i| forge.items[i as usize].vec[j] > 0).collect();
+                by_stat.sort_by_key(|&i| std::cmp::Reverse(forge.items[i as usize].vec[j]));
+                extra.extend(by_stat.into_iter().take(STAT_POOL));
+            }
             extra.retain(|i| !forge.short_pools[s].contains(i));
             extra.sort_unstable();
             extra.dedup();
@@ -1297,15 +1318,27 @@ impl Forge {
     // many can be worn at once. Set items, items with equip conditions and
     // Prysmaradites are never dropped. Fewer, stronger candidates per slot
     // let the search spend its strikes where they matter.
+    // Stats a fixed item's condition asks for (a weapon that needs more MP):
+    // a piece that only raises one of them can be what makes the build
+    // wearable, even if the order scores nothing of it.
+    fn support_stats(&self) -> Vec<usize> {
+        (0..NF)
+            .filter(|&j| {
+                self.fixed.iter().filter(|&&i| i >= 0).any(|&i| self.items[i as usize].conds.iter().any(|c| matches!(c.kind, CondKind::Stat(k) if k == j) && matches!(c.op, b'>' | b'g' | b'=')))
+            })
+            .collect()
+    }
+
     fn prune_dominated(&mut self) {
-        let dims: Vec<usize> = (0..NF).filter(|&j| !self.stat_targets[j].is_empty() || self.damage_mask & 1 << j != 0).collect();
+        let support = self.support_stats();
+        let dims: Vec<usize> = (0..NF).filter(|&j| !self.stat_targets[j].is_empty() || self.damage_mask & 1 << j != 0 || support.contains(&j)).collect();
         // More is not always better on a stat with a strict cap: require
         // equality there instead of "at least".
         let exact: Vec<bool> = (0..NF).map(|j| self.stat_targets[j].iter().any(|&t| self.targets[t].absolute)).collect();
         let rune_of = |i: usize, j: usize| -> i64 { self.items[i].runes.iter().find(|(d, _)| *d == j).map(|(_, v)| *v).unwrap_or(0) };
         let protected = |i: usize| -> bool {
             let it = &self.items[i];
-            it.set.is_some() || !it.conds.is_empty() || it.prysmaradite
+            it.set.is_some() || !it.conds.is_empty() || it.prysmaradite || it.stat_caps != [12, 6, 6, 6]
         };
         let exo_kinds = if self.exo_max > 0 { u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 | u8::from(self.exo_summons) << 3 } else { 0 };
         let dominates = |b: usize, a: usize| -> bool {
@@ -1436,7 +1469,7 @@ impl Forge {
 
     // Does this raw stat vector add anything a weighted target cares about?
     fn useful(&self, v: &Vec60) -> bool {
-        (0..NF).any(|i| v[i] > 0 && (self.damage_mask & 1 << i != 0 || self.stat_targets[i].iter().any(|&t| self.targets[t].weight > 0.0)))
+        (0..NF).any(|i| v[i] > 0 && (self.damage_mask & 1 << i != 0 || self.stat_targets[i].iter().any(|&t| self.targets[t].weight > 0.0 || self.targets[t].goal > 0)))
     }
 
     fn valid(&self, g: &[i32; NSLOT]) -> bool {
@@ -1584,7 +1617,7 @@ impl Forge {
         let ec = e.min(t.max);
         let deficit = (t.goal - ec).max(0) as f64;
         let surplus = if !D || t.surplus { ec as f64 } else { 0.0 };
-        t.weight * (surplus - deficit * 1000.0)
+        t.weight * surplus - t.need * deficit * 1000.0
     }
 
     // Damage-mode score of these totals (0 outside damage mode). Kept out of
@@ -1934,7 +1967,7 @@ impl Forge {
 
     fn evaluate_worn_as<const D: bool>(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
         let Worn { mut pre, sets: set_counts, set_len } = worn;
-        let mut max_pieces = 0usize;
+        let mut active_sets = 0i64;
         for &(st, n) in &set_counts[..set_len] {
             add_into(&mut pre, &self.set_bonus[st][n]);
             if n >= 2 {
@@ -1949,7 +1982,7 @@ impl Forge {
                     }
                 }
             }
-            max_pieces = max_pieces.max(n);
+            active_sets += i64::from(n >= 2);
         }
         for i in ELEM_DMG_FIRST..=ELEM_DMG_LAST {
             pre[i] += pre[DAMAGE];
@@ -1967,7 +2000,7 @@ impl Forge {
                 if let CondKind::Stat(i) = c.kind {
                     if (VIT..=AGI).contains(&i) && (c.op == b'>' || c.op == b'g') {
                         let goal = c.value + if c.op == b'>' { 1 } else { 0 };
-                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true });
+                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, need: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true });
                     }
                 }
             }
@@ -2205,7 +2238,7 @@ impl Forge {
             for c in &self.items[item as usize].conds {
                 let actual = match c.kind {
                     CondKind::Level => self.level,
-                    CondKind::SetPieces => max_pieces as i64,
+                    CondKind::ActiveSets => active_sets,
                     CondKind::Stat(i) => self.final_value(&pre, &ch, i),
                 };
                 if !compare(actual, c.op, c.value) {
@@ -2232,11 +2265,11 @@ impl Forge {
             } else if t.goal > 0 && ti < 64 {
                 unmet |= 1 << ti;
             }
-            let d = (t.goal - ec) as f64 * t.weight;
-            if d > 0.0 {
-                deficit += d;
+            let gap = t.goal - ec;
+            if gap > 0 {
+                deficit += gap as f64 * t.need;
             } else {
-                surplus -= d;
+                surplus -= gap as f64 * t.weight;
             }
         }
 
@@ -4175,8 +4208,7 @@ mod tests {
         bonuses.insert("3".to_string(), vec![effect("MP Max.", 2), effect("Range Max.", 2)]);
         let sets = vec![CatalogSet { ankama_id: 9, items: vec![1, 2, 3], bonuses, dofus_id: None }];
         // A neutral (no-op) stat_caps on one piece is what a real gate-open
-        // catalog always sends (even where an item has no cap of its own);
-        // it is what flips `item_stat_caps` and lets the set's own caps count.
+        // catalog always sends (even where an item has no cap of its own).
         let mut hat = pieces[0].clone();
         hat.stat_caps = Some([12, 6, 6, 6]);
         let catalog = vec![hat, pieces[1].clone(), pieces[2].clone()];
@@ -4341,5 +4373,136 @@ mod tests {
         let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "cape"]), vec![base_item, strong_variant, cape], sets, base(1), 11);
         let best = &run(&mut f, 30)[0];
         assert_eq!(best.equipped.get("hat"), Some(&2), "the stronger forged variant should win the slot on its own merit, not just when required");
+    }
+
+    // ── M189.1: legality and evaluation ─────────────────────────────────
+
+    fn with_conditions(mut it: CatalogItem, conds: &[(&str, &str, i64)]) -> CatalogItem {
+        it.conditions = Some(conds.iter().map(|(stat, op, value)| CatalogCondition { stat: stat.to_string(), operator: op.to_string(), value: *value }).collect());
+        it
+    }
+
+    // A minimum with ley 0 adds nothing past it, but missing it must still
+    // rank below every build that meets it (a valid 10 over an invalid 500).
+    #[test]
+    fn a_minimum_with_ley_zero_still_binds() {
+        let items = vec![item(1, "hat", None, vec![effect("Vitality", 500)]), item(2, "hat", None, vec![effect("Vitality", 10), effect("Wisdom", 10)])];
+        let mut f = Forge::new(config(vec![cond("vitality", 0, 1), cond("wisdom", 10, 0)], &["hat"]), items, vec![], base(1), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("hat"), Some(&2));
+        assert!(r.meets_required);
+    }
+
+    // The characteristic points must also chase a ley-0 minimum.
+    #[test]
+    fn points_cover_a_minimum_with_ley_zero() {
+        let items = vec![item(1, "hat", None, vec![effect("Vitality", 1)])];
+        let mut f = Forge::new(config(vec![cond("vitality", 0, 1), cond("wisdom", 30, 0)], &["hat"]), items, vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.stats.wisdom >= 30, "wisdom {}", r.stats.wisdom);
+        assert!(r.meets_required);
+    }
+
+    // Item and set caps (Dofus 3.8 "AP Max.") hold whether or not the host
+    // sent stat_caps: with Dracorunes off the catalog carries none.
+    #[test]
+    fn set_caps_hold_without_host_stat_caps() {
+        let hat = item(1, "hat", Some(9), vec![effect("AP", 3)]);
+        let cape = item(2, "cape", Some(9), vec![effect("AP", 3)]);
+        let mut bonuses = HashMap::new();
+        bonuses.insert("2".to_string(), vec![effect("AP Max.", 7)]);
+        let sets = vec![CatalogSet { ankama_id: 9, items: vec![1, 2], bonuses, dofus_id: None }];
+        let f = Forge::new(config(vec![cond("ap", 0, 1)], &["hat", "cape"]), vec![hat, cape], sets, base(1), 1);
+        let mut g = [-1i32; NSLOT];
+        g[0] = 0;
+        g[1] = 1;
+        assert_eq!(f.to_result(&g).stats.ap, 7);
+    }
+
+    #[test]
+    fn item_caps_hold_without_host_stat_caps() {
+        let cape = item(1, "cape", None, vec![effect("AP", 5), effect("AP Max.", 8)]);
+        let f = Forge::new(config(vec![cond("ap", 0, 1)], &["cape"]), vec![cape], vec![], base(200), 1);
+        let mut g = [-1i32; NSLOT];
+        g[1] = 0;
+        assert_eq!(f.to_result(&g).stats.ap, 8);
+    }
+
+    // An item limit below the character's level lowers the level floor too:
+    // a level-200 character limited to level-50 items still gets them.
+    #[test]
+    fn an_item_level_limit_below_the_floor_still_finds_items() {
+        let mut hat = item(1, "hat", None, vec![effect("Vitality", 40)]);
+        hat.level = 40;
+        let mut cfg = config(vec![cond("vitality", 0, 1)], &["hat"]);
+        cfg.max_level = 50;
+        let mut f = Forge::new(cfg, vec![hat], vec![], base(200), 3);
+        assert_eq!(run(&mut f, 3)[0].equipped.get("hat"), Some(&1));
+    }
+
+    // A minimum above its own strict cap is a contradiction: the cap stays
+    // a hard limit and the minimum is reported unmet, never quietly raised.
+    #[test]
+    fn a_minimum_above_its_strict_cap_is_never_met_by_breaking_the_cap() {
+        let items = vec![item(1, "hat", None, vec![effect("AP", 1)]), item(2, "hat", None, vec![effect("Vitality", 10)])];
+        let order = vec![StatConfig { stat: "ap".to_string(), goal: 7, weight: 1, max: Some(6), absolute: true }, cond("vitality", 0, 1)];
+        let mut f = Forge::new(config(order, &["hat"]), items, vec![], base(1), 3);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.stats.ap <= 6, "ap {}", r.stats.ap);
+        assert!(!r.meets_required);
+    }
+
+    // A soft cap below the minimum still rises to it (the cap only stops
+    // scoring past it).
+    #[test]
+    fn a_soft_cap_below_the_minimum_rises_to_it() {
+        let items = vec![item(1, "hat", None, vec![effect("AP", 1)])];
+        let mut f = Forge::new(config(vec![StatConfig { stat: "ap".to_string(), goal: 7, weight: 1, max: Some(6), absolute: false }], &["hat"]), items, vec![], base(1), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.stats.ap, 7);
+        assert!(r.meets_required);
+    }
+
+    // Trophies' "Set bonus < 2" (client criterion pk<2) counts active set
+    // bonuses, not pieces: one whole set is fine, a second active set is not.
+    #[test]
+    fn a_trophy_takes_one_active_set_of_any_size_but_not_two() {
+        let set = |id: i64, a: i64, b: i64| {
+            let mut bonuses = HashMap::new();
+            bonuses.insert("2".to_string(), vec![effect("Vitality", 50)]);
+            CatalogSet { ankama_id: id, items: vec![a, b], bonuses, dofus_id: None }
+        };
+        let items = vec![
+            item(1, "hat", Some(9), vec![]),
+            item(2, "cape", Some(9), vec![]),
+            item(3, "amulet", Some(8), vec![]),
+            item(4, "belt", Some(8), vec![]),
+            with_conditions(item(5, "dofus", None, vec![effect("Vitality", 100)]), &[("Set bonus", "<", 2)]),
+        ];
+        let f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "cape", "amulet", "belt", "dofus1"]), items, vec![set(9, 1, 2), set(8, 3, 4)], base(1), 1);
+        let dofus = ALL_SLOTS.iter().position(|s| *s == "dofus1").unwrap();
+        let mut g = [-1i32; NSLOT];
+        g[dofus] = 4;
+        g[0] = 0;
+        g[1] = 1;
+        assert!(f.evaluate(&g).conditions_ok, "one active set");
+        g[2] = 2;
+        assert!(f.evaluate(&g).conditions_ok, "a lone piece of a second set grants no bonus");
+        g[3] = 3;
+        assert!(!f.evaluate(&g).conditions_ok, "two active sets");
+    }
+
+    // An item worn for its condition only (boots with the MP a required
+    // weapon asks for) must be in the pool even if the order scores no MP.
+    #[test]
+    fn a_required_items_condition_brings_in_the_items_that_meet_it() {
+        let weapon = with_conditions(item(1, "weapon", None, vec![effect("Vitality", 5)]), &[("MP", ">", 3)]);
+        let items = vec![weapon, item(2, "boots", None, vec![effect("MP", 2)]), item(3, "boots", None, vec![effect("Vitality", 30)])];
+        let mut cfg = config(vec![cond("vitality", 0, 1)], &["weapon", "boots"]);
+        cfg.required_items = vec![1];
+        let mut f = Forge::new(cfg, items, vec![], base(1), 3);
+        let r = &run(&mut f, 5)[0];
+        assert_eq!(r.equipped.get("boots"), Some(&2), "{:?}", r.equipped);
+        assert!(r.conditions_ok);
     }
 }

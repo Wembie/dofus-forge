@@ -9,8 +9,14 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
-  { version: '0.4.52', date: '2026-12-13', notes: [
+  { version: '0.4.52', date: '2026-12-14', notes: [
     "Forty more profile portraits add the ninth face and hairstyle for all 20 classes, male and female. Eighth and ninth faces share this release and appear under New; previous portraits remain available",
+    'La Forjadora: a minimum with purity 0 now has to be met too (it just earns nothing past it). Before, a build that missed it could rank above one that met everything',
+    'La Forjadora: a strict cap set below its own minimum is no longer raised behind your back. The row warns that no build can meet both, and the cap is kept',
+    'La Forjadora applies the Dofus 3.8 AP, MP, Range and Summons caps of items and sets also with Dracorunes off: a set that caps AP at 7 no longer shows 12 AP',
+    'La Forjadora: with an item level limit below your level (a level 200 character limited to level 50 items), it finds items again instead of leaving every slot empty',
+    'La Forjadora: trophies that ask for fewer than 2 set bonuses now go with one whole set, as in game since 3.7. Only a second active set blocks them',
+    'La Forjadora: when a pinned or kept item needs a stat to be worn (a weapon asking for more MP), pieces that give that stat are tried even if your order does not ask for it',
     "Forty new profile portraits add the eighth face and hairstyle for every class, male and female, with the usual outfit and a distinct Forge ink-and-watercolor composition. Preview them under New; previous portraits stay available",
     "The Security tab in Your Account now shows \"Signed in with Google\" next to your sign-in email when that's how you joined, so it's clear which method unlocks your account",
   ] },

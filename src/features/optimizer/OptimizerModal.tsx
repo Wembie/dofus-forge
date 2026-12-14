@@ -182,14 +182,16 @@ function GoalRow({
       </li>
     );
   const preset = matchingPreset(meta.key, req.weight);
+  const cap = normalizeCap(req.cap);
+  const contradiction = req.strictCap && cap != null && cap < req.minimum;
   return (
     <li className={"fg-goal" + (minimumsOnly ? " is-min-only" : "")}>
       <img src={statIconUrl(meta.icon)} alt="" />
       <span className="fg-goal-name">
         {name}
-        {!minimumsOnly && req.minimum > 0 && req.weight === 0 && (
-          <AlertTriangle size={13} aria-label={t("optimizer_unpursued_hint")}>
-            <title>{t("optimizer_unpursued_hint")}</title>
+        {contradiction && (
+          <AlertTriangle size={13} aria-label={t("optimizer_cap_below_min_hint")}>
+            <title>{t("optimizer_cap_below_min_hint")}</title>
           </AlertTriangle>
         )}
       </span>
