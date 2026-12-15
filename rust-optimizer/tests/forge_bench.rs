@@ -94,14 +94,13 @@ fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String
             *per_set.entry(set).or_default() += 1;
         }
     }
-    // Trophies' "Set bonus" (criterion pk) counts sets with an active bonus.
-    let active_sets = per_set.values().filter(|&&n| n >= 2).count() as i64;
+    let max_pieces = per_set.values().copied().max().unwrap_or(0);
     let mut errors = Vec::new();
     for it in &worn {
         for c in it.conditions.iter().flatten() {
             let actual = match c.stat.as_str() {
                 "Be level {0} or higher" => level,
-                "Set bonus" => active_sets,
+                "Set bonus" => max_pieces,
                 // stat_key names fields in snake_case, get_stat reads them in camelCase
                 s => match stat_key(s) {
                     Some(key) => get_stat(stats, &snake_to_camel(key)),
@@ -220,21 +219,7 @@ fn run_seed(input: &Input, seed: u64) -> Value {
     let search_ms = started.elapsed().as_secs_f64() * 1000.0;
     std::thread::scope(|s| {
         for forge in forges.iter_mut() {
-            s.spawn(move || {
-                forge.temper(input.temper_ms, &simulated_clock(input.clock_step));
-                forge.polish_slots();
-            });
-        }
-    });
-    // Workers that ended on the same build share its cross moves, as the
-    // page does (useForge).
-    let hashes: Vec<Option<u64>> = forges.iter().map(Forge::best_hash).collect();
-    std::thread::scope(|s| {
-        for (w, forge) in forges.iter_mut().enumerate() {
-            let same: Vec<usize> = (0..hashes.len()).filter(|&o| hashes[o] == hashes[w]).collect();
-            let part = same.iter().position(|&o| o == w).unwrap_or(0);
-            let parts = same.len();
-            s.spawn(move || forge.cross_families(part, parts));
+            s.spawn(move || forge.temper(input.temper_ms, &simulated_clock(input.clock_step)));
         }
     });
     let total_ms = started.elapsed().as_secs_f64() * 1000.0;

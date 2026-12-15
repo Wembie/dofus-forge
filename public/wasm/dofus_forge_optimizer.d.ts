@@ -8,20 +8,7 @@
 export class WasmForge {
     free(): void;
     [Symbol.dispose](): void;
-    /**
-     * Second half: the moves between families of builds (never lowers a
-     * build), `part` of `parts` among the workers on the same build, then
-     * the final report.
-     */
-    cross(part: number, parts: number): any;
     emigrants(): any;
-    /**
-     * The run's last steps, first half: the final temper, then the polish
-     * of every slot against its whole pool (never lowers a build). Returns
-     * the best build's key, so the page can tell which workers ended on the
-     * same build before `cross`.
-     */
-    finish(budget_ms: number): string;
     inject(builds: any): void;
     constructor(config: any, items: any, sets: any, base: any, seed: number);
     /**
@@ -52,9 +39,7 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_wasmforge_free: (a: number, b: number) => void;
     readonly init_panic_hook: () => void;
-    readonly wasmforge_cross: (a: number, b: number, c: number) => [number, number, number];
     readonly wasmforge_emigrants: (a: number) => [number, number, number];
-    readonly wasmforge_finish: (a: number, b: number) => [number, number];
     readonly wasmforge_inject: (a: number, b: any) => void;
     readonly wasmforge_new: (a: any, b: any, c: any, d: any, e: number) => [number, number, number];
     readonly wasmforge_step: (a: number, b: number) => [number, number, number];

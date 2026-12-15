@@ -10,22 +10,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.52', date: '2026-12-14', notes: [
+    'Set and class link previews refresh again after a game data update: the nightly card job stopped on the new class crest folder since 0.4.51',
     'Choose your main is a permanent event in Events: pick one complete class portrait, banner and frame set, once per account, with no initial popup. Seventeen classes have new divine artwork and bespoke frames; Forgelance, Huppermage and Bellaphone remain in an information-only On hold section',
     'Preview every portrait, banner and equipped frame before confirming your choice. Admins can configure permanent campaigns, complete reward sets and options on hold; existing seasonal claims and rewards are preserved',
     "Iop's divine portrait now has the canonical full red face and its two upper eyes, with no second human face underneath. Earlier Iop and Cra variants, exact prompts and individual review observations are preserved",
     "Forty new profile portraits add the tenth face and hairstyle for all 20 classes, male and female, bringing the gallery to 400. Preview this batch under New; earlier portraits remain available. Bellaphone now has all ten faces for both genders",
     "The tenth female Steamer portrait has a corrected right hand: both crossed gloves show four long fingers over the opposite arm, with the thumbs behind. Its original artwork and edit prompt are preserved",
-    "La Forjadora's final polish also tries each top set worn whole, alone or letting another worn set go, with trophies free to go when they block a second set: a better family of builds no single swap reaches is no longer missed (Enutrof prospecting order: best build in 16 of 17 test runs, 7 before), and the result can only improve. Workers that end on the same build share these moves, so they cost a quarter as much",
     "Admin rank history now shows each member's exclusive portrait too: members wearing an emblematic reward appeared with just their initial",
     "Corrected the ninth-face hands for male Sadida, female Ouginak, male Masqueraider and male Feca: missing fingers are restored and the scroll grip no longer looks like six digits. Their faces, poses and framing are preserved",
-    'La Forjadora ends every run by trying each slot against all its candidates, not just the shortlist: a better piece one swap away (a trophy instead of a Dofus) is no longer missed, and the result can only improve',
     "Forty more profile portraits add the ninth face and hairstyle for all 20 classes, male and female. Eighth and ninth faces share this release and appear under New; previous portraits remain available",
-    'La Forjadora: a minimum with purity 0 now has to be met too (it just earns nothing past it). Before, a build that missed it could rank above one that met everything',
-    'La Forjadora: a strict cap set below its own minimum is no longer raised behind your back. The row warns that no build can meet both, and the cap is kept',
-    'La Forjadora applies the Dofus 3.8 AP, MP, Range and Summons caps of items and sets also with Dracorunes off: a set that caps AP at 7 no longer shows 12 AP',
-    'La Forjadora: with an item level limit below your level (a level 200 character limited to level 50 items), it finds items again instead of leaving every slot empty',
-    'La Forjadora: trophies that ask for fewer than 2 set bonuses now go with one whole set, as in game since 3.7. Only a second active set blocks them',
-    'La Forjadora: when a pinned or kept item needs a stat to be worn (a weapon asking for more MP), pieces that give that stat are tried even if your order does not ask for it',
     "Forty new profile portraits add the eighth face and hairstyle for every class, male and female, with the usual outfit and a distinct Forge ink-and-watercolor composition. Preview them under New; previous portraits stay available",
     "The Security tab in Your Account now shows \"Signed in with Google\" next to your sign-in email when that's how you joined, so it's clear which method unlocks your account",
   ] },

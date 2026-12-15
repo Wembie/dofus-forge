@@ -659,6 +659,8 @@ Pedido del usuario (2026-12-13). Validar el cambio M189.1 de 0.4.52 exigió el t
 
 #### M191 — La Forjadora nunca baja: experimentos de búsqueda tras M189.1
 
+> **Rama aparte (decisión del usuario, 2026-12-15):** todo el trabajo de La Forjadora pendiente (M189.1, el pulido de M191 y su reparto entre workers) vive en la rama **`forge-next`** y **sale de 0.4.52**: `dev` y 0.4.52 llevan el mismo motor que main (0.4.51). Motivo: el A/B del PR #520 contra main confirmó bajadas reales con 17 semillas (pvm-fire-mono 11→6 aciertos, edge-many-goals 8→4, opt-no-legendary 5→3, dmg-fire-eniripsa 8→7; las builds viejas siguen siendo legales con las reglas nuevas). Se sigue aquí hasta que nada baje, y se publica en su propia versión. Para traer `dev` a `forge-next`: `git merge dev` y luego revertir el commit de `dev` que retiró la Forjadora, o se pierde el trabajo.
+
 Pedido del usuario (2026-12-14). M189.1 corrige reglas del juego (mínimos de ley 0, topes 3.8, piso de nivel, trofeos) y gana fuerte en muchos encargos, pero algunos bajan frente al motor anterior. **No se publica 0.4.52 hasta que todo suba**: puntaje (con la ley de cada stat: más alto encuentra mejores combinaciones), confiabilidad (cuántas veces llega a la mejor build), velocidad, runas, exos y características, siempre dentro de las reglas del juego. Esta sección registra cada intento con su resultado, lo que funciona y lo que no, y lo que sigue.
 
 ##### Método de validación
@@ -687,6 +689,7 @@ Pedido del usuario (2026-12-14). M189.1 corrige reglas del juego (mínimos de le
 | Movimientos de sets solo en el pulido final (cada set top puesto entero, solo y soltando otro set, con trofeos libres) | parche local | 20 semillas: 68 de 220 (igual que el motor anterior), pvm-prospecting **18/20** (antes 15, dev 8), pvp-crit-res mejor media; frente a dev 10 semillas suben y **0 bajan**. Pero **+9,3 % de evaluaciones** (los 4 workers repiten el mismo trabajo) | ⚠️ funciona, falta abaratarlo |
 | Lo mismo repartido entre los 4 workers (cada uno un cuarto de los sets) | parche local | Costo +2,3 %, pero pvm-prospecting 16→10 aciertos: los workers no siempre terminan con la misma build, y la mejora salía de un set que le tocaba a otro | ❌ pierde la ganancia |
 | Los mismos movimientos repartidos solo entre workers que terminan con **la misma build** (un worker con build propia los prueba todos; tras una mejora barre todos los sets) | `5736306f` | 17 semillas × 11 encargos: **idéntico al pulido completo semilla por semilla** (pvm-prospecting 16 contra 7 de dev, pvp-crit-res +1, 0 bajadas frente a dev), costo **+4,1 %** de evaluaciones en vez de +9,3 %. Nube (run 49437158729, 78 encargos): **3 mejores, 75 iguales, 0 peores**, tiempo +3,6 % | ✅ entra; falta recuperar ese tiempo |
+| Revisión de los 4 encargos que el A/B del PR #520 marcó y no estaban en el estudio (17 semillas, motor de main contra `5da665a1`) | — | pvm-fire-mono 11→6 aciertos (9 semillas bajan, 2 suben), edge-many-goals 8→4 (9 bajan), cons-strict-caps 9→8 (ruido), explore-b6bbac99 7→10. Rescore: las builds viejas siguen legales y valen más, así que es la búsqueda y no las reglas | 🔴 bajadas reales: la Forjadora sale de 0.4.52 |
 | Ascenso que para al volver a la última ranura cambiada, en todo el motor (templado, martillos, pulido) | parche local | 17 semillas: evaluaciones +0,4 % (los presupuestos de tiempo gastan lo ahorrado en más ascensos). Mixto: pvm-bi-air-water 2→7 aciertos y pvp-extreme 1 válida, pero bajan pvm-earth-mono, pvp-crit-res y opt-not-scrolled (1 acierto cada uno) | ❌ mixto; la señal de bi-air-water queda para después |
 | El mismo corte solo en el pulido final (sin límite de tiempo) | parche local | Primero 13 de 187 semillas cambiaban: no por redondeo (el puntaje sale igual por los dos caminos, medido), sino porque el ascenso con plazo terminaba una vuelta antes cuando el único cambio caía en la primera ranura, y eso movía el reloj | ❌ error corregido |
 | Corte solo sin plazo, ascenso con plazo exactamente como antes | este commit | 17 semillas × 11 encargos: **187 de 187 semillas idénticas**, evaluaciones +3,45 % en vez de +4,12 % frente a dev | ✅ entra |
@@ -695,12 +698,13 @@ Patrón: todo ajuste que cambia la trayectoria de la búsqueda favorece una fami
 
 ##### Próximos candidatos (en orden)
 
+- [ ] **Recuperar pvm-fire-mono y edge-many-goals** (y opt-no-legendary, dmg-fire-eniripsa) frente al motor de main, 17–20 semillas, con rescore.
 - [ ] **Recuperar el +4 % de velocidad**: el ascenso por ranuras repite una vuelta entera aunque nada cambió desde la última mejora; cortarla al volver a la última ranura que cambió acelera todo el motor (templado, martillos y pulido).
 - [x] **Abaratar los movimientos del pulido final** (siguen sin bajar nada): medir qué sets y qué tipo de movimiento dan las mejoras (registro por rango, 2026-12-14) y recortar el resto; o pagar el costo quitándolo del templado final, que hoy rinde menos por evaluación.
 - [x] **Movimientos solo en el pulido final, después de toda la búsqueda.** No cambian la trayectoria: cada semilla parte de la misma build que dev y solo acepta mejoras, así que por construcción **no puede bajar ninguna semilla frente a dev**. Probar ahí el intercambio de sets y la reparación de trofeos, con el costo de tiempo medido y acotado.
 - [ ] **Las dos familias a propósito**: guardar aparte la mejor build con trofeos y la mejor de varios sets (archivo por familia) y templar ambas, sin quitarle esfuerzo a ninguna.
 - [ ] **Medir velocidad limpia** (misma máquina, sin otra carga) de cada candidato: el tiempo no puede subir.
-- [ ] Cuando un candidato pase las 20 semillas y la nube: actualizar los baselines quick y full (`--update`) y publicar 0.4.52.
+- [ ] Cuando un candidato pase las 20 semillas y la nube: actualizar los baselines quick y full (`--update`) y publicar `forge-next` en su propia versión.
 
 ### Social / Supabase — usar el resto de las tablas ya existentes
 Orden recomendado (impacto/esfuerzo, de mayor a menor). M50-M52 ya hechos — ver Completados.

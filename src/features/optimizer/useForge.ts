@@ -121,15 +121,6 @@ export function mergeResults(reports: (ForgeReport | null)[]): { result: BuildRe
   return ranked.filter((r, i) => i === 0 || Math.abs(r.result.score - ranked[i - 1].result.score) > 1e-6)
 }
 
-/** Each worker's share of the cross moves: workers on the same build (same
- *  key) split its top sets between them, a worker alone takes them all. */
-export function crossShares(keys: string[]): { part: number; parts: number }[] {
-  return keys.map((key, i) => {
-    const same = keys.flatMap((k, j) => (k === key ? [j] : []))
-    return { part: same.indexOf(i), parts: same.length }
-  })
-}
-
 export function targetValue(result: BuildResult, stat: OptimizerStatKey): number {
   const own = (result.stats as unknown as Record<string, number>)[stat] ?? 0
   return POWER_BOOSTED.has(stat) ? own + result.stats.power : own
@@ -200,7 +191,6 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const workersRef   = useRef<Worker[]>([])
   const reportsRef   = useRef<(ForgeReport | null)[]>([])
   const temperedRef  = useRef(0)
-  const polishedRef  = useRef<(string | null)[]>([])
   const bestRef      = useRef({ score: -Infinity, generation: 0 })
   const plateauRef   = useRef({ score: -Infinity, at: 0 })
   const prevBestRef  = useRef<BuildResult | null>(null)
@@ -407,17 +397,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setTempering(true)
     addLog(t('optimizer_log_tempering'), 'fire')
     temperedRef.current = 0
-    polishedRef.current = workersRef.current.map(() => null)
     workersRef.current.forEach(w => w.postMessage({ type: 'finish', temperMs: presetRef.current.temperMs }))
-  }
-
-  // Workers that ended on the same build share its cross moves instead of
-  // each repeating all of them.
-  function onPolished(index: number, key: string) {
-    polishedRef.current[index] = key
-    if (polishedRef.current.some(k => k === null)) return
-    const shares = crossShares(polishedRef.current as string[])
-    workersRef.current.forEach((w, i) => w.postMessage({ type: 'cross', ...shares[i] }))
   }
 
   function onTempered(index: number, report: ForgeReport) {
@@ -511,7 +491,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     for (let i = 0; i < count; i++) {
       const worker = new Worker(new URL('../../workers/optimizer.worker.ts', import.meta.url), { type: 'module' })
       worker.onmessage = (e: MessageEvent) => {
-        const msg = e.data as { type: string; report?: ForgeReport; emigrants?: Equipped[]; variants?: DracoVariants; key?: string }
+        const msg = e.data as { type: string; report?: ForgeReport; emigrants?: Equipped[]; variants?: DracoVariants }
         if (msg.type === 'ready') {
           if (msg.variants) dracoVariantsRef.current = msg.variants
           ready++
@@ -524,8 +504,6 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
           }
         } else if (msg.type === 'report' && msg.report) {
           if (!finishingRef.current) onReport(i, msg.report, msg.emigrants)
-        } else if (msg.type === 'polished' && typeof msg.key === 'string') {
-          onPolished(i, msg.key)
         } else if (msg.type === 'tempered' && msg.report) {
           onTempered(i, msg.report)
         } else if (msg.type === 'error') {

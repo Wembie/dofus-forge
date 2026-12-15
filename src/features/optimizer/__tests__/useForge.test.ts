@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { BuildResult, ForgeRequirement } from '../types.ts'
-import { crossShares, fingerprint, formatCount, mergeResults, requirementChecks, surplusRows, targetValue } from '../useForge.ts'
+import { fingerprint, formatCount, mergeResults, requirementChecks, surplusRows, targetValue } from '../useForge.ts'
 
 const req = (stat: string, over: Partial<ForgeRequirement> = {}) =>
   ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false, ...over }) as ForgeRequirement
@@ -35,11 +35,6 @@ describe('useForge helpers', () => {
     const merged = mergeResults([{ generation: 1, evaluations: 1, bestScore: 10, results: [a] }, { generation: 1, evaluations: 1, bestScore: 12, results: [b] }])
     expect(merged).toHaveLength(1)
     expect(merged[0].result.score).toBe(12)
-  })
-
-  it('splits the cross moves only among workers on the same build', () => {
-    expect(crossShares(['a', 'a', 'b', 'a'])).toEqual([{ part: 0, parts: 3 }, { part: 1, parts: 3 }, { part: 0, parts: 1 }, { part: 2, parts: 3 }])
-    expect(crossShares(['a', 'b'])).toEqual([{ part: 0, parts: 1 }, { part: 0, parts: 1 }])
   })
 
   it('shortens large counts', () => {
