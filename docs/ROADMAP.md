@@ -682,12 +682,14 @@ Pedido del usuario (2026-12-14). M189.1 corrige reglas del juego (mínimos de le
 | Reparación + intercambio de sets | parche local | pvm-prospecting **18/20**, pero bajan pvm-bi-air-water, pvp-crit-res y dmg-fire-eniripsa | ❌ mixto |
 | Movimientos de sets solo en el pulido final (cada set top puesto entero, solo y soltando otro set, con trofeos libres) | parche local | 20 semillas: 68 de 220 (igual que el motor anterior), pvm-prospecting **18/20** (antes 15, dev 8), pvp-crit-res mejor media; frente a dev 10 semillas suben y **0 bajan**. Pero **+9,3 % de evaluaciones** (los 4 workers repiten el mismo trabajo) | ⚠️ funciona, falta abaratarlo |
 | Lo mismo repartido entre los 4 workers (cada uno un cuarto de los sets) | parche local | Costo +2,3 %, pero pvm-prospecting 16→10 aciertos: los workers no siempre terminan con la misma build, y la mejora salía de un set que le tocaba a otro | ❌ pierde la ganancia |
+| Los mismos movimientos repartidos solo entre workers que terminan con **la misma build** (un worker con build propia los prueba todos; tras una mejora barre todos los sets) | este commit | 17 semillas × 11 encargos: **idéntico al pulido completo semilla por semilla** (pvm-prospecting 16 contra 7 de dev, pvp-crit-res +1, 0 bajadas frente a dev), costo **+4,1 %** de evaluaciones en vez de +9,3 % | ✅ entra; falta recuperar ese 4 % de velocidad |
 
 Patrón: todo ajuste que cambia la trayectoria de la búsqueda favorece una familia y castiga la otra.
 
 ##### Próximos candidatos (en orden)
 
-- [ ] **Abaratar los movimientos del pulido final** (siguen sin bajar nada): medir qué sets y qué tipo de movimiento dan las mejoras (registro por rango, 2026-12-14) y recortar el resto; o pagar el costo quitándolo del templado final, que hoy rinde menos por evaluación.
+- [ ] **Recuperar el +4 % de velocidad**: el ascenso por ranuras repite una vuelta entera aunque nada cambió desde la última mejora; cortarla al volver a la última ranura que cambió acelera todo el motor (templado, martillos y pulido).
+- [x] **Abaratar los movimientos del pulido final** (siguen sin bajar nada): medir qué sets y qué tipo de movimiento dan las mejoras (registro por rango, 2026-12-14) y recortar el resto; o pagar el costo quitándolo del templado final, que hoy rinde menos por evaluación.
 - [x] **Movimientos solo en el pulido final, después de toda la búsqueda.** No cambian la trayectoria: cada semilla parte de la misma build que dev y solo acepta mejoras, así que por construcción **no puede bajar ninguna semilla frente a dev**. Probar ahí el intercambio de sets y la reparación de trofeos, con el costo de tiempo medido y acotado.
 - [ ] **Las dos familias a propósito**: guardar aparte la mejor build con trofeos y la mejor de varios sets (archivo por familia) y templar ambas, sin quitarle esfuerzo a ninguna.
 - [ ] **Medir velocidad limpia** (misma máquina, sin otra carga) de cada candidato: el tiempo no puede subir.

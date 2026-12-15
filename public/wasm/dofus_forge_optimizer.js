@@ -16,6 +16,21 @@ export class WasmForge {
         wasm.__wbg_wasmforge_free(ptr, 0);
     }
     /**
+     * Second half: the moves between families of builds (never lowers a
+     * build), `part` of `parts` among the workers on the same build, then
+     * the final report.
+     * @param {number} part
+     * @param {number} parts
+     * @returns {any}
+     */
+    cross(part, parts) {
+        const ret = wasm.wasmforge_cross(this.__wbg_ptr, part, parts);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
      * @returns {any}
      */
     emigrants() {
@@ -26,17 +41,24 @@ export class WasmForge {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
-     * The run's last step: the final temper, then the polish of every slot
-     * against its whole pool (never lowers a build), then the final report.
+     * The run's last steps, first half: the final temper, then the polish
+     * of every slot against its whole pool (never lowers a build). Returns
+     * the best build's key, so the page can tell which workers ended on the
+     * same build before `cross`.
      * @param {number} budget_ms
-     * @returns {any}
+     * @returns {string}
      */
     finish(budget_ms) {
-        const ret = wasm.wasmforge_finish(this.__wbg_ptr, budget_ms);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.wasmforge_finish(this.__wbg_ptr, budget_ms);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
-        return takeFromExternrefTable0(ret[0]);
     }
     /**
      * @param {any} builds

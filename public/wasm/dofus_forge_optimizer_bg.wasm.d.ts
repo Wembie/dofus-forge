@@ -3,8 +3,9 @@
 export const memory: WebAssembly.Memory;
 export const __wbg_wasmforge_free: (a: number, b: number) => void;
 export const init_panic_hook: () => void;
+export const wasmforge_cross: (a: number, b: number, c: number) => [number, number, number];
 export const wasmforge_emigrants: (a: number) => [number, number, number];
-export const wasmforge_finish: (a: number, b: number) => [number, number, number];
+export const wasmforge_finish: (a: number, b: number) => [number, number];
 export const wasmforge_inject: (a: number, b: any) => void;
 export const wasmforge_new: (a: any, b: any, c: any, d: any, e: number) => [number, number, number];
 export const wasmforge_step: (a: number, b: number) => [number, number, number];

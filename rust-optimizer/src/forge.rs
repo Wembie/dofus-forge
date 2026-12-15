@@ -1243,6 +1243,68 @@ impl Forge {
         variants.into_iter().filter(|g| g != base && self.valid(g)).collect()
     }
 
+    // `g` with each other set it wears 2+ pieces of dropped in turn: those
+    // pieces give way to the best loose item of their slot. A new set often
+    // only pays once an old one is let go, and no single swap does that (one
+    // piece out costs the old set's bonus first).
+    fn set_drops(&self, g: &[i32; NSLOT], keep: usize) -> Vec<[i32; NSLOT]> {
+        let mut counts: Vec<(usize, usize)> = Vec::new();
+        for &s in &self.free_slots {
+            let Some(st) = (g[s] >= 0).then(|| self.items[g[s] as usize].set).flatten() else { continue };
+            if st == keep {
+                continue;
+            }
+            match counts.iter_mut().find(|(x, _)| *x == st) {
+                Some((_, n)) => *n += 1,
+                None => counts.push((st, 1)),
+            }
+        }
+        counts
+            .into_iter()
+            .filter(|&(_, n)| n >= 2)
+            .filter_map(|(st, _)| {
+                let mut out = *g;
+                for &s in &self.free_slots {
+                    if out[s] < 0 || self.items[out[s] as usize].set != Some(st) {
+                        continue;
+                    }
+                    out[s] = -1;
+                    for &item in &self.short_pools[s] {
+                        let it = &self.items[item as usize];
+                        if it.set != Some(st) && it.conds.is_empty() && self.try_place(&mut out, s, item) {
+                            break;
+                        }
+                    }
+                }
+                self.valid(&out).then_some(out)
+            })
+            .collect()
+    }
+
+    // `g` with every "Set bonus < 2" trophy (outside `keep`) traded for the
+    // best loose item of its slot, when it wears any. A trophy worn with one
+    // set blocks a second: the piece that would complete it breaks the
+    // trophy's condition, so no single swap gets past the trophy. None when
+    // there is no trophy to let go.
+    fn without_trophies(&self, g: &[i32; NSLOT], keep: usize) -> Option<[i32; NSLOT]> {
+        let trophy = |item: i32| item >= 0 && self.items[item as usize].conds.iter().any(|c| matches!(c.kind, CondKind::ActiveSets));
+        let mut out = *g;
+        let mut freed = false;
+        for &s in &self.free_slots {
+            if s == keep || !trophy(out[s]) {
+                continue;
+            }
+            out[s] = -1;
+            freed = true;
+            for &item in &self.short_pools[s] {
+                if self.items[item as usize].conds.is_empty() && self.try_place(&mut out, s, item) {
+                    break;
+                }
+            }
+        }
+        (freed && self.valid(&out)).then_some(out)
+    }
+
     // Fills every slot not yet claimed with its best-valued item that fits.
     fn greedy_fill(&self, g: &mut [i32; NSLOT], used: &[bool; NSLOT]) {
         for &s in &self.free_slots {
@@ -2638,7 +2700,13 @@ impl Forge {
     }
 
     // Single-slot steepest ascent until no swap helps or time runs out.
-    fn ascend(&self, mut current: Individual, full: bool, deadline: f64, now: &dyn Fn() -> f64) -> Individual {
+    fn ascend(&self, current: Individual, full: bool, deadline: f64, now: &dyn Fn() -> f64) -> Individual {
+        self.ascend_with(current, full, deadline, now, false)
+    }
+
+    // `free_trophies`: a swap that breaks a condition is retried with the
+    // build's "Set bonus < 2" trophies traded away (without_trophies).
+    fn ascend_with(&self, mut current: Individual, full: bool, deadline: f64, now: &dyn Fn() -> f64, free_trophies: bool) -> Individual {
         loop {
             let mut improved = false;
             for &s in &self.free_slots {
@@ -2657,7 +2725,12 @@ impl Forge {
                     if !self.valid(&g) {
                         continue;
                     }
-                    let cand = self.make_from(g, Some((&rest, s)));
+                    let mut cand = self.make_from(g, Some((&rest, s)));
+                    if free_trophies && cand.score <= TIER_CONDITION && cand.score > TIER_ILLEGAL {
+                        if let Some(freed) = self.without_trophies(&g, s) {
+                            cand = self.make(freed);
+                        }
+                    }
                     if cand.score > best.score + 1e-9 {
                         best = cand;
                     }
@@ -2770,10 +2843,67 @@ impl Forge {
     /// It only ever replaces a piece with a better one, so the result is never
     /// worse than the temper's, and a swap the deadline left untried (a
     /// trophy for a Dofus) is not missed.
+    ///
+    /// Then cross_families from the best result, over every top set.
     pub fn polish(&mut self) {
+        self.polish_slots();
+        self.cross_families(0, 1);
+    }
+
+    /// First half of the polish: the top hall entries ascended slot by slot
+    /// over their whole pools.
+    pub fn polish_slots(&mut self) {
+        let never = || 0.0;
         let starts: Vec<Individual> = self.hall.iter().take(POLISH_STARTS).copied().collect();
-        let polished: Vec<Individual> = starts.into_iter().map(|ind| self.ascend(ind, true, f64::INFINITY, &|| 0.0)).collect();
+        let polished: Vec<Individual> = starts.into_iter().map(|ind| self.ascend(ind, true, f64::INFINITY, &never)).collect();
         self.merge_into_hall(polished);
+    }
+
+    /// The best build's identity (order-insensitive), so the caller can tell
+    /// which workers ended on the same build before `cross_families`.
+    pub fn best_hash(&self) -> Option<u64> {
+        self.hall.first().map(|ind| ind.hash)
+    }
+
+    /// Second half of the polish, from the best build: moves that cross
+    /// from one family of builds to another, which no single swap does:
+    /// each top-ranked set worn whole, as is and with another worn set let
+    /// go (set_drops), each re-polished with trophies free to go when they
+    /// block a second set. Only a strictly better build is kept, so no run
+    /// ends lower than without these moves.
+    ///
+    /// Workers that ended on the same build share the first sweep: `part`
+    /// of `parts` takes every parts-th set, so together they try each set
+    /// once instead of each trying all of them. A worker that finds a
+    /// better build sweeps every set from it, since it is the only one
+    /// holding that build.
+    pub fn cross_families(&mut self, part: usize, parts: usize) {
+        let never = || 0.0;
+        let Some(mut best) = self.hall.first().copied() else { return };
+        let parts = parts.max(1);
+        let mut sweep = 0;
+        loop {
+            let mut improved = false;
+            for (rank, &st) in self.set_rank.iter().take(SET_SWAP_SETS).enumerate() {
+                if sweep == 0 && rank % parts != part {
+                    continue;
+                }
+                let placements = self.set_placements(&best.genes, st);
+                let exchanges: Vec<[i32; NSLOT]> = placements.iter().flat_map(|g| self.set_drops(g, st)).collect();
+                for g in placements.into_iter().chain(exchanges) {
+                    let cand = self.ascend_with(self.make(g), false, f64::INFINITY, &never, true);
+                    if cand.score > best.score + 1e-9 {
+                        best = self.ascend_with(cand, true, f64::INFINITY, &never, true);
+                        improved = true;
+                    }
+                }
+            }
+            sweep += 1;
+            if !improved {
+                break;
+            }
+        }
+        self.merge_into_hall(vec![best]);
     }
 
     /// Scores a given build exactly as the search would (points, exos and
@@ -4518,6 +4648,69 @@ mod tests {
         assert!(f.evaluate(&g).conditions_ok, "a lone piece of a second set grants no bonus");
         g[3] = 3;
         assert!(!f.evaluate(&g).conditions_ok, "two active sets");
+    }
+
+    #[test]
+    fn set_drops_let_a_worn_set_go_for_the_best_loose_pieces() {
+        let mut items = vec![
+            item(1, "hat", Some(5), vec![effect("Vitality", 10)]),
+            item(2, "cape", Some(5), vec![effect("Vitality", 10)]),
+            item(3, "hat", None, vec![effect("Vitality", 60)]),
+            item(4, "cape", None, vec![effect("Vitality", 60)]),
+        ];
+        items.iter_mut().for_each(|it| it.level = 1);
+        let mut bonuses = HashMap::new();
+        bonuses.insert("2".to_string(), vec![effect("Vitality", 500)]);
+        let sets = vec![CatalogSet { ankama_id: 5, items: vec![1, 2], bonuses, dofus_id: None }];
+        let f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "cape"]), items, sets, base(1), 4);
+        let id = |a: i64| f.items.iter().position(|it| it.ankama_id == a).unwrap() as i32;
+        let mut g = f.fixed;
+        g[0] = id(1);
+        g[1] = id(2);
+        let set = f.items[id(1) as usize].set.unwrap();
+        let drops = f.set_drops(&g, usize::MAX);
+        assert_eq!(drops.len(), 1);
+        assert_eq!((drops[0][0], drops[0][1]), (id(3), id(4)));
+        assert!(f.set_drops(&g, set).is_empty(), "the set being placed is never dropped");
+    }
+
+    // A trophy worn with one set: completing a second set breaks its
+    // condition. The final polish tries the swap with the trophy traded for
+    // a loose Dofus and gets past it; the search's own ascent does not.
+    #[test]
+    fn the_final_polish_lets_a_trophy_go_to_complete_a_second_set() {
+        let set = |id: i64, a: i64, b: i64, bonus: i64| {
+            let mut bonuses = HashMap::new();
+            bonuses.insert("2".to_string(), vec![effect("Vitality", bonus)]);
+            CatalogSet { ankama_id: id, items: vec![a, b], bonuses, dofus_id: None }
+        };
+        let mut items = vec![
+            item(1, "hat", Some(9), vec![]),
+            item(2, "cape", Some(9), vec![]),
+            item(3, "amulet", Some(8), vec![]),
+            item(4, "belt", Some(8), vec![]),
+            with_conditions(item(5, "dofus", None, vec![effect("Vitality", 100)]), &[("Set bonus", "<", 2)]),
+            item(6, "dofus", None, vec![effect("Vitality", 50)]),
+        ];
+        items.iter_mut().for_each(|it| it.level = 1);
+        let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "cape", "amulet", "belt", "dofus1"]), items, vec![set(9, 1, 2, 80), set(8, 3, 4, 500)], base(1), 1);
+        let id = |f: &Forge, a: i64| f.items.iter().position(|it| it.ankama_id == a).unwrap() as i32;
+        let slot = |name: &str| ALL_SLOTS.iter().position(|s| *s == name).unwrap();
+        let mut g = f.fixed;
+        g[slot("hat")] = id(&f, 1);
+        g[slot("cape")] = id(&f, 2);
+        g[slot("amulet")] = id(&f, 3);
+        g[slot("dofus1")] = id(&f, 5);
+        let trapped = f.make(g);
+        let mut blocked = g;
+        blocked[slot("belt")] = id(&f, 4);
+        assert!(!f.evaluate(&blocked).conditions_ok, "the belt alone breaks the trophy");
+        assert_eq!(f.ascend(trapped, true, f64::INFINITY, &|| 0.0).hash, trapped.hash, "the search's ascent stays trapped");
+        f.hall = vec![trapped];
+        f.polish();
+        let best = f.hall[0];
+        assert!(best.score > trapped.score);
+        assert_eq!((best.genes[slot("belt")], best.genes[slot("dofus1")]), (id(&f, 4), id(&f, 6)));
     }
 
     // An item worn for its condition only (boots with the MP a required

@@ -14,6 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "The tenth female Steamer portrait has a corrected right hand: both crossed gloves show four long fingers over the opposite arm, with the thumbs behind. Its original artwork and edit prompt are preserved",
   ] },
   { version: '0.4.52', date: '2026-12-14', notes: [
+    "La Forjadora's final polish also tries each top set worn whole, alone or letting another worn set go, with trophies free to go when they block a second set: a better family of builds no single swap reaches is no longer missed (Enutrof prospecting order: best build in 16 of 17 test runs, 7 before), and the result can only improve. Workers that end on the same build share these moves, so they cost a quarter as much",
     "Admin rank history now shows each member's exclusive portrait too: members wearing an emblematic reward appeared with just their initial",
     "Corrected the ninth-face hands for male Sadida, female Ouginak, male Masqueraider and male Feca: missing fingers are restored and the scroll grip no longer looks like six digits. Their faces, poses and framing are preserved",
     'La Forjadora ends every run by trying each slot against all its candidates, not just the shortlist: a better piece one swap away (a trophy instead of a Dofus) is no longer missed, and the result can only improve',

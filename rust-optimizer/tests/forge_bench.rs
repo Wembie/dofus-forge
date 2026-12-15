@@ -222,8 +222,19 @@ fn run_seed(input: &Input, seed: u64) -> Value {
         for forge in forges.iter_mut() {
             s.spawn(move || {
                 forge.temper(input.temper_ms, &simulated_clock(input.clock_step));
-                forge.polish();
+                forge.polish_slots();
             });
+        }
+    });
+    // Workers that ended on the same build share its cross moves, as the
+    // page does (useForge).
+    let hashes: Vec<Option<u64>> = forges.iter().map(Forge::best_hash).collect();
+    std::thread::scope(|s| {
+        for (w, forge) in forges.iter_mut().enumerate() {
+            let same: Vec<usize> = (0..hashes.len()).filter(|&o| hashes[o] == hashes[w]).collect();
+            let part = same.iter().position(|&o| o == w).unwrap_or(0);
+            let parts = same.len();
+            s.spawn(move || forge.cross_families(part, parts));
         }
     });
     let total_ms = started.elapsed().as_secs_f64() * 1000.0;
