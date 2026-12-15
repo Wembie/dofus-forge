@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Escoge tu main: evento permanente de divinidades** (0.4.54, 2026-12-14) — 17 conjuntos completos con 17 retratos, 17 banners originales y 17 marcos SVG propios. Una clase completa por cuenta, confirmación previa y recibo inmutable; sin cierre ni popup inicial, sale de disponibles al reclamar y permanece en Mi colección. Zoom de retrato, banner y marco equipado; administración genérica de conjuntos y opciones en espera. Forjalanza, Hipermago y Belíade quedan sin arte ni recompensas por decisión del usuario. Cara completa de Yopuka corregida, variantes anteriores y prompts conservados. Migraciones probadas localmente, SQL alojado pendiente; observaciones visuales registradas para revisión del usuario. [Arte, progreso y reglas](brand/event-cosmetics/choose-your-main/README.md).
+
 - [x] **Rostro 10: las 20 clases, masculino y femenino** (0.4.53, 2026-12-14) — 40 primeras generaciones con traje habitual, referencias exactas del cliente 3.8.4.8, poses propias y revisión nativa/circular individual. Corregida por petición del usuario la mano derecha de la Steamer; original y prompt archivados. Colección en 400/620, 220 rostros pendientes; Belíade completa sus diez rostros por género. Selector, Novedades, zoom y catálogo SQL aditivo actualizados, con observaciones pendientes de revisión del usuario. [Arte y progreso](brand/profile-avatars/README.md).
 
 - [x] **Rostro 9: las 20 clases, masculino y femenino** (0.4.52, 2026-12-14) — 40 primeras generaciones del noveno rostro/peinado del cliente 3.8.4.8 con traje habitual y composiciones propias. Comparte versión con el rostro 8: 80 retratos nuevos, 360/620 terminados y 260 pendientes. Selector, Novedades, zoom y catálogo SQL aditivo actualizados; progreso y prompts guardados. Zurcarák hombre corregido a petición del usuario; corregidas también las manos del sadida hombre, uginak mujer, zobal hombre y feca hombre, conservando originales y prompts. Observaciones de manos y encuadre pendientes de revisión, sin regeneración automática. [Arte y revisión individual](brand/profile-avatars/README.md).
@@ -299,6 +301,8 @@ Marcar con `[x]` cuando se complete.
 ---
 
 ## Pendientes 🔧
+
+- [ ] **Escoge tu main: revisión del usuario y clases en espera** — revisar las observaciones de manos de Zurcarák/Aniripsa, uniones de Dralbour, tentáculos de Oktapodas y detalles del traje/encuadre documentados. Conservar las primeras generaciones hasta una corrección concreta. Forjalanza, Hipermago y Belíade siguen en espera: no generar dioses, reliquias o fuerzas de sustitución sin una nueva instrucción. [Seguimiento por clase](brand/event-cosmetics/choose-your-main/PROGRESS.md).
 
 - [ ] **Arma en mano durante las poses de combate/vanguardia, por clase** (pedido del usuario, 2026-12-13, con capturas de referencia de otra web) — cada clase agarra/apoya su arma distinto en cada pose (ej. Cra: saca el arco en modo flecha en la entrada a combate, lo apoya en el piso en guardia). Investigado antes de implementar:
   - El anclaje de mano YA existe en los datos ya extraídos: nodos `MainD00_*`/`MainG00_*` (más variantes `MainD01`/`MainD10`/etc., probablemente una por tipo de agarre) en `char-assets/bones/1-static.json`, presentes en TODAS las poses con distinta transformación cada una — mismo mecanismo de sustitución por nombre de nodo que ya usan los sombreros (`wornPart` en `renderer.ts`).

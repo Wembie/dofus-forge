@@ -37,7 +37,7 @@ select throws_ok($$ update public.profiles set avatar_url = '//tracker.example/a
   '23503', null, 'a scheme-relative avatar is rejected');
 select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/fake-m.webp' where id = auth.uid() $$,
   '23503', null, 'an unregistered local image is rejected');
-select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/iop-look-8-m.webp' where id = auth.uid() $$,
+select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/iop-look-11-m.webp' where id = auth.uid() $$,
   '23503', null, 'an unfinished face is not selectable through the API');
 select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/iop-look-2-m.webp?redirect=1' where id = auth.uid() $$,
   '23503', null, 'a second-face URL cannot be modified through a query string');

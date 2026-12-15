@@ -8,13 +8,14 @@ import { useAuthStore } from '@/store/authStore.ts'
 import { openCosmeticEvent, useCosmeticsStore } from '@/features/cosmetics/store.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
-import { eventTitle, formatEventDates, type CosmeticEvent } from '@/features/cosmetics/api.ts'
+import { eventAwardedItems, eventTitle, formatEventDates, type CosmeticEvent } from '@/features/cosmetics/api.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import '@/features/cosmetics/cosmetics.css'
 
 const FILTERS = ['all', 'available', 'upcoming', 'owned', 'ended'] as const
 type Filter = typeof FILTERS[number]
 function matches(event: CosmeticEvent, filter: Filter) {
+  if (event.hideAfterClaim && event.claimedAt && filter !== 'owned') return false
   return filter === 'all' || (filter === 'owned' ? !!event.claimedAt : filter === 'available' ? event.state === 'active' && !event.claimedAt : filter === 'upcoming' ? event.state === 'scheduled' : event.state === 'ended' && !event.claimedAt)
 }
 const priority = (event: CosmeticEvent) => event.state === 'active' && !event.claimedAt ? 0 : event.state === 'scheduled' ? 1 : event.claimedAt ? 2 : 3
@@ -36,11 +37,11 @@ export function EventsPage() {
 
 function CollectionEvent({ event, onCustomize }: { event: CosmeticEvent; onCustomize: (slug?: string) => void }) {
   const { t, i18n } = useTranslation(), dates = formatEventDates(event, i18n.language)
-  const awarded = (item: CosmeticEvent['items'][number]) => !event.claimedAt || item.selectionMode === 'included' || Object.values(event.choices).includes(item.id)
-  const portrait = event.items.find(i => i.kind === 'avatar' && awarded(i)), banner = event.items.find(i => i.kind === 'banner' && awarded(i))
+  const items = event.claimedAt ? eventAwardedItems(event) : event.items
+  const portrait = items.find(i => i.kind === 'avatar'), banner = items.find(i => i.kind === 'banner')
   return <article className="cosmetic-event-card">
     {banner && <button type="button" className="cosmetic-event-art" aria-label={t('events_preview_named', { name: eventTitle(event, i18n.language) })} onClick={() => openCosmeticEvent(event.slug)}><img className="cosmetic-event-banner" src={banner.assetPath} alt="" width={1920} height={640} loading="lazy" /></button>}
-    <div><h2>{eventTitle(event, i18n.language)}</h2><p>{t(event.claimedAt ? 'cosmetic_collected' : `cosmetic_${event.state}`)}</p><small>{t('cosmetic_drop_window', dates)}</small>
+    <div><h2>{eventTitle(event, i18n.language)}</h2><p>{t(event.claimedAt ? 'cosmetic_collected' : `cosmetic_${event.state}`)}</p><small>{event.endsAt ? t('cosmetic_drop_window', dates) : t('cosmetic_drop_permanent')}</small>
       <button type="button" className="account-button" onClick={() => event.claimedAt ? onCustomize(portrait?.appearanceSlug ?? undefined) : openCosmeticEvent(event.slug)}>{t(event.claimedAt ? 'cosmetic_customize' : event.state === 'active' ? 'cosmetic_claim_short' : 'cosmetic_preview')}<ArrowRight size={15} aria-hidden="true" /></button>
     </div>
   </article>

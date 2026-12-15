@@ -9,6 +9,11 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.54', date: '2026-12-14', notes: [
+    'Choose your main is a permanent event in Events: pick one complete class portrait, banner and frame set, once per account, with no initial popup. Seventeen classes have new divine artwork and bespoke frames; Forgelance, Huppermage and Bellaphone remain in an information-only On hold section',
+    'Preview every portrait, banner and equipped frame before confirming your choice. Admins can configure permanent campaigns, complete reward sets and options on hold; existing seasonal claims and rewards are preserved',
+    "Iop's divine portrait now has the canonical full red face and its two upper eyes, with no second human face underneath. Earlier Iop and Cra variants, exact prompts and individual review observations are preserved",
+  ] },
   { version: '0.4.53', date: '2026-12-14', notes: [
     "Forty new profile portraits add the tenth face and hairstyle for all 20 classes, male and female, bringing the gallery to 400. Preview this batch under New; earlier portraits remain available. Bellaphone now has all ten faces for both genders",
     "The tenth female Steamer portrait has a corrected right hand: both crossed gloves show four long fingers over the opposite arm, with the thumbs behind. Its original artwork and edit prompt are preserved",

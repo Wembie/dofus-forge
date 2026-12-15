@@ -32,7 +32,7 @@ describe.each(collections)('published artwork collection $name', ({ campaign, it
       slug: campaign.slug, title_i18n: campaign.title, description_i18n: campaign.description,
       starts_at: campaign.starts_at, ends_at: campaign.ends_at, server_now: campaign.starts_at,
       state: 'active', popup_mode: campaign.popup_mode, claimed_at: null, choices: {},
-      groups: campaign.groups.map(group => ({ ...group, title_i18n: group.title })),
+      groups: campaign.groups.map(group => ({ ...group, title_i18n: group.title, bundles: group.bundles?.map(bundle => ({ ...bundle, title_i18n: bundle.title, description_i18n: bundle.description })) })),
       items: items.map(item => {
         const group = campaign.groups.find(group => group.items.includes(String(item.id)))!
         return { ...item, owned: false, group_slug: group.slug, selection_mode: group.mode === 'all' ? 'included' : 'choice' }
@@ -49,17 +49,19 @@ describe.each(collections)('published artwork collection $name', ({ campaign, it
   it('ships each registered file and preserves its exact prompt, first generation and review', () => {
     const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8')) as {
       artwork: { asset: string; sha256: string; prompt: string; generationNumber: number; visualReview: { nativeInspected: boolean; circularCropInspected: boolean; desktopCropInspected: boolean; mobileCropInspected: boolean } }[]
-      frame: { asset: string; sha256: string }
+      frame?: { asset: string; sha256: string }
+      assets?: { kind: string; asset: string; sha256: string; prompt?: string; generationAttempt?: number; anatomyReview?: { fullSizeInspected: boolean; circularCropInspected: boolean; wideCropInspected?: boolean; mobileCropInspected?: boolean } }[]
     }
+    const artwork = manifest.artwork ?? manifest.assets!.filter(record => record.kind !== 'frame').map(record => ({ ...record, prompt: record.prompt!, generationNumber: record.generationAttempt!, visualReview: { nativeInspected: record.anatomyReview!.fullSizeInspected, circularCropInspected: record.anatomyReview!.circularCropInspected, desktopCropInspected: record.anatomyReview!.wideCropInspected ?? false, mobileCropInspected: record.anatomyReview!.mobileCropInspected ?? false } }))
     for (const item of items) {
       const file = `public${item.asset_path}`
       expect(existsSync(file), file).toBe(true)
-      const record = item.kind === 'frame' ? manifest.frame : manifest.artwork.find(record => record.asset === file)
+      const record = item.kind === 'frame' ? manifest.assets?.find(record => record.kind === 'frame' && record.asset === file) ?? manifest.frame : artwork.find(record => record.asset === file)
       expect(record?.asset).toBe(file)
       expect(createHash('sha256').update(readFileSync(file)).digest('hex')).toBe(record?.sha256)
     }
-    expect(new Set(manifest.artwork.map(record => record.sha256)).size).toBe(manifest.artwork.length)
-    for (const record of manifest.artwork) {
+    expect(new Set(artwork.map(record => record.sha256)).size).toBe(artwork.length)
+    for (const record of artwork) {
       expect(record.prompt.length).toBeGreaterThan(400)
       expect(record.generationNumber).toBe(1)
       expect(record.visualReview.nativeInspected).toBe(true)

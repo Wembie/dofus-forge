@@ -17,6 +17,18 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 describe('public event destination', () => {
+  it('keeps permanent invitations available until claimed and then only in the owned collection', () => {
+    const permanent = { ...event('Choose your main', 'active'), endsAt: null, popupMode: 'none' as const, hideAfterClaim: true }
+    useCosmeticsStore.setState({ events: [permanent] })
+    const view = render(<MemoryRouter><EventsPage /></MemoryRouter>)
+    expect(screen.getByRole('heading', { name: 'Choose your main' })).toBeTruthy()
+    expect(screen.getByText('cosmetic_drop_permanent')).toBeTruthy()
+    useCosmeticsStore.setState({ events: [{ ...permanent, claimedAt: '2026-12-24Z' }] })
+    view.rerender(<MemoryRouter><EventsPage /></MemoryRouter>)
+    expect(screen.queryByRole('heading', { name: 'Choose your main' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /events_filter_owned/ }))
+    expect(screen.getByRole('heading', { name: 'Choose your main' })).toBeTruthy()
+  })
   it('lists events separately from profile settings and filters the collection', () => {
     render(<MemoryRouter><EventsPage /></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Available reward' })).toBeTruthy()

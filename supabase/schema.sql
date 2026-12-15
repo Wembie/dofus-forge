@@ -3738,3 +3738,500 @@ insert into public.profile_avatar_catalog (path) values
 on conflict (path) do nothing;
 
 commit;
+
+begin;
+
+alter table public.cosmetic_events alter column ends_at drop not null;
+alter table public.cosmetic_events add column hide_after_claim boolean not null default false;
+
+create or replace function public.cosmetic_event_state(p_start timestamptz,p_end timestamptz,p_now timestamptz)
+returns text language sql immutable set search_path=public as $$
+ select case when p_now<p_start then 'scheduled' when p_end is null or p_now<p_end then 'active' else 'ended' end;
+$$;
+
+create or replace function public.get_cosmetic_events() returns jsonb
+language sql volatile security definer set search_path=public as $$
+ with clock as materialized(select clock_timestamp() as server_now)
+ select coalesce(jsonb_agg(jsonb_build_object('slug',e.slug,'title_key',e.title_key,'title_i18n',e.title_i18n,
+ 'description_i18n',e.description_i18n,'starts_at',e.starts_at,'ends_at',e.ends_at,'server_now',clock.server_now,
+ 'state',cosmetic_event_state(e.starts_at,e.ends_at,clock.server_now),'popup_mode',e.popup_mode,'hide_after_claim',e.hide_after_claim,
+ 'claimed_at',c.claimed_at,'choices',coalesce(c.choices,'{}'),
+ 'groups',(select coalesce(jsonb_agg(jsonb_build_object('slug',g.slug,'title_i18n',g.title_i18n,'mode',g.mode) order by g.sort_order,g.slug),'[]') from cosmetic_reward_groups g where g.event_slug=e.slug),
+ 'items',(select coalesce(jsonb_agg(jsonb_build_object('id',i.id,'kind',i.kind,'appearance_slug',i.appearance_slug,
+ 'asset_path',i.asset_path,'name_i18n',i.name_i18n,'frame_outset',i.frame_outset,'group_slug',r.group_slug,
+ 'selection_mode',case g.mode when 'all' then 'included' else 'choice' end,
+ 'owned',exists(select 1 from user_cosmetics u where u.user_id=auth.uid() and u.cosmetic_id=i.id)) order by g.sort_order,i.id),'[]')
+ from cosmetic_event_rewards r join cosmetic_items i on i.id=r.cosmetic_id join cosmetic_reward_groups g on g.event_slug=r.event_slug and g.slug=r.group_slug where r.event_slug=e.slug)
+ ) order by e.starts_at,e.slug),'[]') from cosmetic_events e cross join clock
+ left join cosmetic_claims c on c.event_slug=e.slug and c.user_id=auth.uid()
+ where (e.enabled and e.status='published' and (e.audience='everyone' or exists(select 1 from cosmetic_event_recipients a where a.event_slug=e.slug and a.user_id=auth.uid()))) or c.user_id is not null;
+$$;
+
+create or replace function public.admin_save_cosmetic_event(p_document jsonb) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare v_actor uuid:=require_cosmetic_admin();v_old cosmetic_events;v_slug text:=p_document->>'slug';v_group jsonb;v_index integer:=0;v_item text;
+ v_old_rules jsonb;v_new_rules jsonb;v_start timestamptz;v_end timestamptz;v_exists boolean;
+begin
+ if v_slug is null or v_slug!~'^[a-z][a-z0-9_]{0,59}$' or not cosmetic_localized_valid(p_document->'title',120,true)
+ or not cosmetic_localized_valid(p_document->'description',2000,false) or coalesce(p_document->>'status','') not in ('draft','published','paused','archived')
+ or coalesce(p_document->>'popup_mode','') not in ('auto','manual','none') or coalesce(p_document->>'audience','') not in ('everyone','selected') then raise exception 'COSMETIC_EVENT_INVALID';end if;
+ v_start:=(p_document->>'starts_at')::timestamptz;v_end:=(p_document->>'ends_at')::timestamptz;
+ if v_start is null or not isfinite(v_start) or (v_end is not null and (not isfinite(v_end) or v_end<=v_start)) then raise exception 'COSMETIC_EVENT_INVALID';end if;
+ if jsonb_typeof(p_document->'groups') is distinct from 'array' or jsonb_array_length(p_document->'groups')>12
+ or (p_document->>'status'='published' and jsonb_array_length(p_document->'groups')=0) then raise exception 'COSMETIC_GROUPS_INVALID';end if;
+ for v_group in select value from jsonb_array_elements(p_document->'groups') loop
+  if coalesce(v_group->>'slug','')!~'^[a-z][a-z0-9_]{0,59}$' or coalesce(v_group->>'mode','') not in ('one','all') or not cosmetic_localized_valid(v_group->'title',120,true)
+   or jsonb_typeof(v_group->'items') is distinct from 'array' or jsonb_array_length(v_group->'items') not between 1 and 100 then raise exception 'COSMETIC_GROUPS_INVALID';end if;
+  if exists(select 1 from jsonb_array_elements(v_group->'items') x where jsonb_typeof(x)<>'string' or not exists(select 1 from cosmetic_items where id=(x#>>'{}'))) then raise exception 'COSMETIC_ITEM_INVALID';end if;
+ end loop;
+ if (select count(*) from jsonb_array_elements(p_document->'groups')g)<>(select count(distinct g->>'slug')from jsonb_array_elements(p_document->'groups')g)
+ or (select count(*) from jsonb_array_elements(p_document->'groups')g cross join lateral jsonb_array_elements_text(g->'items')i)<>(select count(distinct i) from jsonb_array_elements(p_document->'groups')g cross join lateral jsonb_array_elements_text(g->'items')i)
+ then raise exception 'COSMETIC_GROUPS_INVALID';end if;
+ if jsonb_typeof(p_document->'recipients') is distinct from 'array' or jsonb_array_length(p_document->'recipients')>500
+ or (p_document->>'audience'='selected' and p_document->>'status'='published' and jsonb_array_length(p_document->'recipients')=0)
+ then raise exception 'COSMETIC_RECIPIENTS_INVALID';end if;
+ if exists(select 1 from jsonb_array_elements_text(p_document->'recipients')r where not exists(select 1 from profiles where id=r::uuid)) then raise exception 'COSMETIC_RECIPIENTS_INVALID';end if;
+ perform pg_advisory_xact_lock(hashtextextended('cosmetic_event:'||v_slug,0));
+ select * into v_old from cosmetic_events where slug=v_slug for update;v_exists:=found;
+ if v_exists and v_old.revision<>coalesce((p_document->>'revision')::integer,0) then raise exception 'COSMETIC_EVENT_CONFLICT';end if;
+ if not v_exists and coalesce((p_document->>'revision')::integer,0)<>0 then raise exception 'COSMETIC_EVENT_CONFLICT';end if;
+ select coalesce(jsonb_agg(jsonb_build_object('slug',g.slug,'mode',g.mode,'items',(select jsonb_agg(r.cosmetic_id order by r.cosmetic_id)from cosmetic_event_rewards r where r.event_slug=g.event_slug and r.group_slug=g.slug))order by g.slug),'[]')into v_old_rules from cosmetic_reward_groups g where g.event_slug=v_slug;
+ select coalesce(jsonb_agg(jsonb_build_object('slug',g->>'slug','mode',g->>'mode','items',(select jsonb_agg(i order by i)from jsonb_array_elements_text(g->'items')i))order by g->>'slug'),'[]')into v_new_rules from jsonb_array_elements(p_document->'groups')g;
+ if v_exists and v_old_rules<>v_new_rules and exists(select 1 from cosmetic_claims where event_slug=v_slug) then raise exception 'COSMETIC_EVENT_RULES_LOCKED';end if;
+ insert into cosmetic_events(slug,title_key,title_i18n,description_i18n,starts_at,ends_at,status,popup_mode,audience,enabled,hide_after_claim)
+ values(v_slug,'',p_document->'title',p_document->'description',v_start,v_end,p_document->>'status',p_document->>'popup_mode',p_document->>'audience',true,coalesce((p_document->>'hide_after_claim')::boolean,false))
+ on conflict(slug)do update set title_i18n=excluded.title_i18n,description_i18n=excluded.description_i18n,starts_at=excluded.starts_at,ends_at=excluded.ends_at,hide_after_claim=excluded.hide_after_claim,status=excluded.status,popup_mode=excluded.popup_mode,audience=excluded.audience,enabled=true,revision=cosmetic_events.revision+1,updated_at=clock_timestamp();
+ if v_old_rules is distinct from v_new_rules then
+  delete from cosmetic_event_rewards where event_slug=v_slug;
+  delete from cosmetic_reward_groups where event_slug=v_slug;
+ end if;
+ for v_group in select value from jsonb_array_elements(p_document->'groups')loop
+  insert into cosmetic_reward_groups(event_slug,slug,title_i18n,mode,sort_order)values(v_slug,v_group->>'slug',v_group->'title',v_group->>'mode',v_index)
+  on conflict(event_slug,slug)do update set title_i18n=excluded.title_i18n,sort_order=excluded.sort_order;
+  for v_item in select value from jsonb_array_elements_text(v_group->'items')loop
+   insert into cosmetic_event_rewards(event_slug,cosmetic_id,group_slug,selection_mode)values(v_slug,v_item,v_group->>'slug',case when v_group->>'mode'='all' then 'included' else 'choice' end)on conflict do nothing;
+  end loop;v_index:=v_index+1;
+ end loop;
+ delete from cosmetic_event_recipients where event_slug=v_slug;
+ insert into cosmetic_event_recipients(event_slug,user_id)select v_slug,value::uuid from jsonb_array_elements_text(p_document->'recipients')on conflict do nothing;
+ insert into cosmetic_admin_history(actor_id,action,event_slug,details)values(v_actor,case when v_exists then 'event_updated' else 'event_created' end,v_slug,jsonb_build_object('before',to_jsonb(v_old),'after',p_document));
+ return jsonb_build_object('slug',v_slug,'revision',(select revision from cosmetic_events where slug=v_slug));
+end; $$;
+revoke all on function public.admin_save_cosmetic_event(jsonb) from public,anon;
+grant execute on function public.admin_save_cosmetic_event(jsonb) to authenticated;
+
+
+notify pgrst,'reload schema';
+commit;
+
+begin;
+
+alter table public.cosmetic_reward_groups drop constraint cosmetic_reward_groups_mode_check;
+alter table public.cosmetic_reward_groups add constraint cosmetic_reward_groups_mode_check check(mode in ('one','all','bundle'));
+alter table public.cosmetic_event_rewards add constraint cosmetic_event_rewards_group_item_unique unique(event_slug,group_slug,cosmetic_id);
+
+create table public.cosmetic_reward_bundles (
+ event_slug text not null,group_slug text not null,slug text not null check(slug ~ '^[a-z][a-z0-9_]{0,59}$'),
+ title_i18n jsonb not null default '{}',description_i18n jsonb not null default '{}',available boolean not null default true,sort_order integer not null default 0,
+ primary key(event_slug,group_slug,slug),
+ foreign key(event_slug,group_slug) references public.cosmetic_reward_groups(event_slug,slug) on delete cascade
+);
+grant select on public.cosmetic_reward_bundles to anon,authenticated,service_role;
+create table public.cosmetic_bundle_items (
+ event_slug text not null,group_slug text not null,bundle_slug text not null,cosmetic_id text not null,
+ primary key(event_slug,group_slug,bundle_slug,cosmetic_id),
+ foreign key(event_slug,group_slug,bundle_slug) references public.cosmetic_reward_bundles(event_slug,group_slug,slug) on delete cascade,
+ foreign key(event_slug,group_slug,cosmetic_id) references public.cosmetic_event_rewards(event_slug,group_slug,cosmetic_id) on delete cascade
+);
+grant select on public.cosmetic_bundle_items to anon,authenticated,service_role;
+alter table public.cosmetic_reward_bundles enable row level security;
+alter table public.cosmetic_bundle_items enable row level security;
+revoke all on public.cosmetic_reward_bundles,public.cosmetic_bundle_items from public,anon,authenticated;
+grant all on public.cosmetic_reward_bundles,public.cosmetic_bundle_items to service_role;
+grant select on public.cosmetic_reward_bundles,public.cosmetic_bundle_items to anon,authenticated;
+create or replace function public.cosmetic_bundle_visible(p_event text) returns boolean
+language sql stable security definer set search_path=public as $$
+ select exists(select 1 from cosmetic_events e where e.slug=p_event and e.enabled and e.status='published'
+ and(e.audience='everyone' or exists(select 1 from cosmetic_event_recipients r where r.event_slug=e.slug and r.user_id=auth.uid())));
+$$;
+revoke all on function public.cosmetic_bundle_visible(text) from public;
+grant execute on function public.cosmetic_bundle_visible(text) to anon,authenticated;
+drop policy if exists "published bundle choices" on public.cosmetic_reward_bundles;
+create policy "published bundle choices" on public.cosmetic_reward_bundles for select using(public.cosmetic_bundle_visible(event_slug));
+drop policy if exists "published bundle members" on public.cosmetic_bundle_items;
+create policy "published bundle members" on public.cosmetic_bundle_items for select using(exists(
+ select 1 from public.cosmetic_reward_bundles b where b.event_slug=cosmetic_bundle_items.event_slug and b.group_slug=cosmetic_bundle_items.group_slug and b.slug=cosmetic_bundle_items.bundle_slug));
+create function public.cosmetic_bundles_json(p_event text,p_group text) returns jsonb
+language sql stable set search_path=public as $$
+ select coalesce(jsonb_agg(jsonb_build_object('slug',b.slug,'title_i18n',b.title_i18n,'description_i18n',b.description_i18n,'available',b.available,'items',
+ coalesce((select jsonb_agg(i.cosmetic_id order by i.cosmetic_id)from cosmetic_bundle_items i where i.event_slug=b.event_slug and i.group_slug=b.group_slug and i.bundle_slug=b.slug),'[]')) order by b.sort_order,b.slug),'[]')
+ from cosmetic_reward_bundles b where b.event_slug=p_event and b.group_slug=p_group;
+$$;
+revoke all on function public.cosmetic_bundles_json(text,text) from public,anon,authenticated;
+create function public.cosmetic_bundle_rules(p_bundles jsonb) returns jsonb
+language sql immutable set search_path=public as $$
+ select coalesce(jsonb_agg(jsonb_build_object('slug',b->>'slug','available',coalesce((b->>'available')::boolean,true),'items',(select jsonb_agg(i order by i) from jsonb_array_elements_text(b->'items')i))order by b->>'slug'),'[]')
+ from jsonb_array_elements(coalesce(p_bundles,'[]'))b;
+$$;
+revoke all on function public.cosmetic_bundle_rules(jsonb) from public,anon,authenticated;
+
+create or replace function public.get_cosmetic_events() returns jsonb
+language sql volatile security definer set search_path=public as $$
+ with clock as materialized(select clock_timestamp() as server_now)
+ select coalesce(jsonb_agg(jsonb_build_object('slug',e.slug,'title_key',e.title_key,'title_i18n',e.title_i18n,
+ 'description_i18n',e.description_i18n,'starts_at',e.starts_at,'ends_at',e.ends_at,'server_now',clock.server_now,
+ 'state',cosmetic_event_state(e.starts_at,e.ends_at,clock.server_now),'popup_mode',e.popup_mode,'hide_after_claim',e.hide_after_claim,
+ 'claimed_at',c.claimed_at,'choices',coalesce(c.choices,'{}'),
+ 'groups',(select coalesce(jsonb_agg(jsonb_build_object('slug',g.slug,'title_i18n',g.title_i18n,'mode',g.mode,'bundles',cosmetic_bundles_json(e.slug,g.slug)) order by g.sort_order,g.slug),'[]') from cosmetic_reward_groups g where g.event_slug=e.slug),
+ 'items',(select coalesce(jsonb_agg(jsonb_build_object('id',i.id,'kind',i.kind,'appearance_slug',i.appearance_slug,
+ 'asset_path',i.asset_path,'name_i18n',i.name_i18n,'frame_outset',i.frame_outset,'group_slug',r.group_slug,
+ 'selection_mode',case g.mode when 'all' then 'included' else 'choice' end,
+ 'owned',exists(select 1 from user_cosmetics u where u.user_id=auth.uid() and u.cosmetic_id=i.id)) order by g.sort_order,i.id),'[]')
+ from cosmetic_event_rewards r join cosmetic_items i on i.id=r.cosmetic_id join cosmetic_reward_groups g on g.event_slug=r.event_slug and g.slug=r.group_slug where r.event_slug=e.slug)
+ ) order by e.starts_at,e.slug),'[]') from cosmetic_events e cross join clock
+ left join cosmetic_claims c on c.event_slug=e.slug and c.user_id=auth.uid()
+ where (e.enabled and e.status='published' and (e.audience='everyone' or exists(select 1 from cosmetic_event_recipients a where a.event_slug=e.slug and a.user_id=auth.uid()))) or c.user_id is not null;
+$$;
+
+create or replace function public.claim_cosmetic_event(p_event_slug text,p_choices jsonb default '{}') returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare v_user uuid:=auth.uid();v_event cosmetic_events;v_claim cosmetic_claims;v_now timestamptz;v_inserted boolean;
+begin
+ if v_user is null then raise exception 'NOT_AUTHENTICATED';end if;
+ select * into v_event from cosmetic_events where slug=p_event_slug for share;
+ if not found then raise exception 'COSMETIC_EVENT_NOT_FOUND';end if;
+ select * into v_claim from cosmetic_claims where user_id=v_user and event_slug=p_event_slug;
+ if found then return jsonb_build_object('event_slug',p_event_slug,'claimed_at',v_claim.claimed_at,'choices',v_claim.choices,'already_claimed',true);end if;
+ v_now:=clock_timestamp();
+ if not v_event.enabled or v_event.status<>'published' or cosmetic_event_state(v_event.starts_at,v_event.ends_at,v_now)<>'active'
+  or (v_event.audience='selected' and not exists(select 1 from cosmetic_event_recipients where event_slug=p_event_slug and user_id=v_user)) then raise exception 'COSMETIC_EVENT_UNAVAILABLE';end if;
+ if not exists(select 1 from cosmetic_event_rewards where event_slug=p_event_slug) then raise exception 'COSMETIC_EVENT_EMPTY';end if;
+ if p_choices is null or jsonb_typeof(p_choices)<>'object' then raise exception 'COSMETIC_CHOICES_INVALID';end if;
+ if exists(select 1 from jsonb_each(p_choices) c where jsonb_typeof(c.value)<>'string' or not exists(
+  select 1 from cosmetic_event_rewards r join cosmetic_reward_groups g on g.event_slug=r.event_slug and g.slug=r.group_slug
+  where r.event_slug=p_event_slug and g.slug=c.key and ((g.mode='one' and r.cosmetic_id=(c.value#>>'{}')) or (g.mode='bundle' and exists(select 1 from cosmetic_reward_bundles b where b.event_slug=g.event_slug and b.group_slug=g.slug and b.available and b.slug=(c.value#>>'{}'))))))
+  or exists(select 1 from cosmetic_reward_groups g where g.event_slug=p_event_slug and g.mode in ('one','bundle') and not(p_choices?g.slug)) then raise exception 'COSMETIC_CHOICES_INVALID';end if;
+ insert into cosmetic_claims(user_id,event_slug,claimed_at,choices) values(v_user,p_event_slug,v_now,p_choices)
+ on conflict(user_id,event_slug) do nothing returning * into v_claim;v_inserted:=found;
+ if v_inserted then
+  insert into user_cosmetics(user_id,cosmetic_id,event_slug,acquired_at)
+  select v_user,r.cosmetic_id,p_event_slug,v_claim.claimed_at from cosmetic_event_rewards r
+  join cosmetic_reward_groups g on g.event_slug=r.event_slug and g.slug=r.group_slug
+  where r.event_slug=p_event_slug and (g.mode='all' or (g.mode='one' and r.cosmetic_id=(p_choices->>g.slug)) or (g.mode='bundle' and exists(select 1 from cosmetic_bundle_items b where b.event_slug=r.event_slug and b.group_slug=r.group_slug and b.bundle_slug=(p_choices->>g.slug) and b.cosmetic_id=r.cosmetic_id))) on conflict(user_id,cosmetic_id) do nothing;
+ else select * into v_claim from cosmetic_claims where user_id=v_user and event_slug=p_event_slug;end if;
+ return jsonb_build_object('event_slug',p_event_slug,'claimed_at',v_claim.claimed_at,'choices',v_claim.choices,'already_claimed',not v_inserted);
+end; $$;
+
+create or replace function public.admin_cosmetic_workspace() returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+ perform require_cosmetic_admin();
+ return jsonb_build_object('items',cosmetic_catalog_json(),
+ 'events',(select coalesce(jsonb_agg(to_jsonb(e)||jsonb_build_object('claim_count',(select count(*) from cosmetic_claims c where c.event_slug=e.slug),
+ 'recipient_users',(select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'username',p.username)),'[]') from cosmetic_event_recipients a join profiles p on p.id=a.user_id where a.event_slug=e.slug),
+ 'recipients',(select coalesce(jsonb_agg(a.user_id),'[]') from cosmetic_event_recipients a where a.event_slug=e.slug),
+ 'groups',(select coalesce(jsonb_agg(to_jsonb(g)||jsonb_build_object('bundles',cosmetic_bundles_json(e.slug,g.slug),'items',(select coalesce(jsonb_agg(r.cosmetic_id order by r.cosmetic_id),'[]') from cosmetic_event_rewards r where r.event_slug=g.event_slug and r.group_slug=g.slug)) order by g.sort_order,g.slug),'[]') from cosmetic_reward_groups g where g.event_slug=e.slug)) order by e.updated_at desc),'[]') from cosmetic_events e),
+ 'history',(select coalesce(jsonb_agg(row_to_json(h)),'[]') from(select a.*,p.username as target_username,q.username as actor_username from cosmetic_admin_history a left join profiles p on p.id=a.target_user_id left join profiles q on q.id=a.actor_id order by a.created_at desc limit 100)h));
+end; $$;
+revoke all on function public.admin_cosmetic_workspace() from public,anon;
+grant execute on function public.admin_cosmetic_workspace() to authenticated;
+
+create or replace function public.admin_save_cosmetic_event(p_document jsonb) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare v_actor uuid:=require_cosmetic_admin();v_old cosmetic_events;v_slug text:=p_document->>'slug';v_group jsonb;v_index integer:=0;v_item text;
+ v_old_rules jsonb;v_new_rules jsonb;v_start timestamptz;v_end timestamptz;v_exists boolean;v_bundle jsonb;v_bundle_index integer;
+begin
+ if v_slug is null or v_slug!~'^[a-z][a-z0-9_]{0,59}$' or not cosmetic_localized_valid(p_document->'title',120,true)
+ or not cosmetic_localized_valid(p_document->'description',2000,false) or coalesce(p_document->>'status','') not in ('draft','published','paused','archived')
+ or coalesce(p_document->>'popup_mode','') not in ('auto','manual','none') or coalesce(p_document->>'audience','') not in ('everyone','selected') then raise exception 'COSMETIC_EVENT_INVALID';end if;
+ v_start:=(p_document->>'starts_at')::timestamptz;v_end:=(p_document->>'ends_at')::timestamptz;
+ if v_start is null or not isfinite(v_start) or (v_end is not null and (not isfinite(v_end) or v_end<=v_start)) then raise exception 'COSMETIC_EVENT_INVALID';end if;
+ if jsonb_typeof(p_document->'groups') is distinct from 'array' or jsonb_array_length(p_document->'groups')>12
+ or (p_document->>'status'='published' and jsonb_array_length(p_document->'groups')=0) then raise exception 'COSMETIC_GROUPS_INVALID';end if;
+ for v_group in select value from jsonb_array_elements(p_document->'groups') loop
+  if coalesce(v_group->>'slug','')!~'^[a-z][a-z0-9_]{0,59}$' or coalesce(v_group->>'mode','') not in ('one','all','bundle') or not cosmetic_localized_valid(v_group->'title',120,true)
+   or jsonb_typeof(v_group->'items') is distinct from 'array' or jsonb_array_length(v_group->'items') not between 1 and 100 then raise exception 'COSMETIC_GROUPS_INVALID';end if;
+  if exists(select 1 from jsonb_array_elements(v_group->'items') x where jsonb_typeof(x)<>'string' or not exists(select 1 from cosmetic_items where id=(x#>>'{}'))) then raise exception 'COSMETIC_ITEM_INVALID';end if;
+ end loop;
+ if (select count(*) from jsonb_array_elements(p_document->'groups')g)<>(select count(distinct g->>'slug')from jsonb_array_elements(p_document->'groups')g)
+ or (select count(*) from jsonb_array_elements(p_document->'groups')g cross join lateral jsonb_array_elements_text(g->'items')i)<>(select count(distinct i) from jsonb_array_elements(p_document->'groups')g cross join lateral jsonb_array_elements_text(g->'items')i)
+ then raise exception 'COSMETIC_GROUPS_INVALID';end if;
+ if jsonb_typeof(p_document->'recipients') is distinct from 'array' or jsonb_array_length(p_document->'recipients')>500
+ or (p_document->>'audience'='selected' and p_document->>'status'='published' and jsonb_array_length(p_document->'recipients')=0)
+ then raise exception 'COSMETIC_RECIPIENTS_INVALID';end if;
+ if exists(select 1 from jsonb_array_elements_text(p_document->'recipients')r where not exists(select 1 from profiles where id=r::uuid)) then raise exception 'COSMETIC_RECIPIENTS_INVALID';end if;
+ for v_group in select value from jsonb_array_elements(p_document->'groups') loop
+  if v_group->>'mode'='bundle' then
+   if jsonb_typeof(v_group->'bundles') is distinct from 'array' or jsonb_array_length(v_group->'bundles') not between 1 and 100 then raise exception 'COSMETIC_BUNDLES_INVALID';end if;
+   if (select count(*) from jsonb_array_elements(v_group->'bundles'))<>(select count(distinct b->>'slug') from jsonb_array_elements(v_group->'bundles')b) then raise exception 'COSMETIC_BUNDLES_INVALID';end if;
+   for v_bundle in select value from jsonb_array_elements(v_group->'bundles') loop
+    if coalesce(v_bundle->>'slug','')!~'^[a-z][a-z0-9_]{0,59}$' or not cosmetic_localized_valid(v_bundle->'title',120,true)
+     or not cosmetic_localized_valid(coalesce(v_bundle->'description','{}'),500,false)
+     or (v_bundle?'available' and jsonb_typeof(v_bundle->'available') is distinct from 'boolean')
+     or jsonb_typeof(v_bundle->'items') is distinct from 'array' then raise exception 'COSMETIC_BUNDLES_INVALID';end if;
+    if (coalesce((v_bundle->>'available')::boolean,true) and jsonb_array_length(v_bundle->'items') not between 1 and 100)
+     or (not coalesce((v_bundle->>'available')::boolean,true) and jsonb_array_length(v_bundle->'items')<>0)
+     or exists(select 1 from jsonb_array_elements(v_bundle->'items')i where jsonb_typeof(i)<>'string' or not((v_group->'items')?(i#>>'{}')))
+     or (select count(*)from jsonb_array_elements(v_bundle->'items'))<>(select count(distinct i)from jsonb_array_elements(v_bundle->'items')i)
+     then raise exception 'COSMETIC_BUNDLES_INVALID';end if;
+   end loop;
+   if not exists(select 1 from jsonb_array_elements(v_group->'bundles')b where coalesce((b->>'available')::boolean,true))
+    or exists(select 1 from jsonb_array_elements_text(v_group->'items')i where not exists(select 1 from jsonb_array_elements(v_group->'bundles')b where coalesce((b->>'available')::boolean,true) and (b->'items')?i)) then raise exception 'COSMETIC_BUNDLES_INVALID';end if;
+  elsif jsonb_array_length(coalesce(v_group->'bundles','[]'))<>0 then raise exception 'COSMETIC_BUNDLES_INVALID';end if;
+ end loop;
+ perform pg_advisory_xact_lock(hashtextextended('cosmetic_event:'||v_slug,0));
+ select * into v_old from cosmetic_events where slug=v_slug for update;v_exists:=found;
+ if v_exists and v_old.revision<>coalesce((p_document->>'revision')::integer,0) then raise exception 'COSMETIC_EVENT_CONFLICT';end if;
+ if not v_exists and coalesce((p_document->>'revision')::integer,0)<>0 then raise exception 'COSMETIC_EVENT_CONFLICT';end if;
+ select coalesce(jsonb_agg(jsonb_build_object('slug',g.slug,'mode',g.mode,'bundles',cosmetic_bundle_rules(cosmetic_bundles_json(v_slug,g.slug)),'items',(select jsonb_agg(r.cosmetic_id order by r.cosmetic_id)from cosmetic_event_rewards r where r.event_slug=g.event_slug and r.group_slug=g.slug))order by g.slug),'[]')into v_old_rules from cosmetic_reward_groups g where g.event_slug=v_slug;
+ select coalesce(jsonb_agg(jsonb_build_object('slug',g->>'slug','mode',g->>'mode','bundles',cosmetic_bundle_rules(g->'bundles'),'items',(select jsonb_agg(i order by i)from jsonb_array_elements_text(g->'items')i))order by g->>'slug'),'[]')into v_new_rules from jsonb_array_elements(p_document->'groups')g;
+ if v_exists and v_old_rules<>v_new_rules and exists(select 1 from cosmetic_claims where event_slug=v_slug) then raise exception 'COSMETIC_EVENT_RULES_LOCKED';end if;
+ insert into cosmetic_events(slug,title_key,title_i18n,description_i18n,starts_at,ends_at,status,popup_mode,audience,enabled,hide_after_claim)
+ values(v_slug,'',p_document->'title',p_document->'description',v_start,v_end,p_document->>'status',p_document->>'popup_mode',p_document->>'audience',true,coalesce((p_document->>'hide_after_claim')::boolean,false))
+ on conflict(slug)do update set title_i18n=excluded.title_i18n,description_i18n=excluded.description_i18n,starts_at=excluded.starts_at,ends_at=excluded.ends_at,hide_after_claim=excluded.hide_after_claim,status=excluded.status,popup_mode=excluded.popup_mode,audience=excluded.audience,enabled=true,revision=cosmetic_events.revision+1,updated_at=clock_timestamp();
+ if v_old_rules is distinct from v_new_rules then
+  delete from cosmetic_event_rewards where event_slug=v_slug;
+  delete from cosmetic_reward_groups where event_slug=v_slug;
+ end if;
+ for v_group in select value from jsonb_array_elements(p_document->'groups')loop
+  insert into cosmetic_reward_groups(event_slug,slug,title_i18n,mode,sort_order)values(v_slug,v_group->>'slug',v_group->'title',v_group->>'mode',v_index)
+  on conflict(event_slug,slug)do update set title_i18n=excluded.title_i18n,sort_order=excluded.sort_order;
+  for v_item in select value from jsonb_array_elements_text(v_group->'items')loop
+   insert into cosmetic_event_rewards(event_slug,cosmetic_id,group_slug,selection_mode)values(v_slug,v_item,v_group->>'slug',case when v_group->>'mode'='all' then 'included' else 'choice' end)on conflict do nothing;
+  end loop;
+  v_bundle_index:=0;
+  for v_bundle in select value from jsonb_array_elements(coalesce(v_group->'bundles','[]'))loop
+   insert into cosmetic_reward_bundles(event_slug,group_slug,slug,title_i18n,description_i18n,available,sort_order)values(v_slug,v_group->>'slug',v_bundle->>'slug',v_bundle->'title',coalesce(v_bundle->'description','{}'),coalesce((v_bundle->>'available')::boolean,true),v_bundle_index)
+    on conflict(event_slug,group_slug,slug)do update set title_i18n=excluded.title_i18n,description_i18n=excluded.description_i18n,available=excluded.available,sort_order=excluded.sort_order;
+   insert into cosmetic_bundle_items(event_slug,group_slug,bundle_slug,cosmetic_id)select v_slug,v_group->>'slug',v_bundle->>'slug',i from jsonb_array_elements_text(v_bundle->'items')i on conflict do nothing;
+   v_bundle_index:=v_bundle_index+1;
+  end loop;v_index:=v_index+1;
+ end loop;
+ delete from cosmetic_event_recipients where event_slug=v_slug;
+ insert into cosmetic_event_recipients(event_slug,user_id)select v_slug,value::uuid from jsonb_array_elements_text(p_document->'recipients')on conflict do nothing;
+ insert into cosmetic_admin_history(actor_id,action,event_slug,details)values(v_actor,case when v_exists then 'event_updated' else 'event_created' end,v_slug,jsonb_build_object('before',to_jsonb(v_old),'after',p_document));
+ return jsonb_build_object('slug',v_slug,'revision',(select revision from cosmetic_events where slug=v_slug));
+end; $$;
+revoke all on function public.admin_save_cosmetic_event(jsonb) from public,anon;
+grant execute on function public.admin_save_cosmetic_event(jsonb) to authenticated;
+
+
+
+notify pgrst,'reload schema';
+commit;
+
+-- Permanent, collection-only main-class event. One server-defined complete set per account.
+begin;
+
+insert into public.exclusive_rewards(slug,threshold,sort_order,unlock_source) values
+ ('main_cra',null,100,'event'),
+ ('main_ecaflip',null,101,'event'),
+ ('main_eniripsa',null,102,'event'),
+ ('main_enutrof',null,103,'event'),
+ ('main_eliotrope',null,104,'event'),
+ ('main_feca',null,105,'event'),
+ ('main_foggernaut',null,106,'event'),
+ ('main_iop',null,107,'event'),
+ ('main_masqueraider',null,108,'event'),
+ ('main_osamodas',null,109,'event'),
+ ('main_ouginak',null,110,'event'),
+ ('main_pandawa',null,111,'event'),
+ ('main_rogue',null,112,'event'),
+ ('main_sacrier',null,113,'event'),
+ ('main_sadida',null,114,'event'),
+ ('main_sram',null,115,'event'),
+ ('main_xelor',null,116,'event')
+on conflict(slug)do nothing;
+
+insert into public.cosmetic_items(id,kind,appearance_slug,asset_path,unlock_source,threshold,name_i18n,frame_outset)values
+ ('main_cra_avatar','avatar','main_cra','/avatars/exclusive/v1/main-cra.webp','event',null,'{"es":"Ocra · Divinidad","en":"Cra · Divinity","fr":"Crâ · Divinité","pt":"Cra · Divindade"}'::jsonb,10),
+ ('main_cra_banner','banner','main_cra','/banners/exclusive/v1/main-cra.webp','event',null,'{"es":"Ocra · Santuario","en":"Cra · Sanctuary","fr":"Crâ · Sanctuaire","pt":"Cra · Santuário"}'::jsonb,10),
+ ('main_cra_frame','frame',null,'/frames/v1/frame-main-cra.svg','event',null,'{"es":"Ocra · Marco divino","en":"Cra · Divine frame","fr":"Crâ · Cadre divin","pt":"Cra · Moldura divina"}'::jsonb,10),
+ ('main_ecaflip_avatar','avatar','main_ecaflip','/avatars/exclusive/v1/main-ecaflip.webp','event',null,'{"es":"Zurcarák · Divinidad","en":"Ecaflip · Divinity","fr":"Ecaflip · Divinité","pt":"Ecaflip · Divindade"}'::jsonb,10),
+ ('main_ecaflip_banner','banner','main_ecaflip','/banners/exclusive/v1/main-ecaflip.webp','event',null,'{"es":"Zurcarák · Santuario","en":"Ecaflip · Sanctuary","fr":"Ecaflip · Sanctuaire","pt":"Ecaflip · Santuário"}'::jsonb,10),
+ ('main_ecaflip_frame','frame',null,'/frames/v1/frame-main-ecaflip.svg','event',null,'{"es":"Zurcarák · Marco divino","en":"Ecaflip · Divine frame","fr":"Ecaflip · Cadre divin","pt":"Ecaflip · Moldura divina"}'::jsonb,10),
+ ('main_eniripsa_avatar','avatar','main_eniripsa','/avatars/exclusive/v1/main-eniripsa.webp','event',null,'{"es":"Aniripsa · Divinidad","en":"Eniripsa · Divinity","fr":"Eniripsa · Divinité","pt":"Eniripsa · Divindade"}'::jsonb,10),
+ ('main_eniripsa_banner','banner','main_eniripsa','/banners/exclusive/v1/main-eniripsa.webp','event',null,'{"es":"Aniripsa · Santuario","en":"Eniripsa · Sanctuary","fr":"Eniripsa · Sanctuaire","pt":"Eniripsa · Santuário"}'::jsonb,10),
+ ('main_eniripsa_frame','frame',null,'/frames/v1/frame-main-eniripsa.svg','event',null,'{"es":"Aniripsa · Marco divino","en":"Eniripsa · Divine frame","fr":"Eniripsa · Cadre divin","pt":"Eniripsa · Moldura divina"}'::jsonb,10),
+ ('main_enutrof_avatar','avatar','main_enutrof','/avatars/exclusive/v1/main-enutrof.webp','event',null,'{"es":"Anutrof · Divinidad","en":"Enutrof · Divinity","fr":"Enutrof · Divinité","pt":"Enutrof · Divindade"}'::jsonb,10),
+ ('main_enutrof_banner','banner','main_enutrof','/banners/exclusive/v1/main-enutrof.webp','event',null,'{"es":"Anutrof · Santuario","en":"Enutrof · Sanctuary","fr":"Enutrof · Sanctuaire","pt":"Enutrof · Santuário"}'::jsonb,10),
+ ('main_enutrof_frame','frame',null,'/frames/v1/frame-main-enutrof.svg','event',null,'{"es":"Anutrof · Marco divino","en":"Enutrof · Divine frame","fr":"Enutrof · Cadre divin","pt":"Enutrof · Moldura divina"}'::jsonb,10),
+ ('main_eliotrope_avatar','avatar','main_eliotrope','/avatars/exclusive/v1/main-eliotrope.webp','event',null,'{"es":"Rey Dios · Divinidad","en":"God-King · Divinity","fr":"Roi-Dieu · Divinité","pt":"Rei-Deus · Divindade"}'::jsonb,10),
+ ('main_eliotrope_banner','banner','main_eliotrope','/banners/exclusive/v1/main-eliotrope.webp','event',null,'{"es":"Rey Dios · Santuario","en":"God-King · Sanctuary","fr":"Roi-Dieu · Sanctuaire","pt":"Rei-Deus · Santuário"}'::jsonb,10),
+ ('main_eliotrope_frame','frame',null,'/frames/v1/frame-main-eliotrope.svg','event',null,'{"es":"Rey Dios · Marco divino","en":"God-King · Divine frame","fr":"Roi-Dieu · Cadre divin","pt":"Rei-Deus · Moldura divina"}'::jsonb,10),
+ ('main_feca_avatar','avatar','main_feca','/avatars/exclusive/v1/main-feca.webp','event',null,'{"es":"Feca · Divinidad","en":"Feca · Divinity","fr":"Féca · Divinité","pt":"Feca · Divindade"}'::jsonb,10),
+ ('main_feca_banner','banner','main_feca','/banners/exclusive/v1/main-feca.webp','event',null,'{"es":"Feca · Santuario","en":"Feca · Sanctuary","fr":"Féca · Sanctuaire","pt":"Feca · Santuário"}'::jsonb,10),
+ ('main_feca_frame','frame',null,'/frames/v1/frame-main-feca.svg','event',null,'{"es":"Feca · Marco divino","en":"Feca · Divine frame","fr":"Féca · Cadre divin","pt":"Feca · Moldura divina"}'::jsonb,10),
+ ('main_foggernaut_avatar','avatar','main_foggernaut','/avatars/exclusive/v1/main-foggernaut.webp','event',null,'{"es":"Oktapodas · Divinidad","en":"Oktapodas · Divinity","fr":"Oktapodas · Divinité","pt":"Oktapodas · Divindade"}'::jsonb,10),
+ ('main_foggernaut_banner','banner','main_foggernaut','/banners/exclusive/v1/main-foggernaut.webp','event',null,'{"es":"Oktapodas · Santuario","en":"Oktapodas · Sanctuary","fr":"Oktapodas · Sanctuaire","pt":"Oktapodas · Santuário"}'::jsonb,10),
+ ('main_foggernaut_frame','frame',null,'/frames/v1/frame-main-foggernaut.svg','event',null,'{"es":"Oktapodas · Marco divino","en":"Oktapodas · Divine frame","fr":"Oktapodas · Cadre divin","pt":"Oktapodas · Moldura divina"}'::jsonb,10),
+ ('main_iop_avatar','avatar','main_iop','/avatars/exclusive/v1/main-iop.webp','event',null,'{"es":"Yopuka · Divinidad","en":"Iop · Divinity","fr":"Iop · Divinité","pt":"Iop · Divindade"}'::jsonb,10),
+ ('main_iop_banner','banner','main_iop','/banners/exclusive/v1/main-iop.webp','event',null,'{"es":"Yopuka · Santuario","en":"Iop · Sanctuary","fr":"Iop · Sanctuaire","pt":"Iop · Santuário"}'::jsonb,10),
+ ('main_iop_frame','frame',null,'/frames/v1/frame-main-iop.svg','event',null,'{"es":"Yopuka · Marco divino","en":"Iop · Divine frame","fr":"Iop · Cadre divin","pt":"Iop · Moldura divina"}'::jsonb,10),
+ ('main_masqueraider_avatar','avatar','main_masqueraider','/avatars/exclusive/v1/main-masqueraider.webp','event',null,'{"es":"Sadida · Máscaras · Divinidad","en":"Sadida · Masks · Divinity","fr":"Sadida · Masques · Divinité","pt":"Sadida · Máscaras · Divindade"}'::jsonb,10),
+ ('main_masqueraider_banner','banner','main_masqueraider','/banners/exclusive/v1/main-masqueraider.webp','event',null,'{"es":"Sadida · Máscaras · Santuario","en":"Sadida · Masks · Sanctuary","fr":"Sadida · Masques · Sanctuaire","pt":"Sadida · Máscaras · Santuário"}'::jsonb,10),
+ ('main_masqueraider_frame','frame',null,'/frames/v1/frame-main-masqueraider.svg','event',null,'{"es":"Sadida · Máscaras · Marco divino","en":"Sadida · Masks · Divine frame","fr":"Sadida · Masques · Cadre divin","pt":"Sadida · Máscaras · Moldura divina"}'::jsonb,10),
+ ('main_osamodas_avatar','avatar','main_osamodas','/avatars/exclusive/v1/main-osamodas.webp','event',null,'{"es":"Osamodas · Divinidad","en":"Osamodas · Divinity","fr":"Osamodas · Divinité","pt":"Osamodas · Divindade"}'::jsonb,10),
+ ('main_osamodas_banner','banner','main_osamodas','/banners/exclusive/v1/main-osamodas.webp','event',null,'{"es":"Osamodas · Santuario","en":"Osamodas · Sanctuary","fr":"Osamodas · Sanctuaire","pt":"Osamodas · Santuário"}'::jsonb,10),
+ ('main_osamodas_frame','frame',null,'/frames/v1/frame-main-osamodas.svg','event',null,'{"es":"Osamodas · Marco divino","en":"Osamodas · Divine frame","fr":"Osamodas · Cadre divin","pt":"Osamodas · Moldura divina"}'::jsonb,10),
+ ('main_ouginak_avatar','avatar','main_ouginak','/avatars/exclusive/v1/main-ouginak.webp','event',null,'{"es":"Uginak · Divinidad","en":"Ouginak · Divinity","fr":"Ouginak · Divinité","pt":"Kilorf · Divindade"}'::jsonb,10),
+ ('main_ouginak_banner','banner','main_ouginak','/banners/exclusive/v1/main-ouginak.webp','event',null,'{"es":"Uginak · Santuario","en":"Ouginak · Sanctuary","fr":"Ouginak · Sanctuaire","pt":"Kilorf · Santuário"}'::jsonb,10),
+ ('main_ouginak_frame','frame',null,'/frames/v1/frame-main-ouginak.svg','event',null,'{"es":"Uginak · Marco divino","en":"Ouginak · Divine frame","fr":"Ouginak · Cadre divin","pt":"Kilorf · Moldura divina"}'::jsonb,10),
+ ('main_pandawa_avatar','avatar','main_pandawa','/avatars/exclusive/v1/main-pandawa.webp','event',null,'{"es":"Pandawa · Divinidad","en":"Pandawa · Divinity","fr":"Pandawa · Divinité","pt":"Pandawa · Divindade"}'::jsonb,10),
+ ('main_pandawa_banner','banner','main_pandawa','/banners/exclusive/v1/main-pandawa.webp','event',null,'{"es":"Pandawa · Santuario","en":"Pandawa · Sanctuary","fr":"Pandawa · Sanctuaire","pt":"Pandawa · Santuário"}'::jsonb,10),
+ ('main_pandawa_frame','frame',null,'/frames/v1/frame-main-pandawa.svg','event',null,'{"es":"Pandawa · Marco divino","en":"Pandawa · Divine frame","fr":"Pandawa · Cadre divin","pt":"Pandawa · Moldura divina"}'::jsonb,10),
+ ('main_rogue_avatar','avatar','main_rogue','/avatars/exclusive/v1/main-rogue.webp','event',null,'{"es":"Dralbour · Divinidad","en":"Dralbour · Divinity","fr":"Dralbour · Divinité","pt":"Dralbour · Divindade"}'::jsonb,10),
+ ('main_rogue_banner','banner','main_rogue','/banners/exclusive/v1/main-rogue.webp','event',null,'{"es":"Dralbour · Santuario","en":"Dralbour · Sanctuary","fr":"Dralbour · Sanctuaire","pt":"Dralbour · Santuário"}'::jsonb,10),
+ ('main_rogue_frame','frame',null,'/frames/v1/frame-main-rogue.svg','event',null,'{"es":"Dralbour · Marco divino","en":"Dralbour · Divine frame","fr":"Dralbour · Cadre divin","pt":"Dralbour · Moldura divina"}'::jsonb,10),
+ ('main_sacrier_avatar','avatar','main_sacrier','/avatars/exclusive/v1/main-sacrier.webp','event',null,'{"es":"Sacrógrito · Divinidad","en":"Sacrier · Divinity","fr":"Sacrieur · Divinité","pt":"Sacrier · Divindade"}'::jsonb,10),
+ ('main_sacrier_banner','banner','main_sacrier','/banners/exclusive/v1/main-sacrier.webp','event',null,'{"es":"Sacrógrito · Santuario","en":"Sacrier · Sanctuary","fr":"Sacrieur · Sanctuaire","pt":"Sacrier · Santuário"}'::jsonb,10),
+ ('main_sacrier_frame','frame',null,'/frames/v1/frame-main-sacrier.svg','event',null,'{"es":"Sacrógrito · Marco divino","en":"Sacrier · Divine frame","fr":"Sacrieur · Cadre divin","pt":"Sacrier · Moldura divina"}'::jsonb,10),
+ ('main_sadida_avatar','avatar','main_sadida','/avatars/exclusive/v1/main-sadida.webp','event',null,'{"es":"Sadida · Divinidad","en":"Sadida · Divinity","fr":"Sadida · Divinité","pt":"Sadida · Divindade"}'::jsonb,10),
+ ('main_sadida_banner','banner','main_sadida','/banners/exclusive/v1/main-sadida.webp','event',null,'{"es":"Sadida · Santuario","en":"Sadida · Sanctuary","fr":"Sadida · Sanctuaire","pt":"Sadida · Santuário"}'::jsonb,10),
+ ('main_sadida_frame','frame',null,'/frames/v1/frame-main-sadida.svg','event',null,'{"es":"Sadida · Marco divino","en":"Sadida · Divine frame","fr":"Sadida · Cadre divin","pt":"Sadida · Moldura divina"}'::jsonb,10),
+ ('main_sram_avatar','avatar','main_sram','/avatars/exclusive/v1/main-sram.webp','event',null,'{"es":"Sram · Divinidad","en":"Sram · Divinity","fr":"Sram · Divinité","pt":"Sram · Divindade"}'::jsonb,10),
+ ('main_sram_banner','banner','main_sram','/banners/exclusive/v1/main-sram.webp','event',null,'{"es":"Sram · Santuario","en":"Sram · Sanctuary","fr":"Sram · Sanctuaire","pt":"Sram · Santuário"}'::jsonb,10),
+ ('main_sram_frame','frame',null,'/frames/v1/frame-main-sram.svg','event',null,'{"es":"Sram · Marco divino","en":"Sram · Divine frame","fr":"Sram · Cadre divin","pt":"Sram · Moldura divina"}'::jsonb,10),
+ ('main_xelor_avatar','avatar','main_xelor','/avatars/exclusive/v1/main-xelor.webp','event',null,'{"es":"Xelor · Divinidad","en":"Xelor · Divinity","fr":"Xélor · Divinité","pt":"Xelor · Divindade"}'::jsonb,10),
+ ('main_xelor_banner','banner','main_xelor','/banners/exclusive/v1/main-xelor.webp','event',null,'{"es":"Xelor · Santuario","en":"Xelor · Sanctuary","fr":"Xélor · Sanctuaire","pt":"Xelor · Santuário"}'::jsonb,10),
+ ('main_xelor_frame','frame',null,'/frames/v1/frame-main-xelor.svg','event',null,'{"es":"Xelor · Marco divino","en":"Xelor · Divine frame","fr":"Xélor · Cadre divin","pt":"Xelor · Moldura divina"}'::jsonb,10)
+on conflict(id)do nothing;
+
+do $seed$
+declare v_created boolean;
+begin
+ insert into public.cosmetic_events(slug,title_key,title_i18n,description_i18n,starts_at,ends_at,hide_after_claim,status,popup_mode,audience,enabled)values
+ ('choose_your_main','','{"es":"Escoge tu main","en":"Choose your main","fr":"Choisis ta classe de cœur","pt":"Escolha sua classe principal"}'::jsonb,'{"es":"Una clase, una devoción. Elige una sola vez un conjunto completo de retrato, banner y marco. Revisa tu elección: será definitiva para esta cuenta.","en":"One class, one devotion. Choose one complete portrait, banner and frame set, once. Review your choice: it is final for this account.","fr":"Une classe, une dévotion. Choisis une seule fois un ensemble complet : portrait, bannière et cadre. Vérifie ton choix : il sera définitif pour ce compte.","pt":"Uma classe, uma devoção. Escolha uma única vez um conjunto completo de retrato, banner e moldura. Confira sua escolha: ela será definitiva para esta conta."}'::jsonb,'2026-12-14T00:00:00Z',null,true,'published','none','everyone',true)
+ on conflict(slug)do nothing returning true into v_created;
+ if v_created then
+ insert into public.cosmetic_reward_groups(event_slug,slug,title_i18n,mode,sort_order)values('choose_your_main','main','{"es":"Elige tu clase","en":"Choose your class","fr":"Choisis ta classe","pt":"Escolha sua classe"}'::jsonb,'bundle',0);
+ insert into public.cosmetic_event_rewards(event_slug,cosmetic_id,group_slug,selection_mode)values
+ ('choose_your_main','main_cra_avatar','main','choice'),
+ ('choose_your_main','main_cra_banner','main','choice'),
+ ('choose_your_main','main_cra_frame','main','choice'),
+ ('choose_your_main','main_ecaflip_avatar','main','choice'),
+ ('choose_your_main','main_ecaflip_banner','main','choice'),
+ ('choose_your_main','main_ecaflip_frame','main','choice'),
+ ('choose_your_main','main_eniripsa_avatar','main','choice'),
+ ('choose_your_main','main_eniripsa_banner','main','choice'),
+ ('choose_your_main','main_eniripsa_frame','main','choice'),
+ ('choose_your_main','main_enutrof_avatar','main','choice'),
+ ('choose_your_main','main_enutrof_banner','main','choice'),
+ ('choose_your_main','main_enutrof_frame','main','choice'),
+ ('choose_your_main','main_eliotrope_avatar','main','choice'),
+ ('choose_your_main','main_eliotrope_banner','main','choice'),
+ ('choose_your_main','main_eliotrope_frame','main','choice'),
+ ('choose_your_main','main_feca_avatar','main','choice'),
+ ('choose_your_main','main_feca_banner','main','choice'),
+ ('choose_your_main','main_feca_frame','main','choice'),
+ ('choose_your_main','main_foggernaut_avatar','main','choice'),
+ ('choose_your_main','main_foggernaut_banner','main','choice'),
+ ('choose_your_main','main_foggernaut_frame','main','choice'),
+ ('choose_your_main','main_iop_avatar','main','choice'),
+ ('choose_your_main','main_iop_banner','main','choice'),
+ ('choose_your_main','main_iop_frame','main','choice'),
+ ('choose_your_main','main_masqueraider_avatar','main','choice'),
+ ('choose_your_main','main_masqueraider_banner','main','choice'),
+ ('choose_your_main','main_masqueraider_frame','main','choice'),
+ ('choose_your_main','main_osamodas_avatar','main','choice'),
+ ('choose_your_main','main_osamodas_banner','main','choice'),
+ ('choose_your_main','main_osamodas_frame','main','choice'),
+ ('choose_your_main','main_ouginak_avatar','main','choice'),
+ ('choose_your_main','main_ouginak_banner','main','choice'),
+ ('choose_your_main','main_ouginak_frame','main','choice'),
+ ('choose_your_main','main_pandawa_avatar','main','choice'),
+ ('choose_your_main','main_pandawa_banner','main','choice'),
+ ('choose_your_main','main_pandawa_frame','main','choice'),
+ ('choose_your_main','main_rogue_avatar','main','choice'),
+ ('choose_your_main','main_rogue_banner','main','choice'),
+ ('choose_your_main','main_rogue_frame','main','choice'),
+ ('choose_your_main','main_sacrier_avatar','main','choice'),
+ ('choose_your_main','main_sacrier_banner','main','choice'),
+ ('choose_your_main','main_sacrier_frame','main','choice'),
+ ('choose_your_main','main_sadida_avatar','main','choice'),
+ ('choose_your_main','main_sadida_banner','main','choice'),
+ ('choose_your_main','main_sadida_frame','main','choice'),
+ ('choose_your_main','main_sram_avatar','main','choice'),
+ ('choose_your_main','main_sram_banner','main','choice'),
+ ('choose_your_main','main_sram_frame','main','choice'),
+ ('choose_your_main','main_xelor_avatar','main','choice'),
+ ('choose_your_main','main_xelor_banner','main','choice'),
+ ('choose_your_main','main_xelor_frame','main','choice');
+ insert into public.cosmetic_reward_bundles(event_slug,group_slug,slug,title_i18n,description_i18n,available,sort_order)values
+ ('choose_your_main','main','cra','{"en":"Cra","es":"Ocra","fr":"Crâ","pt":"Cra"}'::jsonb,'{}'::jsonb,true,0),
+ ('choose_your_main','main','ecaflip','{"en":"Ecaflip","es":"Zurcarák","fr":"Ecaflip","pt":"Ecaflip"}'::jsonb,'{}'::jsonb,true,1),
+ ('choose_your_main','main','eniripsa','{"en":"Eniripsa","es":"Aniripsa","fr":"Eniripsa","pt":"Eniripsa"}'::jsonb,'{}'::jsonb,true,2),
+ ('choose_your_main','main','enutrof','{"en":"Enutrof","es":"Anutrof","fr":"Enutrof","pt":"Enutrof"}'::jsonb,'{}'::jsonb,true,3),
+ ('choose_your_main','main','eliotrope','{"en":"Eliotrope","es":"Selotrop","fr":"Eliotrope","pt":"Eliotrope"}'::jsonb,'{}'::jsonb,true,4),
+ ('choose_your_main','main','feca','{"en":"Feca","es":"Feca","fr":"Féca","pt":"Feca"}'::jsonb,'{}'::jsonb,true,5),
+ ('choose_your_main','main','foggernaut','{"en":"Foggernaut","es":"Steamer","fr":"Steamer","pt":"Steamer"}'::jsonb,'{}'::jsonb,true,6),
+ ('choose_your_main','main','iop','{"en":"Iop","es":"Yopuka","fr":"Iop","pt":"Iop"}'::jsonb,'{}'::jsonb,true,7),
+ ('choose_your_main','main','masqueraider','{"en":"Masqueraider","es":"Zobal","fr":"Zobal","pt":"Zobal"}'::jsonb,'{}'::jsonb,true,8),
+ ('choose_your_main','main','osamodas','{"en":"Osamodas","es":"Osamodas","fr":"Osamodas","pt":"Osamodas"}'::jsonb,'{}'::jsonb,true,9),
+ ('choose_your_main','main','ouginak','{"en":"Ouginak","es":"Uginak","fr":"Ouginak","pt":"Kilorf"}'::jsonb,'{}'::jsonb,true,10),
+ ('choose_your_main','main','pandawa','{"en":"Pandawa","es":"Pandawa","fr":"Pandawa","pt":"Pandawa"}'::jsonb,'{}'::jsonb,true,11),
+ ('choose_your_main','main','rogue','{"en":"Rogue","es":"Tymador","fr":"Roublard","pt":"Ladino"}'::jsonb,'{}'::jsonb,true,12),
+ ('choose_your_main','main','sacrier','{"en":"Sacrier","es":"Sacrógrito","fr":"Sacrieur","pt":"Sacrier"}'::jsonb,'{}'::jsonb,true,13),
+ ('choose_your_main','main','sadida','{"en":"Sadida","es":"Sadida","fr":"Sadida","pt":"Sadida"}'::jsonb,'{}'::jsonb,true,14),
+ ('choose_your_main','main','sram','{"en":"Sram","es":"Sram","fr":"Sram","pt":"Sram"}'::jsonb,'{}'::jsonb,true,15),
+ ('choose_your_main','main','xelor','{"en":"Xelor","es":"Xelor","fr":"Xélor","pt":"Xelor"}'::jsonb,'{}'::jsonb,true,16),
+ ('choose_your_main','main','forgelance','{"en":"Forgelance","es":"Forjalanza","fr":"Forgelance","pt":"Forjalança"}'::jsonb,'{"es":"Sin dios propio. Su tradición sigue la Lanza Original; dejamos su conjunto en espera.","en":"No patron god of its own. Its tradition follows the Original Lance; its set stays on hold.","fr":"Sans dieu propre. Sa tradition suit la Lance Originelle ; son ensemble reste en attente.","pt":"Sem deus próprio. Sua tradição segue a Lança Original; o conjunto fica em espera."}'::jsonb,false,17),
+ ('choose_your_main','main','huppermage','{"en":"Huppermage","es":"Hipermago","fr":"Huppermage","pt":"Huppermago"}'::jsonb,'{"es":"Su devoción es la Balanza Krósmica, una fuerza sin forma divina propia. Sin conjunto por ahora.","en":"Its devotion is the Krosmic Balance, a force without its own divine figure. No set for now.","fr":"Sa dévotion va à la Balance Krosmique, une force sans figure divine propre. Aucun ensemble pour le moment.","pt":"Sua devoção é a Balança Krosmica, uma força sem figura divina própria. Sem conjunto por enquanto."}'::jsonb,false,18),
+ ('choose_your_main','main','bellaphone','{"en":"Bellaphone","es":"Belíade","fr":"Bellaphone","pt":"Beléfone"}'::jsonb,'{"es":"Su devoción está ligada a los dragones primordiales. Dejamos su conjunto en espera.","en":"Its devotion is tied to the Primordial Dragons. Its set stays on hold.","fr":"Sa dévotion est liée aux dragons primordiaux. Son ensemble reste en attente.","pt":"Sua devoção está ligada aos dragões primordiais. O conjunto fica em espera."}'::jsonb,false,19);
+ insert into public.cosmetic_bundle_items(event_slug,group_slug,bundle_slug,cosmetic_id)values
+ ('choose_your_main','main','cra','main_cra_avatar'),
+ ('choose_your_main','main','cra','main_cra_banner'),
+ ('choose_your_main','main','cra','main_cra_frame'),
+ ('choose_your_main','main','ecaflip','main_ecaflip_avatar'),
+ ('choose_your_main','main','ecaflip','main_ecaflip_banner'),
+ ('choose_your_main','main','ecaflip','main_ecaflip_frame'),
+ ('choose_your_main','main','eniripsa','main_eniripsa_avatar'),
+ ('choose_your_main','main','eniripsa','main_eniripsa_banner'),
+ ('choose_your_main','main','eniripsa','main_eniripsa_frame'),
+ ('choose_your_main','main','enutrof','main_enutrof_avatar'),
+ ('choose_your_main','main','enutrof','main_enutrof_banner'),
+ ('choose_your_main','main','enutrof','main_enutrof_frame'),
+ ('choose_your_main','main','eliotrope','main_eliotrope_avatar'),
+ ('choose_your_main','main','eliotrope','main_eliotrope_banner'),
+ ('choose_your_main','main','eliotrope','main_eliotrope_frame'),
+ ('choose_your_main','main','feca','main_feca_avatar'),
+ ('choose_your_main','main','feca','main_feca_banner'),
+ ('choose_your_main','main','feca','main_feca_frame'),
+ ('choose_your_main','main','foggernaut','main_foggernaut_avatar'),
+ ('choose_your_main','main','foggernaut','main_foggernaut_banner'),
+ ('choose_your_main','main','foggernaut','main_foggernaut_frame'),
+ ('choose_your_main','main','iop','main_iop_avatar'),
+ ('choose_your_main','main','iop','main_iop_banner'),
+ ('choose_your_main','main','iop','main_iop_frame'),
+ ('choose_your_main','main','masqueraider','main_masqueraider_avatar'),
+ ('choose_your_main','main','masqueraider','main_masqueraider_banner'),
+ ('choose_your_main','main','masqueraider','main_masqueraider_frame'),
+ ('choose_your_main','main','osamodas','main_osamodas_avatar'),
+ ('choose_your_main','main','osamodas','main_osamodas_banner'),
+ ('choose_your_main','main','osamodas','main_osamodas_frame'),
+ ('choose_your_main','main','ouginak','main_ouginak_avatar'),
+ ('choose_your_main','main','ouginak','main_ouginak_banner'),
+ ('choose_your_main','main','ouginak','main_ouginak_frame'),
+ ('choose_your_main','main','pandawa','main_pandawa_avatar'),
+ ('choose_your_main','main','pandawa','main_pandawa_banner'),
+ ('choose_your_main','main','pandawa','main_pandawa_frame'),
+ ('choose_your_main','main','rogue','main_rogue_avatar'),
+ ('choose_your_main','main','rogue','main_rogue_banner'),
+ ('choose_your_main','main','rogue','main_rogue_frame'),
+ ('choose_your_main','main','sacrier','main_sacrier_avatar'),
+ ('choose_your_main','main','sacrier','main_sacrier_banner'),
+ ('choose_your_main','main','sacrier','main_sacrier_frame'),
+ ('choose_your_main','main','sadida','main_sadida_avatar'),
+ ('choose_your_main','main','sadida','main_sadida_banner'),
+ ('choose_your_main','main','sadida','main_sadida_frame'),
+ ('choose_your_main','main','sram','main_sram_avatar'),
+ ('choose_your_main','main','sram','main_sram_banner'),
+ ('choose_your_main','main','sram','main_sram_frame'),
+ ('choose_your_main','main','xelor','main_xelor_avatar'),
+ ('choose_your_main','main','xelor','main_xelor_banner'),
+ ('choose_your_main','main','xelor','main_xelor_frame');
+ end if;
+end;
+$seed$;
+notify pgrst,'reload schema';
+commit;

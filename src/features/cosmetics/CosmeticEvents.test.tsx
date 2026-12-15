@@ -19,6 +19,17 @@ beforeEach(() => {
 afterEach(cleanup)
 function show() { return render(<MemoryRouter initialEntries={['/es/build/any-build']}><CosmeticDropEntry /><CosmeticEvents /></MemoryRouter>) }
 describe('site-wide cosmetic announcements', () => {
+  it('never announces a permanent collection-only campaign, but opens it on explicit request', async () => {
+    fetchEvents.mockResolvedValue([{ ...event, endsAt: null, popupMode: 'none', hideAfterClaim: true }])
+    show()
+    await waitFor(() => expect(useCosmeticsStore.getState().loadedAt).toBeGreaterThan(0))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'cosmetic_open_drop' })).toBeNull()
+    act(() => window.dispatchEvent(new CustomEvent('dofus-forge:open-cosmetic-event', { detail: event.slug })))
+    expect(await screen.findByRole('dialog', { name: 'Evento activo' })).toBeTruthy()
+    expect(screen.getByText('cosmetic_permanent_edition')).toBeTruthy()
+    expect(screen.queryByText('cosmetic_drop_window')).toBeNull()
+  })
   it('automatically opens an active event on a build URL without visiting account', async () => {
     show()
     expect(await screen.findByRole('dialog', { name: 'Evento activo' })).toBeTruthy()
