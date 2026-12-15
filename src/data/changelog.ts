@@ -14,6 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "The tenth female Steamer portrait has a corrected right hand: both crossed gloves show four long fingers over the opposite arm, with the thumbs behind. Its original artwork and edit prompt are preserved",
   ] },
   { version: '0.4.52', date: '2026-12-14', notes: [
+    "Admin rank history now shows each member's exclusive portrait too: members wearing an emblematic reward appeared with just their initial",
     "Corrected the ninth-face hands for male Sadida, female Ouginak, male Masqueraider and male Feca: missing fingers are restored and the scroll grip no longer looks like six digits. Their faces, poses and framing are preserved",
     'La Forjadora ends every run by trying each slot against all its candidates, not just the shortlist: a better piece one swap away (a trophy instead of a Dofus) is no longer missed, and the result can only improve',
     "Forty more profile portraits add the ninth face and hairstyle for all 20 classes, male and female. Eighth and ninth faces share this release and appear under New; previous portraits remain available",
