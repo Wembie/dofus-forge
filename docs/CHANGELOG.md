@@ -6,6 +6,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 ---
 
 ## [0.4.52] · 2026-12-14
+- Set and class link previews refresh again after a game data update: the nightly card job stopped on the new class crest folder since 0.4.51
 - Choose your main is a permanent event in Events: pick one complete class portrait, banner and frame set, once per account, with no initial popup. Seventeen classes have new divine artwork and bespoke frames; Forgelance, Huppermage and Bellaphone remain in an information-only On hold section
 - Preview every portrait, banner and equipped frame before confirming your choice. Admins can configure permanent campaigns, complete reward sets and options on hold; existing seasonal claims and rewards are preserved
 - Iop's divine portrait now has the canonical full red face and its two upper eyes, with no second human face underneath. Earlier Iop and Cra variants, exact prompts and individual review observations are preserved

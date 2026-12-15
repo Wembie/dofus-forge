@@ -112,7 +112,9 @@ function rendererFingerprint(): string {
     'src/data/setGuide.ts',
     'public/brand/mark-256.png',
     ...readdirSync(FONT_DIR).sort().map(f => `src/worker/fonts/${f}`),
-    ...['public/data/stats-og', 'public/data/classes'].flatMap(dir => readdirSync(join(ROOT, dir)).sort().map(f => `${dir}/${f}`)),
+    // Files only: subfolders such as classes/logos never reach a card.
+    ...['public/data/stats-og', 'public/data/classes'].flatMap(dir => readdirSync(join(ROOT, dir), { withFileTypes: true })
+      .filter(e => e.isFile()).map(e => e.name).sort().map(f => `${dir}/${f}`)),
   ]
   const hash = createHash('sha256')
   // The same fingerprint on any machine: '/' paths, sorted listings, and
