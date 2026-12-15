@@ -15,7 +15,6 @@ type IncomingMessage =
   | { type: 'stoke' }
   | { type: 'run' }
   | { type: 'finish'; temperMs: number }
-  | { type: 'cross'; part: number; parts: number }
   | { type: 'inject'; builds: Equipped[] }
 
 // Dofus 3.8 Dracorunas: each Worker expands the catalog itself, off the page's
@@ -27,8 +26,6 @@ type Draco = { applied: DracoruneMap; sendVariants: boolean }
 type WasmForge = {
   step:      (budgetMs: number) => ForgeReport
   temper:    (budgetMs: number) => ForgeReport
-  finish:    (budgetMs: number) => string
-  cross:     (part: number, parts: number) => ForgeReport
   stoke:     () => void
   emigrants: () => Equipped[]
   inject:    (builds: unknown) => void
@@ -137,16 +134,7 @@ async function handleMessage(msg: IncomingMessage) {
     running = false
     if (!forge) return
     try {
-      self.postMessage({ type: 'polished', key: forge.finish(msg.temperMs) })
-    } catch (err) {
-      fail(err)
-    }
-    return
-  }
-  if (msg.type === 'cross') {
-    if (!forge) return
-    try {
-      self.postMessage({ type: 'tempered', report: forge.cross(msg.part, msg.parts) })
+      self.postMessage({ type: 'tempered', report: forge.temper(msg.temperMs) })
     } catch (err) {
       fail(err)
     }

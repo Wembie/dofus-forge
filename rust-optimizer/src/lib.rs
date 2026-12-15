@@ -63,24 +63,6 @@ impl WasmForge {
         to_js(&self.inner.report())
     }
 
-    /// The run's last steps, first half: the final temper, then the polish
-    /// of every slot against its whole pool (never lowers a build). Returns
-    /// the best build's key, so the page can tell which workers ended on the
-    /// same build before `cross`.
-    pub fn finish(&mut self, budget_ms: f64) -> String {
-        self.inner.temper(budget_ms, &js_sys::Date::now);
-        self.inner.polish_slots();
-        self.inner.best_hash().map(|h| format!("{h:016x}")).unwrap_or_default()
-    }
-
-    /// Second half: the moves between families of builds (never lowers a
-    /// build), `part` of `parts` among the workers on the same build, then
-    /// the final report.
-    pub fn cross(&mut self, part: usize, parts: usize) -> Result<JsValue, JsValue> {
-        self.inner.cross_families(part, parts);
-        to_js(&self.inner.report())
-    }
-
     /// Bellows: fresh material for every island but the best one.
     pub fn stoke(&mut self) {
         self.inner.stoke();

@@ -13,8 +13,6 @@ export class WasmForge {
   constructor(...args) { (globalThis.__forgeArgs ??= []).push(args) }
   step() { return { generation: 0, evaluations: 0, bestScore: 0, results: [] } }
   temper() { return { generation: 1, evaluations: 0, bestScore: 0, results: [] } }
-  finish() { return 'k' }
-  cross() { return { generation: 1, evaluations: 0, bestScore: 0, results: [] } }
   stoke() {}
   emigrants() { return [] }
   inject() {}
@@ -45,12 +43,11 @@ describe('optimizer worker', () => {
 
     fake.onmessage!({ data: { type: 'init', config: {}, items: [], sets: [], base: {}, seed: 1 } })
     fake.onmessage!({ data: { type: 'finish', temperMs: 10 } })
-    fake.onmessage!({ data: { type: 'cross', part: 0, parts: 1 } })
     await new Promise(r => setTimeout(r, 20))
     open()
 
     await vi.waitFor(() => {
-      expect(fake.postMessage.mock.calls.map(c => (c[0] as { type: string }).type)).toEqual(['ready', 'polished', 'tempered'])
+      expect(fake.postMessage.mock.calls.map(c => (c[0] as { type: string }).type)).toEqual(['ready', 'tempered'])
     })
   })
 
