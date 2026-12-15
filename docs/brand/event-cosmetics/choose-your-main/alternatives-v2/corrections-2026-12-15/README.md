@@ -19,6 +19,8 @@ Yopuka conserva el gesto de la referencia, pero en la mano adelantada solo se tr
 
 ## Historial conservado
 
+**Xelor — corrección posterior pendiente:** el usuario señaló que falta la mano cósmica del lado izquierdo de la imagen. La mano mecánica y el bastón del lado derecho se conservan. El [prompt de la mano estrellada](xelor-cosmic-hand-attempt-2-prompt.txt), sus referencias y hashes están guardados en `jobs.json`. Dos llamadas a la herramienta integrada fallaron por conexión antes de devolver una imagen. No existe un resultado nuevo ni se ha sustituido el retrato. Este pedido es distinto del antiguo prompt de dedos mecánicos cuya continuación se canceló.
+
 - Selotrop: intento uno rechazado; intento dos elegido; intento tres conservado sin seleccionar.
 - Anutrof: corrección de cinco dedos archivada; se recuperó la primera alternativa de tres.
 - Osamodas: corrección generada y archivada, retirada del alcance posterior.

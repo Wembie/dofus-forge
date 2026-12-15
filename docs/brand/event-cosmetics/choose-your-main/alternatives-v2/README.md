@@ -84,6 +84,7 @@ Observaciones pendientes registradas en el manifiesto:
 - Ocra: corona y algunos cortes del traje difieren de la referencia.
 - Aniripsa: una forma de piel adicional bajo la oreja puede leerse como otra oreja.
 - Pandawa: solo se trazan tres dedos largos y un pulgar en el agarre.
+- Xelor: el usuario señaló que falta la mano cósmica del lado izquierdo. El prompt de corrección está preparado, pero dos llamadas fallaron por conexión sin devolver imagen; el retrato sigue intacto y la corrección queda pendiente.
 - Oktapodas: dos formas inferiores sin placa pueden leerse como tentáculos adicionales; no se certifican ocho raíces independientes.
 - Yopuka: el cuarto dedo largo de la mano adelantada no se distingue; la cara de perfil queda pequeña y desplazada en el recorte circular debido a la postura solicitada.
 - Forjalanza: la lanza continúa por el borde superior; algunos fragmentos quedan fuera del círculo.
