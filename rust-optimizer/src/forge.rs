@@ -2706,42 +2706,67 @@ impl Forge {
 
     // `free_trophies`: a swap that breaks a condition is retried with the
     // build's "Set bonus < 2" trophies traded away (without_trophies).
+    //
+    // Slots are visited in sweeps. Under a deadline the ascent ends after a
+    // sweep with no swap. Without one (the final polish) it ends as soon as
+    // every slot has been checked since the last swap: a slot visited again
+    // with nothing changed since has nothing to offer, so the rest of that
+    // last sweep is skipped with the same result.
     fn ascend_with(&self, mut current: Individual, full: bool, deadline: f64, now: &dyn Fn() -> f64, free_trophies: bool) -> Individual {
+        let n = self.free_slots.len();
+        if n == 0 {
+            return current;
+        }
+        let early = deadline.is_infinite();
+        let mut unchanged = 0;
+        let mut clean_sweep = false;
+        let mut at = 0;
         loop {
-            let mut improved = false;
-            for &s in &self.free_slots {
-                if now() > deadline {
+            if early && unchanged >= n {
+                return current;
+            }
+            if at == 0 {
+                if clean_sweep {
                     return current;
                 }
-                let pool = if full { &self.pools[s] } else { &self.short_pools[s] };
-                let rest = self.worn(&current.genes, s);
-                let mut best = current;
-                for &item in std::iter::once(&-1).chain(pool.iter()) {
-                    if item == current.genes[s] {
-                        continue;
-                    }
-                    let mut g = current.genes;
-                    g[s] = item;
-                    if !self.valid(&g) {
-                        continue;
-                    }
-                    let mut cand = self.make_from(g, Some((&rest, s)));
-                    if free_trophies && cand.score <= TIER_CONDITION && cand.score > TIER_ILLEGAL {
-                        if let Some(freed) = self.without_trophies(&g, s) {
-                            cand = self.make(freed);
-                        }
-                    }
-                    if cand.score > best.score + 1e-9 {
-                        best = cand;
+                clean_sweep = true;
+            }
+            let s = self.free_slots[at];
+            at = (at + 1) % n;
+            if now() > deadline {
+                return current;
+            }
+            let pool = if full { &self.pools[s] } else { &self.short_pools[s] };
+            let rest = self.worn(&current.genes, s);
+            let mut best = current;
+            for &item in std::iter::once(&-1).chain(pool.iter()) {
+                if item == current.genes[s] {
+                    continue;
+                }
+                let mut g = current.genes;
+                g[s] = item;
+                if !self.valid(&g) {
+                    continue;
+                }
+                let mut cand = self.make_from(g, Some((&rest, s)));
+                if free_trophies && cand.score <= TIER_CONDITION && cand.score > TIER_ILLEGAL {
+                    if let Some(freed) = self.without_trophies(&g, s) {
+                        cand = self.make(freed);
                     }
                 }
-                if best.hash != current.hash {
-                    current = best;
-                    improved = true;
+                if cand.score > best.score + 1e-9 {
+                    best = cand;
                 }
             }
-            if !improved {
-                return current;
+            if best.hash == current.hash {
+                unchanged += 1;
+            } else {
+                // A swap that also traded trophies changed other slots:
+                // this one is checked again too.
+                let only_here = (0..NSLOT).all(|k| k == s || best.genes[k] == current.genes[k]);
+                current = best;
+                unchanged = usize::from(only_here);
+                clean_sweep = false;
             }
         }
     }
