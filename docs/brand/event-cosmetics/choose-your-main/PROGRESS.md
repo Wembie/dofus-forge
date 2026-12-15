@@ -34,4 +34,4 @@ Las observaciones de dedos, brazos, vestuario y encuadre están en el
 
 ## Alternativas solicitadas, 2026-12-15
 
-Producci?n aparte de la selecci?n actual: **3/18** (Zobal, Hipermago y Feca), **15 pendientes**. El usuario elegir? despu?s. [Detalle y referencias](alternatives-v2/README.md). Las casillas superiores describen la tanda anterior, no la aprobaci?n de estas alternativas.
+**18/18 borradores terminados**, con sus PNG originales, WebP, prompts, hashes y revisi?n individual. **Elecci?n pendiente del usuario.** [Comparativas y seguimiento](alternatives-v2/README.md). Incluye el poder no humano de Hipermago; Forjalanza y Bel?ade siguen sin generar. Las casillas superiores describen la selecci?n anterior y sus 51 piezas, no la aprobaci?n de las alternativas. No se sustituy? ninguna selecci?n ni se cambiaron las reglas del evento.

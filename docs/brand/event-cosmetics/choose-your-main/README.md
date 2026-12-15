@@ -125,4 +125,4 @@ estaba publicado y no era un ejemplo válido de imagen bloqueada.
 
 ## Nuevas alternativas pendientes de elecci?n
 
-[Tanda 2: referencias del usuario y progreso](alternatives-v2/README.md). Tres de 18 alternativas guardadas; las im?genes actuales permanecen seleccionadas. Forjalanza y Bel?ade contin?an en espera.
+[Tanda 2: 18 alternativas, comparativas y prompts](alternatives-v2/README.md). Las 18 primeras generaciones est?n guardadas para que el usuario elija; las im?genes actuales permanecen seleccionadas. Forjalanza y Bel?ade contin?an en espera. La nueva referencia de Sram tiene dos brazos, distinta del PNJ anterior de seis brazos.
