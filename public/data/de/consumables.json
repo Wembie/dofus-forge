@@ -72428,6 +72428,54 @@
     "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
   },
   {
+    "ankama_id": 34655,
+    "name": "Geschichte von Zabelle – Kapitel 9",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 782,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
+    "ankama_id": 34656,
+    "name": "Geschichte von Zabelle – Kapitel 10",
+    "level": 1,
+    "type": "Schriftstück",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "zu Rate ziehen",
+        "min": 783,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Austauschbar:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden."
+  },
+  {
     "ankama_id": 34686,
     "name": "Geschichte von Zabelle – Gesamtausgabe",
     "level": 1,
@@ -72556,6 +72604,28 @@
     "set_id": null,
     "image_url": "/img/item/49169-128.png",
     "description": "Keine Sorge, in dieser Brühe ist keine Katze enthalten. Viel hat allerdings nicht gefehlt ... Achtet also lieber auf eventuelle Haarbüschel, die auf eurem Teller gelandet sein könnten."
+  },
+  {
+    "ankama_id": 34712,
+    "name": "Apfelkompott",
+    "level": 1,
+    "type": "Event-Nahrung",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49170-128.png",
+    "description": "Dieses Kompott ist in der Gegend der Quelle äußerst beliebt, da es aus regionalem Obst zubereitet wird – den Belläpfeln."
+  },
+  {
+    "ankama_id": 34713,
+    "name": "Zwiebelsuppe",
+    "level": 1,
+    "type": "Event-Nahrung",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49171-128.png",
+    "description": "So einfach und doch so lecker! Diese Suppe ist so köstlich, dass man vor Freude weinen könnte."
   },
   {
     "ankama_id": 34799,

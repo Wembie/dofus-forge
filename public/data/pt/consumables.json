@@ -72428,6 +72428,54 @@
     "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
   },
   {
+    "ankama_id": 34655,
+    "name": "História de Zabelle - Capítulo 9",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 782,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
+  },
+  {
+    "ankama_id": 34656,
+    "name": "História de Zabelle - Capítulo 10",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar",
+        "min": 783,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Trocável:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí."
+  },
+  {
     "ankama_id": 34686,
     "name": "História de Zabelle - Completa",
     "level": 1,
@@ -72556,6 +72604,28 @@
     "set_id": null,
     "image_url": "/img/item/49169-128.png",
     "description": "Não se preocupe, nenhum felino foi incorporado a este caldo. Mas quase. Então é melhor prestar atenção às bolas de pelo que podem estar boiando no seu prato."
+  },
+  {
+    "ankama_id": 34712,
+    "name": "Compota de Maçã",
+    "level": 1,
+    "type": "Comida de evento",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49170-128.png",
+    "description": "Esta compota é extremamente popular na Fonte, pois é feita com uma fruta local: a belaçã."
+  },
+  {
+    "ankama_id": 34713,
+    "name": "Sopa de Cebola",
+    "level": 1,
+    "type": "Comida de evento",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49171-128.png",
+    "description": "Muito simples, mas muito saborosa, esta sopa é de tomar chorando."
   },
   {
     "ankama_id": 34799,

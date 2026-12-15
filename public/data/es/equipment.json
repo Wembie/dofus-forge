@@ -219421,7 +219421,7 @@
       },
       {
         "stat": "vitalidad",
-        "min": 10,
+        "min": 15,
         "max": 0,
         "effect_id": 9
       },
@@ -219478,6 +219478,12 @@
         "min": 9,
         "max": 11,
         "effect_id": 198
+      },
+      {
+        "stat": "vitalidad",
+        "min": 10,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1107,
@@ -219553,7 +219559,7 @@
       },
       {
         "stat": "vitalidad",
-        "min": 15,
+        "min": 20,
         "max": 0,
         "effect_id": 9
       },
@@ -219610,6 +219616,12 @@
         "min": 6,
         "max": 7,
         "effect_id": 224
+      },
+      {
+        "stat": "vitalidad",
+        "min": 15,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1114,
@@ -219691,7 +219703,7 @@
       },
       {
         "stat": "vitalidad",
-        "min": 20,
+        "min": 25,
         "max": 0,
         "effect_id": 9
       },
@@ -219742,6 +219754,12 @@
         "min": 42,
         "max": 48,
         "effect_id": 194
+      },
+      {
+        "stat": "vitalidad",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1115,
@@ -219790,6 +219808,12 @@
         "min": 1,
         "max": 0,
         "effect_id": 31
+      },
+      {
+        "stat": "vitalidad",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1117,
@@ -219964,6 +219988,12 @@
         "min": -4,
         "max": 0,
         "effect_id": 60
+      },
+      {
+        "stat": "vitalidad",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1118,
@@ -220186,6 +220216,12 @@
         "min": 6,
         "max": 0,
         "effect_id": 30
+      },
+      {
+        "stat": "vitalidad",
+        "min": 40,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1116,
@@ -220322,7 +220358,7 @@
     ],
     "set_id": 1119,
     "image_url": "/img/item/10371-128.png",
-    "description": "La ira es como un incendio descontrolado: si no la controlas, te consume."
+    "description": "La cólera es como un fuego agreste: si no la controlas, te consume."
   },
   {
     "ankama_id": 34738,
@@ -220832,7 +220868,7 @@
     ],
     "set_id": 1121,
     "image_url": "/img/item/1344-128.png",
-    "description": "La carga más pesada es existir sin vivir."
+    "description": "La mayor carga es existir sin vivir."
   },
   {
     "ankama_id": 34744,
@@ -221390,7 +221426,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/1346-128.png",
-    "description": "«El té debe ser amargo como la vida, espumoso como el amor y dulce como la muerte.»\n\n— un belíade de la necrópolis ébano"
+    "description": "«El té debe ser amargo como la vida, espumoso como el amor y dulce como la muerte».\n\n— un belíade de la necrópolis Ébano"
   },
   {
     "ankama_id": 34750,
@@ -221654,7 +221690,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/11391-128.png",
-    "description": "«Proteger el lago sagrado». Esa fue la misión que se le encomendó a Tiama cuando respondió a la llamada del dragón turquesa, Aguabrial."
+    "description": "«Proteger el lago sagrado». Esa fue la misión que se le encomendó a Tiama cuando ella respondió a la llamada del dragón turquesa Aguabrial."
   },
   {
     "ankama_id": 34753,
@@ -221738,7 +221774,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/10373-128.png",
-    "description": "Al principio, seis dragones primordiales depositaron sus dofus en el Mundo de los Diez y crearon así la Fuente. Esta isla rocosa, semejante a un huevo de dragón roto, es un santuario de jardines colgantes y manglares. En su corazón, seis ríos de wakfu líquido, uno por cada dofus, confluyen en un lago central y arrastran consigo fragmentos de cáscaras encantadas."
+    "description": "Al principio, seis dragones primordiales depositaron sus dofus en el Mundo de los Diez, creando la Fuente. Esta isla rocosa, semejante a un huevo de dragón roto, es un santuario de jardines colgantes y manglares. En su corazón, seis ríos de Wakfu líquido, uno por cada dofus, convergen en un lago central, llevando a su paso trozos de cáscara encantados."
   },
   {
     "ankama_id": 34754,

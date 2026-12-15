@@ -219421,7 +219421,7 @@
       },
       {
         "stat": "Vitalité",
-        "min": 10,
+        "min": 15,
         "max": 0,
         "effect_id": 9
       },
@@ -219478,6 +219478,12 @@
         "min": 9,
         "max": 11,
         "effect_id": 198
+      },
+      {
+        "stat": "Vitalité",
+        "min": 10,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1107,
@@ -219553,7 +219559,7 @@
       },
       {
         "stat": "Vitalité",
-        "min": 15,
+        "min": 20,
         "max": 0,
         "effect_id": 9
       },
@@ -219610,6 +219616,12 @@
         "min": 6,
         "max": 7,
         "effect_id": 224
+      },
+      {
+        "stat": "Vitalité",
+        "min": 15,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1114,
@@ -219691,7 +219703,7 @@
       },
       {
         "stat": "Vitalité",
-        "min": 20,
+        "min": 25,
         "max": 0,
         "effect_id": 9
       },
@@ -219742,6 +219754,12 @@
         "min": 42,
         "max": 48,
         "effect_id": 194
+      },
+      {
+        "stat": "Vitalité",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1115,
@@ -219790,6 +219808,12 @@
         "min": 1,
         "max": 0,
         "effect_id": 31
+      },
+      {
+        "stat": "Vitalité",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1117,
@@ -219964,6 +219988,12 @@
         "min": -4,
         "max": 0,
         "effect_id": 60
+      },
+      {
+        "stat": "Vitalité",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1118,
@@ -220186,6 +220216,12 @@
         "min": 6,
         "max": 0,
         "effect_id": 30
+      },
+      {
+        "stat": "Vitalité",
+        "min": 40,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1116,

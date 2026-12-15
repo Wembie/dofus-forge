@@ -219019,7 +219019,7 @@
     "set_id": null,
     "image_url": "/img/item/23040-128.png",
     "description": "Es heißt, ein authentisches Drachenei könne nach dem Ausschlüpfen wieder erscheinen, und zwar intakt. Aber es gibt andere Arten der Magie, die Schalenstücke in Dofus verwandeln können ... wie zum Beispiel die Macht der Quelle, die mit einer Entstehungskraft in Verbindung gebracht wird.",
-    "ability": "Erwachen der Quelle:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf)."
+    "ability": "Erweckung der Quelle:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf)."
   },
   {
     "ankama_id": 34612,
@@ -219421,7 +219421,7 @@
       },
       {
         "stat": "Vitalität",
-        "min": 10,
+        "min": 15,
         "max": 0,
         "effect_id": 9
       },
@@ -219478,6 +219478,12 @@
         "min": 9,
         "max": 11,
         "effect_id": 198
+      },
+      {
+        "stat": "Vitalität",
+        "min": 10,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1107,
@@ -219553,7 +219559,7 @@
       },
       {
         "stat": "Vitalität",
-        "min": 15,
+        "min": 20,
         "max": 0,
         "effect_id": 9
       },
@@ -219610,6 +219616,12 @@
         "min": 6,
         "max": 7,
         "effect_id": 224
+      },
+      {
+        "stat": "Vitalität",
+        "min": 15,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1114,
@@ -219691,7 +219703,7 @@
       },
       {
         "stat": "Vitalität",
-        "min": 20,
+        "min": 25,
         "max": 0,
         "effect_id": 9
       },
@@ -219742,6 +219754,12 @@
         "min": 42,
         "max": 48,
         "effect_id": 194
+      },
+      {
+        "stat": "Vitalität",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1115,
@@ -219790,6 +219808,12 @@
         "min": 1,
         "max": 0,
         "effect_id": 31
+      },
+      {
+        "stat": "Vitalität",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1117,
@@ -219964,6 +219988,12 @@
         "min": -4,
         "max": 0,
         "effect_id": 60
+      },
+      {
+        "stat": "Vitalität",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1118,
@@ -220186,6 +220216,12 @@
         "min": 6,
         "max": 0,
         "effect_id": 30
+      },
+      {
+        "stat": "Vitalität",
+        "min": 40,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1116,
@@ -220322,7 +220358,7 @@
     ],
     "set_id": 1119,
     "image_url": "/img/item/10371-128.png",
-    "description": "Wut ist wie ein Lauffeuer: Wenn ihr sie nicht beherrscht, verzehrt sie euch."
+    "description": "Der Zorn ist wie ein Lauffeuer, wenn ihr ihn nicht unter Kontrolle habt, wird er euch verzehren."
   },
   {
     "ankama_id": 34738,
@@ -220832,7 +220868,7 @@
     ],
     "set_id": 1121,
     "image_url": "/img/item/1344-128.png",
-    "description": "Die schwerste Last ist es, zu existieren, ohne zu leben."
+    "description": "Die schwerste Bürde ist es, zu existieren, ohne zu leben."
   },
   {
     "ankama_id": 34744,
@@ -221390,7 +221426,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/1346-128.png",
-    "description": "„Tee muss bitter sein wie das Leben, schaumig wie die Liebe und süß wie der Tod.“\n\n— ein Bellaphon aus der Ebenholz-Nekropole"
+    "description": "„Der Tee muss bitter sein wie das Leben, schaumig wie die Liebe und süß wie der Tod.“\n\n– Ein Bellaphon der Ebenholz-Nekropole"
   },
   {
     "ankama_id": 34750,
@@ -221654,7 +221690,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/11391-128.png",
-    "description": "„Den heiligen See beschützen“. Das war die Mission, die Tiama anvertraut wurde, als sie dem Ruf des türkisfarbenen Drachen Aguabrial folgte."
+    "description": "„Den heiligen See beschützen.“ So lautete die Mission, die Tiama anvertraut wurde, als sie dem Ruf des Türkisdrachen Aguabrial folgte."
   },
   {
     "ankama_id": 34753,
@@ -221738,7 +221774,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/10373-128.png",
-    "description": "Am Anfang legten sechs Urdrachen ihre Dofus in der Welt der Zehn ab und erschufen so die Quelle. Diese felsige Insel, die einem zerbrochenen Drachenei gleicht, ist ein Heiligtum aus hängenden Gärten und Mangroven. In ihrem Herzen fließen sechs Flüsse aus flüssigem Wakfu, einer für jedes Dofus, zu einem zentralen See zusammen und tragen verzauberte Schalensplitter mit sich."
+    "description": "Am Anfang legten sechs Urdrachen ihre Dofus in der Welt der Zehn nieder und schufen so die Quelle. Diese felsige Insel, die einem zerbrochenen Drachenei ähnelte, ist eine Zuflucht aus hängenden Gärten und Mangroven. In ihrem Herzen münden sechs Flüsse aus flüssigem Wakfu, für jeden Dofus einer, in einen zentralen See und tragen die Splitter verzauberter Schalen mit sich."
   },
   {
     "ankama_id": 34754,

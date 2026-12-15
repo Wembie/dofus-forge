@@ -53758,29 +53758,24 @@
           "max": 0
         },
         {
+          "stat": "Chance",
+          "min": 5,
+          "max": 0
+        },
+        {
           "stat": "Agility",
           "min": 5,
           "max": 0
         },
         {
-          "stat": "Chance",
+          "stat": "Vitality",
           "min": 5,
           "max": 0
         }
       ],
       "3": [
         {
-          "stat": "Damage",
-          "min": 1,
-          "max": 0
-        },
-        {
-          "stat": "Agility",
-          "min": 10,
-          "max": 0
-        },
-        {
-          "stat": "Chance",
+          "stat": "Strength",
           "min": 10,
           "max": 0
         },
@@ -53790,24 +53785,29 @@
           "max": 0
         },
         {
-          "stat": "Strength",
+          "stat": "Chance",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "Agility",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "Damage",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Vitality",
           "min": 10,
           "max": 0
         }
       ],
       "4": [
         {
-          "stat": "Damage",
-          "min": 1,
-          "max": 0
-        },
-        {
-          "stat": "Agility",
-          "min": 15,
-          "max": 0
-        },
-        {
-          "stat": "Chance",
+          "stat": "Strength",
           "min": 15,
           "max": 0
         },
@@ -53817,24 +53817,29 @@
           "max": 0
         },
         {
-          "stat": "Strength",
+          "stat": "Chance",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "Agility",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "Damage",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "Vitality",
           "min": 15,
           "max": 0
         }
       ],
       "5": [
         {
-          "stat": "Damage",
-          "min": 2,
-          "max": 0
-        },
-        {
-          "stat": "Agility",
-          "min": 20,
-          "max": 0
-        },
-        {
-          "stat": "Chance",
+          "stat": "Strength",
           "min": 20,
           "max": 0
         },
@@ -53844,24 +53849,29 @@
           "max": 0
         },
         {
-          "stat": "Strength",
+          "stat": "Chance",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "Agility",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "Damage",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "Vitality",
           "min": 20,
           "max": 0
         }
       ],
       "6": [
         {
-          "stat": "Damage",
-          "min": 2,
-          "max": 0
-        },
-        {
-          "stat": "Agility",
-          "min": 25,
-          "max": 0
-        },
-        {
-          "stat": "Chance",
+          "stat": "Strength",
           "min": 25,
           "max": 0
         },
@@ -53871,24 +53881,29 @@
           "max": 0
         },
         {
-          "stat": "Strength",
+          "stat": "Chance",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "Agility",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "Damage",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "Vitality",
           "min": 25,
           "max": 0
         }
       ],
       "7": [
         {
-          "stat": "Damage",
-          "min": 3,
-          "max": 0
-        },
-        {
-          "stat": "Agility",
-          "min": 30,
-          "max": 0
-        },
-        {
-          "stat": "Chance",
+          "stat": "Strength",
           "min": 30,
           "max": 0
         },
@@ -53898,24 +53913,29 @@
           "max": 0
         },
         {
-          "stat": "Strength",
+          "stat": "Chance",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "Agility",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "Damage",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "Vitality",
           "min": 30,
           "max": 0
         }
       ],
       "8": [
         {
-          "stat": "Damage",
-          "min": 3,
-          "max": 0
-        },
-        {
-          "stat": "Agility",
-          "min": 35,
-          "max": 0
-        },
-        {
-          "stat": "Chance",
+          "stat": "Strength",
           "min": 35,
           "max": 0
         },
@@ -53925,24 +53945,29 @@
           "max": 0
         },
         {
-          "stat": "Strength",
+          "stat": "Chance",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "Agility",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "Damage",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "Vitality",
           "min": 35,
           "max": 0
         }
       ],
       "9": [
         {
-          "stat": "Damage",
-          "min": 4,
-          "max": 0
-        },
-        {
-          "stat": "Agility",
-          "min": 40,
-          "max": 0
-        },
-        {
-          "stat": "Chance",
+          "stat": "Strength",
           "min": 40,
           "max": 0
         },
@@ -53952,7 +53977,22 @@
           "max": 0
         },
         {
-          "stat": "Strength",
+          "stat": "Chance",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "Agility",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "Damage",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "Vitality",
           "min": 40,
           "max": 0
         }
@@ -53978,6 +54018,11 @@
           "stat": "Power",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "Vitality",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -53987,13 +54032,18 @@
           "max": 0
         },
         {
+          "stat": "Initiative",
+          "min": 100,
+          "max": 0
+        },
+        {
           "stat": "Power",
           "min": 20,
           "max": 0
         },
         {
-          "stat": "Initiative",
-          "min": 100,
+          "stat": "Vitality",
+          "min": 20,
           "max": 0
         }
       ]
@@ -54087,6 +54137,11 @@
           "stat": "Power",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "Vitality",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -54096,12 +54151,17 @@
           "max": 0
         },
         {
+          "stat": "Power",
+          "min": 20,
+          "max": 0
+        },
+        {
           "stat": "Dodge",
           "min": 6,
           "max": 0
         },
         {
-          "stat": "Power",
+          "stat": "Vitality",
           "min": 20,
           "max": 0
         }
@@ -54127,6 +54187,11 @@
           "stat": "Power",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "Vitality",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -54136,12 +54201,17 @@
           "max": 0
         },
         {
+          "stat": "Power",
+          "min": 20,
+          "max": 0
+        },
+        {
           "stat": "Lock",
           "min": 6,
           "max": 0
         },
         {
-          "stat": "Power",
+          "stat": "Vitality",
           "min": 20,
           "max": 0
         }
@@ -54167,6 +54237,11 @@
           "stat": "Power",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "Vitality",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -54176,13 +54251,18 @@
           "max": 0
         },
         {
+          "stat": "% Critical",
+          "min": 6,
+          "max": 0
+        },
+        {
           "stat": "Power",
           "min": 20,
           "max": 0
         },
         {
-          "stat": "% Critical",
-          "min": 6,
+          "stat": "Vitality",
+          "min": 20,
           "max": 0
         }
       ]
@@ -54209,7 +54289,7 @@
           "max": 0
         },
         {
-          "stat": "Fire Resistance",
+          "stat": "Air Resistance",
           "min": 5,
           "max": 0
         },
@@ -54219,20 +54299,30 @@
           "max": 0
         },
         {
-          "stat": "Air Resistance",
+          "stat": "Fire Resistance",
           "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "Vitality",
+          "min": 10,
           "max": 0
         }
       ],
       "3": [
         {
-          "stat": "Range",
-          "min": 1,
+          "stat": "Air Resistance",
+          "min": 10,
           "max": 0
         },
         {
-          "stat": "Wisdom",
-          "min": 20,
+          "stat": "Water Resistance",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "Fire Resistance",
+          "min": 10,
           "max": 0
         },
         {
@@ -54241,18 +54331,18 @@
           "max": 0
         },
         {
-          "stat": "Fire Resistance",
-          "min": 10,
+          "stat": "Wisdom",
+          "min": 20,
           "max": 0
         },
         {
-          "stat": "Water Resistance",
-          "min": 10,
+          "stat": "Range",
+          "min": 1,
           "max": 0
         },
         {
-          "stat": "Air Resistance",
-          "min": 10,
+          "stat": "Vitality",
+          "min": 20,
           "max": 0
         }
       ]
@@ -54277,6 +54367,11 @@
           "stat": "Power",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "Vitality",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -54286,13 +54381,18 @@
           "max": 0
         },
         {
+          "stat": "Damage",
+          "min": 4,
+          "max": 0
+        },
+        {
           "stat": "Power",
           "min": 20,
           "max": 0
         },
         {
-          "stat": "Damage",
-          "min": 4,
+          "stat": "Vitality",
+          "min": 20,
           "max": 0
         }
       ]

@@ -53758,29 +53758,24 @@
           "max": 0
         },
         {
+          "stat": "suerte",
+          "min": 5,
+          "max": 0
+        },
+        {
           "stat": "agilidad",
           "min": 5,
           "max": 0
         },
         {
-          "stat": "suerte",
+          "stat": "vitalidad",
           "min": 5,
           "max": 0
         }
       ],
       "3": [
         {
-          "stat": "de daño",
-          "min": 1,
-          "max": 0
-        },
-        {
-          "stat": "agilidad",
-          "min": 10,
-          "max": 0
-        },
-        {
-          "stat": "suerte",
+          "stat": "fuerza",
           "min": 10,
           "max": 0
         },
@@ -53790,24 +53785,29 @@
           "max": 0
         },
         {
-          "stat": "fuerza",
+          "stat": "suerte",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de daño",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "vitalidad",
           "min": 10,
           "max": 0
         }
       ],
       "4": [
         {
-          "stat": "de daño",
-          "min": 1,
-          "max": 0
-        },
-        {
-          "stat": "agilidad",
-          "min": 15,
-          "max": 0
-        },
-        {
-          "stat": "suerte",
+          "stat": "fuerza",
           "min": 15,
           "max": 0
         },
@@ -53817,24 +53817,29 @@
           "max": 0
         },
         {
-          "stat": "fuerza",
+          "stat": "suerte",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 15,
+          "max": 0
+        },
+        {
+          "stat": "de daño",
+          "min": 1,
+          "max": 0
+        },
+        {
+          "stat": "vitalidad",
           "min": 15,
           "max": 0
         }
       ],
       "5": [
         {
-          "stat": "de daño",
-          "min": 2,
-          "max": 0
-        },
-        {
-          "stat": "agilidad",
-          "min": 20,
-          "max": 0
-        },
-        {
-          "stat": "suerte",
+          "stat": "fuerza",
           "min": 20,
           "max": 0
         },
@@ -53844,24 +53849,29 @@
           "max": 0
         },
         {
-          "stat": "fuerza",
+          "stat": "suerte",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 20,
+          "max": 0
+        },
+        {
+          "stat": "de daño",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "vitalidad",
           "min": 20,
           "max": 0
         }
       ],
       "6": [
         {
-          "stat": "de daño",
-          "min": 2,
-          "max": 0
-        },
-        {
-          "stat": "agilidad",
-          "min": 25,
-          "max": 0
-        },
-        {
-          "stat": "suerte",
+          "stat": "fuerza",
           "min": 25,
           "max": 0
         },
@@ -53871,24 +53881,29 @@
           "max": 0
         },
         {
-          "stat": "fuerza",
+          "stat": "suerte",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 25,
+          "max": 0
+        },
+        {
+          "stat": "de daño",
+          "min": 2,
+          "max": 0
+        },
+        {
+          "stat": "vitalidad",
           "min": 25,
           "max": 0
         }
       ],
       "7": [
         {
-          "stat": "de daño",
-          "min": 3,
-          "max": 0
-        },
-        {
-          "stat": "agilidad",
-          "min": 30,
-          "max": 0
-        },
-        {
-          "stat": "suerte",
+          "stat": "fuerza",
           "min": 30,
           "max": 0
         },
@@ -53898,24 +53913,29 @@
           "max": 0
         },
         {
-          "stat": "fuerza",
+          "stat": "suerte",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 30,
+          "max": 0
+        },
+        {
+          "stat": "de daño",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "vitalidad",
           "min": 30,
           "max": 0
         }
       ],
       "8": [
         {
-          "stat": "de daño",
-          "min": 3,
-          "max": 0
-        },
-        {
-          "stat": "agilidad",
-          "min": 35,
-          "max": 0
-        },
-        {
-          "stat": "suerte",
+          "stat": "fuerza",
           "min": 35,
           "max": 0
         },
@@ -53925,24 +53945,29 @@
           "max": 0
         },
         {
-          "stat": "fuerza",
+          "stat": "suerte",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 35,
+          "max": 0
+        },
+        {
+          "stat": "de daño",
+          "min": 3,
+          "max": 0
+        },
+        {
+          "stat": "vitalidad",
           "min": 35,
           "max": 0
         }
       ],
       "9": [
         {
-          "stat": "de daño",
-          "min": 4,
-          "max": 0
-        },
-        {
-          "stat": "agilidad",
-          "min": 40,
-          "max": 0
-        },
-        {
-          "stat": "suerte",
+          "stat": "fuerza",
           "min": 40,
           "max": 0
         },
@@ -53952,7 +53977,22 @@
           "max": 0
         },
         {
-          "stat": "fuerza",
+          "stat": "suerte",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "agilidad",
+          "min": 40,
+          "max": 0
+        },
+        {
+          "stat": "de daño",
+          "min": 4,
+          "max": 0
+        },
+        {
+          "stat": "vitalidad",
           "min": 40,
           "max": 0
         }
@@ -53978,6 +54018,11 @@
           "stat": "potencia (daños generales)",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "vitalidad",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -53987,13 +54032,18 @@
           "max": 0
         },
         {
+          "stat": "iniciativa",
+          "min": 100,
+          "max": 0
+        },
+        {
           "stat": "potencia (daños generales)",
           "min": 20,
           "max": 0
         },
         {
-          "stat": "iniciativa",
-          "min": 100,
+          "stat": "vitalidad",
+          "min": 20,
           "max": 0
         }
       ]
@@ -54087,6 +54137,11 @@
           "stat": "potencia (daños generales)",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "vitalidad",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -54096,12 +54151,17 @@
           "max": 0
         },
         {
+          "stat": "potencia (daños generales)",
+          "min": 20,
+          "max": 0
+        },
+        {
           "stat": "huida",
           "min": 6,
           "max": 0
         },
         {
-          "stat": "potencia (daños generales)",
+          "stat": "vitalidad",
           "min": 20,
           "max": 0
         }
@@ -54127,6 +54187,11 @@
           "stat": "potencia (daños generales)",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "vitalidad",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -54136,12 +54201,17 @@
           "max": 0
         },
         {
+          "stat": "potencia (daños generales)",
+          "min": 20,
+          "max": 0
+        },
+        {
           "stat": "placaje",
           "min": 6,
           "max": 0
         },
         {
-          "stat": "potencia (daños generales)",
+          "stat": "vitalidad",
           "min": 20,
           "max": 0
         }
@@ -54167,6 +54237,11 @@
           "stat": "potencia (daños generales)",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "vitalidad",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -54176,13 +54251,18 @@
           "max": 0
         },
         {
+          "stat": "% crítico",
+          "min": 6,
+          "max": 0
+        },
+        {
           "stat": "potencia (daños generales)",
           "min": 20,
           "max": 0
         },
         {
-          "stat": "% crítico",
-          "min": 6,
+          "stat": "vitalidad",
+          "min": 20,
           "max": 0
         }
       ]
@@ -54209,7 +54289,7 @@
           "max": 0
         },
         {
-          "stat": "de resistencia al fuego",
+          "stat": "de resistencia al aire",
           "min": 5,
           "max": 0
         },
@@ -54219,20 +54299,30 @@
           "max": 0
         },
         {
-          "stat": "de resistencia al aire",
+          "stat": "de resistencia al fuego",
           "min": 5,
+          "max": 0
+        },
+        {
+          "stat": "vitalidad",
+          "min": 10,
           "max": 0
         }
       ],
       "3": [
         {
-          "stat": "alcance",
-          "min": 1,
+          "stat": "de resistencia al aire",
+          "min": 10,
           "max": 0
         },
         {
-          "stat": "sabiduría",
-          "min": 20,
+          "stat": "de resistencia al agua",
+          "min": 10,
+          "max": 0
+        },
+        {
+          "stat": "de resistencia al fuego",
+          "min": 10,
           "max": 0
         },
         {
@@ -54241,18 +54331,18 @@
           "max": 0
         },
         {
-          "stat": "de resistencia al fuego",
-          "min": 10,
+          "stat": "sabiduría",
+          "min": 20,
           "max": 0
         },
         {
-          "stat": "de resistencia al agua",
-          "min": 10,
+          "stat": "alcance",
+          "min": 1,
           "max": 0
         },
         {
-          "stat": "de resistencia al aire",
-          "min": 10,
+          "stat": "vitalidad",
+          "min": 20,
           "max": 0
         }
       ]
@@ -54277,6 +54367,11 @@
           "stat": "potencia (daños generales)",
           "min": 10,
           "max": 0
+        },
+        {
+          "stat": "vitalidad",
+          "min": 10,
+          "max": 0
         }
       ],
       "3": [
@@ -54286,13 +54381,18 @@
           "max": 0
         },
         {
+          "stat": "de daño",
+          "min": 4,
+          "max": 0
+        },
+        {
           "stat": "potencia (daños generales)",
           "min": 20,
           "max": 0
         },
         {
-          "stat": "de daño",
-          "min": 4,
+          "stat": "vitalidad",
+          "min": 20,
           "max": 0
         }
       ]
