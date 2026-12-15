@@ -72428,6 +72428,54 @@
     "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
   },
   {
+    "ankama_id": 34655,
+    "name": "Historia de Zabelle - Capítulo 9",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 782,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
+  },
+  {
+    "ankama_id": 34656,
+    "name": "Historia de Zabelle - Capítulo 10",
+    "level": 1,
+    "type": "Documento",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consultar.",
+        "min": 783,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Intercambiable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro."
+  },
+  {
     "ankama_id": 34686,
     "name": "Historia de Zabelle - Obra completa",
     "level": 1,
@@ -72556,6 +72604,28 @@
     "set_id": null,
     "image_url": "/img/item/49169-128.png",
     "description": "No te preocupes: ningún felino ha acabado dentro de este caldo. Aunque ha faltado poco, así que cuidado con las bolas de pelo que puedas encontrarte en el plato."
+  },
+  {
+    "ankama_id": 34712,
+    "name": "Compota de manzana",
+    "level": 1,
+    "type": "Comida de evento",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49170-128.png",
+    "description": "Esta compota es muy popular en la Fuente, ya que se elabora con una fruta de la zona: las belinzanas."
+  },
+  {
+    "ankama_id": 34713,
+    "name": "Sopa de cebolla",
+    "level": 1,
+    "type": "Comida de evento",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49171-128.png",
+    "description": "Tan sencilla como sabrosa, esta sopa está para llorar de gusto."
   },
   {
     "ankama_id": 34799,

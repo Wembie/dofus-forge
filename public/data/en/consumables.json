@@ -72428,6 +72428,54 @@
     "description": "Have you been eagerly watching the legendary saga of Welsh and Shedar on jellivision... yet you're still feeling hungry for more? Read this excerpt carefully to follow Queen Zabelle's trail – as long as you like quests and don't mind a bit of travel."
   },
   {
+    "ankama_id": 34655,
+    "name": "Zabelle's Tale – Chapter 9",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consult",
+        "min": 782,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Exchangeable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Have you been eagerly watching the legendary saga of Welsh and Shedar on jellivision... yet you're still feeling hungry for more? Read this excerpt carefully to follow Queen Zabelle's trail – as long as you like quests and don't mind a bit of travel."
+  },
+  {
+    "ankama_id": 34656,
+    "name": "Zabelle's Tale – Chapter 10",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consult",
+        "min": 783,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Exchangeable:",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Have you been eagerly watching the legendary saga of Welsh and Shedar on jellivision... yet you're still feeling hungry for more? Read this excerpt carefully to follow Queen Zabelle's trail – as long as you like quests and don't mind a bit of travel."
+  },
+  {
     "ankama_id": 34686,
     "name": "Zabelle's Tale – Complete Edition",
     "level": 1,
@@ -72556,6 +72604,28 @@
     "set_id": null,
     "image_url": "/img/item/49169-128.png",
     "description": "Rest assured, no felines were used to make this broth. It was a close call, though – so watch out for hairballs..."
+  },
+  {
+    "ankama_id": 34712,
+    "name": "Apple Sauce",
+    "level": 1,
+    "type": "Event Food",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49170-128.png",
+    "description": "You'll love this compote to the core."
+  },
+  {
+    "ankama_id": 34713,
+    "name": "Onion Soup",
+    "level": 1,
+    "type": "Event Food",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49171-128.png",
+    "description": "Simple yet delicious, this soup is so good it'll make you cry."
   },
   {
     "ankama_id": 34799,

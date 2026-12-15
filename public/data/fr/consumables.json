@@ -72428,6 +72428,54 @@
     "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
   },
   {
+    "ankama_id": 34655,
+    "name": "Histoire de Zabelle - Chapitre 9",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 782,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
+  },
+  {
+    "ankama_id": 34656,
+    "name": "Histoire de Zabelle - Chapitre 10",
+    "level": 1,
+    "type": "Document",
+    "slot": "other",
+    "effects": [
+      {
+        "stat": "Consulter",
+        "min": 783,
+        "max": 0,
+        "effect_id": 192
+      },
+      {
+        "stat": "Échangeable :",
+        "min": 0,
+        "max": 0,
+        "effect_id": 0
+      }
+    ],
+    "set_id": null,
+    "image_url": "/img/item/25009-128.png",
+    "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays."
+  },
+  {
     "ankama_id": 34686,
     "name": "Histoire de Zabelle - Intégrale",
     "level": 1,
@@ -72556,6 +72604,28 @@
     "set_id": null,
     "image_url": "/img/item/49169-128.png",
     "description": "Rassurez-vous, aucun félin n'a été incorporé dans ce bouillon. Ce n'est pas passé loin par contre, alors faites attention aux boules de poils qui traîneraient dans votre assiette."
+  },
+  {
+    "ankama_id": 34712,
+    "name": "Compote de pommes",
+    "level": 1,
+    "type": "Nourriture évènementielle",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49170-128.png",
+    "description": "Cette compote est extrêmement populaire à la Source, car elle est réalisée avec des fruits locaux : les Bellapommes."
+  },
+  {
+    "ankama_id": 34713,
+    "name": "Soupe à l'oignon",
+    "level": 1,
+    "type": "Nourriture évènementielle",
+    "slot": "other",
+    "effects": [],
+    "set_id": null,
+    "image_url": "/img/item/49171-128.png",
+    "description": "Si simple, mais si savoureuse, cette soupe est à en pleurer de délice."
   },
   {
     "ankama_id": 34799,
@@ -73281,7 +73351,7 @@
   },
   {
     "ankama_id": 35057,
-    "name": "Diplôme d'Avent-Garde'",
+    "name": "Diplôme d'Avent-Garde",
     "level": 1,
     "type": "Parchemin de titre",
     "slot": "other",

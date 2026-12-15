@@ -219019,7 +219019,7 @@
     "set_id": null,
     "image_url": "/img/item/23040-128.png",
     "description": "They say that a real dragon egg can reappear intact after hatching. But there are other forms of magic that can transform pieces of shell into a Dofus... such as the power of the Source combined with a power in the making.",
-    "ability": "Source Awakening:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
+    "ability": "Awakening of the Source:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
   },
   {
     "ankama_id": 34612,
@@ -219421,7 +219421,7 @@
       },
       {
         "stat": "Vitality",
-        "min": 10,
+        "min": 15,
         "max": 0,
         "effect_id": 9
       },
@@ -219478,6 +219478,12 @@
         "min": 9,
         "max": 11,
         "effect_id": 198
+      },
+      {
+        "stat": "Vitality",
+        "min": 10,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1107,
@@ -219553,7 +219559,7 @@
       },
       {
         "stat": "Vitality",
-        "min": 15,
+        "min": 20,
         "max": 0,
         "effect_id": 9
       },
@@ -219610,6 +219616,12 @@
         "min": 6,
         "max": 7,
         "effect_id": 224
+      },
+      {
+        "stat": "Vitality",
+        "min": 15,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1114,
@@ -219668,7 +219680,7 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/1348-128.png",
-    "description": "Bellaphones would often touch Salamandrake bark to ward off bad luck – touch wood, as it were. So this jewellery should at least protect you from that."
+    "description": "The Bellaphones would often touch the bark of a salamandrake to protect against bad luck, so this finery should at least protect you from that."
   },
   {
     "ankama_id": 34726,
@@ -219691,7 +219703,7 @@
       },
       {
         "stat": "Vitality",
-        "min": 20,
+        "min": 25,
         "max": 0,
         "effect_id": 9
       },
@@ -219704,7 +219716,7 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/9422-128.png",
-    "description": "Bellaphones used Salamandrake sap to make jewellery."
+    "description": "The Bellaphones would often use salamandrake sap to make jewellery from it."
   },
   {
     "ankama_id": 34727,
@@ -219742,11 +219754,17 @@
         "min": 42,
         "max": 48,
         "effect_id": 194
+      },
+      {
+        "stat": "Vitality",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1115,
     "image_url": "/img/item/19090-128.png",
-    "description": "Salamandrakes were given their name by the first Bellaphones. It comes from their draconic, salamander-like build and the mangroves full of mandrake-like roots where they live.",
+    "description": "Salamandrakes were named by the first Bellaphones. Their name derives from a combination of ideas: their environment, where mangroves proliferate; their protrusions, which resemble mandrake roots; and their general appearance, which is draconic and reptilian.",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 20,
@@ -219790,6 +219808,12 @@
         "min": 1,
         "max": 0,
         "effect_id": 31
+      },
+      {
+        "stat": "Vitality",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1117,
@@ -219964,6 +219988,12 @@
         "min": -4,
         "max": 0,
         "effect_id": 60
+      },
+      {
+        "stat": "Vitality",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1118,
@@ -220154,7 +220184,7 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/11393-128.png",
-    "description": "These sandals are both comfortable to wear and great for putting the boot in."
+    "description": "These sandals are both comfortable to wear and effective for kicking enemies when they're down."
   },
   {
     "ankama_id": 34735,
@@ -220186,11 +220216,17 @@
         "min": 6,
         "max": 0,
         "effect_id": 30
+      },
+      {
+        "stat": "Vitality",
+        "min": 40,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1116,
     "image_url": "/img/item/10374-128.png",
-    "description": "This sari can double as a swimsuit."
+    "description": "This sari could be used as swimwear."
   },
   {
     "ankama_id": 34736,
@@ -220232,7 +220268,7 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/183022-128.png",
-    "description": "The shape of Hydragon scales makes them particularly popular for use on weapons.",
+    "description": "Because of the shape of hydragon scales, they are often used on weapons.",
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 15,
@@ -220322,7 +220358,7 @@
     ],
     "set_id": 1119,
     "image_url": "/img/item/10371-128.png",
-    "description": "Anger is like a wildfire: if you don't control it, it consumes you."
+    "description": "Anger is like wildfire: if you don't control it, it consumes you."
   },
   {
     "ankama_id": 34738,
@@ -221390,7 +221426,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/1346-128.png",
-    "description": "\"Tea should be bitter like life, frothy like love and sweet like death.\"\n\n— a Bellaphone from the Ebony necropolis"
+    "description": "\"Tea should be bitter like life, frothy like love and sweet like death.\"\n\n— a Bellaphone from the Ebony Necropolis"
   },
   {
     "ankama_id": 34750,
@@ -221462,7 +221498,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/16929-128.png",
-    "description": "\"Skies bring shadow, depths bring light,\n\nGlorious muses, priestesses of the night,\n\nMay your songs make the departed whole,\n\nMay the cycle continue for every soul.\"\n\n\n— Bellaphone ritual chant"
+    "description": "\"Skies bring shadow, depths bring light,\n\nGlorious muses, priestesses of the night,\n\nFor the spirits, may your songs console,\n\nMay the cycle continue for every soul.\"\n\n\n— Bellaphone ritual chant"
   },
   {
     "ankama_id": 34751,
@@ -221654,7 +221690,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/11391-128.png",
-    "description": "\"Protect the sacred lake\". This was the mission entrusted to Tiama when she answered the call of the turquoise dragon, Aguabrial."
+    "description": "\"Protect the sacred lake.\" This was the mission entrusted to Tiama when she answered the call of the turquoise dragon, Aguabrial."
   },
   {
     "ankama_id": 34753,
@@ -221738,7 +221774,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/10373-128.png",
-    "description": "In the beginning, six Primordial dragons laid their Dofus on the World of Ten, creating the Source. This rocky island, resembling a broken dragon egg, is a sanctuary of hanging gardens and mangroves. At its heart, six rivers of liquid Wakfu, one for each Dofus, converge towards a central lake, carrying fragments of enchanted shells with them."
+    "description": "In the beginning, six Primordial Dragons laid their Dofus on the World of Ten, creating the Source. This rocky island, resembling a broken dragon egg, is a sanctuary of hanging gardens and mangroves. At its heart, six rivers of liquid Wakfu – one for each Dofus – converge towards a central lake, carrying enchanted eggshells with them."
   },
   {
     "ankama_id": 34754,

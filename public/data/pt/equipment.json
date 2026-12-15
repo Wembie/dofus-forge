@@ -219421,7 +219421,7 @@
       },
       {
         "stat": "Vitalidade",
-        "min": 10,
+        "min": 15,
         "max": 0,
         "effect_id": 9
       },
@@ -219478,6 +219478,12 @@
         "min": 9,
         "max": 11,
         "effect_id": 198
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 10,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1107,
@@ -219553,7 +219559,7 @@
       },
       {
         "stat": "Vitalidade",
-        "min": 15,
+        "min": 20,
         "max": 0,
         "effect_id": 9
       },
@@ -219610,6 +219616,12 @@
         "min": 6,
         "max": 7,
         "effect_id": 224
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 15,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1114,
@@ -219668,7 +219680,7 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/1348-128.png",
-    "description": "Os Beléfones costumavam bater na casca de um mandragão para afastar o azar. Então este adorno deve pelo menos proteger você disso."
+    "description": "Os Beléfones sempre tocavam na casca de um Mandragão para evitar que algo de ruim acontecesse com eles. Este adereço deve pelo menos proteger você disso."
   },
   {
     "ankama_id": 34726,
@@ -219691,7 +219703,7 @@
       },
       {
         "stat": "Vitalidade",
-        "min": 20,
+        "min": 25,
         "max": 0,
         "effect_id": 9
       },
@@ -219704,7 +219716,7 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/9422-128.png",
-    "description": "Os Beléfones usavam a seiva de mandragão para fazer joias."
+    "description": "Os Beléfones utilizavam seiva de Mandragão para fazer joias."
   },
   {
     "ankama_id": 34727,
@@ -219742,11 +219754,17 @@
         "min": 42,
         "max": 48,
         "effect_id": 194
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1115,
     "image_url": "/img/item/19090-128.png",
-    "description": "Os mandragões receberam esse nome dos primeiros Beléfones. O nome vem do ambiente cheio de manguezais em que vivem e de sua aparência de dragão.",
+    "description": "Os Mandragões receberam esse nome dos primeiros Beléfones. Vem do habitat deles, repleto de mangues, e de sua aparência física dragontina.",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 20,
@@ -219756,7 +219774,7 @@
   },
   {
     "ankama_id": 34728,
-    "name": "Psiquê Prismântica",
+    "name": "Psiquê Prismantiga",
     "level": 31,
     "type": "Shield",
     "slot": "shield",
@@ -219790,6 +219808,12 @@
         "min": 1,
         "max": 0,
         "effect_id": 31
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1117,
@@ -219798,7 +219822,7 @@
   },
   {
     "ankama_id": 34729,
-    "name": "Louros Prismânticos",
+    "name": "Louros Prismantigos",
     "level": 33,
     "type": "Hat",
     "slot": "hat",
@@ -219852,7 +219876,7 @@
   },
   {
     "ankama_id": 34730,
-    "name": "Gládio Prismântico",
+    "name": "Gládio Prismantigo",
     "level": 35,
     "type": "Sword",
     "slot": "weapon",
@@ -219964,6 +219988,12 @@
         "min": -4,
         "max": 0,
         "effect_id": 60
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 20,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1118,
@@ -220154,7 +220184,7 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/11393-128.png",
-    "description": "Estas sandálias são confortáveis de usar e ótimas para distribuir umas boas solas na cara."
+    "description": "Estas sandálias são confortáveis e também eficazes para dar uns belos chutes."
   },
   {
     "ankama_id": 34735,
@@ -220186,11 +220216,17 @@
         "min": 6,
         "max": 0,
         "effect_id": 30
+      },
+      {
+        "stat": "Vitalidade",
+        "min": 40,
+        "max": 0,
+        "effect_id": 9
       }
     ],
     "set_id": 1116,
     "image_url": "/img/item/10374-128.png",
-    "description": "Este sári pode servir de roupa de banho."
+    "description": "Este sári pode ser usado como roupa de banho."
   },
   {
     "ankama_id": 34736,
@@ -220232,7 +220268,7 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/183022-128.png",
-    "description": "O formato das escamas de talassidra faz com que elas sejam muito usadas em armas.",
+    "description": "Por causa da forma das escamas de Talassidra, elas costumam ser utilizadas em armas.",
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 15,
@@ -220322,7 +220358,7 @@
     ],
     "set_id": 1119,
     "image_url": "/img/item/10371-128.png",
-    "description": "A raiva é como um incêndio: se você não a controla, ela o consome."
+    "description": "A ira é como um fogo selvagem: se não for controlada, ela consome você."
   },
   {
     "ankama_id": 34738,
@@ -220832,7 +220868,7 @@
     ],
     "set_id": 1121,
     "image_url": "/img/item/1344-128.png",
-    "description": "O fardo mais pesado é existir sem viver."
+    "description": "O fardo mais pesado é o de existir sem viver."
   },
   {
     "ankama_id": 34744,
@@ -221390,7 +221426,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/1346-128.png",
-    "description": "“O chá deve ser amargo como a vida, espumoso como o amor e doce como a morte.”\n\n— um Beléfone da necrópole de Ébano"
+    "description": "\"O chá deve ser amargo como a vida, cremoso como o amor e doce como a morte.\"\n\n— um Beléfone da Necrópole Ébano"
   },
   {
     "ankama_id": 34750,
@@ -221462,7 +221498,7 @@
     ],
     "set_id": 1124,
     "image_url": "/img/item/16929-128.png",
-    "description": "\"Sombras celestes, luzes abissais,\n\nEsplêndidas musas, noturnas vestais,\n\nQue seus cantos consolem os manes,\n\nQue o ciclo das almas possa continuar.\"\n\n\n— canto ritualístico beléfone"
+    "description": "\"Sombras celestes, luzes abissais,\n\nEsplêndidas musas, noturnas vestais,\n\nPossam seus cantos os Manes consolar,\n\nQue o ciclo das almas possa continuar.\"\n\n\n— canto ritualístico beléfone"
   },
   {
     "ankama_id": 34751,
@@ -221654,7 +221690,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/11391-128.png",
-    "description": "“Proteger o lago sagrado”. Essa foi a missão confiada a Tiama quando ela respondeu ao chamado do dragão turquesa, Aguabrial."
+    "description": "\"Proteger o lago sagrado.\" Essa foi a missão confiada a Tiama quando ela respondeu ao chamado do dragão turquesa, Aguabrial."
   },
   {
     "ankama_id": 34753,
@@ -221738,7 +221774,7 @@
     ],
     "set_id": 1122,
     "image_url": "/img/item/10373-128.png",
-    "description": "No princípio, seis dragões Primordiais depositaram seus Dofus no Mundo dos Dez, criando a Fonte. Esta ilha rochosa, semelhante a um ovo de dragão quebrado, é um santuário de jardins suspensos e manguezais. Em seu coração, seis rios de Wakfu líquido, um para cada Dofus, convergem para um lago central, levando consigo fragmentos de cascas encantadas."
+    "description": "No início, seis Dragões Primordiais colocaram seus Dofus no Mundo dos Dez, criando a Fonte. Essa ilha rochosa, semelhante a um ovo de dragão quebrado, é um santuário de jardins suspensos e manguezais. Em seu interior, seis rios de Wakfu líquido, um para cada Dofus, convergem para um lago central, levando com eles pedaços de cascas encantadas."
   },
   {
     "ankama_id": 34754,
