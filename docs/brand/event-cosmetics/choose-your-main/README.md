@@ -122,3 +122,7 @@ estaba publicado y no era un ejemplo válido de imagen bloqueada.
 [Selector de escritorio](selector-desktop.webp) · [Móvil](selector-mobile.webp)
 · [En espera](standby.webp) · [Marco ampliado](frame-zoom.webp)
 · [Editor administrativo](admin-editor.webp).
+
+## Nuevas alternativas pendientes de elecci?n
+
+[Tanda 2: referencias del usuario y progreso](alternatives-v2/README.md). Tres de 18 alternativas guardadas; las im?genes actuales permanecen seleccionadas. Forjalanza y Bel?ade contin?an en espera.

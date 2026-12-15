@@ -1,0 +1,130 @@
+{
+  "createdOn": "2026-12-15",
+  "selectionPolicy": "New first-generation alternatives; keep every prior image and prompt. User will select later. No published catalog or event changes.",
+  "primaryReferences": "User-provided illustrated deity/power references in conversation, 2026-12-15. Prefer these exact forms over earlier NPC renders.",
+  "scope": {
+    "requestedClasses": [
+      "cra",
+      "ecaflip",
+      "eliotrope",
+      "eniripsa",
+      "enutrof",
+      "feca",
+      "huppermage",
+      "iop",
+      "osamodas",
+      "ouginak",
+      "pandawa",
+      "rogue",
+      "sacrier",
+      "sadida",
+      "sram",
+      "foggernaut",
+      "xelor",
+      "masqueraider"
+    ],
+    "standbyClasses": [
+      "forgelance",
+      "bellaphone"
+    ],
+    "huppermage": "User explicitly supplied and requested the non-humanoid cosmic core. Produce a draft representation of that power without inventing a human god; existing event remains unchanged pending selection."
+  },
+  "assets": [
+    {
+      "classId": "masqueraider",
+      "name": "Zobal",
+      "asset": "zobal-first.webp",
+      "master": "temp/main-deity-event-v2/masters/zobal-first.png (main workspace)",
+      "prompt": "zobal-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "user attachment",
+        "description": "Red/ivory horned wooden mask, blue angular cloth, asymmetric eyes, voodoo doll; final image of the user roster attachment.",
+        "localPath": null,
+        "sha256": null,
+        "includedBy": "num_last_images_to_include=1"
+      },
+      "sha256": "dd0fe32b46fc2f14f6fcc8af480398c759f009b68b3b418c2d3c2a5e9d833e0d",
+      "masterSha256": "1de2835571e46ae76a0e9c37a355bf03b141ff0d291456cdd27dd84e32ee9e8e",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "note": "Matches new horned wooden mask form, not the previous green oval Sadida. Two arms traceable. Three long carved fingers visibly wrap doll; opposing thumb and remaining digit not independently traceable. Do not certify a human five-digit grip or auto-regenerate. Horn tips have tight square margins and are clipped by a centered circle. First version retained for user selection."
+      }
+    },
+    {
+      "classId": "huppermage",
+      "asset": "huppermage-first.webp",
+      "master": "temp/main-deity-event-v2/masters/huppermage-first.png (main workspace)",
+      "prompt": "huppermage-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "user attachment",
+        "description": "User explicitly separated Huppermage first (cosmic core) and Feca second (woman/staff/shields).",
+        "localPath": null,
+        "sha256": null,
+        "includedBy": "num_last_images_to_include=4"
+      },
+      "sha256": "2c153e8ba2c58f9a8bc85b9ee032b51ed91af057b4fa463abc222c9a4ccb8209",
+      "masterSha256": "6a606824ff5f7247203d070b6115657e08b0b210cd956a71eda75f1171126298",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "note": "Two separate pyramid halves and four gold ornaments retained, no invented human god. The broken stone orbit is visibly flattened and stylized; peripheral ornaments crop in the circular avatar. First retained."
+      }
+    },
+    {
+      "classId": "feca",
+      "asset": "feca-first.webp",
+      "master": "temp/main-deity-event-v2/masters/feca-first.png (main workspace)",
+      "prompt": "feca-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "user attachment",
+        "description": "User explicitly separated Huppermage first (cosmic core) and Feca second (woman/staff/shields).",
+        "localPath": null,
+        "sha256": null,
+        "includedBy": "num_last_images_to_include=5"
+      },
+      "sha256": "9a97f56c7c2dd746e404a0eb1eb79e949c80a61899b0dea2c8179623919d25ab",
+      "masterSha256": "dc7c98bec7ee433f49ed3870c606a2248e763f8baa571a63fa1441548c24dd4b",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "note": "Tan adult face, dark hair, gold crown/horns, breastplate, white diamond fringe, separated shield and two arms retained. Enlarged staff grip: four pale long finger ends are distinct; black opposing thumb is partly occluded behind the staff and its complete root is not independently certified. No disconnected sixth flesh nub visible. Crown tips and staff clip in circle. First generation retained for user review.",
+        "handEnlargedInspected": true
+      }
+    }
+  ],
+  "progress": {
+    "generated": 3,
+    "remaining": 15,
+    "remainingClasses": [
+      "cra",
+      "ecaflip",
+      "eliotrope",
+      "eniripsa",
+      "enutrof",
+      "iop",
+      "osamodas",
+      "ouginak",
+      "pandawa",
+      "rogue",
+      "sacrier",
+      "sadida",
+      "sram",
+      "foggernaut",
+      "xelor"
+    ],
+    "blocker": "Exact earlier user attachment references are outside image_gen recent-image limit. Await local folder paths or smaller reattachments; do not substitute earlier NPC/animation forms when they differ."
+  }
+}
