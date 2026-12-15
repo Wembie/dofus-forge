@@ -1,81 +1,101 @@
-# Alternativas de divinidades ? tanda 2
+# Alternativas de divinidades y poderes — tanda 2
 
-**18/18 primeras alternativas generadas y guardadas. La elecci?n del usuario est? pendiente.** No se ha sustituido ninguna de las 51 piezas seleccionadas del evento actual. Los retratos, banners y marcos anteriores permanecen intactos.
+**20/20 primeras alternativas generadas y guardadas.** Incluye dos banners nuevos y 20 propuestas de marcos SVG revisadas. Las 51 piezas publicadas del evento actual permanecen intactas. La elección de alternativas continúa pendiente.
 
-La tanda del 15 de diciembre de 2026 utiliza las ilustraciones que envi? el usuario como identidad principal y conserva el medio de tinta y acuarela de Forge. Cada retrato tiene una composici?n propia. Forjalanza y Bel?ade quedan en espera; no se generaron alternativas para ellas.
+La tanda del 15 de diciembre de 2026 sigue las ilustraciones suministradas por el usuario y conserva la tinta y acuarela de Forge. El usuario autorizó también las dos referencias restantes extraídas del juego: el altar de la lanza de Forjalanza y el espíritu dracónico de Bellaphone. Se representan esas formas sin inventar dioses humanos. El trabajo está en `dev`, dentro de la entrega pendiente 0.4.52.
 
-## Correcciones y elecciones posteriores
+## Elecciones y correcciones
 
-Se guardaron todas las primeras alternativas y los intentos posteriores. La comparativa utiliza ahora las propuestas revisadas de Zurcarák, Sram, Zobal y Yopuka; Selotrop conserva exactamente el intento dos elegido por el usuario y Anutrof su primera alternativa de tres dedos. Los demás retratos permanecen como estaban. [Imágenes, prompts e historial de correcciones](corrections-2026-12-15/README.md).
+Selotrop conserva exactamente la corrección dos elegida por el usuario. Anutrof mantiene su primera alternativa de tres dedos. Zurcarák tiene una propuesta con gafas negras; Sram, un retrato rehecho; Zobal, cuatro dedos largos y un pulgar; Yopuka, una composición desde la última referencia oficial enviada. [Imágenes, prompts e historial completo](corrections-2026-12-15/README.md).
 
-La tabla siguiente y las observaciones originales describen las **primeras generaciones**; las decisiones posteriores y sus revisiones están registradas por separado en el manifiesto. Ninguna selección de revisión publica automáticamente un cosmético.
+Las primeras imágenes de la tabla permanecen inmutables. Las comparativas utilizan las propuestas de corrección actuales cuando existen. Elegir una propuesta de revisión no publica automáticamente el cosmético.
 
-## Comparativa para elegir
+## Comparativas
 
-En cada pareja: **actual a la izquierda, alternativa nueva a la derecha**. Hipermago no ten?a retrato anterior. Estas l?minas facilitan la elecci?n; no sustituyen la inspecci?n individual.
+Cada pareja muestra la imagen publicada a la izquierda y la propuesta a la derecha. Hipermago, Forjalanza y Bellaphone no tenían retrato publicado.
 
-![Comparativa 1: Ocra, Zurcar?k, Selotrop, Aniripsa, Anutrof, Feca, Hipermago, Yopuka y Osamodas](comparison-1.webp)
+![Comparativa 1](comparison-1.webp)
 
-![Comparativa 2: Uginak, Pandawa, Tymador, Sacr?grito, Sadida, Sram, Steamer, Xelor y Zobal](comparison-2.webp)
+![Comparativa 2](comparison-2.webp)
 
-## Seguimiento por clase
+![Comparativa 3: Forjalanza y Bellaphone](comparison-3.webp)
 
-| Clase | Generada | Primera alternativa | Prompt exacto | Elecci?n |
-|---|---|---|---|---|
-| Ocra | [x] | [Ilustraci?n](cra-first.webp) | [Prompt](cra-prompt.txt) | Pendiente |
-| Zurcar?k | [x] | [Ilustraci?n](ecaflip-first.webp) | [Prompt](ecaflip-prompt.txt) | Pendiente |
-| Selotrop | [x] | [Ilustraci?n](eliotrope-first.webp) | [Prompt](eliotrope-prompt.txt) | Pendiente |
-| Aniripsa | [x] | [Ilustraci?n](eniripsa-first.webp) | [Prompt](eniripsa-prompt.txt) | Pendiente |
-| Anutrof | [x] | [Ilustraci?n](enutrof-first.webp) | [Prompt](enutrof-prompt.txt) | Pendiente |
-| Feca | [x] | [Ilustraci?n](feca-first.webp) | [Prompt](feca-prompt.txt) | Pendiente |
-| Hipermago | [x] | [Ilustraci?n](huppermage-first.webp) | [Prompt](huppermage-prompt.txt) | Pendiente |
-| Yopuka | [x] | [Ilustraci?n](iop-first.webp) | [Prompt](iop-prompt.txt) | Pendiente |
-| Osamodas | [x] | [Ilustraci?n](osamodas-first.webp) | [Prompt](osamodas-prompt.txt) | Pendiente |
-| Uginak | [x] | [Ilustraci?n](ouginak-first.webp) | [Prompt](ouginak-prompt.txt) | Pendiente |
-| Pandawa | [x] | [Ilustraci?n](pandawa-first.webp) | [Prompt](pandawa-prompt.txt) | Pendiente |
-| Tymador | [x] | [Ilustraci?n](rogue-first.webp) | [Prompt](rogue-prompt.txt) | Pendiente |
-| Sacr?grito | [x] | [Ilustraci?n](sacrier-first.webp) | [Prompt](sacrier-prompt.txt) | Pendiente |
-| Sadida | [x] | [Ilustraci?n](sadida-first.webp) | [Prompt](sadida-prompt.txt) | Pendiente |
-| Sram | [x] | [Ilustraci?n](sram-first.webp) | [Prompt](sram-prompt.txt) | Pendiente |
-| Steamer | [x] | [Ilustraci?n](foggernaut-first.webp) | [Prompt](foggernaut-prompt.txt) | Pendiente |
-| Xelor | [x] | [Ilustraci?n](xelor-first.webp) | [Prompt](xelor-prompt.txt) | Pendiente |
-| Zobal | [x] | [Ilustraci?n](zobal-first.webp) | [Prompt](zobal-prompt.txt) | Pendiente |
-| Forjalanza | [ ] | En espera | ? | ? |
-| Bel?ade | [ ] | En espera | ? | ? |
+## Primeras alternativas
 
-## Identidades y referencias
+| Clase | Generada | Prompt exacto | Elección |
+|---|---|---|---|
+| Ocra | [Primera imagen](cra-first.webp) | [Prompt](cra-prompt.txt) | Pendiente de elección |
+| Zurcarák | [Primera imagen](ecaflip-first.webp) | [Prompt](ecaflip-prompt.txt) | Pendiente de elección |
+| Selotrop | [Primera imagen](eliotrope-first.webp) | [Prompt](eliotrope-prompt.txt) | Corrección dos elegida |
+| Aniripsa | [Primera imagen](eniripsa-first.webp) | [Prompt](eniripsa-prompt.txt) | Pendiente de elección |
+| Anutrof | [Primera imagen](enutrof-first.webp) | [Prompt](enutrof-prompt.txt) | Primera elegida |
+| Feca | [Primera imagen](feca-first.webp) | [Prompt](feca-prompt.txt) | Pendiente de elección |
+| Hipermago | [Primera imagen](huppermage-first.webp) | [Prompt](huppermage-prompt.txt) | Pendiente de elección |
+| Yopuka | [Primera imagen](iop-first.webp) | [Prompt](iop-prompt.txt) | Pendiente de elección |
+| Osamodas | [Primera imagen](osamodas-first.webp) | [Prompt](osamodas-prompt.txt) | Pendiente de elección |
+| Uginak | [Primera imagen](ouginak-first.webp) | [Prompt](ouginak-prompt.txt) | Pendiente de elección |
+| Pandawa | [Primera imagen](pandawa-first.webp) | [Prompt](pandawa-prompt.txt) | Pendiente de elección |
+| Tymador | [Primera imagen](rogue-first.webp) | [Prompt](rogue-prompt.txt) | Pendiente de elección |
+| Sacrógrito | [Primera imagen](sacrier-first.webp) | [Prompt](sacrier-prompt.txt) | Pendiente de elección |
+| Sadida | [Primera imagen](sadida-first.webp) | [Prompt](sadida-prompt.txt) | Pendiente de elección |
+| Sram | [Primera imagen](sram-first.webp) | [Prompt](sram-prompt.txt) | Pendiente de elección |
+| Steamer | [Primera imagen](foggernaut-first.webp) | [Prompt](foggernaut-prompt.txt) | Pendiente de elección |
+| Xelor | [Primera imagen](xelor-first.webp) | [Prompt](xelor-prompt.txt) | Pendiente de elección |
+| Zobal | [Primera imagen](zobal-first.webp) | [Prompt](zobal-prompt.txt) | Pendiente de elección |
+| Forjalanza | [Primera imagen](forgelance-first.webp) | [Prompt](forgelance-prompt.txt) | Pendiente de elección |
+| Bellaphone / Belíade | [Primera imagen](bellaphone-first.webp) | [Prompt](bellaphone-prompt.txt) | Pendiente de elección |
 
-Se localizaron los 20 fondos originales del selector en `docs/brand/reference/class-select-backgrounds/` del workspace principal; coinciden con las ilustraciones suministradas. Se preservaron copias inmutables y hashes en `temp/main-deity-event-v2/references/`. No hacen falta reenv?os. La extracci?n y sus archivos pertenecen al trabajo paralelo; no se modificaron ni se incluyeron en estos commits. El foro devolvi? bloqueo de acceso: no se afirma haber le?do todo su contenido.
+## Nuevos conjuntos para revisar
 
-El env?o separado confirma **Hipermago = rombo de energ?a con adornos dorados** y **Feca = diosa con bast?n y escudos**. Hipermago se representa como el poder no humano de la referencia, sin inventar un dios humano. Producir este borrador no cambia autom?ticamente la campa?a actual ni sus opciones reclamables.
+| Clase | Retrato | Banner | Marco |
+|---|---|---|---|
+| Forjalanza | [Altar de la lanza](forgelance-first.webp) | [Santuario costero](forgelance-banner-first.webp) | [SVG](frames/frame-forgelance.svg) |
+| Bellaphone | [Espíritu dracónico](bellaphone-first.webp) | [Lago de la gruta](bellaphone-banner-first.webp) | [SVG](frames/frame-bellaphone.svg) |
 
-Se compararon las 18 identidades anteriores con las nuevas referencias, separando diferencias entre versiones de los errores anat?micos. Casos principales:
+Los escenarios son composiciones originales de Forge inspiradas en las referencias, no reproducciones declaradas de mapas oficiales. [Prueba panorámica y móvil de Forjalanza](forgelance-banner-first-review.png) · [Prueba de Bellaphone](bellaphone-banner-first-review.png).
 
-- Zurcar?k: cuatro brazos en la ilustraci?n; el prompt anterior impon?a dos.
-- Selotrop: figura barbada con manto turquesa; la imagen anterior era Yugo joven de la animaci?n.
-- Tymador: figura de dos brazos con m?scara de calavera y pistolas, distinta del PNJ de Sram usado antes.
-- Zobal: m?scara alta con cuernos rojos/marfil, distinta del Sadida verde anterior.
-- Xelor: cara clara con dos ojos grandes y brazo de engranajes, distinta del casco negro sin rostro anterior.
-- **Sram: dos brazos en esta ilustraci?n.** Cada uno tiene brazalete superior y brazalete de mu?eca; no son cuatro brazos. Los seis brazos corresponden al PNJ anterior, no a esta forma. El prompt se corrigi? antes de generarlo.
+[Cuatro llamadas nuevas: prompts, entradas y hashes](continuation-jobs.json). [Prompt del banner de Forjalanza](forgelance-banner-prompt.txt) · [Prompt del banner de Bellaphone](bellaphone-banner-prompt.txt).
 
-## Revisi?n y observaciones pendientes
+## Marcos
 
-Cada primera generaci?n se inspeccion? individualmente en nativo y en recortes de 150 y 48 px. Se revisaron adem?s los detalles de manos y otros puntos ambiguos. **Revisada no significa aprobada.** No se regener? autom?ticamente ninguna alternativa. Los recortes y las notas exactas est?n en el [manifiesto](manifest.json).
+[Revisión de identidad y centrado de las 20 clases](frames/README.md). Se ajustaron nueve motivos, se conservaron ocho y se añadieron tres marcos para las referencias sin marco anterior. Las 140 mediciones cubren siete tamaños de avatar; los montajes grandes y de 48/32 px se inspeccionaron visualmente. Cada marco está asociado al retrato de su propia clase. Los 17 SVG anteriores están archivados sin cambios.
 
-Observaciones especialmente relevantes para elegir o pedir una correcci?n:
+## Referencias y fidelidad
 
-- Ocra: la corona se convirti? en aro con rombo y el traje no reproduce exactamente los cortes de la referencia.
-- Aniripsa: hay una segunda forma de piel puntiaguda bajo la oreja izquierda de la imagen, que se lee como otra oreja. Primera generaci?n conservada.
-- Pandawa: el detalle ampliado del agarre solo permite trazar tres dedos largos y un pulgar; no se da por confirmado el cuarto dedo largo solicitado.
-- Oktapodas: se ven ocho placas terminales, pero dos formas inferiores sin placa pueden leerse como tent?culos extra. No se certifican ocho ra?ces independientes contando ?nicamente las placas.
-- Algunos agarres ocultan ra?ces de dedos y varios tocados/adornos se recortan en c?rculo; cada caso queda registrado, sin asumir que una l?nea o un pliegue es un dedo.
+Las 20 referencias exactas del selector están en `docs/brand/reference/class-select-backgrounds/` del workspace principal, con copias inmutables y hashes en `temp/main-deity-event-v2/references/`. Esos archivos pertenecen a la extracción paralela y no se incluyeron en estos commits. El foro bloqueó el acceso; no se afirma haber leído todo su contenido.
 
-La revisi?n de Yopuka confirma que la forma roja angular es su cara completa y solo tiene los dos ojos superiores. Su pu?o cerrado conserva una observaci?n sobre la ra?z del pulgar. Las manos de madera, bestias y mecanismos siguen la anatom?a de su referencia; no se a?ade por defecto un quinto dedo humano.
+Se respetan las formas concretas de las referencias:
+
+- Hipermago es el núcleo geométrico con adornos dorados; Feca es la diosa con armadura, bastón y escudos.
+- Zurcarák tiene cuatro brazos.
+- Selotrop es la figura barbada con capucha y manto turquesa.
+- Tymador es la figura de dos brazos, calavera y pistolas.
+- Zobal es la máscara de madera con cuernos rojos y marfil.
+- Sram tiene dos brazos en esta ilustración; el PNJ anterior de seis brazos es otra apariencia.
+- Yopuka tiene una cara angular completa, con sus ojos superiores y sin rostro humano debajo.
+- Forjalanza y Bellaphone siguen las formas no humanas del juego que autorizó el usuario.
+
+## Revisión y observaciones
+
+Cada primera alternativa se inspeccionó en nativo y en recortes circulares de 150/48 px. Los banners nuevos se revisaron en panorámica y recorte móvil de 390×180. **Revisada no significa aprobada.** Se conserva la primera generación y solo se corrigen las imágenes solicitadas expresamente.
+
+Observaciones pendientes registradas en el manifiesto:
+
+- Ocra: corona y algunos cortes del traje difieren de la referencia.
+- Aniripsa: una forma de piel adicional bajo la oreja puede leerse como otra oreja.
+- Pandawa: solo se trazan tres dedos largos y un pulgar en el agarre.
+- Oktapodas: dos formas inferiores sin placa pueden leerse como tentáculos adicionales; no se certifican ocho raíces independientes.
+- Yopuka: el cuarto dedo largo de la mano adelantada no se distingue; la cara de perfil queda pequeña y desplazada en el recorte circular debido a la postura solicitada.
+- Forjalanza: la lanza continúa por el borde superior; algunos fragmentos quedan fuera del círculo.
+- Bellaphone: cresta y puntas de las alas se recortan en círculo. Su banner usa pigmento cálido claro dentro de las alas, frente al azul uniforme de la referencia.
+- Algunos tocados y agarres conservan observaciones de encuadre o raíces ocultas. No se cuenta un pliegue como dedo.
+
+La elección explícita de Selotrop se conserva tal cual, sin certificar una quinta raíz visible. Las correcciones de cinco dedos de Anutrof y Osamodas quedan archivadas sin seleccionar; las continuaciones de Pandawa, Sadida y Xelor se cancelaron al reducir el alcance.
 
 ## Archivos y continuidad
 
-[Manifiesto: prompts, hashes, referencias y revisi?n por imagen](manifest.json). [Quince llamadas con archivos de referencia](jobs.json); las tres primeras llamadas utilizaron las im?genes adjuntas de la conversaci?n y tienen sus prompts e identidad de referencia en el manifiesto.
+[Manifiesto con hashes y revisión por imagen](manifest.json). [Quince llamadas iniciales con archivos de referencia](jobs.json); las tres primeras llamadas de aquella tanda utilizaron adjuntos de la conversación y están registradas por imagen. Los prompts posteriores también permanecen guardados.
 
-Los **18 PNG originales de 1254?1254** se conservan en `temp/main-deity-event-v2/masters/` del workspace principal y en la salida original de la herramienta integrada `image_gen`. Los WebP de 512 px son alternativas de revisi?n. Los prompts exactos de las 18 im?genes est?n junto a las ilustraciones. No se us? CLI/API.
+Los 20 PNG originales de retratos y los dos banners nuevos se conservan en `temp/main-deity-event-v2/masters/` del workspace principal. Los 12 resultados de corrección están en `temp/main-deity-event-v2/corrections-2026-12-15/masters/`. Los WebP de retratos tienen 512×512; los banners nuevos, 1500×500. La herramienta usada para las ilustraciones fue `image_gen` integrada. Los marcos son SVG nativos.
 
-Comprobaci?n final: 18 clases ?nicas, 18 PNG y WebP con hashes coincidentes, 18 prompts, 18 revisiones nativo/150/48, 20 referencias preservadas y 51 cosm?ticos seleccionados sin cambios. Compilaci?n satisfactoria; no hubo cambios de c?digo despu?s de ella. Las traducciones, BD y reglas de reclamaci?n no se modificaron en esta tanda.
+Se verificaron los hashes de originales, exportaciones, entradas y archivos anteriores. Las 51 piezas publicadas y los recibos del evento permanecen sin cambios. La compilación pasó; no se modificaron código de producto, traducciones, catálogo ni BD en esta continuación.

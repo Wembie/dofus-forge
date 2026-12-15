@@ -123,6 +123,6 @@ estaba publicado y no era un ejemplo válido de imagen bloqueada.
 · [En espera](standby.webp) · [Marco ampliado](frame-zoom.webp)
 · [Editor administrativo](admin-editor.webp).
 
-## Nuevas alternativas pendientes de elecci?n
+## Nuevas alternativas pendientes de elección
 
-[Tanda 2: 18 alternativas, comparativas y prompts](alternatives-v2/README.md). Las 18 primeras generaciones est?n guardadas para que el usuario elija; las im?genes actuales permanecen seleccionadas. Forjalanza y Bel?ade contin?an en espera. La nueva referencia de Sram tiene dos brazos, distinta del PNJ anterior de seis brazos.
+[Tanda 2: 20 alternativas, comparativas y prompts](alternatives-v2/README.md). El usuario autorizó también las referencias del juego de Forjalanza y Bellaphone: ya tienen retrato, banner y propuesta de marco. Hipermago conserva su núcleo geométrico. Los [20 marcos se revisaron contra sus propias referencias](alternatives-v2/frames/README.md), con originales archivados y 140 mediciones de tamaño/centrado. Las alternativas esperan la elección del usuario; el catálogo publicado de 17 conjuntos y sus recibos permanecen intactos. Sram tiene dos brazos en la nueva referencia, distinta del PNJ anterior de seis brazos.

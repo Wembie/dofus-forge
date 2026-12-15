@@ -1,7 +1,7 @@
 {
   "createdOn": "2026-12-15",
   "selectionPolicy": "New first-generation alternatives; keep every prior image and prompt. User will select later. No published catalog or event changes.",
-  "primaryReferences": "User-provided illustrated deity/power references in conversation, 2026-12-15. Prefer these exact forms over earlier NPC renders.",
+  "primaryReferences": "User supplied 18 game deity/power forms, then explicitly authorized remaining two exact local game selector references. Preserve those forms over earlier NPC appearances.",
   "scope": {
     "requestedClasses": [
       "cra",
@@ -21,13 +21,14 @@
       "sram",
       "foggernaut",
       "xelor",
-      "masqueraider"
-    ],
-    "standbyClasses": [
+      "masqueraider",
       "forgelance",
       "bellaphone"
     ],
-    "huppermage": "User explicitly supplied and requested the non-humanoid cosmic core. Produce a draft representation of that power without inventing a human god; existing event remains unchanged pending selection."
+    "standbyClasses": [],
+    "huppermage": "User explicitly supplied and requested the non-humanoid cosmic core. Produce a draft representation of that power without inventing a human god; existing event remains unchanged pending selection.",
+    "forgelance": "User authorized exact game stone-lance vessel reference on 2026-12-15; draft set, not an invented human god.",
+    "bellaphone": "User authorized exact game azure draconic spirit reference on 2026-12-15; draft set, not an invented human goddess."
   },
   "assets": [
     {
@@ -533,13 +534,85 @@
         "circle48Inspected": true,
         "note": "Round pale face, TWO large pale eyes, starry mouth, blue arrow crest/robe, long horizontal bar and one gear-built arm retained; no faceless knight substitution. Two arms. Mechanical grip shows three folded front digits and upper opposed segment; individual roots partly hidden by staff/gears, no human five-digit certification. Crest fully inside square but side tips clip circle. First retained for user choice."
       }
+    },
+    {
+      "classId": "forgelance",
+      "kind": "avatar",
+      "asset": "forgelance-first.webp",
+      "master": "temp/main-deity-event-v2/masters/forgelance-first.png (main workspace)",
+      "prompt": "forgelance-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "sha256": "07a80b7898b013cab60af71e4e0c1b2a834c6e888511a6a01b629a230f664f60",
+      "masterSha256": "1ad700706a5e2e8b40840f5617d7d3510b3b103ff3f037e821bae1f6abae16e1",
+      "nativeDimensions": [
+        1254,
+        1254
+      ],
+      "exportDimensions": [
+        512,
+        512
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/forgelance.png": "83cb2bec695e363ca21c542306a4d4233eacadd5ac455e242c0176502416ae1d"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native inspected: one coherent weathered vessel with elliptical reinforced rim, golden fissure, mirrored reliefs and a few separate stone chips. Vertical lance continues through upper frame as in source. No invented humanoid anatomy. 150/48 circles inspected: rim, fissure and vessel remain readable; shaft and a few side chips crop naturally. User choice pending.",
+        "proof": "forgelance-first-review.png",
+        "circle150Inspected": true,
+        "circle48Inspected": true
+      }
+    },
+    {
+      "classId": "bellaphone",
+      "kind": "avatar",
+      "asset": "bellaphone-first.webp",
+      "master": "temp/main-deity-event-v2/masters/bellaphone-first.png (main workspace)",
+      "prompt": "bellaphone-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "sha256": "78782b83636a75bf4a82a1f18988144d6470aff929e39e8ec78274d5a112cc63",
+      "masterSha256": "e2a2abe34a2f5e140ceebf471b8b25f71a3071d1bdf45ae6db943b710b264e66",
+      "nativeDimensions": [
+        1254,
+        1254
+      ],
+      "exportDimensions": [
+        512,
+        512
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/bellaphone.png": "f8e4bd13546fc26bf6eed375707a322f563d146b7d6de2a02b425d92f04e080c"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native inspected: one azure draconic spirit, paired pale eyes, flame crest, V throat mark, one tapering ghost body and two coherent wings. No invented human anatomy. Crest has narrow upper margin and wing tips reach side crop. 150/48 circles inspected: draconic face stays readable, outer crest and wing tips clip in circle. First image retained for user selection.",
+        "proof": "bellaphone-first-review.png",
+        "circle150Inspected": true,
+        "circle48Inspected": true
+      }
     }
   ],
   "progress": {
-    "generated": 18,
+    "generated": 20,
     "remaining": 0,
     "remainingClasses": [],
-    "referenceAccess": "Resolved: immutable snapshots of all 20 selector illustrations are available locally; use the requested 18, keep Forgelance/Bellaphone on hold."
+    "referenceAccess": "Resolved: user authorized both remaining exact game selector powers, without inventing humanoid gods."
   },
   "comparisonWithPriorSelection": {
     "cra": "Earlier selected watercolor has costume/underbust differences; compare exact front strips, hair split and detached ornaments against new supplied selector source.",
@@ -559,20 +632,22 @@
     "sram": "Earlier selected NPC form has six arms, radial-spiked headdress and huge blue tongue. The USER SELECTOR ILLUSTRATION instead has TWO arms with two gold cuffs on EACH arm, swept bone/feather headdress and muscular teal body. Trace upper arm/elbow/forearm/wrist: do not miscount cuffs or bent elbows as extra hands, and do not import six-arm NPC anatomy.",
     "foggernaut": "Same Oktapodas identity. One eye and eight actual tentacles; bronze covers, portholes and suction cups must not become extra eyes or arms.",
     "xelor": "Earlier selection used tall faceless black helmet from NPC. Supplied illustration has round pale face, TWO huge eyes, starry mouth and gear arm; major form difference.",
-    "masqueraider": "Earlier selection reused green oval Sadida. Supplied Zobal reference has long red/ivory horn-mask, asymmetric eyes, blue cloth and wooden body; major form difference."
+    "masqueraider": "Earlier selection reused green oval Sadida. Supplied Zobal reference has long red/ivory horn-mask, asymmetric eyes, blue cloth and wooden body; major form difference.",
+    "forgelance": "No published set: exact game relic draft authorized by user.",
+    "bellaphone": "No published set: exact game draconic spirit draft authorized by user."
   },
   "validation": {
     "checkedOn": "2026-12-15",
-    "drafts": 18,
-    "nativePngs": 18,
-    "webpPreviews512": 18,
-    "individualNativeAnd150And48ReviewRecords": 18,
+    "drafts": 20,
+    "nativePngs": 20,
+    "webpPreviews512": 20,
+    "individualNativeAnd150And48ReviewRecords": 20,
     "firstGenerationsOnly": false,
     "selectedCosmeticsUnchanged": 51,
     "sourceSnapshotsPresent": 20,
     "publishedCatalogChanges": false,
     "referenceAccessResolved": true,
-    "build": "pnpm --config.verify-deps-before-run=false build: passed; code unchanged after build",
+    "build": "pnpm --config.verify-deps-before-run=false build passed on dev, exit 0; only documentation/artifacts changed afterwards; no runtime changes in this continuation.",
     "visualApproval": "Explicit user choices: Eliotrope attempt two and original three-digit Enutrof. Other correction proposals await user choice. Iop visible fourth long finger not confirmed.",
     "firstGenerationsPreserved": true,
     "correctionOutputsArchived": 12,
@@ -582,9 +657,12 @@
       "corrections-2026-12-15/sram-remake-attempt-2.webp",
       "corrections-2026-12-15/zobal-hand-fix-attempt-2.webp",
       "corrections-2026-12-15/iop-remake-attempt-2.webp"
-    ]
+    ],
+    "additionalBanners": 2,
+    "nativeSVGFrameProposals": 20,
+    "frameSizeMeasurements": 140
   },
-  "jobRecords": "jobs.json (15 file-reference calls); initial 3 conversation-reference calls are recorded per asset",
+  "jobRecords": "jobs.json (15 file-reference calls); initial 3 conversation-reference calls are recorded per asset; continuation-jobs.json records four file-reference calls for Forgelance/Bellaphone portraits and banners",
   "corrections": [
     {
       "classId": "ecaflip",
@@ -966,5 +1044,102 @@
       "masqueraider",
       "iop"
     ]
+  },
+  "banners": [
+    {
+      "classId": "forgelance",
+      "kind": "banner",
+      "asset": "forgelance-banner-first.webp",
+      "master": "temp/main-deity-event-v2/masters/forgelance-banner-first.png (main workspace)",
+      "prompt": "forgelance-banner-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "sha256": "daa7c9268206014070de4c8ac797042501c6e81681a22ddfb26cfa0aae9a21bb",
+      "masterSha256": "7a5b3637001498a1845dd3b0d7aa2b802da3312f90c39156d2f56ad0abdda47f",
+      "nativeDimensions": [
+        2172,
+        724
+      ],
+      "exportDimensions": [
+        1500,
+        500
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/banners/exclusive/v1/main-feca.webp": "adc9528e6b94fa7b4cd9bd6367d0b4ff9c944d163261af62cb30157cefb47b58",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/forgelance.png": "83cb2bec695e363ca21c542306a4d4233eacadd5ac455e242c0176502416ae1d"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native panorama inspected: original sea-cliff sanctuary composition, exact weathered ring vessel and golden fissure at right-center on coherent circular dais. Lance continues above frame; floating chips stay separate. No humanoid god invented. Wide 3:1 and 390x180 mobile crops inspected: vessel stays recognizable with continuous dais and lance. First generation retained for user selection.",
+        "proof": "forgelance-banner-first-review.png",
+        "wideExportInspected": true,
+        "mobile390x180Inspected": true
+      }
+    },
+    {
+      "classId": "bellaphone",
+      "kind": "banner",
+      "asset": "bellaphone-banner-first.webp",
+      "master": "temp/main-deity-event-v2/masters/bellaphone-banner-first.png (main workspace)",
+      "prompt": "bellaphone-banner-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "sha256": "a371d8ba51ec27b65517f002611f3e0d95debd0d378ec75c3e66212dc2d528be",
+      "masterSha256": "11c09e2466c747a2988020dcd558fe96e554a01257805907490eb032a3e003a6",
+      "nativeDimensions": [
+        2172,
+        724
+      ],
+      "exportDimensions": [
+        1500,
+        500
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/banners/exclusive/v1/main-feca.webp": "adc9528e6b94fa7b4cd9bd6367d0b4ff9c944d163261af62cb30157cefb47b58",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/bellaphone.png": "f8e4bd13546fc26bf6eed375707a322f563d146b7d6de2a02b425d92f04e080c"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native panorama inspected: one azure spectral draconic figure with two connected wings and tapering trail over a coherent grotto lake, broken reflection reads as water reflection. Natural rock arch and pale daylight at right. OBSERVATION: wing interiors have pale warm pigment instead of the uniformly cyan game reference. Retain first composition for user selection. Wide 3:1 and 390x180 mobile crops inspected: spirit head, both wing roots and reflection remain readable; outer wing tips approach mobile crop. First composition retained for user selection.",
+        "proof": "bellaphone-banner-first-review.png",
+        "wideExportInspected": true,
+        "mobile390x180Inspected": true
+      }
+    }
+  ],
+  "frameAudit": {
+    "manifest": "frames/audit.json",
+    "readme": "frames/README.md",
+    "frames": 20,
+    "redesigned": 9,
+    "retainedMotifs": 8,
+    "new": 3,
+    "previousSvgArchives": 17,
+    "published": false
+  },
+  "latestContinuation": {
+    "branch": "dev",
+    "release": "0.4.52",
+    "completed": [
+      "forgelance portrait",
+      "bellaphone portrait",
+      "forgelance banner",
+      "bellaphone banner",
+      "twenty reference-matched frame proposals"
+    ],
+    "selectionPending": true,
+    "publishedCatalogChanges": false
   }
 }
