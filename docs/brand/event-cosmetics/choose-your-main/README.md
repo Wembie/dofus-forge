@@ -114,7 +114,7 @@ pgTAP para reglas y permisos, regresiones de los eventos anteriores, selección 
 confirmación en React, y navegador con 51 ampliaciones, cuatro idiomas, anchos
 320/390 px y 102 mediciones de marcos en seis tamaños.
 
-Validación de **0.4.54**: 1.113 tests de frontend, 351 comprobaciones SQL,
+Validación de **0.4.52**: 1.113 tests de frontend, 351 comprobaciones SQL,
 compilación sin errores TypeScript ni advertencias Vite. [Registro](validation.json).
 El test de rechazo de rostros sin terminar ahora utiliza el rostro 11: el 8 ya
 estaba publicado y no era un ejemplo válido de imagen bloqueada.

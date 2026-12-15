@@ -5,16 +5,12 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
-## [0.4.54] · 2026-12-14
+## [0.4.52] · 2026-12-14
 - Choose your main is a permanent event in Events: pick one complete class portrait, banner and frame set, once per account, with no initial popup. Seventeen classes have new divine artwork and bespoke frames; Forgelance, Huppermage and Bellaphone remain in an information-only On hold section
 - Preview every portrait, banner and equipped frame before confirming your choice. Admins can configure permanent campaigns, complete reward sets and options on hold; existing seasonal claims and rewards are preserved
 - Iop's divine portrait now has the canonical full red face and its two upper eyes, with no second human face underneath. Earlier Iop and Cra variants, exact prompts and individual review observations are preserved
-
-## [0.4.53] · 2026-12-14
 - Forty new profile portraits add the tenth face and hairstyle for all 20 classes, male and female, bringing the gallery to 400. Preview this batch under New; earlier portraits remain available. Bellaphone now has all ten faces for both genders
 - The tenth female Steamer portrait has a corrected right hand: both crossed gloves show four long fingers over the opposite arm, with the thumbs behind. Its original artwork and edit prompt are preserved
-
-## [0.4.52] · 2026-12-14
 - La Forjadora's final polish also tries each top set worn whole, alone or letting another worn set go, with trophies free to go when they block a second set: a better family of builds no single swap reaches is no longer missed (Enutrof prospecting order: best build in 16 of 17 test runs, 7 before), and the result can only improve. Workers that end on the same build share these moves, so they cost a quarter as much
 - Admin rank history now shows each member's exclusive portrait too: members wearing an emblematic reward appeared with just their initial
 - Corrected the ninth-face hands for male Sadida, female Ouginak, male Masqueraider and male Feca: missing fingers are restored and the scroll grip no longer looks like six digits. Their faces, poses and framing are preserved

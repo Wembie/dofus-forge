@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "release": "0.4.54",
+  "release": "0.4.52",
   "unitTests": {
     "files": 135,
     "passed": 1113,
