@@ -4,6 +4,12 @@
 
 La tanda del 15 de diciembre de 2026 utiliza las ilustraciones que envi? el usuario como identidad principal y conserva el medio de tinta y acuarela de Forge. Cada retrato tiene una composici?n propia. Forjalanza y Bel?ade quedan en espera; no se generaron alternativas para ellas.
 
+## Correcciones y elecciones posteriores
+
+Se guardaron todas las primeras alternativas y los intentos posteriores. La comparativa utiliza ahora las propuestas revisadas de Zurcarák, Sram, Zobal y Yopuka; Selotrop conserva exactamente el intento dos elegido por el usuario y Anutrof su primera alternativa de tres dedos. Los demás retratos permanecen como estaban. [Imágenes, prompts e historial de correcciones](corrections-2026-12-15/README.md).
+
+La tabla siguiente y las observaciones originales describen las **primeras generaciones**; las decisiones posteriores y sus revisiones están registradas por separado en el manifiesto. Ninguna selección de revisión publica automáticamente un cosmético.
+
 ## Comparativa para elegir
 
 En cada pareja: **actual a la izquierda, alternativa nueva a la derecha**. Hipermago no ten?a retrato anterior. Estas l?minas facilitan la elecci?n; no sustituyen la inspecci?n individual.
