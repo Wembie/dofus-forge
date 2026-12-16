@@ -8,6 +8,8 @@ La tanda del 15 de diciembre de 2026 sigue las ilustraciones suministradas por e
 
 Selotrop conserva exactamente la corrección dos elegida por el usuario. Anutrof mantiene su primera alternativa de tres dedos. Zurcarák tiene una propuesta con gafas negras; Sram, un retrato rehecho; Zobal, cuatro dedos largos y un pulgar; Yopuka, una composición desde la última referencia oficial enviada. [Imágenes, prompts e historial completo](corrections-2026-12-15/README.md).
 
+Xelor tiene una propuesta corregida con la mano cósmica visible y cinco dedos, manteniendo la mano mecánica y el bastón. [Imagen](corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp) · [Detalle revisado](corrections-2026-12-15/xelor-cosmic-hand-attempt-4-detail.png) · [Prompt](corrections-2026-12-15/xelor-cosmic-hand-attempt-4-prompt.txt).
+
 Las primeras imágenes de la tabla permanecen inmutables. Las comparativas utilizan las propuestas de corrección actuales cuando existen. Elegir una propuesta de revisión no publica automáticamente el cosmético.
 
 ## Comparativas
@@ -84,19 +86,19 @@ Observaciones pendientes registradas en el manifiesto:
 - Ocra: corona y algunos cortes del traje difieren de la referencia.
 - Aniripsa: una forma de piel adicional bajo la oreja puede leerse como otra oreja.
 - Pandawa: solo se trazan tres dedos largos y un pulgar en el agarre.
-- Xelor: el usuario señaló que falta la mano cósmica del lado izquierdo. El prompt de corrección está preparado, pero dos llamadas fallaron por conexión sin devolver imagen; el retrato sigue intacto y la corrección queda pendiente.
+- Xelor: la mano cósmica ausente se restauró y se ajustó su pulgar tras la revisión ampliada. El nuevo resultado tiene cuatro dedos largos y un pulgar; sus puntas se recortan ligeramente en círculo. La primera imagen y ambos resultados posteriores se conservan para elección del usuario.
 - Oktapodas: dos formas inferiores sin placa pueden leerse como tentáculos adicionales; no se certifican ocho raíces independientes.
 - Yopuka: el cuarto dedo largo de la mano adelantada no se distingue; la cara de perfil queda pequeña y desplazada en el recorte circular debido a la postura solicitada.
 - Forjalanza: la lanza continúa por el borde superior; algunos fragmentos quedan fuera del círculo.
 - Bellaphone: cresta y puntas de las alas se recortan en círculo. Su banner usa pigmento cálido claro dentro de las alas, frente al azul uniforme de la referencia.
 - Algunos tocados y agarres conservan observaciones de encuadre o raíces ocultas. No se cuenta un pliegue como dedo.
 
-La elección explícita de Selotrop se conserva tal cual, sin certificar una quinta raíz visible. Las correcciones de cinco dedos de Anutrof y Osamodas quedan archivadas sin seleccionar; las continuaciones de Pandawa, Sadida y Xelor se cancelaron al reducir el alcance.
+La elección explícita de Selotrop se conserva tal cual, sin certificar una quinta raíz visible. Las correcciones de cinco dedos de Anutrof y Osamodas quedan archivadas sin seleccionar; las continuaciones anteriores de Pandawa, Sadida y dedos mecánicos de Xelor se cancelaron al reducir el alcance. La solicitud posterior de la mano cósmica de Xelor se completó por separado.
 
 ## Archivos y continuidad
 
 [Manifiesto con hashes y revisión por imagen](manifest.json). [Quince llamadas iniciales con archivos de referencia](jobs.json); las tres primeras llamadas de aquella tanda utilizaron adjuntos de la conversación y están registradas por imagen. Los prompts posteriores también permanecen guardados.
 
-Los 20 PNG originales de retratos y los dos banners nuevos se conservan en `temp/main-deity-event-v2/masters/` del workspace principal. Los 12 resultados de corrección están en `temp/main-deity-event-v2/corrections-2026-12-15/masters/`. Los WebP de retratos tienen 512×512; los banners nuevos, 1500×500. La herramienta usada para las ilustraciones fue `image_gen` integrada. Los marcos son SVG nativos.
+Los 20 PNG originales de retratos y los dos banners nuevos se conservan en `temp/main-deity-event-v2/masters/` del workspace principal. Los 14 resultados de corrección están en `temp/main-deity-event-v2/corrections-2026-12-15/masters/`. Los WebP de retratos tienen 512×512; los banners nuevos, 1500×500. La herramienta usada para las ilustraciones fue `image_gen` integrada. Los marcos son SVG nativos.
 
 Se verificaron los hashes de originales, exportaciones, entradas y archivos anteriores. Las 51 piezas publicadas y los recibos del evento permanecen sin cambios. La compilación pasó; no se modificaron código de producto, traducciones, catálogo ni BD en esta continuación.

@@ -232,5 +232,45 @@
       "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/masters/xelor-first.png": "b00aff678594d82b5ae1991a20f9a1f937f9d83fab1f2167de308150ec3cc519",
       "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/xelor.png": "d857766e56cffa9ec279f27d22957ad15d2e2fd56f30deef8ec0d040da92562a"
     }
+  },
+  {
+    "classId": "xelor",
+    "correction": "missing image-left cosmic hand",
+    "prompt": "Use case: precise-object-edit. Make ONE localized correction to the existing square GOD XELOR watercolor portrait.\nIMAGE 1 is the EDIT TARGET. IMAGE 2 is the exact game-selector identity reference. Preserve IMAGE 1's face, crest, armor, mechanical hand/staff, pose, paper, scale and ink-and-watercolor treatment.\nUSER-MARKED DEFECT: the COSMIC HAND on the IMAGE-LEFT side is absent. The mechanical ivory/gear hand on IMAGE-RIGHT is already visible; DO NOT modify it. This is NOT a request to change mechanical fingers.\nAdd a clearly readable hand belonging ONLY to the existing starry cosmic arm emerging under the blue layered shoulder armor at IMAGE-LEFT. Bend that SAME arm naturally within the lower-left part of the existing portrait, with its wrist and hand visible in front of the lower-left robe, beside rather than covering the central ivory arrow. The relaxed hand gently rests on the robe, back/three-quarter view with curved fingers. Keep normal hand/forearm proportions and compact palm. Show FOUR distinct long fingers plus ONE naturally opposed shorter thumb, FIVE total digits; readable knuckle arc, varied lengths, gentle foreshortening and believable contact with the robe. Each finger root must connect to the same palm; thumb rooted at the index web, never wrist-level. Do not spread all digits stiffly just to count.\nEXACT COSMIC MATERIAL: deep midnight-navy/black silhouette filled with tiny restrained cyan/ivory star flecks and a few small constellation-like marks, continuous with the existing cosmic forearm and the source's star-field material. Paint the hand as matte ink and watercolor. Separate finger silhouettes with deliberate negative spaces and restrained fine pale rim accents so it does NOT vanish into the dark robe. No skin, white stone fingers, robotic joints, metal glove, solid blue human hand, fire effect, glowing neon ball or digital bloom.\nTrace the IMAGE-LEFT shoulder through its same upper arm and low bent elbow into ONE forearm, wrist and hand. Do not append a third arm, floating disconnected cosmic hand, second shoulder or extra cuff. Exactly TWO arms overall: existing cosmic left-of-image arm and unchanged mechanical right-of-image arm. One coherent torso and chest. Overlapping blue armor panels remain clothing, not extra limbs.\nChange only the lower-left cosmic arm/hand region needed for this correction. Preserve ALL other details: two pale eyes, ivory and starry face, blue crest with ivory arrow and long horizontal starry bar, layered blue cloak, ivory/gold central arrow, gears, exact mechanical staff-gripping hand and its clock-hand scepter. Keep exact square dimensions and normal collection framing, no crop/zoom or new pose of the rest of the body.\nBefore finishing inspect natural thumb opposition/handedness relative to that shoulder, four long finger roots plus thumb, wrist continuity, one chest and two arms. Preserve opaque warm off-white paper and sage wash. No lettering, signature, logo, frame, circle, medallion, 3D or airbrush. Save this correction separately; all prior images remain.",
+    "refs": [
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/masters/xelor-first.png",
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/xelor.png"
+    ],
+    "stem": "xelor-cosmic-hand",
+    "referenceHashes": {
+      "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\xelor-first.png": "b00aff678594d82b5ae1991a20f9a1f937f9d83fab1f2167de308150ec3cc519",
+      "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\xelor.png": "d857766e56cffa9ec279f27d22957ad15d2e2fd56f30deef8ec0d040da92562a"
+    },
+    "attempt": 3,
+    "promptFile": "xelor-cosmic-hand-attempt-3-prompt.txt",
+    "generationStatus": "generated; native and review exports preserved",
+    "outputAsset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-3.webp",
+    "toolOutput": "C:/Users/Wembie/.codex/generated_images/01a20621-f216-7dc3-acb3-e57713119f9b/exec-05ea766a-eb48-4d08-ad79-f1d277a4d14b.png",
+    "reviewStatus": "preserved intermediate; thumb not independently visible"
+  },
+  {
+    "classId": "xelor",
+    "attempt": 4,
+    "correction": "natural opposed thumb on restored cosmic hand",
+    "prompt": "Use case: precise-object-edit. Make ONE VERY LOCALIZED anatomical correction on the COSMIC HAND at lower IMAGE-LEFT in Image 1.\nImage 1 is the current square Xelor edit target. Image 2 is the official identity reference only. Keep the image 1 composition and ALL other details unchanged.\nThe newly visible starry hand currently shows FOUR long curved fingers but NO independently readable THUMB. PRESERVE those FOUR long fingers and their natural bends. Add exactly ONE shorter opposed thumb attached to the radial SIDE OF THE PALM near the INDEX FINGER BASE, along the hand's UPPER edge against the robe. This thumb must arise from the fleshy/gauntlet palm volume and index web, NOT the wrist/cuff/forearm. Give it a compact two-joint bend, gently resting on the robe above and opposed to the four fingers. A small clean negative-space notch separates its fingertip from the index so it reads as a fifth connected digit. Rebuild just the upper palm/web as needed for natural anatomy; no detached hook or wrist twig.\nExactly FIVE total cosmic digits: the existing FOUR long fingers PLUS ONE short thumb. Trace all five roots to this single compact palm. Do not remove a long finger to create the thumb, count a crease/star as a digit, add a sixth digit or spread a stiff fan. Hand back/three-quarter perspective and gently curled robe contact remain natural.\nKeep midnight navy/black cosmic material with tiny cyan/ivory stars and matte watercolor paper texture on the added thumb, same restrained pale edge contour. No human skin, pale mechanical finger, extra glove, glow, object or extra hand. Preserve the same continuous cosmic arm/wrist and existing thin wrist trim.\nChange ONLY upper palm/thumb region of the cosmic image-left hand. Leave its four fingers, lower arm, blue armor, single torso/ivory arrow, round cosmic/ivory face, both upper eyes, starry horizontal crest, all gears, the image-right mechanical hand and its staff EXACTLY as before. No second cosmic arm or extra cuff. Same full opaque square, same crop and bust distance, same warm paper/sage wash, hand-ink and watercolor medium. No lettering, frame, circle or unrelated edits.\nReview the thumb web/root and ALL five fingertip contours before finishing; no anatomically inverted thumb. Preserve all earlier images separately.",
+    "promptFile": "xelor-cosmic-hand-attempt-4-prompt.txt",
+    "refs": [
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/corrections-2026-12-15/masters/xelor-cosmic-hand-attempt-3.png",
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/xelor.png"
+    ],
+    "stem": "xelor-cosmic-hand",
+    "generationStatus": "generated; native and review exports preserved",
+    "outputAsset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
+    "toolOutput": "C:/Users/Wembie/.codex/generated_images/01a20621-f216-7dc3-acb3-e57713119f9b/exec-8da2dc13-10b7-4605-9698-ffd6dbc0bd98.png",
+    "reviewStatus": "current correction proposal",
+    "referenceHashes": {
+      "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\corrections-2026-12-15\\masters\\xelor-cosmic-hand-attempt-3.png": "8cd0e6aef48eb559584435fd48f42d31b1ffae6271882389a1bd0128d7f4f635",
+      "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\xelor.png": "d857766e56cffa9ec279f27d22957ad15d2e2fd56f30deef8ec0d040da92562a"
+    }
   }
 ]

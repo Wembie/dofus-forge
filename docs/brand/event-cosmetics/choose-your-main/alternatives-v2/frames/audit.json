@@ -1483,7 +1483,7 @@
       "visualReviewPending": false,
       "published": false,
       "proof": "proof-xelor.webp",
-      "currentPortrait": "xelor-first.webp",
+      "currentPortrait": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
       "geometryChecks": {
         "centerTransparent": true,
         "outerCropClear": true,
@@ -1539,7 +1539,8 @@
         "identityComparedWithExactReference": true,
         "centerConfirmed": true,
         "faceCenterClear": true,
-        "userSelectionPending": true
+        "userSelectionPending": true,
+        "latestPortraitOverlayInspected": "Cosmic-hand correction attempt four: large overlay and 48/32 previews inspected; frame stays centered and does not obscure hand center. Slight finger clipping belongs to circular avatar crop."
       }
     },
     {

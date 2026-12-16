@@ -533,8 +533,16 @@
         "circle150Inspected": true,
         "circle48Inspected": true,
         "note": "Round pale face, TWO large pale eyes, starry mouth, blue arrow crest/robe, long horizontal bar and one gear-built arm retained; no faceless knight substitution. Two arms. Mechanical grip shows three folded front digits and upper opposed segment; individual roots partly hidden by staff/gears, no human five-digit certification. Crest fully inside square but side tips clip circle. First retained for user choice.",
-        "latestUserObservation": "Cosmic hand at image-left is missing; user explicitly requested a readable connected star-field hand. Edit prepared, but generation failed twice before returning an image. Original remains unchanged."
-      }
+        "latestUserObservation": "User-marked missing cosmic hand restored in correction attempt four; proposal individually reviewed, final user choice pending.",
+        "observationHistory": [
+          {
+            "note": "Cosmic hand at image-left is missing; user explicitly requested a readable connected star-field hand. Edit prepared, but generation failed twice before returning an image. Original remains unchanged.",
+            "status": "resolved by specific correction attempt four"
+          }
+        ]
+      },
+      "reviewAsset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
+      "reviewCorrectionAttempt": 4
     },
     {
       "classId": "forgelance",
@@ -651,18 +659,19 @@
     "build": "pnpm --config.verify-deps-before-run=false build passed on dev, exit 0; only documentation/artifacts changed afterwards; no runtime changes in this continuation.",
     "visualApproval": "Explicit user choices: Eliotrope attempt two and original three-digit Enutrof. Other correction proposals await user choice. Iop visible fourth long finger not confirmed.",
     "firstGenerationsPreserved": true,
-    "correctionOutputsArchived": 12,
+    "correctionOutputsArchived": 14,
     "currentCorrectionProposals": [
       "corrections-2026-12-15/ecaflip-glasses-fix.webp",
       "corrections-2026-12-15/eliotrope-hand-fix-attempt-2.webp",
       "corrections-2026-12-15/sram-remake-attempt-2.webp",
       "corrections-2026-12-15/zobal-hand-fix-attempt-2.webp",
-      "corrections-2026-12-15/iop-remake-attempt-2.webp"
+      "corrections-2026-12-15/iop-remake-attempt-2.webp",
+      "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp"
     ],
     "additionalBanners": 2,
     "nativeSVGFrameProposals": 20,
     "frameSizeMeasurements": 140,
-    "pendingSpecificCorrection": "Xelor image-left cosmic hand: blocked by connection; no replacement generated or approved."
+    "latestSpecificCorrection": "Xelor image-left cosmic hand restored with four long fingers and one thumb; native/detail/150/48 inspected, awaiting user choice."
   },
   "jobRecords": "jobs.json (15 file-reference calls); initial 3 conversation-reference calls are recorded per asset; continuation-jobs.json records four file-reference calls for Forgelance/Bellaphone portraits and banners",
   "corrections": [
@@ -1025,6 +1034,67 @@
         "primary": "Latest user warm orange official Iop reference with profile face and forward gauntlet",
         "note": "ONLY visual input. Attachment has no local path/hash; no rejected portrait/style image was included."
       }
+    },
+    {
+      "classId": "xelor",
+      "requestedOn": "2026-12-15",
+      "kind": "missing image-left cosmic hand",
+      "attempt": 3,
+      "asset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-3.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/xelor-cosmic-hand-attempt-3.png (main workspace)",
+      "prompt": "corrections-2026-12-15/xelor-cosmic-hand-attempt-3-prompt.txt",
+      "sourceFirst": "xelor-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\xelor-first.png": "b00aff678594d82b5ae1991a20f9a1f937f9d83fab1f2167de308150ec3cc519",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\xelor.png": "d857766e56cffa9ec279f27d22957ad15d2e2fd56f30deef8ec0d040da92562a"
+      },
+      "sha256": "703e008005cca07b07f4b1c7f2f5c357881aa873d1579ceb21fb16494a22fe76",
+      "masterSha256": "8cd0e6aef48eb559584435fd48f42d31b1ffae6271882389a1bd0128d7f4f635",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Cosmic hand restored with four long finger contours, connected star-field forearm, coherent wrist and two arm chains. Native, enlarged marked hand and circles inspected. Thumb root/tip NOT independently visible; do not certify five total digits. Preserve this first hand restoration, then apply requested anatomy correction locally.",
+        "thumbIndependentlyVisible": false
+      },
+      "requestSatisfied": false
+    },
+    {
+      "classId": "xelor",
+      "requestedOn": "2026-12-15",
+      "kind": "natural opposed thumb on restored cosmic hand",
+      "attempt": 4,
+      "asset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/xelor-cosmic-hand-attempt-4.png (main workspace)",
+      "prompt": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4-prompt.txt",
+      "sourceFirst": "xelor-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\corrections-2026-12-15\\masters\\xelor-cosmic-hand-attempt-3.png": "8cd0e6aef48eb559584435fd48f42d31b1ffae6271882389a1bd0128d7f4f635",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\xelor.png": "d857766e56cffa9ec279f27d22957ad15d2e2fd56f30deef8ec0d040da92562a"
+      },
+      "sha256": "f34e2830ef6d3afc0bc5e5d73477edd6e5ad34a0614059754066566797dbb16a",
+      "masterSha256": "685361a871a60f4bfe628e9aee449da83c8b8b216a38e41d187441e58ecd3228",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": true,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Native, exact enlarged image-left hand and 150/48 circles inspected. FOUR long finger roots and fingertips plus ONE compact two-joint thumb on upper radial palm/index web; thumb is rooted in palm, not wrist, with a short natural bend. Same midnight star-field material continues from existing left-of-image arm into forearm, wrist and hand, readable against robe. Two continuous arm chains and one torso; mechanical hand/staff on image-right visually retained. Main ivory arrow stays readable. Cosmic fingertips slightly clip in circular crop at lower-left, hand still recognizable. First Xelor and intermediate restoration preserved. Proposed correction awaits user selection.",
+        "digitCountTotal": 5,
+        "longDigits": 4,
+        "opposedThumbs": 1,
+        "thumbRootInspected": true
+      },
+      "requestSatisfied": true
     }
   ],
   "latestCorrectionScope": {
@@ -1144,17 +1214,29 @@
     "selectionPending": true,
     "publishedCatalogChanges": false
   },
-  "pendingCorrections": [
+  "pendingCorrections": [],
+  "resolvedCorrectionRequests": [
     {
       "classId": "xelor",
       "requestedOn": "2026-12-15",
       "region": "image-left cosmic/star-field hand, currently absent",
       "preserve": "existing image-right mechanical hand and clock-hand staff",
       "prompt": "corrections-2026-12-15/xelor-cosmic-hand-attempt-2-prompt.txt",
-      "status": "blocked by generator connection failure; two calls returned no image",
-      "outputAsset": null,
+      "status": "resolved: generated and individually reviewed; user selection pending",
+      "outputAsset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
       "branch": "dev",
-      "userReviewPending": true
+      "userReviewPending": true,
+      "initialStatus": "blocked by generator connection failure; two calls returned no image",
+      "attempt": 4
     }
-  ]
+  ],
+  "latestSpecificCorrection": {
+    "classId": "xelor",
+    "attempt": 4,
+    "asset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
+    "branch": "dev",
+    "status": "generated and reviewed for comparison",
+    "userSelectionPending": true,
+    "publishedCatalogChanges": false
+  }
 }
