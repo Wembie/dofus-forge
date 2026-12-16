@@ -1,11 +1,71 @@
 # Retratos de perfil de Forge
 
-Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Los primeros siete rostros/peinados tienen versiones masculinas y femeninas: **280 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
+Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Los primeros diez rostros/peinados tienen versiones masculinas y femeninas: **400 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
 
 - [Progreso por clase, sexo y modelo](PROGRESS.md): lista completa con casillas de los rostros hechos y pendientes; los trajes alternativos van al final.
 - [Inventario del juego](game-looks.json): 620 rostros/peinados y 78 cuerpos de creación, incluidos los 40 trajes habituales y los 38 alternativos reservados para después.
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
+
+## Rostro 10 — Forge 0.4.52 — 2026-12-14
+
+40 retratos del décimo rostro/peinado de las **20 clases**, hombre y mujer, con traje habitual y poses propias. Cada modelo se contrastó con dos ángulos de cabeza y el cuerpo completo del cliente **DOFUS 3.8.4.8**, y con sus nueve retratos anteriores. La galería llega a **400/620 rostros producidos; 220 pendientes**, con **0/38 trajes alternativos**. Belíade completa los diez rostros disponibles para cada género; las demás clases continúan desde el 11.
+
+![Décimo rostro de las 20 clases](look-10-preview.webp)
+
+![Décimo rostro en recortes circulares](look-10-circular-preview.webp)
+
+[Revisión individual de las 40 imágenes](look-10-review.json): tamaño nativo y círculos de 150/48 px inspeccionados antes de pasar a la siguiente imagen. Las manos ambiguas y ambas manos cruzadas se ampliaron para comprobar sus raíces por separado. Se conserva la **primera generación** para revisión del usuario, sin regeneraciones automáticas. Esta inspección técnica no equivale a su aprobación visual.
+
+**Corrección solicitada:** la primera Steamer mujer tenía solo tres dedos largos en su mano derecha (extremo izquierdo de la imagen). La edición localizada muestra ahora cuatro dedos largos en CADA mano cruzada, con los pulgares detrás de los brazos. Se conserva rostro, corona trenzada, traje, pose y encuadre. Se guardan el PNG inicial, [WebP original](archive/foggernaut-look-10-f-before-crossed-hand-fix.webp), prompt exacto de edición, hashes y revisión original en originalGeneration/correctionHistory del manifiesto.
+
+**Observaciones pendientes del usuario:** en el yopuka hombre no se puede seguir de forma independiente la raíz del pulgar en el gesto de espaldas; no se da por validada su anatomía completa. En la Osamodas las manos entran en el borde inferior, con parte del dedo más bajo fuera del cuadrado. Varias puntas del peinado/corona quedan muy próximas al borde superior, o lo tocan (zurcarák mujer, anutrof hombre, yopuka mujer, zobal hombre, sadida hombre y Belíade mujer). Las notas exactas están por imagen. No se recortan ni se sustituyen esas primeras versiones sin una petición específica.
+
+Los 360 archivos y registros anteriores permanecen idénticos, incluidas sus correcciones y observaciones pendientes. Originales PNG opacos cuadrados en temp/profile-avatars/masters/v1/; WebP de 512 × 512 px en public/avatars/classes/v1/. Prompts exactos, poses, referencias con hashes e historial en [manifest.json](manifest.json). Herramienta integrada image_gen. El círculo pertenece a la interfaz, no al dibujo.
+
+Novedades muestra el rostro 10; los anteriores siguen disponibles mediante los filtros normales. Aplicar [la migración aditiva del décimo rostro](../../../supabase/migrations/20261214030000_profile_tenth_heads.sql), después de las anteriores, antes del despliegue. Inserta únicamente las 40 rutas exactas y conserva perfiles, catálogos y permisos. No se ejecutó SQL alojado.
+
+Validación: auditoría de los 360 archivos/registros anteriores y de los 40 nuevos PNG/WebP/prompts/referencias; 400 poses distintas y filas históricas del inventario intactas. Suite de 1.098 pruebas: 1.096 correctas inicialmente y dos esperas de modal agotadas bajo carga; repetidos esos archivos junto con los del selector/catálogo/cuenta con un trabajador, las 55 pruebas pasaron. Compilación de producción correcta, sin errores TypeScript ni avisos de Vite. 505 comprobaciones SQL locales en PGlite correctas, con las 400 rutas seleccionables, repetición de migración, conservación de perfiles/permisos y rechazo de URLs inyectadas. Navegador: carga y zoom de las 40 imágenes, filtros combinados, aplicación explícita y anchos de 320/390 px sin desbordamiento ni errores de página.
+
+## Rostro 9 — Forge 0.4.52 — 2026-12-14
+
+40 retratos nuevos: noveno rostro/peinado de las **20 clases**, hombre y mujer, con traje habitual y poses propias, contrastados con dos ángulos de cabeza y el cuerpo completo del cliente **DOFUS 3.8.4.8**. Comparte entrega con el rostro 8: **80 retratos nuevos en 0.4.52**. Novedades incluye ambas tandas; el filtro de rostro permite separarlas.
+
+![Noveno rostro de las 20 clases](look-9-preview.webp)
+
+![Noveno rostro en recortes circulares](look-9-circular-preview.webp)
+
+[Registro individual de revisión](look-9-review.json). Cada ilustración se inspeccionó en tamaño nativo y círculos de 150/48 px. Las manos ambiguas se ampliaron por separado. Se conserva la primera generación, excepto las correcciones expresamente solicitadas: la pata del zurcarák hombre, y las cuatro manos indicadas abajo. Originales PNG, WebP anteriores, prompts de edición y hashes quedan archivados en el manifiesto.
+
+**Correcciones de manos solicitadas el 14 de diciembre:** el sadida hombre muestra cuatro dedos largos y un pulgar bajo la hoja; la uginak mujer tiene cuatro dedos largos con garras en CADA mano cruzada, con pulgares detrás de los brazos; el zobal hombre conserva índice/pulgar en el dominó y ahora tiene los otros tres dedos plegados; el feca hombre conserva cuatro dedos delante del pergamino y un único pulgar al lado opuesto, sin la protuberancia que parecía un sexto dedo. Se revisaron las cuatro imágenes en tamaño nativo, el detalle señalado ampliado y los recortes circulares de 150/48 px. Las versiones previas quedan en [archive](archive/) y sus referencias exactas en correctionHistory del manifiesto.
+
+**Pendientes de revisión del usuario, sin aprobación anatómica automática:** la ocra mujer muestra tres dedos largos y un pulgar en el guante de la pluma; la tymadora mujer tiene tres dedos largos y pulgar en la palma abierta. La xelor mujer conserva la primera generación, con una punta del casco tocando el borde superior. Estas imágenes permanecen sin cambios hasta indicación del usuario.
+
+Validación de las cuatro correcciones: **21 pruebas existentes** de catálogo/selector correctas y compilación de producción sin errores TypeScript ni avisos de Vite. Verificados los cuatro WebP de 512 px, PNG corregidos, originales archivados y hashes de prompts/referencias. Los otros **356 retratos y registros permanecen idénticos**. Estas pruebas no sustituyen la revisión visual individual ni cierran las observaciones que siguen pendientes.
+
+La colección llega a **360/620 rostros producidos; 260 pendientes**, con **0/38 trajes alternativos**, reservados para después. El progreso marca producción verificada por archivo/hash/modelo, no aprobación visual del usuario. Los 320 archivos y registros anteriores permanecen idénticos. Originales PNG opacos cuadrados en temp/profile-avatars/masters/v1/; WebP de 512 × 512 px en public/avatars/classes/v1/. Prompts exactos, poses, referencias con hashes e historial de correcciones en [manifest.json](manifest.json). Generación mediante la herramienta integrada image_gen.
+
+Aplicar [la migración aditiva del noveno rostro](../../../supabase/migrations/20261214020000_profile_ninth_heads.sql) después de la del octavo antes del despliegue. Añade únicamente las 40 rutas exactas; conserva perfiles, catálogos, permisos e imágenes anteriores. No se ejecutó SQL alojado.
+
+Validación del rostro 9: **1.094 pruebas** correctas, compilación de producción sin errores TypeScript ni avisos de Vite, **465 comprobaciones SQL** locales y revisión de navegador de las 40 imágenes/zoom, filtros combinados, aplicación explícita y anchos de 320/390 px sin desbordamiento ni errores de página. Auditoría: los 320 archivos y registros previos, las 40 filas del inventario histórico y sus modelos permanecen idénticos; los 40 nuevos PNG/WebP, prompts y referencias coinciden con sus hashes. Estas comprobaciones técnicas no cierran las observaciones visuales pendientes indicadas arriba.
+
+## Rostro 8 — Forge 0.4.52 — 2026-12-13
+
+40 retratos nuevos: octavo rostro/peinado de las **20 clases**, hombre y mujer, con traje habitual. Se contrastaron ambos ángulos y el cuerpo completo del cliente oficial **DOFUS 3.8.4.8**, conservando los identificadores del inventario histórico. Cada composición tiene prompt exacto, referencias con hashes, PNG original y revisión individual ampliada y circular de 150/48 px. Se conserva la primera generación para elección del usuario.
+
+![Octavo rostro de las 20 clases](look-8-preview.webp)
+
+![Octavo rostro en recortes circulares](look-8-circular-preview.webp)
+
+[Registro individual de revisión](look-8-review.json). La inspección registra dudas y diferencias respecto al modelo; no constituye aprobación del usuario ni una auditoría nueva de los 280 retratos anteriores. Entre las observaciones: dedos superpuestos en las manos juntas del hipermago, banda de madera demasiado baja en el brazo levantado de la sadida y márgenes superiores justos en algunos peinados/gorros. No se regeneran automáticamente esas primeras versiones.
+
+**Correcciones expresamente solicitadas durante la tanda:** la hipermaga conserva rostro/pose y ahora tiene cuatro dedos largos visibles en CADA mano cruzada y mangas/guanteletes con un recorrido más claro. La primera edición había dejado tres dedos en la mano del extremo derecho; se corrigió también tras el recordatorio del usuario, conservando ambas versiones anteriores. La uginak conserva rostro/pose/vaso y ahora muestra cuatro dedos largos con garras rodeando el vaso, con el pulgar al lado opuesto. Las revisiones iniciales no detectaron bien esos defectos: quedan conservadas en originalGeneration y correctionHistory, junto a los PNG iniciales, [WebP de la hipermaga](archive/huppermage-look-8-f-before-hands-sleeves-fix.webp), [WebP de la uginak](archive/ouginak-look-8-f-before-cup-hand-fix.webp), prompts exactos de edición y hashes.
+
+La colección llega a **320/620 rostros terminados, 300 pendientes**. Los **38 trajes alternativos** siguen reservados para después. PNG nativos opacos en temp/profile-avatars/masters/v1/<clase>-look-8-<m|f>.png; WebP de 512 × 512 px en public/avatars/classes/v1/. Herramienta integrada image_gen. El original es cuadrado; el círculo se aplica en la interfaz.
+
+Aplicar [la migración aditiva del octavo rostro](../../../supabase/migrations/20261214010000_profile_eighth_heads.sql) antes de desplegar. Agrega únicamente las 40 rutas exactas; no cambia perfiles, permisos, banners ni las imágenes anteriores. No se ejecutó SQL alojado. La galería permite filtrar el rostro 8, inspeccionar y aplicar explícitamente cada retrato; Novedades identifica esta tanda. El rostro 9 comparte esta misma versión.
+
+Validación del rostro 8: **1.087 pruebas** de Vitest correctas; compilación de producción sin errores de TypeScript ni avisos de Vite; **425 comprobaciones SQL** locales (PGlite) de catálogo, selección, repetición de migración, conservación de perfiles/permisos y rechazo de URLs inyectadas. Navegador: las 40 imágenes cargan y se amplían, filtros combinados de clase/rostro/género/Novedades, aplicación explícita y anchos de 320/390 px sin desbordamiento. Los 280 archivos y registros anteriores conservan exactamente sus hashes y datos.
 
 ## Belíade / Bellaphone — Forge 0.4.51 — 2026-12-13
 

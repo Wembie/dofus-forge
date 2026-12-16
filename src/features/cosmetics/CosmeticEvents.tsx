@@ -37,7 +37,7 @@ export function CosmeticEvents() {
   useEffect(() => {
     if (!loadedAt || authLoading) return
     const elapsed = Math.max(0, performance.now() - loadedAt)
-    const transitions = events.flatMap(e => [Date.parse(e.startsAt), Date.parse(e.endsAt)].map(at => at - Date.parse(e.serverNow) - elapsed)).filter(ms => ms > 0)
+    const transitions = events.flatMap(e => [Date.parse(e.startsAt), ...(e.endsAt ? [Date.parse(e.endsAt)] : [])].map(at => at - Date.parse(e.serverNow) - elapsed)).filter(ms => ms > 0)
     const delay = Math.max(1000, Math.min(3_600_000, ...transitions.map(ms => ms + 100)))
     const timer = window.setTimeout(() => { void useCosmeticsStore.getState().refresh(userId) }, delay)
     return () => clearTimeout(timer)

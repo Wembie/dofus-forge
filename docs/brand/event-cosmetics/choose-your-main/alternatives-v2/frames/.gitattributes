@@ -1,0 +1,2 @@
+frame-*.svg text eol=lf
+archive/*.svg -text

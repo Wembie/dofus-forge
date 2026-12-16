@@ -3,7 +3,7 @@
 // to the job summary.
 import { GROUPS, type Group } from './scenario.ts'
 import type { BenchRun, Build, ScenarioResult } from './results.ts'
-import type { Comparison, ScenarioDelta, Verdict } from './compare.ts'
+import { scenarioPct, summarize, type Comparison, type ScenarioDelta, type Verdict } from './compare.ts'
 
 const ICON: Record<Verdict, string> = { better: '🟢 better', equal: '⚪ equal', worse: '🔴 worse', broken: '💥 broken', new: '🆕 new' }
 
@@ -17,6 +17,7 @@ export const median = (values: number[]): number | null => {
 const num = (n: number | null | undefined, digits = 0) => n == null ? '—' : n.toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits })
 const signed = (n: number | null | undefined, digits = 0) => n == null || Math.abs(n) < 1e-6 ? '' : ` (${n > 0 ? '+' : ''}${num(n, digits)})`
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
+const pct = (n: number | null | undefined) => n == null ? '—' : Math.abs(n) < 0.005 ? '=' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(2)}%`
 
 function row(s: ScenarioResult, d: ScenarioDelta | undefined): string {
   const valid = s.seeds.filter(r => r.validScore != null).length
@@ -24,11 +25,13 @@ function row(s: ScenarioResult, d: ScenarioDelta | undefined): string {
   const met = s.seeds.map(r => r.best ? r.best.met : null)
   const total = s.seeds.find(r => r.best)?.best?.total ?? 0
   const scoreDelta = median((d?.seeds ?? []).map(x => x.score).filter((v): v is number => v != null))
+  const before = median((d?.seeds ?? []).map(x => x.before).filter((v): v is number => v != null))
+  const change = d && d.seeds.some(x => x.pct != null) ? `${pct(scenarioPct(d))}${d.seeds.length > 1 ? ` (${d.seeds.map(x => pct(x.pct)).join(' · ')})` : ''}` : ''
   const firstValid = median(s.seeds.map(r => r.firstValid?.temper ? null : r.firstValid?.generation).filter((v): v is number => v != null))
   const temperOnly = firstValid == null && s.seeds.some(r => r.firstValid?.temper)
   const time = median(s.seeds.map(r => r.ms.total)) ?? 0
   const ref = s.seeds[0]?.reference?.build
-  return `| \`${s.id}\` | ${s.title} | ${valid}/${s.seeds.length} | ${num(median(scores))}${signed(scoreDelta)} | ${met.map(m => m ?? '—').join(' · ')}/${total} | ${temperOnly ? 'temper' : num(firstValid)} | ${seconds(time)} | ${ref ? `${num(ref.score)}${ref.valid ? ' ✓' : ` (${ref.met}/${ref.total})`}` : ''} | ${d ? ICON[d.verdict] : ''} |`
+  return `| \`${s.id}\` | ${s.title} | ${valid}/${s.seeds.length} | ${before != null ? `${num(before)} → ` : ''}${num(median(scores))}${signed(scoreDelta)} | ${change} | ${met.map(m => m ?? '—').join(' · ')}/${total} | ${temperOnly ? 'temper' : num(firstValid)} | ${seconds(time)} | ${ref ? `${num(ref.score)}${ref.valid ? ' ✓' : ` (${ref.met}/${ref.total})`}` : ''} | ${d ? ICON[d.verdict] : ''} |`
 }
 
 function buildLines(b: Build): string[] {
@@ -37,9 +40,10 @@ function buildLines(b: Build): string[] {
   return [`score ${num(b.score)} · ${b.met}/${b.total} minimums${b.valid ? ' ✓' : ''}`, '', stats, '', ...items.map(i => `- ${i}`)]
 }
 
-export function renderReport(run: BenchRun, comparison: Comparison): string {
+export function renderReport(run: BenchRun, comparison: Comparison, against = 'the committed baseline'): string {
   const deltas = new Map(comparison.deltas.map(d => [d.id, d]))
   const c = comparison.counts
+  const sum = summarize(comparison)
   const out = [
     `# Forge bench — ${run.tier}`,
     '',
@@ -47,14 +51,15 @@ export function renderReport(run: BenchRun, comparison: Comparison): string {
     '',
     comparison.mismatch
       ? `> ⚠️ Not compared: ${comparison.mismatch}. Regenerate the baseline (\`pnpm bench:forge --tier ${run.tier} --update\`).`
-      : `**${c.better} better · ${c.equal} equal · ${c.worse} worse · ${c.broken} broken · ${c.new} new**${comparison.missing.length ? ` · not run: ${comparison.missing.join(', ')}` : ''}`,
+      : `**${c.better} better · ${c.equal} equal · ${c.worse} worse · ${c.broken} broken · ${c.new} new** vs ${against}${comparison.missing.length ? ` · not run: ${comparison.missing.join(', ')}` : ''}`,
+    ...(sum.compared ? ['', `Score change: **median ${pct(sum.median)} · mean ${pct(sum.mean)}** over ${sum.compared} scenarios · biggest gain \`${sum.best!.id}\` ${pct(sum.best!.pct)} · biggest drop \`${sum.worst!.id}\` ${pct(sum.worst!.pct)} · seeds that now meet every minimum: ${sum.gained}, that no longer do: ${sum.lost}`] : []),
     '',
-    'Score: median over seeds (Δ vs baseline). Minimums: met per seed / total. First valid: generation of the first build meeting every minimum ("temper" when only the final temper found one). Time: wall clock on this machine (not compared). Explore: the real build scored with the same order.',
+    'Score: median over seeds, before → after (Δ). Δ %: median over seeds (each seed), only between builds of the same kind (both meeting every minimum or both not). Minimums: met per seed / total. First valid: generation of the first build meeting every minimum ("temper" when only the final temper found one). Time: wall clock on this machine (not compared). Explore: the real build scored with the same order.',
   ]
   for (const group of Object.keys(GROUPS) as Group[]) {
     const list = run.scenarios.filter(s => s.group === group)
     if (!list.length) continue
-    out.push('', `## ${GROUPS[group]}`, '', '| Scenario | Order | Valid | Score | Minimums | First valid | Time | Explore | vs baseline |', '|---|---|---|---|---|---|---|---|---|')
+    out.push('', `## ${GROUPS[group]}`, '', '| Scenario | Order | Valid | Score | Δ % | Minimums | First valid | Time | Explore | Verdict |', '|---|---|---|---|---|---|---|---|---|---|')
     for (const s of list) out.push(row(s, deltas.get(s.id)))
   }
   const notes = comparison.deltas.filter(d => d.notes.length)

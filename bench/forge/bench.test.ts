@@ -5,7 +5,8 @@ import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { orderConfig, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
-import { compareRuns, compareScenario, compareSeed, failed, mergeBaseline, rankSeed } from './compare.ts'
+import { compareRuns, compareScenario, compareSeed, failed, medianDrop, mergeBaseline, rankSeed, summarize } from './compare.ts'
+import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
 import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
 import type { StatBlock } from '@/engine/types.ts'
@@ -200,7 +201,8 @@ describe('report', () => {
     const run = benchRun([scenario('pvm-a', [seed(1, 1200)])])
     const md = renderReport(run, compareRuns(run, benchRun([scenario('pvm-a', [seed(1, 1000)])])))
     expect(md).toContain('## PvM meta (stats mode)')
-    expect(md).toContain('| `pvm-a` | pvm-a | 1/1 | 1,200 (+200) | 5/5 | 20 |')
+    expect(md).toContain('| `pvm-a` | pvm-a | 1/1 | 1,000 → 1,200 (+200) | +20.00% | 5/5 | 20 |')
+    expect(md).toContain('Score change: **median +20.00% · mean +20.00%** over 1 scenarios')
     expect(md).toContain('🟢 better')
     expect(md).toContain('**1 better · 0 equal · 0 worse · 0 broken · 0 new**')
     expect(md).toContain('<summary><code>pvm-a</code>')
@@ -215,5 +217,101 @@ describe('report', () => {
   it('warns instead of comparing against a mismatched baseline', () => {
     const run = benchRun([scenario('a', [seed(1, 1)])])
     expect(renderReport(run, compareRuns(run, benchRun([], { generations: 300 })))).toContain('⚠️ Not compared')
+  })
+})
+
+describe('percent change', () => {
+  it('is the score change over the baseline score, only between builds of the same kind', () => {
+    expect(compareSeed(seed(1, 1100), seed(1, 1000)).pct).toBeCloseTo(10)
+    expect(compareSeed(seed(1, -90, false, 4), seed(1, -100, false, 4)).pct).toBeCloseTo(10)
+    expect(compareSeed(seed(1, 50), seed(1, -100, false, 4)).pct).toBeNull()
+    expect(compareSeed(seed(1, 50), seed(1, 0)).pct).toBeNull()
+    expect(compareSeed(seed(1, -1e9 - 5, false, 4), seed(1, -1e9, false, 4)).pct).toBeNull()
+  })
+  it('summarizes the median over seeds of each scenario', () => {
+    const base = benchRun([scenario('a', [seed(1, 100), seed(2, 100), seed(3, 100)]), scenario('b', [seed(1, 200)])])
+    const cur = benchRun([scenario('a', [seed(1, 110), seed(2, 90), seed(3, 101)]), scenario('b', [seed(1, 190, false, 4, null)])])
+    const sum = summarize(compareRuns(cur, base))
+    expect(sum).toMatchObject({ compared: 1, best: { id: 'a' }, worst: { id: 'a' }, gained: 0, lost: 1 })
+    expect(sum.median).toBeCloseTo(1)
+  })
+})
+
+describe('shards', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e']
+  const all = units(ids, [1, 2, 3])
+
+  it('split every scenario seed into exactly one shard, seeds of one scenario apart', () => {
+    for (const count of [1, 2, 3, 7, 15, 20]) {
+      const shards = Array.from({ length: count }, (_, i) => shardUnits(all, i + 1, count))
+      expect(shards.flat().map(u => `${u.id}:${u.seed}`).sort()).toEqual(all.map(u => `${u.id}:${u.seed}`).sort())
+      expect(Math.max(...shards.map(s => s.length)) - Math.min(...shards.map(s => s.length))).toBeLessThanOrEqual(1)
+    }
+    expect(seedsByScenario(shardUnits(all, 1, 3))).toEqual(new Map(ids.map(id => [id, [1]])))
+  })
+
+  it('balance by expected time: every unit once, no shard far above the mean', () => {
+    const many = units(Array.from({ length: 78 }, (_, i) => `s${i}`), [1, 2, 3])
+    const weight = (u: { id: string; seed: number }) => 10 + ((Number(u.id.slice(1)) * 37 + u.seed * 11) % 90)
+    const shards = Array.from({ length: 20 }, (_, i) => shardUnits(many, i + 1, 20, weight))
+    expect(shards.flat().map(u => `${u.id}:${u.seed}`).sort()).toEqual(many.map(u => `${u.id}:${u.seed}`).sort())
+    const loads = shards.map(s => s.reduce((n, u) => n + weight(u), 0))
+    const mean = loads.reduce((a, b) => a + b) / loads.length
+    expect(Math.max(...loads)).toBeLessThanOrEqual(mean + 100)
+    expect(shardUnits(many, 7, 20, weight)).toEqual(shards[6])
+  })
+
+  it('weigh a unit by its baseline time, else its scenario, else every seed', () => {
+    const base = benchRun([scenario('a', [{ ...seed(1, 1), ms: { init: 0, search: 0, total: 40 } }, { ...seed(2, 1), ms: { init: 0, search: 0, total: 60 } }]), scenario('b', [{ ...seed(1, 1), ms: { init: 0, search: 0, total: 10 } }])])
+    const w = unitWeights(base)
+    expect([w({ id: 'a', seed: 1 }), w({ id: 'a', seed: 3 }), w({ id: 'z', seed: 1 })]).toEqual([40, 60, 40])
+    expect(unitWeights(null)({ id: 'a', seed: 1 })).toBe(1)
+  })
+
+  it('parse i/N and size the matrix', () => {
+    expect(parseShard('3/20')).toEqual({ index: 3, count: 20 })
+    for (const bad of ['0/3', '4/3', '3', 'a/b', '1/0']) expect(() => parseShard(bad), bad).toThrow()
+    expect(shardCount(234, 12, 20)).toBe(20)
+    expect(shardCount(15, 12, 20)).toBe(2)
+    expect(shardCount(400, 12, 20)).toBe(20)
+    expect(shardCount(0, 12, 20)).toBe(1)
+  })
+
+  it('merge back into the whole run, in scenario order', () => {
+    const whole = benchRun(ids.map(id => scenario(id, [seed(1, 10), seed(2, 20), seed(3, 30)])))
+    const shard = (index: number, count: number) => {
+      const wanted = seedsByScenario(shardUnits(all, index, count))
+      return { ...whole, scenarios: whole.scenarios.filter(s => wanted.has(s.id)).map(s => ({ ...s, seeds: s.seeds.filter(x => wanted.get(s.id)!.includes(x.seed)) })) }
+    }
+    const parts = [shard(3, 3), shard(1, 3), shard(2, 3)]
+    expect(mergeRuns(parts, ['e', 'd', 'c', 'b', 'a']).scenarios.map(s => s.id)).toEqual(['e', 'd', 'c', 'b', 'a'])
+    expect(mergeRuns(parts, ids)).toEqual(whole)
+    expect(() => mergeRuns([shard(1, 3), shard(1, 3)], ids)).toThrow(/two shards/)
+    expect(() => mergeRuns([shard(1, 3), { ...shard(2, 3), generations: 300 }], ids)).toThrow(/shards differ/)
+  })
+})
+
+describe('drops confirmed with more seeds', () => {
+  const seeds = (...scores: number[]) => scores.map((s, i) => seed(i + 1, s))
+
+  it('holds when the median over every seed is lower', () => {
+    // The best build found 5 of 6 times before, 2 of 6 now.
+    expect(medianDrop(seeds(11299, 11249, 11249, 11249, 11299, 11249), seeds(11299, 11299, 11299, 11249, 11299, 11299))).toBe(true)
+  })
+
+  it('is noise when one unlucky seed does not move the median', () => {
+    expect(medianDrop(seeds(7291, 7298, 7298, 7298, 7298, 7298), seeds(7298, 7298, 7298, 7298, 7298, 7291))).toBe(false)
+    expect(medianDrop(seeds(19750, 19750, 19750, 19362, 19750, 19750), seeds(19750, 19750, 19750, 19750, 19362, 19862))).toBe(false)
+  })
+
+  it('ranks a build meeting every minimum above any score', () => {
+    const invalid = [seed(1, 9e9, false, 4), seed(2, 9e9, false, 4), seed(3, 9e9, false, 4)]
+    expect(medianDrop(invalid, seeds(100, 100, 100))).toBe(true)
+    expect(medianDrop(seeds(100, 100, 100), invalid)).toBe(false)
+  })
+
+  it('never holds without results on both sides', () => {
+    expect(medianDrop([], seeds(1, 2, 3))).toBe(false)
+    expect(medianDrop(seeds(1, 2, 3), [])).toBe(false)
   })
 })

@@ -4,23 +4,33 @@ import { parseCosmeticAsset, parseLocalizedText, localizedText, type LocalizedTe
 export type CosmeticKind = 'avatar' | 'banner' | 'frame'
 export type CosmeticChoices = Record<string, string | undefined>
 export type CosmeticEventItem = { id: string; kind: CosmeticKind; appearanceSlug: string | null; assetPath: string; owned: boolean; selectionMode: 'choice' | 'included'; groupSlug?: string; name?: LocalizedText; outset?: number }
-export type CosmeticRewardGroup = { slug: string; title: LocalizedText; mode: 'one' | 'all' }
+export type CosmeticBundle = { slug: string; title: LocalizedText; items: string[]; available?: boolean; description?: LocalizedText }
+export type CosmeticRewardGroup = { slug: string; title: LocalizedText; mode: 'one' | 'all' | 'bundle'; bundles?: CosmeticBundle[] }
 export type CosmeticEvent = {
-  slug: string; startsAt: string; endsAt: string
+  slug: string; startsAt: string; endsAt: string | null
   serverNow: string; state: 'scheduled' | 'active' | 'ended'; claimedAt: string | null; choices: CosmeticChoices; items: CosmeticEventItem[]
-  title: LocalizedText; description?: LocalizedText; groups?: CosmeticRewardGroup[]; popupMode?: 'auto' | 'manual' | 'none'
+  title: LocalizedText; description?: LocalizedText; groups?: CosmeticRewardGroup[]; popupMode?: 'auto' | 'manual' | 'none'; hideAfterClaim?: boolean
 }
 export type OwnedCosmetic = CosmeticEventItem & { eligible: boolean; acquiredAt: string | null }
 
 export function formatEventDates(event: Pick<CosmeticEvent, 'startsAt' | 'endsAt'>, language: string) {
   const format = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })
-  return { start: format.format(new Date(event.startsAt)), end: format.format(new Date(event.endsAt)) }
+  return { start: format.format(new Date(event.startsAt)), end: event.endsAt === null ? null : format.format(new Date(event.endsAt)) }
 }
 
 function record(raw: unknown): Record<string, unknown> | null {
   return raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : null
 }
 function date(raw: unknown): raw is string { return typeof raw === 'string' && Number.isFinite(Date.parse(raw)) }
+function bundles(raw: unknown): CosmeticBundle[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap(value => {
+    const b = record(value), title = parseLocalizedText(b?.title_i18n)
+    const available = b?.available !== false
+    return b && (b.available === undefined || typeof b.available === 'boolean') && typeof b.slug === 'string' && /^[a-z][a-z0-9_]{0,59}$/.test(b.slug) && localizedText(title, 'es') && Array.isArray(b.items) && (available ? b.items.length > 0 : b.items.length === 0) && b.items.every((id): id is string => typeof id === 'string') && new Set(b.items).size === b.items.length
+      ? [{ slug: b.slug, title, items: b.items as string[], available, description: parseLocalizedText(b.description_i18n) }] : []
+  })
+}
 function item(raw: unknown): CosmeticEventItem | null {
   const r = record(raw), asset = parseCosmeticAsset(raw)
   if (!r || !asset) return null
@@ -39,17 +49,21 @@ export function parseCosmeticEvents(raw: unknown): CosmeticEvent[] {
   return raw.flatMap(value => {
     const r = record(value)
     const title = parseLocalizedText(r?.title_i18n)
-    if (!r || typeof r.slug !== 'string' || !/^[a-z][a-z0-9_]{0,59}$/.test(r.slug) || !localizedText(title, 'es') || !date(r.starts_at) || !date(r.ends_at) || !date(r.server_now) || Date.parse(r.starts_at) >= Date.parse(r.ends_at)
+    if (!r || typeof r.slug !== 'string' || !/^[a-z][a-z0-9_]{0,59}$/.test(r.slug) || !localizedText(title, 'es') || !date(r.starts_at) || (r.ends_at !== null && (!date(r.ends_at) || Date.parse(r.starts_at) >= Date.parse(r.ends_at))) || !date(r.server_now)
       || !['scheduled', 'active', 'ended'].includes(String(r.state)) || !Array.isArray(r.items)) return []
     const items = r.items.map(item).filter((i): i is CosmeticEventItem => i !== null)
     if (!items.length || items.length !== r.items.length) return []
     const groups = Array.isArray(r.groups) ? r.groups.flatMap(raw => {
       const g = record(raw)
-      return g && typeof g.slug === 'string' && /^[a-z][a-z0-9_]{0,59}$/.test(g.slug) && (g.mode === 'one' || g.mode === 'all') ? [{ slug: g.slug, title: parseLocalizedText(g.title_i18n), mode: g.mode as 'one' | 'all' }] : []
+      const options = bundles(g?.bundles)
+      if (g?.mode === 'bundle' && (!Array.isArray(g.bundles) || !options.length || options.length !== g.bundles.length || new Set(options.map(b => b.slug)).size !== options.length)) return []
+      return g && typeof g.slug === 'string' && /^[a-z][a-z0-9_]{0,59}$/.test(g.slug) && (g.mode === 'one' || g.mode === 'all' || g.mode === 'bundle') ? [{ slug: g.slug, title: parseLocalizedText(g.title_i18n), mode: g.mode as CosmeticRewardGroup['mode'], bundles: options }] : []
     }) : undefined
-    if (groups && (!groups.length || groups.some(g => !items.some(i => i.groupSlug === g.slug)) || items.some(i => !groups.some(g => g.slug === i.groupSlug)))) return []
+    if (groups && (!groups.length || groups.length !== (r.groups as unknown[]).length || new Set(groups.map(g => g.slug)).size !== groups.length || groups.some(g => !items.some(i => i.groupSlug === g.slug)) || items.some(i => !groups.some(g => g.slug === i.groupSlug)))) return []
+    if (groups?.some(g => g.mode === 'bundle' && !g.bundles?.some(b => b.available !== false))) return []
+    if (groups?.some(g => g.mode === 'bundle' && (g.bundles?.some(b => b.items.some(id => !items.some(i => i.id === id && i.groupSlug === g.slug))) || items.some(i => i.groupSlug === g.slug && !g.bundles?.some(b => b.items.includes(i.id)))))) return []
     return [{ slug: r.slug, title, description: parseLocalizedText(r.description_i18n), groups,
-      popupMode: r.popup_mode === 'manual' || r.popup_mode === 'none' ? r.popup_mode : 'auto',
+      popupMode: r.popup_mode === 'manual' || r.popup_mode === 'none' ? r.popup_mode : 'auto', hideAfterClaim: r.hide_after_claim === true,
       startsAt: r.starts_at, endsAt: r.ends_at, serverNow: r.server_now, state: r.state as CosmeticEvent['state'],
       claimedAt: date(r.claimed_at) ? r.claimed_at : null, choices: choices(r.choices), items }]
   })
@@ -59,6 +73,13 @@ export function eventTitle(event: CosmeticEvent, language: string) { return loca
 export function eventDescription(event: CosmeticEvent, language: string) { return localizedText(event.description, language) }
 export function eventGroups(event: CosmeticEvent) {
   return event.groups ?? (['avatar', 'banner', 'frame'] as const).filter(kind => event.items.some(i => i.kind === kind && i.selectionMode === 'choice')).map(kind => ({ slug: kind, title: {}, mode: 'one' as const }))
+}
+export function eventAwardedItems(event: CosmeticEvent, choices: CosmeticChoices = event.choices) {
+  const ids = new Set(Object.values(choices))
+  for (const group of event.groups ?? []) {
+    if (group.mode === 'bundle') for (const id of group.bundles?.find(b => b.slug === choices[group.slug])?.items ?? []) ids.add(id)
+  }
+  return event.items.filter(item => item.selectionMode === 'included' || ids.has(item.id))
 }
 export async function fetchCosmeticCatalog() {
   const { data, error } = await (await getSupabase()).rpc('cosmetic_catalog_json')

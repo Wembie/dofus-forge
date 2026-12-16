@@ -4,7 +4,9 @@
 .cosmetic-admin-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
 .cosmetic-admin-fields .is-wide { grid-column: 1/-1; }
 .cosmetic-admin-form label, .cosmetic-admin-fields label, .cosmetic-admin-search, .cosmetic-admin-user-search { display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--muted); }
-.cosmetic-admin-form :is(input:not([type=checkbox]),select,textarea), .cosmetic-admin-fields :is(input,select), .cosmetic-admin-search input { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 3px; background: var(--stage); color: var(--text); padding: 10px 12px; }
+.cosmetic-admin-form :is(input:not([type=checkbox]),select,textarea), .cosmetic-admin-fields :is(input:not([type=checkbox]),select), .cosmetic-admin-search input { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 3px; background: var(--stage); color: var(--text); padding: 10px 12px; }
+.cosmetic-admin-fields label:has(input[type=checkbox]) { flex-direction: row; align-items: center; min-height: 44px; }
+.cosmetic-admin-bundles { display: grid; gap: 16px; margin-top: 18px; }
 .cosmetic-admin-form input[type=checkbox] { accent-color: var(--accent); }
 .cosmetic-admin-form input:disabled, .cosmetic-admin-form select:disabled { opacity: .65; }
 .cosmetic-admin-hint { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0; }

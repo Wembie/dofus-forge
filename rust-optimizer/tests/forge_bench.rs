@@ -299,6 +299,25 @@ fn run_order() {
     }
 }
 
+/// Scores one given build (BENCH_EQUIPPED: slot -> item id, Dracorune variants
+/// by their prepared id) under a prepared order with the current engine, to
+/// tell a search regression from a rule change (bench/forge/rescore.ts).
+#[test]
+#[ignore]
+fn rescore_build() {
+    let input: Input = serde_json::from_str(&std::fs::read_to_string(std::env::var("BENCH_INPUT").expect("BENCH_INPUT")).unwrap()).unwrap();
+    let equipped: HashMap<String, i64> = serde_json::from_str(&std::env::var("BENCH_EQUIPPED").expect("BENCH_EQUIPPED")).unwrap();
+    let forge = Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), 1);
+    let (result, unreachable) = forge.assess(&equipped);
+    let conditions = result.as_ref().map(|r| condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, r.conditions_ok)).unwrap_or_default();
+    println!("{}", json!({
+        "result": result.as_ref().map(|r| describe(r, &input.watch)),
+        "conditionsOk": result.as_ref().map(|r| r.conditions_ok),
+        "unreachable": unreachable,
+        "conditionErrors": conditions,
+    }));
+}
+
 /// Measures how many clock reads tempering makes per real millisecond on
 /// this machine, to pick the bench's simulated clock step once.
 #[test]

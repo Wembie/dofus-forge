@@ -13,7 +13,7 @@ import { DOFUS_CLASSES } from '../../engine/types.ts'
 import { useBuildStore } from '../../store/buildStore.ts'
 import { buildSnapshotFromState, decodeBuild, encodeBuild } from '../share/codec.ts'
 import { ClassGrid } from './ClassPicker.tsx'
-import { CLASS_AVATARS } from '../account/classAvatars.ts'
+import { AVATAR_HEAD_SLOTS, CLASS_AVATARS } from '../account/classAvatars.ts'
 
 afterEach(() => { cleanup(); useBuildStore.getState().reset() })
 describe('a new official class in the generated catalog', () => {
@@ -41,11 +41,12 @@ describe('a new official class in the generated catalog', () => {
     useBuildStore.getState().applySnapshot({ ...snapshot, c: 'not-a-real-class' })
     expect(useBuildStore.getState().selectedClass).toBeNull()
   })
-  it('offers all seven Bellaphone profile heads while keeping official class-picker art', () => {
+  it('offers all supported Bellaphone profile heads while keeping official class-picker art', () => {
     const info = CLASS_DATA.find(row => row.id === 'bellaphone')!
     expect(info).toMatchObject({ breed: 21, profileAvatars: true, imageUrl: '/data/classes/bellaphone.png', imageFUrl: '/data/classes/bellaphone-f.png' })
     const portraits = CLASS_AVATARS.filter(row => row.classId === 'bellaphone')
-    expect(portraits).toHaveLength(14)
-    expect(portraits.every(row => row.isNew)).toBe(true)
+    expect(portraits).toHaveLength(AVATAR_HEAD_SLOTS.length * 2)
+    expect(portraits.filter(row => row.headSlot === 10 && row.isNew)).toHaveLength(2)
+    expect(portraits.filter(row => row.headSlot < 10).every(row => !row.isNew)).toBe(true)
   })
 })

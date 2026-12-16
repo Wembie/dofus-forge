@@ -1,0 +1,1338 @@
+{
+  "campaign": {
+    "slug": "choose_your_main",
+    "revision": 0,
+    "title": {
+      "es": "Escoge tu main",
+      "en": "Choose your main",
+      "fr": "Choisis ta classe de cœur",
+      "pt": "Escolha sua classe principal"
+    },
+    "description": {
+      "es": "Una clase, una devoción. Elige una sola vez un conjunto completo de retrato, banner y marco. Revisa tu elección: será definitiva para esta cuenta.",
+      "en": "One class, one devotion. Choose one complete portrait, banner and frame set, once. Review your choice: it is final for this account.",
+      "fr": "Une classe, une dévotion. Choisis une seule fois un ensemble complet : portrait, bannière et cadre. Vérifie ton choix : il sera définitif pour ce compte.",
+      "pt": "Uma classe, uma devoção. Escolha uma única vez um conjunto completo de retrato, banner e moldura. Confira sua escolha: ela será definitiva para esta conta."
+    },
+    "starts_at": "2026-12-14T00:00:00Z",
+    "ends_at": null,
+    "hide_after_claim": true,
+    "status": "published",
+    "popup_mode": "none",
+    "audience": "everyone",
+    "recipients": [],
+    "groups": [
+      {
+        "slug": "main",
+        "title": {
+          "es": "Elige tu clase",
+          "en": "Choose your class",
+          "fr": "Choisis ta classe",
+          "pt": "Escolha sua classe"
+        },
+        "mode": "bundle",
+        "items": [
+          "main_cra_avatar",
+          "main_cra_banner",
+          "main_cra_frame",
+          "main_ecaflip_avatar",
+          "main_ecaflip_banner",
+          "main_ecaflip_frame",
+          "main_eniripsa_avatar",
+          "main_eniripsa_banner",
+          "main_eniripsa_frame",
+          "main_enutrof_avatar",
+          "main_enutrof_banner",
+          "main_enutrof_frame",
+          "main_eliotrope_avatar",
+          "main_eliotrope_banner",
+          "main_eliotrope_frame",
+          "main_feca_avatar",
+          "main_feca_banner",
+          "main_feca_frame",
+          "main_foggernaut_avatar",
+          "main_foggernaut_banner",
+          "main_foggernaut_frame",
+          "main_iop_avatar",
+          "main_iop_banner",
+          "main_iop_frame",
+          "main_masqueraider_avatar",
+          "main_masqueraider_banner",
+          "main_masqueraider_frame",
+          "main_osamodas_avatar",
+          "main_osamodas_banner",
+          "main_osamodas_frame",
+          "main_ouginak_avatar",
+          "main_ouginak_banner",
+          "main_ouginak_frame",
+          "main_pandawa_avatar",
+          "main_pandawa_banner",
+          "main_pandawa_frame",
+          "main_rogue_avatar",
+          "main_rogue_banner",
+          "main_rogue_frame",
+          "main_sacrier_avatar",
+          "main_sacrier_banner",
+          "main_sacrier_frame",
+          "main_sadida_avatar",
+          "main_sadida_banner",
+          "main_sadida_frame",
+          "main_sram_avatar",
+          "main_sram_banner",
+          "main_sram_frame",
+          "main_xelor_avatar",
+          "main_xelor_banner",
+          "main_xelor_frame",
+          "main_forgelance_avatar",
+          "main_forgelance_banner",
+          "main_forgelance_frame",
+          "main_huppermage_avatar",
+          "main_huppermage_banner",
+          "main_huppermage_frame",
+          "main_bellaphone_avatar",
+          "main_bellaphone_banner",
+          "main_bellaphone_frame"
+        ],
+        "bundles": [
+          {
+            "slug": "cra",
+            "title": {
+              "en": "Cra",
+              "es": "Ocra",
+              "fr": "Crâ",
+              "pt": "Cra"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_cra_avatar",
+              "main_cra_banner",
+              "main_cra_frame"
+            ]
+          },
+          {
+            "slug": "ecaflip",
+            "title": {
+              "en": "Ecaflip",
+              "es": "Zurcarák",
+              "fr": "Ecaflip",
+              "pt": "Ecaflip"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_ecaflip_avatar",
+              "main_ecaflip_banner",
+              "main_ecaflip_frame"
+            ]
+          },
+          {
+            "slug": "eniripsa",
+            "title": {
+              "en": "Eniripsa",
+              "es": "Aniripsa",
+              "fr": "Eniripsa",
+              "pt": "Eniripsa"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_eniripsa_avatar",
+              "main_eniripsa_banner",
+              "main_eniripsa_frame"
+            ]
+          },
+          {
+            "slug": "enutrof",
+            "title": {
+              "en": "Enutrof",
+              "es": "Anutrof",
+              "fr": "Enutrof",
+              "pt": "Enutrof"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_enutrof_avatar",
+              "main_enutrof_banner",
+              "main_enutrof_frame"
+            ]
+          },
+          {
+            "slug": "eliotrope",
+            "title": {
+              "en": "Eliotrope",
+              "es": "Selotrop",
+              "fr": "Eliotrope",
+              "pt": "Eliotrope"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_eliotrope_avatar",
+              "main_eliotrope_banner",
+              "main_eliotrope_frame"
+            ]
+          },
+          {
+            "slug": "feca",
+            "title": {
+              "en": "Feca",
+              "es": "Feca",
+              "fr": "Féca",
+              "pt": "Feca"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_feca_avatar",
+              "main_feca_banner",
+              "main_feca_frame"
+            ]
+          },
+          {
+            "slug": "foggernaut",
+            "title": {
+              "en": "Foggernaut",
+              "es": "Steamer",
+              "fr": "Steamer",
+              "pt": "Steamer"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_foggernaut_avatar",
+              "main_foggernaut_banner",
+              "main_foggernaut_frame"
+            ]
+          },
+          {
+            "slug": "iop",
+            "title": {
+              "en": "Iop",
+              "es": "Yopuka",
+              "fr": "Iop",
+              "pt": "Iop"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_iop_avatar",
+              "main_iop_banner",
+              "main_iop_frame"
+            ]
+          },
+          {
+            "slug": "masqueraider",
+            "title": {
+              "en": "Masqueraider",
+              "es": "Zobal",
+              "fr": "Zobal",
+              "pt": "Zobal"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_masqueraider_avatar",
+              "main_masqueraider_banner",
+              "main_masqueraider_frame"
+            ]
+          },
+          {
+            "slug": "osamodas",
+            "title": {
+              "en": "Osamodas",
+              "es": "Osamodas",
+              "fr": "Osamodas",
+              "pt": "Osamodas"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_osamodas_avatar",
+              "main_osamodas_banner",
+              "main_osamodas_frame"
+            ]
+          },
+          {
+            "slug": "ouginak",
+            "title": {
+              "en": "Ouginak",
+              "es": "Uginak",
+              "fr": "Ouginak",
+              "pt": "Kilorf"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_ouginak_avatar",
+              "main_ouginak_banner",
+              "main_ouginak_frame"
+            ]
+          },
+          {
+            "slug": "pandawa",
+            "title": {
+              "en": "Pandawa",
+              "es": "Pandawa",
+              "fr": "Pandawa",
+              "pt": "Pandawa"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_pandawa_avatar",
+              "main_pandawa_banner",
+              "main_pandawa_frame"
+            ]
+          },
+          {
+            "slug": "rogue",
+            "title": {
+              "en": "Rogue",
+              "es": "Tymador",
+              "fr": "Roublard",
+              "pt": "Ladino"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_rogue_avatar",
+              "main_rogue_banner",
+              "main_rogue_frame"
+            ]
+          },
+          {
+            "slug": "sacrier",
+            "title": {
+              "en": "Sacrier",
+              "es": "Sacrógrito",
+              "fr": "Sacrieur",
+              "pt": "Sacrier"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_sacrier_avatar",
+              "main_sacrier_banner",
+              "main_sacrier_frame"
+            ]
+          },
+          {
+            "slug": "sadida",
+            "title": {
+              "en": "Sadida",
+              "es": "Sadida",
+              "fr": "Sadida",
+              "pt": "Sadida"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_sadida_avatar",
+              "main_sadida_banner",
+              "main_sadida_frame"
+            ]
+          },
+          {
+            "slug": "sram",
+            "title": {
+              "en": "Sram",
+              "es": "Sram",
+              "fr": "Sram",
+              "pt": "Sram"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_sram_avatar",
+              "main_sram_banner",
+              "main_sram_frame"
+            ]
+          },
+          {
+            "slug": "xelor",
+            "title": {
+              "en": "Xelor",
+              "es": "Xelor",
+              "fr": "Xélor",
+              "pt": "Xelor"
+            },
+            "available": true,
+            "description": {},
+            "items": [
+              "main_xelor_avatar",
+              "main_xelor_banner",
+              "main_xelor_frame"
+            ]
+          },
+          {
+            "slug": "forgelance",
+            "title": {
+              "en": "Forgelance",
+              "es": "Forjalanza",
+              "fr": "Forgelance",
+              "pt": "Forjalança"
+            },
+            "available": true,
+            "description": {
+              "es": "Inspirado en la lanza de la referencia del juego.",
+              "en": "Inspired by the lance in the game reference.",
+              "fr": "Inspiré de la lance de la référence du jeu.",
+              "pt": "Inspirado na lança da referência do jogo."
+            },
+            "items": [
+              "main_forgelance_avatar",
+              "main_forgelance_banner",
+              "main_forgelance_frame"
+            ]
+          },
+          {
+            "slug": "huppermage",
+            "title": {
+              "en": "Huppermage",
+              "es": "Hipermago",
+              "fr": "Huppermage",
+              "pt": "Huppermago"
+            },
+            "available": true,
+            "description": {
+              "es": "Inspirado en el núcleo cósmico de la referencia del juego.",
+              "en": "Inspired by the cosmic core in the game reference.",
+              "fr": "Inspiré du noyau cosmique de la référence du jeu.",
+              "pt": "Inspirado no núcleo cósmico da referência do jogo."
+            },
+            "items": [
+              "main_huppermage_avatar",
+              "main_huppermage_banner",
+              "main_huppermage_frame"
+            ]
+          },
+          {
+            "slug": "bellaphone",
+            "title": {
+              "en": "Bellaphone",
+              "es": "Belíade",
+              "fr": "Bellaphone",
+              "pt": "Beléfone"
+            },
+            "available": true,
+            "description": {
+              "es": "Inspirado en el espíritu dracónico de la referencia del juego.",
+              "en": "Inspired by the draconic spirit in the game reference.",
+              "fr": "Inspiré de l’esprit draconique de la référence du jeu.",
+              "pt": "Inspirado no espírito dracônico da referência do jogo."
+            },
+            "items": [
+              "main_bellaphone_avatar",
+              "main_bellaphone_banner",
+              "main_bellaphone_frame"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "main_cra_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_cra",
+      "asset_path": "/avatars/exclusive/v1/main-cra.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Ocra · Divinidad",
+        "en": "Cra · Divinity",
+        "fr": "Crâ · Divinité",
+        "pt": "Cra · Divindade"
+      }
+    },
+    {
+      "id": "main_cra_banner",
+      "kind": "banner",
+      "appearance_slug": "main_cra",
+      "asset_path": "/banners/exclusive/v1/main-cra.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Ocra · Santuario",
+        "en": "Cra · Sanctuary",
+        "fr": "Crâ · Sanctuaire",
+        "pt": "Cra · Santuário"
+      }
+    },
+    {
+      "id": "main_cra_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-cra.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Ocra · Marco divino",
+        "en": "Cra · Divine frame",
+        "fr": "Crâ · Cadre divin",
+        "pt": "Cra · Moldura divina"
+      }
+    },
+    {
+      "id": "main_ecaflip_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_ecaflip",
+      "asset_path": "/avatars/exclusive/v1/main-ecaflip.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Zurcarák · Divinidad",
+        "en": "Ecaflip · Divinity",
+        "fr": "Ecaflip · Divinité",
+        "pt": "Ecaflip · Divindade"
+      }
+    },
+    {
+      "id": "main_ecaflip_banner",
+      "kind": "banner",
+      "appearance_slug": "main_ecaflip",
+      "asset_path": "/banners/exclusive/v1/main-ecaflip.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Zurcarák · Santuario",
+        "en": "Ecaflip · Sanctuary",
+        "fr": "Ecaflip · Sanctuaire",
+        "pt": "Ecaflip · Santuário"
+      }
+    },
+    {
+      "id": "main_ecaflip_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-ecaflip.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Zurcarák · Marco divino",
+        "en": "Ecaflip · Divine frame",
+        "fr": "Ecaflip · Cadre divin",
+        "pt": "Ecaflip · Moldura divina"
+      }
+    },
+    {
+      "id": "main_eniripsa_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_eniripsa",
+      "asset_path": "/avatars/exclusive/v1/main-eniripsa.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Aniripsa · Divinidad",
+        "en": "Eniripsa · Divinity",
+        "fr": "Eniripsa · Divinité",
+        "pt": "Eniripsa · Divindade"
+      }
+    },
+    {
+      "id": "main_eniripsa_banner",
+      "kind": "banner",
+      "appearance_slug": "main_eniripsa",
+      "asset_path": "/banners/exclusive/v1/main-eniripsa.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Aniripsa · Santuario",
+        "en": "Eniripsa · Sanctuary",
+        "fr": "Eniripsa · Sanctuaire",
+        "pt": "Eniripsa · Santuário"
+      }
+    },
+    {
+      "id": "main_eniripsa_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-eniripsa.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Aniripsa · Marco divino",
+        "en": "Eniripsa · Divine frame",
+        "fr": "Eniripsa · Cadre divin",
+        "pt": "Eniripsa · Moldura divina"
+      }
+    },
+    {
+      "id": "main_enutrof_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_enutrof",
+      "asset_path": "/avatars/exclusive/v1/main-enutrof.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Anutrof · Divinidad",
+        "en": "Enutrof · Divinity",
+        "fr": "Enutrof · Divinité",
+        "pt": "Enutrof · Divindade"
+      }
+    },
+    {
+      "id": "main_enutrof_banner",
+      "kind": "banner",
+      "appearance_slug": "main_enutrof",
+      "asset_path": "/banners/exclusive/v1/main-enutrof.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Anutrof · Santuario",
+        "en": "Enutrof · Sanctuary",
+        "fr": "Enutrof · Sanctuaire",
+        "pt": "Enutrof · Santuário"
+      }
+    },
+    {
+      "id": "main_enutrof_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-enutrof.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Anutrof · Marco divino",
+        "en": "Enutrof · Divine frame",
+        "fr": "Enutrof · Cadre divin",
+        "pt": "Enutrof · Moldura divina"
+      }
+    },
+    {
+      "id": "main_eliotrope_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_eliotrope",
+      "asset_path": "/avatars/exclusive/v1/main-eliotrope.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Selotrop · Divinidad",
+        "en": "Eliotrope · Divinity",
+        "fr": "Eliotrope · Divinité",
+        "pt": "Eliotrope · Divindade"
+      }
+    },
+    {
+      "id": "main_eliotrope_banner",
+      "kind": "banner",
+      "appearance_slug": "main_eliotrope",
+      "asset_path": "/banners/exclusive/v1/main-eliotrope.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Selotrop · Santuario",
+        "en": "Eliotrope · Sanctuary",
+        "fr": "Eliotrope · Sanctuaire",
+        "pt": "Eliotrope · Santuário"
+      }
+    },
+    {
+      "id": "main_eliotrope_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-eliotrope.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Selotrop · Marco divino",
+        "en": "Eliotrope · Divine frame",
+        "fr": "Eliotrope · Cadre divin",
+        "pt": "Eliotrope · Moldura divina"
+      }
+    },
+    {
+      "id": "main_feca_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_feca",
+      "asset_path": "/avatars/exclusive/v1/main-feca.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Feca · Divinidad",
+        "en": "Feca · Divinity",
+        "fr": "Féca · Divinité",
+        "pt": "Feca · Divindade"
+      }
+    },
+    {
+      "id": "main_feca_banner",
+      "kind": "banner",
+      "appearance_slug": "main_feca",
+      "asset_path": "/banners/exclusive/v1/main-feca.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Feca · Santuario",
+        "en": "Feca · Sanctuary",
+        "fr": "Féca · Sanctuaire",
+        "pt": "Feca · Santuário"
+      }
+    },
+    {
+      "id": "main_feca_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-feca.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Feca · Marco divino",
+        "en": "Feca · Divine frame",
+        "fr": "Féca · Cadre divin",
+        "pt": "Feca · Moldura divina"
+      }
+    },
+    {
+      "id": "main_foggernaut_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_foggernaut",
+      "asset_path": "/avatars/exclusive/v1/main-foggernaut.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Oktapodas · Divinidad",
+        "en": "Oktapodas · Divinity",
+        "fr": "Oktapodas · Divinité",
+        "pt": "Oktapodas · Divindade"
+      }
+    },
+    {
+      "id": "main_foggernaut_banner",
+      "kind": "banner",
+      "appearance_slug": "main_foggernaut",
+      "asset_path": "/banners/exclusive/v1/main-foggernaut.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Oktapodas · Santuario",
+        "en": "Oktapodas · Sanctuary",
+        "fr": "Oktapodas · Sanctuaire",
+        "pt": "Oktapodas · Santuário"
+      }
+    },
+    {
+      "id": "main_foggernaut_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-foggernaut.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Oktapodas · Marco divino",
+        "en": "Oktapodas · Divine frame",
+        "fr": "Oktapodas · Cadre divin",
+        "pt": "Oktapodas · Moldura divina"
+      }
+    },
+    {
+      "id": "main_iop_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_iop",
+      "asset_path": "/avatars/exclusive/v1/main-iop.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Yopuka · Divinidad",
+        "en": "Iop · Divinity",
+        "fr": "Iop · Divinité",
+        "pt": "Iop · Divindade"
+      }
+    },
+    {
+      "id": "main_iop_banner",
+      "kind": "banner",
+      "appearance_slug": "main_iop",
+      "asset_path": "/banners/exclusive/v1/main-iop.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Yopuka · Santuario",
+        "en": "Iop · Sanctuary",
+        "fr": "Iop · Sanctuaire",
+        "pt": "Iop · Santuário"
+      }
+    },
+    {
+      "id": "main_iop_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-iop.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Yopuka · Marco divino",
+        "en": "Iop · Divine frame",
+        "fr": "Iop · Cadre divin",
+        "pt": "Iop · Moldura divina"
+      }
+    },
+    {
+      "id": "main_masqueraider_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_masqueraider",
+      "asset_path": "/avatars/exclusive/v1/main-masqueraider.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Zobal · Divinidad",
+        "en": "Masqueraider · Divinity",
+        "fr": "Zobal · Divinité",
+        "pt": "Zobal · Divindade"
+      }
+    },
+    {
+      "id": "main_masqueraider_banner",
+      "kind": "banner",
+      "appearance_slug": "main_masqueraider",
+      "asset_path": "/banners/exclusive/v1/main-masqueraider.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Zobal · Santuario",
+        "en": "Masqueraider · Sanctuary",
+        "fr": "Zobal · Sanctuaire",
+        "pt": "Zobal · Santuário"
+      }
+    },
+    {
+      "id": "main_masqueraider_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-masqueraider.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Zobal · Marco divino",
+        "en": "Masqueraider · Divine frame",
+        "fr": "Zobal · Cadre divin",
+        "pt": "Zobal · Moldura divina"
+      }
+    },
+    {
+      "id": "main_osamodas_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_osamodas",
+      "asset_path": "/avatars/exclusive/v1/main-osamodas.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Osamodas · Divinidad",
+        "en": "Osamodas · Divinity",
+        "fr": "Osamodas · Divinité",
+        "pt": "Osamodas · Divindade"
+      }
+    },
+    {
+      "id": "main_osamodas_banner",
+      "kind": "banner",
+      "appearance_slug": "main_osamodas",
+      "asset_path": "/banners/exclusive/v1/main-osamodas.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Osamodas · Santuario",
+        "en": "Osamodas · Sanctuary",
+        "fr": "Osamodas · Sanctuaire",
+        "pt": "Osamodas · Santuário"
+      }
+    },
+    {
+      "id": "main_osamodas_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-osamodas.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Osamodas · Marco divino",
+        "en": "Osamodas · Divine frame",
+        "fr": "Osamodas · Cadre divin",
+        "pt": "Osamodas · Moldura divina"
+      }
+    },
+    {
+      "id": "main_ouginak_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_ouginak",
+      "asset_path": "/avatars/exclusive/v1/main-ouginak.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Uginak · Divinidad",
+        "en": "Ouginak · Divinity",
+        "fr": "Ouginak · Divinité",
+        "pt": "Kilorf · Divindade"
+      }
+    },
+    {
+      "id": "main_ouginak_banner",
+      "kind": "banner",
+      "appearance_slug": "main_ouginak",
+      "asset_path": "/banners/exclusive/v1/main-ouginak.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Uginak · Santuario",
+        "en": "Ouginak · Sanctuary",
+        "fr": "Ouginak · Sanctuaire",
+        "pt": "Kilorf · Santuário"
+      }
+    },
+    {
+      "id": "main_ouginak_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-ouginak.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Uginak · Marco divino",
+        "en": "Ouginak · Divine frame",
+        "fr": "Ouginak · Cadre divin",
+        "pt": "Kilorf · Moldura divina"
+      }
+    },
+    {
+      "id": "main_pandawa_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_pandawa",
+      "asset_path": "/avatars/exclusive/v1/main-pandawa.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Pandawa · Divinidad",
+        "en": "Pandawa · Divinity",
+        "fr": "Pandawa · Divinité",
+        "pt": "Pandawa · Divindade"
+      }
+    },
+    {
+      "id": "main_pandawa_banner",
+      "kind": "banner",
+      "appearance_slug": "main_pandawa",
+      "asset_path": "/banners/exclusive/v1/main-pandawa.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Pandawa · Santuario",
+        "en": "Pandawa · Sanctuary",
+        "fr": "Pandawa · Sanctuaire",
+        "pt": "Pandawa · Santuário"
+      }
+    },
+    {
+      "id": "main_pandawa_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-pandawa.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Pandawa · Marco divino",
+        "en": "Pandawa · Divine frame",
+        "fr": "Pandawa · Cadre divin",
+        "pt": "Pandawa · Moldura divina"
+      }
+    },
+    {
+      "id": "main_rogue_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_rogue",
+      "asset_path": "/avatars/exclusive/v1/main-rogue.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Tymador · Divinidad",
+        "en": "Rogue · Divinity",
+        "fr": "Roublard · Divinité",
+        "pt": "Ladino · Divindade"
+      }
+    },
+    {
+      "id": "main_rogue_banner",
+      "kind": "banner",
+      "appearance_slug": "main_rogue",
+      "asset_path": "/banners/exclusive/v1/main-rogue.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Tymador · Santuario",
+        "en": "Rogue · Sanctuary",
+        "fr": "Roublard · Sanctuaire",
+        "pt": "Ladino · Santuário"
+      }
+    },
+    {
+      "id": "main_rogue_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-rogue.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Tymador · Marco divino",
+        "en": "Rogue · Divine frame",
+        "fr": "Roublard · Cadre divin",
+        "pt": "Ladino · Moldura divina"
+      }
+    },
+    {
+      "id": "main_sacrier_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_sacrier",
+      "asset_path": "/avatars/exclusive/v1/main-sacrier.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sacrógrito · Divinidad",
+        "en": "Sacrier · Divinity",
+        "fr": "Sacrieur · Divinité",
+        "pt": "Sacrier · Divindade"
+      }
+    },
+    {
+      "id": "main_sacrier_banner",
+      "kind": "banner",
+      "appearance_slug": "main_sacrier",
+      "asset_path": "/banners/exclusive/v1/main-sacrier.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sacrógrito · Santuario",
+        "en": "Sacrier · Sanctuary",
+        "fr": "Sacrieur · Sanctuaire",
+        "pt": "Sacrier · Santuário"
+      }
+    },
+    {
+      "id": "main_sacrier_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-sacrier.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sacrógrito · Marco divino",
+        "en": "Sacrier · Divine frame",
+        "fr": "Sacrieur · Cadre divin",
+        "pt": "Sacrier · Moldura divina"
+      }
+    },
+    {
+      "id": "main_sadida_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_sadida",
+      "asset_path": "/avatars/exclusive/v1/main-sadida.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sadida · Divinidad",
+        "en": "Sadida · Divinity",
+        "fr": "Sadida · Divinité",
+        "pt": "Sadida · Divindade"
+      }
+    },
+    {
+      "id": "main_sadida_banner",
+      "kind": "banner",
+      "appearance_slug": "main_sadida",
+      "asset_path": "/banners/exclusive/v1/main-sadida.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sadida · Santuario",
+        "en": "Sadida · Sanctuary",
+        "fr": "Sadida · Sanctuaire",
+        "pt": "Sadida · Santuário"
+      }
+    },
+    {
+      "id": "main_sadida_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-sadida.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sadida · Marco divino",
+        "en": "Sadida · Divine frame",
+        "fr": "Sadida · Cadre divin",
+        "pt": "Sadida · Moldura divina"
+      }
+    },
+    {
+      "id": "main_sram_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_sram",
+      "asset_path": "/avatars/exclusive/v1/main-sram.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sram · Divinidad",
+        "en": "Sram · Divinity",
+        "fr": "Sram · Divinité",
+        "pt": "Sram · Divindade"
+      }
+    },
+    {
+      "id": "main_sram_banner",
+      "kind": "banner",
+      "appearance_slug": "main_sram",
+      "asset_path": "/banners/exclusive/v1/main-sram.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sram · Santuario",
+        "en": "Sram · Sanctuary",
+        "fr": "Sram · Sanctuaire",
+        "pt": "Sram · Santuário"
+      }
+    },
+    {
+      "id": "main_sram_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-sram.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Sram · Marco divino",
+        "en": "Sram · Divine frame",
+        "fr": "Sram · Cadre divin",
+        "pt": "Sram · Moldura divina"
+      }
+    },
+    {
+      "id": "main_xelor_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_xelor",
+      "asset_path": "/avatars/exclusive/v1/main-xelor.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Xelor · Divinidad",
+        "en": "Xelor · Divinity",
+        "fr": "Xélor · Divinité",
+        "pt": "Xelor · Divindade"
+      }
+    },
+    {
+      "id": "main_xelor_banner",
+      "kind": "banner",
+      "appearance_slug": "main_xelor",
+      "asset_path": "/banners/exclusive/v1/main-xelor.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Xelor · Santuario",
+        "en": "Xelor · Sanctuary",
+        "fr": "Xélor · Sanctuaire",
+        "pt": "Xelor · Santuário"
+      }
+    },
+    {
+      "id": "main_xelor_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-xelor.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Xelor · Marco divino",
+        "en": "Xelor · Divine frame",
+        "fr": "Xélor · Cadre divin",
+        "pt": "Xelor · Moldura divina"
+      }
+    },
+    {
+      "id": "main_forgelance_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_forgelance",
+      "asset_path": "/avatars/exclusive/v1/main-forgelance.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Forjalanza · Manifestación",
+        "en": "Forgelance · Manifestation",
+        "fr": "Forgelance · Manifestation",
+        "pt": "Forjalança · Manifestação"
+      }
+    },
+    {
+      "id": "main_forgelance_banner",
+      "kind": "banner",
+      "appearance_slug": "main_forgelance",
+      "asset_path": "/banners/exclusive/v1/main-forgelance.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Forjalanza · Escenario",
+        "en": "Forgelance · Scenery",
+        "fr": "Forgelance · Décor",
+        "pt": "Forjalança · Cenário"
+      }
+    },
+    {
+      "id": "main_forgelance_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-forgelance.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Forjalanza · Marco de clase",
+        "en": "Forgelance · Class frame",
+        "fr": "Forgelance · Cadre de classe",
+        "pt": "Forjalança · Moldura de classe"
+      }
+    },
+    {
+      "id": "main_huppermage_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_huppermage",
+      "asset_path": "/avatars/exclusive/v1/main-huppermage.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Hipermago · Manifestación",
+        "en": "Huppermage · Manifestation",
+        "fr": "Huppermage · Manifestation",
+        "pt": "Huppermago · Manifestação"
+      }
+    },
+    {
+      "id": "main_huppermage_banner",
+      "kind": "banner",
+      "appearance_slug": "main_huppermage",
+      "asset_path": "/banners/exclusive/v1/main-huppermage.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Hipermago · Escenario",
+        "en": "Huppermage · Scenery",
+        "fr": "Huppermage · Décor",
+        "pt": "Huppermago · Cenário"
+      }
+    },
+    {
+      "id": "main_huppermage_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-huppermage.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Hipermago · Marco de clase",
+        "en": "Huppermage · Class frame",
+        "fr": "Huppermage · Cadre de classe",
+        "pt": "Huppermago · Moldura de classe"
+      }
+    },
+    {
+      "id": "main_bellaphone_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_bellaphone",
+      "asset_path": "/avatars/exclusive/v1/main-bellaphone.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Belíade · Manifestación",
+        "en": "Bellaphone · Manifestation",
+        "fr": "Bellaphone · Manifestation",
+        "pt": "Beléfone · Manifestação"
+      }
+    },
+    {
+      "id": "main_bellaphone_banner",
+      "kind": "banner",
+      "appearance_slug": "main_bellaphone",
+      "asset_path": "/banners/exclusive/v1/main-bellaphone.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Belíade · Escenario",
+        "en": "Bellaphone · Scenery",
+        "fr": "Bellaphone · Décor",
+        "pt": "Beléfone · Cenário"
+      }
+    },
+    {
+      "id": "main_bellaphone_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-bellaphone.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Belíade · Marco de clase",
+        "en": "Bellaphone · Class frame",
+        "fr": "Bellaphone · Cadre de classe",
+        "pt": "Beléfone · Moldura de classe"
+      }
+    }
+  ]
+}

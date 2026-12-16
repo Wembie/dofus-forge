@@ -2,7 +2,7 @@
 // the same engine gives the same builds on every machine and any change in
 // quality comes from the engine. Times depend on the machine and are shown,
 // never judged.
-import type { BenchRun, ScenarioResult, SeedResult } from './results.ts'
+import type { BenchRun, Build, ScenarioResult, SeedResult } from './results.ts'
 
 /** better: a seed improved and none got worse. broken: a build failed verification. */
 export type Verdict = 'better' | 'equal' | 'worse' | 'broken' | 'new'
@@ -10,8 +10,12 @@ export type Verdict = 'better' | 'equal' | 'worse' | 'broken' | 'new'
 export type SeedDelta = {
   seed: number
   verdict: Exclude<Verdict, 'new' | 'broken'> | 'new'
+  /** Score of the baseline's best build. */
+  before: number | null
   /** Score change of the best build (current − baseline). */
   score: number | null
+  /** That change in % of the baseline's score (null when it is 0). */
+  pct: number | null
   /** Minimums met change. */
   met: number | null
   /** Generations to the first valid build, current − baseline (negative: sooner). */
@@ -38,16 +42,26 @@ export function rankSeed(a: SeedResult, b: SeedResult): number {
   return 0
 }
 
+/**
+ * A % change only means something between two builds of the same kind: both
+ * meeting every minimum or both not, neither scored as illegal (scores past
+ * ±1e8 are the illegal and unmet-condition tiers) and a baseline score not 0.
+ */
+const comparable = (a: Build, b: Build) => a.valid === b.valid && Math.abs(a.score) < 1e8 && Math.abs(b.score) < 1e8 && Math.abs(b.score) > EPSILON
+
 export function compareSeed(current: SeedResult, baseline: SeedResult | undefined): SeedDelta {
-  if (!baseline) return { seed: current.seed, verdict: 'new', score: null, met: null, firstValid: null, validity: null }
+  if (!baseline) return { seed: current.seed, verdict: 'new', before: null, score: null, pct: null, met: null, firstValid: null, validity: null }
   const rank = rankSeed(current, baseline)
   const both = current.best && baseline.best
   const cv = current.validScore != null
   const bv = baseline.validScore != null
+  const score = both ? current.best!.score - baseline.best!.score : null
   return {
     seed: current.seed,
     verdict: rank > 0 ? 'better' : rank < 0 ? 'worse' : 'equal',
-    score: both ? current.best!.score - baseline.best!.score : null,
+    before: baseline.best?.score ?? null,
+    score,
+    pct: score != null && comparable(current.best!, baseline.best!) ? (score / Math.abs(baseline.best!.score)) * 100 : null,
     met: both ? current.best!.met - baseline.best!.met : null,
     firstValid: current.firstValid && baseline.firstValid && !current.firstValid.temper && !baseline.firstValid.temper
       ? current.firstValid.generation - baseline.firstValid.generation
@@ -97,6 +111,43 @@ export function compareRuns(current: BenchRun, baseline: BenchRun | null, { part
   return { deltas, missing, mismatch, counts }
 }
 
+const middle = (values: number[]): number | null => {
+  if (!values.length) return null
+  const s = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(s.length / 2)
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+}
+
+/** A scenario's score change in %: the median over its seeds. */
+export const scenarioPct = (d: ScenarioDelta): number | null => middle(d.seeds.map(s => s.pct).filter((v): v is number => v != null))
+
+export type Summary = {
+  /** Scenarios with a % change (both runs have a build and the baseline's score is not 0). */
+  compared: number
+  median: number | null
+  mean: number | null
+  best: { id: string; pct: number } | null
+  worst: { id: string; pct: number } | null
+  /** Seeds that now meet every minimum, and seeds that no longer do. */
+  gained: number
+  lost: number
+}
+
+export function summarize(c: Comparison): Summary {
+  const pcts = c.deltas.map(d => ({ id: d.id, pct: scenarioPct(d) })).filter((x): x is { id: string; pct: number } => x.pct != null)
+  const sorted = [...pcts].sort((a, b) => a.pct - b.pct)
+  const seeds = c.deltas.flatMap(d => d.seeds)
+  return {
+    compared: pcts.length,
+    median: middle(pcts.map(x => x.pct)),
+    mean: pcts.length ? pcts.reduce((n, x) => n + x.pct, 0) / pcts.length : null,
+    best: sorted.at(-1) ?? null,
+    worst: sorted[0] ?? null,
+    gained: seeds.filter(s => s.validity === 'gained').length,
+    lost: seeds.filter(s => s.validity === 'lost').length,
+  }
+}
+
 /** The run fails when any scenario got worse or produced a build that does not verify. */
 export function failed(c: Comparison): boolean {
   return c.counts.worse > 0 || c.counts.broken > 0 || c.mismatch != null
@@ -107,4 +158,27 @@ export function mergeBaseline(current: BenchRun, baseline: BenchRun | null, part
   if (!partial || !baseline || baseline.pin.commit !== current.pin.commit || baseline.generations !== current.generations) return current
   const ran = new Set(current.scenarios.map(s => s.id))
   return { ...current, scenarios: [...baseline.scenarios.filter(s => !ran.has(s.id)), ...current.scenarios] }
+}
+
+/**
+ * Whether a scenario's drop still holds with more seeds. Each engine's seed
+ * results, best first; its middle (the median seed, the two middle seeds of
+ * an even count) is summed as (builds meeting every minimum, minimums met,
+ * score). The drop holds when the current engine's middle ranks lower: one
+ * unlucky seed out of six does not move it, a search that reaches the best
+ * builds less often does.
+ */
+export function medianDrop(current: readonly SeedResult[], baseline: readonly SeedResult[]): boolean {
+  const middle = (seeds: readonly SeedResult[]) => {
+    const sorted = [...seeds].sort((a, b) => rankSeed(b, a))
+    const mid = sorted.length % 2 ? [sorted[(sorted.length - 1) / 2]] : sorted.slice(sorted.length / 2 - 1, sorted.length / 2 + 1)
+    return mid.reduce((sum, r) => [sum[0] + (r.best?.valid ? 1 : 0), sum[1] + (r.best?.met ?? -1), sum[2] + (r.best?.score ?? -1e12)], [0, 0, 0])
+  }
+  if (!current.length || !baseline.length) return false
+  const [c, b] = [middle(current), middle(baseline)]
+  for (let i = 0; i < c.length; i++) {
+    const d = c[i] - b[i]
+    if (Math.abs(d) > EPSILON) return d < 0
+  }
+  return false
 }

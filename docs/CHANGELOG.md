@@ -5,6 +5,20 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.52] · 2026-12-14
+- Set and class link previews refresh again after a game data update: the nightly card job stopped on the new class crest folder since 0.4.51
+- Choose your main is a permanent event in Events: pick one complete class portrait, banner and frame set, once per account, with no initial popup. All 20 classes have reference-based artwork and bespoke frames, including the lance vessel, cosmic core and draconic spirit for Forgelance, Huppermage and Bellaphone
+- The reviewed twenty-class portraits and matching frames now replace the main event artwork. Rogue and Masqueraider banners match their supplied references; previous artwork and exact prompts are archived, and existing class choices stay unchanged
+- Preview every portrait, banner and equipped frame before confirming your choice. Admins can configure permanent campaigns, complete reward sets and options on hold; existing seasonal claims and rewards are preserved
+- Iop's divine portrait now has the canonical full red face and its two upper eyes, with no second human face underneath. Earlier Iop and Cra variants, exact prompts and individual review observations are preserved
+- Forty new profile portraits add the tenth face and hairstyle for all 20 classes, male and female, bringing the gallery to 400. Preview this batch under New; earlier portraits remain available. Bellaphone now has all ten faces for both genders
+- The tenth female Steamer portrait has a corrected right hand: both crossed gloves show four long fingers over the opposite arm, with the thumbs behind. Its original artwork and edit prompt are preserved
+- Admin rank history now shows each member's exclusive portrait too: members wearing an emblematic reward appeared with just their initial
+- Corrected the ninth-face hands for male Sadida, female Ouginak, male Masqueraider and male Feca: missing fingers are restored and the scroll grip no longer looks like six digits. Their faces, poses and framing are preserved
+- Forty more profile portraits add the ninth face and hairstyle for all 20 classes, male and female. Eighth and ninth faces share this release and appear under New; previous portraits remain available
+- Forty new profile portraits add the eighth face and hairstyle for every class, male and female, with the usual outfit and a distinct Forge ink-and-watercolor composition. Preview them under New; previous portraits stay available
+- The Security tab in Your Account now shows "Signed in with Google" next to your sign-in email when that's how you joined, so it's clear which method unlocks your account
+
 ## [0.4.51] · 2026-12-13
 - The sixth female Bellaphone portrait has a corrected back: a rounded clothing fold looked like an extra chest. The original face, hairstyle and over-the-shoulder pose are preserved
 - New Year 2027 brings exclusive Bakara and Percedal portraits, two new scenic banners and a Midnight frame with 2027 engraved on it. Claim one portrait and one banner independently on December 31 and January 1 (UTC), and keep your rewards permanently

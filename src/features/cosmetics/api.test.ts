@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { parseCosmeticEvents, claimCosmeticEvent, eventTitle, eventDescription } from './api.ts'
+import { parseCosmeticEvents, claimCosmeticEvent, eventTitle, eventDescription, eventAwardedItems } from './api.ts'
 const rpc = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/supabase.ts', () => ({ getSupabase: async () => ({ rpc }) }))
 const raw = { slug: 'christmas_2026', title_i18n: { es: 'Navidad del gremio', en: 'Guild Christmas', fr: 'Nowel de guilde', pt: 'Natal da guilda' }, description_i18n: { es: 'Un regalo nuevo.', en: 'A new gift.' }, starts_at: '2026-12-24T00:00:00Z', ends_at: '2026-12-25T00:00:00Z', server_now: '2026-12-24T01:00:00Z', state: 'active', claimed_at: null, choices: {}, items: [
@@ -7,6 +7,32 @@ const raw = { slug: 'christmas_2026', title_i18n: { es: 'Navidad del gremio', en
   { id: 'frame_nowel_2026', kind: 'frame', asset_path: '/frames/v1/frame-nowel-2026.svg', selection_mode: 'included' },
 ] }
 describe('cosmetic event API', () => {
+  const bundleItems = raw.items.map(i => ({ ...i, group_slug: 'main', selection_mode: 'choice' }))
+  const available = { slug: 'cra', title_i18n: { es: 'Ocra' }, items: bundleItems.map(i => i.id) }
+  const standby = { slug: 'huppermage', title_i18n: { es: 'Hipermago' }, available: false, items: [] }
+  const group = { slug: 'main', title_i18n: { es: 'Clase' }, mode: 'bundle', bundles: [available, standby] }
+  it('parses available sets and information-only standby without assigning fake artwork', () => {
+    const parsed = parseCosmeticEvents([{ ...raw, ends_at: null, groups: [group], items: bundleItems }])[0]
+    expect(parsed.groups![0].bundles![1]).toMatchObject({ available: false, items: [] })
+    expect(eventAwardedItems(parsed, { main: 'cra' }).map(i => i.id)).toEqual(available.items)
+    expect(eventAwardedItems(parsed, { main: 'huppermage' })).toEqual([])
+  })
+  it('rejects malformed, duplicated and cross-group bundle metadata', () => {
+    for (const bundles of [
+      [{ ...available, items: [] }], [{ ...standby, items: [available.items[0]] }],
+      [available, { ...standby, available: 'false' }], [available, available],
+      [{ ...available, items: ['unknown'] }], [standby],
+    ]) expect(parseCosmeticEvents([{ ...raw, groups: [{ ...group, bundles }], items: bundleItems }])).toEqual([])
+    expect(parseCosmeticEvents([{ ...raw, groups: [group, group], items: bundleItems }])).toEqual([])
+  })
+  it('accepts a genuinely permanent campaign and preserves its claim visibility rule', () => {
+    const parsed = parseCosmeticEvents([{ ...raw, ends_at: null, popup_mode: 'none', hide_after_claim: true }])[0]
+    expect(parsed.endsAt).toBeNull()
+    expect(parsed.popupMode).toBe('none')
+    expect(parsed.hideAfterClaim).toBe(true)
+    expect(parseCosmeticEvents([{ ...raw, ends_at: undefined }])).toEqual([])
+    expect(parseCosmeticEvents([{ ...raw, ends_at: 'infinity' }])).toEqual([])
+  })
   it('preserves the server window, independent choices and fixed frame', () => {
     const parsed = parseCosmeticEvents([{ ...raw, choices: { avatar: 'evangelyne_nowel_2026_avatar' } }])[0]
     expect(parsed.choices.avatar).toBe('evangelyne_nowel_2026_avatar')

@@ -12,6 +12,7 @@ import '@/features/admin/admin.css'
 import { Button, Modal } from '@/ui'
 import { getSupabase } from '@/lib/supabase.ts'
 import { isSafeImageUrl, useAuthStore } from '@/store/authStore.ts'
+import { resolveProfileAvatar } from '@/features/profile/exclusiveAppearance.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { RANK_BADGE_STYLES, RANK_COLORS, RANK_ICONS, isRankColor, type CustomRankColor, type CustomRankIcon, type RankBadgeStyle } from '@/features/ranks/catalog.tsx'
@@ -42,7 +43,7 @@ type RankAssignment = {
   internal_note: string
   created_at: string
 }
-type UserOption = { id: string; username: string; display_name: string | null; avatar_url: string | null }
+type UserOption = { id: string; username: string; display_name: string | null; avatar_url: string | null; exclusive_avatar_slug?: string | null }
 type RankDraft = {
   id?: string
   slug: string
@@ -153,9 +154,9 @@ export function AdminRanksPage() {
 
     const ids = [...new Set(nextAssignments.flatMap(row => [row.user_id]))]
     if (ids.length) {
-      const { data } = await supabase.from('profiles').select('id, username, display_name, avatar_url').in('id', ids)
+      const { data } = await supabase.from('profiles').select('id, username, display_name, avatar_url, exclusive_avatar_slug').in('id', ids)
       const map: Record<string, UserOption> = {}
-      for (const user of (data ?? []) as UserOption[]) map[user.id] = user
+      for (const user of (data ?? []) as UserOption[]) map[user.id] = resolveProfileAvatar(user)
       setUsers(map)
     } else {
       setUsers({})
@@ -180,10 +181,10 @@ export function AdminRanksPage() {
       const supabase = await getSupabase()
       const { data } = await supabase
         .from('profiles')
-        .select('id, username, display_name, avatar_url')
+        .select('id, username, display_name, avatar_url, exclusive_avatar_slug')
         .ilike('username', `%${query}%`)
         .limit(8)
-      if (!cancelled) setUserMatches((data ?? []) as UserOption[])
+      if (!cancelled) setUserMatches(((data ?? []) as UserOption[]).map(resolveProfileAvatar))
     }, 180)
     return () => { cancelled = true; window.clearTimeout(timer) }
   }, [assignRank, userQuery, selectedUser])

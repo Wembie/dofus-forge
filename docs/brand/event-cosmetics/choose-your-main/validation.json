@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-14",
+  "release": "0.4.52",
+  "unitTests": {
+    "files": 135,
+    "passed": 1113,
+    "failed": 0
+  },
+  "database": {
+    "engine": "Local PostgreSQL 17 with pgTAP fixture functions",
+    "suites": 15,
+    "passed": 351,
+    "failed": 0,
+    "freshMigrationInstall": true,
+    "seedReplayPreservedAdminEdits": true,
+    "concurrentOppositeClaims": true,
+    "concurrentGrantedPieces": 3,
+    "hostedSQLExecuted": false
+  },
+  "browser": {
+    "artworkZooms": 51,
+    "selectableSets": 17,
+    "inertStandbyEntries": 3,
+    "locales": [
+      "es",
+      "en",
+      "fr",
+      "pt"
+    ],
+    "mobileWidths": [
+      320,
+      390
+    ],
+    "pageErrors": 0,
+    "searchAndFocusRestored": true,
+    "claimConfirmation": true,
+    "automaticPopup": false,
+    "frameCases": 102,
+    "maxCenterOffset": 0
+  },
+  "build": {
+    "command": "pnpm build",
+    "passed": true,
+    "typescriptErrors": 0,
+    "viteWarnings": 0
+  },
+  "priorFailuresResolved": [
+    "Bundle API grants and policy drop guards aligned with schema checks",
+    "Multi-frame collection manifest added to generic artwork audit",
+    "SVG source uses LF to keep hashes stable in Windows worktrees",
+    "Profile avatar SQL rejection case advanced from shipped face 8 to unfinished face 11"
+  ]
+}

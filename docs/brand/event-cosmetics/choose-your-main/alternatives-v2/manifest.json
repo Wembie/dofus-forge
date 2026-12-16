@@ -1,0 +1,1422 @@
+{
+  "createdOn": "2026-12-15",
+  "selectionPolicy": "Current reviewed selections applied to main event paths on dev at user request; preserve all first generations and unused corrections.",
+  "primaryReferences": "User supplied 18 game deity/power forms, then explicitly authorized remaining two exact local game selector references. Preserve those forms over earlier NPC appearances.",
+  "scope": {
+    "requestedClasses": [
+      "cra",
+      "ecaflip",
+      "eliotrope",
+      "eniripsa",
+      "enutrof",
+      "feca",
+      "huppermage",
+      "iop",
+      "osamodas",
+      "ouginak",
+      "pandawa",
+      "rogue",
+      "sacrier",
+      "sadida",
+      "sram",
+      "foggernaut",
+      "xelor",
+      "masqueraider",
+      "forgelance",
+      "bellaphone"
+    ],
+    "standbyClasses": [],
+    "huppermage": "User explicitly supplied and requested the non-humanoid cosmic core. Produce a draft representation of that power without inventing a human god; existing event remains unchanged pending selection.",
+    "forgelance": "User authorized exact game stone-lance vessel reference on 2026-12-15; draft set, not an invented human god.",
+    "bellaphone": "User authorized exact game azure draconic spirit reference on 2026-12-15; draft set, not an invented human goddess."
+  },
+  "assets": [
+    {
+      "classId": "masqueraider",
+      "name": "Zobal",
+      "asset": "zobal-first.webp",
+      "master": "temp/main-deity-event-v2/masters/zobal-first.png (main workspace)",
+      "prompt": "zobal-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "user attachment",
+        "description": "Red/ivory horned wooden mask, blue angular cloth, asymmetric eyes, voodoo doll; final image of the user roster attachment.",
+        "localPath": null,
+        "sha256": null,
+        "includedBy": "num_last_images_to_include=1",
+        "subsequentlyMatchedLocalSnapshot": {
+          "source": "docs/brand/reference/class-select-backgrounds/masqueraider.png",
+          "sha256": "5f7a856c35abc8e336ce83b1551f9f9e1420fd31254aa93c8c428858f55aa191",
+          "note": "Located after the original conversation-reference call; not an invented original input hash."
+        }
+      },
+      "sha256": "dd0fe32b46fc2f14f6fcc8af480398c759f009b68b3b418c2d3c2a5e9d833e0d",
+      "masterSha256": "1de2835571e46ae76a0e9c37a355bf03b141ff0d291456cdd27dd84e32ee9e8e",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "note": "Matches new horned wooden mask form, not the previous green oval Sadida. Two arms traceable. Three long carved fingers visibly wrap doll; opposing thumb and remaining digit not independently traceable. Do not certify a human five-digit grip or auto-regenerate. Horn tips have tight square margins and are clipped by a centered circle. First version retained for user selection.",
+        "handDetailInspected": true,
+        "circle48Inspected": true
+      },
+      "reviewAsset": "corrections-2026-12-15/zobal-hand-fix-attempt-2.webp",
+      "reviewCorrectionAttempt": 2,
+      "appliedAsset": "public/avatars/exclusive/v1/main-masqueraider.webp",
+      "selectedAlternative": "corrections-2026-12-15/zobal-hand-fix-attempt-2.webp"
+    },
+    {
+      "classId": "huppermage",
+      "asset": "huppermage-first.webp",
+      "master": "temp/main-deity-event-v2/masters/huppermage-first.png (main workspace)",
+      "prompt": "huppermage-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "user attachment",
+        "description": "User explicitly separated Huppermage first (cosmic core) and Feca second (woman/staff/shields).",
+        "localPath": null,
+        "sha256": null,
+        "includedBy": "num_last_images_to_include=4",
+        "subsequentlyMatchedLocalSnapshot": {
+          "source": "docs/brand/reference/class-select-backgrounds/huppermage.png",
+          "sha256": "31d6c9ea3c970c47be35161adf85307eb9f5465227ac1fb6932a11d2a49209ee",
+          "note": "Located after the original conversation-reference call; not an invented original input hash."
+        }
+      },
+      "sha256": "2c153e8ba2c58f9a8bc85b9ee032b51ed91af057b4fa463abc222c9a4ccb8209",
+      "masterSha256": "6a606824ff5f7247203d070b6115657e08b0b210cd956a71eda75f1171126298",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "note": "Two separate pyramid halves and four gold ornaments retained, no invented human god. The broken stone orbit is visibly flattened and stylized; peripheral ornaments crop in the circular avatar. First retained.",
+        "circle48Inspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-huppermage.webp",
+      "selectedAlternative": "huppermage-first.webp"
+    },
+    {
+      "classId": "feca",
+      "asset": "feca-first.webp",
+      "master": "temp/main-deity-event-v2/masters/feca-first.png (main workspace)",
+      "prompt": "feca-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "user attachment",
+        "description": "User explicitly separated Huppermage first (cosmic core) and Feca second (woman/staff/shields).",
+        "localPath": null,
+        "sha256": null,
+        "includedBy": "num_last_images_to_include=5",
+        "subsequentlyMatchedLocalSnapshot": {
+          "source": "docs/brand/reference/class-select-backgrounds/feca.png",
+          "sha256": "ce0b4576d6522370001505ad0dc043014f1ffbaacc441ea9b706c8f9b0bec4c6",
+          "note": "Located after the original conversation-reference call; not an invented original input hash."
+        }
+      },
+      "sha256": "9a97f56c7c2dd746e404a0eb1eb79e949c80a61899b0dea2c8179623919d25ab",
+      "masterSha256": "dc7c98bec7ee433f49ed3870c606a2248e763f8baa571a63fa1441548c24dd4b",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "note": "Tan adult face, dark hair, gold crown/horns, breastplate, white diamond fringe, separated shield and two arms retained. Enlarged staff grip: four pale long finger ends are distinct; black opposing thumb is partly occluded behind the staff and its complete root is not independently certified. No disconnected sixth flesh nub visible. Crown tips and staff clip in circle. First generation retained for user review.",
+        "handEnlargedInspected": true,
+        "circle48Inspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-feca.webp",
+      "selectedAlternative": "feca-first.webp"
+    },
+    {
+      "classId": "cra",
+      "asset": "cra-first.webp",
+      "master": "temp/main-deity-event-v2/masters/cra-first.png (main workspace)",
+      "prompt": "cra-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/cra.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/cra.png (parallel workspace; do not stage)",
+        "sha256": "0a8b1a7c11769f1f83d1756eb38c82e715800cdc75e72d6584cb370ca38fdb1e",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "811c6c1901ab73b6cdfd3d5ca7445537de9a1718ff0c8000ac7b2e3178b67520",
+      "masterSha256": "fb2a1ef4c91e8c6679382b411e6186237a479eaade719baeb217443332a6761b",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Pale/blond forelock, dark back hair, long ears and detached ornaments retained. OBSERVATION: crown became a closed ring with diamond rather than exact open curls; touches top edge. Garment strips and lower open-skin band still not an exact reproduction. Two arms, no exposed hands. First retained for user selection; not exact-design approved."
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-cra.webp",
+      "selectedAlternative": "cra-first.webp"
+    },
+    {
+      "classId": "ecaflip",
+      "asset": "ecaflip-first.webp",
+      "master": "temp/main-deity-event-v2/masters/ecaflip-first.png (main workspace)",
+      "prompt": "ecaflip-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/ecaflip.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/ecaflip.png (parallel workspace; do not stage)",
+        "sha256": "9f8a4b11912fb3233f3429bbc3c95f61c7c277ae30b4af0f2910be4c95986797",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "f9a9b975e2d816c5d25bec8f3235e44aa929dbd02c4c2aeb003d650d69715239",
+      "masterSha256": "f46cffcedf99bed108db79a0fde19c40cafe62cf705d01957c2af07a072497dc",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Four furry arms traceable: upper pair by head/pouch and lower pair meeting below pouch. Coin paw shows three long fingers and one thumb, matching stylized four-digit reference. Other paw thumb roots partly hidden by overlaps. Coin is in anatomical left rather than requested right paw. Crest, muzzle, coin collar and pouch retained. First retained; user selection pending."
+      },
+      "reviewAsset": "corrections-2026-12-15/ecaflip-glasses-fix.webp",
+      "reviewCorrectionAttempt": 1,
+      "appliedAsset": "public/avatars/exclusive/v1/main-ecaflip.webp",
+      "selectedAlternative": "corrections-2026-12-15/ecaflip-glasses-fix.webp"
+    },
+    {
+      "classId": "eliotrope",
+      "asset": "eliotrope-first.webp",
+      "master": "temp/main-deity-event-v2/masters/eliotrope-first.png (main workspace)",
+      "prompt": "eliotrope-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/eliotrope.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/eliotrope.png (parallel workspace; do not stage)",
+        "sha256": "642e2bceae2b5eddb3024f0bd87a3bd7eb1b8c92a7ef2ca5b6d6687e37bc76eb",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "4ca532ed593065175a46104853e1eec7382dc28b60efc0d45d9608decf6c2705",
+      "masterSha256": "cbe1890ad34c4700373389a894653a81e8d02bf78274a6a20419f3510643718e",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Mature bearded blue figure, one pale eye and other eye hidden by hair, teal hood and cowl retained; no young Yugo substitution. One glove shows three long segmented digits and an opposing thumb; no detached digit. Two arm chains, one hand cropped below. Hood ears tight at square top and clipped in circle. First retained for user review."
+      },
+      "reviewAsset": "corrections-2026-12-15/eliotrope-hand-fix-attempt-2.webp",
+      "reviewCorrectionAttempt": 2,
+      "userSelectedReviewAsset": true,
+      "appliedAsset": "public/avatars/exclusive/v1/main-eliotrope.webp",
+      "selectedAlternative": "corrections-2026-12-15/eliotrope-hand-fix-attempt-2.webp"
+    },
+    {
+      "classId": "eniripsa",
+      "asset": "eniripsa-first.webp",
+      "master": "temp/main-deity-event-v2/masters/eniripsa-first.png (main workspace)",
+      "prompt": "eniripsa-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/eniripsa.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/eniripsa.png (parallel workspace; do not stage)",
+        "sha256": "7710f81427c378d778faf7f1224fd2ee6151d7aad6044afc1bd12942124a2166",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "5fd7ccf51d1e297666899ad9ff47a6b92566c83875b3cb88914e58af2e53e2e8",
+      "masterSha256": "221670442f73bfa3c8cee78624ae6459ca64ed5fd6057a830dd15794bd370a01",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Tan face, green eyes, ivory hair, red/ivory heart costume and four thin wings retained. Two arms with hands below crop. OBSERVATION: extra pointed tan shape below image-left ear may read as a duplicated ear; do not certify exact head anatomy. Floating crown simplified to heart and two leaves. First generation retained for user review."
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-eniripsa.webp",
+      "selectedAlternative": "eniripsa-first.webp"
+    },
+    {
+      "classId": "enutrof",
+      "asset": "enutrof-first.webp",
+      "master": "temp/main-deity-event-v2/masters/enutrof-first.png (main workspace)",
+      "prompt": "enutrof-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/enutrof.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/enutrof.png (parallel workspace; do not stage)",
+        "sha256": "3182295167f430fb7a4fe05e667ebe0c64cf19cd382a70396f056317379eeb68",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "8f7ba475361f73b6bacb52731ac9be8e1a129bd3b6feb9088135acba3021c9d1",
+      "masterSha256": "adf1dfccabf2fb665fe3751e7e004513f21ea5c276fcd8255677f892f56ddcac",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Mechanical gold/wood dragon, red eyes, white mane/beard beads, key antennae, chest keyhole and pale wings retained. Three distinct golden talons on cropped foreclaw; no imposed human fingers. Jaw supports one small key, no extra hand. One chest and neck. Top antennae tight and crop in circle. First retained for user selection."
+      },
+      "reviewAsset": "enutrof-first.webp",
+      "userSelectedReviewAsset": true,
+      "userSelectedVariant": "first, original three-claw anatomy",
+      "appliedAsset": "public/avatars/exclusive/v1/main-enutrof.webp",
+      "selectedAlternative": "enutrof-first.webp"
+    },
+    {
+      "classId": "iop",
+      "asset": "iop-first.webp",
+      "master": "temp/main-deity-event-v2/masters/iop-first.png (main workspace)",
+      "prompt": "iop-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/iop.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/iop.png (parallel workspace; do not stage)",
+        "sha256": "a4feecef1cf840eb1c18f0debffc3a5962a7cced2a5c30252c3f471c9019dcfa",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "a8e062e16e6205840e549b8d9c8e8554cb58b7cf6f1165bb5007d92102072ddf",
+      "masterSha256": "fa876f2afb0441ac28d1bb3fb606adef2659af51bcee14cc5a21ae1035c4809d",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Whole angular red face with only two high pale oval eyes; no lower human face or second eye pair. Red beard, dark mane, armor and cross retained. Two arms. CLOSEUP shows FOUR folded finger-end plates, but the opposed thumb root is not independently traced in the closed gauntlet; full five-digit certification withheld. Forehead spike tight/cropped in circle. First retained.",
+        "handDetailInspected": true
+      },
+      "reviewAsset": "corrections-2026-12-15/iop-remake-attempt-2.webp",
+      "reviewCorrectionAttempt": 2,
+      "appliedAsset": "public/avatars/exclusive/v1/main-iop.webp",
+      "selectedAlternative": "corrections-2026-12-15/iop-remake-attempt-2.webp"
+    },
+    {
+      "classId": "osamodas",
+      "asset": "osamodas-first.webp",
+      "master": "temp/main-deity-event-v2/masters/osamodas-first.png (main workspace)",
+      "prompt": "osamodas-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/osamodas.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/osamodas.png (parallel workspace; do not stage)",
+        "sha256": "c1550d8a9ab6d8c26525da1313d48a12b25cfb0e080a5dab33ce95cac8805342",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "0544ba2562163a681e7a1515f4f897aa39de5085b926a7374ef9a7d8b794e29a",
+      "masterSha256": "388a9b026b9d87ed715490ea6667b7495a1bc703cb16f4bea2e96b39079f3175",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Blue beast, long horizontal ears, two patterned gold horns, pale eyes, mane/beard, cuffs and five peacock-eye feathers retained. Two forelimbs. Near paw shows three long furred claw digits with pale pads; thumb root is hidden toward beard and not independently certified. Central feather reaches square top; ears/feathers clip in circular crop. First retained.",
+        "handDetailInspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-osamodas.webp",
+      "selectedAlternative": "osamodas-first.webp"
+    },
+    {
+      "classId": "ouginak",
+      "asset": "ouginak-first.webp",
+      "master": "temp/main-deity-event-v2/masters/ouginak-first.png (main workspace)",
+      "prompt": "ouginak-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/ouginak.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/ouginak.png (parallel workspace; do not stage)",
+        "sha256": "591738a3e296f8c6fdd26d99e3fa9c23f56c0ccc700703010b1657f9c8caf296",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "0e358f62c5785e48d72071937a5ec720232b3ebe05e94e3a39d6363359a0ab45",
+      "masterSha256": "811ef8c9de0a1435b9e32279e0b0de83cab09a0390855c47cba99c73de911bc0",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Canine/boar muzzle, nose ring, two forehead horns, amber eyes, orange mane and scaled spike armor retained. Two shoulder/upper-arm chains, hands beyond lower crop, single torso. New gold chest clasps are an interpretation of source ornaments rather than an exact placement match. Outer spikes/mane crop in circle. First retained for user choice."
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-ouginak.webp",
+      "selectedAlternative": "ouginak-first.webp"
+    },
+    {
+      "classId": "pandawa",
+      "asset": "pandawa-first.webp",
+      "master": "temp/main-deity-event-v2/masters/pandawa-first.png (main workspace)",
+      "prompt": "pandawa-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/pandawa.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/pandawa.png (parallel workspace; do not stage)",
+        "sha256": "b6d8f30746e925eb2ab1443f1e2251936963f077710cdd277d2b5978581e5864",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "9b1fba90ccc9a5dda35db7b7416379d22c7e9148906e1f9d28635f50780945de",
+      "masterSha256": "339bf7e2a43381043954efea12beb7558961eee10c7bc56fefc0638079762002",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Single panda torso, two real arms, two orange tassel curls are cloth. ENLARGED GRIP OBSERVATION: only THREE distinct long fingers plus one opposing dark thumb can be traced; requested fourth long finger is not independently visible and must not be assumed hidden. Do not certify requested five-digit grip. Ivory puffs, forehead marks, parasol and medallions retained. Outer parasol/puffs crop in circle. First generation retained, no unrequested edit.",
+        "handEnlargedInspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-pandawa.webp",
+      "selectedAlternative": "pandawa-first.webp"
+    },
+    {
+      "classId": "rogue",
+      "asset": "rogue-first.webp",
+      "master": "temp/main-deity-event-v2/masters/rogue-first.png (main workspace)",
+      "prompt": "rogue-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/rogue.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/rogue.png (parallel workspace; do not stage)",
+        "sha256": "b5c1d12e837124520ddb33c7a99b04da1f47ef95378d658ef5ee69e0ab8f6a53",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "c2998b508dfb3f3abb4772629d5db261787b7699c17be72387dd20dada22a85a",
+      "masterSha256": "ca8f8a5ef55054450c945a223e31e2fac00de9bbd13b76a37a47895bf4a04a2a",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Two-armed skull-faced pirate-like reference retained, not previous six-arm Sram. Two arms, coherent single torso. Pistol hand has straight index and three folded glove fingers; opposing thumb partly behind grip, full root not certified. Ornate ivory/gold pistol simplified relative to source. Topknot is cut by native square top and circle. First retained for user choice.",
+        "handDetailInspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-rogue.webp",
+      "selectedAlternative": "rogue-first.webp"
+    },
+    {
+      "classId": "sacrier",
+      "asset": "sacrier-first.webp",
+      "master": "temp/main-deity-event-v2/masters/sacrier-first.png (main workspace)",
+      "prompt": "sacrier-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/sacrier.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/sacrier.png (parallel workspace; do not stage)",
+        "sha256": "d620f8707b2e3ba560a46b8089f0c0a4b1f9c294da6a9ca7719799d34538c27e",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "3d900ebdefbffb1bba58adf247818ba87a9297bb76856652f4ec87130373410b",
+      "masterSha256": "8e477ef630448250c9b0632432a49d04c2c3e0d298a89602cc4511a0d3c03db9",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Pale adult face, visible blue eye/dark surround, orange hair, thin ivory forehead point, olive costume, chains and two wings retained. Two continuous arms and one torso. Enlarged BOTH hands: four long digit silhouettes plus one shorter opposing thumb each; one long digit and the thumb are dark shaded rather than red. Finger tips tight at square lower edge. Forehead point very close to top; outer wings/point clip circle. First retained for user choice.",
+        "handsEnlargedInspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-sacrier.webp",
+      "selectedAlternative": "sacrier-first.webp"
+    },
+    {
+      "classId": "sadida",
+      "asset": "sadida-first.webp",
+      "master": "temp/main-deity-event-v2/masters/sadida-first.png (main workspace)",
+      "prompt": "sadida-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/sadida.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/sadida.png (parallel workspace; do not stage)",
+        "sha256": "2205e6c55dffe23baacb825d1e6ad9b5032e86886ad36164d2c66e61489fe5db",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "9a53226a23677d85d0338b249b91a67b61bb209226045a16899222c1256b9b3b",
+      "masterSha256": "66998b44486fa28968ca7c78ed6318788addaf26f16f1b79eec24b7c46e8b5ee",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Olive oval mask, forehead plant mark, beard, leaves/buds, earrings and wood torso retained. Enlarged branch hand shows THREE long carved fingers plus ONE opposing thumb, four coherent roots and natural sprout contact; no human fifth digit imposed. Two arms, one torso. Outer leaves cropped in circle. First retained.",
+        "handEnlargedInspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-sadida.webp",
+      "selectedAlternative": "sadida-first.webp"
+    },
+    {
+      "classId": "sram",
+      "asset": "sram-first.webp",
+      "master": "temp/main-deity-event-v2/masters/sram-first.png (main workspace)",
+      "prompt": "sram-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/sram.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/sram.png (parallel workspace; do not stage)",
+        "sha256": "cf92b42f7846cb4bd8426d903324f2ed7a659c2e2a360f71921fdffe7442db2f",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "76fb73b1ea0a159e055c83c524d44e4a6a9d88dd864c157d923e24e252bd604e",
+      "masterSha256": "9a6dc29b56b3812421007046cc52d21f5686bcab075dfa26c635508df499ef6c",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "TWO arms traceable: front shoulder to bent forearm/knife hand and rear shoulder through raised elbow to rear knife hand. Upper-arm and wrist cuff pairs are on those same arms; no imported six-arm NPC anatomy. Swept ivory headdress, gold band, skull face, teal muscles and short tongue retained. Folded glove/claw digits overlap knife handles; all individual roots not certified. Crest clips circle. First retained. BOTH knife-hand closeups inspected; bent/overlapping claw roots remain partly occluded, not certified by counting cuff shapes.",
+        "handDetailInspected": true
+      },
+      "reviewAsset": "corrections-2026-12-15/sram-remake-attempt-2.webp",
+      "reviewCorrectionAttempt": 2,
+      "appliedAsset": "public/avatars/exclusive/v1/main-sram.webp",
+      "selectedAlternative": "corrections-2026-12-15/sram-remake-attempt-2.webp"
+    },
+    {
+      "classId": "foggernaut",
+      "asset": "foggernaut-first.webp",
+      "master": "temp/main-deity-event-v2/masters/foggernaut-first.png (main workspace)",
+      "prompt": "foggernaut-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/foggernaut.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/foggernaut.png (parallel workspace; do not stage)",
+        "sha256": "872a9ee6dd4261556aedd0a0c3b3c2de7c0d1c7cd7cd3c244dd95ec0c917a769",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "dba0c02f576a1939483a4d116ad5d00fcf25997e12240bbbcfdf8a2eff8c72cf",
+      "masterSha256": "933fffed2b099971bafaeb4cb239c551bd32461ac9f18a13660db217d10a241b",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "One eye, orange cephalopod head, bronze rivets/green portholes, forehead chevrons and eight bronze-plated tentacle tips retained. OBSERVATION: two additional unplated grey trailing forms below center can read as extra tentacles; independent root count is not certified as eight. Do not approve anatomy by counting only the eight caps. Side/front appendages clip in circle. First retained for user review."
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-foggernaut.webp",
+      "selectedAlternative": "foggernaut-first.webp"
+    },
+    {
+      "classId": "xelor",
+      "asset": "xelor-first.webp",
+      "master": "temp/main-deity-event-v2/masters/xelor-first.png (main workspace)",
+      "prompt": "xelor-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": false,
+      "userReviewPending": true,
+      "reference": {
+        "kind": "exact class-selector illustration snapshot matching user attachment",
+        "path": "temp/main-deity-event-v2/references/xelor.png (main workspace)",
+        "source": "docs/brand/reference/class-select-backgrounds/xelor.png (parallel workspace; do not stage)",
+        "sha256": "d857766e56cffa9ec279f27d22957ad15d2e2fd56f30deef8ec0d040da92562a",
+        "includedBy": "referenced_image_paths",
+        "styleReference": "public/avatars/classes/v1/iop-m.webp"
+      },
+      "sha256": "e02533854e9d18b891f36ac7584c2afdeb5b8c11740f11471050e1c6006e5e4d",
+      "masterSha256": "b00aff678594d82b5ae1991a20f9a1f937f9d83fab1f2167de308150ec3cc519",
+      "review": {
+        "nativeInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Round pale face, TWO large pale eyes, starry mouth, blue arrow crest/robe, long horizontal bar and one gear-built arm retained; no faceless knight substitution. Two arms. Mechanical grip shows three folded front digits and upper opposed segment; individual roots partly hidden by staff/gears, no human five-digit certification. Crest fully inside square but side tips clip circle. First retained for user choice.",
+        "latestUserObservation": "User-marked missing cosmic hand restored in correction attempt four; proposal individually reviewed, final user choice pending.",
+        "observationHistory": [
+          {
+            "note": "Cosmic hand at image-left is missing; user explicitly requested a readable connected star-field hand. Edit prepared, but generation failed twice before returning an image. Original remains unchanged.",
+            "status": "resolved by specific correction attempt four"
+          }
+        ]
+      },
+      "reviewAsset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
+      "reviewCorrectionAttempt": 4,
+      "appliedAsset": "public/avatars/exclusive/v1/main-xelor.webp",
+      "selectedAlternative": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp"
+    },
+    {
+      "classId": "forgelance",
+      "kind": "avatar",
+      "asset": "forgelance-first.webp",
+      "master": "temp/main-deity-event-v2/masters/forgelance-first.png (main workspace)",
+      "prompt": "forgelance-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "sha256": "07a80b7898b013cab60af71e4e0c1b2a834c6e888511a6a01b629a230f664f60",
+      "masterSha256": "1ad700706a5e2e8b40840f5617d7d3510b3b103ff3f037e821bae1f6abae16e1",
+      "nativeDimensions": [
+        1254,
+        1254
+      ],
+      "exportDimensions": [
+        512,
+        512
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/forgelance.png": "83cb2bec695e363ca21c542306a4d4233eacadd5ac455e242c0176502416ae1d"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native inspected: one coherent weathered vessel with elliptical reinforced rim, golden fissure, mirrored reliefs and a few separate stone chips. Vertical lance continues through upper frame as in source. No invented humanoid anatomy. 150/48 circles inspected: rim, fissure and vessel remain readable; shaft and a few side chips crop naturally. User choice pending.",
+        "proof": "forgelance-first-review.png",
+        "circle150Inspected": true,
+        "circle48Inspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-forgelance.webp",
+      "selectedAlternative": "forgelance-first.webp"
+    },
+    {
+      "classId": "bellaphone",
+      "kind": "avatar",
+      "asset": "bellaphone-first.webp",
+      "master": "temp/main-deity-event-v2/masters/bellaphone-first.png (main workspace)",
+      "prompt": "bellaphone-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "sha256": "78782b83636a75bf4a82a1f18988144d6470aff929e39e8ec78274d5a112cc63",
+      "masterSha256": "e2a2abe34a2f5e140ceebf471b8b25f71a3071d1bdf45ae6db943b710b264e66",
+      "nativeDimensions": [
+        1254,
+        1254
+      ],
+      "exportDimensions": [
+        512,
+        512
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/avatars/classes/v1/iop-m.webp": "16a39b75b306c1933bdde94e9b76b2bd291dd41e7f699300df65889e01e56e81",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/bellaphone.png": "f8e4bd13546fc26bf6eed375707a322f563d146b7d6de2a02b425d92f04e080c"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native inspected: one azure draconic spirit, paired pale eyes, flame crest, V throat mark, one tapering ghost body and two coherent wings. No invented human anatomy. Crest has narrow upper margin and wing tips reach side crop. 150/48 circles inspected: draconic face stays readable, outer crest and wing tips clip in circle. First image retained for user selection.",
+        "proof": "bellaphone-first-review.png",
+        "circle150Inspected": true,
+        "circle48Inspected": true
+      },
+      "appliedAsset": "public/avatars/exclusive/v1/main-bellaphone.webp",
+      "selectedAlternative": "bellaphone-first.webp"
+    }
+  ],
+  "progress": {
+    "generated": 20,
+    "remaining": 0,
+    "remainingClasses": [],
+    "referenceAccess": "Resolved: user authorized both remaining exact game selector powers, without inventing humanoid gods."
+  },
+  "comparisonWithPriorSelection": {
+    "cra": "Earlier selected watercolor has costume/underbust differences; compare exact front strips, hair split and detached ornaments against new supplied selector source.",
+    "ecaflip": "Earlier prompt incorrectly imposed TWO arms. Supplied selector illustration has FOUR arms and stylized four-digit furry paws; new draft uses that anatomy.",
+    "eliotrope": "Earlier selection used young animated Yugo. Supplied selector illustration is a mature bearded teal-cloaked figure; these are different appearances and must not be mixed.",
+    "eniripsa": "Same overall deity identity; compare short ivory fringe/long hair, floating heart crown, thin insect wings and garment emblems. Existing old chest-hand observation remains historical.",
+    "enutrof": "Same chest-dragon identity; preserve actual mechanical muzzle, red eye slot, mane, gold keys and keyhole rather than turning him into an old human.",
+    "feca": "Same adult deity, but new source has long dark hair, gold crown arches and more specific gold/ivory shields. User separately confirmed this woman is Feca.",
+    "huppermage": "Earlier event kept class on hold. User now supplied and requested a draft of the non-humanoid double-pyramid power. Do not invent an anthropomorphic god; no automatic event activation.",
+    "iop": "Retain prior whole-face correction principle: high ovals only eyes, no human lower face. Use current purple/red angular source head and original armor/cross rather than decorative face redesign.",
+    "osamodas": "Keep blue beast, real horn pattern, long ears, mane, peacock tail and reference paw shape. Do not borrow human hands or impose previous quadruped full-body pose.",
+    "ouginak": "Compare dark muzzle, tusks/nose ring, orange mane and large spike/scale armor against supplied source; avoid generic furry warrior redesign.",
+    "pandawa": "Same panda identity with huge ivory puffs, forehead marks, parasol and cloth curls. Cloth curls are not additional arms; preserve one torso.",
+    "rogue": "Earlier selection used six-armed Sram/Dralbour NPC. Supplied Rogue reference is a TWO-ARMED skull-mask pirate-like figure with pistols; do not mix appearances or limb counts.",
+    "sacrier": "Compare visible blue eyes/dark surrounds, orange hair and thin forehead point, dark wings/collar/chains. Earlier eyes-hidden pose is retained only as prior option.",
+    "sadida": "Same olive wooden-mask plant deity. Preserve mask, orange central mark, white root beard, leaves/buds, earrings and branch anatomy; do not import new Zobal horn-mask.",
+    "sram": "Earlier selected NPC form has six arms, radial-spiked headdress and huge blue tongue. The USER SELECTOR ILLUSTRATION instead has TWO arms with two gold cuffs on EACH arm, swept bone/feather headdress and muscular teal body. Trace upper arm/elbow/forearm/wrist: do not miscount cuffs or bent elbows as extra hands, and do not import six-arm NPC anatomy.",
+    "foggernaut": "Same Oktapodas identity. One eye and eight actual tentacles; bronze covers, portholes and suction cups must not become extra eyes or arms.",
+    "xelor": "Earlier selection used tall faceless black helmet from NPC. Supplied illustration has round pale face, TWO huge eyes, starry mouth and gear arm; major form difference.",
+    "masqueraider": "Earlier selection reused green oval Sadida. Supplied Zobal reference has long red/ivory horn-mask, asymmetric eyes, blue cloth and wooden body; major form difference.",
+    "forgelance": "No published set: exact game relic draft authorized by user.",
+    "bellaphone": "No published set: exact game draconic spirit draft authorized by user."
+  },
+  "validation": {
+    "checkedOn": "2026-12-15",
+    "drafts": 20,
+    "nativePngs": 20,
+    "webpPreviews512": 20,
+    "individualNativeAnd150And48ReviewRecords": 20,
+    "firstGenerationsOnly": false,
+    "sourceSnapshotsPresent": 20,
+    "publishedCatalogChanges": true,
+    "referenceAccessResolved": true,
+    "build": "Final promoted catalog production build passed, exit 0; all 60 built asset hashes verified.",
+    "visualApproval": "Current comparison selections applied at user request. Recorded anatomy/costume observations remain open; this is not blanket approval.",
+    "firstGenerationsPreserved": true,
+    "correctionOutputsArchived": 14,
+    "currentCorrectionProposals": [
+      "corrections-2026-12-15/ecaflip-glasses-fix.webp",
+      "corrections-2026-12-15/eliotrope-hand-fix-attempt-2.webp",
+      "corrections-2026-12-15/sram-remake-attempt-2.webp",
+      "corrections-2026-12-15/zobal-hand-fix-attempt-2.webp",
+      "corrections-2026-12-15/iop-remake-attempt-2.webp",
+      "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp"
+    ],
+    "additionalBanners": 5,
+    "nativeSVGFrameProposals": 20,
+    "frameSizeMeasurements": 140,
+    "latestSpecificCorrection": "Xelor cosmic hand correction four applied to main-xelor.webp; native/detail/150/48/frame review retained.",
+    "activeCosmetics": 60,
+    "availableClassSets": 20,
+    "previousReplacedFilesArchived": 36,
+    "unchangedBanners": 15,
+    "verificationRecord": "../promotion-validation.json"
+  },
+  "jobRecords": "jobs.json (15 file-reference calls); initial 3 conversation-reference calls are recorded per asset; continuation-jobs.json records four file-reference calls for Forgelance/Bellaphone portraits and banners",
+  "corrections": [
+    {
+      "classId": "ecaflip",
+      "requestedOn": "2026-12-15",
+      "kind": "glasses",
+      "attempt": 1,
+      "asset": "corrections-2026-12-15/ecaflip-glasses-fix.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/ecaflip-glasses-fix.png (main workspace)",
+      "prompt": "corrections-2026-12-15/ecaflip-edit-prompt.txt",
+      "sourceFirst": "ecaflip-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\ecaflip-first.png": "f46cffcedf99bed108db79a0fde19c40cafe62cf705d01957c2af07a072497dc",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\ecaflip.png": "9f8a4b11912fb3233f3429bbc3c95f61c7c277ae30b4af0f2910be4c95986797"
+      },
+      "sha256": "b1bcd9f5a551bc72f004ec0f95563ef8bd4edb274b9236b5530739d5b968c649",
+      "masterSha256": "653d78f757ba7862e2cef4bb55131510feb07699f59b79413a9548082ef0afe0",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": true,
+      "selectedForPublishedCatalog": true,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Native face detail and 150/48 circles inspected: small round opaque black lenses, continuous bridge over nose, temples toward ears; old white eyes covered. Expression/coin and all four arms preserved. User-requested glasses correction satisfied; user final selection still pending."
+      },
+      "requestSatisfied": true
+    },
+    {
+      "classId": "eliotrope",
+      "requestedOn": "2026-12-15",
+      "kind": "hand",
+      "attempt": 1,
+      "asset": "corrections-2026-12-15/eliotrope-hand-fix.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/eliotrope-hand-fix.png (main workspace)",
+      "prompt": "corrections-2026-12-15/eliotrope-edit-prompt.txt",
+      "sourceFirst": "eliotrope-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\eliotrope-first.png": "cbe1890ad34c4700373389a894653a81e8d02bf78274a6a20419f3510643718e",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\eliotrope.png": "642e2bceae2b5eddb3024f0bd87a3bd7eb1b8c92a7ef2ca5b6d6687e37bc76eb"
+      },
+      "sha256": "d40f029036b152d84c123beec8cd227d36cd87d1afa92ba2ccaa60b6b9bd6f13",
+      "masterSha256": "8c84730d600bbbafc8b26dab85155c313c2d4f2add05f1f1889695f10c612b27",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": false,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": false,
+        "circle48Inspected": false,
+        "note": "User rejected ugly fingers. Detail inspection confirms rigid parallel finger fan, long stretched palm and low wrist-level thumb incompatible with a relaxed right hand against scarf. Preserve failed attempt; do not accept based solely on five digit ends."
+      },
+      "userRejected": true,
+      "requestSatisfied": false
+    },
+    {
+      "classId": "eliotrope",
+      "requestedOn": "2026-12-15",
+      "kind": "hand",
+      "attempt": 2,
+      "asset": "corrections-2026-12-15/eliotrope-hand-fix-attempt-2.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/eliotrope-hand-fix-attempt-2.png (main workspace)",
+      "prompt": "corrections-2026-12-15/eliotrope-edit-attempt-2-prompt.txt",
+      "sourceFirst": "eliotrope-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\corrections-2026-12-15\\masters\\eliotrope-hand-fix.png": "8c84730d600bbbafc8b26dab85155c313c2d4f2add05f1f1889695f10c612b27"
+      },
+      "sha256": "6a22d200486524a86ab5d1fef4ba83664b5884792fe7c07a6b03fd71794327b0",
+      "masterSha256": "49b3d4c2ec296dfc7f4704c693fec0dc97d529d6df39a7e864ab6f71db68c33d",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": true,
+      "selectedForPublishedCatalog": true,
+      "userReviewPending": false,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "User explicitly selected this exact curved-finger attempt after seeing the later thumb revision. Preserve as chosen: natural compact glove, four curled long fingers; opposed thumb root not independently certified. Selection overrides further automatic anatomy edits. Native/detail/150/48 inspected; no false five-digit certification."
+      },
+      "requestSatisfied": false,
+      "userSelected": true,
+      "requestSatisfiedByUserSelection": true,
+      "selectionSource": "User explicitly reattached and chose this image on 2026-12-15: Dejemos esta. Matches original generation exec-797853a9-867b-464c-809e-414aa49f9beb.png."
+    },
+    {
+      "classId": "eliotrope",
+      "requestedOn": "2026-12-15",
+      "kind": "hand",
+      "attempt": 3,
+      "asset": "corrections-2026-12-15/eliotrope-hand-fix-attempt-3.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/eliotrope-hand-fix-attempt-3.png (main workspace)",
+      "prompt": "corrections-2026-12-15/eliotrope-edit-attempt-3-prompt.txt",
+      "sourceFirst": "eliotrope-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\corrections-2026-12-15\\masters\\eliotrope-hand-fix-attempt-2.png": "49b3d4c2ec296dfc7f4704c693fec0dc97d529d6df39a7e864ab6f71db68c33d"
+      },
+      "sha256": "7ac194d80f88624e136f06ac8413c4f29e8889fd3ff35a1523c552e79b1f60ea",
+      "masterSha256": "e2165b7facd26b28398293fe231bc337eeb712ff489f635b34bec39f3eb94210",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": false,
+        "circle150Inspected": false,
+        "circle48Inspected": false,
+        "note": "Archived later thumb attempt. User explicitly chose the preceding curved-finger image (attempt two) in their attachment and asked to leave it. This attempt must not supersede that selection."
+      }
+    },
+    {
+      "classId": "enutrof",
+      "requestedOn": "2026-12-15",
+      "kind": "hand",
+      "attempt": 1,
+      "asset": "corrections-2026-12-15/enutrof-hand-fix.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/enutrof-hand-fix.png (main workspace)",
+      "prompt": "corrections-2026-12-15/enutrof-edit-prompt.txt",
+      "sourceFirst": "enutrof-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\enutrof-first.png": "adf1dfccabf2fb665fe3751e7e004513f21ea5c276fcd8255677f892f56ddcac",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\enutrof.png": "3182295167f430fb7a4fe05e667ebe0c64cf19cd382a70396f056317379eeb68"
+      },
+      "sha256": "76195fa9fb3f5e0e31178abef9890bbe76767ef19962a4b64256047fecd6bc75",
+      "masterSha256": "37bc6a4f4e31aa33a5b12a600197a281ec78fb12f36c0242ecd065708e397a9a",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Native gold/wood claw detail and 150/48 circles inspected. Four distinct long articulated wooden fingers with gold talons and one shorter opposed inner thumb, five connected roots on one compact palm/wrist. Unequal natural lengths/curls; no extra wrist digit or human skin. Face, jaw, key, beard and body retained. Requested claw correction satisfied; user final choice pending."
+      },
+      "requestSatisfied": true,
+      "supersededByUserSelection": "User chose original THREE-finger/claw form, which matches the character. Preserve this five-digit edit only as an unused archive."
+    },
+    {
+      "classId": "osamodas",
+      "requestedOn": "2026-12-15",
+      "kind": "hand",
+      "attempt": 1,
+      "asset": "corrections-2026-12-15/osamodas-hand-fix.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/osamodas-hand-fix.png (main workspace)",
+      "prompt": "corrections-2026-12-15/osamodas-edit-prompt.txt",
+      "sourceFirst": "osamodas-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\osamodas-first.png": "388a9b026b9d87ed715490ea6667b7495a1bc703cb16f4bea2e96b39079f3175",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\osamodas.png": "c1550d8a9ab6d8c26525da1313d48a12b25cfb0e080a5dab33ce95cac8805342"
+      },
+      "sha256": "d9859a0c7616f9bf1c40460c73133f57ff6e6d067f1ea76d373417ac8ecd203a",
+      "masterSha256": "ae714dcf530b7a05f5703317d071a44b9a25c89259123a743f88725ccdc55cfe",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": false,
+        "circle150Inspected": false,
+        "circle48Inspected": false,
+        "note": "Four long blue furry fingers with pale pads and dark claws, plus shorter upper opposed furry thumb. Compact wrist/palm, curved knuckle arc, shorter little finger and naturally varied bends over beard. Face, ears, horns, mane and feathers retained; pending detail/circle inspection."
+      },
+      "withdrawnFromCurrentScope": true,
+      "scopeNote": "Latest user instruction: only continue Sram arms and Zobal four-digit hand; preserve this attempt as unused archive."
+    },
+    {
+      "classId": "sram",
+      "requestedOn": "2026-12-15",
+      "kind": "arms",
+      "attempt": 1,
+      "asset": "corrections-2026-12-15/sram-arms-fix.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/sram-arms-fix.png (main workspace)",
+      "prompt": "corrections-2026-12-15/sram-edit-prompt.txt",
+      "sourceFirst": "sram-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\sram-first.png": "9a6dc29b56b3812421007046cc52d21f5686bcab075dfa26c635508df499ef6c",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\sram.png": "cf92b42f7846cb4bd8426d903324f2ed7a659c2e2a360f71921fdffe7442db2f"
+      },
+      "sha256": "34d09740175a8a72f54c47e325871f69f43b4aeddffd6254945503964d6f5c4c",
+      "masterSha256": "63fb71efe28c1fa660ec1af86dbe6dbad9ef6555fae8fae01bd5a51b536b1235",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": false,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Native portrait, BOTH arm detail panels and 150/48 circles inspected. Exactly two continuous shoulder-upper arm-elbow-forearm-wrist-hand chains. Left side bends low across torso; right side drops at ribs with slight forward elbow bend. Upper/wrist cuffs belong to same respective arms. No raised backward elbow or leftover hand behind crown, no duplicated biceps/shoulder, one torso. Bone collar is costume, not limb; face/crown/framing retained. Requested arm-geometry correction satisfied; user final approval pending."
+      },
+      "requestSatisfied": false,
+      "userRejected": true,
+      "supersededByLatestRequest": "User requests five total digits on Zobal and an entirely new Sram portrait from the supplied full illustration."
+    },
+    {
+      "classId": "masqueraider",
+      "requestedOn": "2026-12-15",
+      "kind": "hand",
+      "attempt": 1,
+      "asset": "corrections-2026-12-15/zobal-hand-fix.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/zobal-hand-fix.png (main workspace)",
+      "prompt": "corrections-2026-12-15/masqueraider-edit-prompt.txt",
+      "sourceFirst": "zobal-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\zobal-first.png": "1de2835571e46ae76a0e9c37a355bf03b141ff0d291456cdd27dd84e32ee9e8e",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\masqueraider.png": "5f7a856c35abc8e336ce83b1551f9f9e1420fd31254aa93c8c428858f55aa191"
+      },
+      "sha256": "8a0999dfe4abf554788b37f57ea46618fe45e1eb5131f32f9444fe1a9c491ddf",
+      "masterSha256": "a7d65381ee9202610723a2251b842ec13691cb82375fc1773029641dc89b5e0f",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": false,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Native doll-grip detail and 150/48 circles inspected. EXACTLY FOUR TOTAL carved digits: three long fingers across doll front plus one short opposed thumb at upper palm/index web contacting doll neck. Four continuous roots, compact palm and natural bend/foreshortening; thumb is not a wrist twig, no fifth digit. Same wooden material, mask/horns/eyes/cloth/doll/cuff/framing retained. Latest four-digit request satisfied; final user approval pending.",
+        "digitCountTotal": 4,
+        "longDigits": 3,
+        "opposedThumbs": 1
+      },
+      "requestSatisfied": false,
+      "userRejected": true,
+      "supersededByLatestRequest": "User requests five total digits on Zobal and an entirely new Sram portrait from the supplied full illustration."
+    },
+    {
+      "classId": "sram",
+      "requestedOn": "2026-12-15",
+      "kind": "full new portrait from official reference",
+      "attempt": 2,
+      "asset": "corrections-2026-12-15/sram-remake-attempt-2.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/sram-remake-attempt-2.png (main workspace)",
+      "prompt": "corrections-2026-12-15/sram-remake-attempt-2-prompt.txt",
+      "sourceFirst": "sram-first.webp",
+      "inputHashes": {},
+      "sha256": "ed278e1806fa575f0d50dc9339c61f23b6bef331e487eef4b7fd2d040c7a1165",
+      "masterSha256": "056f8f73e3a32d5eb3f46b5a69ed73e921ab90267f6a105ce60cdd097285376a",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": true,
+      "selectedForPublishedCatalog": true,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "FULL NEW composition from supplied official Sram, not a patch of either rejected portrait. Native, both arm details and 150/48 circles inspected. Two continuous relaxed shoulder-upper-arm-elbow-forearm chains with gold upper and wrist cuffs; one coherent ribcage. Hands naturally below crop, so finger roots not evaluated. Ivory blades no longer become chest collar. Skull face and swept ivory mane retained. Mane has a small square top margin and outer tips clip in circle. Final user selection pending."
+      },
+      "requestSatisfied": true,
+      "conversationReference": {
+        "mechanism": "num_last_images_to_include",
+        "count": 2,
+        "primary": "Latest user full wide official Sram illustration",
+        "supporting": "Approved male Iop collection portrait for medium only",
+        "note": "Attachment has no local path/hash. Rejected Sram portraits were not inputs."
+      }
+    },
+    {
+      "classId": "masqueraider",
+      "requestedOn": "2026-12-15",
+      "kind": "five total digits: four long fingers plus thumb",
+      "attempt": 2,
+      "asset": "corrections-2026-12-15/zobal-hand-fix-attempt-2.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/zobal-hand-fix-attempt-2.png (main workspace)",
+      "prompt": "corrections-2026-12-15/zobal-hand-fix-attempt-2-prompt.txt",
+      "sourceFirst": "zobal-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\corrections-2026-12-15\\masters\\zobal-hand-fix.png": "a7d65381ee9202610723a2251b842ec13691cb82375fc1773029641dc89b5e0f",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\masqueraider.png": "5f7a856c35abc8e336ce83b1551f9f9e1420fd31254aa93c8c428858f55aa191"
+      },
+      "sha256": "9b7c9fa76afb7752806dec8ef3ea951dbf3a0aacc2fbacc25accbdea79e2568c",
+      "masterSha256": "d119cd3988482c8bc6735917cef8adc885b458d9cb083080efb55d0e8b3d9414",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": true,
+      "selectedForPublishedCatalog": true,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Native, enlarged doll-grip detail and 150/48 circles inspected. FIVE TOTAL carved digits: FOUR distinct long fingers from upper index to lower little finger crossing the doll front, plus ONE shorter opposed thumb on the upper inner palm. Each long root reaches the same compact palm, thumb web is at index base rather than wrist, little finger curves against lower doll torso, varied bends and lengths; no doll seam counted as finger. Mask, cloth, doll and normal framing retained. Horn tips clip in circular avatar as before. Final user selection pending.",
+        "digitCountTotal": 5,
+        "longDigits": 4,
+        "opposedThumbs": 1
+      },
+      "requestSatisfied": true
+    },
+    {
+      "classId": "iop",
+      "requestedOn": "2026-12-15",
+      "kind": "full new portrait from latest official reference",
+      "attempt": 1,
+      "asset": "corrections-2026-12-15/iop-remake.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/iop-remake.png (main workspace)",
+      "prompt": "corrections-2026-12-15/iop-remake-prompt.txt",
+      "sourceFirst": "iop-first.webp",
+      "inputHashes": {},
+      "sha256": "47c605c65f723cff64471986bc4eae7381758a6c5994838da33a8b847796faf4",
+      "masterSha256": "0926f42efdcea4ef29e5b4fe38222f47d47af91b559591afd99df496beff730f",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": false,
+      "review": {
+        "nativeInspected": false,
+        "detailInspected": false,
+        "circle150Inspected": false,
+        "circle48Inspected": false,
+        "note": "Result saved after interrupted call; superseded by explicit user instruction to follow exact latest official pose. Native/detail/circular review pending; not selected."
+      },
+      "userRejected": true,
+      "requestSatisfied": false,
+      "toolOutput": "C:/Users/Wembie/.codex/generated_images/01a20621-f216-7dc3-acb3-e57713119f9b/exec-7dd4b235-13f3-4eba-8d41-c7eb408cea60.png"
+    },
+    {
+      "classId": "iop",
+      "requestedOn": "2026-12-15",
+      "kind": "faithful new drawing from exact latest attachment pose and identity",
+      "attempt": 2,
+      "asset": "corrections-2026-12-15/iop-remake-attempt-2.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/iop-remake-attempt-2.png (main workspace)",
+      "prompt": "corrections-2026-12-15/iop-remake-attempt-2-prompt.txt",
+      "sourceFirst": "iop-first.webp",
+      "inputHashes": {},
+      "sha256": "eb022d72577a1cfac844b8df752ee6daad7d15922fc159c4db1b3169c51a2bc7",
+      "masterSha256": "aaa27ca124170b335ef9885fc3f0a7bf1f2e513ed5c75e0132ac44fa2d83bdee",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": true,
+      "selectedForPublishedCatalog": true,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Single latest official attachment used as ONLY visual input. Native, forward gauntlet enlarged and 150/48 circles inspected. Preserves three-quarter leaning torso, angular whole divine face in profile with one upper eye visible, swept fiery beard, purple/gold armor and forward hand. Two arm chains continuous from shoulders; one chest. OBSERVATION: forward gauntlet exposes THREE long finger contours plus thumb; a fourth long root is not independently traceable, so five digits are NOT certified. Reference-like pose retained for user review rather than automatic hand edit. Profile face is small/off-center in circular crop due to explicitly requested reference staging. Final user approval pending.",
+        "fiveDigitsCertified": false,
+        "unresolvedObservations": [
+          "Forward gauntlet: only three long finger contours plus thumb independently traceable.",
+          "Profile face small/off-center inside circular crop because user requested official staging."
+        ]
+      },
+      "requestSatisfied": true,
+      "conversationReference": {
+        "mechanism": "num_last_images_to_include",
+        "count": 1,
+        "primary": "Latest user warm orange official Iop reference with profile face and forward gauntlet",
+        "note": "ONLY visual input. Attachment has no local path/hash; no rejected portrait/style image was included."
+      }
+    },
+    {
+      "classId": "xelor",
+      "requestedOn": "2026-12-15",
+      "kind": "missing image-left cosmic hand",
+      "attempt": 3,
+      "asset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-3.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/xelor-cosmic-hand-attempt-3.png (main workspace)",
+      "prompt": "corrections-2026-12-15/xelor-cosmic-hand-attempt-3-prompt.txt",
+      "sourceFirst": "xelor-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\masters\\xelor-first.png": "b00aff678594d82b5ae1991a20f9a1f937f9d83fab1f2167de308150ec3cc519",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\xelor.png": "d857766e56cffa9ec279f27d22957ad15d2e2fd56f30deef8ec0d040da92562a"
+      },
+      "sha256": "703e008005cca07b07f4b1c7f2f5c357881aa873d1579ceb21fb16494a22fe76",
+      "masterSha256": "8cd0e6aef48eb559584435fd48f42d31b1ffae6271882389a1bd0128d7f4f635",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": false,
+      "selectedForPublishedCatalog": false,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Cosmic hand restored with four long finger contours, connected star-field forearm, coherent wrist and two arm chains. Native, enlarged marked hand and circles inspected. Thumb root/tip NOT independently visible; do not certify five total digits. Preserve this first hand restoration, then apply requested anatomy correction locally.",
+        "thumbIndependentlyVisible": false
+      },
+      "requestSatisfied": false
+    },
+    {
+      "classId": "xelor",
+      "requestedOn": "2026-12-15",
+      "kind": "natural opposed thumb on restored cosmic hand",
+      "attempt": 4,
+      "asset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
+      "master": "temp/main-deity-event-v2/corrections-2026-12-15/masters/xelor-cosmic-hand-attempt-4.png (main workspace)",
+      "prompt": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4-prompt.txt",
+      "sourceFirst": "xelor-first.webp",
+      "inputHashes": {
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\corrections-2026-12-15\\masters\\xelor-cosmic-hand-attempt-3.png": "8cd0e6aef48eb559584435fd48f42d31b1ffae6271882389a1bd0128d7f4f635",
+        "D:\\Cosas De Webi\\Estudio y Trabajos\\PROYECTOS\\dofus-forge\\temp\\main-deity-event-v2\\references\\xelor.png": "d857766e56cffa9ec279f27d22957ad15d2e2fd56f30deef8ec0d040da92562a"
+      },
+      "sha256": "f34e2830ef6d3afc0bc5e5d73477edd6e5ad34a0614059754066566797dbb16a",
+      "masterSha256": "685361a871a60f4bfe628e9aee449da83c8b8b216a38e41d187441e58ecd3228",
+      "generator": "Built-in image_gen",
+      "acceptedForComparison": true,
+      "selectedForPublishedCatalog": true,
+      "userReviewPending": true,
+      "review": {
+        "nativeInspected": true,
+        "detailInspected": true,
+        "circle150Inspected": true,
+        "circle48Inspected": true,
+        "note": "Native, exact enlarged image-left hand and 150/48 circles inspected. FOUR long finger roots and fingertips plus ONE compact two-joint thumb on upper radial palm/index web; thumb is rooted in palm, not wrist, with a short natural bend. Same midnight star-field material continues from existing left-of-image arm into forearm, wrist and hand, readable against robe. Two continuous arm chains and one torso; mechanical hand/staff on image-right visually retained. Main ivory arrow stays readable. Cosmic fingertips slightly clip in circular crop at lower-left, hand still recognizable. First Xelor and intermediate restoration preserved. Proposed correction awaits user selection.",
+        "digitCountTotal": 5,
+        "longDigits": 4,
+        "opposedThumbs": 1,
+        "thumbRootInspected": true
+      },
+      "requestSatisfied": true
+    }
+  ],
+  "latestCorrectionScope": {
+    "userInstruction": "Keep original three-digit Enutrof and explicitly chosen Eliotrope attempt two. Sram full remake, Zobal FIVE total digits, then Iop faithful to latest official reference including original pose.",
+    "continue": [],
+    "doNotContinue": [
+      "eliotrope",
+      "enutrof",
+      "osamodas",
+      "pandawa",
+      "sadida",
+      "xelor"
+    ],
+    "preserveCompletedEcaflipGlasses": true,
+    "zobalDigits": "FIVE total: four long carved fingers plus one thumb.",
+    "status": "Generated, saved and individually reviewed; final user choices pending. Iop forward-hand observation remains recorded.",
+    "completed": [
+      "sram",
+      "masqueraider",
+      "iop"
+    ]
+  },
+  "banners": [
+    {
+      "classId": "forgelance",
+      "kind": "banner",
+      "asset": "forgelance-banner-first.webp",
+      "master": "temp/main-deity-event-v2/masters/forgelance-banner-first.png (main workspace)",
+      "prompt": "forgelance-banner-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "sha256": "daa7c9268206014070de4c8ac797042501c6e81681a22ddfb26cfa0aae9a21bb",
+      "masterSha256": "7a5b3637001498a1845dd3b0d7aa2b802da3312f90c39156d2f56ad0abdda47f",
+      "nativeDimensions": [
+        2172,
+        724
+      ],
+      "exportDimensions": [
+        1500,
+        500
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/banners/exclusive/v1/main-feca.webp": "adc9528e6b94fa7b4cd9bd6367d0b4ff9c944d163261af62cb30157cefb47b58",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/forgelance.png": "83cb2bec695e363ca21c542306a4d4233eacadd5ac455e242c0176502416ae1d"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native panorama inspected: original sea-cliff sanctuary composition, exact weathered ring vessel and golden fissure at right-center on coherent circular dais. Lance continues above frame; floating chips stay separate. No humanoid god invented. Wide 3:1 and 390x180 mobile crops inspected: vessel stays recognizable with continuous dais and lance. First generation retained for user selection.",
+        "proof": "forgelance-banner-first-review.png",
+        "wideExportInspected": true,
+        "mobile390x180Inspected": true
+      },
+      "appliedAsset": "public/banners/exclusive/v1/main-forgelance.webp"
+    },
+    {
+      "classId": "bellaphone",
+      "kind": "banner",
+      "asset": "bellaphone-banner-first.webp",
+      "master": "temp/main-deity-event-v2/masters/bellaphone-banner-first.png (main workspace)",
+      "prompt": "bellaphone-banner-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "sha256": "a371d8ba51ec27b65517f002611f3e0d95debd0d378ec75c3e66212dc2d528be",
+      "masterSha256": "11c09e2466c747a2988020dcd558fe96e554a01257805907490eb032a3e003a6",
+      "nativeDimensions": [
+        2172,
+        724
+      ],
+      "exportDimensions": [
+        1500,
+        500
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/banners/exclusive/v1/main-feca.webp": "adc9528e6b94fa7b4cd9bd6367d0b4ff9c944d163261af62cb30157cefb47b58",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/bellaphone.png": "f8e4bd13546fc26bf6eed375707a322f563d146b7d6de2a02b425d92f04e080c"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native panorama inspected: one azure spectral draconic figure with two connected wings and tapering trail over a coherent grotto lake, broken reflection reads as water reflection. Natural rock arch and pale daylight at right. OBSERVATION: wing interiors have pale warm pigment instead of the uniformly cyan game reference. Retain first composition for user selection. Wide 3:1 and 390x180 mobile crops inspected: spirit head, both wing roots and reflection remain readable; outer wing tips approach mobile crop. First composition retained for user selection.",
+        "proof": "bellaphone-banner-first-review.png",
+        "wideExportInspected": true,
+        "mobile390x180Inspected": true
+      },
+      "appliedAsset": "public/banners/exclusive/v1/main-bellaphone.webp"
+    },
+    {
+      "classId": "huppermage",
+      "kind": "banner",
+      "asset": "huppermage-banner-first.webp",
+      "master": "temp/main-deity-event-v2/masters/huppermage-banner-first.png (main workspace)",
+      "prompt": "huppermage-banner-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "sha256": "fe00edbd530c6af989e61df75243f014fbfe7ce97cf5f54496ac4997e40088a9",
+      "masterSha256": "0b4311bc989bea2e5588640cdb1ba6dd43ee08ffd66f4b917ce987f1d5bfa5d3",
+      "nativeDimensions": [
+        2172,
+        724
+      ],
+      "exportDimensions": [
+        1500,
+        500
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/banners/exclusive/v1/main-feca.webp": "adc9528e6b94fa7b4cd9bd6367d0b4ff9c944d163261af62cb30157cefb47b58",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/huppermage.png": "31d6c9ea3c970c47be35161adf85307eb9f5465227ac1fb6932a11d2a49209ee"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native panorama inspected: one coherent gold/ivory and mint double-pyramid core, oval stone orbit, circular basin and connected observatory stairs. No invented humanoid divinity. OBSERVATION: two large gold curled ornaments are shown rather than the four separate angular pieces requested; first generation retained. Wide 3:1 and 390x180 crops inspected: complete double-pyramid core and stone orbit remain visible.",
+        "proof": "huppermage-banner-first-review.png",
+        "wideExportInspected": true,
+        "mobile390x180Inspected": true
+      },
+      "appliedAsset": "public/banners/exclusive/v1/main-huppermage.webp"
+    },
+    {
+      "classId": "rogue",
+      "kind": "banner",
+      "asset": "rogue-banner-reference-fix.webp",
+      "master": "temp/main-deity-event-v2/masters/rogue-banner-reference-fix.png (main workspace)",
+      "prompt": "rogue-banner-reference-fix-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "sha256": "4b8a6f657a2d4d709f192011a8f49bd02a2b552ca57a052917be44f248558080",
+      "masterSha256": "e1b74c60fc733a6fb12738201dd2b0a5ae2990fa274c4c79ed8f64d0a69109eb",
+      "nativeDimensions": [
+        2172,
+        724
+      ],
+      "exportDimensions": [
+        1500,
+        500
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/promotion-inputs/rogue-banner-before.webp": "767ea636a98f902f3ce2ef8b2472ada300d7a0b60b96c6faa5fd87385849d3d7",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/rogue.png": "b5c1d12e837124520ddb33c7a99b04da1f47ef95378d658ef5ee69e0ab8f6a53"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Native inspected: old dagger deity symbols replaced by a matching flat ivory skull-mask, black forehead mark and exactly two separate gold/ivory pistols; black pennant and wall emblem updated. Vault, crates, ropes and doorway perspective retained. No humanoid or hand anatomy added. Wide panorama and 390x180 crop inspected: centered skull and two pistols remain readable; old dagger crest removed.",
+        "proof": "rogue-banner-reference-fix-review.png",
+        "wideExportInspected": true,
+        "mobile390x180Inspected": true
+      },
+      "appliedAsset": "public/banners/exclusive/v1/main-rogue.webp"
+    },
+    {
+      "classId": "masqueraider",
+      "kind": "banner",
+      "asset": "zobal-banner-reference-fix.webp",
+      "master": "temp/main-deity-event-v2/masters/zobal-banner-reference-fix.png (main workspace)",
+      "prompt": "zobal-banner-reference-fix-prompt.txt",
+      "generationAttempt": 1,
+      "generator": "Built-in image_gen",
+      "selected": true,
+      "userReviewPending": true,
+      "sha256": "958f16d8535d88c474b775607abd652db9830770a278ee369f50279406be2455",
+      "masterSha256": "887992bc58f56f28f056a02b0e6eace7532d36ee4e6c429c94c2a63375601ae9",
+      "nativeDimensions": [
+        2172,
+        724
+      ],
+      "exportDimensions": [
+        1500,
+        500
+      ],
+      "reference": {
+        "kind": "exact game selector illustration and approved Forge medium",
+        "includedBy": "referenced_image_paths",
+        "inputHashes": {
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/promotion-inputs/masqueraider-banner-before.webp": "9f2b3fbfd82a242cff8262885f19260f8264ae226908333d72b7bb5b31218a95",
+          "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/masqueraider.png": "5f7a856c35abc8e336ce83b1551f9f9e1420fd31254aa93c8c428858f55aa191"
+        }
+      },
+      "review": {
+        "nativeInspected": true,
+        "note": "Three red and ivory horn masks match the supplied Zobal design; no figures or hand anatomy. Native scene inspected; first edit retained. Wide 3:1 and 390x180 mobile crops inspected: central horn mask and blue cloth remain readable.",
+        "proof": "zobal-banner-reference-fix-review.png",
+        "wideExportInspected": true,
+        "mobile390x180Inspected": true
+      },
+      "appliedAsset": "public/banners/exclusive/v1/main-masqueraider.webp"
+    }
+  ],
+  "frameAudit": {
+    "manifest": "frames/audit.json",
+    "readme": "frames/README.md",
+    "frames": 20,
+    "redesigned": 9,
+    "retainedMotifs": 8,
+    "new": 3,
+    "previousSvgArchives": 17,
+    "published": true
+  },
+  "latestContinuation": {
+    "branch": "dev",
+    "release": "0.4.52",
+    "completed": [
+      "forgelance portrait",
+      "bellaphone portrait",
+      "forgelance banner",
+      "bellaphone banner",
+      "twenty reference-matched frame proposals"
+    ],
+    "selectionPending": true,
+    "publishedCatalogChanges": false
+  },
+  "pendingCorrections": [],
+  "resolvedCorrectionRequests": [
+    {
+      "classId": "xelor",
+      "requestedOn": "2026-12-15",
+      "region": "image-left cosmic/star-field hand, currently absent",
+      "preserve": "existing image-right mechanical hand and clock-hand staff",
+      "prompt": "corrections-2026-12-15/xelor-cosmic-hand-attempt-2-prompt.txt",
+      "status": "resolved: generated and individually reviewed; user selection pending",
+      "outputAsset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
+      "branch": "dev",
+      "userReviewPending": true,
+      "initialStatus": "blocked by generator connection failure; two calls returned no image",
+      "attempt": 4
+    }
+  ],
+  "latestSpecificCorrection": {
+    "classId": "xelor",
+    "attempt": 4,
+    "asset": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
+    "branch": "dev",
+    "status": "generated and reviewed for comparison",
+    "userSelectionPending": true,
+    "publishedCatalogChanges": false
+  },
+  "publicReview": {
+    "directory": "public/review/choose-your-main",
+    "manifest": "/review/choose-your-main/manifest.json",
+    "portraitsOverview": "/review/choose-your-main/portraits.webp",
+    "framesOverview": "/review/choose-your-main/frames.webp",
+    "newBannersOverview": "/review/choose-your-main/banners.webp",
+    "portraits": 20,
+    "frames": 20,
+    "newBanners": 5,
+    "catalogActivated": true,
+    "sourceBytesVerified": true
+  },
+  "catalogPromotion": {
+    "requestedOn": "2026-12-15",
+    "branch": "dev",
+    "release": "0.4.52",
+    "portraitCount": 20,
+    "bannerCount": 20,
+    "frameCount": 20,
+    "archive": "../archive/before-v2-promotion/manifest.json",
+    "migration": "supabase/migrations/20261215010000_choose_your_main_reference_sets.sql",
+    "hostedDatabaseApplied": false
+  }
+}

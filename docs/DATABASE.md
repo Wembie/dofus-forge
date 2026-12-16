@@ -5,6 +5,10 @@
 > **Estado:** Esquema actual; las migraciones incrementales están indicadas por función
 > **Repo:** público — este archivo no contiene credenciales, URLs de conexión ni API keys
 
+### Escoge tu main: veinte conjuntos · 0.4.52
+
+La migración `20261215010000_choose_your_main_reference_sets.sql` amplía la campaña existente de 17 a 20 conjuntos y de 51 a 60 piezas. Activa Forjalanza, Hipermago y Belíade con las formas de referencia autorizadas; preserva recibos, posesiones, perfiles y textos personalizados. Usa el bloqueo del evento, incrementa su revisión solo al cambiar los conjuntos y es idempotente. No modifica permisos ni permite al cliente introducir URLs. Incluida en `schema.sql`; probada en PostgreSQL 17 local tanto como actualización con reclamaciones previas como instalación nueva. **Pendiente de aplicar en la base alojada.**
+
 ### Catálogo de clases oficiales — M170 (2026-12-03)
 
 Preparada `supabase/migrations/20261203000000_game_classes_catalog.sql`; **no aplicada a producción durante esta revisión**. Sustituye la lista fija de clases de `builds.class_slug` por una referencia al catálogo `game_classes`, de lectura pública y escritura reservada al proceso autorizado. Conserva las identidades actuales y permite registrar las siguientes con una actualización de datos. Aplicar una vez antes de habilitar la sincronización del workflow. [Circuito y comprobaciones](CLASS_CATALOG.md).

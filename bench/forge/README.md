@@ -11,7 +11,11 @@ pnpm bench:forge:full                   # every scenario, 3 seeds (before a rele
 pnpm bench:forge --only pvp-meta        # a group, scenario ids or id prefixes (repeatable)
 pnpm bench:forge --list                 # what a tier runs
 pnpm bench:forge --update               # accept the results as the baseline
+pnpm bench:forge:full --jobs 6          # 6 order seeds at once (each uses 4 threads)
 ```
+
+A stopped run (Ctrl+C, the PC turned off) resumes where it left off when
+started again with the same engine, bench and data (`--fresh` starts over).
 
 Needs Node and a Rust toolchain (`rustup`; CI pins 1.99.0). The report is printed and
 written to `bench/forge/.work/<tier>-report.md`, the raw results to
@@ -58,6 +62,77 @@ only between two runs on the same machine.
 When an engine change makes a scenario worse on purpose (a trade for speed,
 a fix that removes an impossible build), run the tier with `--update` and
 commit the baseline with the change, saying why in the PR.
+
+## In the cloud: A/B by shards
+
+`.github/workflows/forge-bench.yml` runs the bench on GitHub Actions as an
+A/B. The runner of this change's engine and the runner of the base engine
+are built once; every order seed (scenario × seed) goes to one of up to 20
+shard jobs, which runs it with **both** engines on the same machine. A merge
+job joins the shards and compares the two engines order by order.
+
+| When | Tier | Base |
+|---|---|---|
+| push to `dev` touching the engine (`rust-optimizer/src`), the TypeScript that builds an order (`src/features/optimizer/*.ts`, `src/engine`) or the bench; not the UI (`.tsx`), texts, tests or docs | full | the commit before the push |
+| PR into `dev` | quick | the PR's base |
+| PR into `main` | full | the PR's base |
+| Actions → Forge bench → Run workflow | quick or full | any branch, tag or commit (default `main`) |
+
+The report (job summary, PR comment, `forge-bench-<tier>` artifact) gives
+for each order the score before → after with Δ and Δ % per seed, minimums
+met, the first valid build and both builds, and on top the median and mean
+Δ %, the biggest gain and drop and the seeds that gained or lost validity.
+Every seed that got worse is rescored (`rescore.ts`): the old build scored
+with the new engine's rules. A **rule change** (the old build breaks a
+corrected game rule, or is now worth less) is accepted; a **search
+regression** (the old build is still legal and worth more) goes on to a
+confirm job: both engines run that order again with 3 more seeds (4–6 in the
+full tier, 2–4 in the quick one), one job per order and engine, all at once.
+With 3 seeds, any change that moves the search's path makes some orders
+"drop" by luck; the regression holds, and fails the run, only when the
+order's median over all 6 seeds is still lower (`confirm.ts`), so a search
+that reaches the best builds less often is caught and one unlucky seed is
+not. A build that fails verification or a shard that did not finish fails
+the run too.
+
+Two controls are reported without failing: the base engine against the
+baseline committed at the base, and this change against its own committed
+baseline (does the committed baseline still match what the engine finds?).
+
+The same steps run locally:
+
+```sh
+pnpm bench:forge --tier full --plan                                   # {"units":234,"shard":["1/20",…]}
+pnpm bench:forge --tier full --shard 3/20 --out out/head-3of20.json   # one shard, not compared
+pnpm bench:forge --merge out/head-*.json --out head.json              # join the shards
+pnpm bench:forge --merge head.json --against base.json                # compare with another run
+tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest bench/forge/.work/full-latest.json --baseline base.json --ids regressed.json
+pnpm bench:forge --tier full --only pvm-tank --seeds 4,5,6 --out extra/head-pvm-tank.json   # more seeds
+tsx --tsconfig tsconfig.bench.json bench/forge/confirm.ts --head bench/forge/.work/full-latest.json --base base.json --ids regressed.json extra/*.json
+```
+
+`--runner <file>` runs an already built runner, `--engine <sha>` names it in
+the results. A shard is a slice of the order seeds, balanced by each seed's
+time (longest first, to the least loaded shard) in the run given with
+`--weights`, else the committed baseline; the workflow passes its newest
+cloud run of the tier, since times on the work PC predict cloud times poorly
+(correlation 0.53 against 0.82 between two cloud runs),
+so every machine finishes at about the same time; the runner is
+deterministic per seed, so the joined shards give the same builds as one
+whole run. Adding an order adds shards, not time, and needs no workflow
+change.
+
+Each run caches its engine's joined results, keyed by the bench (orders,
+settings, game data), the runner harness and the engine's sources. When the
+base engine already ran with the same bench (the commit before a push to
+`dev` is the previous push), its results come from the cache and only the
+new engine runs: about half the time. Changing the bench runs both again.
+
+The first cloud full (2026-12-14, 20 shards of 4 vCPU, both engines, round
+robin) took 33 min with the slowest shard at 26 min. Balanced by the
+baseline's times it still took 31 min (shards of 9 to 26 min): the PC's
+times were the wrong weights. Balanced by the previous cloud run, each
+engine's slowest shard takes about 9 min.
 
 ## Game data
 
