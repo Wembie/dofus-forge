@@ -1,37 +1,30 @@
 # Seguimiento — Escoge tu main
 
-51 cosméticos preparados. Las marcas indican producción y revisión técnica;
-la aprobación visual del usuario sigue pendiente. Se conserva la primera
-generación salvo las ediciones expresamente pedidas de Ocra y Yopuka.
+**20/20 conjuntos, 60 cosméticos.** Selección actual aplicada a las rutas del evento en `dev`, 0.4.52. Las marcas indican producción e inspección; las observaciones visuales del manifiesto permanecen abiertas.
 
-| Clase | Divinidad oficial | Retrato | Banner | Marco |
-|---|---|---|---|---|
-| Ocra | Ocra | [x] | [x] | [x] |
-| Zurcarák | Zurcarák | [x] | [x] | [x] |
-| Aniripsa | Aniripsa | [x] | [x] | [x] |
-| Anutrof | Anutrof | [x] | [x] | [x] |
-| Selotrop | Rey Dios / Yugo de la animación | [x] | [x] | [x] |
-| Feca | Feca | [x] | [x] | [x] |
-| Steamer | Oktapodas | [x] | [x] | [x] |
-| Yopuka | Yopuka de Krosmaga, cara completa corregida | [x] | [x] | [x] |
-| Zobal | Sadida, composición propia | [x] | [x] | [x] |
-| Osamodas | Osamodas | [x] | [x] | [x] |
-| Uginak | Uginak | [x] | [x] | [x] |
-| Pandawa | Pandawa | [x] | [x] | [x] |
-| Tymador | Dralbour / Sram, composición propia | [x] | [x] | [x] |
-| Sacrógrito | Sacrógrito | [x] | [x] | [x] |
-| Sadida | Sadida | [x] | [x] | [x] |
-| Sram | Sram, seis brazos | [x] | [x] | [x] |
-| Xelor | Xelor | [x] | [x] | [x] |
-| Forjalanza | Sin dios propio; en espera | [ ] | [ ] | [ ] |
-| Hipermago | Balanza Krósmica; en espera | [ ] | [ ] | [ ] |
-| Belíade | Dragones primordiales; en espera | [ ] | [ ] | [ ] |
+| Clase | Retrato | Banner | Marco |
+|---|---|---|---|
+| Ocra | [x] | [x] | [x] |
+| Zurcarák | [x] | [x] | [x] |
+| Aniripsa | [x] | [x] | [x] |
+| Anutrof | [x] | [x] | [x] |
+| Selotrop | [x] | [x] | [x] |
+| Feca | [x] | [x] | [x] |
+| Steamer | [x] | [x] | [x] |
+| Forjalanza | [x] | [x] | [x] |
+| Hipermago | [x] | [x] | [x] |
+| Yopuka | [x] | [x] | [x] |
+| Zobal | [x] | [x] | [x] |
+| Osamodas | [x] | [x] | [x] |
+| Uginak | [x] | [x] | [x] |
+| Pandawa | [x] | [x] | [x] |
+| Tymador | [x] | [x] | [x] |
+| Sacrógrito | [x] | [x] | [x] |
+| Sadida | [x] | [x] | [x] |
+| Sram | [x] | [x] | [x] |
+| Xelor | [x] | [x] | [x] |
+| Belíade | [x] | [x] | [x] |
 
-No generar las tres últimas clases hasta una nueva instrucción. Sus casillas
-son una reserva informativa, sin fecha comprometida ni arte de sustitución.
-Las observaciones de dedos, brazos, vestuario y encuadre están en el
-[README](README.md#arte-y-revisión) y el [manifiesto individual](manifest.json).
+Sin clases pendientes en esta tanda. Forjalanza, Hipermago y Belíade usan las formas no humanas autorizadas del selector. La elección sigue siendo un conjunto completo por cuenta.
 
-## Alternativas solicitadas, 2026-12-15
-
-**18/18 borradores terminados**, con sus PNG originales, WebP, prompts, hashes y revisi?n individual. **Elecci?n pendiente del usuario.** [Comparativas y seguimiento](alternatives-v2/README.md). Incluye el poder no humano de Hipermago; Forjalanza y Bel?ade siguen sin generar. Las casillas superiores describen la selecci?n anterior y sus 51 piezas, no la aprobaci?n de las alternativas. No se sustituy? ninguna selecci?n ni se cambiaron las reglas del evento.
+[Prompts, hashes y revisión individual](manifest.json) · [Historial de variantes](alternatives-v2/README.md) · [Selección anterior](archive/before-v2-promotion/PROGRESS.md).

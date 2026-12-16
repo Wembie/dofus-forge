@@ -82,7 +82,16 @@
           "main_sram_frame",
           "main_xelor_avatar",
           "main_xelor_banner",
-          "main_xelor_frame"
+          "main_xelor_frame",
+          "main_forgelance_avatar",
+          "main_forgelance_banner",
+          "main_forgelance_frame",
+          "main_huppermage_avatar",
+          "main_huppermage_banner",
+          "main_huppermage_frame",
+          "main_bellaphone_avatar",
+          "main_bellaphone_banner",
+          "main_bellaphone_frame"
         ],
         "bundles": [
           {
@@ -365,14 +374,18 @@
               "fr": "Forgelance",
               "pt": "Forjalança"
             },
-            "available": false,
+            "available": true,
             "description": {
-              "es": "Sin dios propio. Su tradición sigue la Lanza Original; dejamos su conjunto en espera.",
-              "en": "No patron god of its own. Its tradition follows the Original Lance; its set stays on hold.",
-              "fr": "Sans dieu propre. Sa tradition suit la Lance Originelle ; son ensemble reste en attente.",
-              "pt": "Sem deus próprio. Sua tradição segue a Lança Original; o conjunto fica em espera."
+              "es": "Inspirado en la lanza de la referencia del juego.",
+              "en": "Inspired by the lance in the game reference.",
+              "fr": "Inspiré de la lance de la référence du jeu.",
+              "pt": "Inspirado na lança da referência do jogo."
             },
-            "items": []
+            "items": [
+              "main_forgelance_avatar",
+              "main_forgelance_banner",
+              "main_forgelance_frame"
+            ]
           },
           {
             "slug": "huppermage",
@@ -382,14 +395,18 @@
               "fr": "Huppermage",
               "pt": "Huppermago"
             },
-            "available": false,
+            "available": true,
             "description": {
-              "es": "Su devoción es la Balanza Krósmica, una fuerza sin forma divina propia. Sin conjunto por ahora.",
-              "en": "Its devotion is the Krosmic Balance, a force without its own divine figure. No set for now.",
-              "fr": "Sa dévotion va à la Balance Krosmique, une force sans figure divine propre. Aucun ensemble pour le moment.",
-              "pt": "Sua devoção é a Balança Krosmica, uma força sem figura divina própria. Sem conjunto por enquanto."
+              "es": "Inspirado en el núcleo cósmico de la referencia del juego.",
+              "en": "Inspired by the cosmic core in the game reference.",
+              "fr": "Inspiré du noyau cosmique de la référence du jeu.",
+              "pt": "Inspirado no núcleo cósmico da referência do jogo."
             },
-            "items": []
+            "items": [
+              "main_huppermage_avatar",
+              "main_huppermage_banner",
+              "main_huppermage_frame"
+            ]
           },
           {
             "slug": "bellaphone",
@@ -399,14 +416,18 @@
               "fr": "Bellaphone",
               "pt": "Beléfone"
             },
-            "available": false,
+            "available": true,
             "description": {
-              "es": "Su devoción está ligada a los dragones primordiales. Dejamos su conjunto en espera.",
-              "en": "Its devotion is tied to the Primordial Dragons. Its set stays on hold.",
-              "fr": "Sa dévotion est liée aux dragons primordiaux. Son ensemble reste en attente.",
-              "pt": "Sua devoção está ligada aos dragões primordiais. O conjunto fica em espera."
+              "es": "Inspirado en el espíritu dracónico de la referencia del juego.",
+              "en": "Inspired by the draconic spirit in the game reference.",
+              "fr": "Inspiré de l’esprit draconique de la référence du jeu.",
+              "pt": "Inspirado no espírito dracônico da referência do jogo."
             },
-            "items": []
+            "items": [
+              "main_bellaphone_avatar",
+              "main_bellaphone_banner",
+              "main_bellaphone_frame"
+            ]
           }
         ]
       }
@@ -602,10 +623,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Rey Dios · Divinidad",
-        "en": "God-King · Divinity",
-        "fr": "Roi-Dieu · Divinité",
-        "pt": "Rei-Deus · Divindade"
+        "es": "Selotrop · Divinidad",
+        "en": "Eliotrope · Divinity",
+        "fr": "Eliotrope · Divinité",
+        "pt": "Eliotrope · Divindade"
       }
     },
     {
@@ -617,10 +638,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Rey Dios · Santuario",
-        "en": "God-King · Sanctuary",
-        "fr": "Roi-Dieu · Sanctuaire",
-        "pt": "Rei-Deus · Santuário"
+        "es": "Selotrop · Santuario",
+        "en": "Eliotrope · Sanctuary",
+        "fr": "Eliotrope · Sanctuaire",
+        "pt": "Eliotrope · Santuário"
       }
     },
     {
@@ -632,10 +653,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Rey Dios · Marco divino",
-        "en": "God-King · Divine frame",
-        "fr": "Roi-Dieu · Cadre divin",
-        "pt": "Rei-Deus · Moldura divina"
+        "es": "Selotrop · Marco divino",
+        "en": "Eliotrope · Divine frame",
+        "fr": "Eliotrope · Cadre divin",
+        "pt": "Eliotrope · Moldura divina"
       }
     },
     {
@@ -782,10 +803,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Sadida · Máscaras · Divinidad",
-        "en": "Sadida · Masks · Divinity",
-        "fr": "Sadida · Masques · Divinité",
-        "pt": "Sadida · Máscaras · Divindade"
+        "es": "Zobal · Divinidad",
+        "en": "Masqueraider · Divinity",
+        "fr": "Zobal · Divinité",
+        "pt": "Zobal · Divindade"
       }
     },
     {
@@ -797,10 +818,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Sadida · Máscaras · Santuario",
-        "en": "Sadida · Masks · Sanctuary",
-        "fr": "Sadida · Masques · Sanctuaire",
-        "pt": "Sadida · Máscaras · Santuário"
+        "es": "Zobal · Santuario",
+        "en": "Masqueraider · Sanctuary",
+        "fr": "Zobal · Sanctuaire",
+        "pt": "Zobal · Santuário"
       }
     },
     {
@@ -812,10 +833,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Sadida · Máscaras · Marco divino",
-        "en": "Sadida · Masks · Divine frame",
-        "fr": "Sadida · Masques · Cadre divin",
-        "pt": "Sadida · Máscaras · Moldura divina"
+        "es": "Zobal · Marco divino",
+        "en": "Masqueraider · Divine frame",
+        "fr": "Zobal · Cadre divin",
+        "pt": "Zobal · Moldura divina"
       }
     },
     {
@@ -962,10 +983,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Dralbour · Divinidad",
-        "en": "Dralbour · Divinity",
-        "fr": "Dralbour · Divinité",
-        "pt": "Dralbour · Divindade"
+        "es": "Tymador · Divinidad",
+        "en": "Rogue · Divinity",
+        "fr": "Roublard · Divinité",
+        "pt": "Ladino · Divindade"
       }
     },
     {
@@ -977,10 +998,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Dralbour · Santuario",
-        "en": "Dralbour · Sanctuary",
-        "fr": "Dralbour · Sanctuaire",
-        "pt": "Dralbour · Santuário"
+        "es": "Tymador · Santuario",
+        "en": "Rogue · Sanctuary",
+        "fr": "Roublard · Sanctuaire",
+        "pt": "Ladino · Santuário"
       }
     },
     {
@@ -992,10 +1013,10 @@
       "threshold": null,
       "frame_outset": 10,
       "name_i18n": {
-        "es": "Dralbour · Marco divino",
-        "en": "Dralbour · Divine frame",
-        "fr": "Dralbour · Cadre divin",
-        "pt": "Dralbour · Moldura divina"
+        "es": "Tymador · Marco divino",
+        "en": "Rogue · Divine frame",
+        "fr": "Roublard · Cadre divin",
+        "pt": "Ladino · Moldura divina"
       }
     },
     {
@@ -1176,6 +1197,141 @@
         "en": "Xelor · Divine frame",
         "fr": "Xélor · Cadre divin",
         "pt": "Xelor · Moldura divina"
+      }
+    },
+    {
+      "id": "main_forgelance_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_forgelance",
+      "asset_path": "/avatars/exclusive/v1/main-forgelance.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Forjalanza · Manifestación",
+        "en": "Forgelance · Manifestation",
+        "fr": "Forgelance · Manifestation",
+        "pt": "Forjalança · Manifestação"
+      }
+    },
+    {
+      "id": "main_forgelance_banner",
+      "kind": "banner",
+      "appearance_slug": "main_forgelance",
+      "asset_path": "/banners/exclusive/v1/main-forgelance.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Forjalanza · Escenario",
+        "en": "Forgelance · Scenery",
+        "fr": "Forgelance · Décor",
+        "pt": "Forjalança · Cenário"
+      }
+    },
+    {
+      "id": "main_forgelance_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-forgelance.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Forjalanza · Marco de clase",
+        "en": "Forgelance · Class frame",
+        "fr": "Forgelance · Cadre de classe",
+        "pt": "Forjalança · Moldura de classe"
+      }
+    },
+    {
+      "id": "main_huppermage_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_huppermage",
+      "asset_path": "/avatars/exclusive/v1/main-huppermage.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Hipermago · Manifestación",
+        "en": "Huppermage · Manifestation",
+        "fr": "Huppermage · Manifestation",
+        "pt": "Huppermago · Manifestação"
+      }
+    },
+    {
+      "id": "main_huppermage_banner",
+      "kind": "banner",
+      "appearance_slug": "main_huppermage",
+      "asset_path": "/banners/exclusive/v1/main-huppermage.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Hipermago · Escenario",
+        "en": "Huppermage · Scenery",
+        "fr": "Huppermage · Décor",
+        "pt": "Huppermago · Cenário"
+      }
+    },
+    {
+      "id": "main_huppermage_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-huppermage.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Hipermago · Marco de clase",
+        "en": "Huppermage · Class frame",
+        "fr": "Huppermage · Cadre de classe",
+        "pt": "Huppermago · Moldura de classe"
+      }
+    },
+    {
+      "id": "main_bellaphone_avatar",
+      "kind": "avatar",
+      "appearance_slug": "main_bellaphone",
+      "asset_path": "/avatars/exclusive/v1/main-bellaphone.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Belíade · Manifestación",
+        "en": "Bellaphone · Manifestation",
+        "fr": "Bellaphone · Manifestation",
+        "pt": "Beléfone · Manifestação"
+      }
+    },
+    {
+      "id": "main_bellaphone_banner",
+      "kind": "banner",
+      "appearance_slug": "main_bellaphone",
+      "asset_path": "/banners/exclusive/v1/main-bellaphone.webp",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Belíade · Escenario",
+        "en": "Bellaphone · Scenery",
+        "fr": "Bellaphone · Décor",
+        "pt": "Beléfone · Cenário"
+      }
+    },
+    {
+      "id": "main_bellaphone_frame",
+      "kind": "frame",
+      "appearance_slug": null,
+      "asset_path": "/frames/v1/frame-main-bellaphone.svg",
+      "unlock_source": "event",
+      "threshold": null,
+      "frame_outset": 10,
+      "name_i18n": {
+        "es": "Belíade · Marco de clase",
+        "en": "Bellaphone · Class frame",
+        "fr": "Bellaphone · Cadre de classe",
+        "pt": "Beléfone · Moldura de classe"
       }
     }
   ]

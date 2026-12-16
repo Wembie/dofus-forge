@@ -1,7 +1,7 @@
 {
   "reviewDate": "2026-12-15",
   "referenceAuthority": "Exact game selector illustrations supplied by user",
-  "policy": "Draft frames over matching current alternative portraits; preserve all published assets and old frames until user selection.",
+  "policy": "Applied to main event asset paths on dev at user request; previous SVGs archived. Recorded visual observations remain open.",
   "frames": [
     {
       "classId": "cra",
@@ -23,7 +23,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-cra.webp",
       "currentPortrait": "cra-first.webp",
       "geometryChecks": {
@@ -82,7 +82,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-cra.svg"
     },
     {
       "classId": "ecaflip",
@@ -104,7 +105,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-ecaflip.webp",
       "currentPortrait": "corrections-2026-12-15/ecaflip-glasses-fix.webp",
       "geometryChecks": {
@@ -163,7 +164,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-ecaflip.svg"
     },
     {
       "classId": "eniripsa",
@@ -185,7 +187,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-eniripsa.webp",
       "currentPortrait": "eniripsa-first.webp",
       "geometryChecks": {
@@ -244,7 +246,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-eniripsa.svg"
     },
     {
       "classId": "enutrof",
@@ -266,7 +269,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-enutrof.webp",
       "currentPortrait": "enutrof-first.webp",
       "geometryChecks": {
@@ -325,7 +328,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-enutrof.svg"
     },
     {
       "classId": "eliotrope",
@@ -347,7 +351,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-eliotrope.webp",
       "currentPortrait": "corrections-2026-12-15/eliotrope-hand-fix-attempt-2.webp",
       "geometryChecks": {
@@ -406,7 +410,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-eliotrope.svg"
     },
     {
       "classId": "feca",
@@ -428,7 +433,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-feca.webp",
       "currentPortrait": "feca-first.webp",
       "geometryChecks": {
@@ -487,7 +492,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-feca.svg"
     },
     {
       "classId": "foggernaut",
@@ -509,7 +515,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-foggernaut.webp",
       "currentPortrait": "foggernaut-first.webp",
       "geometryChecks": {
@@ -568,7 +574,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-foggernaut.svg"
     },
     {
       "classId": "forgelance",
@@ -590,7 +597,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-forgelance.webp",
       "currentPortrait": "forgelance-first.webp",
       "geometryChecks": {
@@ -649,7 +656,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-forgelance.svg"
     },
     {
       "classId": "huppermage",
@@ -671,7 +679,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-huppermage.webp",
       "currentPortrait": "huppermage-first.webp",
       "geometryChecks": {
@@ -730,7 +738,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-huppermage.svg"
     },
     {
       "classId": "iop",
@@ -752,7 +761,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-iop.webp",
       "currentPortrait": "corrections-2026-12-15/iop-remake-attempt-2.webp",
       "geometryChecks": {
@@ -811,7 +820,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-iop.svg"
     },
     {
       "classId": "masqueraider",
@@ -833,7 +843,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-masqueraider.webp",
       "currentPortrait": "corrections-2026-12-15/zobal-hand-fix-attempt-2.webp",
       "geometryChecks": {
@@ -892,7 +902,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-masqueraider.svg"
     },
     {
       "classId": "osamodas",
@@ -914,7 +925,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-osamodas.webp",
       "currentPortrait": "osamodas-first.webp",
       "geometryChecks": {
@@ -973,7 +984,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-osamodas.svg"
     },
     {
       "classId": "ouginak",
@@ -995,7 +1007,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-ouginak.webp",
       "currentPortrait": "ouginak-first.webp",
       "geometryChecks": {
@@ -1054,7 +1066,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-ouginak.svg"
     },
     {
       "classId": "pandawa",
@@ -1076,7 +1089,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-pandawa.webp",
       "currentPortrait": "pandawa-first.webp",
       "geometryChecks": {
@@ -1135,7 +1148,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-pandawa.svg"
     },
     {
       "classId": "rogue",
@@ -1157,7 +1171,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-rogue.webp",
       "currentPortrait": "rogue-first.webp",
       "geometryChecks": {
@@ -1216,7 +1230,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-rogue.svg"
     },
     {
       "classId": "sacrier",
@@ -1238,7 +1253,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-sacrier.webp",
       "currentPortrait": "sacrier-first.webp",
       "geometryChecks": {
@@ -1297,7 +1312,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-sacrier.svg"
     },
     {
       "classId": "sadida",
@@ -1319,7 +1335,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-sadida.webp",
       "currentPortrait": "sadida-first.webp",
       "geometryChecks": {
@@ -1378,7 +1394,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-sadida.svg"
     },
     {
       "classId": "sram",
@@ -1400,7 +1417,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-sram.webp",
       "currentPortrait": "corrections-2026-12-15/sram-remake-attempt-2.webp",
       "geometryChecks": {
@@ -1459,7 +1476,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-sram.svg"
     },
     {
       "classId": "xelor",
@@ -1481,7 +1499,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-xelor.webp",
       "currentPortrait": "corrections-2026-12-15/xelor-cosmic-hand-attempt-4.webp",
       "geometryChecks": {
@@ -1541,7 +1559,8 @@
         "faceCenterClear": true,
         "userSelectionPending": true,
         "latestPortraitOverlayInspected": "Cosmic-hand correction attempt four: large overlay and 48/32 previews inspected; frame stays centered and does not obscure hand center. Slight finger clipping belongs to circular avatar crop."
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-xelor.svg"
     },
     {
       "classId": "bellaphone",
@@ -1563,7 +1582,7 @@
         "ornamentScale": 0.96
       },
       "visualReviewPending": false,
-      "published": false,
+      "published": true,
       "proof": "proof-bellaphone.webp",
       "currentPortrait": "bellaphone-first.webp",
       "geometryChecks": {
@@ -1622,7 +1641,8 @@
         "centerConfirmed": true,
         "faceCenterClear": true,
         "userSelectionPending": true
-      }
+      },
+      "publishedAsset": "public/frames/v1/frame-main-bellaphone.svg"
     }
   ],
   "geometryValidation": {

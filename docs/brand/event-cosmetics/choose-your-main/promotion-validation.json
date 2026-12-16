@@ -1,0 +1,58 @@
+{
+  "release": "0.4.52",
+  "branch": "dev",
+  "reviewDate": "2026-12-15",
+  "activeClassSets": 20,
+  "cosmetics": 60,
+  "preservedPreviousFiles": 36,
+  "preservedPreviousHashesVerified": true,
+  "productionBuildAssetHashesVerified": 60,
+  "frontend": {
+    "command": "pnpm --config.verify-deps-before-run=false exec vitest run --maxWorkers=4",
+    "files": 135,
+    "passed": 1113,
+    "initialFailure": "Default-worker run: ItemCatalog async set-modal test timed out. Same file passed alone (6/6); complete suite passed with four workers. No unrelated source/test changed."
+  },
+  "database": {
+    "engine": "Local PostgreSQL 17 with real pgTAP 1.3 functions; auth/storage/realtime/cron fixture stubs",
+    "suites": 15,
+    "assertions": 362,
+    "incrementalUpgradePassed": true,
+    "freshCumulativeSchemaPassed": true,
+    "replayPreservesRevisionAndTimestamps": true,
+    "existingClaimsOwnershipProfilesAnd17RulesPreserved": true,
+    "administratorCustomizedEventBundleAndCosmeticTextPreserved": true,
+    "hostedDatabaseAccessed": false
+  },
+  "browser": {
+    "dataSource": "Current event.json and real dev React components, mocked RPCs; no hosted claims/writes",
+    "claimableSets": 20,
+    "loadedArtworkZooms": 60,
+    "focusReturn": true,
+    "noAutomaticPopup": true,
+    "noStandbyEntries": true,
+    "reviewBeforeClaim": true,
+    "oneCompleteSetClaim": true,
+    "locales": [
+      "es",
+      "en",
+      "fr",
+      "pt"
+    ],
+    "mobileWidths": [
+      320,
+      390
+    ],
+    "genericAdminEditorPassed": true,
+    "centeredFrameMeasurements": 120,
+    "pageErrors": 0
+  },
+  "build": {
+    "command": "pnpm --config.verify-deps-before-run=false build",
+    "exit_code": 0,
+    "finished_at": "2026-12-15T21:28:51.0890294-05:00"
+  },
+  "migration": "supabase/migrations/20261215010000_choose_your_main_reference_sets.sql",
+  "hostedMigrationApplied": false,
+  "visualMeaning": "Inspected and applied at user request. Specific recorded anatomy, costume and crop observations remain open; no blanket visual approval."
+}

@@ -1,9 +1,9 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
-select is((select count(*)from cosmetic_reward_bundles where event_slug='choose_your_main' and available),17::bigint,'17 classes have official divinity sets');
-select is((select count(*)from cosmetic_reward_bundles where event_slug='choose_your_main' and not available),3::bigint,'three classes remain on hold');
-select is((select count(*)from cosmetic_bundle_items where event_slug='choose_your_main'),51::bigint,'51 pieces belong to complete sets');
+select is((select count(*)from cosmetic_reward_bundles where event_slug='choose_your_main' and available),20::bigint,'20 classes have game-reference sets');
+select is((select count(*)from cosmetic_reward_bundles where event_slug='choose_your_main' and not available),0::bigint,'the three reference powers complete the collection');
+select is((select count(*)from cosmetic_bundle_items where event_slug='choose_your_main'),60::bigint,'60 pieces belong to complete sets');
 select ok(not exists(select 1 from cosmetic_reward_bundles b where b.event_slug='choose_your_main' and b.available and(select count(distinct i.kind)from cosmetic_bundle_items m join cosmetic_items i on i.id=m.cosmetic_id where m.event_slug=b.event_slug and m.bundle_slug=b.slug)<>3),'every available set has portrait banner and frame');
 select ok(not exists(select 1 from cosmetic_reward_bundles b join cosmetic_bundle_items i on i.event_slug=b.event_slug and i.bundle_slug=b.slug where b.event_slug='choose_your_main' and not b.available),'standby contains no fake rewards');
 select is((select ends_at from cosmetic_events where slug='choose_your_main'),null::timestamptz,'permanent event has no expiration');
@@ -13,7 +13,7 @@ select is((select hide_after_claim from cosmetic_events where slug='choose_your_
 insert into auth.users(id,email,raw_user_meta_data)values('00000000-0000-4000-8000-00000000d100','main-seed@test.invalid','{"username":"main_seed"}');
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-00000000d100","role":"authenticated"}',true);
-select throws_ok($$select claim_cosmetic_event('choose_your_main','{"main":"forgelance"}')$$,'P0001','COSMETIC_CHOICES_INVALID','standby option rejected even if sent directly');
+select throws_ok($$select claim_cosmetic_event('choose_your_main','{"main":"unknown_class"}')$$,'P0001','COSMETIC_CHOICES_INVALID','unknown option rejected even if sent directly');
 select throws_ok($$select claim_cosmetic_event('choose_your_main','{"main":"https://example.invalid/photo.webp"}')$$,'P0001','COSMETIC_CHOICES_INVALID','request cannot inject an outside image URL');
 select throws_ok($$select claim_cosmetic_event('choose_your_main','{"main":"cra","frame":"main_iop_frame"}')$$,'P0001','COSMETIC_CHOICES_INVALID','mixing class pieces rejected');
 select is((claim_cosmetic_event('choose_your_main','{"main":"cra"}')->'choices'->>'main'),'cra','member claims one class set');
@@ -25,5 +25,25 @@ select throws_ok($$update profiles set exclusive_avatar_slug='main_iop'where id=
 select throws_ok($$update profiles set exclusive_banner_slug='main_iop'where id=auth.uid()$$,'P0001','EXCLUSIVE_REWARD_LOCKED','another class banner stays locked');
 select throws_ok($$update profiles set cosmetic_frame_id='main_iop_frame'where id=auth.uid()$$,'P0001','COSMETIC_FRAME_LOCKED','another class frame stays locked');
 select is((claim_cosmetic_event('choose_your_main','{"main":"iop"}')->'choices'->>'main'),'cra','retry preserves original choice forever');
+reset role;
+insert into auth.users(id,email,raw_user_meta_data)values
+ ('00000000-0000-4000-8000-00000000d101','main-forge@test.invalid','{"username":"main_forge"}'),
+ ('00000000-0000-4000-8000-00000000d102','main-hupper@test.invalid','{"username":"main_hupper"}'),
+ ('00000000-0000-4000-8000-00000000d103','main-bell@test.invalid','{"username":"main_bell"}');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-00000000d101","role":"authenticated"}',true);
+select is((claim_cosmetic_event('choose_your_main','{"main":"forgelance"}')->'choices'->>'main'),'forgelance','Forgelance can be claimed');
+select lives_ok($$update profiles set exclusive_avatar_slug='main_forgelance',exclusive_banner_slug='main_forgelance',frame_mode='custom',cosmetic_frame_id='main_forgelance_frame'where id=auth.uid()$$,'Forgelance set equips');
+select is((claim_cosmetic_event('choose_your_main','{"main":"huppermage"}')->'choices'->>'main'),'forgelance','Forgelance choice is immutable');
+select is((select count(*)from user_cosmetics where user_id=auth.uid()and event_slug='choose_your_main'),3::bigint,'Forgelance grants only three pieces');
+select throws_ok($$update profiles set exclusive_avatar_slug='main_huppermage'where id=auth.uid()$$,'P0001','EXCLUSIVE_REWARD_LOCKED','new sets cannot equip each other');
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-00000000d102","role":"authenticated"}',true);
+select is((claim_cosmetic_event('choose_your_main','{"main":"huppermage"}')->'choices'->>'main'),'huppermage','Huppermage can be claimed');
+select lives_ok($$update profiles set exclusive_avatar_slug='main_huppermage',exclusive_banner_slug='main_huppermage',frame_mode='custom',cosmetic_frame_id='main_huppermage_frame'where id=auth.uid()$$,'Huppermage set equips');
+select is((select count(*)from user_cosmetics where user_id=auth.uid()and event_slug='choose_your_main'),3::bigint,'Huppermage grants only three pieces');
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-00000000d103","role":"authenticated"}',true);
+select is((claim_cosmetic_event('choose_your_main','{"main":"bellaphone"}')->'choices'->>'main'),'bellaphone','Bellaphone can be claimed');
+select lives_ok($$update profiles set exclusive_avatar_slug='main_bellaphone',exclusive_banner_slug='main_bellaphone',frame_mode='custom',cosmetic_frame_id='main_bellaphone_frame'where id=auth.uid()$$,'Bellaphone set equips');
+select is((select count(*)from user_cosmetics where user_id=auth.uid()and event_slug='choose_your_main'),3::bigint,'Bellaphone grants only three pieces');
 select * from finish();
 rollback;

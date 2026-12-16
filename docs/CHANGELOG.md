@@ -7,7 +7,8 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ## [0.4.52] · 2026-12-14
 - Set and class link previews refresh again after a game data update: the nightly card job stopped on the new class crest folder since 0.4.51
-- Choose your main is a permanent event in Events: pick one complete class portrait, banner and frame set, once per account, with no initial popup. Seventeen classes have new divine artwork and bespoke frames; Forgelance, Huppermage and Bellaphone remain in an information-only On hold section
+- Choose your main is a permanent event in Events: pick one complete class portrait, banner and frame set, once per account, with no initial popup. All 20 classes have reference-based artwork and bespoke frames, including the lance vessel, cosmic core and draconic spirit for Forgelance, Huppermage and Bellaphone
+- The reviewed twenty-class portraits and matching frames now replace the main event artwork. Rogue and Masqueraider banners match their supplied references; previous artwork and exact prompts are archived, and existing class choices stay unchanged
 - Preview every portrait, banner and equipped frame before confirming your choice. Admins can configure permanent campaigns, complete reward sets and options on hold; existing seasonal claims and rewards are preserved
 - Iop's divine portrait now has the canonical full red face and its two upper eyes, with no second human face underneath. Earlier Iop and Cra variants, exact prompts and individual review observations are preserved
 - Forty new profile portraits add the tenth face and hairstyle for all 20 classes, male and female, bringing the gallery to 400. Preview this batch under New; earlier portraits remain available. Bellaphone now has all ten faces for both genders

@@ -1,5 +1,7 @@
 # Alternativas de divinidades y poderes — tanda 2
 
+> **Actualización 2026-12-15:** la selección actual ya está aplicada a las rutas principales del evento en `dev`, 0.4.52: 20 conjuntos y 60 piezas. Hay cinco banners nuevos o corregidos, incluido Hipermago. Los estados «pendiente» y «sin publicar» de las notas anteriores son históricos; las observaciones visuales siguen registradas. [Estado e integración actuales](../README.md).
+
 **20/20 primeras alternativas generadas y guardadas.** Incluye dos banners nuevos y 20 propuestas de marcos SVG revisadas. Las 51 piezas publicadas del evento actual permanecen intactas. La elección de alternativas continúa pendiente.
 
 La tanda del 15 de diciembre de 2026 sigue las ilustraciones suministradas por el usuario y conserva la tinta y acuarela de Forge. El usuario autorizó también las dos referencias restantes extraídas del juego: el altar de la lanza de Forjalanza y el espíritu dracónico de Bellaphone. Se representan esas formas sin inventar dioses humanos. El trabajo está en `dev`, dentro de la entrega pendiente 0.4.52.

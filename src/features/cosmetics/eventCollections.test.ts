@@ -63,9 +63,39 @@ describe.each(collections)('published artwork collection $name', ({ campaign, it
     expect(new Set(artwork.map(record => record.sha256)).size).toBe(artwork.length)
     for (const record of artwork) {
       expect(record.prompt.length).toBeGreaterThan(400)
-      expect(record.generationNumber).toBe(1)
+      expect(Number.isInteger(record.generationNumber) && record.generationNumber >= 1).toBe(true)
       expect(record.visualReview.nativeInspected).toBe(true)
       expect(record.visualReview.circularCropInspected || record.visualReview.desktopCropInspected && record.visualReview.mobileCropInspected).toBe(true)
+    }
+  })
+})
+
+describe('Choose your main promoted artwork', () => {
+  it('registers twenty complete sets and serves the selected alternatives at the real event paths', () => {
+    const collection = collections.find(collection => collection.name === 'choose-your-main')!
+    const bundles = collection.campaign.groups.flatMap(group => group.bundles ?? [])
+    expect(bundles).toHaveLength(20)
+    expect(bundles.every(bundle => bundle.available && bundle.items.length === 3)).toBe(true)
+    expect(collection.items).toHaveLength(60)
+    const manifest = JSON.parse(readFileSync(join(collection.folder, 'manifest.json'), 'utf8')) as {
+      assets: { kind: string; asset: string; sha256: string; generationAttempt?: number; promotedFrom?: string; userRequestedCorrection?: boolean; firstGenerationAsset?: string; firstGenerationSha256?: string }[]
+    }
+    for (const record of manifest.assets) {
+      if (record.promotedFrom) expect(readFileSync(record.asset).equals(readFileSync(record.promotedFrom))).toBe(true)
+      if ((record.generationAttempt ?? 1) > 1) expect(record.userRequestedCorrection).toBe(true)
+      if (record.userRequestedCorrection) {
+        expect(record.firstGenerationAsset).toBeTruthy()
+        expect(createHash('sha256').update(readFileSync(record.firstGenerationAsset!)).digest('hex')).toBe(record.firstGenerationSha256)
+      }
+    }
+    expect(manifest.assets.filter(record => record.kind === 'avatar' && record.promotedFrom)).toHaveLength(20)
+    expect(manifest.assets.filter(record => record.kind === 'frame' && record.promotedFrom)).toHaveLength(20)
+    const archive = JSON.parse(readFileSync(join(collection.folder, 'archive/before-v2-promotion/manifest.json'), 'utf8')) as {
+      archivedReplacedAssets: { asset: string; sha256: string }[]
+    }
+    expect(archive.archivedReplacedAssets).toHaveLength(36)
+    for (const record of archive.archivedReplacedAssets) {
+      expect(createHash('sha256').update(readFileSync(record.asset)).digest('hex')).toBe(record.sha256)
     }
   })
 })

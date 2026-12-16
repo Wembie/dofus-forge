@@ -1,6 +1,6 @@
 {
   "release": "0.4.52",
-  "purpose": "Public browser review assets only; not registered as event rewards.",
+  "purpose": "Browser copies of the artwork now applied to the main event asset paths on dev.",
   "overview": {
     "portraits": "/review/choose-your-main/portraits.webp",
     "frames": "/review/choose-your-main/frames.webp",
@@ -113,7 +113,7 @@
       "portraitSha256": "2c153e8ba2c58f9a8bc85b9ee032b51ed91af057b4fa463abc222c9a4ccb8209",
       "frameSha256": "59a2e292bfac76ae1ea808e12741d4c8dbdbfee3ad13dfe45e54950d237b83e1",
       "userPreviouslySelected": false,
-      "newBanner": null
+      "newBanner": "/review/choose-your-main/banners/huppermage.webp"
     },
     {
       "classId": "iop",
@@ -137,7 +137,7 @@
       "portraitSha256": "9b7c9fa76afb7752806dec8ef3ea951dbf3a0aacc2fbacc25accbdea79e2568c",
       "frameSha256": "41cb8c065786e7dcc9c284303396b5187c1aee92fa60ed591fd9b90456b020b9",
       "userPreviouslySelected": false,
-      "newBanner": null
+      "newBanner": "/review/choose-your-main/banners/masqueraider.webp"
     },
     {
       "classId": "osamodas",
@@ -185,7 +185,7 @@
       "portraitSha256": "c2998b508dfb3f3abb4772629d5db261787b7699c17be72387dd20dada22a85a",
       "frameSha256": "b49c71ac2f2c1b50761fc93a5d96d7acff78180bc5347c88e6a183707d3178a7",
       "userPreviouslySelected": false,
-      "newBanner": null
+      "newBanner": "/review/choose-your-main/banners/rogue.webp"
     },
     {
       "classId": "sacrier",
@@ -248,7 +248,5 @@
       "newBanner": "/review/choose-your-main/banners/bellaphone.webp"
     }
   ],
-  "missingNewBanner": [
-    "huppermage"
-  ]
+  "missingNewBanner": []
 }

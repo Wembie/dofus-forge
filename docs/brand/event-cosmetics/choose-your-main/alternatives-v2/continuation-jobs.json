@@ -66,5 +66,56 @@
     },
     "outputAsset": "bellaphone-banner-first.webp",
     "toolOutput": "C:/Users/Wembie/.codex/generated_images/01a20621-f216-7dc3-acb3-e57713119f9b/exec-2d286f89-f95e-4304-84c9-ca886ce58781.png"
+  },
+  {
+    "classId": "huppermage",
+    "kind": "banner",
+    "stem": "huppermage-banner-first",
+    "prompt": "Create ONE original WIDE HORIZONTAL 3:1 PROFILE BANNER for the HUPPERMAGE / HIPERMAGO main-class set in Dofus Forge.\nImage 1 is an existing Forge banner: match ONLY its hand-ink and matte watercolor medium, not its shield fortress, palette, pose or scenery. Image 2 is the EXACT GAME-EXTRACTED HUPPERMAGE POWER reference and the sole identity authority.\nFaithful centerpiece: NON-HUMAN luminous double pyramid / faceted diamond, ivory-warm-gold upper half and pale mint/cyan lower half, horizontally divided at the middle; a broken oval ring of levitating stone fragments around it; four curved angular gilded ornamental pieces like the reference, with white decorative inlays. No humanoid god, face, eyes or arms, no Feca shield goddess. Render light through pale watercolor pigment, NOT digital glow or bloom.\nORIGINAL SCENE: a quiet high circular stone observatory floating above a deep slate-lavender evening sky. Camera looks slightly down across the curved paved floor from an offset upper-left viewpoint. A broken octagonal roof rib and a narrow crescent stair occupy the LEFT foreground, distinct from the sunny Feca fortress or coastal Forgelance shrine. The exact double-pyramid core floats over a shallow still circular basin at middle-right, surrounded by its broken stone ring and gold ornaments; reflection is restrained and fragmented, not a second core. A few small mineral tesserae and elegant balance-like geometric stone grooves echo elemental equilibrium. Far background is a sparse matte indigo sky with a handful of delicate hand-ink star marks and pale lavender watercolor clouds. Open airy architecture, believable joined steps and columns, generous negative space. This is an original Forge-inspired sanctuary, not asserted to reproduce an official game map.\n3:1 panoramic composition, full rectangular painted edges. Keep the entire recognizable core and ring near x=60%, middle vertical band, safely visible in a centered 390x180 mobile crop. Left lower corner quieter for avatar overlap. Different staging from the portrait; do not paste its square crop into scenery.\nSTYLE: expressive French fantasy comic brush-pen outlines with varied widths, selective fine hatching, economical deliberate stone planes and faceted geometry, matte hand-placed watercolor pigments with naturally irregular boundaries and warm off-white paper-light gaps. Cool slate, muted violet, ivory, quiet teal and gold ornament accents. No glossy 3D, photorealism, digital airbrush, plastic, neon flares, cinematic rim lighting, source radial yellow rays/stars, artificial grunge or perfect vector-cut shapes.\nSTRUCTURE REVIEW: one double-pyramid core with coherent facets and one surrounding stone orbit; intentional floating fragments remain separate, gold ornaments are not limbs. Architecture/basin/reflection perspective aligns, no impossible disconnected bridges or repeated core. No human hands, body, face, text, lettering, logo, signature, border, collage or multiple panels. Retain first generated image and exact prompt/references.",
+    "promptFile": "huppermage-banner-prompt.txt",
+    "refs": [
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/banners/exclusive/v1/main-feca.webp",
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/huppermage.png"
+    ],
+    "referenceHashes": {
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/public/banners/exclusive/v1/main-feca.webp": "adc9528e6b94fa7b4cd9bd6367d0b4ff9c944d163261af62cb30157cefb47b58",
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/huppermage.png": "31d6c9ea3c970c47be35161adf85307eb9f5465227ac1fb6932a11d2a49209ee"
+    },
+    "outputAsset": "huppermage-banner-first.webp",
+    "toolOutput": "C:/Users/Wembie/.codex/generated_images/01a20621-f216-7dc3-acb3-e57713119f9b/exec-5db9ac9d-bf24-4b0b-9734-e9662cf4501f.png"
+  },
+  {
+    "classId": "rogue",
+    "kind": "banner",
+    "stem": "rogue-banner-reference-fix",
+    "prompt": "Use case: precise-object-edit. Edit the existing WIDE 3:1 Rogue/Tymador sanctuary banner in Image 1 so its ornamental identity matches Image 2.\nImage 1 is the exact panorama EDIT TARGET. Image 2 is the sole official game-extracted Rogue identity reference: ivory skull mask with black rounded eye sockets and black forehead star/cross mark, black cloth, and TWO ornate ivory-and-GOLD PISTOLS. Keep the target's original ink-and-watercolor medium, full panoramic framing, stone vault, perspective, steps, doorway, crates, ropes, warm lantern light, slate/ochre palette and composition.\nChange ONLY the mismatched class symbols:\n- Over the central door, replace the four pairs of daggers and spiked blue-tongued Sram-like skull with ONE compact ivory flat skull-mask crest matching Image 2, black eye holes and forehead mark, and EXACTLY TWO crossed ornate ivory/gold flintlock-like pistols behind/alongside it, barrels angled upward. No knife fan or blue tongue, no feather/spike crown.\n- Update the large left wall/door hanging skull-tongue motifs and the tall pennant to the SAME plain ivory skull-mask identity, black/charcoal cloth and restrained gold trim.\nKeep the existing chest clasps/rope/other neutral bone details as scenery. No character or hands added. The resulting place is the matching pistol/skull hideout of this reference rather than the earlier dagger deity's crypt.\nStyle and structure: clean confident varied brush-pen contours, selective hatching, matte hand-placed watercolor and paper gaps. Pistols are readable separate objects with coherent barrels/handles and exactly two weapons; no fake limbs, faces under masks, eye proliferation, doubled doorway or invented lettering. Keep exact 3:1 canvas and source distances. No zoom, reframe, source yellow radial rays, digital bloom, 3D, gloss, photorealism, airbrush, logo, frame or signature. Keep the first edit and preserve the original banner separately.",
+    "promptFile": "rogue-banner-reference-fix-prompt.txt",
+    "refs": [
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/promotion-inputs/rogue-banner-before.webp",
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/rogue.png"
+    ],
+    "referenceHashes": {
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/promotion-inputs/rogue-banner-before.webp": "767ea636a98f902f3ce2ef8b2472ada300d7a0b60b96c6faa5fd87385849d3d7",
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/rogue.png": "b5c1d12e837124520ddb33c7a99b04da1f47ef95378d658ef5ee69e0ab8f6a53"
+    },
+    "outputAsset": "rogue-banner-reference-fix.webp",
+    "toolOutput": "C:/Users/Wembie/.codex/generated_images/01a20621-f216-7dc3-acb3-e57713119f9b/exec-f0965a20-36b1-4706-9096-60f55110c6d0.png"
+  },
+  {
+    "classId": "masqueraider",
+    "kind": "banner",
+    "stem": "zobal-banner-reference-fix",
+    "prompt": "Use case: precise-object-edit. Correct ONLY the hanging mask ornaments in the existing wide 3:1 ZOBAL / MASQUERAIDER sanctuary banner in Image 1.\nImage 1 is the full watercolor forest EDIT TARGET. Image 2 is the EXACT GAME-EXTRACTED ZOBAL identity reference: tall angular tan wooden mask, large red-and-ivory striped horns, long narrow red central nose, asymmetric pale eyes, red mouth rim, blue angular cloth, small stitched wooden doll.\nThe current banner wrongly shows THREE GREEN OVAL SADIDA MASKS. Replace ALL THREE hanging green masks with THREE carved ceremonial versions of the exact Zobal horn-mask identity from Image 2. Central mask a little larger as before; side masks smaller in perspective. Each is ONE wooden face with exactly TWO red/ivory striped horns, the red narrow nose, correctly separated asymmetric pale eyes and a compact red-edged toothy smile. Match wood planes and dark ink edges; no green leaf face, tree-flame forehead emblem, white hair-root beard or Sadida earrings.\nReplace the little decorations below/around those masks with restrained blue folded cloth ribbons and small stitched-doll/carved-pin motifs from the reference, without adding human bodies, hands or extra figures. Keep masks hanging naturally from the original branch supports, with believable rope ties and weight.\nPreserve EVERYTHING else from Image 1: the same forest clearing, interwoven tree trunks, stone/wood platform, three support branches, stairs, moss, foliage, flowers, watercolor daylight, panorama camera, exact scale and quiet composition. The greenery remains environment, not the identity of the masks. No new architecture or portraits pasted into the landscape.\nKeep the approved hand-drawn tapered brush-pen / selective hatching and matte watercolor pigment treatment, warm off-white paper light, restrained tan/red/ivory/blue carved ornaments against green foliage. No glossy 3D, photorealism, airbrush, cinematic glow, radial source rays/stars, captions, logo, signature, frame or crop change.\nStructure review: three separate masks, one face/two horns per mask, continuous hanging ties and support branches, no overlapping extra eyes, horns, faces or limbs. Readable center mask in a centered 390x180 mobile crop. Preserve the old banner separately and retain the first result of this specific edit.",
+    "promptFile": "zobal-banner-reference-fix-prompt.txt",
+    "refs": [
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/promotion-inputs/masqueraider-banner-before.webp",
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/masqueraider.png"
+    ],
+    "referenceHashes": {
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/promotion-inputs/masqueraider-banner-before.webp": "9f2b3fbfd82a242cff8262885f19260f8264ae226908333d72b7bb5b31218a95",
+      "D:/Cosas De Webi/Estudio y Trabajos/PROYECTOS/dofus-forge/temp/main-deity-event-v2/references/masqueraider.png": "5f7a856c35abc8e336ce83b1551f9f9e1420fd31254aa93c8c428858f55aa191"
+    },
+    "outputAsset": "zobal-banner-reference-fix.webp",
+    "toolOutput": "C:/Users/Wembie/.codex/generated_images/01a20621-f216-7dc3-acb3-e57713119f9b/exec-a9f3fa06-9e05-4e5f-b2c8-b141a7e83bfb.png"
   }
 ]

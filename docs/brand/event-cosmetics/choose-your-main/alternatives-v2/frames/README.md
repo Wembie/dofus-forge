@@ -1,5 +1,7 @@
 # Marcos para las 20 referencias de la tanda 2
 
+> **Actualización 2026-12-15:** la selección actual ya está aplicada a las rutas principales del evento en `dev`, 0.4.52: 20 conjuntos y 60 piezas. Hay cinco banners nuevos o corregidos, incluido Hipermago. Los estados «pendiente» y «sin publicar» de las notas anteriores son históricos; las observaciones visuales siguen registradas. [Estado e integración actuales](../../README.md).
+
 Cada marco se comparó con su referencia del juego y con el retrato propuesto de esa misma clase. Son SVG nativos dibujados mediante trazados, con tinta plana, centro transparente y motivos legibles; no son imágenes generadas ni auras CSS. Conservan el centro `(60,60)`, radio del aro `51.5`, `viewBox="0 0 120 120"` y `frame_outset=10`.
 
 Se revisaron los 20 montajes ampliados y en avatares de 48 y 32 px. Las 140 mediciones de geometría cubren tamaños de avatar 24/32/40/48/64/96/150, usando el mismo margen del 10 % y tamaño del 120 % que los componentes del perfil. No hay tinta en el centro del retrato ni adornos cortados por el límite del SVG. El redondeo de píxeles en las pruebas pequeñas queda en 0,5 px o menos. [Registro completo de identidad, hashes y medidas](audit.json).
