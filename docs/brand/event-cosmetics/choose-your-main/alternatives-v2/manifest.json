@@ -1238,5 +1238,17 @@
     "status": "generated and reviewed for comparison",
     "userSelectionPending": true,
     "publishedCatalogChanges": false
+  },
+  "publicReview": {
+    "directory": "public/review/choose-your-main",
+    "manifest": "/review/choose-your-main/manifest.json",
+    "portraitsOverview": "/review/choose-your-main/portraits.webp",
+    "framesOverview": "/review/choose-your-main/frames.webp",
+    "newBannersOverview": "/review/choose-your-main/banners.webp",
+    "portraits": 20,
+    "frames": 20,
+    "newBanners": 2,
+    "catalogActivated": false,
+    "sourceBytesVerified": true
   }
 }

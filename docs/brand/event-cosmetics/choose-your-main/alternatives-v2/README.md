@@ -14,6 +14,12 @@ Las primeras imágenes de la tabla permanecen inmutables. Las comparativas utili
 
 ## Comparativas
 
+### Revisión desde el navegador
+
+Las propuestas actuales también están copiadas en `public/review/choose-your-main/`, para verlas directamente con el servidor local. La lámina `portraits.webp` reúne los 20 retratos actuales; `frames.webp` muestra los mismos retratos con sus marcos; `banners.webp` reúne los dos banners nuevos. Los archivos individuales están en `portraits/<classId>.webp`, `frames/<classId>.svg` y `banners/<classId>.webp`. Incluye la última mano cósmica de Xelor, Selotrop intento dos y Anutrof original de tres dedos.
+
+Rutas: `/review/choose-your-main/portraits.webp`, `/review/choose-your-main/frames.webp` y `/review/choose-your-main/banners.webp`. `manifest.json` contiene las rutas individuales y su correspondencia con los originales. Son copias para revisión visual; el catálogo y los recibos del evento conservan su estado. El banner de Hipermago sigue pendiente.
+
 Cada pareja muestra la imagen publicada a la izquierda y la propuesta a la derecha. Hipermago, Forjalanza y Bellaphone no tenían retrato publicado.
 
 ![Comparativa 1](comparison-1.webp)
