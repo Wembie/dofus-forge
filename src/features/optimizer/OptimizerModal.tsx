@@ -1744,6 +1744,8 @@ function Forging({ forge }: { forge: ForgeState }) {
           ? "optimizer_stage_shaping"
           : "optimizer_stage_cooling";
   const pct = Math.round(Math.max(0.04, Math.min(1, forge.tempering ? 0 : forge.heat)) * 100);
+  // Dracorunes: the catalog is being prepared, the search has not started.
+  const prep = forge.prep == null ? null : Math.round(forge.prep * 100);
   return (
     <div className="fg-forging">
       <section className="fg-furnace" aria-label={t("fg_furnace")}>
@@ -1751,13 +1753,19 @@ function Forging({ forge }: { forge: ForgeState }) {
         <div className="fg-heat">
           <p aria-live="polite">
             <Flame size={16} />
-            <b>{t(stage)}</b>
+            <b>{prep == null ? t(stage) : t("fg_stage_dracorunes", { pct: prep })}</b>
             {eternal && <span>∞ {t("optimizer_intensity_eternal")}</span>}
           </p>
-          <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("optimizer_heat")}>
-            <i style={{ width: `${pct}%` }} />
+          <div
+            role="progressbar"
+            aria-valuenow={prep ?? pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={t(prep == null ? "optimizer_heat" : "fg_prep_dracorunes")}
+          >
+            <i style={{ width: `${prep ?? pct}%` }} />
           </div>
-          <small>{eternal ? t("optimizer_heat_eternal_hint") : t("optimizer_heat_hint")}</small>
+          <small>{prep != null ? t("fg_prep_dracorunes_hint") : eternal ? t("optimizer_heat_eternal_hint") : t("optimizer_heat_hint")}</small>
         </div>
         <dl className="fg-counters">
           <div>

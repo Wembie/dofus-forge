@@ -2635,6 +2635,14 @@
   "fg_log_pet_bonuses_one": "Essaiera {{count}} bonus de familier sur chaque pièce avec familier ou montilier.",
   "fg_log_pet_bonuses_other": "Essaiera {{count}} bonus de familier sur chaque pièce avec familier ou montilier.",
   "fg_log_preparing_dracorunes": "Préparation de chaque pièce que les Dracorunes peuvent forger…",
+
+  "fg_log_dracorunes_ready": "{{n}} pièces aux Dracorunes prêtes",
+
+  "fg_stage_dracorunes": "Préparation des Dracorunes… {{pct}} %",
+
+  "fg_prep_dracorunes": "Préparation des Dracorunes",
+
+  "fg_prep_dracorunes_hint": "Reforger cette même commande saute cette étape.",
   "fg_pet_bonus_badge": "bonus {{name}}",
   "fg_passive_combat_hint": "Vous pouvez régler tous les passifs de combat configurables. La recherche compare les objectifs de caractéristiques ; les dommages finaux et la vulnérabilité s’appliquent dans le planificateur au chargement du build.",
   "fg_share_order": "Partager la commande",

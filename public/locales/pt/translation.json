@@ -2635,6 +2635,14 @@
   "fg_log_pet_bonuses_one": "Vai testar {{count}} bônus de mascote em cada peça com mascote ou montaria-mascote.",
   "fg_log_pet_bonuses_other": "Vai testar {{count}} bônus de mascote em cada peça com mascote ou montaria-mascote.",
   "fg_log_preparing_dracorunes": "Preparando cada peça que as Dracorunas podem forjar…",
+
+  "fg_log_dracorunes_ready": "{{n}} peças com Dracorunas prontas",
+
+  "fg_stage_dracorunes": "Preparando as Dracorunas… {{pct}}%",
+
+  "fg_prep_dracorunes": "Preparação das Dracorunas",
+
+  "fg_prep_dracorunes_hint": "Forjar este mesmo pedido de novo pula esta etapa.",
   "fg_pet_bonus_badge": "bônus {{name}}",
   "fg_passive_combat_hint": "Você pode ajustar todas as passivas de combate configuráveis. A busca compara as metas de características; danos finais e vulnerabilidade são aplicados no planejador ao carregar a build.",
   "fg_share_order": "Compartilhar encomenda",

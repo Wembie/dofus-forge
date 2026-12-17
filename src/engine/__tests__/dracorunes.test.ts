@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { AppItem, AppEffect } from '../../data/loaders.ts'
-import { combinedEffects, dracoruneIssue, dracoruneTouches, transformDracorune, type Dracorune } from '../dracorunes.ts'
-import { dracoruneOptions, ALL_DRACORUNE_KINDS } from '../../features/optimizer/dracoCatalog.ts'
+import { combinedEffects, dracoruneIssue, dracoruneSources, dracoruneTouches, transformDracorune, type Dracorune } from '../dracorunes.ts'
+import { dracoruneOptions, quickRune, ALL_DRACORUNE_KINDS } from '../../features/optimizer/dracoCatalog.ts'
+import { itemStatEffects } from '../stats.ts'
 import { TRANSCENDENCE } from '../../features/equipment/transcendence.ts'
 
 const effect = (stat: string, min: number, max = min): AppEffect => ({ stat, min, max })
@@ -132,5 +133,50 @@ describe('dracoruneTouches', () => {
       }
     }
     expect(checked).toBeGreaterThan(500)
+  })
+
+  // The Forge works out most runes on a converted item from the one line
+  // they raise. Whenever it answers, it must match converting the item again
+  // with the rune, on every conversion, rune, rank and kind of line.
+  it('works out a rune on a converted item exactly as the full conversion', () => {
+    const best = (e: AppEffect) => e.max !== 0 && e.max > e.min ? e.max : e.min
+    const sums = (piece: AppItem, rows: AppEffect[]) => {
+      const out = new Map<string, number>()
+      for (const e of itemStatEffects({ ...piece, effects: rows })) out.set(e.stat, (out.get(e.stat) ?? 0) + best(e))
+      return out
+    }
+    const pieces = [
+      item([effect('Strength', 60, 80), effect('Earth Damage', 10), effect('% Fire Resistance', 5), effect('Fire Resistance', -10), effect('Vitality', 300)]),
+      item([effect('Agility', 40), effect('Air damage', 8), effect('Chance', 30), effect('Water Damage', 6), effect('% Neutral Resistance', 7), effect('Power', 15)], { slot: 'ring' }),
+      item([effect('Intelligence', -20, 0), effect('Intelligence', 30), effect('Agility', 0), effect('Wisdom', -5, 0), effect('Fire Damage', 0, 3)], { slot: 'amulet' }),
+      item([{ ...effect('Earth damage', 10, 20), effect_id: 194 }, effect('Air damage', 5, 9), effect('Intelligence', 50), effect('Fire Damage', 9), effect('Damage', 4), effect('Agility', -15)], { slot: 'weapon' }),
+    ]
+    let answered = 0
+    for (const piece of pieces) {
+      for (const rune of dracoruneOptions(ALL_DRACORUNE_KINDS) as Dracorune[]) {
+        const effects = transformDracorune(piece, {}, rune)
+        if (!dracoruneSources(rune).some(stat => piece.effects.some(e => e.stat === stat))) expect(effects).toBeNull()
+        if (!effects) continue
+        const before = sums(piece, effects)
+        for (const row of TRANSCENDENCE) {
+          for (const value of [...row.ranks, 1, 37]) {
+            for (const key of [`exo:${row.stat}`, row.stat]) {
+              const quick = quickRune(piece, effects, row.stat, value, rune)
+              if (quick === undefined) continue
+              const after = transformDracorune(piece, { [key]: value }, rune)
+              const b = after ? sums(piece, after) : null
+              const delta = b ? [...new Set([...before.keys(), ...b.keys()])].flatMap(stat => {
+                const change = (b.get(stat) ?? 0) - (before.get(stat) ?? 0)
+                return change ? [{ stat, value: change }] : []
+              }) : []
+              expect(quick, `${row.stat} +${value} on ${piece.slot} under ${JSON.stringify(rune)}`).toEqual(delta.length ? delta[0] : null)
+              expect(delta.length).toBeLessThanOrEqual(1)
+              answered++
+            }
+          }
+        }
+      }
+    }
+    expect(answered).toBeGreaterThan(5000)
   })
 })
