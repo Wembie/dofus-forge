@@ -102,7 +102,9 @@ describe('OptimizerModal', () => {
         && message.base !== null
         && 'equipped' in message.base,
       )
-    expect(initMessages).toHaveLength(workers.length)
+    // With Dracorunes on (the default), only the first Worker gets the order;
+    // the others start from the catalog it prepares.
+    expect(initMessages).toHaveLength(config.dracorunes ? 1 : workers.length)
     expect(initMessages[0].config.requiredItems).toEqual(locked ? [] : DOFUS.map(item => item.ankama_id))
     expect(initMessages[0].base.equipped).toEqual(equipped)
     expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull()
@@ -633,7 +635,7 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
   }
 
   it('excludes forbidden variants and loads the displayed legal conversion into the first shared snapshot', () => {
-    type Init = { type: string; config: Parameters<typeof prepareDracoCatalog>[0]; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; draco?: { applied: DracoruneMap; sendVariants: boolean } }
+    type Init = { type: string; config: Parameters<typeof prepareDracoCatalog>[0]; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; draco?: { applied: DracoruneMap }; prepared?: string }
     const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Init[] }[] = []
     class FakeWorker {
       onmessage: ((event: MessageEvent) => void) | null = null
@@ -653,16 +655,24 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
 
-    // The page sends the plain catalog; each Worker expands it (as the real
-    // one does) and only the first sends back which real item each copy is.
-    const inits = workers.map(w => w.messages.find(m => m.type === 'init')!)
-    expect(inits[0].items).toBe(equipment)
-    expect(inits.map(m => m.draco?.sendVariants)).toEqual(inits.map((_, i) => i === 0))
-    const prepared = prepareDracoCatalog(inits[0].config, inits[0].items, inits[0].sets, inits[0].base, inits[0].draco!.applied)
+    // The page sends the plain catalog to the first Worker only; it expands
+    // it (as the real one does), shows how far it got and sends it back with
+    // which real item each copy is. The others start from that copy.
+    const first = workers[0].messages.find(m => m.type === 'init')!
+    expect(first.items).toBe(equipment)
+    expect(first.draco).toBeTruthy()
+    expect(workers.slice(1).every(w => !w.messages.length)).toBe(true)
+    const prepared = prepareDracoCatalog(first.config, first.items, first.sets, first.base, first.draco!.applied)
+    const catalog = JSON.stringify({ config: prepared.config, items: prepared.items, sets: prepared.sets, base: prepared.base })
+    act(() => { workers[0].onmessage?.({ data: { type: 'progress', done: 1, total: 4 } } as MessageEvent) })
+    expect(screen.getByRole('progressbar', { name: 'fg_prep_dracorunes' }).getAttribute('aria-valuenow')).toBe('25')
+    act(() => { workers[0].onmessage?.({ data: { type: 'prepared', catalog, variants: structuredClone(prepared.variants) } } as MessageEvent) })
+    expect(workers.slice(1).map(w => w.messages.find(m => m.type === 'init')?.prepared)).toEqual(workers.slice(1).map(() => catalog))
     act(() => {
-      workers.forEach((w, i) => w.onmessage?.({ data: { type: 'ready', ...(i === 0 ? { variants: structuredClone(prepared.variants) } : {}) } } as MessageEvent))
+      workers.forEach(w => w.onmessage?.({ data: { type: 'ready' } } as MessageEvent))
     })
     expect(workers.every(w => w.messages.some(m => m.type === 'run'))).toBe(true)
+    expect(screen.getByRole('progressbar', { name: 'optimizer_heat' })).toBeTruthy()
 
     // The search gets a synthetic Earth -> Air copy of the cloak, under a new id.
     const items = prepared.items as (AppItem & { identity_id?: number })[]
@@ -701,6 +711,34 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     })
     expect(useBuildStore.getState().stats?.airDamage).toBe(result.stats.airDamage)
     useDataStore.setState({ dracorunes: new Map() })
+  })
+
+  it('forges the same order again from the catalog it already prepared', () => {
+    type Init = { type: string; draco?: unknown; prepared?: string }
+    const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Init[] }[] = []
+    class FakeWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null
+      messages: Init[] = []
+      constructor() { workers.push(this) }
+      postMessage(message: Init) { this.messages.push(message) }
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: [CLOAK], sets: [] })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, intensity: 'quick', dracorunes: true, stats: order.stats.map(r => r.stat === 'airDamage' ? activatedReq('airDamage') : r) })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const count = workers.length
+    act(() => { workers[0].onmessage?.({ data: { type: 'prepared', catalog: '{"kept":true}', variants: new Map() } } as MessageEvent) })
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_extinguish/ }))
+
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const again = workers.slice(count).map(w => w.messages.find(m => m.type === 'init')!)
+    expect(again).toHaveLength(count)
+    expect(again.every(m => m.prepared === '{"kept":true}' && !m.draco)).toBe(true)
+    expect(screen.queryByRole('progressbar', { name: 'fg_prep_dracorunes' })).toBeNull()
   })
 })
 

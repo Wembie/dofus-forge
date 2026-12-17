@@ -5,8 +5,8 @@ import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
 import { TRANSCENDENCE, bestRank } from '@/features/equipment/transcendence.ts'
 import { RUNE_WEIGHT } from '@/features/equipment/runeRules.ts'
 import { itemStatEffects } from '@/engine/stats.ts'
-import { STAT_MAP } from '@/engine/statMap.ts'
-import { ELEMENTS, dracoruneTouches, transformDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
+import { STAT_MAP, WEAPON_ATTACK_IDS } from '@/engine/statMap.ts'
+import { ELEMENTS, dracoruneRole, dracoruneSources, dracoruneTouches, transformDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
 import { effectCaps } from '@/engine/statCaps.ts'
 import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 
@@ -34,18 +34,47 @@ export function dracoruneOptions(kinds: readonly DracoruneKind[]): Dracorune[] {
   return options
 }
 
-function difference(item: AppItem, before: AppEffect[], after: AppEffect[]): ForgeRune[] {
-  const sum = (rows: AppEffect[]) => {
-    const values = new Map<string, number>()
-    for (const e of itemStatEffects({ ...item, effects: rows })) values.set(e.stat, (values.get(e.stat) ?? 0) + best(e))
-    return values
-  }
-  const a = sum(before), b = sum(after)
+function statSums(item: AppItem, rows: AppEffect[]): Map<string, number> {
+  const values = new Map<string, number>()
+  for (const e of itemStatEffects({ ...item, effects: rows })) values.set(e.stat, (values.get(e.stat) ?? 0) + best(e))
+  return values
+}
+
+function difference(item: AppItem, before: Map<string, number>, after: AppEffect[]): ForgeRune[] {
+  const a = before, b = statSums(item, after)
   return [...new Set([...a.keys(), ...b.keys()])].flatMap(stat => {
     const value = (b.get(stat) ?? 0) - (a.get(stat) ?? 0)
     return value ? [{ stat, value }] : []
   })
 }
+
+// What a rune of `value` (> 0) on `stat` changes on an item already
+// converted by `rune`, worked out from the one line combinedEffects raises
+// instead of converting the item again with the rune: the single change
+// difference() would report, null when the conversion no longer applies or
+// nothing changes, undefined when only the full conversion can tell.
+export function quickRune(item: AppItem, effects: AppEffect[], stat: string, value: number, rune: Dracorune): ForgeRune | null | undefined {
+  const role = dracoruneRole(stat, rune)
+  if (role.role === 'ebony') return undefined
+  // combinedEffects raises the first line of the stat that is no weapon hit,
+  // or adds one; a converted line keeps its place but not its effect id.
+  const weapon = item.slot === 'weapon'
+  const line = (role.role === 'free' ? effects : item.effects).find(e => e.stat === stat && !(weapon && WEAPON_ATTACK_IDS.has(e.effect_id ?? -1)))
+  const raised = line ? { ...line, min: line.min + value, max: (line.max === 0 ? line.min : line.max) + value } : { stat, min: value, max: value }
+  const before = line ? best(line) : 0
+  const after = best(raised)
+  // Whether difference() counts the line at all (a weapon's hits are not stats).
+  const counted = (row: AppEffect) => itemStatEffects({ slot: item.slot, effects: [row] }).length > 0
+  if (role.role === 'free') return after === before || !counted(raised) ? null : { stat, value: after - before }
+  // A rune that lights the stat the item converts into: the game refuses it.
+  if (role.role === 'target') return after !== 0 ? null : undefined
+  // The gain moves with the converted line. Emptying the line that let the
+  // conversion apply is left to the full check.
+  if (before !== 0 && after === 0) return undefined
+  return after === before || !counted({ stat: role.to, min: 0, max: 0 }) ? null : { stat: role.to, value: after - before }
+}
+
+export type DracoProgress = (done: number, total: number) => void
 
 /**
  * Expands `items`/`base` with synthetic forged variants for the Rust
@@ -53,14 +82,21 @@ function difference(item: AppItem, before: AppEffect[], after: AppEffect[]): For
  * resulting catalog/base/variants must be used together, and `variants`
  * must be kept to normalize whatever build the search returns.
  */
-export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: AppSet[], base: OptimizerBuildBase, applied: DracoruneMap, kinds: readonly DracoruneKind[] = ALL_DRACORUNE_KINDS) {
+export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: AppSet[], base: OptimizerBuildBase, applied: DracoruneMap, kinds: readonly DracoruneKind[] = ALL_DRACORUNE_KINDS, onProgress?: DracoProgress) {
   const catalog: VariantItem[] = [...items]
   const variants = new Map<number, Variant>()
   const byId = new Map(items.map(it => [it.ankama_id, it]))
   let nextId = Math.max(0, ...items.map(it => it.ankama_id)) + 1
   const options = dracoruneOptions(kinds)
+  const needs = options.map(dracoruneSources)
   const targets = new Set<string>(config.stats.map(s => s.stat))
+  const relevantCache = new Map<string, boolean>()
   const relevant = (stat: string) => {
+    let known = relevantCache.get(stat)
+    if (known === undefined) relevantCache.set(stat, known = readByOrder(stat))
+    return known
+  }
+  const readByOrder = (stat: string) => {
     const key = STAT_MAP[stat]
     return targets.has(key) || (key === 'power' && ['strength', 'intelligence', 'chance', 'agility'].some(k => targets.has(k))) || (key === 'damage' && ['earthDamage', 'fireDamage', 'waterDamage', 'airDamage', 'neutralDamage'].some(k => targets.has(k))) || (key === 'vitality' && targets.has('maxHp')) || (['strength', 'intelligence', 'chance', 'agility'].includes(key) && targets.has('initiative')) || (key === 'agility' && (targets.has('lock') || targets.has('dodge'))) || (key === 'wisdom' && ['apReduction', 'mpReduction', 'apParry', 'mpParry'].some(k => targets.has(k)))
   }
@@ -70,12 +106,23 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
     variants.set(id, { itemId: item.ankama_id, rune, transcendence: new Map(), pro: new Map(), ...metadata })
     return id
   }
-  for (const item of items) {
-    if (item.level > config.maxLevel || config.bannedItems.includes(item.ankama_id)) continue
-    const runes = config.transcendence ? TRANSCENDENCE.flatMap(row => { const rank = bestRank(item, row.stat); return rank ? [{ stat: row.stat, value: rank.value }] : [] }) : []
-    for (const rune of options) {
+  const banned = new Set(config.bannedItems)
+  const proNames = config.proExoMax > 0 ? config.proExoLines.flatMap(stat => {
+    const name = Object.keys(RUNE_WEIGHT).find(name => STAT_MAP[name] === stat)
+    return name ? [{ stat, name }] : []
+  }) : []
+  for (const [index, item] of items.entries()) {
+    if (onProgress && index % 64 === 0) onProgress(index, items.length)
+    if (item.level > config.maxLevel || banned.has(item.ankama_id)) continue
+    const present = new Set(item.effects.map(e => e.stat))
+    let runes: ForgeRune[] | null = null
+    for (const [o, rune] of options.entries()) {
+      // No line to convert: transformDracorune would refuse it anyway.
+      if (!needs[o].some(stat => present.has(stat))) continue
       const effects = transformDracorune(item, {}, rune)
       if (!effects) continue
+      runes ??= config.transcendence ? TRANSCENDENCE.flatMap(row => { const rank = bestRank(item, row.stat); return rank ? [{ stat: row.stat, value: rank.value }] : [] }) : []
+      let sums: Map<string, number> | null = null
       const trans = new Map<string, ForgeRune>(), pro = new Map<string, ForgeRune>()
       const forgeRunes: ForgeRune[] = [], forgePro: ForgeRune[] = []
       for (const source of runes) {
@@ -83,9 +130,17 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
         // not read; the full conversion below would only find that out after
         // the fact. Same outcome, without the work.
         if (!dracoruneTouches(source.stat, rune).some(relevant)) continue
+        const quick = source.value > 0 ? quickRune(item, effects, source.stat, source.value, rune) : undefined
+        if (quick !== undefined) {
+          if (!quick || !relevant(quick.stat)) continue
+          if (quick.value > 0) {
+            forgeRunes.push(quick); trans.set(keyOf(quick), source)
+            continue
+          }
+        }
         const after = transformDracorune(item, { [`exo:${source.stat}`]: source.value }, rune)
         if (!after) continue
-        const delta = difference(item, effects, after)
+        const delta = difference(item, sums ??= statSums(item, effects), after)
         if (!delta.some(e => relevant(e.stat))) continue
         if (delta.length === 1 && delta[0].value > 0) {
           forgeRunes.push(delta[0]); trans.set(keyOf(delta[0]), source)
@@ -93,26 +148,28 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
           add(item, rune, after, { forge_locked: true, forge_runes: [], forge_pro_runes: [] }, { fixedRune: source })
         }
       }
-      if (config.proExoMax > 0) {
-        for (const stat of config.proExoLines) {
-          const name = Object.keys(RUNE_WEIGHT).find(name => STAT_MAP[name] === stat)
-          if (!name) continue
-          const max = Math.min(Math.floor(config.proExoWeight / RUNE_WEIGHT[name]), config.proExoCaps[stat] ?? Infinity)
-          const native = itemStatEffects(item).filter(e => STAT_MAP[e.stat] === stat).reduce((sum, e) => sum + best(e), 0)
-          for (let value = 1; value <= max; value++) {
-            if ((native + value) * RUNE_WEIGHT[name] > 101) continue
-            const after = transformDracorune(item, { [name]: value }, rune)
-            if (!after) continue
-            const delta = difference(item, effects, after)
-            if (delta.length === 1 && delta[0].value > 0 && relevant(delta[0].stat)) {
-              forgePro.push(delta[0]); pro.set(keyOf(delta[0]), { stat: name, value })
-            }
+      for (const { stat, name } of proNames) {
+        const max = Math.min(Math.floor(config.proExoWeight / RUNE_WEIGHT[name]), config.proExoCaps[stat] ?? Infinity)
+        const native = itemStatEffects(item).filter(e => STAT_MAP[e.stat] === stat).reduce((sum, e) => sum + best(e), 0)
+        for (let value = 1; value <= max; value++) {
+          if ((native + value) * RUNE_WEIGHT[name] > 101) continue
+          const quick = quickRune(item, effects, name, value, rune)
+          if (quick !== undefined) {
+            if (quick && quick.value > 0 && relevant(quick.stat)) { forgePro.push(quick); pro.set(keyOf(quick), { stat: name, value }) }
+            continue
+          }
+          const after = transformDracorune(item, { [name]: value }, rune)
+          if (!after) continue
+          const delta = difference(item, sums ??= statSums(item, effects), after)
+          if (delta.length === 1 && delta[0].value > 0 && relevant(delta[0].stat)) {
+            forgePro.push(delta[0]); pro.set(keyOf(delta[0]), { stat: name, value })
           }
         }
       }
       add(item, rune, effects, { forge_runes: forgeRunes, forge_pro_runes: forgePro }, { transcendence: trans, pro })
     }
   }
+  onProgress?.(items.length, items.length)
   const nextBase = { ...base, equipped: { ...base.equipped }, runes: { ...base.runes } }
   for (const slot of config.lockedSlots as SlotId[]) {
     if (!ALL_SLOTS.includes(slot)) continue

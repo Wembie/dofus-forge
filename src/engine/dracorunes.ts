@@ -112,6 +112,31 @@ export function dracoruneTouches(stat: string, rune: Dracorune): string[] {
   return index >= 0 ? [stat, names(rune.to)[index]] : [stat]
 }
 
+export type DracoruneRole = { role: 'free' } | { role: 'target' } | { role: 'ebony' } | { role: 'source'; to: string }
+
+/**
+ * How `rune` treats a line of `stat`: left alone ('free': the conversion
+ * neither moves it nor reads it to decide whether it applies), moved to `to`
+ * ('source'), the stat it converts into ('target'), or folded by an Ebony.
+ */
+export function dracoruneRole(stat: string, rune: Dracorune): DracoruneRole {
+  if (rune.kind === 'ebony') return stat !== 'Power' && stat !== 'Damage' && !ELEMENTS.some(el => CHARACTERISTIC[el] === stat || damageNames(el).includes(stat)) ? { role: 'free' } : { role: 'ebony' }
+  const names = (el: ResistanceElement) => rune.kind === 'ivory'
+    ? [`${PREFIX[el]} Resistance`, `% ${PREFIX[el]} Resistance`]
+    : [CHARACTERISTIC[el as Element], ...damageNames(el as Element)]
+  const index = names(rune.from).indexOf(stat)
+  if (index >= 0) return { role: 'source', to: names(rune.to)[index] }
+  return names(rune.to).includes(stat) ? { role: 'target' } : { role: 'free' }
+}
+
+/** Stats an item needs a line of before `rune` can apply to it at all. */
+export function dracoruneSources(rune: Dracorune): string[] {
+  if (rune.kind === 'ebony') return ELEMENTS.flatMap(el => [CHARACTERISTIC[el], ...damageNames(el)])
+  return rune.kind === 'ivory'
+    ? [`${PREFIX[rune.from]} Resistance`, `% ${PREFIX[rune.from]} Resistance`]
+    : [CHARACTERISTIC[rune.from as Element], ...damageNames(rune.from as Element)]
+}
+
 /** The Dracorune item (air/water/earth/fire/ivory/ebony) a conversion actually
  * applies — the destination element for an 'element' conversion, its own kind otherwise. */
 export function dracoruneShownKind(rune: Dracorune): keyof typeof DRACORUNE_IDS {

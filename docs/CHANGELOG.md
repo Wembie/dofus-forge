@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.53] · 2026-12-17
+- The Forger starts much sooner with Dracorunes on: preparing every forged piece is about 4 times faster, runs once instead of once per thread and shows its progress. Forging the same order again skips it
+
 ## [0.4.52] · 2026-12-14
 - Set and class link previews refresh again after a game data update: the nightly card job stopped on the new class crest folder since 0.4.51
 - Choose your main is a permanent event in Events: pick one complete class portrait, banner and frame set, once per account, with no initial popup. All 20 classes have reference-based artwork and bespoke frames, including the lance vessel, cosmic core and draconic spirit for Forgelance, Huppermage and Bellaphone

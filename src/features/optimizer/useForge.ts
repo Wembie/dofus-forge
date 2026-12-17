@@ -56,6 +56,10 @@ const goalOrder = (k: OptimizerStatKey) => GOAL_ORDER.get(k) ?? GOAL_ORDER.size
 // keeps at least 96 islands overall. 2 Workers x 24 found the best piece
 // 3/8 times with runes; 4 x 24 and 8 x 24 found it 8/8.
 type DracoVariants = ReturnType<typeof prepareDracoCatalog>['variants']
+// The last Dracorune catalog a Worker expanded, kept so that forging the same
+// order again (a relight, another try) skips the expansion. Valid only for the
+// same data arrays and the same key (wire config, base and staged runes).
+type PreparedCatalog = { key: string; equipment: unknown; sets: unknown; catalog: string; variants: DracoVariants }
 const ISLANDS_PER_WORKER = 24
 const MIN_TOTAL_ISLANDS = 96
 export const HW = Math.max(1, globalThis.navigator?.hardwareConcurrency || 4)
@@ -181,6 +185,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const [bellowsReady,   setBellowsReady]   = useState(true)
   const [settled,        setSettled]        = useState(false)
   const [error,          setError]          = useState<string | null>(null)
+  // Share of the Dracorune catalog prepared (0-1) before the search starts; null otherwise.
+  const [prep,           setPrep]           = useState<number | null>(null)
   const [showSlots,      setShowSlots]      = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
     const cfg = loadSavedConfig()
@@ -205,6 +211,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // Dofus 3.8 Dracorunas: synthetic-item-id -> real item + conversion map
   // from the last lightForge() catalog expansion, consumed by loadBuild().
   const dracoVariantsRef = useRef<DracoVariants>(new Map())
+  const preparedRef = useRef<PreparedCatalog | null>(null)
   // Debounced: every keystroke in a minimum / ley / cap field is a config
   // change. The unmount flush keeps the last edit when the modal closes
   // inside the debounce window.
@@ -455,11 +462,16 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit) : null
     const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), petBonuses }
     const base = { selectedClass, level, allocated, scrolled, equipped, runes: Object.fromEntries(Object.entries(runes).map(([slot, map]) => [slot, flattenRunes(map)])) }
-    // Dofus 3.8 Dracorunas: inert until the gate opens. Each Worker expands
-    // the catalog with synthetic forged variants (seconds of work kept off
-    // this thread) and the first one sends back which real item each is.
+    // Dofus 3.8 Dracorunas: inert until the gate opens. The first Worker
+    // expands the catalog with synthetic forged variants (work kept off this
+    // thread) and sends it back with which real item each is; the others
+    // start from that copy. The same order forged again reuses it.
     const draco = dracoforgeGateOpen() && config.dracorunes ? { applied: useDracorunes.getState().applied } : null
-    dracoVariantsRef.current = new Map()
+    const dracoKey = draco ? JSON.stringify({ wire, base, applied: draco.applied }) : ''
+    const kept = preparedRef.current
+    const cached = draco && kept && kept.key === dracoKey && kept.equipment === equipment && kept.sets === sets ? kept : null
+    dracoVariantsRef.current = cached?.variants ?? new Map()
+    setPrep(draco && !cached ? 0 : null)
     reportsRef.current = Array(count).fill(null)
     bestRef.current = { score: -Infinity, generation: 0 }
     plateauRef.current = { score: -Infinity, at: performance.now() }
@@ -485,17 +497,28 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
     if (petBonuses.length) addLog(t('fg_log_pet_bonuses', { count: config.companionBonusCandidates.length }), 'muted')
-    if (draco) addLog(t('fg_log_preparing_dracorunes'), 'muted')
+    if (cached) addLog(t('fg_log_dracorunes_ready', { n: cached.variants.size.toLocaleString() }), 'muted')
+    else if (draco) addLog(t('fg_log_preparing_dracorunes'), 'muted')
     let ready = 0
+    const seeds = Array.from({ length: count }, () => crypto.getRandomValues(new Uint32Array(1))[0])
+    const team: Worker[] = []
 
     for (let i = 0; i < count; i++) {
       const worker = new Worker(new URL('../../workers/optimizer.worker.ts', import.meta.url), { type: 'module' })
       worker.onmessage = (e: MessageEvent) => {
-        const msg = e.data as { type: string; report?: ForgeReport; emigrants?: Equipped[]; variants?: DracoVariants }
-        if (msg.type === 'ready') {
-          if (msg.variants) dracoVariantsRef.current = msg.variants
+        const msg = e.data as { type: string; report?: ForgeReport; emigrants?: Equipped[]; variants?: DracoVariants; catalog?: string; done?: number; total?: number }
+        if (msg.type === 'progress' && msg.total) {
+          setPrep(msg.done! / msg.total)
+        } else if (msg.type === 'prepared' && msg.catalog != null && msg.variants) {
+          preparedRef.current = { key: dracoKey, equipment, sets, catalog: msg.catalog, variants: msg.variants }
+          dracoVariantsRef.current = msg.variants
+          setPrep(1)
+          addLog(t('fg_log_dracorunes_ready', { n: msg.variants.size.toLocaleString() }), 'muted')
+          team.slice(1).forEach((w, j) => w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds }))
+        } else if (msg.type === 'ready') {
           ready++
           if (ready === count) {
+            setPrep(null)
             // The clock and the stall timer start with the search, not with
             // the Workers' setup.
             startRef.current = performance.now()
@@ -512,8 +535,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
           setPhase('order')
         }
       }
-      const seed = crypto.getRandomValues(new Uint32Array(1))[0]
-      worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, draco: draco && { ...draco, sendVariants: i === 0 } })
+      const seed = seeds[i]
+      if (cached) worker.postMessage({ type: 'init', prepared: cached.catalog, seed, seedBuilds })
+      else if (!draco) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds })
+      // The others wait for the first Worker's catalog ('prepared' above).
+      else if (i === 0) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, draco })
+      team.push(worker)
       workersRef.current.push(worker)
     }
     setPhase('forging')
@@ -584,6 +611,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     strikes,
     burst,
     log,
+    prep,
     bellowsReady,
     settled,
     error,

@@ -12,16 +12,21 @@ type Equipped = Partial<Record<SlotId, number>>
 
 type IncomingMessage =
   | { type: 'init'; config: unknown; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; seed: number; seedBuilds?: Equipped[]; draco?: Draco }
+  | { type: 'init'; prepared: string; seed: number; seedBuilds?: Equipped[] }
   | { type: 'stoke' }
   | { type: 'run' }
   | { type: 'finish'; temperMs: number }
   | { type: 'inject'; builds: Equipped[] }
 
-// Dofus 3.8 Dracorunas: each Worker expands the catalog itself, off the page's
-// thread. prepareDracoCatalog is deterministic, so every Worker numbers the
-// synthetic items alike and migrants keep meaning the same piece; the one
-// asked for it sends the id map back so the page can name the real items.
-type Draco = { applied: DracoruneMap; sendVariants: boolean }
+// Dofus 3.8 Dracorunas: one Worker expands the catalog, off the page's
+// thread, reporting how far it got. It sends the result back once, as JSON
+// (a string crosses to the page and on to the other Workers as one copy,
+// parsed there in parallel) with the id map that names the real items; the
+// other Workers start from that same catalog, so migrants keep meaning the
+// same piece everywhere.
+type Draco = { applied: DracoruneMap }
+type Prepared = { config: unknown; items: unknown; sets: unknown; base: unknown }
+const PROGRESS_MS = 100
 
 type WasmForge = {
   step:      (budgetMs: number) => ForgeReport
@@ -114,10 +119,26 @@ async function handleMessage(msg: IncomingMessage) {
     }
     try {
       forge?.free()
-      const draco = msg.draco ? prepareDracoCatalog(msg.config as Parameters<typeof prepareDracoCatalog>[0], msg.items, msg.sets, msg.base, msg.draco.applied) : null
-      forge = new wasm.WasmForge(draco?.config ?? msg.config, draco?.items ?? msg.items, draco?.sets ?? msg.sets, draco?.base ?? msg.base, msg.seed)
+      forge = null
+      let engine: Prepared
+      if ('prepared' in msg) {
+        engine = JSON.parse(msg.prepared) as Prepared
+      } else if (msg.draco) {
+        let last = -Infinity
+        const draco = prepareDracoCatalog(msg.config as Parameters<typeof prepareDracoCatalog>[0], msg.items, msg.sets, msg.base, msg.draco.applied, undefined, (done, total) => {
+          const now = performance.now()
+          if (done < total && now - last < PROGRESS_MS) return
+          last = now
+          self.postMessage({ type: 'progress', done, total })
+        })
+        engine = { config: draco.config, items: draco.items, sets: draco.sets, base: draco.base }
+        self.postMessage({ type: 'prepared', catalog: JSON.stringify(engine), variants: draco.variants })
+      } else {
+        engine = { config: msg.config, items: msg.items, sets: msg.sets, base: msg.base }
+      }
+      forge = new wasm.WasmForge(engine.config, engine.items, engine.sets, engine.base, msg.seed)
       if (msg.seedBuilds?.length) forge.inject(msg.seedBuilds)
-      self.postMessage({ type: 'ready', ...(draco && msg.draco?.sendVariants ? { variants: draco.variants } : {}) })
+      self.postMessage({ type: 'ready' })
     } catch (err) {
       forge = null
       fail(err)
@@ -132,7 +153,12 @@ async function handleMessage(msg: IncomingMessage) {
   }
   if (msg.type === 'finish') {
     running = false
-    if (!forge) return
+    // Still waiting for the first Worker's Dracorune catalog: nothing forged
+    // here yet, but the page counts on every Worker answering.
+    if (!forge) {
+      self.postMessage({ type: 'tempered', report: { generation: 0, evaluations: 0, bestScore: 0, results: [] } })
+      return
+    }
     try {
       self.postMessage({ type: 'tempered', report: forge.temper(msg.temperMs) })
     } catch (err) {

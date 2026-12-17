@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **M192 — La Forjadora arranca antes con Dracorunas** (0.4.53, 2026-12-17) — la preparación del catálogo de Dracorunas es ~4,3× más rápida con el mismo resultado (70 encargos del bench idénticos, 301 s → 70 s en total), la hace un solo worker y los demás parten de su copia JSON, se reusa al forjar el mismo encargo otra vez y la barra muestra su avance. Ver M192 en Pendientes para lo que sigue.
+
 - [x] **Divinidades y poderes: 20 alternativas y revisión de marcos** (0.4.52, 2026-12-15) — completados los retratos de Forjalanza y Bellaphone desde sus referencias extraídas del juego, con un banner propio para cada una. Veinte marcos SVG revisados sobre sus propios retratos: nueve motivos ajustados, ocho conservados y tres nuevos, con 140 mediciones de centrado/tamaño. Primeras generaciones, correcciones, referencias y prompts conservados. Selección actual aplicada a las rutas principales del evento en `dev`, conservando los recibos. [Arte y seguimiento](brand/event-cosmetics/choose-your-main/alternatives-v2/README.md) · [Marcos](brand/event-cosmetics/choose-your-main/alternatives-v2/frames/README.md).
 
 - [x] **Escoge tu main: 20 conjuntos permanentes** (0.4.52, 2026-12-15) — 60 piezas con las referencias suministradas: retrato, banner y marco por clase. Aplicadas las alternativas y correcciones actuales a las rutas reales; Forjalanza, Hipermago y Belíade incorporan sus poderes no humanos autorizados. Una clase completa por cuenta, sin popup inicial; recibos y textos personalizados conservados. Marcos auditados, originales y prompts archivados. Migración aditiva probada localmente, pendiente en BD alojada. [Arte y reglas](brand/event-cosmetics/choose-your-main/README.md).
@@ -707,6 +709,17 @@ Patrón: todo ajuste que cambia la trayectoria de la búsqueda favorece una fami
 - [ ] **Las dos familias a propósito**: guardar aparte la mejor build con trofeos y la mejor de varios sets (archivo por familia) y templar ambas, sin quitarle esfuerzo a ninguna.
 - [ ] **Medir velocidad limpia** (misma máquina, sin otra carga) de cada candidato: el tiempo no puede subir.
 - [ ] Cuando un candidato pase las 20 semillas y la nube: actualizar los baselines quick y full (`--update`) y publicar `forge-next` en su propia versión.
+
+#### M192 — La Forjadora arranca antes con Dracorunas
+
+Pedido del usuario (2026-12-17). Con Dracorunas, La Forjadora se quedaba quieta en «Preparando cada pieza que las Dracorunas pueden forjar…» antes de buscar: unos **20 s en un iPhone 15 Pro**. Medido en PC por worker: 4 141 objetos pasaban a ~21 190 (22–26 MB; 41 MB con pro-exo), **5–8 s** de expansión en TypeScript (20 s con pro-exo) más ~1,2 s de carga en el motor, y cada uno de los 4 workers repetía todo a la vez.
+
+- [x] **Expansión más rápida, mismo resultado** (0.4.53). Una runa sobre un objeto ya convertido se calcula desde la única línea que sube (`quickRune`), sin convertir el objeto otra vez; las conversiones sin línea de origen se saltan antes de probarlas. Armas, líneas negativas y en cero incluidas; el Ébano sobre características sigue por la conversión completa. Verificado: catálogo idéntico en los 70 encargos del bench (301 s → 70 s en total, ~1,1 s por encargo empaquetado como en el navegador) y un test que compara el atajo contra la conversión completa en más de 5 000 casos.
+- [x] **Una sola expansión** (0.4.53). El primer worker expande y manda el catálogo como JSON; los demás lo parsean en paralelo. La página guarda la última y forjar el mismo encargo otra vez (mismos datos, encargo, base y Dracorunas preparadas) la reusa sin expandir.
+- [x] **Avance visible** (0.4.53). La barra y el título muestran el porcentaje de la preparación y el registro cuántas piezas quedaron listas.
+- [ ] **No crear variantes inútiles**: ~65 % de las variantes no suben ninguna stat del encargo (pvm aire mono: 11 100 de 17 046). Prueba: 21 187 → 8 221 objetos y 5,9 → 3,5 s antes del punto 1. Cambia lo que recibe el motor: exige el bench (M190) y la regla «nunca baja».
+- [ ] **Modo daño**: la relevancia solo mira las stats con mínimo (PA, PM, alcance, vida), así que no ofrece runas de transcendencia de característica o daño elemental en las variantes. Corregirlo encarece esa expansión (dmg aire 1,8 → 7,8 s antes del punto 1); va con el bench.
+- [ ] **Expansión en el motor Rust**: lo más rápido y sin pasar 20–40 MB de JSON al motor; trabajo grande, en `forge-next` o en su propia versión.
 
 ### Social / Supabase — usar el resto de las tablas ya existentes
 Orden recomendado (impacto/esfuerzo, de mayor a menor). M50-M52 ya hechos — ver Completados.
