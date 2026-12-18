@@ -12,6 +12,17 @@ type State = {
   userId: string | null | undefined; events: CosmeticEvent[]; inventory: OwnedCosmetic[]
   loading: boolean; failed: boolean; loadedAt: number; refresh: (userId: string | null, force?: boolean) => Promise<void>
 }
+// The custom frames other players wear come from the catalog. Signed-in
+// visitors get it with their events; anonymous ones load it here, once, the
+// first time such a frame is drawn.
+let catalogRequest: Promise<void> | null = null
+export function ensureCosmeticCatalog(): void {
+  if (catalogRequest || useCosmeticAssets.getState().items.length) return
+  catalogRequest = fetchCosmeticCatalog()
+    .then(items => { if (!useCosmeticAssets.getState().items.length) useCosmeticAssets.setState({ items }) })
+    .catch(() => { catalogRequest = null })
+}
+
 export const useCosmeticsStore = create<State>((set, get) => ({
   userId: undefined, events: [], inventory: [], loading: false, failed: false, loadedAt: 0,
   refresh: async (userId, force = false) => {

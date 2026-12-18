@@ -5,7 +5,7 @@ import stylesheet from './index.css?url'
 import { Toaster } from './components/Toaster.tsx'
 import { UpdateBanner } from './components/UpdateBanner.tsx'
 import { ConsentGate } from './features/auth/ConsentGate.tsx'
-import { useAuthStore } from './store/authStore.ts'
+import { useAuthStore, mayHaveSession } from './store/authStore.ts'
 import { langFromPath, langPathRootSegment } from './i18n/langPath.ts'
 import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
 import { BRAND } from './data/brand.ts'
@@ -216,7 +216,13 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App() {
   useEffect(() => {
-    useAuthStore.getState().init()
+    // Anonymous visitors don't download the auth client on page load; it
+    // loads when they sign in or open a page that reads cloud data.
+    let storageKeys: string[] = []
+    try { storageKeys = Object.keys(localStorage) } catch { /* storage blocked: treat as signed out */ }
+    const auth = useAuthStore.getState()
+    if (mayHaveSession(storageKeys, location)) auth.init()
+    else auth.deferInit()
     // Prerendered buttons are on screen before React handles their clicks;
     // the end-to-end tests wait for this before interacting.
     document.documentElement.dataset.hydrated = ''

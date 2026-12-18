@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Session } from '@supabase/supabase-js'
-import { getSupabase } from '@/lib/supabase.ts'
+import { getSupabase, onSupabaseReady } from '@/lib/supabase.ts'
 import { legalAcceptance, LEGAL_DOCS, type LegalDoc } from '@/features/auth/legal.ts'
 import { USERNAME_RE } from '@/features/auth/authRules.ts'
 import { isClassAvatarUrl } from '@/features/account/classAvatars.ts'
@@ -50,6 +50,9 @@ type AuthState = {
   passwordRecovery: boolean
 
   init:                 () => void
+  /** Signed out until something loads the Supabase client (signing in, a
+   * page reading cloud data), then the same as init(). */
+  deferInit:            () => void
   signUp:               (email: string, password: string, username: string, captchaToken: string) => Promise<{ error: string | null }>
   /** Records the signed-in user's acceptance of the current version of each document. */
   acceptLegal:          (docs: LegalDoc[]) => Promise<{ error: string | null }>
@@ -179,6 +182,16 @@ async function bumpLoginStreak(userId: string): Promise<{ current: number; best:
 const AUTH_ERROR_PARAMS = ['error', 'error_code', 'error_description']
 const AUTH_HASH_PARAMS = [...AUTH_ERROR_PARAMS, 'access_token', 'refresh_token', 'provider_token', 'provider_refresh_token', 'expires_at', 'expires_in', 'token_type', 'type', 'sb']
 
+/** True when this visit may have a session: one stored by auth-js
+ * (sb-<project>-auth-token), or an OAuth, confirmation or recovery link
+ * returning to the page. Without either, the ~230 kB client can wait. */
+export function mayHaveSession(storageKeys: string[], { search, hash }: Pick<Location, 'search' | 'hash'>): boolean {
+  if (storageKeys.some(key => /^sb-.+-auth-token$/.test(key))) return true
+  const query = new URLSearchParams(search)
+  const fragment = new URLSearchParams(hash.slice(1))
+  return query.has('code') || AUTH_ERROR_PARAMS.some(key => query.has(key) || fragment.has(key)) || fragment.has('access_token')
+}
+
 /** Where Google sends the player back: this page, without a previous attempt's error or the hash. */
 export function authReturnUrl({ origin, pathname, search }: Pick<Location, 'origin' | 'pathname' | 'search'>): string {
   const params = new URLSearchParams(search)
@@ -275,6 +288,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       clearTimeout(deadline)
       set({ session: null, profile: null, loading: false, initialized: false })
     })
+  },
+
+  deferInit: () => {
+    if (get().initialized) return
+    set({ session: null, profile: null, loading: false })
+    onSupabaseReady(() => get().init())
   },
 
   signUp: async (email, password, username, captchaToken) => {

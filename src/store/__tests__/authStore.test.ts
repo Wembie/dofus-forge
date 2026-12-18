@@ -4,9 +4,10 @@ import { CLASS_AVATARS } from '@/features/account/classAvatars.ts'
 import { PROFILE_BANNERS } from '@/features/account/profileBanners.ts'
 
 const getSupabase = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/supabase.ts', () => ({ getSupabase }))
+const onSupabaseReady = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/supabase.ts', () => ({ getSupabase, onSupabaseReady }))
 
-import { useAuthStore, shrinkAvatar, AUTH_DEADLINE_MS, authReturnUrl, withoutAuthLeftovers } from '../authStore.ts'
+import { useAuthStore, shrinkAvatar, AUTH_DEADLINE_MS, authReturnUrl, withoutAuthLeftovers, mayHaveSession } from '../authStore.ts'
 
 describe('authStore.init', () => {
   it('stops loading (signed out) when supabase-js fails to load, and allows a retry', async () => {
@@ -330,5 +331,36 @@ describe('OAuth return address', () => {
     expect(withoutAuthLeftovers('https://dofusforge.com/es/u/brasa#streak')).toBeNull()
     expect(withoutAuthLeftovers('https://dofusforge.com/es/account?tab=cosmetics#appearance')).toBeNull()
     expect(withoutAuthLeftovers('https://dofusforge.com/')).toBeNull()
+  })
+})
+
+describe('deferred auth start', () => {
+  const at = (search = '', hash = '') => ({ search, hash })
+
+  it('loads the client only when the visit may carry a session', () => {
+    expect(mayHaveSession([], at())).toBe(false)
+    expect(mayHaveSession(['dofus-forge-lang', 'df:streak-bumped:x'], at('?b=v1:abc'))).toBe(false)
+    expect(mayHaveSession(['sb-abcdefgh-auth-token'], at())).toBe(true)
+    expect(mayHaveSession([], at('?code=123'))).toBe(true)
+    expect(mayHaveSession([], at('?error=access_denied'))).toBe(true)
+    expect(mayHaveSession([], at('', '#access_token=t&type=recovery'))).toBe(true)
+    expect(mayHaveSession([], at('', '#error_description=expired'))).toBe(true)
+    expect(mayHaveSession([], at('', '#streak'))).toBe(false)
+  })
+
+  it('shows a signed-out header at once and starts auth when the client loads', () => {
+    getSupabase.mockClear()
+    onSupabaseReady.mockClear()
+    getSupabase.mockReturnValue(new Promise(() => {}))
+    useAuthStore.setState({ initialized: false, loading: true, session: null, profile: null })
+    useAuthStore.getState().deferInit()
+    expect(useAuthStore.getState().loading).toBe(false)
+    expect(useAuthStore.getState().initialized).toBe(false)
+    expect(getSupabase).not.toHaveBeenCalled()
+
+    const ready = onSupabaseReady.mock.calls[0][0] as () => void
+    ready()
+    expect(useAuthStore.getState().initialized).toBe(true)
+    expect(getSupabase).toHaveBeenCalledTimes(1)
   })
 })
