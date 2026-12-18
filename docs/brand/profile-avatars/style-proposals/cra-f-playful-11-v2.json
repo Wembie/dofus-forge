@@ -1,0 +1,54 @@
+{
+  "id": "cra-f-playful-11-v2",
+  "parentProposal": "cra-f-playful-11-v1",
+  "requestedOn": "2026-12-18",
+  "kind": "art-direction-preview-only",
+  "replaceActiveArtwork": false,
+  "classId": "cra",
+  "gender": "female",
+  "headSlot": 11,
+  "userDirection": "Gently tug usual top, playful/sexy attitude and a little upper-bust cleavage; preserve exact eleventh face",
+  "prompt": "Precise localized EDIT of IMAGE 1, the existing ADULT FEMALE CRA (mid-twenties) ink-and-watercolor portrait. Create a separate second proposal. The user requests a playful, tastefully sexy fabric-tug gesture, with a little visible upper bust/cleavage while retaining the EXACT ELEVENTH FACE. IMAGE 2 verifies the exact game head eleven; IMAGE 3 references only the natural left-hand fabric-pinch gesture and playful confidence.\nLOCK THE ENTIRE HEAD AND FACE from image 1: same facial silhouette, proportions, knowing half-lidded green eyes, olive eye marking, three freckles on each cheek, nose, asymmetric closed-lip smile, pointed ears, orange fringe, long straight front locks, spiky high ponytail, triangular olive headpiece and gold edging. Do not redraw a different face, hair or expression; retain these parts as close to unchanged as possible. Keep her adult appearance.\nLOCAL CHANGE: bend her anatomical LEFT forearm (the arm on IMAGE-RIGHT) naturally upward from its existing elbow. Her usual BROWN-GLOVED left hand delicately PINCHES the gold-trimmed upper edge of her olive sweetheart top near the image-right side of the central neckline between thumb and index. Gently pull the cloth slightly OUTWARD and a little DOWN, producing a small believable fold/tension in the fabric. The gesture should read as cheeky and teasing, revealing just a modest amount of upper-bust contour/cleavage, while the top remains securely on and covers nipples and areolas. Keep the usual olive/gold game costume, the SAME bust size and natural proportions; do not add lingerie, transparent cloth, exposed nipples, or enlarge anatomy. The other arm remains down as before.\nHAND: match the believable left-hand pinch/forearm relationship in image 3, translated to Cra brown leather glove. One connected left shoulder/elbow/forearm/wrist. Index and ONE naturally opposed thumb make contact with the cloth edge; middle, ring and little fingers curl softly below with THREE separate readable contours and plausible finger roots. FIVE total digits. No floating finger, detached thumb, two thumbs, broken wrist, reversed palm or rigid square fingers. Glove pinches real cloth: no gap between fingertips and the garment. Do not duplicate the chest or shoulder to accommodate the arm.\nPRESERVE EVERYTHING ELSE: same torso angle, raised shoulder, quiver, exact outfit colors, original bust framing, olive watercolor wash, warm ivory paper texture, expressive brush-pen linework and square opaque canvas. Head and upper torso stay the same size. No text, watermark, frame, circle, other character or extra props. Keep the illustration original and recognizably Cra eleven rather than copying Masqueraider body/costume.\nANATOMY REVIEW CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; resolve the perspective through an enlarged individual crop. Preserve the original as an archive, but correct confirmed defects before using the active asset. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. A thumb wrapping behind a cylindrical prop must not create two disconnected skin protrusions that read as a sixth finger. Prefer an unambiguous single visible thumb and four traceable long fingers; do not excuse an apparent extra digit by assuming two disconnected bumps are the same thumb. For folded-finger pinches, trace all three remaining fingers independently alongside index and thumb. Determine anatomical left/right from the shoulder-elbow-forearm chain BEFORE checking digit count. Then verify the thumb mound, index side, folded fingers and palm-versus-back orientation match that same hand; five digits alone do not prove correct laterality. When rebuilding a palm-facing V, compare with an actual hand of the required side. Never mirror the full portrait or swap forearms to disguise an inverted hand. Inspect the WHOLE gesture from elbow through forearm and wrist before accepting an isolated hand. Correct left/right digit arrangement is not enough if the wrist reads as twisted. Preserve the requested dorsal-versus-palmar orientation: male Sacrier head 11 uses BACK OF HAND outward, palm toward own chest, relaxed V, with no forced palm-facing thumb pad.",
+  "references": [
+    {
+      "role": "EDIT TARGET: adult Cra style proposal v1; preserve entire face/head eleven, expression, hair, outfit, ink/watercolor medium and bust framing; edit only one hand/forearm and local cloth tension",
+      "path": "temp/profile-avatars/look-11/style-proposals/cra-f-playful-11-v1.png",
+      "sha256": "1958eb5891f0c6760577adf2a37cf92cc3a21662045d6dbf8eddfe3a3e4298d7"
+    },
+    {
+      "role": "Exact actual game female Cra ELEVENTH face/hairstyle and usual outfit; identity authority, not a different head",
+      "path": "temp/profile-avatars/look-11/references/cra-look-11-f-identity.png",
+      "sha256": "8c51a3e5041b600730788c66ba8fc134420a0e32dab9a034b4a74a581039a3e3"
+    },
+    {
+      "role": "Approved adult female Masqueraider eleven: reference ONLY for the natural LEFT-hand thumb/index fabric pinch and confident playful attitude; never transfer mask, head or costume",
+      "path": "temp/profile-avatars/masters/v1/masqueraider-look-11-f.png",
+      "sha256": "2d4b2f2179416975c62f484d1cc006535c7256e1e6f525c20a039d29fe58bda4"
+    }
+  ],
+  "activeManifestSha256Before": "b27ea16e3f270bd74b0cb76bf6cdaada37001c763f4b36400a2e1d360f34a3b1",
+  "activeCraSha256Before": "5132e142ca930b9835ac4ce16521956aea6dbedc1e00627bfb57a3cd44f8f8eb",
+  "previousProposalSha256Before": "5c43d4ad3eb6af3b675ba05c57ee9c879a0c25e5dc3957ab5200fb9e4698af2d",
+  "native": "temp/profile-avatars/look-11/style-proposals/cra-f-playful-11-v2.png",
+  "nativeSha256": "4022f45ea74fd7f8a1461337029c20a994546c01f4253a3240e54781e9f26535",
+  "nativeSize": [
+    1254,
+    1254
+  ],
+  "asset": "public/review/profile-art/cra-f-playful-11-v2.webp",
+  "sha256": "11d96ced937cdf56d55facb67957a0ae114d0c8abece7e21cec631949a82b011",
+  "reviewProofs": {
+    "circular": "docs/brand/profile-avatars/style-proposals/cra-f-playful-11-v2-circular.webp",
+    "hand-detail": "docs/brand/profile-avatars/style-proposals/cra-f-playful-11-v2-hand-detail.webp",
+    "face-comparison": "docs/brand/profile-avatars/style-proposals/cra-f-playful-11-v2-face-comparison.webp"
+  },
+  "selection": "proposal-only-awaiting-user-choice",
+  "review": {
+    "nativeInspected": true,
+    "enlargedHandInspected": true,
+    "faceComparedWithParent": true,
+    "circular150and48Inspected": true,
+    "gameHeadElevenInspected": true,
+    "note": "Adult Cra retains the same eleventh-head triangular olive/gold headpiece, orange ponytail/fringe/front locks, green eyes and eye marking, six cheek freckles, pointed ears and knowing smile. Parent/new face crop comparison inspected; no change of game head. Anatomical left forearm rises from image-right elbow into one brown glove; index and opposed thumb pinch the actual gold cloth edge, with three separately folded long-finger contours. Thumb partly occluded behind the opaque trim; do not claim all hidden roots independently visible. Connected wrist and arm, one coherent front torso/chest, natural unchanged bust proportions. Slight outward/downward cloth tension opens modest upper-bust cleavage while the usual top stays in place. Native, exact grip/cloth crop and 150/48 circles inspected. Both previous proposal and active registered artwork remain unchanged; user aesthetic choice pending."
+  }
+}
