@@ -10,6 +10,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.54', date: '2026-12-17', notes: [
+    "Corrected the eleventh-face hands for male Eliotrope, male Ouginak and female Forgelance, the rear hairstyles for female Eliotrope and Steamer, and the male Iop eyes; the unrequested floating Eliotrope prop is removed. Original artwork and exact edit prompts are archived",
     'Pages no longer fail to start for some visitors and search engine crawlers: a hidden link that Cloudflare adds for unverified bots clashed with the page\'s own first link and made the site rebuild itself from scratch',
     'Clearer search results in all four languages: the home, class guides, set pages, the sets list and the guides have new titles and descriptions that fit in Google\'s snippet, and set pages summarise their three main bonuses',
     'Class guide headings now read "Feca build Strength" (and the equivalent in each language) instead of running the class and element together',

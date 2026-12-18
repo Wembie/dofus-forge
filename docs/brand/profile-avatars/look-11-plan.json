@@ -3,7 +3,7 @@
   "headSlot": 11,
   "targetPortraits": 38,
   "excludedCompletedClass": "bellaphone",
-  "selectionPolicy": "Keep first generation, record individual native and circular observations, edit only specific images requested by user.",
+  "selectionPolicy": "Archive the FIRST generation and its exact prompt. Inspect each native portrait, enlarged ambiguous hands and 150/48px circles before catalog activation. A confirmed missing/extra digit, malformed limb or clear reference mismatch requires a targeted correction and another inspection; do not publish it as merely pending user review. Preserve the established bust distance and existing user selections. User review chooses aesthetics; it does not replace the technical anatomy check.",
   "sourceClientVersion": "3.8.4.9",
   "items": [
     {
@@ -76,7 +76,7 @@
       "gender": "male",
       "headId": 346,
       "headSkin": 5174,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "eliotrope-look-11-f",
@@ -84,7 +84,7 @@
       "gender": "female",
       "headId": 351,
       "headSkin": 5182,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "feca-look-11-m",
@@ -116,7 +116,7 @@
       "gender": "female",
       "headId": 461,
       "headSkin": 5406,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "forgelance-look-11-m",
@@ -132,7 +132,7 @@
       "gender": "female",
       "headId": 560,
       "headSkin": 5512,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "huppermage-look-11-m",
@@ -156,7 +156,7 @@
       "gender": "male",
       "headId": 315,
       "headSkin": 5230,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "iop-look-11-f",
@@ -204,7 +204,7 @@
       "gender": "male",
       "headId": 596,
       "headSkin": 5532,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "ouginak-look-11-f",
@@ -310,5 +310,6 @@
       "headSkin": 5434,
       "status": "generated-and-inspected"
     }
-  ]
+  ],
+  "qualityReviewDate": "2026-12-18"
 }

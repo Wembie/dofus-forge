@@ -15,15 +15,32 @@ Colección original de fan art de las 20 clases de Dofus, basada en los modelos 
 
 ![Rostro 11 en recorte circular](look-11-circular-preview.webp)
 
-Se conserva la **primera generación** de cada imagen para tu elección. Los originales son cuadrados y opacos; el círculo se aplica en la interfaz. [Plan y seguimiento](look-11-plan.json), [prompts exactos y procedencia](manifest.json) y [observaciones individuales](look-11-review.json). Herramienta integrada `image_gen`; PNG nativos en `temp/profile-avatars/masters/v1/`, WebP de 512 px en `public/avatars/classes/v1/`.
+Se archiva la **primera generación** de cada imagen, junto con su prompt exacto. Un defecto confirmado se corrige y vuelve a inspeccionar antes de mantener el retrato en el catálogo activo; conservar el original no significa publicar el fallo. Los originales son cuadrados y opacos; el círculo se aplica en la interfaz. [Plan y seguimiento](look-11-plan.json), [procedencia e historial de edición](manifest.json) y [revisión individual](look-11-review.json). Herramienta integrada `image_gen`; PNG iniciales inmutables en `temp/profile-avatars/masters/v1/`, correcciones en `temp/profile-avatars/look-11/corrections/` y WebP activos de 512 px en `public/avatars/classes/v1/`.
 
-La inspección nativa y circular registra dudas, sin dar por aprobada toda la anatomía. Entre las observaciones pendientes: tres dedos largos legibles en una mano del Selotrop hombre, la mano cruzada del Uginak hombre y el agarre de la Forjalanza; el detalle ampliado del Hipermago hombre permite distinguir sus cuatro dedos largos sobre el brazo. Varias manos plegadas tienen el pulgar o un dedo poco distinguible. La Selotrop añade un elemento flotante no solicitado, el pelo de la Steamer es más largo que la referencia, y varias puntas quedan próximas al borde. Consulta las notas por imagen antes de elegir correcciones; ninguna se regenera automáticamente.
+**Correcciones del 18 de diciembre, dentro de 0.4.54:**
+
+| Retrato del rostro 11 | Cambio inspeccionado |
+| --- | --- |
+| Selotrop hombre | Cuatro dedos largos en cada mano cruzada; pulgares detrás de los brazos. |
+| Uginak hombre | Cuatro dedos largos con cuatro garras por mano cruzada, conservando el pelaje. |
+| Forjalanza mujer | Cuatro dedos largos y un único pulgar en el agarre de la taza. |
+| Selotrop mujer | Pelo posterior corto acorde al modelo y retirada del objeto flotante no solicitado; gesto de silencio conservado. |
+| Steamer mujer | Pelo posterior acortado hasta la nuca; rizos delanteros, gafas y agarre conservados. |
+| Yopuka hombre | Interiores de ambos ojos blancos sin pupilas; marcas faciales y expresión conservadas. |
+
+Cada corrección se comprobó en tamaño nativo, en el detalle exacto ampliado y en círculos de 150/48 px. Los seis WebP iniciales están en [archive](archive/); `originalGeneration`, `correctionHistory` y `reviewHistory` guardan originales, prompts exactos, intentos y notas anteriores. Los retoques fallidos del ojo del Yopuka también se archivan, sin seleccionarlos.
+
+La segunda inspección distingue cuatro dedos largos de un pulgar naturalmente oculto: no fuerza cinco siluetas visibles en el dorso de una mano. Se aclararon las manos plegadas del Zurcarák, Hipermaga, Pandawa y Sram, y las del Hipermago, Uginak mujer y Sacrógrito. Las raíces ocultas no se certifican como visibles. Quedan observaciones de encuadre: algunas puntas de pelo, orejas o sombreros tienen poco margen y el círculo recorta extremos; no se cambia automáticamente la distancia del retrato. La punta del pelo de la Ocra sí conserva margen dentro del cuadrado, corrigiendo la nota anterior. El Steamer hombre tiene manos parcialmente fuera del encuadre inferior, por lo que no se certifican sus dedos completos. Estas notas no equivalen a un defecto confirmado de tres dedos.
+
+Esta revisión cubre el rostro 11 y las observaciones registradas de esa tanda; no certifica de nuevo los 400 retratos históricos. Las observaciones anteriores de los rostros 9 y 10 siguen documentadas en sus secciones.
 
 El cliente actual añade 38 rostros posteriores y 38 trajes alternativos al inventario, conservando todos los ids y el orden histórico. Total: **438/658 rostros producidos, 220 pendientes; 0/76 trajes alternativos**. Los 400 archivos y registros anteriores permanecen idénticos.
 
 Novedades muestra los 38 del rostro 11. Al elegir Belíade se oculta el rostro inexistente y se restablece el filtro si estaba en 11; los diez anteriores siguen disponibles. Aplicar [la migración aditiva](../../../supabase/migrations/20261217010000_profile_eleventh_heads_and_locations.sql) antes del despliegue; añade solo 38 rutas de retrato y veinte de banner, con repetición segura y sin cambiar perfiles ni permisos. SQL alojado no ejecutado.
 
 Validación de la entrega: **1.121 pruebas** correctas, TypeScript y ESLint sin errores; compilación de producción en copia aislada sin avisos de Vite. **363 aserciones SQL** locales correctas, más actualización desde 400/68 y repetición de la migración conservando perfiles, filas históricas, políticas y permisos. Navegador: carga y zoom de los 38 retratos y veinte banners, filtros, retorno a Belíade, aplicación explícita y anchos de 320/390 px sin desbordamiento ni errores de página. Auditoría de hashes y registros históricos correcta. Estas comprobaciones no sustituyen la elección visual del usuario.
+
+Verificación posterior de las seis correcciones (2026-12-18): **59 pruebas** del catálogo, selector y cuenta correctas; compilación aislada de **0.4.54** correcta y sin avisos de Vite. Repetidas carga y ampliación de los 38 retratos y veinte banners, filtros y móvil. Auditoría: solo cambian seis WebP activos; los otros 432, los originales archivados y los veinte banners conservan sus hashes. Los tests de código no certifican anatomía: las seis imágenes tienen además inspección manual nativa, del detalle exacto y circular.
 
 ## Rostro 10 — Forge 0.4.52 — 2026-12-14
 
@@ -228,7 +245,7 @@ Los originales PNG están en `temp/profile-avatars/masters/v1/`. La web usa WebP
 1. Ejecutar `python scripts/extract-avatar-looks.py --export-head <posición>` con el cliente del juego instalado. Exporta referencias locales y actualiza el inventario sin cambiar los modelos usados por el planificador.
 2. Renderizar el rostro seleccionado desde dos ángulos con el renderer existente; observar sus diferencias. Algunos rostros cambian la máscara o eliminan la capucha/sombrero.
 3. Revisar las poses existentes, elegir una nueva y generar una ilustración por sexo usando el retrato aprobado como referencia de técnica y los renders como referencia de identidad.
-4. Revisar manos, silueta, rasgos del modelo y recorte circular pequeño. Guardar PNG, WebP y cada prompt exacto en el manifiesto; mantener las imágenes aprobadas anteriores.
+4. Inspeccionar individualmente el PNG nativo, cada mano ampliada y el recorte circular pequeño. Archivar siempre el primer original y su prompt. Corregir y reinspeccionar cualquier defecto anatómico o de fidelidad confirmado antes de activar el WebP; conservar todos los intentos y prompts exactos. No confundir una oclusión natural con un dedo ausente ni publicar un fallo confirmado como pendiente de elección.
 5. Ejecutar `node scripts/sync-avatar-progress.mjs`. Solo tacha retratos con archivo, hash y prompt verificados. Los demás quedan pendientes.
 6. Registrar únicamente los retratos terminados en el selector y en una migración aditiva de `profile_avatar_catalog`, reflejada en `schema.sql`. Los prompts y el progreso viven en el repositorio; la base de datos solo autoriza rutas públicas exactas.
 
