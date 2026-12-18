@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.54', date: '2026-12-17', notes: [
+    'Pages no longer fail to start for some visitors and search engine crawlers: a hidden link that Cloudflare adds for unverified bots clashed with the page\'s own first link and made the site rebuild itself from scratch',
+  ] },
   { version: '0.4.53', date: '2026-12-17', notes: [
     'The Forger starts much sooner with Dracorunes on: preparing every forged piece is about 4 times faster, runs once instead of once per thread and shows its progress. Forging the same order again skips it',
   ] },

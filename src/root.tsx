@@ -241,8 +241,11 @@ export function Layout({ children }: { children: ReactNode }) {
         <link rel="preload" as="font" type="font/woff2" href="/fonts/sourcesans3/SourceSans3-v04.woff2" crossOrigin="anonymous" />
         <Links />
       </head>
+      {/* No element of ours before the page: Cloudflare's AI Labyrinth puts a
+          hidden <a> first in <body> for unverified bots, and React only skips it
+          while the first child it expects is not an <a> too (the page's skip
+          link lives in SiteHeader). */}
       <body>
-        <a href="#main-content" className="skip-link">Skip to main content</a>
         {children}
         {/* New pages open at the top; back/forward returns to where the reader was. */}
         <ScrollRestoration />
