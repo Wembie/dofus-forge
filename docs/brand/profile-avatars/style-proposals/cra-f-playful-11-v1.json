@@ -1,0 +1,46 @@
+{
+  "id": "cra-f-playful-11-v1",
+  "requestedOn": "2026-12-18",
+  "kind": "art-direction-preview-only",
+  "replaceActiveArtwork": false,
+  "headSlot": 11,
+  "classId": "cra",
+  "gender": "female",
+  "userDirection": "Preview adult Cra with the playful/coquettish attitude of female Masqueraider 11; preserve all current women",
+  "prompt": "Create ONE alternative fan-art profile portrait of the ADULT FEMALE CRA ARCHER, mid-twenties, from IMAGE 1. IMAGE 2 is ONLY the approved playful attitude and illustration-craft reference, and IMAGE 3 is the exact game identity/outfit authority. The user wants to SEE how Cra would look with that cheeky, confident, subtly flirtatious Masqueraider attitude. Make this a separate proposed illustration, NOT a mask swap or another class. SAME established Forge ink-and-watercolor technique: expressive brush-pen contours with varied line weight, intentional hand-painted olive/ochre washes, warm ivory watercolor-paper grain, clear coherent shapes, selective soft shadows. No glossy 3D/rendered skin, smooth airbrush or generic anime poster finish.\nIDENTITY: exact orange spiky high ponytail, small angular olive triangular headpiece with gold edging, swept jagged orange fringe and long straight front locks, pointed ears, emerald eyes, three freckles on each cheek and broad olive eye marking. Preserve the usual olive strapless sweetheart top with gold trim, gold waist accent, brown/gold bracers and quiver with pale ochre arrow fletching. Keep the actual game outfit and natural adult proportions from images 1 and 3; convey charm through expression and body language rather than changing the outfit or enlarging anatomy.\nEXPRESSION AND NEW POSE: a self-assured archer giving the viewer a knowing sidelong look, gently half-lidded green eyes, one eyebrow subtly raised and a mischievous asymmetric closed-lip smile. Upright THREE-QUARTER FRONT torso with the nearer shoulder gently raised; head turns back toward the viewer and tilts slightly opposite that shoulder. Both arms rest naturally down along her sides, continuing out of the established bust crop; no hand over chest and no hand pulling clothes. Keep the chest-facing front torso clear: this is not an over-the-shoulder back shot. The result should feel lively, charming and unmistakably Cra, with her own attitude rather than copying the Masqueraider pose.\nFRAMING: full square opaque illustration with the same head-and-upper-torso distance as the existing collection; torso continues naturally into the lower rectangular crop. Keep the whole triangular headpiece and ponytail silhouette inside the square with a modest paper margin, and the face readable in a centered circular profile crop. No baked-in circle, frame, border, vignette, lettering, watermark, extra magical props or other characters. Exactly two continuous arms and one coherent clothed torso; one chest and two normal shoulders. No extra folds that resemble another torso or breast. The figure must look adult and stay faithful to the selected eleventh face/hairstyle.\nANATOMY REVIEW CHECKLIST: Trace exactly two continuous arms from one pair of shoulders to two wrists and hands; overlapping forearms must not imply extra limbs. Inspect shoulder/back skin strips and every sleeve cuff: a narrow extra limb behind a shoulder or a second cuff can suggest a third arm even when the hands are correct. For a user-marked defect, inspect and correct that exact region while retaining their selected reference and gesture. Check handedness and thumb position. Human hands have four fingers plus one thumb; make all five digits readable when the pose exposes the whole hand. Inspect each finger root and natural gripping contact, especially behind props: never add a detached, superimposed or excessively hooked thumb to force a five-digit count. Keep animal hands furry with their real claws and game species. Respect naturally occluded digits. Check one coherent clothed ribcage and torso, with no duplicate shoulder, torso or chest-shaped folds. Inspect the large artwork and the small circular crop separately. Preserve the real selected game head and usual outfit while correcting anatomy. For edits, keep the original generation prompt and immutable source PNG, save the exact edit prompt and reference roles/hashes, then update both native PNG and WebP. When digit count is ambiguous, inspect an enlarged hand crop and trace each finger root. Do not infer a missing finger from a crease. In a fully exposed grip, distinguish four fingers and one thumb; resolve the perspective through an enlarged individual crop. Preserve the original as an archive, but correct confirmed defects before using the active asset. For an over-the-shoulder pose, identify which visible surface is the back. Rear cloth must follow the scapula and side ribcage without breast-shaped cups, underbust seams or a second front chest. Inspect actual rear game angles when available, and correct the marked geometry rather than hiding it behind extra hair or clothing. For crossed hands resting on an opposite upper arm, expose FOUR distinct long fingers when that perspective calls for them; a thumb, fold or knuckle does not replace a missing long finger. Follow each shoulder through its own elbow, sleeve, gauntlet, wrist and hand. For a cylindrical cup grip, verify four actual long finger roots around the cup instead of assuming the fourth is hidden; keep the single opposing thumb naturally behind the cup and never add a wrist-level extra thumb. A thumb wrapping behind a cylindrical prop must not create two disconnected skin protrusions that read as a sixth finger. Prefer an unambiguous single visible thumb and four traceable long fingers; do not excuse an apparent extra digit by assuming two disconnected bumps are the same thumb. For folded-finger pinches, trace all three remaining fingers independently alongside index and thumb. Determine anatomical left/right from the shoulder-elbow-forearm chain BEFORE checking digit count. Then verify the thumb mound, index side, folded fingers and palm-versus-back orientation match that same hand; five digits alone do not prove correct laterality. When rebuilding a palm-facing V, compare with an actual hand of the required side. Never mirror the full portrait or swap forearms to disguise an inverted hand. Inspect the WHOLE gesture from elbow through forearm and wrist before accepting an isolated hand. Correct left/right digit arrangement is not enough if the wrist reads as twisted. Preserve the requested dorsal-versus-palmar orientation: male Sacrier head 11 uses BACK OF HAND outward, palm toward own chest, relaxed V, with no forced palm-facing thumb pad.",
+  "references": [
+    {
+      "role": "Current Cra eleventh-head portrait: preserve exact identity, usual outfit, ink/watercolor medium and established bust scale; create an alternate pose/expression, not a replacement",
+      "path": "temp/profile-avatars/masters/v1/cra-look-11-f.png",
+      "sha256": "27874fd83be0c87e50d784e517b3f84fa6348252a81c9a1d2bfb17d61485fac3"
+    },
+    {
+      "role": "Approved female Masqueraider head eleven: reference for knowing sidelong eyes, playful confident attitude and illustration craft ONLY; never transfer its mask, hair or costume",
+      "path": "temp/profile-avatars/masters/v1/masqueraider-look-11-f.png",
+      "sha256": "2d4b2f2179416975c62f484d1cc006535c7256e1e6f525c20a039d29fe58bda4"
+    },
+    {
+      "role": "Actual game Cra eleventh head and usual outfit, exact identity and costume authority",
+      "path": "temp/profile-avatars/look-11/references/cra-look-11-f-identity.png",
+      "sha256": "8c51a3e5041b600730788c66ba8fc134420a0e32dab9a034b4a74a581039a3e3"
+    }
+  ],
+  "activeManifestSha256Before": "b27ea16e3f270bd74b0cb76bf6cdaada37001c763f4b36400a2e1d360f34a3b1",
+  "activeCraSha256Before": "5132e142ca930b9835ac4ce16521956aea6dbedc1e00627bfb57a3cd44f8f8eb",
+  "native": "temp/profile-avatars/look-11/style-proposals/cra-f-playful-11-v1.png",
+  "nativeSha256": "1958eb5891f0c6760577adf2a37cf92cc3a21662045d6dbf8eddfe3a3e4298d7",
+  "nativeSize": [
+    1254,
+    1254
+  ],
+  "asset": "public/review/profile-art/cra-f-playful-11-v1.webp",
+  "sha256": "5c43d4ad3eb6af3b675ba05c57ee9c879a0c25e5dc3957ab5200fb9e4698af2d",
+  "circularProof": "docs/brand/profile-avatars/style-proposals/cra-f-playful-11-v1-circular.webp",
+  "selection": "proposal-only-awaiting-user-choice",
+  "review": {
+    "nativeInspected": true,
+    "circular150and48Inspected": true,
+    "gameIdentityInspected": true,
+    "note": "Exact eleventh-head orange ponytail, gold-edged olive triangular headpiece, green eyes/marking, freckles, usual olive/gold sweetheart top and quiver retained. Playful half-lidded sidelong look, raised shoulder and asymmetric smile reflect approved Masqueraider attitude with a separate Cra pose. Two coherent lowered arms, one front-facing clothed torso and normal shoulder/chest geometry; no visible hands in this new bust composition. Full ponytail stays inside square with a tight top margin; centered circle trims outer hair tips naturally. Standard collection distance preserved. Aesthetic choice pending; current registered Cra and all active gallery records remain unchanged."
+  }
+}
