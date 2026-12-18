@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo, Suspense, useState, lazy } from 'react'
+import { useEffect, useRef, useMemo, Suspense, useState, useSyncExternalStore, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useLocation } from 'react-router'
 import { User, BarChart2, Undo2, Redo2, Wand2, Layers, UploadCloud, RefreshCw, Compass, FolderOpen, SunMoon, RotateCcw, Volume2, Settings, Info, BookOpen, ShieldCheck, Keyboard, Library, Sparkles, Share2 } from 'lucide-react'
@@ -10,6 +10,7 @@ import { toggleSound } from '@/lib/sound.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import { ClassPicker } from '@/features/class-picker/ClassPicker.tsx'
+import { HomeGuide } from '@/features/home/HomeGuide.tsx'
 import { CharacteristicsPanel } from '@/features/characteristics/CharacteristicsPanel.tsx'
 import { EquipmentGrid } from '@/features/equipment/EquipmentGrid.tsx'
 import { StatsPanel } from '@/features/stats-panel/StatsPanel.tsx'
@@ -47,6 +48,21 @@ const SetsCatalog     = lazy(() => import('@/features/equipment/SetsCatalog.tsx'
 const SharePanel      = lazy(() => import('@/features/share/SharePanel.tsx').then(m => ({ default: m.SharePanel })))
 const PublishModal    = lazy(() => import('@/features/publish/PublishModal.tsx').then(m => ({ default: m.PublishModal })))
 
+const DESKTOP_QUERY = '(min-width: 1024px)' // Tailwind lg
+
+function subscribeDesktop(onChange: () => void) {
+  const mq = window.matchMedia(DESKTOP_QUERY)
+  mq.addEventListener('change', onChange)
+  return () => mq.removeEventListener('change', onChange)
+}
+
+// null while prerendering and hydrating: the width is unknown there, so both
+// layouts stay in the HTML and CSS shows the right one. Once mounted, only the
+// visible layout is kept, so the page has one class picker, one equipment grid
+// and one copy of each heading.
+function useLayoutMode(): boolean | null {
+  return useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP_QUERY).matches, () => null)
+}
 
 // Isolated in its own component because its href has to encode the FULL
 // build state (so right-click/middle-click "open in new tab" carries the
@@ -59,10 +75,12 @@ function BrandLink({ onReset }: { onReset: () => void }) {
   const { t, i18n } = useTranslation()
   const buildState  = useBuildStore(s => s)
   const brandHref   = useMemo(() => {
-    const encoded  = encodeBuild(buildState)
     const lang     = i18n.language.slice(0, 2)
-    const langPath = langPathRootSegment(lang)
-    return `${import.meta.env.BASE_URL}${langPath}?b=${encoded}`
+    const langPath = `${import.meta.env.BASE_URL}${langPathRootSegment(lang)}`
+    // Same rule as useBuildUrl: no class means nothing worth carrying, so the
+    // prerendered home links to its clean URL instead of an empty ?b= build.
+    if (!buildState.selectedClass) return langPath
+    return `${langPath}?b=${encodeBuild(buildState)}`
   }, [buildState, i18n.language])
 
   return (
@@ -88,6 +106,7 @@ function BuilderContent() {
   const navigate       = useNavigate()
   const routerLocation = useLocation()
   const hasClass  = useBuildStore(s => s.selectedClass !== null)
+  const isDesktop = useLayoutMode()
   // A build loaded from (or just published as) a cloud build re-publishes as
   // an update of that same row, so the button says so.
   const isPublished = useBuildStore(s => s.linkedBuildId !== null)
@@ -351,7 +370,7 @@ function BuilderContent() {
       {/* Main content */}
       <main id="main-content" className="px-4 py-6 pb-24 lg:pb-6">
         {/* Mobile: one view at a time (< lg), chosen in the bottom bar */}
-        <div className="lg:hidden space-y-4">
+        {isDesktop !== true && <div className="lg:hidden space-y-4">
           {activeTab === 'equipment' && (
             <>
               {!hasClass && <Frame><ClassPicker /></Frame>}
@@ -366,10 +385,10 @@ function BuilderContent() {
               <Frame><StatsPanel /></Frame>
             </aside>
           )}
-        </div>
+        </div>}
 
         {/* Desktop: equipment and stats side by side (lg+); the side follows Settings */}
-        <div className="hidden lg:grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        {isDesktop !== false && <div className="hidden lg:grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="flex flex-col gap-5" style={{ order: sidebarLeft ? 2 : 1, position: 'relative', zIndex: 2 }}>
             <section
               aria-label={t('equipment')}
@@ -396,7 +415,9 @@ function BuilderContent() {
               <Frame><ClassPicker /></Frame>
             )}
           </aside>
-        </div>
+        </div>}
+
+        <HomeGuide />
       </main>
 
       {/* Mobile bottom bar (< lg) */}

@@ -12,6 +12,7 @@ vi.mock('./api.ts', async original => ({ ...await original<typeof import('./api.
 const event: CosmeticEvent = { slug: 'community_drop', title: { es: 'Evento activo' }, state: 'active', serverNow: '2026-12-24T12:00:00Z', startsAt: '2026-12-24T00:00:00Z', endsAt: '2026-12-25T00:00:00Z', claimedAt: null, choices: {}, items: [{ id: 'frame_gold', kind: 'frame', appearanceSlug: null, assetPath: '/frames/v1/frame-gold.svg', owned: false, selectionMode: 'included' }] }
 beforeEach(() => {
   sessionStorage.clear()
+  fetchEvents.mockReset()
   fetchEvents.mockResolvedValue([event])
   useAuthStore.setState({ session: { user: { id: 'member' } } as never, loading: false })
   useCosmeticsStore.setState({ userId: undefined, events: [], inventory: [], loading: false, failed: false, loadedAt: 0 })
@@ -29,6 +30,14 @@ describe('site-wide cosmetic announcements', () => {
     expect(await screen.findByRole('dialog', { name: 'Evento activo' })).toBeTruthy()
     expect(screen.getByText('cosmetic_permanent_edition')).toBeTruthy()
     expect(screen.queryByText('cosmetic_drop_window')).toBeNull()
+  })
+  it('leaves anonymous visitors alone: no request, popup or header entry', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    show()
+    await act(async () => { await new Promise(r => setTimeout(r, 20)) })
+    expect(fetchEvents).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'cosmetic_open_drop' })).toBeNull()
   })
   it('automatically opens an active event on a build URL without visiting account', async () => {
     show()

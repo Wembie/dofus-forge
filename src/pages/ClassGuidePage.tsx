@@ -87,7 +87,9 @@ export function ClassGuidePage() {
       title={
         <span className="rd-class-title" data-element={own ?? undefined}>
           <img src={classInfo.imageUrl} alt="" />
-          {className}
+          {t('class_guide_heading', { class: className })}
+          {/* Invisible between flex items; keeps the text "Feca build Strength", not "FecaStrength". */}
+          {' '}
           <span className="rd-element">{t(own ? ELEMENT_STAT_KEY[own] : 'elem_neutral')}</span>
         </span>
       }

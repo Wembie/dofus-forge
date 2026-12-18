@@ -9,6 +9,21 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.54', date: '2026-12-17', notes: [
+    "Adjusted the eleventh male Sacrier V-sign orientation: the back of the hand faces outward and the palm faces his chest, keeping the wrist aligned with the forearm. Previous palm-facing versions and their exact prompts remain archived",
+    "Refined the eleventh-face Enutrof key pinch and both male Steamer hands. The female Forgelance thumb is now hidden behind the cup to match its perspective; all replaced artwork and exact edit prompts are preserved",
+    "Corrected the eleventh-face hands for male Eliotrope, male Ouginak and female Forgelance, the rear hairstyles for female Eliotrope and Steamer, and the male Iop eyes; the unrequested floating Eliotrope prop is removed. Original artwork and exact edit prompts are archived",
+    'Pages no longer fail to start for some visitors and search engine crawlers: a hidden link that Cloudflare adds for unverified bots clashed with the page\'s own first link and made the site rebuild itself from scratch',
+    'Clearer search results in all four languages: the home, class guides, set pages, the sets list and the guides have new titles and descriptions that fit in Google\'s snippet, and set pages summarise their three main bonuses',
+    'Class guide headings now read "Feca build Strength" (and the equivalent in each language) instead of running the class and element together',
+    'The planner page keeps a single class picker and equipment grid once it loads, so each section heading appears once; the logo links to the clean home address until you pick a class',
+    'The footer links to the same page in Español, English, Français and Português, so every language version can be reached with a plain link',
+    'Structured data now follows the page language: the home describes the app with its localized description and share image, and every page names itself, its language and the site it belongs to',
+    'Visitors without an account no longer download the sign-in library or check for cosmetic drops on every page: the planner and set pages load lighter. Drop popups and the gift button are for signed-in players; Events still lists every campaign, and claiming asks you to sign in',
+    "Thirty-eight new profile portraits add the eleventh face for 19 classes, male and female, bringing the gallery to 438. Bellaphone keeps its ten available faces; New highlights this batch",
+    "Twenty new location banners bring the landscape gallery to 88, with game-client references, individual compositions, zoom previews and labels in all four languages. Existing portraits, banners and saved choices stay unchanged",
+    'The home now explains what Dofus Forge is under the planner, with its features, links to all 20 class guides, the sets and the guides, and the frequently asked questions (previously only on About). In French it is introduced as a "stuffeur"',
+  ] },
   { version: '0.4.53', date: '2026-12-17', notes: [
     'The Forger starts much sooner with Dracorunes on: preparing every forged piece is about 4 times faster, runs once instead of once per thread and shows its progress. Forging the same order again skips it',
   ] },

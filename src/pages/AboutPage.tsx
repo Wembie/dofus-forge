@@ -34,16 +34,6 @@ export function AboutPage() {
     return () => { cancelled = true }
   }, [])
 
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ_NUMS.map(n => ({
-      '@type': 'Question',
-      name: t(`seo_faq_q${n}`),
-      acceptedAnswer: { '@type': 'Answer', text: t(`seo_faq_a${n}`) },
-    })),
-  }
-
   return (
     <Reading
       kicker={t('reading_kicker_about')}
@@ -118,7 +108,6 @@ export function AboutPage() {
         <GoLink to={`/${prefix}how-to-use`} primary>{t('about_cta_howto')}</GoLink>
         <GoLink to={`/${prefix}explore`}><Compass size={17} aria-hidden="true" />{t('about_cta_explore')}</GoLink>
       </Actions>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
     </Reading>
   )
 }

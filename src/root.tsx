@@ -5,9 +5,9 @@ import stylesheet from './index.css?url'
 import { Toaster } from './components/Toaster.tsx'
 import { UpdateBanner } from './components/UpdateBanner.tsx'
 import { ConsentGate } from './features/auth/ConsentGate.tsx'
-import { useAuthStore } from './store/authStore.ts'
+import { useAuthStore, mayHaveSession } from './store/authStore.ts'
 import { langFromPath, langPathRootSegment } from './i18n/langPath.ts'
-import { SeoTagsContext, seoTags, readSeoTags, SITE, DEFAULT_IMAGE, OG_IMAGE_SIZE, ogImageType } from './seo/useSeoMeta.ts'
+import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
 import { BRAND } from './data/brand.ts'
 const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticEvents })))
 
@@ -113,47 +113,6 @@ function loadThirdPartyScripts() {
   if (location.hostname === 'dofusforge.com') add(`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`)
 }
 
-const WEB_APPLICATION_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Dofus Forge',
-  alternateName: 'dofus-forge',
-  description: 'Dofus 3 build planner and stuff builder: item catalog, set bonuses, magesmithy runes, stat optimizer and calculator, and shareable build URLs.',
-  url: `${SITE}/`,
-  image: DEFAULT_IMAGE,
-  applicationCategory: 'GameApplication',
-  operatingSystem: 'Web Browser',
-  inLanguage: ['en', 'es', 'fr', 'pt'],
-  isAccessibleForFree: true,
-  keywords: 'dofus, dofus 3, dofus forge, dofus planner, dofus build planner, dofus builder, dofus build creator, dofus stuff builder, dofus stuff simulator, dofus sets, dofus panoplies, dofus equipment, dofus stuff, dofus optimizer, dofus runes, dofus forgemagie, dofus stats calculator, dofus classes',
-  featureList: [
-    'Full Dofus 3 item catalog',
-    'Real-time set bonuses',
-    'Magesmithy (Forgemagie) rune simulation',
-    'Automatic stat optimizer',
-    'Shareable build URLs',
-    'Community build explorer',
-  ],
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  author: { '@type': 'Person', name: 'Wembie' },
-  about: { '@type': 'VideoGame', name: 'Dofus', gamePlatform: 'PC' },
-}
-
-// Separate WebSite entry with an explicit name/logo — Google uses this
-// (distinct from the WebApplication entry) to resolve the site name and
-// icon shown in search results.
-const WEBSITE_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Dofus Forge',
-  url: `${SITE}/`,
-  publisher: {
-    '@type': 'Organization',
-    name: 'Dofus Forge',
-    logo: { '@type': 'ImageObject', url: `${SITE}${BRAND.logo512}`, width: 512, height: 512 },
-  },
-}
-
 /**
  * Per-page tags. On the server they come from the page's usePageSeo call
  * (SeoTagsContext, see entry.server.tsx). In the browser this renders the
@@ -165,6 +124,7 @@ function SeoHead({ lang }: { lang: ReturnType<typeof langFromPath> }) {
   const serverTags = useContext(SeoTagsContext)
   const [clientTags] = useState(() => (serverTags || typeof document === 'undefined' ? null : readSeoTags(document, lang)))
   const tags = serverTags ?? clientTags ?? seoTags(lang)
+  const home = tags.canonical === seoTags(lang).canonical
   return (
     <>
       <title suppressHydrationWarning>{tags.title}</title>
@@ -187,6 +147,7 @@ function SeoHead({ lang }: { lang: ReturnType<typeof langFromPath> }) {
       <meta name="twitter:description" content={tags.description} suppressHydrationWarning />
       <meta name="twitter:image" content={tags.image} suppressHydrationWarning />
       <meta name="twitter:image:alt" content={tags.title} suppressHydrationWarning />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialize(siteJsonLd(tags, home)) }} suppressHydrationWarning />
     </>
   )
 }
@@ -216,8 +177,6 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta property="og:locale:alternate" content="pt_PT" />
         <meta property="og:site_name" content="Dofus Forge" />
         <meta name="twitter:card" content="summary_large_image" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEB_APPLICATION_LD) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_LD) }} />
 
         {/*
           SVG for modern browsers, PNG fallbacks alongside it because Google's
@@ -241,8 +200,11 @@ export function Layout({ children }: { children: ReactNode }) {
         <link rel="preload" as="font" type="font/woff2" href="/fonts/sourcesans3/SourceSans3-v04.woff2" crossOrigin="anonymous" />
         <Links />
       </head>
+      {/* No element of ours before the page: Cloudflare's AI Labyrinth puts a
+          hidden <a> first in <body> for unverified bots, and React only skips it
+          while the first child it expects is not an <a> too (the page's skip
+          link lives in SiteHeader). */}
       <body>
-        <a href="#main-content" className="skip-link">Skip to main content</a>
         {children}
         {/* New pages open at the top; back/forward returns to where the reader was. */}
         <ScrollRestoration />
@@ -254,7 +216,13 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App() {
   useEffect(() => {
-    useAuthStore.getState().init()
+    // Anonymous visitors don't download the auth client on page load; it
+    // loads when they sign in or open a page that reads cloud data.
+    let storageKeys: string[] = []
+    try { storageKeys = Object.keys(localStorage) } catch { /* storage blocked: treat as signed out */ }
+    const auth = useAuthStore.getState()
+    if (mayHaveSession(storageKeys, location)) auth.init()
+    else auth.deferInit()
     // Prerendered buttons are on screen before React handles their clicks;
     // the end-to-end tests wait for this before interacting.
     document.documentElement.dataset.hydrated = ''

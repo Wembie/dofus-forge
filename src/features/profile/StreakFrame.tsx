@@ -1,11 +1,14 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { StreakFrameTier } from './milestones.ts'
 import { cosmeticFrameOf, type FrameSelection } from '@/features/cosmetics/frames.ts'
 import { useCosmeticAssets } from '@/features/cosmetics/assets.ts'
+import { ensureCosmeticCatalog } from '@/features/cosmetics/store.ts'
 import './streakFrame.css'
 
 export function StreakFrameOrnament({ tier, frameMode = 'auto', frameCosmeticId }: { tier: StreakFrameTier | null } & FrameSelection) {
   const assets = useCosmeticAssets(s => s.items)
+  const needsCatalog = frameMode === 'custom' && !assets.length
+  useEffect(() => { if (needsCatalog) ensureCosmeticCatalog() }, [needsCatalog])
   if (frameMode === 'none') return null
   if (frameMode === 'custom') {
     const frame = cosmeticFrameOf(frameCosmeticId, assets)

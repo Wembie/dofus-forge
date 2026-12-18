@@ -32,6 +32,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "90_2"
+        },
+        {
+          "slot": 3,
+          "id": 62,
+          "skin": 5957,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "90_3"
         }
       ],
       "heads": [
@@ -170,6 +178,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "90_17"
+        },
+        {
+          "slot": 18,
+          "id": 616,
+          "skin": 5997,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "90_18"
         }
       ]
     },
@@ -202,6 +218,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "91_2"
+        },
+        {
+          "slot": 3,
+          "id": 63,
+          "skin": 5958,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "91_3"
         }
       ],
       "heads": [
@@ -340,6 +364,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "91_17"
+        },
+        {
+          "slot": 18,
+          "id": 617,
+          "skin": 5998,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "91_18"
         }
       ]
     },
@@ -372,6 +404,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "60_2"
+        },
+        {
+          "slot": 3,
+          "id": 56,
+          "skin": 5951,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "60_3"
         }
       ],
       "heads": [
@@ -510,6 +550,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "60_17"
+        },
+        {
+          "slot": 18,
+          "id": 610,
+          "skin": 5991,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "60_18"
         }
       ]
     },
@@ -542,6 +590,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "61_2"
+        },
+        {
+          "slot": 3,
+          "id": 57,
+          "skin": 5952,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "61_3"
         }
       ],
       "heads": [
@@ -680,6 +736,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "61_17"
+        },
+        {
+          "slot": 18,
+          "id": 611,
+          "skin": 5992,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "61_18"
         }
       ]
     },
@@ -712,6 +776,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "70_2"
+        },
+        {
+          "slot": 3,
+          "id": 58,
+          "skin": 5953,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "70_3"
         }
       ],
       "heads": [
@@ -850,6 +922,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "70_17"
+        },
+        {
+          "slot": 18,
+          "id": 612,
+          "skin": 5993,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "70_18"
         }
       ]
     },
@@ -882,6 +962,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "71_2"
+        },
+        {
+          "slot": 3,
+          "id": 59,
+          "skin": 5954,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "71_3"
         }
       ],
       "heads": [
@@ -1020,6 +1108,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "71_17"
+        },
+        {
+          "slot": 18,
+          "id": 613,
+          "skin": 5994,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "71_18"
         }
       ]
     },
@@ -1052,6 +1148,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "30_2"
+        },
+        {
+          "slot": 3,
+          "id": 50,
+          "skin": 5945,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "30_3"
         }
       ],
       "heads": [
@@ -1174,6 +1278,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "30_17"
+        },
+        {
+          "slot": 16,
+          "id": 604,
+          "skin": 5985,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "30_18"
         }
       ]
     },
@@ -1206,6 +1318,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "31_2"
+        },
+        {
+          "slot": 3,
+          "id": 51,
+          "skin": 5946,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "31_3"
         }
       ],
       "heads": [
@@ -1328,6 +1448,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "31_17"
+        },
+        {
+          "slot": 16,
+          "id": 605,
+          "skin": 5986,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "31_18"
         }
       ]
     },
@@ -1360,6 +1488,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "160_2"
+        },
+        {
+          "slot": 3,
+          "id": 76,
+          "skin": 5971,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "160_3"
         }
       ],
       "heads": [
@@ -1498,6 +1634,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "160_17"
+        },
+        {
+          "slot": 18,
+          "id": 630,
+          "skin": 6011,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "160_18"
         }
       ]
     },
@@ -1530,6 +1674,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "161_2"
+        },
+        {
+          "slot": 3,
+          "id": 77,
+          "skin": 5972,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "161_3"
         }
       ],
       "heads": [
@@ -1668,6 +1820,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "161_17"
+        },
+        {
+          "slot": 18,
+          "id": 631,
+          "skin": 6012,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "161_18"
         }
       ]
     },
@@ -1700,6 +1860,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "10_2"
+        },
+        {
+          "slot": 3,
+          "id": 46,
+          "skin": 5941,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "10_3"
         }
       ],
       "heads": [
@@ -1838,6 +2006,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "10_17"
+        },
+        {
+          "slot": 18,
+          "id": 600,
+          "skin": 5981,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "10_18"
         }
       ]
     },
@@ -1870,6 +2046,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "11_2"
+        },
+        {
+          "slot": 3,
+          "id": 47,
+          "skin": 5942,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "11_3"
         }
       ],
       "heads": [
@@ -2008,6 +2192,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "11_17"
+        },
+        {
+          "slot": 18,
+          "id": 601,
+          "skin": 5982,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "11_18"
         }
       ]
     },
@@ -2040,6 +2232,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "150_2"
+        },
+        {
+          "slot": 3,
+          "id": 74,
+          "skin": 5969,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "150_3"
         }
       ],
       "heads": [
@@ -2162,6 +2362,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "150_17"
+        },
+        {
+          "slot": 16,
+          "id": 628,
+          "skin": 6009,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "150_18"
         }
       ]
     },
@@ -2194,6 +2402,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "151_2"
+        },
+        {
+          "slot": 3,
+          "id": 75,
+          "skin": 5970,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "151_3"
         }
       ],
       "heads": [
@@ -2316,6 +2532,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "151_17"
+        },
+        {
+          "slot": 16,
+          "id": 629,
+          "skin": 6010,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "151_18"
         }
       ]
     },
@@ -2348,6 +2572,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "200_2"
+        },
+        {
+          "slot": 3,
+          "id": 82,
+          "skin": 5977,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "200_3"
         }
       ],
       "heads": [
@@ -2470,6 +2702,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "200_17"
+        },
+        {
+          "slot": 16,
+          "id": 636,
+          "skin": 6017,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "200_18"
         }
       ]
     },
@@ -2502,6 +2742,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "201_2"
+        },
+        {
+          "slot": 3,
+          "id": 83,
+          "skin": 5978,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "201_3"
         }
       ],
       "heads": [
@@ -2624,6 +2872,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "201_17"
+        },
+        {
+          "slot": 16,
+          "id": 637,
+          "skin": 6018,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "201_18"
         }
       ]
     },
@@ -2656,6 +2912,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "170_2"
+        },
+        {
+          "slot": 3,
+          "id": 78,
+          "skin": 5973,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "170_3"
         }
       ],
       "heads": [
@@ -2794,6 +3058,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "170_17"
+        },
+        {
+          "slot": 18,
+          "id": 632,
+          "skin": 6013,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "170_18"
         }
       ]
     },
@@ -2826,6 +3098,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "171_2"
+        },
+        {
+          "slot": 3,
+          "id": 79,
+          "skin": 5974,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "171_3"
         }
       ],
       "heads": [
@@ -2964,6 +3244,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "171_17"
+        },
+        {
+          "slot": 18,
+          "id": 633,
+          "skin": 6014,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "171_18"
         }
       ]
     },
@@ -2996,6 +3284,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "80_2"
+        },
+        {
+          "slot": 3,
+          "id": 60,
+          "skin": 5955,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "80_3"
         }
       ],
       "heads": [
@@ -3118,6 +3414,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "80_17"
+        },
+        {
+          "slot": 16,
+          "id": 614,
+          "skin": 5995,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "80_18"
         }
       ]
     },
@@ -3150,6 +3454,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "81_2"
+        },
+        {
+          "slot": 3,
+          "id": 61,
+          "skin": 5956,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "81_3"
         }
       ],
       "heads": [
@@ -3272,6 +3584,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "81_17"
+        },
+        {
+          "slot": 16,
+          "id": 615,
+          "skin": 5996,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "81_18"
         }
       ]
     },
@@ -3304,6 +3624,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "140_2"
+        },
+        {
+          "slot": 3,
+          "id": 72,
+          "skin": 5967,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "140_3"
         }
       ],
       "heads": [
@@ -3426,6 +3754,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "140_17"
+        },
+        {
+          "slot": 16,
+          "id": 626,
+          "skin": 6007,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "140_18"
         }
       ]
     },
@@ -3458,6 +3794,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "141_2"
+        },
+        {
+          "slot": 3,
+          "id": 73,
+          "skin": 5968,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "141_3"
         }
       ],
       "heads": [
@@ -3580,6 +3924,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "141_17"
+        },
+        {
+          "slot": 16,
+          "id": 627,
+          "skin": 6008,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "141_18"
         }
       ]
     },
@@ -3612,6 +3964,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "20_2"
+        },
+        {
+          "slot": 3,
+          "id": 48,
+          "skin": 5943,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "20_3"
         }
       ],
       "heads": [
@@ -3734,6 +4094,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "20_17"
+        },
+        {
+          "slot": 16,
+          "id": 602,
+          "skin": 5983,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "20_18"
         }
       ]
     },
@@ -3766,6 +4134,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "21_2"
+        },
+        {
+          "slot": 3,
+          "id": 49,
+          "skin": 5944,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "21_3"
         }
       ],
       "heads": [
@@ -3888,6 +4264,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "21_17"
+        },
+        {
+          "slot": 16,
+          "id": 603,
+          "skin": 5984,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "21_18"
         }
       ]
     },
@@ -3920,6 +4304,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "180_2"
+        },
+        {
+          "slot": 3,
+          "id": 80,
+          "skin": 5975,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "180_3"
         }
       ],
       "heads": [
@@ -4042,6 +4434,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "180_17"
+        },
+        {
+          "slot": 16,
+          "id": 634,
+          "skin": 6015,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "180_18"
         }
       ]
     },
@@ -4074,6 +4474,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "181_2"
+        },
+        {
+          "slot": 3,
+          "id": 81,
+          "skin": 5976,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "181_3"
         }
       ],
       "heads": [
@@ -4196,6 +4604,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "181_17"
+        },
+        {
+          "slot": 16,
+          "id": 635,
+          "skin": 6016,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "181_18"
         }
       ]
     },
@@ -4228,6 +4644,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "120_2"
+        },
+        {
+          "slot": 3,
+          "id": 68,
+          "skin": 5963,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "120_3"
         }
       ],
       "heads": [
@@ -4350,6 +4774,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "120_17"
+        },
+        {
+          "slot": 16,
+          "id": 622,
+          "skin": 6003,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "120_18"
         }
       ]
     },
@@ -4382,6 +4814,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "121_2"
+        },
+        {
+          "slot": 3,
+          "id": 69,
+          "skin": 5964,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "121_3"
         }
       ],
       "heads": [
@@ -4504,6 +4944,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "121_17"
+        },
+        {
+          "slot": 16,
+          "id": 623,
+          "skin": 6004,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "121_18"
         }
       ]
     },
@@ -4536,6 +4984,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "130_2"
+        },
+        {
+          "slot": 3,
+          "id": 70,
+          "skin": 5965,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "130_3"
         }
       ],
       "heads": [
@@ -4658,6 +5114,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "130_17"
+        },
+        {
+          "slot": 16,
+          "id": 624,
+          "skin": 6005,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "130_18"
         }
       ]
     },
@@ -4690,6 +5154,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "131_2"
+        },
+        {
+          "slot": 3,
+          "id": 71,
+          "skin": 5966,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "131_3"
         }
       ],
       "heads": [
@@ -4812,6 +5284,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "131_17"
+        },
+        {
+          "slot": 16,
+          "id": 625,
+          "skin": 6006,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "131_18"
         }
       ]
     },
@@ -4844,6 +5324,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "110_2"
+        },
+        {
+          "slot": 3,
+          "id": 66,
+          "skin": 5961,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "110_3"
         }
       ],
       "heads": [
@@ -4982,6 +5470,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "110_17"
+        },
+        {
+          "slot": 18,
+          "id": 620,
+          "skin": 6001,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "110_18"
         }
       ]
     },
@@ -5014,6 +5510,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "111_2"
+        },
+        {
+          "slot": 3,
+          "id": 67,
+          "skin": 5962,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "111_3"
         }
       ],
       "heads": [
@@ -5152,6 +5656,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "111_17"
+        },
+        {
+          "slot": 18,
+          "id": 621,
+          "skin": 6002,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "111_18"
         }
       ]
     },
@@ -5184,6 +5696,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "100_2"
+        },
+        {
+          "slot": 3,
+          "id": 64,
+          "skin": 5959,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "100_3"
         }
       ],
       "heads": [
@@ -5306,6 +5826,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "100_17"
+        },
+        {
+          "slot": 16,
+          "id": 618,
+          "skin": 5999,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "100_18"
         }
       ]
     },
@@ -5338,6 +5866,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "101_2"
+        },
+        {
+          "slot": 3,
+          "id": 65,
+          "skin": 5960,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "101_3"
         }
       ],
       "heads": [
@@ -5460,6 +5996,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "101_17"
+        },
+        {
+          "slot": 16,
+          "id": 619,
+          "skin": 6000,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "101_18"
         }
       ]
     },
@@ -5492,6 +6036,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "40_2"
+        },
+        {
+          "slot": 3,
+          "id": 52,
+          "skin": 5947,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "40_3"
         }
       ],
       "heads": [
@@ -5614,6 +6166,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "40_17"
+        },
+        {
+          "slot": 16,
+          "id": 606,
+          "skin": 5987,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "40_18"
         }
       ]
     },
@@ -5646,6 +6206,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "41_2"
+        },
+        {
+          "slot": 3,
+          "id": 53,
+          "skin": 5948,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "41_3"
         }
       ],
       "heads": [
@@ -5784,6 +6352,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "41_17"
+        },
+        {
+          "slot": 18,
+          "id": 607,
+          "skin": 5988,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "41_18"
         }
       ]
     },
@@ -5816,6 +6392,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "50_2"
+        },
+        {
+          "slot": 3,
+          "id": 54,
+          "skin": 5949,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "50_3"
         }
       ],
       "heads": [
@@ -5938,6 +6522,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "50_17"
+        },
+        {
+          "slot": 16,
+          "id": 608,
+          "skin": 5989,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "50_18"
         }
       ]
     },
@@ -5970,6 +6562,14 @@
           "label": "retro",
           "order": 2,
           "assetId": "51_2"
+        },
+        {
+          "slot": 3,
+          "id": 55,
+          "skin": 5950,
+          "label": "new_age",
+          "order": 3,
+          "assetId": "51_3"
         }
       ],
       "heads": [
@@ -6092,6 +6692,14 @@
           "label": "retro",
           "order": 17,
           "assetId": "51_17"
+        },
+        {
+          "slot": 16,
+          "id": 609,
+          "skin": 5990,
+          "label": "new_age",
+          "order": 18,
+          "assetId": "51_18"
         }
       ]
     },
@@ -6364,6 +6972,21 @@
         "heads": "d3b71de8f492424354d0a3d73dd1f168fedaa71cdea7dfcf30b35582628629f5"
       },
       "note": "Tenth-head identities and usual bodies checked against the installed client; original inventory rows preserved."
+    },
+    {
+      "headSlots": [
+        11
+      ],
+      "classes": 19,
+      "clientVersion": "3.8.4.9",
+      "newAvailableHeads": 38,
+      "newAlternateBodies": 38,
+      "tableSha256": {
+        "breeds": "d648e5c34b802f933cf2c31f006119f836d339d6a14f9cae3ef302c236fecffa",
+        "bodies": "6cfc123b47e3bec8599aed5f3a35153f5414826cbcdb1344aedf47093c269354",
+        "heads": "da74ba51c4dfa5385fc9f78fc07a85a874978c9bd787e2d1ef2b35e75c21ad91"
+      },
+      "note": "Eleventh heads and usual bodies verified against current installed client. All 620 historical heads and 78 bodies retain their source ids/order. Client adds one later head and body per gender in 19 classes; these are mapped only, not generated in the eleventh-head batch."
     }
   ]
 }

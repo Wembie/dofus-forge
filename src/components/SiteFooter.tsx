@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Coffee, Mountain } from 'lucide-react'
 import { BrandMark } from '@/ui'
 import { ColombianMark } from '@/components/ColombianMark.tsx'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
+import { LANGUAGES, languagePath } from '@/ui/LanguageSwitcher.tsx'
 
 // Date of the project's first commit.
 const FOUNDED_AT = Date.UTC(2026, 7, 4)
@@ -28,6 +29,8 @@ function Cyclist() {
  * Ankama's disclaimer and the age of the project. */
 export function SiteFooter() {
   const { t, i18n } = useTranslation()
+  const { pathname } = useLocation()
+  const lang = i18n.language.slice(0, 2)
   const prefix = langPathPrefix(i18n.language)
   const homePath = `/${langPathRootSegment(i18n.language)}`
   // Pages are prerendered at build time, so anything derived from "now" is
@@ -93,6 +96,22 @@ export function SiteFooter() {
           {page('privacy', 'legal_privacy')}
           {page('terms', 'legal_terms')}
           <a href="mailto:contact@dofusforge.com">{t('legal_contact')}</a>
+        </nav>
+        {/* Plain links to this same page in each language, so crawlers that
+            ignore hreflang still reach every locale. */}
+        <nav aria-label={t('settings_language')}>
+          {LANGUAGES.map(({ code, label }) => (
+            <Link
+              key={code}
+              to={languagePath(code, lang, pathname)}
+              state={{ explicit: true }}
+              hrefLang={code}
+              lang={code}
+              aria-current={code === lang ? 'page' : undefined}
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
         <p>{t('legal_ankama_disclaimer')}</p>
         <p className="site-footer-age">

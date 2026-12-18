@@ -19,15 +19,17 @@ export function CosmeticDropEntry() {
   const events = useCosmeticsStore(s => s.events)
   const owner = useCosmeticsStore(s => s.userId), userId = useAuthStore(s => s.session?.user.id ?? null)
   const event = events.find(e => e.state === 'active' && !e.claimedAt && e.popupMode !== 'none')
-  return event && owner === userId ? <button type="button" className="site-icon cosmetic-drop-entry" aria-label={t('cosmetic_open_drop', { name: eventTitle(event, i18n.language) })} title={eventTitle(event, i18n.language)} onClick={() => openCosmeticEvent(event.slug)}><Gift size={18} aria-hidden="true" /><span /></button> : null
+  return event && userId && owner === userId ? <button type="button" className="site-icon cosmetic-drop-entry" aria-label={t('cosmetic_open_drop', { name: eventTitle(event, i18n.language) })} title={eventTitle(event, i18n.language)} onClick={() => openCosmeticEvent(event.slug)}><Gift size={18} aria-hidden="true" /><span /></button> : null
 }
 
 export function CosmeticEvents() {
   const userId = useAuthStore(s => s.session?.user.id ?? null), authLoading = useAuthStore(s => s.loading)
   const events = useCosmeticsStore(s => s.events), failed = useCosmeticsStore(s => s.failed), loadedAt = useCosmeticsStore(s => s.loadedAt)
   const [requested, setRequested] = useState<string | null>(null), [visible, setVisible] = useState<string | null>(null)
+  // Drops are for accounts: anonymous visitors don't poll for them (nor load
+  // the Supabase client on every page for it). /events still lists them.
   useEffect(() => {
-    if (authLoading) return
+    if (authLoading || !userId) return
     setVisible(null); setRequested(null)
     void useCosmeticsStore.getState().refresh(userId)
     const refresh = () => { if (document.visibilityState === 'visible') void useCosmeticsStore.getState().refresh(userId) }
@@ -35,7 +37,7 @@ export function CosmeticEvents() {
     return () => { window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', refresh) }
   }, [userId, authLoading])
   useEffect(() => {
-    if (!loadedAt || authLoading) return
+    if (!loadedAt || authLoading || !userId) return
     const elapsed = Math.max(0, performance.now() - loadedAt)
     const transitions = events.flatMap(e => [Date.parse(e.startsAt), ...(e.endsAt ? [Date.parse(e.endsAt)] : [])].map(at => at - Date.parse(e.serverNow) - elapsed)).filter(ms => ms > 0)
     const delay = Math.max(1000, Math.min(3_600_000, ...transitions.map(ms => ms + 100)))
@@ -43,7 +45,7 @@ export function CosmeticEvents() {
     return () => clearTimeout(timer)
   }, [events, loadedAt, userId, authLoading])
   useEffect(() => {
-    if (!failed || authLoading) return
+    if (!failed || authLoading || !userId) return
     const timer = window.setTimeout(() => { void useCosmeticsStore.getState().refresh(userId) }, 60_000)
     return () => clearTimeout(timer)
   }, [failed, userId, authLoading])
@@ -53,7 +55,7 @@ export function CosmeticEvents() {
     return () => window.removeEventListener(OPEN_COSMETIC_EVENT, request)
   }, [events])
   useEffect(() => {
-    if (authLoading || failed || visible || useCosmeticsStore.getState().userId !== userId) return
+    if (!userId || authLoading || failed || visible || useCosmeticsStore.getState().userId !== userId) return
     const event = events.find(e => e.state === 'active' && !e.claimedAt && (!e.popupMode || e.popupMode === 'auto') && !dismissed(userId, e.slug))
     if (event) setRequested(event.slug)
   }, [events, userId, authLoading, failed, visible])

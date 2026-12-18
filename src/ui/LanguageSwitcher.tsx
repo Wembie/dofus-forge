@@ -8,6 +8,17 @@ export const LANGUAGES = [
   { code: 'pt', label: 'Português' },
 ] as const
 
+/** The same page in another language: /es/sets/x → /fr/sets/x, /sets/x. */
+export function languagePath(code: string, currentLang: string, pathname: string) {
+  // Prerendering sees /fr/sets/x/; the live URLs have no trailing slash.
+  pathname = pathname.replace(/(.)\/+$/, '$1')
+  const currentCode = currentLang === 'en' ? null : currentLang
+  const subPath = currentCode
+    ? pathname.replace(new RegExp(`^/${currentCode}(?=/|$)`), '') || '/'
+    : pathname
+  return code === 'en' ? subPath : `/${code}${subPath === '/' ? '' : subPath}`
+}
+
 /** Current language and a setter that changes it through the URL.
  *
  * Navigating updates the path, which LangRoute picks up to call
@@ -25,12 +36,7 @@ export function useLanguageChange() {
 
   const change = (code: string) => {
     if (code === lang) return
-    const currentCode = lang === 'en' ? null : lang
-    const subPath = currentCode
-      ? location.pathname.replace(new RegExp(`^/${currentCode}(?=/|$)`), '') || '/'
-      : location.pathname
-    const path = code === 'en' ? subPath : `/${code}${subPath}`
-    navigate(`${path}${location.search}`, { state: { explicit: true } })
+    navigate(`${languagePath(code, lang, location.pathname)}${location.search}`, { state: { explicit: true } })
   }
 
   return [lang, change] as const

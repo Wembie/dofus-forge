@@ -1,6 +1,22 @@
 # Forge location banners
 
-Original environment fan art for profile covers, paired with the approved Forge ink-and-watercolor class portraits. Target: **DOFUS 3.7 / Unity**. Artwork was introduced in Forge 0.4.10; Forge 0.4.11 adds the Account picker, saved choices and public profile covers.
+Original environment fan art for profile covers, paired with the approved Forge ink-and-watercolor class portraits. References are pinned to each batch: the newest uses the installed **DOFUS 3.8.4.9 / Unity** client; earlier 3.7 references remain preserved. Artwork was introduced in Forge 0.4.10; Forge 0.4.11 adds the Account picker, saved choices and public profile covers.
+
+## Eighth collection — Forge 0.4.54 — 2026-12-17
+
+**88 selectable landscapes**, with the twenty user-selected locations reconstructed from installed client **3.8.4.9** maps. The previous 68 artwork files and records remain identical. Native originals and desktop/mobile crops were inspected individually; all first generations are kept for user choice.
+
+![Twenty new location banners](expansion-7-preview.webp)
+
+[Mobile crop overview](expansion-7-mobile-preview.webp) · [Individual observations](expansion-7-review.json) · [Confirmed scenarios and map ids](expansion-7-plan.json) · [Exact prompts and reference hashes](manifest.json).
+
+The scenes cover Royal Gobball, Royal Tofu, Sandy Castle, Soft Oak, Bherb, Otomai's Ark, Skeunk, Hesperus, Royal Pingwin, Snowfoux, Korriander, Celestial Bearbarian, Count Harebourg, Missiz Freezz, Nileza, Klime, Sylargh, King Nidas, Vortex and Shogun Tofugawa. Nidas and Vortex appear under Dimensions; the other eighteen under Adventures. New selects this twenty-piece batch. All labels use the client's four localized subarea names.
+
+Built-in `image_gen`; immutable native PNGs in `temp/profile-banners/masters/v1/`, production 1920 × 640 WebPs in `public/banners/locations/v1/`. Some first panoramas retain small irregular paper slivers at their lower edge; those observations remain recorded without automatic edits. The reference renderer now supports both the current 100-id texture bundle groups and legacy 10,000-id groups, avoiding missing textures in current maps.
+
+Apply [the additive catalog migration](../../../supabase/migrations/20261217010000_profile_eleventh_heads_and_locations.sql) before deployment. It preserves saved selections, previous catalog entries and permissions. Hosted SQL was not executed.
+
+Validation: 1,121 tests passed; isolated production build, TypeScript and ESLint clean; 363 local pgTAP assertions passed. Upgrade/replay preserves profiles, original rows, policies and grants. All 58 new assets loaded and zoomed in the real selector; class/head/gender/New/category filters, explicit apply and 320/390 px layouts verified. Earlier files and manifest records remain byte-for-byte identical.
 
 ## Seventh collection — Forge 0.4.26
 
