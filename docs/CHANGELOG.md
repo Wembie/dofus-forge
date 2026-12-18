@@ -7,6 +7,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ## [0.4.54] · 2026-12-17
 - Pages no longer fail to start for some visitors and search engine crawlers: a hidden link that Cloudflare adds for unverified bots clashed with the page's own first link and made the site rebuild itself from scratch
+- Clearer search results in all four languages: the home, class guides, set pages, the sets list and the guides have new titles and descriptions that fit in Google's snippet, and set pages summarise their three main bonuses
+- Class guide headings now read "Feca build Strength" (and the equivalent in each language) instead of running the class and element together
+- The planner page keeps a single class picker and equipment grid once it loads, so each section heading appears once; the logo links to the clean home address until you pick a class
 
 ## [0.4.53] · 2026-12-17
 - The Forger starts much sooner with Dracorunes on: preparing every forged piece is about 4 times faster, runs once instead of once per thread and shows its progress. Forging the same order again skips it

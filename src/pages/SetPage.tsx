@@ -27,12 +27,13 @@ export function SetPage() {
   const prefix = langPathPrefix(i18n.language)
   const homePath = `/${langPathRootSegment(i18n.language)}`
 
-  const summary = data
-    ? data.totals.slice(0, 4).map(s => `${s.value > 0 ? '+' : ''}${s.value} ${STAT_META[s.stat] ? t(STAT_META[s.stat].tKey) : s.stat}`).join(', ')
-    : ''
+  const bonuses = data
+    ? data.totals.slice(0, 4).map(s => `${s.value > 0 ? '+' : ''}${s.value} ${STAT_META[s.stat] ? t(STAT_META[s.stat].tKey) : s.stat}`)
+    : []
+  const summary = bonuses.join(', ')
   usePageSeo(lang, `sets/${data?.set.slug ?? ''}`, {
     title:       data ? t('set_page_seo_title', { name: data.set.name, level: data.set.level }) : undefined,
-    description: data ? t('set_page_seo_description', { name: data.set.name, level: data.set.level, count: data.set.pieces, bonus: summary }) : undefined,
+    description: data ? t('set_page_seo_description', { name: data.set.name, level: data.set.level, count: data.set.pieces, bonus: bonuses.slice(0, 3).join(', ') }) : undefined,
     noindex:     !data,
     image:       data ? pageOgImage(lang, 'set', data.set.slug, DOFUS_GAME_VERSION) : undefined,
   })
