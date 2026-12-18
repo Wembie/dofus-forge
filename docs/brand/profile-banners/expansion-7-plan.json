@@ -1,0 +1,269 @@
+{
+  "requestedOn": "2026-12-17",
+  "selectionConfirmedByUser": true,
+  "targetBanners": 20,
+  "sourceClientVersion": "3.8.4.9",
+  "selectionPolicy": "Keep first generation, inspect native panorama and desktop/mobile crops, retain all previous assets and prompts.",
+  "items": [
+    {
+      "id": "royal-gobball-court",
+      "subarea": 82,
+      "location": "Corte del Jalató Real",
+      "fr": "Cour du Bouftou Royal",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        121374214,
+        121374216,
+        121375235
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "royal-tofu-house",
+      "subarea": 780,
+      "location": "Tofullinero Real",
+      "fr": "Tofulailler Royal",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        96208902,
+        96206860,
+        96209932
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "sandcastle",
+      "subarea": 336,
+      "location": "Castillo de Arena",
+      "fr": "Château Ensablé",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        193725447,
+        193728512,
+        193727488
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "soft-oak-clearing",
+      "subarea": 781,
+      "location": "Claro del Roble Blando",
+      "fr": "Clairière du Chêne Mou",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        149425156,
+        149424128,
+        154142214
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "silf-rasboul-gully",
+      "subarea": 470,
+      "location": "Boca del Rasgabola",
+      "fr": "Goulet du Rasboul",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        22808582,
+        22810626,
+        22806534
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "otomai-ark",
+      "subarea": 461,
+      "location": "Arca de Otomai",
+      "fr": "Arche d'Otomaï",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        22546948,
+        22675972,
+        22547203
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "skeunk-hideout",
+      "subarea": 254,
+      "location": "Guarida de Skonk",
+      "fr": "Repaire de Skeunk",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        107480064,
+        107484160,
+        107482116
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "wreck-of-the-hesperus",
+      "subarea": 619,
+      "location": "Restos del Roca Negra",
+      "fr": "Épave du Grolandais violent",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        56360960,
+        56363008,
+        56363268
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "royal-pingwin-excavation",
+      "subarea": 618,
+      "location": "Excavación de Morsagüino Real",
+      "fr": "Excavation du Mansot Royal",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        56100864,
+        56101892,
+        56098820
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "snowfoux-den",
+      "subarea": 621,
+      "location": "Guarida de los Gélifux",
+      "fr": "Tanière Givrefoux",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        59514372,
+        59518468,
+        59516928
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "korriander-lair",
+      "subarea": 623,
+      "location": "Antro del Cil",
+      "fr": "Antre du Korriandre",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        62921728,
+        62916614,
+        62917632
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "celestial-bearbarian-anteroom",
+      "subarea": 752,
+      "location": "Antecámara de los Golosotes",
+      "fr": "Antichambre des Gloursons",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        62131720,
+        62134796,
+        62132748
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "count-harebourg-dungeon",
+      "subarea": 794,
+      "location": "Mazmorra del Conde Kontatrás",
+      "fr": "Donjon du Comte Harebourg",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        112198145,
+        112203271,
+        112201217
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "missiz-freezz-forgefrost",
+      "subarea": 793,
+      "location": "Forjafría de Mizz Frizz",
+      "fr": "Forgefroide de Missiz Frizz",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        109839879,
+        109841921,
+        109838849
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "nileza-laboratory",
+      "subarea": 790,
+      "location": "Laboratorio de Nileza",
+      "fr": "Laboratoire de Nileza",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        109577729,
+        109577731,
+        109578753
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "klime-private-suites",
+      "subarea": 792,
+      "location": "Sala Privada de Klim",
+      "fr": "Salons privés de Klime",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        110365698,
+        110363650,
+        110364678
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "sylargh-carrier",
+      "subarea": 791,
+      "location": "Transportador de Sylargh",
+      "fr": "Transporteur de Sylargh",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        110100482,
+        110103558,
+        110100480
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "king-nidas-palace",
+      "subarea": 825,
+      "location": "Palacio del Rey Nidas",
+      "fr": "Palais du roi Nidas",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        132382720,
+        129501188,
+        129501184
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "vortex-eye",
+      "subarea": 841,
+      "location": "Ojo de Vórtex",
+      "fr": "Œil de Vortex",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        143397377,
+        143393285,
+        143393281
+      ],
+      "status": "generated-and-inspected"
+    },
+    {
+      "id": "shogun-tofugawa-tomb",
+      "subarea": 953,
+      "location": "Tumba del Shogun Tofugawa",
+      "fr": "Tombe du Shogun Tofugawa",
+      "sourceClientVersion": "3.8.4.9",
+      "maps": [
+        209980422,
+        209980416,
+        209978368
+      ],
+      "status": "generated-and-inspected"
+    }
+  ]
+}

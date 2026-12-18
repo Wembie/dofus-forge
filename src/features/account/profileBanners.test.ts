@@ -40,7 +40,7 @@ describe('approved profile banner catalog', () => {
     }
   })
 
-  it('preserves unique artwork and pins current-client additions to installed 3.7 map assets', () => {
+  it('preserves unique artwork and pins each expansion to its installed client', () => {
     const manifest = JSON.parse(readFileSync('docs/brand/profile-banners/manifest.json', 'utf8')) as {
       banners: { id: string; asset: string; sha256: string; width: number; height: number; prompt: string; sourceClientVersion?: string; references: { role: string; mapId?: number; sourceClientVersion?: string; mapBundle?: string; sourceMapBundleSha256?: string; sha256?: string; renderer?: string }[] }[]
     }
@@ -49,12 +49,13 @@ describe('approved profile banner catalog', () => {
       expect(createHash('sha256').update(readFileSync(banner.asset)).digest('hex')).toBe(banner.sha256)
       expect([banner.width, banner.height]).toEqual([1920, 640])
     }
-    const current = manifest.banners.filter(b => b.sourceClientVersion)
+    const current = manifest.banners.filter(b => b.sourceClientVersion === '3.7.14.18')
     expect(current.map(b => b.id)).toEqual(['moon', 'wabbits', 'otomai', 'vulkania', 'tainela', 'koalaks', 'abraknid', 'minotoror', 'osavora', 'saharach', 'sarakech', 'albuera', 'ereboria', 'nawidad', 'pazcuak', 'dragocerdo', 'amakna-castle', 'trool-fair', 'dragoeuf', 'nimotopia', 'akwadala', 'feudala', 'terrdala', 'aerdala', 'evil-forest', 'cania-lake', 'gisgoul', 'bwork-village', 'zoth-village', 'mount-torrid', 'buried-village', 'castaway-island', 'kontatras-castle', 'grobe', 'kefriho', 'petrified-forest', 'kanig-village', 'merkator', 'dramak', 'obscure-dimension', 'crocuzko', 'master-crow-library', 'giant-kralove', 'dopple-village', 'breeders-village', 'dantinea-palace', 'solar-tower', 'tortured-cemetery', 'bworker-cave', 'kimbo-canopy', 'tynril-lab', 'ougah-temple', 'royalmouth-greenhouse', 'obsidemon-hypogeum', 'bethel-tower', 'torkelonia-sanctuary'])
-    for (const banner of current) {
-      expect(banner.sourceClientVersion).toBe('3.7.14.18')
-      expect(banner.prompt).toContain('DOFUS 3.7')
-      expect(banner.prompt).toContain('3.7.14.18')
+    const additions = manifest.banners.filter(b => b.sourceClientVersion === '3.8.4.9')
+    expect(additions).toHaveLength(20)
+    expect(PROFILE_BANNER_OPTIONS.filter(b => b.isNew).map(b => b.id)).toEqual(additions.map(b => b.id))
+    for (const banner of [...current, ...additions]) {
+      expect(banner.prompt).toContain(banner.sourceClientVersion)
       const maps = banner.references.filter(r => r.mapId !== undefined)
       expect(maps.length).toBeGreaterThan(0)
       for (const ref of maps) {

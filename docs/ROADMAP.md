@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Rostro 11 y veinte escenarios** (0.4.55, 2026-12-17) — 38 primeras generaciones de 19 clases, hombre y mujer, con modelos del cliente 3.8.4.9; Belíade conserva sus diez rostros. Veinte banners nuevos, 88 en total, con nombres en cuatro idiomas y filtros actualizados. Originales, prompts, referencias y observaciones individuales conservados para revisión. Inventario actualizado sin sustituir modelos históricos: 438/658 rostros, 220 pendientes y 76 trajes alternativos reservados para después. [Retratos](brand/profile-avatars/README.md) · [Escenarios](brand/profile-banners/README.md).
+
 - [x] **M192 — La Forjadora arranca antes con Dracorunas** (0.4.53, 2026-12-17) — la preparación del catálogo de Dracorunas es ~4,3× más rápida con el mismo resultado (70 encargos del bench idénticos, 301 s → 70 s en total), la hace un solo worker y los demás parten de su copia JSON, se reusa al forjar el mismo encargo otra vez y la barra muestra su avance. Ver M192 en Pendientes para lo que sigue.
 
 - [x] **Divinidades y poderes: 20 alternativas y revisión de marcos** (0.4.52, 2026-12-15) — completados los retratos de Forjalanza y Bellaphone desde sus referencias extraídas del juego, con un banner propio para cada una. Veinte marcos SVG revisados sobre sus propios retratos: nueve motivos ajustados, ocho conservados y tres nuevos, con 140 mediciones de centrado/tamaño. Primeras generaciones, correcciones, referencias y prompts conservados. Selección actual aplicada a las rutas principales del evento en `dev`, conservando los recibos. [Arte y seguimiento](brand/event-cosmetics/choose-your-main/alternatives-v2/README.md) · [Marcos](brand/event-cosmetics/choose-your-main/alternatives-v2/frames/README.md).

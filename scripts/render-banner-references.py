@@ -32,7 +32,9 @@ class MapReferenceRenderer:
     def graphic(self, gfx_id):
         if gfx_id in self.images:
             return self.images[gfx_id]
-        group = gfx_id // 10000 * 10000
+        group = gfx_id // 100 * 100
+        if not (self.content / f'Map/Textures/1x/mapgfx_1x_{group}_assets_all.bundle').exists():
+            group = gfx_id // 10000 * 10000
         if group not in self.bundles:
             self.bundles[group] = characters.load(str(self.content / f'Map/Textures/1x/mapgfx_1x_{group}_assets_all.bundle'))
         env = self.bundles[group]

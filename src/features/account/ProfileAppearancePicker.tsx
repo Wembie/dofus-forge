@@ -5,7 +5,7 @@ import { Modal, normalizeSearch } from '@/ui'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { resolveClassName } from '@/features/class-picker/useClassName.ts'
 import { AccountAvatar } from '@/features/builds/FollowListModal.tsx'
-import { AVATAR_HEAD_SLOTS, CLASS_AVATARS } from './classAvatars.ts'
+import { avatarHeadSlots, CLASS_AVATARS } from './classAvatars.ts'
 import { isProfileBannerUrl } from './profileBanners.ts'
 import { PROFILE_BANNER_OPTIONS as PROFILE_BANNERS, PROFILE_BANNER_GROUPS } from './profileAppearanceCatalog.ts'
 import { appearanceRewards, exclusiveRewardOf, type AppearanceReward as ExclusiveReward } from '@/features/profile/exclusiveRewards.ts'
@@ -292,13 +292,13 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                     </div>
                     {!onlyExclusive && (tab === 'avatars' ? (
                       <div className="appearance-filters">
-                        <label><span>{t('appearance_class')}</span><select aria-label={t('appearance_class')} value={classId} onChange={e => setClassId(e.target.value)}><option value="all">{t('appearance_all_classes')}</option>{CLASS_DATA.filter(c => c.profileAvatars).map(c => <option key={c.id} value={c.id}>{className(c.id)}</option>)}</select></label>
+                        <label><span>{t('appearance_class')}</span><select aria-label={t('appearance_class')} value={classId} onChange={e => { const value = e.target.value; setClassId(value); if (head !== 'all' && !avatarHeadSlots(value).some(slot => String(slot) === head)) setHead('all') }}><option value="all">{t('appearance_all_classes')}</option>{CLASS_DATA.filter(c => c.profileAvatars).map(c => <option key={c.id} value={c.id}>{className(c.id)}</option>)}</select></label>
                         <div className="appearance-gender-field"><span>{t('appearance_gender')}</span><div className="appearance-gender-options" role="group" aria-label={t('appearance_gender')}>
                           {([{ value: 'all', label: 'appearance_all_genders', icon: Users }, { value: 'male', label: 'gender_male', icon: Mars }, { value: 'female', label: 'gender_female', icon: Venus }] as const).map(({ value, label, icon: Icon }) => (
                             <button type="button" key={value} aria-label={t(label)} aria-pressed={gender === value} onClick={() => setGender(value)}><Icon size={18} aria-hidden="true" /></button>
                           ))}
                         </div></div>
-                        <label><span>{t('appearance_face')}</span><select aria-label={t('appearance_face')} value={head} onChange={e => setHead(e.target.value)}><option value="all">{t('appearance_all_faces')}</option>{AVATAR_HEAD_SLOTS.map(slot => <option key={slot} value={slot}>{t('account_avatar_head_slot', { number: slot })}</option>)}</select></label>
+                        <label><span>{t('appearance_face')}</span><select aria-label={t('appearance_face')} value={head} onChange={e => setHead(e.target.value)}><option value="all">{t('appearance_all_faces')}</option>{avatarHeadSlots(classId).map(slot => <option key={slot} value={slot}>{t('account_avatar_head_slot', { number: slot })}</option>)}</select></label>
                       </div>
                     ) : (
                       <div className="appearance-categories" role="group" aria-label={t('appearance_categories')}>

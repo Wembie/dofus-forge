@@ -9,6 +9,10 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.55', date: '2026-12-17', notes: [
+    "Thirty-eight new profile portraits add the eleventh face for 19 classes, male and female, bringing the gallery to 438. Bellaphone keeps its ten available faces; New highlights this batch",
+    "Twenty new location banners bring the landscape gallery to 88, with game-client references, individual compositions, zoom previews and labels in all four languages. Existing portraits, banners and saved choices stay unchanged",
+  ] },
   { version: '0.4.54', date: '2026-12-17', notes: [
     'Pages no longer fail to start for some visitors and search engine crawlers: a hidden link that Cloudflare adds for unverified bots clashed with the page\'s own first link and made the site rebuild itself from scratch',
     'Clearer search results in all four languages: the home, class guides, set pages, the sets list and the guides have new titles and descriptions that fit in Google\'s snippet, and set pages summarise their three main bonuses',

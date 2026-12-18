@@ -3,14 +3,16 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { isSafeImageUrl } from '@/store/authStore.ts'
-import { AVATAR_HEAD_SLOTS, CLASS_AVATARS, isClassAvatarUrl } from './classAvatars.ts'
+import { avatarHeadSlots, CLASS_AVATARS, isClassAvatarUrl } from './classAvatars.ts'
 
 describe('class profile portraits', () => {
   it('ships both distinct image files for every supported class', () => {
-    expect(CLASS_AVATARS).toHaveLength(CLASS_DATA.filter(c => c.profileAvatars).length * 2 * AVATAR_HEAD_SLOTS.length)
+    expect(CLASS_AVATARS).toHaveLength(438)
+    expect(CLASS_AVATARS.filter(a => a.isNew)).toHaveLength(38)
+    expect(avatarHeadSlots('bellaphone')).toHaveLength(10)
     expect(new Set(CLASS_AVATARS.map(a => a.url)).size).toBe(CLASS_AVATARS.length)
     for (const cls of CLASS_DATA.filter(c => c.profileAvatars)) {
-      for (const headSlot of AVATAR_HEAD_SLOTS) {
+      for (const headSlot of avatarHeadSlots(cls.id)) {
         expect(CLASS_AVATARS.filter(a => a.classId === cls.id && a.headSlot === headSlot).map(a => a.gender)).toEqual(['male', 'female'])
       }
     }
@@ -28,7 +30,7 @@ describe('class profile portraits', () => {
       'https://dofusforge.com/avatars/classes/v1/iop-m.webp',
       '//tracker.example/avatar.png',
       '/avatars/classes/v1/unknown-m.webp',
-      '/avatars/classes/v1/iop-look-11-m.webp',
+      '/avatars/classes/v1/iop-look-12-m.webp',
       '/avatars/classes/v1/bellaphone-look-11-m.webp',
       '/avatars/classes/v1/bellaphone-look-1-f.webp',
       '/avatars/classes/v1/iop-look-02-m.webp',

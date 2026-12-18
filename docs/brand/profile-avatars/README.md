@@ -1,11 +1,29 @@
 # Retratos de perfil de Forge
 
-Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Los primeros diez rostros/peinados tienen versiones masculinas y femeninas: **400 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
+Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Las 19 clases con rostro 11 tienen once variantes masculinas y femeninas; Belíade conserva sus diez: **438 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
 
 - [Progreso por clase, sexo y modelo](PROGRESS.md): lista completa con casillas de los rostros hechos y pendientes; los trajes alternativos van al final.
-- [Inventario del juego](game-looks.json): 620 rostros/peinados y 78 cuerpos de creación, incluidos los 40 trajes habituales y los 38 alternativos reservados para después.
+- [Inventario del juego](game-looks.json): 658 rostros/peinados y 116 cuerpos de creación, incluidos los 40 trajes habituales y los 76 alternativos reservados para después.
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
+
+## Rostro 11 — Forge 0.4.55 — 2026-12-17
+
+**38 retratos nuevos**, hombre y mujer de 19 clases, con el undécimo rostro/peinado real y traje habitual. Belíade ya tiene todos sus diez rostros por género y no recibe una variante inventada. Cada dibujo parte de dos ángulos de cabeza y el cuerpo completo del cliente instalado **DOFUS 3.8.4.9**, comparados con las diez poses anteriores.
+
+![Rostro 11, hombre y mujer](look-11-preview.webp)
+
+![Rostro 11 en recorte circular](look-11-circular-preview.webp)
+
+Se conserva la **primera generación** de cada imagen para tu elección. Los originales son cuadrados y opacos; el círculo se aplica en la interfaz. [Plan y seguimiento](look-11-plan.json), [prompts exactos y procedencia](manifest.json) y [observaciones individuales](look-11-review.json). Herramienta integrada `image_gen`; PNG nativos en `temp/profile-avatars/masters/v1/`, WebP de 512 px en `public/avatars/classes/v1/`.
+
+La inspección nativa y circular registra dudas, sin dar por aprobada toda la anatomía. Entre las observaciones pendientes: tres dedos largos legibles en una mano del Selotrop hombre, la mano cruzada del Uginak hombre y el agarre de la Forjalanza; el detalle ampliado del Hipermago hombre permite distinguir sus cuatro dedos largos sobre el brazo. Varias manos plegadas tienen el pulgar o un dedo poco distinguible. La Selotrop añade un elemento flotante no solicitado, el pelo de la Steamer es más largo que la referencia, y varias puntas quedan próximas al borde. Consulta las notas por imagen antes de elegir correcciones; ninguna se regenera automáticamente.
+
+El cliente actual añade 38 rostros posteriores y 38 trajes alternativos al inventario, conservando todos los ids y el orden histórico. Total: **438/658 rostros producidos, 220 pendientes; 0/76 trajes alternativos**. Los 400 archivos y registros anteriores permanecen idénticos.
+
+Novedades muestra los 38 del rostro 11. Al elegir Belíade se oculta el rostro inexistente y se restablece el filtro si estaba en 11; los diez anteriores siguen disponibles. Aplicar [la migración aditiva](../../../supabase/migrations/20261217010000_profile_eleventh_heads_and_locations.sql) antes del despliegue; añade solo 38 rutas de retrato y veinte de banner, con repetición segura y sin cambiar perfiles ni permisos. SQL alojado no ejecutado.
+
+Validación de la entrega: **1.121 pruebas** correctas, TypeScript y ESLint sin errores; compilación de producción en copia aislada sin avisos de Vite. **363 aserciones SQL** locales correctas, más actualización desde 400/68 y repetición de la migración conservando perfiles, filas históricas, políticas y permisos. Navegador: carga y zoom de los 38 retratos y veinte banners, filtros, retorno a Belíade, aplicación explícita y anchos de 320/390 px sin desbordamiento ni errores de página. Auditoría de hashes y registros históricos correcta. Estas comprobaciones no sustituyen la elección visual del usuario.
 
 ## Rostro 10 — Forge 0.4.52 — 2026-12-14
 

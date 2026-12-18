@@ -1,13 +1,13 @@
 {
   "collection": "Forge World of Twelve banners",
-  "revision": 7,
+  "revision": 8,
   "createdOn": "2026-11-22",
   "generator": "Built-in image_gen",
   "useCase": "illustration-story",
   "targetGame": "DOFUS 3.7 / Unity",
   "gameDataVersion": "3.7.12.12",
   "version": "0.4.10",
-  "status": "68 selectable landscapes; eight seventh-collection additions in Forge 0.4.26, preserving the previous 60 artworks",
+  "status": "88 selectable landscapes; twenty eighth-collection additions, preserving the previous 68 artworks",
   "referenceProvenance": "Published environment references include earlier city/Pandala redesign artwork and game screenshots. The target version does not assert that each reference was captured in 3.7. Source images remain local; these are original fan-art interpretations.",
   "banners": [
     {
@@ -3430,6 +3430,1286 @@
         "gameReferencesInspected": true,
         "note": "FIRST generation retained for user review. Inspected native plus desktop/mobile crops: massive jade/blue-gray block terraces, broad straight stairs, worn geometric paving, layered aquatic plants, round yellow growths, bowls and narrow ladder correspond to installed maps. Central stairs remain readable on mobile; no invented turtle statue, living creatures, hard black overlays or modern architecture."
       }
+    },
+    {
+      "id": "royal-gobball-court",
+      "location": "Corte del Jalató Real",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 82,
+      "identity": "The Royal Gobball courtyard is a compact square courtyard enclosed by warm pale ochre plaster walls and heavy brown timber framing, blue-grey overlapping tiled roofs, a tall narrow square tower and blue hanging pennants with a simple white wool/ram emblem. A round pale carved relief above an arched doorway, irregular stone paving interrupted by short grass, wooden pens/fences, hay bundles and a little round barrel. Deep olive and autumn-gold leaves surround the enclosure. Keep its humble pastoral dungeon architecture; no Bonta marble palace, royal throne, huge sheep or generic medieval castle.",
+      "composition": "Original low eye-level view from a quiet grass-and-stone corner into the empty sunlit courtyard. The arched doorway and narrow blue-roof tower sit just right of center; the left foreground has a low timber rail, one hay bundle and a few warm-gold leaves. Paving gives a gentle diagonal into the scene; rooflines and an overhanging autumn branch form an asymmetrical upper frame. Soft warm late-morning light, muted ochre, blue slate and sage. Keep the doorway/tower readable in the central mobile crop; empty peaceful place without creatures or characters.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/royal-gobball-court-121374214.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 121374214,
+          "mapBundle": "Map/Data/mapdata_assets_world_463.bundle",
+          "sourceMapBundleSha256": "89be1e238af504ec67c5e523e9ae8d0a58b65448b1b9488dc0dbf019808d5b12",
+          "sha256": "d687032e7e63972d471d1478e23668ddcc5b4d66bc9ff1f43bf7bdb570b0deb7",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/royal-gobball-court-121375235.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 121375235,
+          "mapBundle": "Map/Data/mapdata_assets_world_463.bundle",
+          "sourceMapBundleSha256": "89be1e238af504ec67c5e523e9ae8d0a58b65448b1b9488dc0dbf019808d5b12",
+          "sha256": "594ce7cc14a638ef1955455f7122aaa7fa7f5c7924a121478843cdad2a38ed89",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Corte del Jalató Real (Cour du Bouftou Royal). EXACT OBSERVED LOCATION IDENTITY: The Royal Gobball courtyard is a compact square courtyard enclosed by warm pale ochre plaster walls and heavy brown timber framing, blue-grey overlapping tiled roofs, a tall narrow square tower and blue hanging pennants with a simple white wool/ram emblem. A round pale carved relief above an arched doorway, irregular stone paving interrupted by short grass, wooden pens/fences, hay bundles and a little round barrel. Deep olive and autumn-gold leaves surround the enclosure. Keep its humble pastoral dungeon architecture; no Bonta marble palace, royal throne, huge sheep or generic medieval castle.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: Original low eye-level view from a quiet grass-and-stone corner into the empty sunlit courtyard. The arched doorway and narrow blue-roof tower sit just right of center; the left foreground has a low timber rail, one hay bundle and a few warm-gold leaves. Paving gives a gentle diagonal into the scene; rooflines and an overhanging autumn branch form an asymmetrical upper frame. Soft warm late-morning light, muted ochre, blue slate and sage. Keep the doorway/tower readable in the central mobile crop; empty peaceful place without creatures or characters.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/royal-gobball-court.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/royal-gobball-court.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 474142,
+      "sha256": "fcb873a21fe951462c06194d5979fab4557e792657e4edf883c23461ea9fcbfd",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "9d4f8318db7487c4a8210fd65ad84a3993e652d999780b8d1883ba1ae516258c",
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native panorama and desktop/mobile crops inspected: pastoral timber and pale walls, blue slate roofs, central-right wool-relief doorway, hay, pennant and square tower remain recognizable. Connected roofs, courtyard paving and fences have coherent perspective; no humanoids or boss creature. Main gate and tower stay visible at 390x180, quiet grass/stones under avatar. First original composition retained."
+      },
+      "sourceLocationNames": {
+        "es": "Corte del Jalató Real",
+        "en": "Royal Gobball's Court",
+        "fr": "Cour du Bouftou Royal",
+        "pt": "Pátio do Papatudo Real"
+      }
+    },
+    {
+      "id": "royal-tofu-house",
+      "location": "Tofullinero Real",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 780,
+      "identity": "The Royal Tofu House is a rustic indoor timber-and-straw poultry dungeon: heavy vertical dark wooden walls and beams, warm ochre thatched canopy over a small wooden doorway, hanging blue pennants with gold hems, soft straw beds and hay bales, wicker nesting baskets and large off-white eggs. The distinctive room contains a squat red-brown barrel-shaped poultry incubator/cart with round side wheel and a rounded GOLD beak-like hood, an inanimate hatching machine, not a living bird or boss. Natural brown plank floor; no marble temple, modern machinery or outdoor courtyard.",
+      "composition": "An intimate asymmetrical low eye-level view across the empty hay-lined hatchery. The rounded copper-and-wood incubator and one wicker nest with an ivory egg sit slightly right of center, a small thatched wooden shelter and hanging blue banner behind. Warm sunlight filters diagonally from a high opening on upper left and falls across broad floorboards and straw; deeper umber rafters recede into the right. Lower-left floor is quiet with just a few hay stalks. Golden honey, warm brown, muted copper and small slate-blue accents. The hatchery landmark remains fully readable in the central mobile crop. No creatures or characters.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/royal-tofu-house-96208902.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 96208902,
+          "mapBundle": "Map/Data/mapdata_assets_world_367.bundle",
+          "sourceMapBundleSha256": "b636aff1bc0c09fedfd4b58e68cabc778f49d3d5d96ad97cd74295db3209b5cc",
+          "sha256": "fa7e33f8940263c41b02c0856362e9c8635a8209457512340f90d7dd1ab9a335",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/royal-tofu-house-96206860.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 96206860,
+          "mapBundle": "Map/Data/mapdata_assets_world_367.bundle",
+          "sourceMapBundleSha256": "b636aff1bc0c09fedfd4b58e68cabc778f49d3d5d96ad97cd74295db3209b5cc",
+          "sha256": "c7f1437313084526a67fcc81af7ff10057528796388859de4de2314a0a0483c3",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Tofullinero Real (Tofulailler Royal). EXACT OBSERVED LOCATION IDENTITY: The Royal Tofu House is a rustic indoor timber-and-straw poultry dungeon: heavy vertical dark wooden walls and beams, warm ochre thatched canopy over a small wooden doorway, hanging blue pennants with gold hems, soft straw beds and hay bales, wicker nesting baskets and large off-white eggs. The distinctive room contains a squat red-brown barrel-shaped poultry incubator/cart with round side wheel and a rounded GOLD beak-like hood, an inanimate hatching machine, not a living bird or boss. Natural brown plank floor; no marble temple, modern machinery or outdoor courtyard.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: An intimate asymmetrical low eye-level view across the empty hay-lined hatchery. The rounded copper-and-wood incubator and one wicker nest with an ivory egg sit slightly right of center, a small thatched wooden shelter and hanging blue banner behind. Warm sunlight filters diagonally from a high opening on upper left and falls across broad floorboards and straw; deeper umber rafters recede into the right. Lower-left floor is quiet with just a few hay stalks. Golden honey, warm brown, muted copper and small slate-blue accents. The hatchery landmark remains fully readable in the central mobile crop. No creatures or characters.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/royal-tofu-house.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/royal-tofu-house.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 351360,
+      "sha256": "1262a9672139a5805f1fd6d0d6babc50473d24fe60c14d77e07c1f6fb5ff18ca",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "50520368cfdeed3155489449c593dc8d1785c8c84ab20458458fc357494c6362",
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native 3:1 scene and desktop/mobile crops inspected. Timber hatchery, straw canopy, blue pennants, wicker egg nests and rounded wood/copper incubator match the source room. Coherent rafters, connected barrel machine, ordinary floor perspective and no live monster. Central egg and gold-beak incubator remain recognizable on mobile, outer pipes/corner crates may crop naturally. First composition retained."
+      },
+      "sourceLocationNames": {
+        "es": "Tofullinero Real",
+        "en": "Royal Tofu House",
+        "fr": "Tofulailler Royal",
+        "pt": "Tofuleiro Real"
+      }
+    },
+    {
+      "id": "sandcastle",
+      "location": "Castillo de Arena",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 336,
+      "identity": "The DOFUS Sandcastle is a fanciful actual SAND fortress on a turquoise seashore: smooth golden sand walls with rounded battlements, slender conical sand turrets, small round window holes and an entrance shaped like a huge sculpted PINEAPPLE with a spiky crown and dark arched opening. Pink/coral upright scallop shells, little orange starfish pressed into sand, short palms and warm sandy terraces. Materials are soft compact golden sand rather than stone. Keep the distinctive pineapple doorway and turret silhouettes, not a generic desert palace or a real fruit floating in air.",
+      "composition": "A bright breezy coastal panorama viewed at low walking height along a curving empty sandy terrace. Pineapple-shaped gateway and two sand turrets sit near center-right; an uneven low battlement curves toward the lower-left, with one small starfish and a pink shell near the center. Turquoise surf recedes toward the left distance under a pale sky. Soft midday shadows model compact sand forms; restrained golden sand, aqua and coral pink. Keep the full pineapple crown and doorway in the center safe crop, quiet lower-left sand for avatar overlay. No creatures, giant fruit or figures.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/sandcastle-193725447.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 193725447,
+          "mapBundle": "Map/Data/mapdata_assets_world_739.bundle",
+          "sourceMapBundleSha256": "1cbea52f887ee60ed388bb7743016bf1b9d2f04857dc9eb6587b482d85ebd2b6",
+          "sha256": "bc41dca8bd092a24fb19dcabd541427c612efa586f4460ce4c79460f287e2373",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/sandcastle-193728512.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 193728512,
+          "mapBundle": "Map/Data/mapdata_assets_world_739.bundle",
+          "sourceMapBundleSha256": "1cbea52f887ee60ed388bb7743016bf1b9d2f04857dc9eb6587b482d85ebd2b6",
+          "sha256": "bc759610cf5a6f75b284dc0ad680621d9bd96b62f11de55a7bec573d14649c5e",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Castillo de Arena (Château Ensablé). EXACT OBSERVED LOCATION IDENTITY: The DOFUS Sandcastle is a fanciful actual SAND fortress on a turquoise seashore: smooth golden sand walls with rounded battlements, slender conical sand turrets, small round window holes and an entrance shaped like a huge sculpted PINEAPPLE with a spiky crown and dark arched opening. Pink/coral upright scallop shells, little orange starfish pressed into sand, short palms and warm sandy terraces. Materials are soft compact golden sand rather than stone. Keep the distinctive pineapple doorway and turret silhouettes, not a generic desert palace or a real fruit floating in air.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A bright breezy coastal panorama viewed at low walking height along a curving empty sandy terrace. Pineapple-shaped gateway and two sand turrets sit near center-right; an uneven low battlement curves toward the lower-left, with one small starfish and a pink shell near the center. Turquoise surf recedes toward the left distance under a pale sky. Soft midday shadows model compact sand forms; restrained golden sand, aqua and coral pink. Keep the full pineapple crown and doorway in the center safe crop, quiet lower-left sand for avatar overlay. No creatures, giant fruit or figures.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/sandcastle.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/sandcastle.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 319650,
+      "sha256": "a7514f7fb646057499d3d257252aba09aa5431ebeea2f5e280a63622b4532cc1",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "96026c41c9c74adec07530608a1dcc8a599448fb5b7fe95fdc6d90bf50fc2cfd",
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native panorama and 390x180 crop inspected: sand-material conical towers, soft crenellations and recognizable pineapple-shaped gate retain the game location identity, with coral shells, palms and starfish. Gate joins the fortress wall coherently; shore and waves recede naturally. Principal doorway and pineapple crown remain readable centrally on mobile. No monsters, figures or game grid; first composition retained."
+      },
+      "sourceLocationNames": {
+        "es": "Castillo de Arena",
+        "en": "Sandy Castle",
+        "fr": "Château Ensablé",
+        "pt": "Castelo Arenoso"
+      }
+    },
+    {
+      "id": "soft-oak-clearing",
+      "location": "Claro del Roble Blando",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 781,
+      "identity": "The Soft Oak clearing is a deep ancient woodland chamber under thick dark olive foliage, with enormous twisted GREY-GREEN oak trunks and gnarled roots spreading through mossy earth. The source has a thick hollow trunk with interwoven roots and clusters of ochre/amber shelf fungi growing near the base, small green mushrooms, tangled vines and a secluded light opening between trunks. Keep the recognizable heavy winding root architecture and muted forest palette. No living tree boss face, grand palace, generic fairy village, giant red-capped mushrooms or floating portal.",
+      "composition": "A calm, secluded panorama from just inside a broad old hollow-root shelter, looking diagonally across an empty moss clearing toward a huge twisted oak trunk near center-right. One low winding root curves from left foreground into the central trunk; warm ochre shelf fungi punctuate its grey-green bark. Layered olive branches enclose the top, with a narrow natural shaft of daylight falling through the canopy onto central moss. Soft cool green depth, warm amber fungi and pale ivory sun patches, quiet matte pigments without luminous magic. The distinctive trunk, root hollow and fungi stay in the central mobile crop; lower-left moss remains simple.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/soft-oak-clearing-149424128.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 149424128,
+          "mapBundle": "Map/Data/mapdata_assets_world_570.bundle",
+          "sourceMapBundleSha256": "3e4373ed8b8d3f7430302f47ae9ca9ccacaecb65c6a96649928d40ae966a5684",
+          "sha256": "e1943543f6d7d03b4ee534eeb7b15a39d029a9dfec2128edf771c11019e6da1e",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/soft-oak-clearing-149425156.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 149425156,
+          "mapBundle": "Map/Data/mapdata_assets_world_570.bundle",
+          "sourceMapBundleSha256": "3e4373ed8b8d3f7430302f47ae9ca9ccacaecb65c6a96649928d40ae966a5684",
+          "sha256": "5ac5dfeb0661c0ea482b018d3599f8ae9e69ea90be411a7e22b1c70b99634364",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Claro del Roble Blando (Clairière du Chêne Mou). EXACT OBSERVED LOCATION IDENTITY: The Soft Oak clearing is a deep ancient woodland chamber under thick dark olive foliage, with enormous twisted GREY-GREEN oak trunks and gnarled roots spreading through mossy earth. The source has a thick hollow trunk with interwoven roots and clusters of ochre/amber shelf fungi growing near the base, small green mushrooms, tangled vines and a secluded light opening between trunks. Keep the recognizable heavy winding root architecture and muted forest palette. No living tree boss face, grand palace, generic fairy village, giant red-capped mushrooms or floating portal.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A calm, secluded panorama from just inside a broad old hollow-root shelter, looking diagonally across an empty moss clearing toward a huge twisted oak trunk near center-right. One low winding root curves from left foreground into the central trunk; warm ochre shelf fungi punctuate its grey-green bark. Layered olive branches enclose the top, with a narrow natural shaft of daylight falling through the canopy onto central moss. Soft cool green depth, warm amber fungi and pale ivory sun patches, quiet matte pigments without luminous magic. The distinctive trunk, root hollow and fungi stay in the central mobile crop; lower-left moss remains simple.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/soft-oak-clearing.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/soft-oak-clearing.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 388862,
+      "sha256": "f35d061211ef722c1630b733176ff8d1025bd9627de34b6649691161938256ea",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "65ed51759dc0f17fcf293263808100629126b1af930e570a863aa09c2da27d00",
+      "sourceLocationNames": {
+        "es": "Claro del Roble Blando",
+        "en": "Soft Oak Clearing",
+        "fr": "Clairière du Chêne Mou",
+        "pt": "Clareira do Carvalho Mole"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native panoramic scene and desktop/mobile crops inspected: giant grey-green winding oak, central hollow, spreading roots and ochre shelf fungi preserve the referenced clearing identity. Root chains connect coherently to the trunk; no living tree face, player character or portal. Central hollow and fungi remain legible in 390x180 crop; foreground moss quiet under avatar. First hand-drawn forest composition retained."
+      }
+    },
+    {
+      "id": "silf-rasboul-gully",
+      "location": "Boca del Rasgabola",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 470,
+      "identity": "Boca del Rasgabola / Bherb's Gully on Otomai is a sunlit tropical grassy basin enclosed by many rounded CREAM-CHALK rocks with distinct OCHRE/ORANGE ribbon-like mineral seams. Small tapered cream stones carry the same orange rings, with slim irregular bamboo trunks, broad drooping green leaves, tiny pink/white flowers and a few blue flowers in lively grass. The pale striped rock barrier and tropical growth are its signature, not a stone palace, dark oak forest or giant mushrooms. No monster in the clearing.",
+      "composition": "A fresh open low eye-level panorama across an empty bright grassy hollow toward a narrow opening in the layered cream-and-ochre rock ridge slightly left of center. Several rounded striped boulders lead diagonally from foreground right into the ridge; two slim bamboo stalks and broad leaves form a light asymmetrical frame at upper right. A few pink and blue flowers sit low between stones, with wide quiet grass at lower-left. Clear mild morning sunlight, pale mineral cream, terracotta seams and fresh lime/sage grass under a soft blue sky. Keep the distinctive rock gap and striped formations readable in the central mobile crop.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/silf-rasboul-gully-22808582.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 22808582,
+          "mapBundle": "Map/Data/mapdata_assets_world_87.bundle",
+          "sourceMapBundleSha256": "60c6c9e44811aa0ce6ba12e64076925f9233708f560868e074a766958dee9d52",
+          "sha256": "ce18a0a950e89244b3f00b3945474fbd4c65c3d25d9474ae62c5464c0b3d0b63",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/silf-rasboul-gully-22810626.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 22810626,
+          "mapBundle": "Map/Data/mapdata_assets_world_87.bundle",
+          "sourceMapBundleSha256": "60c6c9e44811aa0ce6ba12e64076925f9233708f560868e074a766958dee9d52",
+          "sha256": "7716bd5be5ef117d43a0e653fa50ab2309f2892f85b11d593e6741e7615866ea",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Boca del Rasgabola (Goulet du Rasboul). EXACT OBSERVED LOCATION IDENTITY: Boca del Rasgabola / Bherb's Gully on Otomai is a sunlit tropical grassy basin enclosed by many rounded CREAM-CHALK rocks with distinct OCHRE/ORANGE ribbon-like mineral seams. Small tapered cream stones carry the same orange rings, with slim irregular bamboo trunks, broad drooping green leaves, tiny pink/white flowers and a few blue flowers in lively grass. The pale striped rock barrier and tropical growth are its signature, not a stone palace, dark oak forest or giant mushrooms. No monster in the clearing.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A fresh open low eye-level panorama across an empty bright grassy hollow toward a narrow opening in the layered cream-and-ochre rock ridge slightly left of center. Several rounded striped boulders lead diagonally from foreground right into the ridge; two slim bamboo stalks and broad leaves form a light asymmetrical frame at upper right. A few pink and blue flowers sit low between stones, with wide quiet grass at lower-left. Clear mild morning sunlight, pale mineral cream, terracotta seams and fresh lime/sage grass under a soft blue sky. Keep the distinctive rock gap and striped formations readable in the central mobile crop.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/silf-rasboul-gully.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/silf-rasboul-gully.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 424670,
+      "sha256": "889896ebec3a4de6757676d58ef30a7d1462e34bc3b5ed617cb0ba0e6298ccc7",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "32f13c679e657d1b75ddf4f132dd570de32d42712c1d57106061a63807156e1b",
+      "sourceLocationNames": {
+        "es": "Boca del Rasgabola",
+        "en": "Bherb's Gully",
+        "fr": "Goulet du Rasboul",
+        "pt": "Canal do Rasgabola"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native 3:1 scene and desktop/mobile crops inspected: cream boulders and short stone cones have coherent ochre bands, tropical bamboo and small flowers retain the source identity. Clear grassy basin with a real gap through the ridge; no palace or generic mushroom forest. Distinctive striped rock formations remain central and legible on mobile; no characters or monsters. First composition retained."
+      }
+    },
+    {
+      "id": "otomai-ark",
+      "location": "Arca de Otomai",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 461,
+      "identity": "The actual Otomai Ark dungeon is the interior cargo deck of an old pirate-like WOODEN SHIP. Curving brown hull ribs and plank walls have small round brass portholes; upright grey iron-collared masts, heavy hanging chains, empty wooden cargo cages and crates, rope ladders, barrels, a square recessed hatch with timber railings and an isolated green-yellow hanging lantern. A tiny white skull marking appears on one mast. Preserve the ship-hold structure and nautical cargo props, not an outdoor Otomai jungle, laboratory or modern vessel.",
+      "composition": "Original view from a low starboard cargo stair across the empty broad plank deck. A grey iron-collared mast and softly lit green-yellow hanging lantern stand just left of center, with a square timber-framed hatch and a few rope coils below and to the right. Curved hull ribs and small round portholes recede into the far right; a hanging empty wooden cage and a rope ladder frame the upper right. Soft natural light through portholes balances the lantern, revealing warm weathered timber and muted iron-green shadows without theatrical blackness or neon. Leave lower-left deck quiet; main mast and hatch stay inside central mobile crop. No sailors, prisoners, creatures or text.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/otomai-ark-22547203.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 22547203,
+          "mapBundle": "Map/Data/mapdata_assets_world_86.bundle",
+          "sourceMapBundleSha256": "d70383297aa0614bb0744d6282bd5ef52fa3780243cbc15b56545efcd6709317",
+          "sha256": "549bc2ebf588f4d3e1a10b196721f128b327d22148096e75fa92f0103287bd1a",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/otomai-ark-22546948.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 22546948,
+          "mapBundle": "Map/Data/mapdata_assets_world_86.bundle",
+          "sourceMapBundleSha256": "d70383297aa0614bb0744d6282bd5ef52fa3780243cbc15b56545efcd6709317",
+          "sha256": "230bd3336685c58be11e51288dbc9a975458bd4df7bce06670b7c422edaf0f13",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Arca de Otomai (Arche d'Otomaï). EXACT OBSERVED LOCATION IDENTITY: The actual Otomai Ark dungeon is the interior cargo deck of an old pirate-like WOODEN SHIP. Curving brown hull ribs and plank walls have small round brass portholes; upright grey iron-collared masts, heavy hanging chains, empty wooden cargo cages and crates, rope ladders, barrels, a square recessed hatch with timber railings and an isolated green-yellow hanging lantern. A tiny white skull marking appears on one mast. Preserve the ship-hold structure and nautical cargo props, not an outdoor Otomai jungle, laboratory or modern vessel.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: Original view from a low starboard cargo stair across the empty broad plank deck. A grey iron-collared mast and softly lit green-yellow hanging lantern stand just left of center, with a square timber-framed hatch and a few rope coils below and to the right. Curved hull ribs and small round portholes recede into the far right; a hanging empty wooden cage and a rope ladder frame the upper right. Soft natural light through portholes balances the lantern, revealing warm weathered timber and muted iron-green shadows without theatrical blackness or neon. Leave lower-left deck quiet; main mast and hatch stay inside central mobile crop. No sailors, prisoners, creatures or text.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/otomai-ark.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/otomai-ark.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 417434,
+      "sha256": "8eae6c42d53123720724705200a6c618f872740d799ec49574022c69480925ed",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "a93584d21c1cd13a9e1ed8f1cf621aca25e62675ccdbcc29c76564ef59ddf7a7",
+      "sourceLocationNames": {
+        "es": "Arca de Otomai",
+        "en": "Otomai's Ark",
+        "fr": "Arche d'Otomaï",
+        "pt": "Arca de Otomai"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native panorama plus desktop and 390x180 crops inspected: curved timber hull ribs, brass portholes, iron-collared mast, green-yellow lantern, hanging empty cages and recessed hatch follow exact Ark interior references. Ropes, chains, posts and hatch connect plausibly; floor perspective coherent. Mast/lantern and hatch remain clear centrally on mobile. No figures, creatures or game grid. First composition retained."
+      }
+    },
+    {
+      "id": "skeunk-hideout",
+      "location": "Guarida de Skonk",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 254,
+      "identity": "The Skonk/Skeunk hideout is an isolated lush Koalak-side bamboo clearing beside tall irregular GREY-BROWN rocky spires. Its recognizable entrance is a narrow dark recessed WOODEN DOOR set into a rounded stone arch in the cliff with a few shallow stone steps. Dense short bamboo trunks with broad layered leaf bunches, mossy boulders, bright but natural grass, small red-and-cream fungi, ferns and a little stacked-stone brazier/marker occur in the game maps. This is a secluded natural hideout, not a grand temple, magical portal, beach or giant cartoon face.",
+      "composition": "A quiet original walking-height panorama along an overgrown grassy approach, with the solid wooden cave door and tall moss-tipped stone spires just left of center. Bamboo clusters lean in from the right to partly screen the doorway, while a low stone marker and two tiny red mushrooms sit near center-right. Warm late-morning light grazes the rock rim and makes a soft diagonal patch across grass, with cooler green shade around the recessed door. Restrained sage, bamboo green, grey umber and sparse red accents. Keep the entrance and two landmark spires legible inside central mobile crop; leave lower-left grass and simple stones quiet. Empty place, no people or creatures.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/skeunk-hideout-107480064.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 107480064,
+          "mapBundle": "Map/Data/mapdata_assets_world_410.bundle",
+          "sourceMapBundleSha256": "838c882b88a25f78548cdcafebc016e65d9d42046625aec9088aaa41e3fde274",
+          "sha256": "7c288d72c39d71c0fb7439e37fe0517b4f7ab4123269238eeea53f901e6b00ee",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/skeunk-hideout-107484160.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 107484160,
+          "mapBundle": "Map/Data/mapdata_assets_world_410.bundle",
+          "sourceMapBundleSha256": "838c882b88a25f78548cdcafebc016e65d9d42046625aec9088aaa41e3fde274",
+          "sha256": "6a87ad575c9dec2ccbc046683a4fd8449e0e7a440ec98a1c34b306b47cc790f6",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Guarida de Skonk (Repaire de Skeunk). EXACT OBSERVED LOCATION IDENTITY: The Skonk/Skeunk hideout is an isolated lush Koalak-side bamboo clearing beside tall irregular GREY-BROWN rocky spires. Its recognizable entrance is a narrow dark recessed WOODEN DOOR set into a rounded stone arch in the cliff with a few shallow stone steps. Dense short bamboo trunks with broad layered leaf bunches, mossy boulders, bright but natural grass, small red-and-cream fungi, ferns and a little stacked-stone brazier/marker occur in the game maps. This is a secluded natural hideout, not a grand temple, magical portal, beach or giant cartoon face.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A quiet original walking-height panorama along an overgrown grassy approach, with the solid wooden cave door and tall moss-tipped stone spires just left of center. Bamboo clusters lean in from the right to partly screen the doorway, while a low stone marker and two tiny red mushrooms sit near center-right. Warm late-morning light grazes the rock rim and makes a soft diagonal patch across grass, with cooler green shade around the recessed door. Restrained sage, bamboo green, grey umber and sparse red accents. Keep the entrance and two landmark spires legible inside central mobile crop; leave lower-left grass and simple stones quiet. Empty place, no people or creatures.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/skeunk-hideout.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/skeunk-hideout.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 364718,
+      "sha256": "c4f16b976efdc1e7e8e7c14c1f9d677562f1ccb26a146952c71d8cbe0e09bb2e",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "a55ef1d0ef6801ec27261e40a67b7e0ba19dc40af3823de2c256845618d1a5fc",
+      "sourceLocationNames": {
+        "es": "Guarida de Skonk",
+        "en": "Skeunk's Hideout",
+        "fr": "Repaire de Skeunk",
+        "pt": "Toca do Skonk"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native scene and desktop/mobile crops inspected. Narrow recessed wooden door, rounded stone arch with steps, tall moss-capped rocks, broad-leaf bamboo and small red fungi match the hideout references. Natural connected cliff/door geometry with no portal or invented face; central entrance and stone spires stay recognizable on mobile. Foreground grass is quiet and no characters or creatures appear. First composition retained."
+      }
+    },
+    {
+      "id": "wreck-of-the-hesperus",
+      "location": "Restos del Roca Negra",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 619,
+      "identity": "The Wreck of the Hesperus / Restos del Roca Negra is a battered abandoned pirate-ship interior: strongly curved brown hull ribs, broken and missing floorboards, green damp/algae stains, heaps of wrecked timber and nautical debris. Tattered BLACK pennants bear plain ivory skull motifs, heavy dark chains sag between posts, and two small pale-CYAN glass bottle lanterns hang near the corner. A distinctive squat ornate GOLD-and-IVORY rectangular stern fixture with bevelled frame and pale stylized crest appears in the second source room. Preserve those exact shipwreck fixtures and weathered materials; no clean cargo hold, outdoor tropical beach or invented ice castle.",
+      "composition": "An atmospheric original panorama viewed from the damaged bow-side floor toward the worn gold-and-ivory stern fixture near center-right. Splintered broad planks and one small dark gap create a diagonal through the foreground; damp green hull ribs rise behind. A torn black skull pennant and loose chains hang high at center, with tiny pale-cyan bottle lanterns on the left adding restrained color rather than neon. Cool natural daylight leaks through cracks and a damaged upper hull section, contrasting muted brown wood, ivory carving and old gold. Keep the stern landmark and torn pennant in the central mobile crop. Quiet broken boards at lower-left; no ghosts, sailors, live creatures or lettering.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/wreck-of-the-hesperus-56360960.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 56360960,
+          "mapBundle": "Map/Data/mapdata_assets_world_215.bundle",
+          "sourceMapBundleSha256": "a52fd77448873fb3bb0fc5486f1fa1c0415b4173c28380e01b9891fed0c0544f",
+          "sha256": "d0554d165a905a497506a30d0bb729ccf4ee16baa5ba6bade498d66694998b22",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/wreck-of-the-hesperus-56363008.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 56363008,
+          "mapBundle": "Map/Data/mapdata_assets_world_215.bundle",
+          "sourceMapBundleSha256": "a52fd77448873fb3bb0fc5486f1fa1c0415b4173c28380e01b9891fed0c0544f",
+          "sha256": "8074d642365a8489f08eb651ee3853d5364fac615bc14b513a328dd2ae36dd05",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Restos del Roca Negra (Épave du Grolandais violent). EXACT OBSERVED LOCATION IDENTITY: The Wreck of the Hesperus / Restos del Roca Negra is a battered abandoned pirate-ship interior: strongly curved brown hull ribs, broken and missing floorboards, green damp/algae stains, heaps of wrecked timber and nautical debris. Tattered BLACK pennants bear plain ivory skull motifs, heavy dark chains sag between posts, and two small pale-CYAN glass bottle lanterns hang near the corner. A distinctive squat ornate GOLD-and-IVORY rectangular stern fixture with bevelled frame and pale stylized crest appears in the second source room. Preserve those exact shipwreck fixtures and weathered materials; no clean cargo hold, outdoor tropical beach or invented ice castle.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: An atmospheric original panorama viewed from the damaged bow-side floor toward the worn gold-and-ivory stern fixture near center-right. Splintered broad planks and one small dark gap create a diagonal through the foreground; damp green hull ribs rise behind. A torn black skull pennant and loose chains hang high at center, with tiny pale-cyan bottle lanterns on the left adding restrained color rather than neon. Cool natural daylight leaks through cracks and a damaged upper hull section, contrasting muted brown wood, ivory carving and old gold. Keep the stern landmark and torn pennant in the central mobile crop. Quiet broken boards at lower-left; no ghosts, sailors, live creatures or lettering.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/wreck-of-the-hesperus.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/wreck-of-the-hesperus.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 382114,
+      "sha256": "5159a0c0b309ffe7957be791841e2ce006539a7e7da455e2e4285c4b2219d9ef",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "116e270857c9b82cf294a90472c8a7d5fd6792ef5bc06eccd988d2c7a6d7f19f",
+      "sourceLocationNames": {
+        "es": "Restos del Roca Negra",
+        "en": "The Wreck of the Hesperus",
+        "fr": "Épave du Grolandais violent",
+        "pt": "Destroços do Ogrolandês Avoado"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native panorama and desktop/mobile crops inspected: damaged curved hull ribs, split floorboards, damp green staining, torn skull pennant, cyan bottle lanterns and ornate gold stern panel match the source wreck. This is an open damaged interior distinct from the clean Ark cargo hold. Floor gap and chains connect coherently; stern panel and pennant stay visible on mobile. No characters or monsters; first composition retained."
+      }
+    },
+    {
+      "id": "royal-pingwin-excavation",
+      "location": "Excavación de Morsagüino Real",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 618,
+      "identity": "Royal Pingwin's Excavation / Excavación de Morsagüino Real is an excavated GLACIAL BLUE ICE CAVERN. Deep cobalt upper walls fade into translucent cyan lower ice columns, snowbanks and a pale icy floor. An OVAL barred timber/iron opening is set into the ice wall; simple wooden tripod hoists, rope pulleys and ladders stand nearby. Curved ivory fossil/tusk shapes, small angular ice blocks and sparse frozen grass protrude from the snow. Keep the recognizable icy excavation tools and curved fossil details, not a clockwork portal, snow village or generic marble temple. Do not include a living penguin boss.",
+      "composition": "A crisp quiet panorama from the lower snowy work ledge across the empty glacial excavation. The oval barred opening and blue ice ribs sit slightly left of center; one weathered wooden hoist with a hanging empty rope hook frames the middle-right without blocking the ice. Two curved ivory fossil tips and a small wedge of ice emerge from central snow, with a calm lower-left snowbank for avatar overlap. Pale daylight from a high cave opening crosses the icy floor diagonally, cool turquoise, mineral blue, warm sparse timber and ivory accents. Landmark and excavation hoist stay inside central mobile crop. No creatures, people, glowing magic or UI grid.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/royal-pingwin-excavation-56100864.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 56100864,
+          "mapBundle": "Map/Data/mapdata_assets_world_214.bundle",
+          "sourceMapBundleSha256": "655e312bed328666be1adf25da5a460140f4870d43544a49780fc3ed09cae916",
+          "sha256": "281d6cc600b3947cd4f4455438bf760d7a40d7b0d56f6cb8f2bafd4d7238b5b5",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/royal-pingwin-excavation-56101892.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 56101892,
+          "mapBundle": "Map/Data/mapdata_assets_world_214.bundle",
+          "sourceMapBundleSha256": "655e312bed328666be1adf25da5a460140f4870d43544a49780fc3ed09cae916",
+          "sha256": "1014584fce9c68cd2987270b634b301d25fd22c4d63ede23c9767ac04813ba0b",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Excavación de Morsagüino Real (Excavation du Mansot Royal). EXACT OBSERVED LOCATION IDENTITY: Royal Pingwin's Excavation / Excavación de Morsagüino Real is an excavated GLACIAL BLUE ICE CAVERN. Deep cobalt upper walls fade into translucent cyan lower ice columns, snowbanks and a pale icy floor. An OVAL barred timber/iron opening is set into the ice wall; simple wooden tripod hoists, rope pulleys and ladders stand nearby. Curved ivory fossil/tusk shapes, small angular ice blocks and sparse frozen grass protrude from the snow. Keep the recognizable icy excavation tools and curved fossil details, not a clockwork portal, snow village or generic marble temple. Do not include a living penguin boss.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A crisp quiet panorama from the lower snowy work ledge across the empty glacial excavation. The oval barred opening and blue ice ribs sit slightly left of center; one weathered wooden hoist with a hanging empty rope hook frames the middle-right without blocking the ice. Two curved ivory fossil tips and a small wedge of ice emerge from central snow, with a calm lower-left snowbank for avatar overlap. Pale daylight from a high cave opening crosses the icy floor diagonally, cool turquoise, mineral blue, warm sparse timber and ivory accents. Landmark and excavation hoist stay inside central mobile crop. No creatures, people, glowing magic or UI grid.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/royal-pingwin-excavation.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/royal-pingwin-excavation.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 322612,
+      "sha256": "33d0d31f82fdeae80d9452d12e518aef4e02d886435fa53a5f9fb8b49e6e7bb9",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "c96e2ad6e94dadc35662b32d72b7551561d4a7f284a96257f5814bbc2734ebac",
+      "sourceLocationNames": {
+        "es": "Excavación de Morsagüino Real",
+        "en": "Royal Pingwin's Excavation",
+        "fr": "Excavation du Mansot Royal",
+        "pt": "Escavação do Pingwin Real"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native panorama and desktop/mobile crops inspected. Cobalt/cyan ice cavern, oval barred opening, connected wooden excavation hoists and ladders, ivory fossil tips and snowbanks match source identity. Rope runs from supported pulley to one hook, no floating machinery; ice floor perspective coherent. Door and hoist both stay readable in centered 390x180 crop. No live boss, character or game-grid overlays; first version retained."
+      }
+    },
+    {
+      "id": "snowfoux-den",
+      "location": "Guarida de los Gélifux",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 621,
+      "identity": "Snowfoux Den / Guarida de los Gélifux is a secluded icy sanctuary with dense jagged COBALT/CYAN crystal walls, pale frozen floor ledges, dark bare roots/vines descending at edges and distinctive tall WHITE ICE COLUMNS with twisted tapering stems and wide irregular spiky/frosted caps. Small warm-gold lamps/braziers and a restrained rust-orange cloth accent occur around a low central ice dais in the reference chamber. Keep its organic frozen sanctuary shapes. No wooden quarry hoists, ladders or oval barred door from the different Royal Pingwin excavation; no living fox boss or generic palace.",
+      "composition": "A hushed panoramic view into the empty inner sanctuary from a low frozen ledge. A small raised pale-ice dais sits near center, framed asymmetrically by three tall irregular white frost columns and deeper blue jagged cave walls. One tiny gold brazier on either side adds a restrained amber point, with a small folded rust-orange cloth on the dais. Bare dark roots frame only the upper-left edge; a narrow pale daylight shaft comes from a high opening at center-right. Matte mineral blues and icy ivory with very small warm accents, no neon or cinematic bloom. Main dais and frost-column stems remain readable in central mobile crop; quiet snow at lower-left. No creatures, characters or grid.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/snowfoux-den-59516928.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 59516928,
+          "mapBundle": "Map/Data/mapdata_assets_world_227.bundle",
+          "sourceMapBundleSha256": "b40a81a3b8e8addaef5401f49e18f78594176766ae9e38e9e55be108150e963a",
+          "sha256": "5587517db99c6322bfb3964d57687f42f3f1785438a0712e262e440df0a74ab4",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/snowfoux-den-59514372.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 59514372,
+          "mapBundle": "Map/Data/mapdata_assets_world_227.bundle",
+          "sourceMapBundleSha256": "b40a81a3b8e8addaef5401f49e18f78594176766ae9e38e9e55be108150e963a",
+          "sha256": "63b1643fd161e6cdb64f62cf0d2a9d2ab2b61da625ccaef93a02d04e14715c19",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Guarida de los Gélifux (Tanière Givrefoux). EXACT OBSERVED LOCATION IDENTITY: Snowfoux Den / Guarida de los Gélifux is a secluded icy sanctuary with dense jagged COBALT/CYAN crystal walls, pale frozen floor ledges, dark bare roots/vines descending at edges and distinctive tall WHITE ICE COLUMNS with twisted tapering stems and wide irregular spiky/frosted caps. Small warm-gold lamps/braziers and a restrained rust-orange cloth accent occur around a low central ice dais in the reference chamber. Keep its organic frozen sanctuary shapes. No wooden quarry hoists, ladders or oval barred door from the different Royal Pingwin excavation; no living fox boss or generic palace.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A hushed panoramic view into the empty inner sanctuary from a low frozen ledge. A small raised pale-ice dais sits near center, framed asymmetrically by three tall irregular white frost columns and deeper blue jagged cave walls. One tiny gold brazier on either side adds a restrained amber point, with a small folded rust-orange cloth on the dais. Bare dark roots frame only the upper-left edge; a narrow pale daylight shaft comes from a high opening at center-right. Matte mineral blues and icy ivory with very small warm accents, no neon or cinematic bloom. Main dais and frost-column stems remain readable in central mobile crop; quiet snow at lower-left. No creatures, characters or grid.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/snowfoux-den.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/snowfoux-den.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 369058,
+      "sha256": "b987b38b58315b9dc586d2df15b0905a1d2f5e2f1f2099b827c598a470efb682",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "0b35cb3f6efeed0b95cb7366fbcdab4cb43789f646320098c53939b4dfab971e",
+      "sourceLocationNames": {
+        "es": "Guarida de los Gélifux",
+        "en": "Snowfoux Den",
+        "fr": "Tanière Givrefoux",
+        "pt": "Toca Gelifox"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native panorama and desktop/mobile crops inspected. Three irregular flared frost columns, jagged mineral-blue walls, low ice dais, amber braziers and restrained orange cloth follow the sanctuary reference. Column stems join grounded ice platforms; cave/floor perspective coherent, no quarry hoists or barred door from the preceding location. Dais and distinctive white column caps stay legible on mobile. No creatures or characters; first composition retained."
+      }
+    },
+    {
+      "id": "korriander-lair",
+      "location": "Antro del Cil",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 623,
+      "identity": "Korriander's Lair / Antro del Cil is a dark subterranean petrified-forest RUIN: massive dark BLUE-GREEN blocky stone/petrified buttresses rise beside cracked stone terraces and scattered rubble. Thin hanging roots/web-like pale-green strands and translucent narrow lime-green veils flank the pillars; tiny pale-green mushroom clusters and a low circular patch of pinprick fungi occur near the center. Broken brick arches and sharp-edged ledges frame deep crevasses. Preserve its cool ruined underground identity rather than a sunny oak forest or giant red-capped mushroom garden. No spider boss, live monster or character.",
+      "composition": "An atmospheric but clearly readable panoramic view from a broken stone approach into the empty cavern. One huge blue-grey petrified buttress and broken arch stand just left of center, their base framed by a few delicate pale-green hanging strands; a small naturally uneven cluster of ivory-green fungi dots the foreground-center. Cracked slabs and two low steps lead toward it, with a shadowed fissure to the far right and sparse hanging roots at top. Muted ink-blue, slate and soft sage-lime pigment, restrained natural luminous fungi with NO neon halo or cinematic bloom. Keep stone landmark and green strands within central mobile crop, lower-left slabs quiet. No floor grid, portal or invented palace.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/korriander-lair-62921728.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 62921728,
+          "mapBundle": "Map/Data/mapdata_assets_world_240.bundle",
+          "sourceMapBundleSha256": "a7ed0d20c975c2b7b2bd75e9a116c56b080ce270a31f66485e8f912edd048e49",
+          "sha256": "a4ee7f52b2e1ef1f3c9a8199ef56359c996c3ab673768bcc87cab2d0a5d881d4",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/korriander-lair-62916614.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 62916614,
+          "mapBundle": "Map/Data/mapdata_assets_world_240.bundle",
+          "sourceMapBundleSha256": "a7ed0d20c975c2b7b2bd75e9a116c56b080ce270a31f66485e8f912edd048e49",
+          "sha256": "0b12436a118ac71eabf3bb475d13f67bd8e450b1281f146451fae73375248ddf",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Antro del Cil (Antre du Korriandre). EXACT OBSERVED LOCATION IDENTITY: Korriander's Lair / Antro del Cil is a dark subterranean petrified-forest RUIN: massive dark BLUE-GREEN blocky stone/petrified buttresses rise beside cracked stone terraces and scattered rubble. Thin hanging roots/web-like pale-green strands and translucent narrow lime-green veils flank the pillars; tiny pale-green mushroom clusters and a low circular patch of pinprick fungi occur near the center. Broken brick arches and sharp-edged ledges frame deep crevasses. Preserve its cool ruined underground identity rather than a sunny oak forest or giant red-capped mushroom garden. No spider boss, live monster or character.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: An atmospheric but clearly readable panoramic view from a broken stone approach into the empty cavern. One huge blue-grey petrified buttress and broken arch stand just left of center, their base framed by a few delicate pale-green hanging strands; a small naturally uneven cluster of ivory-green fungi dots the foreground-center. Cracked slabs and two low steps lead toward it, with a shadowed fissure to the far right and sparse hanging roots at top. Muted ink-blue, slate and soft sage-lime pigment, restrained natural luminous fungi with NO neon halo or cinematic bloom. Keep stone landmark and green strands within central mobile crop, lower-left slabs quiet. No floor grid, portal or invented palace.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/korriander-lair.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/korriander-lair.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 336960,
+      "sha256": "43a72ca327d9e552daa682c72b8546d266fe6ff05d50cb87635dda31a42204fd",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "c2c45024c2733d76bbfcc490385f5c9079b0063fe11f6338ad8bdb7793396124",
+      "sourceLocationNames": {
+        "es": "Antro del Cil",
+        "en": "Korriander's Lair",
+        "fr": "Antre du Korriandre",
+        "pt": "Antro do Kwentro"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native panorama and desktop/mobile crops inspected: huge blue-green petrified buttress, broken block arches, cracked terraces, pale hanging green strands and small ivory fungi retain the underground source identity. Buttress and platforms are grounded, broken ledges reveal a coherent fissure; no giant living tree, spider or portal. Main ruined arch and green base remain legible on mobile. Matte slate/sage palette preserved; first composition retained."
+      }
+    },
+    {
+      "id": "celestial-bearbarian-anteroom",
+      "location": "Antecámara de los Golosotes",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 752,
+      "identity": "Bearbarian Antichamber / Antecámara de los Golosotes is a warm HONEY-COLORED cavern: irregular amber/yellow wax-like rock walls, thick golden syrup drips and shallow honey channels crossed by simple dark WOODEN plank walkways. Heavy timber door frames/barred recesses, squat golden honey jars and pots, tall banded ochre pipe/barrel structures and rounded dark metal fittings occupy the reference chamber. Small plain spiral or bear-like decorative motifs are inanimate. Preserve golden honey, wood and amber forms, not red lava, an ice cavern or a polished royal palace. No bear boss or other creature.",
+      "composition": "A cozy unusual panorama at walking height on an empty raised timber walkway crossing a shallow amber-honey channel. Thick honey drips cling to the lower ledge; several squat ochre jars lead toward a solid timber-framed alcove near center-right. A tall banded cylindrical vessel and one curved dark pipe stand behind at left, against irregular orange-amber cave walls. Soft reflected honey light, matte saffron, amber, old brown wood and charcoal metal; no roaring fire, molten-red lava or cinematic bloom. Keep timber alcove and jars central for mobile crop, quiet boards across lower-left for avatar. No characters, monsters, bees or text.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/celestial-bearbarian-anteroom-62131720.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 62131720,
+          "mapBundle": "Map/Data/mapdata_assets_world_237.bundle",
+          "sourceMapBundleSha256": "060b6fdc9f80de12676c91de0b6927f8b9e60181b6906b2e94de602779e94535",
+          "sha256": "5ff22ea1655dd989cfd4645902ada930a72771c9f294e67a61826d9ed8541dc7",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/celestial-bearbarian-anteroom-62134796.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 62134796,
+          "mapBundle": "Map/Data/mapdata_assets_world_237.bundle",
+          "sourceMapBundleSha256": "060b6fdc9f80de12676c91de0b6927f8b9e60181b6906b2e94de602779e94535",
+          "sha256": "3ad0508d9d3e56384b7651012afe8ea206fbe00747793b883f16a7964eaadc14",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Antecámara de los Golosotes (Antichambre des Gloursons). EXACT OBSERVED LOCATION IDENTITY: Bearbarian Antichamber / Antecámara de los Golosotes is a warm HONEY-COLORED cavern: irregular amber/yellow wax-like rock walls, thick golden syrup drips and shallow honey channels crossed by simple dark WOODEN plank walkways. Heavy timber door frames/barred recesses, squat golden honey jars and pots, tall banded ochre pipe/barrel structures and rounded dark metal fittings occupy the reference chamber. Small plain spiral or bear-like decorative motifs are inanimate. Preserve golden honey, wood and amber forms, not red lava, an ice cavern or a polished royal palace. No bear boss or other creature.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A cozy unusual panorama at walking height on an empty raised timber walkway crossing a shallow amber-honey channel. Thick honey drips cling to the lower ledge; several squat ochre jars lead toward a solid timber-framed alcove near center-right. A tall banded cylindrical vessel and one curved dark pipe stand behind at left, against irregular orange-amber cave walls. Soft reflected honey light, matte saffron, amber, old brown wood and charcoal metal; no roaring fire, molten-red lava or cinematic bloom. Keep timber alcove and jars central for mobile crop, quiet boards across lower-left for avatar. No characters, monsters, bees or text.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/celestial-bearbarian-anteroom.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/celestial-bearbarian-anteroom.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 364954,
+      "sha256": "a8e803566d5f889e883cebe4e67537842dfed4c729f94d599b3ea9e3daa29547",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "fb88edad649c42cb5373ed99cf56754296f8ca4f6e5ab3afb8dcb6df141986c2",
+      "sourceLocationNames": {
+        "es": "Antecámara de los Golosotes",
+        "en": "Bearbarian Antichamber",
+        "fr": "Antichambre des Gloursons",
+        "pt": "Antecâmara dos Glursos"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and desktop/mobile crops inspected: amber honey channels, heavy timber frames, jars, pipes and the bear alcove remain legible. Walkways have continuous supports and no people or boss anatomy. First generation retained without reframing."
+      }
+    },
+    {
+      "id": "count-harebourg-dungeon",
+      "location": "Mazmorra del Conde Kontatrás",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 794,
+      "identity": "Ivory stone clockwork tower interiors with tall warm brown timber and brass upright columns, teal metal bands, small clocks and hanging brass chandeliers. Snowbound circular upper terrace has a huge clock-face floor, bronze concentric rings and four pale green glass lamps around a central spherical green glass mechanism, above thick clouds.",
+      "composition": "View diagonally across the snow-dusted rooftop clock terrace, its bronze radial dial curving from the left foreground toward the central pale green glass time mechanism. Ivory tower wall and a tall narrow dark doorway at right, slender brass columns and teal accents, clouds drifting below the open left parapet. Cold white mist contrasting small warm bronze fittings; calm unoccupied precise architecture.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/count-harebourg-dungeon-112198145.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 112198145,
+          "mapBundle": "Map/Data/mapdata_assets_world_428.bundle",
+          "sourceMapBundleSha256": "a04611111c0df1c52d03dc53a8ddc265cc483d9222c60a8c61d2fdb191afdefd",
+          "sha256": "b2ae2f0a2e8f15a5d29302f26de26e9a5736563dd89140afef6df26d489ce9bb",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/count-harebourg-dungeon-112203271.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 112203271,
+          "mapBundle": "Map/Data/mapdata_assets_world_428.bundle",
+          "sourceMapBundleSha256": "a04611111c0df1c52d03dc53a8ddc265cc483d9222c60a8c61d2fdb191afdefd",
+          "sha256": "25fede1a3e71fa8d1c3bc37b8ba77784ad719456af0112859fb863a1eaabb7bb",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Mazmorra del Conde Kontatrás (Donjon du Comte Harebourg). EXACT OBSERVED LOCATION IDENTITY: Ivory stone clockwork tower interiors with tall warm brown timber and brass upright columns, teal metal bands, small clocks and hanging brass chandeliers. Snowbound circular upper terrace has a huge clock-face floor, bronze concentric rings and four pale green glass lamps around a central spherical green glass mechanism, above thick clouds.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: View diagonally across the snow-dusted rooftop clock terrace, its bronze radial dial curving from the left foreground toward the central pale green glass time mechanism. Ivory tower wall and a tall narrow dark doorway at right, slender brass columns and teal accents, clouds drifting below the open left parapet. Cold white mist contrasting small warm bronze fittings; calm unoccupied precise architecture.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/count-harebourg-dungeon.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/count-harebourg-dungeon.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 369646,
+      "sha256": "271d34c667b44be13037ea60235df5cd6ae7483090f0e69dcb6b6e455611ccf7",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "b928b650d3b7569772b5b959f2642590fa578230a901514aaf14d5e557764214",
+      "sourceLocationNames": {
+        "es": "Mazmorra del Conde Kontatrás",
+        "en": "Count Harebourg's Dungeon",
+        "fr": "Donjon du Comte Harebourg",
+        "pt": "Calabouço do Conde Traspafrent"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and both responsive crops inspected: ivory snowy terrace, brass radial clock floor, teal timber bands and pale green glass mechanism are distinct and legible. The open parapet curves continuously over clouds. First generation preserved, no characters or fabricated caption."
+      }
+    },
+    {
+      "id": "missiz-freezz-forgefrost",
+      "location": "Forjafría de Mizz Frizz",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 793,
+      "identity": "Frozen underground industrial forge on broken grey stone platforms above luminous cyan ice chasms: metal cart rails bending between square bronze workplates, heavy suspended black claw/grab hooks on chains, timber and metal hoists, squat copper furnace vessels and anvils, long pointed icicles, cold blue fog.",
+      "composition": "Look low along two curving worn iron rails entering from left foreground onto a central work platform over the frozen blue gulf. A squat copper forge vessel and dark anvil anchor center-right, tall timber hoist and single suspended grab hook at upper left, jagged icy pillars beyond. Restrained blue-grey and copper matte pigments, no molten lava or monster. Clearly separate hanging equipment from the distant ice formations.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/missiz-freezz-forgefrost-109841921.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 109841921,
+          "mapBundle": "Map/Data/mapdata_assets_world_419.bundle",
+          "sourceMapBundleSha256": "65e6e8720e250eb28b9db11604e43c783ff4285d9841931a37d740c6e9eb51cf",
+          "sha256": "9e61bc54734da40b5d4ef0f0fce5737885c5be9b7431be0c65ec0eee2130f8af",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/missiz-freezz-forgefrost-109838849.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 109838849,
+          "mapBundle": "Map/Data/mapdata_assets_world_419.bundle",
+          "sourceMapBundleSha256": "65e6e8720e250eb28b9db11604e43c783ff4285d9841931a37d740c6e9eb51cf",
+          "sha256": "edcd7a4f50bf4f47f2ee31c5c6235e39941d43c94b763b9ed0425f51e4cf4c8c",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Forjafría de Mizz Frizz (Forgefroide de Missiz Frizz). EXACT OBSERVED LOCATION IDENTITY: Frozen underground industrial forge on broken grey stone platforms above luminous cyan ice chasms: metal cart rails bending between square bronze workplates, heavy suspended black claw/grab hooks on chains, timber and metal hoists, squat copper furnace vessels and anvils, long pointed icicles, cold blue fog.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: Look low along two curving worn iron rails entering from left foreground onto a central work platform over the frozen blue gulf. A squat copper forge vessel and dark anvil anchor center-right, tall timber hoist and single suspended grab hook at upper left, jagged icy pillars beyond. Restrained blue-grey and copper matte pigments, no molten lava or monster. Clearly separate hanging equipment from the distant ice formations.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/missiz-freezz-forgefrost.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/missiz-freezz-forgefrost.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 375656,
+      "sha256": "8aab7ab5577c46c42a2ba25d3f2511a705f279ed2648a06905d0b7dc0d8ed3a5",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "8f1882ebeba7909864c95c1a0d4b83b4279be04dea3dbc35ffec3aefa2ed97b0",
+      "sourceLocationNames": {
+        "es": "Forjafría de Mizz Frizz",
+        "en": "Missiz Freezz's Frostforge",
+        "fr": "Forgefroide de Missiz Frizz",
+        "pt": "Forjafria de Missiz Frizz"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and desktop/mobile crops inspected: cyan ice gulf, broken stone platforms, rails, copper vessels, anvil and suspended grab remain distinct. Hoist is a clear machine rather than creature anatomy, with no black reference rectangles. First generation retained."
+      }
+    },
+    {
+      "id": "nileza-laboratory",
+      "location": "Laboratorio de Nileza",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 790,
+      "identity": "Overgrown alchemical laboratory in cream plaster and dark brown curved timber framing: greenish wood plank floor, long glass tubes containing chartreuse liquid, squat copper cylindrical vats with round portholes, shelves of many tiny colored bottles, broad worktables, creeping vines and clusters of yellow-green flowers growing through the machinery.",
+      "composition": "A quiet abandoned botanical chemistry workshop seen at table height. One long wooden workbench with round glass flasks and yellow-green specimens leads from left foreground toward two large copper vats and upright green glass tubes at center-right; bottle shelves in the recessed back wall and looping vine silhouettes above. Muted ochre timber, creamy walls, olive and chartreuse watercolor, small candle warmth. No person, skull, boss or neon-green fog.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/nileza-laboratory-109577729.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 109577729,
+          "mapBundle": "Map/Data/mapdata_assets_world_418.bundle",
+          "sourceMapBundleSha256": "df72b50ae5188c97914c41b5892afa6fdf4e623151ae5bc68a8d0fa9811f9064",
+          "sha256": "4cd9fc483a92abd206089aabb1859d7e59e3f5cfe6c81eea208a722f8587f10d",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/nileza-laboratory-109577731.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 109577731,
+          "mapBundle": "Map/Data/mapdata_assets_world_418.bundle",
+          "sourceMapBundleSha256": "df72b50ae5188c97914c41b5892afa6fdf4e623151ae5bc68a8d0fa9811f9064",
+          "sha256": "ca6cf7236ac288fd323f673d4b74caa653e4b1219571a57532dd714d6af7b795",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Laboratorio de Nileza (Laboratoire de Nileza). EXACT OBSERVED LOCATION IDENTITY: Overgrown alchemical laboratory in cream plaster and dark brown curved timber framing: greenish wood plank floor, long glass tubes containing chartreuse liquid, squat copper cylindrical vats with round portholes, shelves of many tiny colored bottles, broad worktables, creeping vines and clusters of yellow-green flowers growing through the machinery.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A quiet abandoned botanical chemistry workshop seen at table height. One long wooden workbench with round glass flasks and yellow-green specimens leads from left foreground toward two large copper vats and upright green glass tubes at center-right; bottle shelves in the recessed back wall and looping vine silhouettes above. Muted ochre timber, creamy walls, olive and chartreuse watercolor, small candle warmth. No person, skull, boss or neon-green fog.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/nileza-laboratory.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/nileza-laboratory.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 463816,
+      "sha256": "637e205c56e6e84501514739e75957816a74822c9c3d5d0bc9a3708caaf78eca",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "c2f33c6a62892de8a8722991419f17c4c8242a5f5793375e31015b40e3b6c21b",
+      "sourceLocationNames": {
+        "es": "Laboratorio de Nileza",
+        "en": "Nileza's Laboratory",
+        "fr": "Laboratoire de Nileza",
+        "pt": "Laboratório de Nileza"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and desktop/mobile crops inspected: green glass tubes, copper porthole vats, bottle shelves and overgrown workbenches remain readable in both crops. Curved timber framing follows the client references without UI or creatures. First panorama preserved."
+      }
+    },
+    {
+      "id": "klime-private-suites",
+      "location": "Sala Privada de Klim",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 792,
+      "identity": "Rich dark wooden tailor workshop/private chambers: deep crimson and charcoal rugs over warm plank flooring, gold clothes rails and sewing fittings, dressmaker mannequins with ivory fabric forms, red upholstered low benches, heavy brown wall panels with gold details and red fabric swags, tall windows and candles. No ice cavern.",
+      "composition": "Intimate diagonal view from a quiet low red upholstered bench at left foreground across a dark crimson rug toward a central gold dressmaking rail with ivory fabric and two unoccupied tailor forms. Tall timber windows bring soft winter light from right; small sewing chest and folded cloth near the rear wall. Understated red, charcoal, walnut and antique gold, no living tailor or readable letters.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/klime-private-suites-110365698.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 110365698,
+          "mapBundle": "Map/Data/mapdata_assets_world_421.bundle",
+          "sourceMapBundleSha256": "2fa7fc6d70b096e520793a7887b1eb9b1b5cc33ef7856966bae91f3bfb0af7ad",
+          "sha256": "978e7735e1dcebbf1cc087b65aeacb642ebcc137ae11bf1cb300bc3887cdd4ff",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/klime-private-suites-110363650.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 110363650,
+          "mapBundle": "Map/Data/mapdata_assets_world_421.bundle",
+          "sourceMapBundleSha256": "2fa7fc6d70b096e520793a7887b1eb9b1b5cc33ef7856966bae91f3bfb0af7ad",
+          "sha256": "7fe1f627165f8a9c93f7bbd272b6e414a558b346ff20029070e877c5ce3c133e",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Sala Privada de Klim (Salons privés de Klime). EXACT OBSERVED LOCATION IDENTITY: Rich dark wooden tailor workshop/private chambers: deep crimson and charcoal rugs over warm plank flooring, gold clothes rails and sewing fittings, dressmaker mannequins with ivory fabric forms, red upholstered low benches, heavy brown wall panels with gold details and red fabric swags, tall windows and candles. No ice cavern.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: Intimate diagonal view from a quiet low red upholstered bench at left foreground across a dark crimson rug toward a central gold dressmaking rail with ivory fabric and two unoccupied tailor forms. Tall timber windows bring soft winter light from right; small sewing chest and folded cloth near the rear wall. Understated red, charcoal, walnut and antique gold, no living tailor or readable letters.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/klime-private-suites.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/klime-private-suites.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 433046,
+      "sha256": "cffbaca7b3a5102e93f990f2e16e97c7805fd6c74168dddbb6f676a4610004d6",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "3332b8040a7334408cafe5c8e50ff9e4750cd914743cdd972625b83ad0a661bf",
+      "sourceLocationNames": {
+        "es": "Sala Privada de Klim",
+        "en": "Klime's Private Suite",
+        "fr": "Salons privés de Klime",
+        "pt": "Salões Privados de Klim"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and responsive crops inspected: red benches and rugs, gold dressmaking rail, ivory tailor forms and timber walls preserve the private workshop identity. Mannequins are clearly inanimate with no invented people; cloth and window silhouettes remain legible on mobile. First generation retained."
+      }
+    },
+    {
+      "id": "sylargh-carrier",
+      "location": "Transportador de Sylargh",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 791,
+      "identity": "Industrial carrier engine room: dark iron ribbed hull with diagonal cream-and-brown lattice braces, riveted copper cylindrical boilers, rounded portholes, pipe fittings, wheels and stacked tires, metal deck plates and timber service walkways, heavy brown crossbeams, warm amber work lights. No sailing ship sails.",
+      "composition": "A long low interior view down the empty service deck, one enormous curved copper boiler occupying left background while two smaller riveted engine housings and a round bright porthole mark center-right. Diagonal lattice hull ribs converge overhead, tools and stacked black tires at far right, quiet open foreground. Rich brown, dull copper, charcoal and amber sketchbook palette; no robot boss or crew.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/sylargh-carrier-110100482.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 110100482,
+          "mapBundle": "Map/Data/mapdata_assets_world_420.bundle",
+          "sourceMapBundleSha256": "4ea96fd656eab46ae025bab8dc5e44faffc949594b564b8b05aa9f80602a4896",
+          "sha256": "fe197b03a0a0170109a602048b11b793eecebe78aa6f56eacbbd627da24ea162",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/sylargh-carrier-110100480.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 110100480,
+          "mapBundle": "Map/Data/mapdata_assets_world_420.bundle",
+          "sourceMapBundleSha256": "4ea96fd656eab46ae025bab8dc5e44faffc949594b564b8b05aa9f80602a4896",
+          "sha256": "27fb6af285ee0b175edb5399ea680627fd2da49fa7f8c7e73dcd4675c6b2e870",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Transportador de Sylargh (Transporteur de Sylargh). EXACT OBSERVED LOCATION IDENTITY: Industrial carrier engine room: dark iron ribbed hull with diagonal cream-and-brown lattice braces, riveted copper cylindrical boilers, rounded portholes, pipe fittings, wheels and stacked tires, metal deck plates and timber service walkways, heavy brown crossbeams, warm amber work lights. No sailing ship sails.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: A long low interior view down the empty service deck, one enormous curved copper boiler occupying left background while two smaller riveted engine housings and a round bright porthole mark center-right. Diagonal lattice hull ribs converge overhead, tools and stacked black tires at far right, quiet open foreground. Rich brown, dull copper, charcoal and amber sketchbook palette; no robot boss or crew.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/sylargh-carrier.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/sylargh-carrier.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 410706,
+      "sha256": "7cbd4ff6deebeada5e2319cb95e3b3b6871e0e45a9de48fb7682901d6cbd67c8",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "b07fac1554523dbbae4d3b6cdb9284084fa3561a6eadb34b926f0be6aa0f0005",
+      "sourceLocationNames": {
+        "es": "Transportador de Sylargh",
+        "en": "Sylargh's Carrier",
+        "fr": "Transporteur de Sylargh",
+        "pt": "Transportador de Sylargh"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and desktop/mobile views inspected: lattice hull ribs, copper boiler, engine housings, porthole and service deck remain legible. No crew or boss. A narrow irregular warm-paper edge appears along the bottom despite requested full bleed, retained as first-generation observation for user review."
+      }
+    },
+    {
+      "id": "king-nidas-palace",
+      "location": "Palacio del Rey Nidas",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 825,
+      "identity": "Enutrof dimension throne treasury: enormous riveted dark brass square columns inset with long warm yellow lights, deep stairways dropping around a raised pale-gold stone platform, heaps and tall stacks of gold coins, angular gold slabs and an oversized RED curling throne at the back. Dense golden architecture rather than a generic palace garden.",
+      "composition": "Low diagonal treasury view across uneven coin heaps at left foreground toward the raised central platform and single large curling red throne at center-right. Two massive dark brass columns frame the deep stairs, warm gold stone reflected in muted watercolor without neon bloom. No king, guards, lettering, giant animal or symmetrical doorway. The red throne is the clear central mobile landmark.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/king-nidas-palace-129501188.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 129501188,
+          "mapBundle": "Map/Data/mapdata_assets_world_494.bundle",
+          "sourceMapBundleSha256": "5bdcd67de41226e76b7ec3c30d7b2430325a73b6d76afda28d104f4516110640",
+          "sha256": "475c5de4c771bf70a3dca104b1025a830c5a70b77a94d9432486329e5096d2df",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/king-nidas-palace-129501184.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 129501184,
+          "mapBundle": "Map/Data/mapdata_assets_world_494.bundle",
+          "sourceMapBundleSha256": "5bdcd67de41226e76b7ec3c30d7b2430325a73b6d76afda28d104f4516110640",
+          "sha256": "f84c0fc3bec9ef6e576ab70acaa4f3ee82504d7407084eb1d497622b2e08f33f",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Palacio del Rey Nidas (Palais du roi Nidas). EXACT OBSERVED LOCATION IDENTITY: Enutrof dimension throne treasury: enormous riveted dark brass square columns inset with long warm yellow lights, deep stairways dropping around a raised pale-gold stone platform, heaps and tall stacks of gold coins, angular gold slabs and an oversized RED curling throne at the back. Dense golden architecture rather than a generic palace garden.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: Low diagonal treasury view across uneven coin heaps at left foreground toward the raised central platform and single large curling red throne at center-right. Two massive dark brass columns frame the deep stairs, warm gold stone reflected in muted watercolor without neon bloom. No king, guards, lettering, giant animal or symmetrical doorway. The red throne is the clear central mobile landmark.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/king-nidas-palace.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/king-nidas-palace.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 357188,
+      "sha256": "12632738f61b647a0ac94c3b8f618f135fe76fc4577ff3e76ec1de3c073e206a",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "0be0a829d31c5de84d8bb215faf3efdd3237a3d5073b3a17bd2fdcd8f96c330b",
+      "sourceLocationNames": {
+        "es": "Palacio del Rey Nidas",
+        "en": "King Nidas's Palace",
+        "fr": "Palais du roi Nidas",
+        "pt": "Palácio do Rei Nidas"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and desktop/mobile crops inspected: curling red throne, riveted square brass columns, stairs and gold stacks distinguish the actual treasury. Main throne remains visible centrally in mobile; no king or other creature. First generation preserved with warm matte watercolor."
+      }
+    },
+    {
+      "id": "vortex-eye",
+      "location": "Ojo de Vórtex",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 841,
+      "identity": "Circular mechanical time chamber: dark blue and purple curved wall machines with small pale cyan lights and vents, concentric grey radial clock-floor rings, overhead tall dark pipes and central suspended vertical time apparatus with four slim white rods. Blue overhead shaft of light, violet structural braces, empty futuristic arcane workshop, not a natural tornado.",
+      "composition": "Wide low oblique view across the radial circular floor toward the suspended central time instrument, four ivory rods hanging below a dark cylinder. Curved violet wall mechanisms recede in an arc behind it, with broad dark indigo pipes at the edges. One restrained blue wash of overhead daylight, economical ink shapes, no neon explosion, vortex creature or floating person. Key machine stays within mobile center.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/vortex-eye-143397377.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 143397377,
+          "mapBundle": "Map/Data/mapdata_assets_world_547.bundle",
+          "sourceMapBundleSha256": "20292ceb98a131a0bcac2e4a99028cb62a33486731dad0e78f12f8d87c4b7d79",
+          "sha256": "a30f9be9637b2b144075d9ebc95eb5e5b2d6bb382a84df7db77be8aaae5d7dcb",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/vortex-eye-143393281.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 143393281,
+          "mapBundle": "Map/Data/mapdata_assets_world_547.bundle",
+          "sourceMapBundleSha256": "20292ceb98a131a0bcac2e4a99028cb62a33486731dad0e78f12f8d87c4b7d79",
+          "sha256": "d9ee8cce1173adfe344c121919397970b1ad14d6351e0f836c304a305291bcdf",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Ojo de Vórtex (Œil de Vortex). EXACT OBSERVED LOCATION IDENTITY: Circular mechanical time chamber: dark blue and purple curved wall machines with small pale cyan lights and vents, concentric grey radial clock-floor rings, overhead tall dark pipes and central suspended vertical time apparatus with four slim white rods. Blue overhead shaft of light, violet structural braces, empty futuristic arcane workshop, not a natural tornado.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: Wide low oblique view across the radial circular floor toward the suspended central time instrument, four ivory rods hanging below a dark cylinder. Curved violet wall mechanisms recede in an arc behind it, with broad dark indigo pipes at the edges. One restrained blue wash of overhead daylight, economical ink shapes, no neon explosion, vortex creature or floating person. Key machine stays within mobile center.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/vortex-eye.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/vortex-eye.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 367168,
+      "sha256": "7f64996027284074383dfa0d8a12aca91c2ed18948d7a597383da34ab2152348",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "229cd9ec38d6957b56882c39de8d9a61b9bdd842c0f39693d487acd712dc24d4",
+      "sourceLocationNames": {
+        "es": "Ojo de Vórtex",
+        "en": "Eye of Vortex",
+        "fr": "Œil de Vortex",
+        "pt": "Olho de Vórtex"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and desktop/mobile crops inspected: radial clock-floor, suspended white-rod apparatus, violet curved wall machines and indigo pipes preserve reference identity. Center machine remains complete and readable in mobile. No creature or text, first generation retained."
+      }
+    },
+    {
+      "id": "shogun-tofugawa-tomb",
+      "location": "Tumba del Shogun Tofugawa",
+      "sourceClientVersion": "3.8.4.9",
+      "subarea": 953,
+      "identity": "Ancient mossy burial hall with tall stacked cylindrical carved dark stone columns and bamboo. Central enormous patinated dark green BRONZE BELL with thick rope descending along one side, low stone benches, stone lanterns with tiny amber windows, cracked grey flagstones, exposed creeping roots and pale cobwebs. Muted olive moss and a few warm candles, quiet underground tomb, not a living giant armor.",
+      "composition": "An intimate low diagonal approach across cracked mossy flagstones toward the massive green bronze bell just right of center, its thick rope curling naturally onto floor. Small stone lanterns and a bench at left provide scale, repeated carved columns and bamboo vanish into a soft grey-green background. Oblique daylight shaft above the bell, restrained amber candle dots, no living shogun, skeleton monster or lettering.",
+      "references": [
+        {
+          "role": "approved Forge ink-and-watercolor banner technique and panoramic scale only",
+          "file": "public/banners/locations/v1/bonta.webp"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/shogun-tofugawa-tomb-209978368.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 209978368,
+          "mapBundle": "Map/Data/mapdata_assets_world_801.bundle",
+          "sourceMapBundleSha256": "705890ecd703e1adf03739b638e32ddd3259765062329ea6454aaebe9c4696c0",
+          "sha256": "4d16c1e777cfeba29cbb0323cf13e5a7200871508b959a6835f99af55e1077b3",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        },
+        {
+          "role": "actual installed-client location identity, not finished artwork",
+          "localReference": "temp/profile-banners/expansion-7/references/shogun-tofugawa-tomb-209980416.png",
+          "sourceClientVersion": "3.8.4.9",
+          "mapId": 209980416,
+          "mapBundle": "Map/Data/mapdata_assets_world_801.bundle",
+          "sourceMapBundleSha256": "705890ecd703e1adf03739b638e32ddd3259765062329ea6454aaebe9c4696c0",
+          "sha256": "7b308f83c9c54f4932cef97f2f3cd2ba991cb99ab324dbc3164c72bc5574f7ef",
+          "preparation": "Static installed-client map planes and 1x graphic assets; runtime lighting, particles and special blend shaders omitted. Source neutral vertex tint normalized. Not a game screenshot or finished banner.",
+          "renderer": "scripts/render-banner-references.py"
+        }
+      ],
+      "prompt": "Use case: illustration-story. Create ONE original panoramic DOFUS FORGE PROFILE BANNER, full-bleed landscape, exactly THREE TIMES AS WIDE AS HIGH (3:1 composition), intended export 1920x640. This is a NEW original fantasy travel illustration, not a copied game screenshot.\nIMAGE 1 defines ONLY the established Forge brush-pen INK AND MATTE WATERCOLOR medium, level of finish and 3:1 panoramic framing. Do not reproduce Bonta's fountain, winged statue, location or composition. Remaining images are exact installed DOFUS Unity client 3.8.4.9 location references. Their map landmarks, architecture, materials, palette and spatial identity are the authority. They are static asset renders with omitted runtime lighting: IGNORE their black viewport rectangles, dark borders, isometric game grid, combat cells and reference background. Show a coherent naturally viewed original environment, no screenshot, grid, UI or black rectangles. Use the location forms, not an old Retro redesign or a generic fantasy castle.\nLOCATION: Tumba del Shogun Tofugawa (Tombe du Shogun Tofugawa). EXACT OBSERVED LOCATION IDENTITY: Ancient mossy burial hall with tall stacked cylindrical carved dark stone columns and bamboo. Central enormous patinated dark green BRONZE BELL with thick rope descending along one side, low stone benches, stone lanterns with tiny amber windows, cracked grey flagstones, exposed creeping roots and pale cobwebs. Muted olive moss and a few warm candles, quiet underground tomb, not a living giant armor.\nDISTINCT ORIGINAL COMPOSITION AND MOOD: An intimate low diagonal approach across cracked mossy flagstones toward the massive green bronze bell just right of center, its thick rope curling naturally onto floor. Small stone lanterns and a bench at left provide scale, repeated carved columns and bamboo vanish into a soft grey-green background. Oblique daylight shaft above the bell, restrained amber candle dots, no living shogun, skeleton monster or lettering.\nART: lively economical tapered dark brush-pen contours with selective fine graphite hatching, charming deliberate asymmetry, loose matte watercolor fills, natural pigment edges and tiny warm off-white paper gaps. Rich but restrained faithful local colors. Clear large shapes, coherent one-point or two-point architectural perspective, natural organic transitions. A finished hand-drawn French fantasy travel sketch, matching the class portrait collection's medium. No photorealism, plastic 3D, polished digital fantasy painting, airbrush, cinematic bloom, neon, glossy effects, artificial grunge or brown parchment tint.\nFRAMING: full panorama fills the rectangular canvas with no borders, circles, vignettes or white sidebars. Principal landmark stays inside central 60 percent of width and central 70 percent of height so it also reads in a centered 390x180 mobile crop. Keep lower-left avatar-overlap area quiet. Original composition must differ from every previous panorama; no repeated generic symmetrical gateway or floating portal. No people, player characters, prominent creatures, boss monsters, crowds, readable lettering, fake notes, caption, signature, logo, watermark, collage or multiple panels. Retain first generation; no automatic alternatives.",
+      "asset": "public/banners/locations/v1/shogun-tofugawa-tomb.webp",
+      "localPngMaster": "temp/profile-banners/masters/v1/shogun-tofugawa-tomb.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 386406,
+      "sha256": "a8f1621e6460a8562ee45e12c976e38d3db20e8923842af0de62f8d7e6a4d950",
+      "masterWidth": 2172,
+      "masterHeight": 724,
+      "masterSha256": "7ccdd738a73bf61f2f634b2faee73f9600ed455179d539c966064a88afbdd0f7",
+      "sourceLocationNames": {
+        "es": "Tumba del Shogun Tofugawa",
+        "en": "Shogun Tofugawa's Tomb",
+        "fr": "Tombe du Shogun Tofugawa",
+        "pt": "Tumba do Xogum Tofugawa"
+      },
+      "addedOn": "2026-12-17",
+      "forgeVersion": "0.4.55",
+      "generationAttempt": 1,
+      "userReviewPending": true,
+      "visualReview": {
+        "reviewedOn": "2026-12-17",
+        "fullSizeInspected": true,
+        "desktopCropInspected": true,
+        "mobileCropInspected": true,
+        "gameReferencesInspected": true,
+        "note": "Native and desktop/mobile crops inspected: green bronze bell, thick floor rope, carved cylindrical columns, bamboo and stone lanterns distinguish the burial hall. Bell remains legible in centered mobile crop, no living shogun. Narrow irregular paper sliver at lower corners retained as first-generation observation."
+      }
     }
   ],
   "integration": {
@@ -3437,8 +4717,8 @@
     "catalog": "src/features/account/profileBanners.ts",
     "databaseMigration": "supabase/migrations/20261123000000_profile_banner_catalog.sql"
   },
-  "latestExpansionClientVersion": "3.7.14.18",
-  "latestExpansionNote": "Eight first-generation landscapes from installed DOFUS 3.7.14.18 map references, with native and desktop/mobile crop observations saved for user review. No automatic image edits; previous 60 files and records preserved.",
-  "latestExpansionVersion": "0.4.26",
+  "latestExpansionClientVersion": "3.8.4.9",
+  "latestExpansionNote": "Twenty first-generation locations from installed 3.8.4.9 map references, individually inspected in native panorama and desktop/mobile crops. Earlier 68 files and records unchanged.",
+  "latestExpansionVersion": "0.4.55",
   "selectionPolicy": "Keep the FIRST generation for each future image. Finish the batch for user review; edit only the specific images requested by the user. Preserve the established collection framing."
 }
