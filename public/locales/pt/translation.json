@@ -627,6 +627,8 @@
   "about_cta_explore": "Explorar builds da comunidade",
   "howto_seo_title": "Como usar o Dofus Forge",
   "howto_seo_description": "Guia passo a passo para montar uma build de Dofus 3: escolher classe, equipar itens, ler stats e bônus, runas, o otimizador e compartilhar.",
+  "guide_by": "Por",
+  "guide_updated": "Última atualização: {{date}}",
   "howto_title": "Como usar o Dofus Forge",
   "howto_intro": "Não precisa se cadastrar para começar: abra o planejador e siga o passo a passo. Aqui está tudo, em ordem.",
   "howto_step1_title": "1. Escolha sua classe e nível",

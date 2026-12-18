@@ -73,6 +73,12 @@
   line-height: 1.75;
   color: var(--muted);
 }
+.rd-intro p.rd-byline {
+  font: 12px/1.6 'IBM Plex Mono', ui-monospace, monospace;
+}
+.rd-byline a {
+  color: var(--text);
+}
 .rd-pill {
   display: inline-flex;
   align-items: center;

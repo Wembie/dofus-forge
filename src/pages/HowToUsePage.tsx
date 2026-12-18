@@ -3,6 +3,7 @@ import { Hammer, Play, Wand2 } from 'lucide-react'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { Actions, GoLink, Reading } from '@/features/reading/Reading.tsx'
+import { GuideByline, GuideCrumbs } from '@/features/reading/GuideMeta.tsx'
 
 const STEPS = [1, 2, 3, 4, 5, 6, 7, 8] as const
 const VIDEO_ID = 'MS8hQt_vNuk'
@@ -18,9 +19,15 @@ export function HowToUsePage() {
 
   return (
     <Reading
+      before={<GuideCrumbs slug="how-to-use" />}
       kicker={t('reading_kicker_guide')}
       title={t('howto_title')}
-      intro={<p>{t('howto_intro')}</p>}
+      intro={
+        <>
+          <p>{t('howto_intro')}</p>
+          <GuideByline slug="how-to-use" headline={t('howto_title')} description={t('howto_seo_description')} />
+        </>
+      }
       toc={STEPS.map(n => ({ id: `step${n}`, label: t(`howto_step${n}_title`) }))}
     >
       <a className="rd-video-card" href={`https://youtu.be/${VIDEO_ID}`} target="_blank" rel="noreferrer">

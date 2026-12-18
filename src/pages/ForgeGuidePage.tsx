@@ -4,6 +4,7 @@ import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { ForgeScene } from '@/features/optimizer/ForgeParts.tsx'
 import { Actions, GoLink, Reading, SectionHead } from '@/features/reading/Reading.tsx'
+import { GuideByline, GuideCrumbs } from '@/features/reading/GuideMeta.tsx'
 import { OTHER_TOOLS } from './otherTools.ts'
 
 type Section = { id: string; Icon: LucideIcon; count: number; layout: 'steps' | 'grid' | 'heat' | 'faq' | 'links'; example?: boolean }
@@ -36,11 +37,13 @@ export function ForgeGuidePage() {
   return (
     <Reading
       className="rd-forge"
+      before={<GuideCrumbs slug="forge-guide" />}
       kicker={t('forgeguide_kicker')}
       title={t('forgeguide_title')}
       intro={
         <>
           <p>{t('forgeguide_intro')}</p>
+          <GuideByline slug="forge-guide" headline={t('forgeguide_title')} description={t('forgeguide_seo_description')} />
           <Actions>
             <GoLink to={`${homePath}?forge=1`} primary><Flame size={17} aria-hidden="true" />{t('forgeguide_cta_open')}</GoLink>
             <GoLink to={`/${prefix}how-to-use`}><BookOpen size={17} aria-hidden="true" />{t('forgeguide_cta_howto')}</GoLink>

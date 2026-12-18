@@ -627,6 +627,8 @@
   "about_cta_explore": "Browse community builds",
   "howto_seo_title": "How to Use Dofus Forge",
   "howto_seo_description": "Step-by-step guide to planning a Dofus 3 build: pick a class, equip items, read stats and set bonuses, add runes, run the optimizer and share it.",
+  "guide_by": "By",
+  "guide_updated": "Last updated {{date}}",
   "howto_title": "How to Use Dofus Forge",
   "howto_intro": "No sign-up needed to start: open the planner and follow along. Here's every step, in order.",
   "howto_step1_title": "1. Pick your class and level",

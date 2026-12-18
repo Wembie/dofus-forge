@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.55', date: '2026-12-18', notes: [
+    'The damage, Forger and how-to-use guides show who wrote them, when they last changed and which game data they describe, with a breadcrumb back to the home; search engines get the same details as article data',
+  ] },
   { version: '0.4.54', date: '2026-12-17', notes: [
     "Adjusted the eleventh male Sacrier V-sign orientation: the back of the hand faces outward and the palm faces his chest, keeping the wrist aligned with the forearm. Previous palm-facing versions and their exact prompts remain archived",
     "Refined the eleventh-face Enutrof key pinch and both male Steamer hands. The female Forgelance thumb is now hidden behind the cup to match its perspective; all replaced artwork and exact edit prompts are preserved",
