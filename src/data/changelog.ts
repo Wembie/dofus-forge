@@ -12,6 +12,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.55', date: '2026-12-18', notes: [
     'The damage, Forger and how-to-use guides show who wrote them, when they last changed and which game data they describe, with a breadcrumb back to the home; search engines get the same details as article data',
     'Set pages without community builds no longer show an empty builds section (the Try in the planner button stays at the top), and item icons reserve their size while loading',
+    'The text about Dofus Forge at the end of the planner is now folded into a single line that opens on click, and was rewritten: how to make a build, exos, Dracorunes, The Forger, the damage simulator and seven common questions',
   ] },
   { version: '0.4.54', date: '2026-12-17', notes: [
     "Adjusted the eleventh male Sacrier V-sign orientation: the back of the hand faces outward and the palm faces his chest, keeping the wrist aligned with the forearm. Previous palm-facing versions and their exact prompts remain archived",
