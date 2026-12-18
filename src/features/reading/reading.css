@@ -438,6 +438,16 @@
   font-family: "IBM Plex Mono";
   font-variant-numeric: tabular-nums;
 }
+/* Dracorunes: the game's rune art beside its name and rule. */
+.rd-dracorunes > li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+}
+.rd-dracorunes img {
+  grid-row: span 2;
+}
 .rd-fair {
   counter-reset: fair;
   list-style: none;

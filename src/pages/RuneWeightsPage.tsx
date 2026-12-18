@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Gauge, Gem, Hammer, HelpCircle, Scale, Sparkles, Wand2, type LucideIcon } from 'lucide-react'
-import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
+import { useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { ChevronDown, Flame, Gauge, Gem, Hammer, HelpCircle, Scale, Sparkles, Wand2, type LucideIcon } from 'lucide-react'
+import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
+import { loadDracorunes } from '@/data/dracorunes.server.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { JsonLd } from '@/seo/JsonLd.tsx'
 import { DOFUS_PATCH } from '@/data/gameVersion.ts'
@@ -15,14 +17,22 @@ const SECTIONS: { id: string; Icon: LucideIcon }[] = [
   { id: 'limit',         Icon: Gauge },
   { id: 'exo',           Icon: Sparkles },
   { id: 'transcendence', Icon: Gem },
+  { id: 'dracorunes',    Icon: Flame },
   { id: 'faq',           Icon: HelpCircle },
 ]
 const EXOS = ['AP', 'MP', 'Range', 'Summons'] as const
 const LIMIT_CARDS = [1, 2, 3]
-const FAQ = [1, 2, 3, 4, 5]
+const FAQ = [1, 2, 3, 4, 5, 6, 7]
+
+// Build time: the Dracorunes' official names and icons go into the HTML;
+// client navigations read the generated .data file.
+export async function loader({ request }: LoaderFunctionArgs) {
+  return { dracorunes: await loadDracorunes(langFromPath(new URL(request.url).pathname)) }
+}
 
 export function RuneWeightsPage() {
   const { t, i18n } = useTranslation()
+  const { dracorunes } = useLoaderData<typeof loader>() ?? { dracorunes: [] }
   const lang = i18n.language.slice(0, 2) as SeoLang
   const prefix = langPathPrefix(i18n.language)
   const homePath = `/${langPathRootSegment(i18n.language)}`
@@ -173,6 +183,25 @@ export function RuneWeightsPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section id="dracorunes" className="rd-section">
+        <SectionHead Icon={Flame}>{t('runesguide_dracorunes_title', vars)}</SectionHead>
+        <p className="rd-lead">{t('runesguide_dracorunes_intro')}</p>
+        <ul className="rd-cards is-grid rd-dracorunes">
+          {dracorunes.map(d => (
+            <li key={d.kind}>
+              {d.image && <img src={d.image} alt="" width={48} height={48} loading="lazy" />}
+              <h3>{d.name}</h3>
+              <p>
+                {d.kind === 'ivory' || d.kind === 'ebony'
+                  ? t(`runesguide_dracorunes_${d.kind}`)
+                  : t('runesguide_dracorunes_element', { element: t(`elem_${d.kind}`) })}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="rd-example"><b>{t('forgeguide_example')}</b>{t('runesguide_dracorunes_rules')}</p>
       </section>
 
       <section id="faq" className="rd-section">
