@@ -1,8 +1,11 @@
 /* Reading copy folded under one line at the end of the workshop: plain text, same type as the reading pages. */
 .home-guide {
-  max-width: 1200px;
-  margin: 40px auto 0;
+  margin: 24px 0 0;
+  padding-left: 12px; /* lines up with the status bar below (28px from the edge) */
   color: var(--text);
+}
+.home-guide > section {
+  max-width: 1200px;
 }
 .home-guide > summary {
   display: inline-flex;
@@ -155,10 +158,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 860px) {
   .home-guide {
-    margin-top: 32px;
+    padding-left: 0;
   }
+}
+@media (max-width: 700px) {
   .home-guide-features {
     grid-template-columns: minmax(0, 1fr);
   }
