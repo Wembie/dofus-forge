@@ -10,6 +10,8 @@ Game version is read automatically from `public/data/version.json` (currently **
 - Clearer search results in all four languages: the home, class guides, set pages, the sets list and the guides have new titles and descriptions that fit in Google's snippet, and set pages summarise their three main bonuses
 - Class guide headings now read "Feca build Strength" (and the equivalent in each language) instead of running the class and element together
 - The planner page keeps a single class picker and equipment grid once it loads, so each section heading appears once; the logo links to the clean home address until you pick a class
+- The footer links to the same page in Español, English, Français and Português, so every language version can be reached with a plain link
+- Structured data now follows the page language: the home describes the app with its localized description and share image, and every page names itself, its language and the site it belongs to
 
 ## [0.4.53] · 2026-12-17
 - The Forger starts much sooner with Dracorunes on: preparing every forged piece is about 4 times faster, runs once instead of once per thread and shows its progress. Forging the same order again skips it

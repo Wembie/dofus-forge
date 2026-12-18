@@ -180,3 +180,69 @@ export function usePageSeo(lang: SeoLang, path = '', opts: SeoOptions = {}) {
 export function useSeoMeta(lang: SeoLang) {
   usePageSeo(lang, '')
 }
+
+// "<" escaped so a name from the data can never close the script element.
+export const serialize = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
+
+const ORGANIZATION_ID = `${SITE}/#organization`
+const WEBSITE_ID      = `${SITE}/#website`
+const APP_ID          = `${SITE}/#app`
+
+/**
+ * Site-wide structured data for one page, in that page's language: the
+ * organization and website (shared @ids, so every page points at the same
+ * entities), the page itself, and on the home pages the web application with
+ * the localized home description and share image.
+ */
+export function siteJsonLd(tags: SeoTags, home: boolean) {
+  const image = { '@type': 'ImageObject', url: tags.image, width: OG_IMAGE_SIZE.width, height: OG_IMAGE_SIZE.height }
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': ORGANIZATION_ID,
+        name: 'Dofus Forge',
+        url: `${SITE}/`,
+        logo: { '@type': 'ImageObject', url: `${SITE}${BRAND.logo512}`, width: 512, height: 512 },
+        sameAs: ['https://x.com/DofusForgeApp'],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        name: 'Dofus Forge',
+        alternateName: ['DofusForge', 'dofusforge.com'],
+        url: `${SITE}/`,
+        inLanguage: ['en', 'es', 'fr', 'pt'],
+        publisher: { '@id': ORGANIZATION_ID },
+      },
+      ...(home ? [{
+        '@type': 'WebApplication',
+        '@id': APP_ID,
+        name: 'Dofus Forge',
+        url: tags.canonical,
+        inLanguage: tags.lang,
+        description: tags.description,
+        image: tags.image,
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Web Browser',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        author: { '@type': 'Person', name: 'Wembie' },
+        publisher: { '@id': ORGANIZATION_ID },
+        about: { '@type': 'VideoGame', name: 'Dofus', gamePlatform: 'PC' },
+      }] : []),
+      {
+        '@type': 'WebPage',
+        '@id': `${tags.canonical}#webpage`,
+        url: tags.canonical,
+        name: tags.title,
+        description: tags.description,
+        inLanguage: tags.lang,
+        isPartOf: { '@id': WEBSITE_ID },
+        primaryImageOfPage: image,
+        ...(home ? { about: { '@id': APP_ID } } : {}),
+      },
+    ],
+  }
+}

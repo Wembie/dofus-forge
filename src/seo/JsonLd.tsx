@@ -1,10 +1,7 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ChevronRight } from 'lucide-react'
-import { SITE } from './useSeoMeta.ts'
-
-// "<" escaped so a name from the data can never close the script element.
-const serialize = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
+import { SITE, serialize } from './useSeoMeta.ts'
 
 /** Structured data for the page it is rendered in (Google reads JSON-LD anywhere in the document). */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
