@@ -607,6 +607,8 @@
   "build_detail_seo_description": "Dofus 3 {{class}} build at level {{level}}. View equipment, stats and set bonuses, shared on Dofus Forge.",
   "seo_classes_title": "Dofus 3 Classes",
   "seo_classes_body": "Build for any class: Iop, Cra, Eniripsa, Sram, Sacrier, Sadida and every other Dofus 3 class, each with its own spells, characteristics and best-in-slot gear.",
+  "home_classes_title": "Dofus 3 builds by class",
+  "home_guides_title": "Sets and guides",
   "nav_about": "About",
   "nav_how_to_use": "How to Use",
   "about_seo_title": "About Dofus Forge",

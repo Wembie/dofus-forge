@@ -7,7 +7,7 @@ Colección original de fan art de las 20 clases de Dofus, basada en los modelos 
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
 
-## Rostro 11 — Forge 0.4.55 — 2026-12-17
+## Rostro 11 — Forge 0.4.54 — 2026-12-17
 
 **38 retratos nuevos**, hombre y mujer de 19 clases, con el undécimo rostro/peinado real y traje habitual. Belíade ya tiene todos sus diez rostros por género y no recibe una variante inventada. Cada dibujo parte de dos ángulos de cabeza y el cuerpo completo del cliente instalado **DOFUS 3.8.4.9**, comparados con las diez poses anteriores.
 

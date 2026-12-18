@@ -607,6 +607,8 @@
   "build_detail_seo_description": "Build de {{class}} de Dofus 3 no nível {{level}}. Veja equipamento, stats e bônus de conjunto, compartilhada no Dofus Forge.",
   "seo_classes_title": "Classes de Dofus 3",
   "seo_classes_body": "Monte uma build para qualquer classe: Iop, Cra, Eniripsa, Sram, Sacrier, Sadida e todas as outras classes de Dofus 3, cada uma com seus próprios feitiços, características e melhor equipamento.",
+  "home_classes_title": "Builds de Dofus 3 por classe",
+  "home_guides_title": "Conjuntos e guias",
   "nav_about": "Sobre",
   "nav_how_to_use": "Como usar",
   "about_seo_title": "Sobre o Dofus Forge",

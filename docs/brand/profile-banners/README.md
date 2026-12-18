@@ -2,7 +2,7 @@
 
 Original environment fan art for profile covers, paired with the approved Forge ink-and-watercolor class portraits. References are pinned to each batch: the newest uses the installed **DOFUS 3.8.4.9 / Unity** client; earlier 3.7 references remain preserved. Artwork was introduced in Forge 0.4.10; Forge 0.4.11 adds the Account picker, saved choices and public profile covers.
 
-## Eighth collection — Forge 0.4.55 — 2026-12-17
+## Eighth collection — Forge 0.4.54 — 2026-12-17
 
 **88 selectable landscapes**, with the twenty user-selected locations reconstructed from installed client **3.8.4.9** maps. The previous 68 artwork files and records remain identical. Native originals and desktop/mobile crops were inspected individually; all first generations are kept for user choice.
 

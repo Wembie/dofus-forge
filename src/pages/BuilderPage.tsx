@@ -10,6 +10,7 @@ import { toggleSound } from '@/lib/sound.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import { ClassPicker } from '@/features/class-picker/ClassPicker.tsx'
+import { HomeGuide } from '@/features/home/HomeGuide.tsx'
 import { CharacteristicsPanel } from '@/features/characteristics/CharacteristicsPanel.tsx'
 import { EquipmentGrid } from '@/features/equipment/EquipmentGrid.tsx'
 import { StatsPanel } from '@/features/stats-panel/StatsPanel.tsx'
@@ -415,6 +416,8 @@ function BuilderContent() {
             )}
           </aside>
         </div>}
+
+        <HomeGuide />
       </main>
 
       {/* Mobile bottom bar (< lg) */}
