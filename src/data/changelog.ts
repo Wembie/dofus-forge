@@ -9,6 +9,11 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.56', date: '2026-12-18', notes: [
+    'New Rune weights page in all four languages: the weight of every rune, the 101 limit per line and per item, what still fits after an AP, MP, Range or Summons exo, and the three ranks of every transcendence rune, with common questions. Linked from the footer, the menu and the home',
+    'Class guides now answer which element to play with real data: the class\'s damage spells by element and the community builds by element. In Spanish and Portuguese they also give the class\'s French and English name (Yopuka is the Iop)',
+    'Class guide, set and sets list titles name the current game patch (Dofus 3.8) and follow it automatically. The home title adds "builder" in English and "simulateur de stuff" in French, the names players search for',
+  ] },
   { version: '0.4.55', date: '2026-12-18', notes: [
     'The damage, Forger and how-to-use guides show who wrote them, when they last changed and which game data they describe, with a breadcrumb back to the home; search engines get the same details as article data',
     'Set pages without community builds no longer show an empty builds section (the Try in the planner button stays at the top), and item icons reserve their size while loading',

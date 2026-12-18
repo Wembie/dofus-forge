@@ -5,7 +5,7 @@ import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, pageOgImage, SITE, type SeoLang } from '@/seo/useSeoMeta.ts'
-import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
+import { DOFUS_GAME_VERSION, DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { Breadcrumbs, JsonLd } from '@/seo/JsonLd.tsx'
 import { STAT_META, isIgnored } from '@/features/equipment/statDisplay.ts'
 import { ItemFactsList, ItemPeek } from '@/features/equipment/ItemFacts.tsx'
@@ -32,8 +32,8 @@ export function SetPage() {
     : []
   const summary = bonuses.join(', ')
   usePageSeo(lang, `sets/${data?.set.slug ?? ''}`, {
-    title:       data ? t('set_page_seo_title', { name: data.set.name, level: data.set.level }) : undefined,
-    description: data ? t('set_page_seo_description', { name: data.set.name, level: data.set.level, count: data.set.pieces, bonus: bonuses.slice(0, 3).join(', ') }) : undefined,
+    title:       data ? t('set_page_seo_title', { name: data.set.name, level: data.set.level, patch: DOFUS_PATCH }) : undefined,
+    description: data ? t('set_page_seo_description', { name: data.set.name, level: data.set.level, count: data.set.pieces, patch: DOFUS_PATCH, bonus: bonuses.slice(0, 3).join(', ') }) : undefined,
     noindex:     !data,
     image:       data ? pageOgImage(lang, 'set', data.set.slug, DOFUS_GAME_VERSION) : undefined,
   })

@@ -12,3 +12,6 @@
 // still replaces the token with the real string everywhere the app and tests
 // actually run.
 export const DOFUS_GAME_VERSION = typeof __DOFUS_VERSION__ !== 'undefined' ? __DOFUS_VERSION__ : '0.0.0.0'  // auto desde public/data/version.json
+
+/** Major.minor patch players search with ("stuff dofus 3.8"), for page titles. */
+export const DOFUS_PATCH = DOFUS_GAME_VERSION.split('.').slice(0, 2).join('.')

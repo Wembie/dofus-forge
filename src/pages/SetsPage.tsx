@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { Breadcrumbs } from '@/seo/JsonLd.tsx'
+import { DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { normalizeSearch } from '@/ui'
 import { GUIDE_ELEMENTS, LEVEL_BRACKETS, type GuideElement } from '@/data/setGuide.ts'
 import { ElementChips, SetCard } from '@/features/set-guide/SetGuideUI.tsx'
@@ -35,8 +36,8 @@ export function SetsPage() {
   const homePath = `/${langPathRootSegment(i18n.language)}`
 
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, 'sets', {
-    title:       t('sets_seo_title'),
-    description: t('sets_seo_description', { count: sets.length }),
+    title:       t('sets_seo_title', { patch: DOFUS_PATCH }),
+    description: t('sets_seo_description', { count: sets.length, patch: DOFUS_PATCH }),
   })
 
   // The prerendered HTML has no query string: filters from the URL apply after hydration.

@@ -22,7 +22,7 @@ const META: Record<SeoLang, { title: string; description: string }> = {
   // creator/simulator, optimizer); each title/description carries the ones
   // used in that language in a readable sentence, not a keyword list.
   en: {
-    title: 'Dofus Forge: Dofus 3 Build Planner & Stuff Optimizer',
+    title: 'Dofus Forge: Dofus 3 Build Planner, Builder & Optimizer',
     description: 'Free Dofus 3 build planner and stuff builder: every item, set bonuses, magesmithy runes and a stat optimizer. Create and share your build in one link.',
   },
   es: {
@@ -30,8 +30,8 @@ const META: Record<SeoLang, { title: string; description: string }> = {
     description: 'Planner de builds de Dofus 3 gratis: todos los items, bonus de sets, runas de forjamagia y optimizador de stats. Crea tu stuff y compártelo en un link.',
   },
   fr: {
-    title: 'Dofus Forge : Stuffeur et Build Planner Dofus 3',
-    description: 'Stuffeur et créateur de stuff Dofus 3 gratuit : tous les objets, bonus de panoplies, runes de forgemagie et optimiseur. Partagez votre stuff en un lien.',
+    title: 'Dofus Forge : Stuffeur et simulateur de stuff Dofus 3',
+    description: 'Simulateur de stuff et build planner Dofus 3 gratuit : tous les objets, bonus de panoplies, runes de forgemagie et optimiseur. Partagez votre stuff en un lien.',
   },
   pt: {
     title: 'Dofus Forge: Planner, Builder e Criador de Builds Dofus 3',

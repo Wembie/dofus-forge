@@ -14,7 +14,7 @@ describe('home reading copy', () => {
     const prefix = i18n.language.startsWith('en') ? '' : `/${i18n.language.slice(0, 2)}`
     const hrefs = [...container.querySelectorAll('a')].map(a => a.getAttribute('href'))
     for (const c of CLASS_DATA) expect(hrefs).toContain(`${prefix}/classes/${c.id}`)
-    for (const path of ['/sets', '/forge-guide', '/damage-guide', '/how-to-use', '/explore', '/about']) expect(hrefs).toContain(`${prefix}${path}`)
+    for (const path of ['/sets', '/forge-guide', '/damage-guide', '/runes', '/how-to-use', '/explore', '/about']) expect(hrefs).toContain(`${prefix}${path}`)
     expect(container.querySelector('details')?.hasAttribute('open')).toBe(false)
     expect(container.querySelectorAll('summary')).toHaveLength(1)
     expect(container.querySelectorAll('h2')).toHaveLength(6)
