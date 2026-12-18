@@ -10,8 +10,8 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.54', date: '2026-12-17', notes: [
-    "Fixed the eleventh male Sacrier hand laterality: the V sign now uses a right hand connected to its right forearm, with the thumb on the correct side. The rejected reversed-hand version and its prompt are archived",
-    "Refined the eleventh-face Enutrof key pinch, both male Steamer hands and the male Sacrier V sign. The female Forgelance thumb is now hidden behind the cup to match its perspective; all replaced artwork and exact edit prompts are preserved",
+    "Adjusted the eleventh male Sacrier V-sign orientation: the back of the hand faces outward and the palm faces his chest, keeping the wrist aligned with the forearm. Previous palm-facing versions and their exact prompts remain archived",
+    "Refined the eleventh-face Enutrof key pinch and both male Steamer hands. The female Forgelance thumb is now hidden behind the cup to match its perspective; all replaced artwork and exact edit prompts are preserved",
     "Corrected the eleventh-face hands for male Eliotrope, male Ouginak and female Forgelance, the rear hairstyles for female Eliotrope and Steamer, and the male Iop eyes; the unrequested floating Eliotrope prop is removed. Original artwork and exact edit prompts are archived",
     'Pages no longer fail to start for some visitors and search engine crawlers: a hidden link that Cloudflare adds for unverified bots clashed with the page\'s own first link and made the site rebuild itself from scratch',
     'Clearer search results in all four languages: the home, class guides, set pages, the sets list and the guides have new titles and descriptions that fit in Google\'s snippet, and set pages summarise their three main bonuses',
