@@ -60,7 +60,7 @@
       "gender": "male",
       "headId": 499,
       "headSkin": 5440,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "enutrof-look-11-f",
@@ -108,7 +108,7 @@
       "gender": "male",
       "headId": 467,
       "headSkin": 5398,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "foggernaut-look-11-f",
@@ -252,7 +252,7 @@
       "gender": "male",
       "headId": 398,
       "headSkin": 5314,
-      "status": "generated-and-inspected"
+      "status": "corrected-and-inspected"
     },
     {
       "key": "sacrier-look-11-f",
