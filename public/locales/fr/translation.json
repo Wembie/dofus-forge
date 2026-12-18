@@ -1509,7 +1509,6 @@
   "set_page_items_title": "Objets de la panoplie ({{count}})",
   "set_page_builds_title": "Builds de la communauté avec cette panoplie",
   "set_page_builds_note": "Builds publics qui portent au moins une pièce de {{name}}.",
-  "set_page_builds_empty": "Aucun build public n’utilise encore {{name}} : soyez le premier à en publier un.",
   "set_page_related_title": "Panoplies similaires",
   "set_page_related_note": "Les plus proches en niveau, pour les mêmes éléments.",
   "set_page_equipped_toast": "{{name}} équipée",

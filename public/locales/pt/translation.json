@@ -1509,7 +1509,6 @@
   "set_page_items_title": "Itens do conjunto ({{count}})",
   "set_page_builds_title": "Builds da comunidade com este conjunto",
   "set_page_builds_note": "Builds públicas que usam pelo menos uma peça de {{name}}.",
-  "set_page_builds_empty": "Nenhuma build pública usa {{name}} ainda. Seja o primeiro a publicar uma.",
   "set_page_related_title": "Conjuntos semelhantes",
   "set_page_related_note": "Os mais próximos em nível, para os mesmos elementos.",
   "set_page_equipped_toast": "{{name}} equipado",

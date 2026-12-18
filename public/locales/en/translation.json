@@ -1509,7 +1509,6 @@
   "set_page_items_title": "Items in the set ({{count}})",
   "set_page_builds_title": "Community builds with this set",
   "set_page_builds_note": "Public builds that wear at least one piece of {{name}}.",
-  "set_page_builds_empty": "No public build uses {{name}} yet. Be the first to publish one.",
   "set_page_related_title": "Similar sets",
   "set_page_related_note": "Closest in level, for the same elements.",
   "set_page_equipped_toast": "{{name}} equipped",

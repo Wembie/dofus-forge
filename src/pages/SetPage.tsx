@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { Hammer, Layers, Sparkles, Users } from 'lucide-react'
+import { Hammer, Layers, Sparkles } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
@@ -88,7 +88,7 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
                 <li key={it.ankama_id}>
                   <ItemPeek item={it}>
                     <span className="sp-tile" tabIndex={0}>
-                      {it.image_url ? <img src={it.image_url} alt={it.name} decoding="async" /> : <span className="sr-only">{it.name}</span>}
+                      {it.image_url ? <img src={it.image_url} alt={it.name} width={50} height={50} decoding="async" /> : <span className="sr-only">{it.name}</span>}
                     </span>
                   </ItemPeek>
                 </li>
@@ -157,7 +157,7 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
               {pieces.map(it => (
                 <article key={it.ankama_id} className="sp-item">
                   <div className="sp-item-head">
-                    <span className="sp-tile">{it.image_url && <img src={it.image_url} alt="" loading="lazy" decoding="async" />}</span>
+                    <span className="sp-tile">{it.image_url && <img src={it.image_url} alt="" width={50} height={50} loading="lazy" decoding="async" />}</span>
                     <span>
                       <h3>{it.name}</h3>
                       <small>{t(`item_type_${it.type}`, { defaultValue: it.type })} · {t('sets_card_level', { level: it.level })}</small>
@@ -181,21 +181,16 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
             </section>
           </div>
 
-          <section aria-labelledby="sp-builds" className="sp-builds">
-            <div className="sp-section-head">
-              <h2 id="sp-builds">{t('set_page_builds_title')}</h2>
-              {builds.length > 0 && <p>{t('set_page_builds_note', { name: set.name })}</p>}
-            </div>
-            {builds.length > 0 ? (
-              <ul>{builds.map(b => <GuideBuildCard key={b.id} build={b} />)}</ul>
-            ) : (
-              <div className="sp-builds-empty">
-                <Users size={18} aria-hidden="true" />
-                <p>{t('set_page_builds_empty', { name: set.name })}</p>
-                <Link to={`${homePath}?set=${set.id}`}>{t('set_page_cta_try')}</Link>
+          {/* Only with builds to show: an empty heading is thin content, and the hero already offers the planner. */}
+          {builds.length > 0 && (
+            <section aria-labelledby="sp-builds" className="sp-builds">
+              <div className="sp-section-head">
+                <h2 id="sp-builds">{t('set_page_builds_title')}</h2>
+                <p>{t('set_page_builds_note', { name: set.name })}</p>
               </div>
-            )}
-          </section>
+              <ul>{builds.map(b => <GuideBuildCard key={b.id} build={b} />)}</ul>
+            </section>
+          )}
 
           {related.length > 0 && (
             <section aria-labelledby="sp-related" className="sp-related">
