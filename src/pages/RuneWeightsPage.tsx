@@ -11,6 +11,7 @@ import { GuideByline, GuideCrumbs } from '@/features/reading/GuideMeta.tsx'
 import { RUNE_SECTIONS, RUNE_WEIGHT, EXOTIC_LIMIT, pointsInLimit } from '@/features/equipment/runeRules.ts'
 import { RANK_WEIGHT_LIMIT, TRANSCENDENCE } from '@/features/equipment/transcendence.ts'
 import { STAT_META, runeIconUrl, transcendenceIconUrl } from '@/features/equipment/statDisplay.ts'
+import './rune-weights.css'
 
 const SECTIONS: { id: string; Icon: LucideIcon }[] = [
   { id: 'weights',       Icon: Scale },

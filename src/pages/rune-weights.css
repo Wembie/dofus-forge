@@ -1,0 +1,52 @@
+/* /runes only: plain reference tables with the rune art beside each stat. */
+.rd-table-scroll {
+  overflow-x: auto;
+}
+.rd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.rd-table th,
+.rd-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.rd-table thead th {
+  font: 600 11px "IBM Plex Mono";
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rd-table thead th small {
+  display: block;
+  margin-top: 2px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.rd-table tbody th {
+  font-weight: 500;
+  color: var(--text);
+}
+.rd-table tbody th img {
+  display: inline-block;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+.rd-table td {
+  font-family: "IBM Plex Mono";
+  font-variant-numeric: tabular-nums;
+}
+/* Dracorunes: the game's rune art beside its name and rule. */
+.rd-dracorunes > li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+}
+.rd-dracorunes img {
+  grid-row: span 2;
+}
