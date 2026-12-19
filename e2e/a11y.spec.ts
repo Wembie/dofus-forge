@@ -49,6 +49,7 @@ const ROUTES = [
   ['en/about', 'about'],
   ['en/how-to-use', 'how-to-use'],
   ['en/forge-guide', 'forge-guide'],
+  ['en/runes', 'runes'],
 ] as const
 
 for (const [route, name] of ROUTES) {

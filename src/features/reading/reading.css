@@ -78,6 +78,8 @@
 }
 .rd-byline a {
   color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .rd-pill {
   display: inline-flex;
