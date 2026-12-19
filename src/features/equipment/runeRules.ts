@@ -78,6 +78,9 @@ export const RUNE_WEIGHT: Record<string, number> = {
 /** The game's cap on a line's weight, and on the exo + over weight of one item. */
 export const EXOTIC_LIMIT = 101
 
+/** Points of a stat that fit in the 101 weight an item can carry past its rolls. */
+export const pointsInLimit = (stat: string) => Math.floor(EXOTIC_LIMIT / (RUNE_WEIGHT[stat] ?? 1) + 1e-9)
+
 export type RuneBlock = 'transcendence' | 'line' | 'item' | null
 export type RuneRoom = {
   /** Most that can still be added on this stat (0: the rune is impossible). */

@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { Hammer, Layers, Sparkles, Users } from 'lucide-react'
+import { Hammer, Layers, Sparkles } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, pageOgImage, SITE, type SeoLang } from '@/seo/useSeoMeta.ts'
-import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
+import { DOFUS_GAME_VERSION, DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { Breadcrumbs, JsonLd } from '@/seo/JsonLd.tsx'
 import { STAT_META, isIgnored } from '@/features/equipment/statDisplay.ts'
 import { ItemFactsList, ItemPeek } from '@/features/equipment/ItemFacts.tsx'
@@ -32,8 +32,8 @@ export function SetPage() {
     : []
   const summary = bonuses.join(', ')
   usePageSeo(lang, `sets/${data?.set.slug ?? ''}`, {
-    title:       data ? t('set_page_seo_title', { name: data.set.name, level: data.set.level }) : undefined,
-    description: data ? t('set_page_seo_description', { name: data.set.name, level: data.set.level, count: data.set.pieces, bonus: bonuses.slice(0, 3).join(', ') }) : undefined,
+    title:       data ? t('set_page_seo_title', { name: data.set.name, level: data.set.level, patch: DOFUS_PATCH }) : undefined,
+    description: data ? t('set_page_seo_description', { name: data.set.name, level: data.set.level, count: data.set.pieces, patch: DOFUS_PATCH, bonus: bonuses.slice(0, 3).join(', ') }) : undefined,
     noindex:     !data,
     image:       data ? pageOgImage(lang, 'set', data.set.slug, DOFUS_GAME_VERSION) : undefined,
   })
@@ -88,7 +88,7 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
                 <li key={it.ankama_id}>
                   <ItemPeek item={it}>
                     <span className="sp-tile" tabIndex={0}>
-                      {it.image_url ? <img src={it.image_url} alt={it.name} decoding="async" /> : <span className="sr-only">{it.name}</span>}
+                      {it.image_url ? <img src={it.image_url} alt={it.name} width={50} height={50} decoding="async" /> : <span className="sr-only">{it.name}</span>}
                     </span>
                   </ItemPeek>
                 </li>
@@ -157,7 +157,7 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
               {pieces.map(it => (
                 <article key={it.ankama_id} className="sp-item">
                   <div className="sp-item-head">
-                    <span className="sp-tile">{it.image_url && <img src={it.image_url} alt="" loading="lazy" decoding="async" />}</span>
+                    <span className="sp-tile">{it.image_url && <img src={it.image_url} alt="" width={50} height={50} loading="lazy" decoding="async" />}</span>
                     <span>
                       <h3>{it.name}</h3>
                       <small>{t(`item_type_${it.type}`, { defaultValue: it.type })} · {t('sets_card_level', { level: it.level })}</small>
@@ -181,21 +181,16 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
             </section>
           </div>
 
-          <section aria-labelledby="sp-builds" className="sp-builds">
-            <div className="sp-section-head">
-              <h2 id="sp-builds">{t('set_page_builds_title')}</h2>
-              {builds.length > 0 && <p>{t('set_page_builds_note', { name: set.name })}</p>}
-            </div>
-            {builds.length > 0 ? (
-              <ul>{builds.map(b => <GuideBuildCard key={b.id} build={b} />)}</ul>
-            ) : (
-              <div className="sp-builds-empty">
-                <Users size={18} aria-hidden="true" />
-                <p>{t('set_page_builds_empty', { name: set.name })}</p>
-                <Link to={`${homePath}?set=${set.id}`}>{t('set_page_cta_try')}</Link>
+          {/* Only with builds to show: an empty heading is thin content, and the hero already offers the planner. */}
+          {builds.length > 0 && (
+            <section aria-labelledby="sp-builds" className="sp-builds">
+              <div className="sp-section-head">
+                <h2 id="sp-builds">{t('set_page_builds_title')}</h2>
+                <p>{t('set_page_builds_note', { name: set.name })}</p>
               </div>
-            )}
-          </section>
+              <ul>{builds.map(b => <GuideBuildCard key={b.id} build={b} />)}</ul>
+            </section>
+          )}
 
           {related.length > 0 && (
             <section aria-labelledby="sp-related" className="sp-related">

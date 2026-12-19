@@ -73,6 +73,14 @@
   line-height: 1.75;
   color: var(--muted);
 }
+.rd-intro p.rd-byline {
+  font: 12px/1.6 "IBM Plex Mono";
+}
+.rd-byline a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .rd-pill {
   display: inline-flex;
   align-items: center;
@@ -1084,17 +1092,6 @@ kbd {
 }
 .rd-spells li b {
   font: 500 13px "IBM Plex Mono";
-}
-.rd-missing {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 80px 20px;
-}
-.rd-missing h1 {
-  margin: 0;
-  font: 500 30px Alegreya;
 }
 
 @media (max-width: 1000px) {

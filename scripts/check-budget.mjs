@@ -22,8 +22,12 @@ const CLIENT = 'dist/client'
 // / re-measured 2026-12-13 (0.4.51: CLASS_DATA gained a logoUrl per class for
 // the class-crest background, a few bytes per class loaded on every page) at
 // 210.2 kB actual, already over by a sliver — raised with the same headroom.
+//
+// / re-measured 2026-12-18 (0.4.55: the new /runes guide is linked from the
+// footer, the nav sheet and the home copy, and its route joins the manifest
+// every page loads) at 212.3 kB actual — raised with the same headroom.
 const BUDGETS = {
-  '/':                 { js: 212, css: 16 },
+  '/':                 { js: 214, css: 16 },
   '/explore':          { js: 190, css: 17 },
   '/about':            { js: 180, css: 16 },
   '/classes/iop':      { js: 181, css: 19 },

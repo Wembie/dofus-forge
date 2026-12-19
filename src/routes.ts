@@ -10,6 +10,7 @@ const PAGES: [path: string, file: string][] = [
   ['how-to-use', 'pages/HowToUsePage.tsx'],
   ['forge-guide', 'pages/ForgeGuidePage.tsx'],
   ['damage-guide', 'pages/DamageGuidePage.tsx'],
+  ['runes', 'pages/RuneWeightsPage.tsx'],
   ['shortcuts', 'pages/ShortcutsPage.tsx'],
   ['privacy', 'pages/PrivacyPolicyPage.tsx'],
   ['terms', 'pages/TermsPage.tsx'],

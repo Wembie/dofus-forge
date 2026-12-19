@@ -4,7 +4,8 @@ import { useParams, Link, useLoaderData, type LoaderFunctionArgs } from 'react-r
 import { ArrowRight, Hammer, Heart, Star, Sword, User } from 'lucide-react'
 import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, pageOgImage, type SeoLang } from '@/seo/useSeoMeta.ts'
-import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
+import { DOFUS_GAME_VERSION, DOFUS_PATCH } from '@/data/gameVersion.ts'
+import CLASS_NAMES from '../../public/data/class-names.json'
 import { Breadcrumbs } from '@/seo/JsonLd.tsx'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
@@ -46,8 +47,8 @@ export function ClassGuidePage() {
   const className = guide?.className ?? ''
 
   usePageSeo(lang as SeoLang, `classes/${classId ?? ''}`, {
-    title: classInfo ? t('class_guide_seo_title', { class: className }) : undefined,
-    description: classInfo ? t('class_guide_seo_description', { class: className }) : undefined,
+    title: classInfo ? t('class_guide_seo_title', { class: className, patch: DOFUS_PATCH }) : undefined,
+    description: classInfo ? t('class_guide_seo_description', { class: className, patch: DOFUS_PATCH }) : undefined,
     noindex: !classInfo,
     image: classInfo && classId ? pageOgImage(lang as SeoLang, 'class', classId, DOFUS_GAME_VERSION) : undefined,
   })
@@ -65,6 +66,16 @@ export function ClassGuidePage() {
   // The class's own element leads; the others follow in the usual order.
   const elements = own ? [own, ...GUIDE_ELEMENTS.filter(e => e !== own)] : [...GUIDE_ELEMENTS]
   const bracketLabel = (min: number, max: number) => (min === max ? t('sets_bracket_single', { level: min }) : t('sets_bracket_range', { min, max }))
+  const list = (counts: Map<string, number>, key: (el: string) => string) => [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .map(([el, n]) => `${t(key(el))} (${n})`)
+    .join(', ')
+  const spellElements = countBy(guide.spells.flatMap(sp => {
+    const top = sp.levels[sp.levels.length - 1]
+    return [...new Set(top?.effects.filter(e => e.kind === 'damage').map(e => e.element) ?? [])]
+  }))
+  const buildElements = countBy(guide.builds.flatMap(b => b.elements))
+  const otherNames = lang === 'es' || lang === 'pt' ? alsoKnownAs(classInfo.id, className) : ''
   const toc = [
     { id: 'builds-by-element', label: t('class_guide_nav_elements') },
     ...(guide.classSets.length > 0 ? [{ id: 'class-sets', label: t('class_guide_nav_class_sets') }] : []),
@@ -95,7 +106,10 @@ export function ClassGuidePage() {
       }
       intro={
         <>
-          <p>{t('class_guide_intro', { class: className })}</p>
+          <p>
+            {t('class_guide_intro', { class: className })}
+            {otherNames && <> {t('class_guide_other_names', { names: otherNames })}</>}
+          </p>
           <Actions>
             <GoLink to={plannerPath} primary><Hammer size={17} aria-hidden="true" />{t('class_guide_cta', { class: className })}</GoLink>
           </Actions>
@@ -111,6 +125,15 @@ export function ClassGuidePage() {
 
       <section id="builds-by-element" className="rd-section">
         <SectionHead>{t('class_guide_elements_title', { class: className })}</SectionHead>
+        {spellElements.size > 0 && (
+          <>
+            <h3 className="rd-sub">{t('class_guide_which_element', { class: className, patch: DOFUS_PATCH })}</h3>
+            <p className="rd-lead">
+              {t('class_guide_spell_elements', { class: className, list: list(spellElements, el => `elem_${el}`) })}
+              {buildElements.size > 0 && <> {t('class_guide_build_elements', { list: list(buildElements, el => ELEMENT_STAT_KEY[el as GuideElement]) })}</>}
+            </p>
+          </>
+        )}
         <p className="rd-lead">{t('class_guide_elements_note')}</p>
         <div className="rd-elements">
           {elements.map(el => (
@@ -207,6 +230,26 @@ export function ClassGuidePage() {
       </Actions>
     </Reading>
   )
+}
+
+function countBy(values: string[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1)
+  return counts
+}
+
+/** The class's French and English names when they differ from the one shown, e.g. "Iop" on the Spanish Yopuka page. */
+function alsoKnownAs(classId: string, shown: string): string {
+  const names = (CLASS_NAMES as Record<string, Record<string, string>>)[classId] ?? {}
+  const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const seen = new Set([fold(shown)])
+  const out: string[] = []
+  for (const name of [names.fr, names.en]) {
+    if (!name || seen.has(fold(name))) continue
+    seen.add(fold(name))
+    out.push(name)
+  }
+  return out.join(' / ')
 }
 
 function ClassSwitchLink({ id, image, current, prefix }: { id: string; image: string; current: boolean; prefix: string }) {

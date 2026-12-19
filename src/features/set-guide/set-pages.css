@@ -611,32 +611,6 @@ button.sp-chip.is-class {
 .sp-builds small .is-rating {
   color: var(--accent);
 }
-.sp-builds-empty {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 16px;
-  border: 1px dashed var(--line);
-  border-radius: 6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.sp-builds-empty svg {
-  color: var(--accent);
-}
-.sp-builds-empty p {
-  margin: 0;
-  flex: 1;
-  min-width: 200px;
-}
-.sp-builds-empty a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  font-weight: 600;
-  color: var(--accent);
-}
 .sp-missing {
   display: flex;
   flex-direction: column;

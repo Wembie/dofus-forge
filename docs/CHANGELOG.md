@@ -5,6 +5,14 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.55] · 2026-12-18
+- New Rune weights page in all four languages: the weight of every rune, the 101 limit per line and per item, what still fits after an AP, MP, Range or Summons exo, the three ranks of every transcendence rune, and what each of the six Dracorunes converts (with their official names and icons), with common questions. Linked from the footer, the menu and the home
+- Class guides now answer which element to play with real data: the class's damage spells by element and the community builds by element. In Spanish and Portuguese they also give the class's French and English name (Yopuka is the Iop)
+- Class guide, set and sets list titles name the current game patch (Dofus 3.8) and follow it automatically. The home title adds "builder" in English and "simulateur de stuff" in French, the names players search for
+- The damage, Forger and how-to-use guides show who wrote them, when they last changed and which game data they describe, with a breadcrumb back to the home; search engines get the same details as article data
+- Set pages without community builds no longer show an empty builds section (the Try in the planner button stays at the top), and item icons reserve their size while loading
+- The text about Dofus Forge at the end of the planner is now folded into a single line that opens on click, and was rewritten: how to make a build, exos, Dracorunes, The Forger, the damage simulator and seven common questions
+
 ## [0.4.54] · 2026-12-17
 - Adjusted the eleventh male Sacrier V-sign orientation: the back of the hand faces outward and the palm faces his chest, keeping the wrist aligned with the forearm. Previous palm-facing versions and their exact prompts remain archived
 - Refined the eleventh-face Enutrof key pinch and both male Steamer hands. The female Forgelance thumb is now hidden behind the cup to match its perspective; all replaced artwork and exact edit prompts are preserved

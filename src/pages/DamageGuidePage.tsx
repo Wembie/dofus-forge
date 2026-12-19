@@ -4,6 +4,7 @@ import { BarChart2, ChevronDown, Flame, HelpCircle, Percent, Shield, Sword, Targ
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { Actions, GoLink, Reading, SectionHead } from '@/features/reading/Reading.tsx'
+import { GuideByline, GuideCrumbs } from '@/features/reading/GuideMeta.tsx'
 
 type Section = { id: string; Icon: LucideIcon; count: number; layout: 'steps' | 'grid' | 'faq' | 'chart'; example?: boolean }
 
@@ -99,11 +100,13 @@ export function DamageGuidePage() {
   return (
     <Reading
       className="rd-forge"
+      before={<GuideCrumbs slug="damage-guide" />}
       kicker={t('forgeguide_kicker')}
       title={t('dmgguide_title')}
       intro={
         <>
           <p>{t('dmgguide_intro')}</p>
+          <GuideByline slug="damage-guide" headline={t('dmgguide_title')} description={t('dmgguide_seo_description')} />
           <Actions>
             <GoLink to={`${homePath}`} primary><Sword size={17} aria-hidden="true" />{t('dmgguide_cta_open')}</GoLink>
             <GoLink to={`/${prefix}forge-guide`}><Flame size={17} aria-hidden="true" />{t('dmgguide_cta_forge')}</GoLink>

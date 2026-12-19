@@ -43,7 +43,7 @@ export const TRANSCENDENCE: { stat: string; ranks: [number, number, number]; wei
 ]
 
 // A rank only takes on an item whose own line on that stat weighs at most this.
-const RANK_WEIGHT_LIMIT = [60, 40, 20]
+export const RANK_WEIGHT_LIMIT = [60, 40, 20] as const
 
 export const FORGEABLE_SLOTS = new Set(['hat', 'cape', 'amulet', 'ring1', 'ring2', 'belt', 'boots', 'weapon', 'shield'])
 
