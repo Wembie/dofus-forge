@@ -179,7 +179,7 @@ Clients are untrusted: RLS and the database functions are the only authorization
 
 ### Releases
 
-The release version is read from `VERSION`, and `package.json` must match it (CI checks this). Keep the release notes in `docs/CHANGELOG.md` and the in-app history in `src/data/changelog.ts` in sync. The maintainer handles version bumps and changelog entries when preparing a release, so you don't need to touch them unless asked. Release workflow details are in `.github/workflows/release.yml`.
+The release version is read from `VERSION`, and `package.json` must match it (CI checks this). Keep the release notes in `docs/CHANGELOG.md` and the in-app history in `src/data/changelog.ts` in sync. The maintainer handles version bumps and changelog entries when preparing a release, so you don't need to touch them unless asked. When a version is set, it follows [docs/VERSIONING.md](docs/VERSIONING.md): everything pending on `dev` shares one version, the one on `main` plus one patch, until it is merged. Release workflow details are in `.github/workflows/release.yml`.
 
 X release announcements use GitHub Actions secrets; see [docs/X_POSTING.md](./docs/X_POSTING.md). Never put X credentials in `wrangler.jsonc` or any `VITE_` variable.
 
