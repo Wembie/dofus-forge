@@ -253,7 +253,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const loadSpells    = useDataStore(s => s.loadSpells)
   const required      = useForgePicks(s => s.required)
   const banned        = useForgePicks(s => s.banned)
-  const { require: pinItem, ban: banItem } = useForgePicks.getState()
+  const { require: pinItem, ban: banItem, release: releaseItem } = useForgePicks.getState()
   const itemsById     = useMemo(() => new Map((equipment ?? []).map(it => [it.ankama_id, it])), [equipment])
   const placements    = useMemo(
     () => planRequired(required, itemsById, config.lockedSlots, equipped, level),
@@ -636,6 +636,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     banned,
     pinItem,
     banItem,
+    releaseItem,
     countedPassivesRef,
     equipment,
     sets,

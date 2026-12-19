@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.57] · 2026-12-19
+- The pieces of each Forger result now work like your worn pieces in the order: click one to pin it for the next search, right click to veto it, and click again to undo. A vetoed piece is greyed out with the veto mark
+
 ## [0.4.56] · 2026-12-18
 - The Forger starts much sooner: its engine now reserves the memory it needs in one go instead of growing it bit by bit while it reads the item catalog, which could copy that memory over and over. With Dracorunes and pro exos the engine took 9.5 s to build on a PC and now takes 0.5 s; other orders start about a third sooner. The builds found are exactly the same
 

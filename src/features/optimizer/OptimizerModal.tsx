@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
@@ -1564,24 +1564,45 @@ function ResultCard({
           )}
         </span>
       </div>
-      <div className="fg-pieces" aria-hidden="true">
+      <div className="fg-pieces" {...(actions ? { role: "group", "aria-label": t("fg_worn_hint") } : { "aria-hidden": true })}>
         {pieces.map(({ slot, item }) => {
           const exo = real.exo[slot],
             rune = real.runes[slot],
-            pinned = forge.required.includes(item.ankama_id);
+            pinned = forge.required.includes(item.ankama_id),
+            banned = forge.banned.includes(item.ankama_id),
+            Tag = actions && !forge.config.lockedSlots.has(slot) ? "button" : "span";
+          // Like the worn pieces of the order: click pins the piece for the
+          // next search, right click vetoes it (a second click undoes either).
+          const pick =
+            Tag === "button"
+              ? {
+                  type: "button" as const,
+                  "aria-pressed": pinned,
+                  "aria-label": pinned ? t("fg_unpin_item", { name: item.name }) : t("fg_pin_item", { name: item.name }),
+                  "aria-description": banned ? t("fg_worn_banned") : undefined,
+                  onClick: () => (pinned ? forge.releaseItem(item.ankama_id) : forge.pinItem(item.ankama_id)),
+                  onContextMenu: (e: ReactMouseEvent) => {
+                    e.preventDefault();
+                    if (banned) forge.releaseItem(item.ankama_id);
+                    else forge.banItem(item.ankama_id);
+                  },
+                }
+              : {};
           return (
-            <span
+            <Tag
               key={slot}
-              className={"fg-piece" + (pinned ? " is-pinned" : "") + (exo || rune || forged(slot) ? " is-forged" : "")}
+              className={"fg-piece" + (pinned ? " is-pinned" : "") + (banned ? " is-banned" : "") + (exo || rune || forged(slot) ? " is-forged" : "")}
               onMouseEnter={(e) => setHovered({ slot, item, rect: e.currentTarget.getBoundingClientRect() })}
               onMouseLeave={() => setHovered(null)}
+              {...pick}
             >
               <ItemArt item={item} size={34} />
               {exo && <img className="fg-badge" src={statIconUrl(EXO_ICON[exo])} alt="" />}
               {rune && <img className="fg-badge" src={runeIconUrl(rune.stat) ?? signatureRuneUrl()} alt="" />}
               {!exo && !rune && forged(slot) && <img className="fg-badge" src={signatureRuneUrl()} alt="" />}
               {pinned && <Pin size={11} className="fg-pin-mark" />}
-            </span>
+              {banned && <Ban size={11} className="fg-pin-mark fg-ban-mark" />}
+            </Tag>
           );
         })}
       </div>

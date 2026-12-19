@@ -1317,6 +1317,15 @@ html.light .fg-dialog {
 .fg-piece.is-pinned {
   border-color: var(--accent);
 }
+button.fg-piece {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.fg-piece.is-banned {
+  border-color: var(--negative);
+  opacity: 0.45;
+}
 .fg-badge {
   position: absolute;
   right: -5px;
