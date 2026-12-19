@@ -40,10 +40,17 @@ type WasmForge = {
 type WasmModule = {
   default:         (init?: { module_or_path: string }) => Promise<unknown>
   init_panic_hook: () => void
+  reserve_memory?: (bytes: number) => void
   WasmForge:       new (config: unknown, items: unknown, sets: unknown, base: unknown, seed: number) => WasmForge
 }
 
 const STEP_BUDGET_MS = 150
+// Engine memory for a catalog of this many JSON bytes, reserved before the
+// engine is built (see reserve_memory in rust-optimizer/src/lib.rs). An
+// unforged item takes about 830 bytes of JSON.
+const ENGINE_BASE_BYTES = 24 * 2 ** 20
+const ENGINE_BYTES_PER_JSON_BYTE = 2.2
+const PLAIN_ITEM_JSON_BYTES = 900
 // Must match MIGRATION_EVERY in rust-optimizer/src/forge.rs.
 const MIGRATION_EVERY = 41
 // A short tempering pass every this many generations feeds polished pieces
@@ -121,8 +128,10 @@ async function handleMessage(msg: IncomingMessage) {
       forge?.free()
       forge = null
       let engine: Prepared
+      let json: number
       if ('prepared' in msg) {
         engine = JSON.parse(msg.prepared) as Prepared
+        json = msg.prepared.length
       } else if (msg.draco) {
         let last = -Infinity
         const draco = prepareDracoCatalog(msg.config as Parameters<typeof prepareDracoCatalog>[0], msg.items, msg.sets, msg.base, msg.draco.applied, undefined, (done, total) => {
@@ -132,10 +141,14 @@ async function handleMessage(msg: IncomingMessage) {
           self.postMessage({ type: 'progress', done, total })
         })
         engine = { config: draco.config, items: draco.items, sets: draco.sets, base: draco.base }
-        self.postMessage({ type: 'prepared', catalog: JSON.stringify(engine), variants: draco.variants })
+        const catalog = JSON.stringify(engine)
+        json = catalog.length
+        self.postMessage({ type: 'prepared', catalog, variants: draco.variants })
       } else {
         engine = { config: msg.config, items: msg.items, sets: msg.sets, base: msg.base }
+        json = msg.items.length * PLAIN_ITEM_JSON_BYTES
       }
+      wasm.reserve_memory?.(ENGINE_BASE_BYTES + ENGINE_BYTES_PER_JSON_BYTE * json)
       forge = new wasm.WasmForge(engine.config, engine.items, engine.sets, engine.base, msg.seed)
       if (msg.seedBuilds?.length) forge.inject(msg.seedBuilds)
       self.postMessage({ type: 'ready' })

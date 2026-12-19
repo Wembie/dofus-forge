@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.56] · 2026-12-18
+- The Forger starts much sooner: its engine now reserves the memory it needs in one go instead of growing it bit by bit while it reads the item catalog, which could copy that memory over and over. With Dracorunes and pro exos the engine took 9.5 s to build on a PC and now takes 0.5 s; other orders start about a third sooner. The builds found are exactly the same
+
 ## [0.4.55] · 2026-12-18
 - New Rune weights page in all four languages: the weight of every rune, the 101 limit per line and per item, what still fits after an AP, MP, Range or Summons exo, the three ranks of every transcendence rune, and what each of the six Dracorunes converts (with their official names and icons), with common questions. Linked from the footer, the menu and the home
 - Class guides now answer which element to play with real data: the class's damage spells by element and the community builds by element. In Spanish and Portuguese they also give the class's French and English name (Yopuka is the Iop)

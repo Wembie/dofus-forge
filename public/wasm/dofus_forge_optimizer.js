@@ -89,6 +89,18 @@ if (Symbol.dispose) WasmForge.prototype[Symbol.dispose] = WasmForge.prototype.fr
 export function init_panic_hook() {
     wasm.init_panic_hook();
 }
+
+/**
+ * Grows the engine's memory once, before a big catalog arrives. Left to
+ * grow page by page while the catalog is read, the memory can be copied
+ * whole on every step (where the browser cannot grow it in place): the
+ * first engine built for a 41 MB Dracorune catalog took 9-40 s, against
+ * 0.5 s with the memory reserved up front.
+ * @param {number} bytes
+ */
+export function reserve_memory(bytes) {
+    wasm.reserve_memory(bytes);
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,

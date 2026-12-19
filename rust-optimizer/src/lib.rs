@@ -19,6 +19,18 @@ pub fn init_panic_hook() {
     console_error_panic_hook::set_once();
 }
 
+/// Grows the engine's memory once, before a big catalog arrives. Left to
+/// grow page by page while the catalog is read, the memory can be copied
+/// whole on every step (where the browser cannot grow it in place): the
+/// first engine built for a 41 MB Dracorune catalog took 9-40 s, against
+/// 0.5 s with the memory reserved up front.
+#[wasm_bindgen]
+pub fn reserve_memory(bytes: f64) {
+    let mut block: Vec<u8> = Vec::with_capacity(bytes.max(0.0) as usize);
+    block.push(0);
+    std::hint::black_box(&block);
+}
+
 // json_compatible(): Rust maps become plain JS objects, which is how every
 // caller reads `result.equipped[slot]` (a JS Map would read as undefined).
 fn to_js<T: Serialize>(value: &T) -> Result<JsValue, JsValue> {

@@ -99,4 +99,18 @@ describe('optimizer worker', () => {
     expect(other.engineBase).toEqual(expected.base)
     expect(other.sent).toEqual([{ type: 'ready' }])
   })
+
+  it('reserves the engine memory in one go before building the engine, sized from the catalog', async () => {
+    const engine = ENGINE.replace('export class WasmForge {\n  constructor(...args) {', 'export const reserve_memory = bytes => (globalThis.__forgeCalls ??= []).push(bytes);\nexport class WasmForge {\n  constructor(...args) { (globalThis.__forgeCalls ??= []).push(\'engine\');')
+    expect(engine).toContain('reserve_memory')
+    ;(globalThis as Record<string, unknown>).__forgeGate = Promise.resolve()
+    const fake: FakeSelf = { postMessage: vi.fn(), location: { origin: `data:text/javascript,${encodeURIComponent(engine)}` }, onmessage: null }
+    vi.stubGlobal('self', fake)
+    await import('../optimizer.worker.ts')
+    const prepared = JSON.stringify({ config: {}, items: [{ ankama_id: 1 }], sets: [], base: {} })
+    fake.onmessage!({ data: { type: 'init', prepared, seed: 1 } })
+    await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledWith({ type: 'ready' }))
+    expect((globalThis as Record<string, unknown>).__forgeCalls).toEqual([24 * 2 ** 20 + 2.2 * prepared.length, 'engine'])
+    delete (globalThis as Record<string, unknown>).__forgeCalls
+  })
 })
