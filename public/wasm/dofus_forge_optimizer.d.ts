@@ -33,12 +33,22 @@ export class WasmForge {
  */
 export function init_panic_hook(): void;
 
+/**
+ * Grows the engine's memory once, before a big catalog arrives. Left to
+ * grow page by page while the catalog is read, the memory can be copied
+ * whole on every step (where the browser cannot grow it in place): the
+ * first engine built for a 41 MB Dracorune catalog took 9-40 s, against
+ * 0.5 s with the memory reserved up front.
+ */
+export function reserve_memory(bytes: number): void;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_wasmforge_free: (a: number, b: number) => void;
     readonly init_panic_hook: () => void;
+    readonly reserve_memory: (a: number) => void;
     readonly wasmforge_emigrants: (a: number) => [number, number, number];
     readonly wasmforge_inject: (a: number, b: any) => void;
     readonly wasmforge_new: (a: any, b: any, c: any, d: any, e: number) => [number, number, number];
