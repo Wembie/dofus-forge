@@ -23,7 +23,7 @@ const CLIENT = 'dist/client'
 // the class-crest background, a few bytes per class loaded on every page) at
 // 210.2 kB actual, already over by a sliver — raised with the same headroom.
 //
-// / re-measured 2026-12-18 (0.4.56: the new /runes guide is linked from the
+// / re-measured 2026-12-18 (0.4.55: the new /runes guide is linked from the
 // footer, the nav sheet and the home copy, and its route joins the manifest
 // every page loads) at 212.3 kB actual — raised with the same headroom.
 const BUDGETS = {
