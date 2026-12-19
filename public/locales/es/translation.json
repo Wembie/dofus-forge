@@ -2679,13 +2679,9 @@
   "fg_log_pet_bonuses_one": "Probará {{count}} bono de mascota en cada pieza con mascota o mascotura.",
   "fg_log_pet_bonuses_other": "Probará {{count}} bonos de mascota en cada pieza con mascota o mascotura.",
   "fg_log_preparing_dracorunes": "Preparando cada pieza que las Dracorunas pueden forjar…",
-
   "fg_log_dracorunes_ready": "{{n}} piezas con Dracorunas listas",
-
   "fg_stage_dracorunes": "Preparando las Dracorunas… {{pct}} %",
-
   "fg_prep_dracorunes": "Preparación de las Dracorunas",
-
   "fg_prep_dracorunes_hint": "Si vuelves a forjar este mismo pedido, este paso se salta.",
   "fg_pet_bonus_badge": "bono {{name}}",
   "fg_passive_combat_hint": "Puedes ajustar todas las pasivas de combate. La búsqueda compara las metas del encargo; los daños finales y la vulnerabilidad se aplican en el planificador al cargar el build.",
@@ -3230,5 +3226,16 @@
   "runesguide_faq_6_q": "¿Puedo forjamaguear un objeto después de una Dracoruna?",
   "runesguide_faq_6_a": "No. La Dracoruna es definitiva y bloquea cualquier forjamagia posterior del objeto, así que ponle antes sus runas.",
   "runesguide_faq_7_q": "¿Qué hace la Dracoruna de ébano?",
-  "runesguide_faq_7_a": "Cambia las características elementales del objeto por Potencia y sus daños elementales por Daños, al 70 % de la línea más alta."
+  "runesguide_faq_7_a": "Cambia las características elementales del objeto por Potencia y sus daños elementales por Daños, al 70 % de la línea más alta.",
+  "optimizer_history_title": "Evolución de la búsqueda",
+  "optimizer_history_hint": "La línea muestra la puntuación del mejor equipo. Los puntos verdes indican objetivos cumplidos.",
+  "optimizer_history_all_met": "Todo cumplido",
+  "optimizer_history_gain": "+{{value}} desde el inicio",
+  "optimizer_history_seconds": "{{value}} s",
+  "optimizer_history_waiting": "Esperando el primer equipo…",
+  "optimizer_history_point": "{{score}} puntos · {{time}}",
+  "optimizer_history_explore": "Explorar la evolución de la puntuación",
+  "optimizer_history_keyboard": "Usa las flechas para consultar cada mejora, Inicio y Fin para saltar a los extremos y Escape para volver al directo.",
+  "optimizer_history_curve": "Mejor equipo",
+  "optimizer_history_milestone": "Objetivo cumplido"
 }

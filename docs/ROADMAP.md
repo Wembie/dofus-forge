@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Forjadora: evolución de la búsqueda** (0.4.57, 2026-12-19) — gráfica rediseñada bajo el yunque y los controles, con línea sólida, escalones que muestran mejoras reales y mesetas, ganancia desde el primer equipo, hitos de objetivos y consulta con puntero o teclado. Presentación sobria con la tipografía del sitio, sin degradados, brillos, animaciones ni tarjetas anidadas; estado inicial, puntuaciones negativas, móvil, ambos temas y cuatro idiomas; historial acotado conservando el primer equipo.
+
 - [x] **Rostro 11 y veinte escenarios** (0.4.54, 2026-12-17) — 38 primeras generaciones de 19 clases, hombre y mujer, con modelos del cliente 3.8.4.9; Belíade conserva sus diez rostros. Veinte banners nuevos, 88 en total, con nombres en cuatro idiomas y filtros actualizados. Nueve retratos corregidos tras reinspección anatómica y de fidelidad, incluidos los cuatro detalles posteriores señalados por el usuario; originales, prompts exactos, intentos y observaciones anteriores archivados. Los defectos confirmados se corrigen antes de activar la imagen. Inventario actualizado sin sustituir modelos históricos: 438/658 rostros, 220 pendientes y 76 trajes alternativos reservados para después. [Retratos](brand/profile-avatars/README.md) · [Escenarios](brand/profile-banners/README.md).
 
 - [x] **M192 — La Forjadora arranca antes con Dracorunas** (0.4.53, 2026-12-17) — la preparación del catálogo de Dracorunas es ~4,3× más rápida con el mismo resultado (70 encargos del bench idénticos, 301 s → 70 s en total), la hace un solo worker y los demás parten de su copia JSON, se reusa al forjar el mismo encargo otra vez y la barra muestra su avance. Ver M192 en Pendientes para lo que sigue.

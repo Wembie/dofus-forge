@@ -31,7 +31,7 @@ import { dracoforgeGateOpen } from "@/data/versionGate.ts";
 import type { AppItem } from "@/data/loaders.ts";
 import { CHARACTERISTICS } from "@/engine/types.ts";
 import { ClassPicker } from "@/features/class-picker/ClassPicker.tsx";
-import { ForgeScene } from "@/features/optimizer/ForgeParts.tsx";
+import { ForgeScene, ScoreHistory } from "@/features/optimizer/ForgeParts.tsx";
 import { ForgeAccountInvite } from "@/features/optimizer/ForgeAccountInvite.tsx";
 import type { BuildResult, ForgeCustom, ForgeIntensity, ForgeRequirement } from "@/features/optimizer/types.ts";
 import {
@@ -1816,6 +1816,7 @@ function Forging({ forge }: { forge: ForgeState }) {
           </button>
           <button onClick={forge.extinguish}>{t("optimizer_extinguish")}</button>
         </div>
+        <ScoreHistory history={forge.scoreHistory} elapsed={forge.elapsed} />
       </section>
       <section className="fg-progress" aria-label={t("fg_progress")}>
         {best && <Checklist forge={forge} result={best} />}

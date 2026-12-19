@@ -10,6 +10,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.57', date: '2026-12-19', notes: [
+    'The Forger has a new score chart beneath the furnace: a solid step line, gain since the first build, goal milestones, and pointer or keyboard exploration. The chart follows elapsed time through plateaus, handles negative scores and adapts to mobile and both themes, using the existing typography without decorative cards, gradients or effects',
     'The pieces of each Forger result now work like your worn pieces in the order: click one to pin it for the next search, right click to veto it, and click again to undo. A vetoed piece is greyed out with the veto mark',
   ] },
   { version: '0.4.56', date: '2026-12-18', notes: [

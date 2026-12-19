@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flame } from 'lucide-react'
 import type { ForgeRequirement } from './types.ts'
@@ -189,6 +189,102 @@ export function ForgeLog({ entries }: { entries: LogEntry[] }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+type ScorePoint = { t: number; score: number; milestone: string | null }
+
+export function ScoreHistory({ history, elapsed = 0 }: { history: ScorePoint[]; elapsed?: number }) {
+  const { t, i18n } = useTranslation()
+  const id = useId().replace(/:/g, '')
+  const plotRef = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(800)
+  const [selected, setSelected] = useState<number | null>(null)
+  useEffect(() => {
+    if (!plotRef.current || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, entry.contentRect.width)))
+    observer.observe(plotRef.current)
+    return () => observer.disconnect()
+  }, [])
+  const last = history.at(-1)
+  const first = history[0]
+  const selectedIndex = selected == null ? null : Math.min(selected, history.length - 1)
+  const point = selectedIndex == null ? last : history[selectedIndex]
+  const format = (value: number) => Math.round(value).toLocaleString(i18n.language)
+  const formatTime = (value: number) => t('optimizer_history_seconds', { value: Number(value.toFixed(1)).toLocaleString(i18n.language) })
+  const min = first?.score ?? 0
+  const max = last?.score ?? 1
+  const padding = Math.max(1, max - min) * 0.16
+  const low = min - padding
+  const high = max + padding
+  const W = width, H = 188, LEFT = 62, RIGHT = 18, TOP = 14, BOTTOM = 158
+  const tMax = Math.max(5, elapsed, last?.t ?? 0)
+  const x = (time: number) => LEFT + (time / tMax) * (W - LEFT - RIGHT)
+  const y = (score: number) => BOTTOM - ((score - low) / (high - low)) * (BOTTOM - TOP)
+  // A best score holds until the next improvement; sloped interpolation would invent gains.
+  const line = first ? `M ${x(first.t)} ${y(first.score)} ${history.slice(1).map(h => `H ${x(h.t)} V ${y(h.score)}`).join(' ')} H ${x(tMax)}` : ''
+  const gain = point && first ? point.score - first.score : 0
+  const milestone = (selectedIndex == null ? history.filter(h => h.milestone).at(-1) : point)?.milestone
+  const yTicks = [max, (min + max) / 2, min].filter((value, index, all) => all.indexOf(value) === index)
+  const summary = point ? t('optimizer_history_point', { score: format(point.score), time: formatTime(point.t) }) : t('optimizer_history_waiting')
+
+  return (
+    <section className="fg-history" aria-labelledby={`${id}-title`}>
+      <div className="fg-history-head">
+        <h4 id={`${id}-title`}>{t('optimizer_history_title')}</h4>
+        {first && <span className="fg-history-gain">{t('optimizer_history_gain', { value: format(gain) })}</span>}
+      </div>
+        <div className="fg-history-plot" ref={plotRef}>
+          <svg
+            className="fg-history-chart"
+            viewBox={`0 0 ${W} ${H}`}
+            preserveAspectRatio="none"
+            role={history.length ? 'slider' : 'img'}
+            tabIndex={history.length ? 0 : undefined}
+            aria-label={t('optimizer_history_explore')}
+            aria-describedby={`${id}-help`}
+            aria-valuemin={history.length ? 0 : undefined}
+            aria-valuemax={history.length ? history.length - 1 : undefined}
+            aria-valuenow={history.length ? selectedIndex ?? history.length - 1 : undefined}
+            aria-valuetext={summary}
+            onPointerMove={e => {
+              if (!history.length) return
+              const bounds = e.currentTarget.getBoundingClientRect()
+              const time = (((e.clientX - bounds.left) / bounds.width * W - LEFT) / (W - LEFT - RIGHT)) * tMax
+              setSelected(history.reduce((best, h, index) => Math.abs(h.t - time) < Math.abs(history[best].t - time) ? index : best, 0))
+            }}
+            onPointerLeave={() => setSelected(null)}
+            onFocus={() => setSelected(history.length - 1)}
+            onBlur={() => setSelected(null)}
+            onKeyDown={e => {
+              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape'].includes(e.key)) return
+              e.preventDefault()
+              e.stopPropagation()
+              setSelected(e.key === 'Escape' ? null : e.key === 'Home' ? 0 : e.key === 'End' ? history.length - 1 : Math.max(0, Math.min(history.length - 1, (selectedIndex ?? history.length - 1) + (e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 1))))
+            }}
+          >
+            {yTicks.map(value => <g key={value}><line x1={LEFT} x2={W - RIGHT} y1={y(value)} y2={y(value)} className="fg-history-grid" /><text x={LEFT - 12} y={y(value) + 3} textAnchor="end" className="fg-history-axis">{Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 }).format(value)}</text></g>)}
+            {min < 0 && max > 0 && <line x1={LEFT} x2={W - RIGHT} y1={y(0)} y2={y(0)} className="fg-history-zero" />}
+            {first && <>
+              <path d={line} className="fg-history-line" />
+              {history.map((h, index) => h.milestone && <circle key={index} cx={x(h.t)} cy={y(h.score)} r="4" className="fg-history-mark"><title>{h.milestone}</title></circle>)}
+            </>}
+            {last && <circle cx={x(tMax)} cy={y(last.score)} r="3" className="fg-history-dot" />}
+            {selectedIndex != null && point && <g className="fg-history-cursor"><line x1={x(point.t)} x2={x(point.t)} y1={TOP} y2={BOTTOM} /><circle cx={x(point.t)} cy={y(point.score)} r="5" /></g>}
+            {Array.from({ length: 5 }, (_, index) => <text key={index} x={x(tMax * index / 4)} y={H - 8} textAnchor={index === 0 ? 'start' : index === 4 ? 'end' : 'middle'} className="fg-history-axis">{formatTime(tMax * index / 4)}</text>)}
+          </svg>
+          {!history.length && <div className="fg-history-empty">{t('optimizer_history_waiting')}</div>}
+        </div>
+      <div className="fg-history-foot">
+        <span className="fg-history-readout">{point ? summary : t('optimizer_history_waiting')}</span>
+        {milestone && <span className="fg-history-event">{milestone}</span>}
+      </div>
+      <div className="fg-history-legend">
+        <span><i />{t('optimizer_history_curve')}</span>
+        <span><i className="is-milestone" />{t('optimizer_history_milestone')}</span>
+      </div>
+      <p id={`${id}-help`} className="sr-only">{t('optimizer_history_hint')} {t('optimizer_history_keyboard')}</p>
+    </section>
   )
 }
 

@@ -2679,13 +2679,9 @@
   "fg_log_pet_bonuses_one": "Essaiera {{count}} bonus de familier sur chaque pièce avec familier ou montilier.",
   "fg_log_pet_bonuses_other": "Essaiera {{count}} bonus de familier sur chaque pièce avec familier ou montilier.",
   "fg_log_preparing_dracorunes": "Préparation de chaque pièce que les Dracorunes peuvent forger…",
-
   "fg_log_dracorunes_ready": "{{n}} pièces aux Dracorunes prêtes",
-
   "fg_stage_dracorunes": "Préparation des Dracorunes… {{pct}} %",
-
   "fg_prep_dracorunes": "Préparation des Dracorunes",
-
   "fg_prep_dracorunes_hint": "Reforger cette même commande saute cette étape.",
   "fg_pet_bonus_badge": "bonus {{name}}",
   "fg_passive_combat_hint": "Vous pouvez régler tous les passifs de combat configurables. La recherche compare les objectifs de caractéristiques ; les dommages finaux et la vulnérabilité s’appliquent dans le planificateur au chargement du build.",
@@ -3230,5 +3226,16 @@
   "runesguide_faq_6_q": "Peut-on forgemager un objet après une Dracorune ?",
   "runesguide_faq_6_a": "Non. La Dracorune est définitive et bloque toute forgemagie ultérieure de l'objet : ajoutez ses runes avant.",
   "runesguide_faq_7_q": "Que fait la Dracorune Ébène ?",
-  "runesguide_faq_7_a": "Elle transforme les caractéristiques élémentaires de l'objet en Puissance et ses dommages élémentaires en Dommages, à 70 % de la ligne la plus haute."
+  "runesguide_faq_7_a": "Elle transforme les caractéristiques élémentaires de l'objet en Puissance et ses dommages élémentaires en Dommages, à 70 % de la ligne la plus haute.",
+  "optimizer_history_title": "Évolution de la recherche",
+  "optimizer_history_hint": "La courbe indique le score du meilleur équipement. Les points verts indiquent les objectifs atteints.",
+  "optimizer_history_all_met": "Tout atteint",
+  "optimizer_history_gain": "+{{value}} depuis le début",
+  "optimizer_history_seconds": "{{value}} s",
+  "optimizer_history_waiting": "En attente du premier équipement…",
+  "optimizer_history_point": "{{score}} points · {{time}}",
+  "optimizer_history_explore": "Explorer l’évolution du score",
+  "optimizer_history_keyboard": "Utilisez les flèches pour parcourir les améliorations, Début et Fin pour aller aux extrémités et Échap pour revenir au direct.",
+  "optimizer_history_curve": "Meilleur équipement",
+  "optimizer_history_milestone": "Objectif atteint"
 }

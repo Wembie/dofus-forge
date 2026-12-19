@@ -65,6 +65,7 @@ const MIN_TOTAL_ISLANDS = 96
 export const HW = Math.max(1, globalThis.navigator?.hardwareConcurrency || 4)
 const BELLOWS_COOLDOWN_MS = 4000
 const LOG_SIZE = 7
+const SCORE_HISTORY_SIZE = 60
 
 // How long and how wide the Forge searches. It tempers on its own once
 // `stallSec` seconds went by without a significant gain (see PLATEAU_GAIN),
@@ -184,6 +185,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const [log,            setLog]            = useState<LogEntry[]>([])
   const [bellowsReady,   setBellowsReady]   = useState(true)
   const [settled,        setSettled]        = useState(false)
+  const [scoreHistory,   setScoreHistory]   = useState<{ t: number; score: number; milestone: string | null }[]>([])
   const [error,          setError]          = useState<string | null>(null)
   // Share of the Dracorune catalog prepared (0-1) before the search starts; null otherwise.
   const [prep,           setPrep]           = useState<number | null>(null)
@@ -329,19 +331,25 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   // Narrates what changed between the previous best piece and the new one.
-  function narrate(next: BuildResult) {
+  // Returns a short label for the most notable change (a minimum just met,
+  // or every one of them at once), for the score history chart's markers.
+  function narrate(next: BuildResult): string | null {
     const prev = prevBestRef.current
     prevBestRef.current = next
     if (!prev) {
       addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString() }), 'gold')
-      return
+      return null
     }
     addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(), d: Math.round(next.score - prev.score).toLocaleString() }), 'gold')
+    let milestone: string | null = null
     for (const r of config.stats.filter(x => x.minimum > 0)) {
       const before = targetValue(prev, r.stat) >= r.minimum
       const now = targetValue(next, r.stat) >= r.minimum
       const meta = META_MAP.get(r.stat)
-      if (!before && now && meta) addLog(t('optimizer_log_minimum', { stat: t(meta.tKey), value: targetValue(next, r.stat) }), 'good')
+      if (!before && now && meta) {
+        addLog(t('optimizer_log_minimum', { stat: t(meta.tKey), value: targetValue(next, r.stat) }), 'good')
+        if (!milestone) milestone = `${t(meta.tKey)} ${targetValue(next, r.stat).toLocaleString()}`
+      }
     }
     let runesLogged = 0
     for (const [slot, rune] of Object.entries(next.runes) as [SlotId, { stat: string; value: number }][]) {
@@ -352,7 +360,11 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
         runesLogged++
       }
     }
-    if (next.meetsRequired && !prev.meetsRequired) addLog(t('optimizer_log_all_met'), 'good')
+    if (next.meetsRequired && !prev.meetsRequired) {
+      addLog(t('optimizer_log_all_met'), 'good')
+      milestone = t('optimizer_history_all_met')
+    }
+    return milestone
   }
 
   function onReport(index: number, report: ForgeReport, emigrants?: Equipped[]) {
@@ -370,7 +382,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (top && top.result.score > bestRef.current.score + 1e-9) {
       bestRef.current = { score: top.result.score, generation }
       setBurst(b => b + 1)
-      narrate(top.result)
+      const milestone = narrate(top.result)
+      setScoreHistory(h => [...(h.length >= SCORE_HISTORY_SIZE ? [h[0], ...h.slice(-(SCORE_HISTORY_SIZE - 2))] : h), {
+        t: (performance.now() - startRef.current) / 1000,
+        score: top.result.score,
+        milestone,
+      }])
       const last = plateauRef.current.score
       const significant = !Number.isFinite(last)
         || (last < 0 && top.result.score >= 0)
@@ -493,6 +510,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setBurst(0)
     setTempering(false)
     setLog([])
+    setScoreHistory([])
     addLog(t(seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
@@ -611,6 +629,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     strikes,
     burst,
     log,
+    scoreHistory,
     prep,
     bellowsReady,
     settled,
