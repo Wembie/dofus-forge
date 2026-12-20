@@ -746,6 +746,8 @@ Pedido del usuario (2026-12-17). Con Dracorunas, La Forjadora se quedaba quieta 
 
 #### M193 — Barrido total de La Forjadora: qué falta para mejorarla entera
 
+> **Auditoría con línea base medida (2026-12-20):** [docs/forge-audit/README.md](forge-audit/README.md) — perfilado por etapa, línea base determinista y en tiempo real (79 órdenes), escalado por workers, martillo temprano y SIMD medidos, y un plan por fases (F0 idéntico → F1 conducción → F2 pulido final → F3 búsqueda). Pendiente de que el usuario apruebe el plan antes de tocar el motor.
+
 Pedido del usuario (2026-12-19): revisar toda La Forjadora (motor, reglas del juego, app y rendimiento) y anotar lo que realmente falta. Todo dentro de las reglas del juego: nada inventa runas, exos ni conversiones; lo no confirmado (convertir el golpe neutral del arma a un elemento) no se hace sin prueba. Cada cambio del motor pasa por el bench (rescore + confirmación con 6 semillas) y la regla «nunca baja».
 
 **Hallazgos medidos que motivan el plan**

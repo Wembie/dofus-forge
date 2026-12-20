@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" font-family="system-ui, sans-serif" font-size="12">
+<rect width="640" height="300" fill="#ffffff"/>
+<text x="56" y="18" fill="#191919" font-size="14" font-weight="600">Distancia mediana a la mejor build conocida</text>
+<line x1="56" x2="490" y1="256" y2="256" stroke="#e6e6e6"/>
+<text x="50" y="260" text-anchor="end" fill="#666666">0.0%</text>
+<line x1="56" x2="490" y1="201" y2="201" stroke="#e6e6e6"/>
+<text x="50" y="205" text-anchor="end" fill="#666666">10.0%</text>
+<line x1="56" x2="490" y1="146" y2="146" stroke="#e6e6e6"/>
+<text x="50" y="150" text-anchor="end" fill="#666666">20.0%</text>
+<line x1="56" x2="490" y1="91" y2="91" stroke="#e6e6e6"/>
+<text x="50" y="95" text-anchor="end" fill="#666666">30.0%</text>
+<line x1="56" x2="490" y1="36" y2="36" stroke="#e6e6e6"/>
+<text x="50" y="40" text-anchor="end" fill="#666666">40.0%</text>
+<text x="56" y="272" text-anchor="middle" fill="#666666">0.1</text>
+<text x="118.16578875603508" y="272" text-anchor="middle" fill="#666666">0.25</text>
+<text x="165.1923925452011" y="272" text-anchor="middle" fill="#666666">0.5</text>
+<text x="212.21899633436718" y="272" text-anchor="middle" fill="#666666">1</text>
+<text x="259.2456001235332" y="272" text-anchor="middle" fill="#666666">2</text>
+<text x="286.7543998764668" y="272" text-anchor="middle" fill="#666666">3</text>
+<text x="321.4113888795682" y="272" text-anchor="middle" fill="#666666">5</text>
+<text x="368.43799266873435" y="272" text-anchor="middle" fill="#666666">10</text>
+<text x="415.46459645790037" y="272" text-anchor="middle" fill="#666666">20</text>
+<text x="442.973396210834" y="272" text-anchor="middle" fill="#666666">30</text>
+<text x="490" y="272" text-anchor="middle" fill="#666666">60</text>
+<text x="273" y="292" text-anchor="middle" fill="#666666">segundos desde el clic (escala log.)</text>
+<text transform="translate(14 146) rotate(-90)" text-anchor="middle" fill="#666666">distancia (% de su puntuación)</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="321.4,54.7 368.4,127.8 415.5,135.2"/>
+<circle cx="321.4" cy="54.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="368.4" cy="127.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="415.5" cy="135.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" points="259.2,121.1 286.8,100.2 321.4,166.0 368.4,227.0 415.5,242.2"/>
+<circle cx="259.2" cy="121.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="286.8" cy="100.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="321.4" cy="166.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="368.4" cy="227.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="415.5" cy="242.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" points="321.4,137.1 368.4,242.2 415.5,242.2"/>
+<circle cx="321.4" cy="137.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="368.4" cy="242.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="415.5" cy="242.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="504" cy="125.98388619039929" r="4" fill="#257de0"/>
+<text x="512" y="129.9838861903993" fill="#191919">1 worker 22.0%</text>
+<circle cx="504" cy="233.00000000000003" r="4" fill="#f47230"/>
+<text x="512" y="237.00000000000003" fill="#191919">4 workers 2.5%</text>
+<circle cx="504" cy="248" r="4" fill="#00b894"/>
+<text x="512" y="252" fill="#191919">16 workers 2.5%</text>
+</svg>
