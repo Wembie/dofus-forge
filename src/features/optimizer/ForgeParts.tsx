@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState, type AnimationEvent, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Flame } from 'lucide-react'
 import type { ForgeRequirement } from './types.ts'
@@ -8,130 +8,56 @@ import { clampLevel } from './forgeConfig.ts'
 
 const META_MAP = new Map(OPTIMIZER_STATS.map(m => [m.key, m]))
 
-type Spark = { id: number; dx: number; dy: number; life: number; size: number }
+const STRIKE_SPARKS = [
+  { dx: -24, dy: -21, size: 1.1 },
+  { dx: 21, dy: -26, size: 1.3 },
+  { dx: -7, dy: -31, size: 0.9 },
+  { dx: 30, dy: -12, size: 1 },
+  { dx: -31, dy: -9, size: 0.8 },
+]
 
-let sparkId = 0
-function makeSparks(count: number, power: number): Spark[] {
-  return Array.from({ length: count }, () => {
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1
-    const dist = (20 + Math.random() * 45) * power
-    return {
-      id: sparkId++,
-      dx: Math.cos(angle) * dist,
-      dy: Math.sin(angle) * dist,
-      life: 0.45 + Math.random() * 0.5,
-      size: 2 + Math.random() * 2 * power,
-    }
-  })
-}
-
-type Wisp = { id: number; x: number; drift: number; life: number; size: number }
-
-let wispId = 0
-function makeWisp(steamy: boolean): Wisp {
-  return {
-    id: wispId++,
-    x: 95 + Math.random() * 30,
-    drift: (Math.random() - 0.5) * 36,
-    life: (steamy ? 2.4 : 1.6) + Math.random() * 0.8,
-    size: (steamy ? 26 : 15) + Math.random() * 10,
-  }
-}
-
-// Anvil, striking hammer and an ember whose glow follows the forge heat.
-// Every strike throws a few sparks and flashes the anvil; `burst` changes on
-// each better piece and throws a big shower. The flash/shake/swoosh are pure
-// CSS loops timed to the same 1.1s cycle as the hammer swing, so they land on
-// the same beat every time without any JS keeping them in sync.
 export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: number; tempering: boolean }) {
-  const [sparks, setSparks] = useState<Spark[]>([])
-  const [wisps, setWisps] = useState<Wisp[]>([])
-  const swinging = !tempering
+  const pendingDiscovery = useRef(false)
+  const [strongStrike, setStrongStrike] = useState(false)
+  useEffect(() => { if (burst > 0) pendingDiscovery.current = true }, [burst])
 
-  useEffect(() => {
-    if (tempering) return
-    const burstSparks = () => {
-      const fresh = makeSparks(3 + Math.round(heat * 4), 0.6 + heat * 0.4)
-      setSparks(s => [...s.slice(-40), ...fresh])
-    }
-    // Fire the first burst at the moment the hammer actually lands (~58% of
-    // the 1.1s swing) instead of at the top of the interval.
-    const first = setTimeout(burstSparks, 640)
-    const id = setInterval(burstSparks, 1100)
-    return () => { clearTimeout(first); clearInterval(id) }
-  }, [heat, tempering])
+  function nextStrike(event: AnimationEvent<SVGGElement>) {
+    if (event.animationName !== 'forge-hammer') return
+    setStrongStrike(pendingDiscovery.current)
+    pendingDiscovery.current = false
+  }
 
-  useEffect(() => {
-    if (burst === 0) return
-    setSparks(s => [...s.slice(-30), ...makeSparks(22, 1.5)])
-  }, [burst])
-
-  useEffect(() => {
-    if (sparks.length === 0) return
-    const id = setTimeout(() => setSparks(s => s.slice(Math.max(0, s.length - 40))), 1200)
-    return () => clearTimeout(id)
-  }, [sparks])
-
-  useEffect(() => {
-    const spawnChance = tempering ? 1 : 0.35 + heat * 0.4
-    const id = setInterval(() => {
-      if (Math.random() > spawnChance) return
-      setWisps(w => [...w.slice(-8), makeWisp(tempering)])
-    }, 650)
-    return () => clearInterval(id)
-  }, [heat, tempering])
-
-  useEffect(() => {
-    if (wisps.length === 0) return
-    const id = setTimeout(() => setWisps(w => w.slice(1)), 2600)
-    return () => clearTimeout(id)
-  }, [wisps])
-
-  const glow = Math.max(0.15, Math.min(1, tempering ? 0.25 : heat))
+  const warmth = Math.max(0, Math.min(1, tempering ? 0.25 : heat))
 
   return (
-    <div className="relative w-[240px] h-[140px] select-none" aria-hidden="true">
+    <div className={`forge-scene relative w-[240px] h-[140px] select-none${tempering ? ' is-tempering' : ''}${strongStrike ? ' is-discovery' : ''}`} style={{ '--forge-heat': warmth } as CSSProperties} aria-hidden="true">
       <svg viewBox="0 0 240 150" className="absolute inset-0 w-full h-full">
 
         {/* Ground shadow */}
         <ellipse cx="124" cy="123" rx="78" ry="7" fill="black" opacity="0.35" />
 
         {/* Anvil, with a highlight along its top edge */}
-        <g className={swinging ? 'forge-anvil-hit' : ''}>
+        <g className="forge-anvil">
           <path d="M60 78 H182 Q198 78 204 68 L208 78 Q202 92 180 94 H162 L156 108 H172 V120 H70 V108 H86 L80 94 H68 Q56 92 60 78 Z" fill="var(--stage)" stroke="var(--metal-edge-strong)" strokeWidth="1.2" />
           <path d="M64 80 H178 Q190 80 196 72" fill="none" stroke="color-mix(in srgb, white 35%, transparent)" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
         </g>
 
         {/* Glowing piece on the anvil */}
-        <rect x="104" y="71" width="34" height="7" rx="2" fill="var(--fire)" opacity={0.45 + glow * 0.55}>
-          <animate attributeName="opacity" values={`${0.45 + glow * 0.4};${0.7 + glow * 0.3};${0.45 + glow * 0.4}`} dur="1.1s" repeatCount="indefinite" />
-        </rect>
+        <rect className="forge-piece" x="104" y="71" width="34" height="7" rx="2" fill="var(--fire)" opacity={0.45 + warmth * 0.55} />
 
         {/* Hammer */}
-        <g className={swinging ? 'forge-hammer' : ''} style={{ transformBox: 'view-box', transformOrigin: '176px 66px' } as CSSProperties}>
-          <rect x="118" y="58" width="60" height="6" rx="3" fill="color-mix(in srgb, var(--gold-deep) 80%, var(--surface-stone))" />
-          <rect x="105" y="45" width="22" height="28" rx="3" fill="var(--muted)" stroke="var(--metal-edge-strong)" strokeWidth="1" />
-          <rect x="107" y="47" width="6" height="22" rx="2" fill="color-mix(in srgb, white 45%, transparent)" opacity="0.5" />
+        {/* The half-pixel stroke is part of the striking face: 73.5 - 2.5 = 71. */}
+        <g transform="translate(0 -2.5)">
+          <g className="forge-hammer" onAnimationStart={nextStrike} onAnimationIteration={nextStrike}>
+            <rect x="118" y="58" width="60" height="6" rx="3" fill="color-mix(in srgb, var(--gold-deep) 80%, var(--surface-stone))" />
+            <rect x="105" y="45" width="22" height="28" rx="3" fill="var(--muted)" stroke="var(--metal-edge-strong)" strokeWidth="1" />
+            <rect x="107" y="47" width="6" height="22" rx="2" fill="color-mix(in srgb, white 45%, transparent)" opacity="0.5" />
+          </g>
+        </g>
+        <g transform="translate(116 71)" fill="var(--fire)" pointerEvents="none">
+          {STRIKE_SPARKS.map((spark, index) => <circle key={index} className="forge-spark" r={spark.size} style={{ '--dx': `${spark.dx}px`, '--dy': `${spark.dy}px` } as CSSProperties} />)}
         </g>
       </svg>
-      <div className="absolute" style={{ left: 121, top: 71 }}>
-        {sparks.map(s => (
-          <span
-            key={s.id}
-            className="forge-spark"
-            style={{ '--dx': `${s.dx}px`, '--dy': `${s.dy}px`, '--life': `${s.life}s`, width: s.size, height: s.size } as CSSProperties}
-          />
-        ))}
-      </div>
-      <div className="absolute" style={{ left: 108, top: 60 }}>
-        {wisps.map(w => (
-          <span
-            key={w.id}
-            className="forge-wisp"
-            style={{ left: w.x - 108, '--drift': `${w.drift}px`, '--life': `${w.life}s`, width: w.size, height: w.size } as CSSProperties}
-          />
-        ))}
-      </div>
     </div>
   )
 }

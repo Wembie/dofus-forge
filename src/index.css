@@ -238,68 +238,51 @@ body {
   to   { transform: none; }
 }
 /* ── La Forjadora ─────────────────────────────────────────────────────── */
-/* All four of the below share the same 1.1s cycle and the same 58% "impact"
-   mark (0.58 * 1100ms = 638ms — the JS spark burst in ForgeScene uses a
-   640ms setTimeout to land on that same instant), so the hammer landing,
-   the anvil compressing, the flash and the spark shower all read as one hit. */
+.forge-scene {
+  --forge-cycle: 1350ms;
+  --forge-spark-strength: calc(.35 + var(--forge-heat, 1) * .65);
+  --forge-spark-travel: calc(.75 + var(--forge-heat, 1) * .25);
+}
+.forge-scene.is-discovery {
+  --forge-spark-strength: 1;
+  --forge-spark-travel: 1.2;
+}
+/* The face reaches the piece at 54% of the same cycle used by the sparks. */
 @keyframes forge-hammer {
-  0%, 38% { transform: rotate(-40deg); }
-  58%     { transform: rotate(6deg); }
-  70%     { transform: rotate(0deg); }
-  100%    { transform: rotate(-40deg); }
+  0%, 100% { transform: rotate(18deg); animation-timing-function: cubic-bezier(.2, .6, .25, 1); }
+  28% { transform: rotate(38deg); }
+  40% { transform: rotate(38deg); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  54%, 57% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.1, .65, .25, 1); }
+  63% { transform: rotate(8deg); }
+  72% { transform: rotate(4deg); animation-timing-function: ease-in-out; }
 }
 .forge-hammer {
-  transform-origin: 85% 85%;
-  animation: forge-hammer 1.1s cubic-bezier(.55, 0, .2, 1) infinite;
-}
-@keyframes forge-impact-flash {
-  0%, 52%, 100% { opacity: 0; }
-  58%           { opacity: .9; }
-  68%           { opacity: 0; }
-}
-.forge-impact-flash {
-  animation: forge-impact-flash 1.1s linear infinite;
-}
-@keyframes forge-anvil-hit {
-  0%, 54%, 100% { transform: translateY(0) scaleY(1); }
-  58%           { transform: translateY(1.5px) scaleY(.985); }
-  66%           { transform: translateY(0) scaleY(1); }
-}
-.forge-anvil-hit {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: forge-anvil-hit 1.1s linear infinite;
+  transform-box: view-box;
+  transform-origin: 174px 61px;
+  transform: rotate(0deg);
+  animation: forge-hammer var(--forge-cycle) linear infinite;
 }
 @keyframes forge-spark {
-  0%   { transform: translate(0, 0) scale(1); opacity: 1; background: var(--accent); }
-  70%  { background: var(--fire); }
-  100% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; background: var(--fire); }
+  0%, 53.99% { opacity: 0; transform: translate(0, 0) scale(1); }
+  54% { opacity: var(--forge-spark-strength); transform: translate(0, 0) scale(1); }
+  62% { opacity: calc(var(--forge-spark-strength) * .8); transform: translate(calc(var(--dx) * .45 * var(--forge-spark-travel)), calc(var(--dy) * var(--forge-spark-travel))) scale(.8); }
+  74%, 100% { opacity: 0; transform: translate(calc(var(--dx) * var(--forge-spark-travel)), calc(var(--dy) * .4 * var(--forge-spark-travel))) scale(.35); }
 }
 .forge-spark {
-  position: absolute;
-  border-radius: 999px;
-  animation: forge-spark var(--life, .7s) cubic-bezier(.2, .7, .4, 1) forwards;
-  pointer-events: none;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: forge-spark var(--forge-cycle) linear infinite;
 }
-@keyframes forge-wisp {
-  0%   { transform: translate(0, 0) scale(.5); opacity: 0; }
-  15%  { opacity: .5; }
-  100% { transform: translate(var(--drift), -68px) scale(1.7); opacity: 0; }
+.forge-scene.is-tempering .forge-hammer,
+.forge-scene.is-tempering .forge-spark {
+  animation: none;
 }
-/* Smoke wisps are not drawn: no blurred decoration in the forge scene. */
-.forge-wisp {
-  display: none;
-}
-@keyframes forge-ember {
-  0%, 100% { opacity: calc(.35 + var(--heat, 1) * .4); transform: scale(1); }
-  50%      { opacity: calc(.5 + var(--heat, 1) * .5); transform: scale(1.08); }
-}
-.forge-ember {
-  animation: forge-ember 1.8s var(--ease-inout) infinite;
-}
-@keyframes forge-flicker {
-  0%   { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .forge-scene .forge-hammer,
+  .forge-scene .forge-spark {
+    animation: none;
+  }
 }
 .forge-heat-fill {
   background: var(--fire);

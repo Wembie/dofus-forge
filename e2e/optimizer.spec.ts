@@ -53,3 +53,62 @@ test('public routes render and the optimizer runs in the browser with WASM', asy
   await expect(dialog.getByText(/· pinned/).first()).toBeVisible()
   expect(pageErrors).toEqual([])
 })
+
+test('the forge hammer contacts the piece without penetration and emits sparks on impact', async ({ page }) => {
+  await page.goto('en/forge-guide', { waitUntil: 'domcontentloaded' })
+  await hydrated(page)
+  const scene = page.locator('.forge-scene')
+  await expect(scene).toBeVisible()
+  for (const width of [1440, 768]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(scene).toBeVisible()
+    let anvilMatrix: number[] | undefined
+    for (const phase of [0, 0.28, 0.4, 0.48, 0.53, 0.54, 0.57, 0.63, 0.72, 0.85, 0.99]) {
+      const frame = await scene.evaluate((element, phase) => {
+        for (const animation of element.getAnimations({ subtree: true })) {
+          animation.pause()
+          animation.currentTime = Number(animation.effect!.getTiming().duration) * phase
+        }
+        const hammer = element.querySelector<SVGGElement>('.forge-hammer')!
+        const head = hammer.querySelectorAll('rect')[1]
+        const piece = element.querySelector<SVGRectElement>('.forge-piece')!
+        const stroke = parseFloat(getComputedStyle(head).strokeWidth) / 2
+        const x = head.x.baseVal.value, y = head.y.baseVal.value
+        const w = head.width.baseVal.value, h = head.height.baseVal.value
+        const face = new DOMPoint(x + w / 2, y + h + stroke).matrixTransform(hammer.getCTM()!)
+        const target = new DOMPoint(x + w / 2, piece.y.baseVal.value).matrixTransform(piece.getCTM()!)
+        const corners = [[x - stroke, y - stroke], [x + w + stroke, y - stroke], [x - stroke, y + h + stroke], [x + w + stroke, y + h + stroke]]
+          .map(([cx, cy]) => new DOMPoint(cx, cy).matrixTransform(hammer.getCTM()!))
+        const spark = element.querySelector<SVGCircleElement>('.forge-spark')!
+        const origin = new DOMPoint(0, 0).matrixTransform(spark.getCTM()!)
+        const anvil = element.querySelector<SVGGElement>('.forge-anvil')!.getCTM()!
+        return {
+          gap: target.y - face.y,
+          horizontalGap: target.x - face.x,
+          penetration: Math.max(...corners.map(p => p.y)) - target.y,
+          top: Math.min(...corners.map(p => p.y)),
+          sparks: Number(getComputedStyle(spark).opacity),
+          emissionDistance: Math.hypot(origin.x - target.x, origin.y - target.y),
+          anvil: [anvil.a, anvil.b, anvil.c, anvil.d, anvil.e, anvil.f],
+        }
+      }, phase)
+      expect(frame.penetration, `phase ${phase}, width ${width}`).toBeLessThanOrEqual(0.1)
+      expect(frame.top).toBeGreaterThanOrEqual(0)
+      anvilMatrix ??= frame.anvil
+      expect(frame.anvil).toEqual(anvilMatrix)
+      if (phase === 0.54 || phase === 0.57) {
+        expect(Math.abs(frame.gap)).toBeLessThan(0.1)
+        expect(Math.abs(frame.horizontalGap)).toBeLessThan(0.1)
+        if (phase === 0.54) expect(frame.emissionDistance).toBeLessThan(0.1)
+        expect(frame.sparks).toBeGreaterThan(0)
+      } else if (phase < 0.54 || phase > 0.74) {
+        expect(frame.sparks).toBe(0)
+      }
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => scene.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await scene.evaluate(element => element.classList.add('is-tempering'))
+  await expect.poll(() => scene.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
+})
