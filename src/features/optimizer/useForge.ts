@@ -66,6 +66,9 @@ export const HW = Math.max(1, globalThis.navigator?.hardwareConcurrency || 4)
 const BELLOWS_COOLDOWN_MS = 4000
 const LOG_SIZE = 7
 const SCORE_HISTORY_SIZE = 60
+// The page redraws the search at most this often: with 8 Workers reporting
+// every ~150 ms, redrawing on each report kept a phone's page thread busy.
+const UI_EVERY_MS = 250
 
 // How long and how wide the Forge searches. It tempers on its own once
 // `stallSec` seconds went by without a significant gain (see PLATEAU_GAIN),
@@ -198,7 +201,16 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   const workersRef   = useRef<Worker[]>([])
   const reportsRef   = useRef<(ForgeReport | null)[]>([])
-  const temperedRef  = useRef(0)
+  const temperedRef  = useRef<Set<number>>(new Set())
+  // Workers that crashed or failed: the forge goes on with the others.
+  const deadRef      = useRef<Set<number>>(new Set())
+  const readyRef     = useRef(0)
+  // The search itself has started (every live Worker built its engine).
+  const searchingRef = useRef(false)
+  // The first Worker is still expanding the Dracorune catalog the others wait for.
+  const catalogPendingRef = useRef(false)
+  const flushRef     = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastFlushRef = useRef(-Infinity)
   const bestRef      = useRef({ score: -Infinity, generation: 0 })
   const plateauRef   = useRef({ score: -Infinity, at: 0 })
   const prevBestRef  = useRef<BuildResult | null>(null)
@@ -237,7 +249,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const id = setInterval(() => {
       const secs = (performance.now() - startRef.current) / 1000
       setElapsed(Math.floor(secs))
-      if (secs >= presetRef.current.capSec) finishForging()
+      // The limit counts search time only, not the Workers' setup.
+      if (searchingRef.current && secs >= presetRef.current.capSec) finishForging()
     }, 1000)
     return () => clearInterval(id)
   }, [phase])
@@ -291,7 +304,13 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     workersRef.current.forEach(w => w.terminate())
     workersRef.current = []
     reportsRef.current = []
+    deadRef.current = new Set()
+    searchingRef.current = false
+    if (flushRef.current != null) clearTimeout(flushRef.current)
+    flushRef.current = null
   }
+
+  const liveWorkers = () => workersRef.current.filter((_, i) => !deadRef.current.has(i))
 
   function handleClose() {
     terminateWorkers()
@@ -369,6 +388,27 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   function onReport(index: number, report: ForgeReport, emigrants?: Equipped[]) {
     reportsRef.current[index] = report
+    // Ring migration: each Worker's emigrants go to the next live one.
+    if (emigrants?.length) {
+      const n = workersRef.current.length
+      for (let k = 1; k < n; k++) {
+        const next = (index + k) % n
+        if (deadRef.current.has(next)) continue
+        workersRef.current[next].postMessage({ type: 'inject', builds: emigrants })
+        break
+      }
+    }
+    if (flushRef.current != null) return
+    const wait = UI_EVERY_MS - (performance.now() - lastFlushRef.current)
+    if (wait <= 0) flushReports()
+    else flushRef.current = setTimeout(flushReports, wait)
+  }
+
+  // Redraws the search from the latest report of every Worker.
+  function flushReports() {
+    flushRef.current = null
+    if (finishingRef.current) return
+    lastFlushRef.current = performance.now()
     const ranked = mergeResults(reportsRef.current)
     setResults(ranked.map(r => r.result))
     const generation = Math.max(...reportsRef.current.map(r => r?.generation ?? 0))
@@ -394,11 +434,6 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
         || top.result.score - last >= Math.max(1, Math.abs(last) * PLATEAU_GAIN)
       if (significant) plateauRef.current = { score: top.result.score, at: performance.now() }
     }
-    // Ring migration: each Worker's emigrants go to the next one.
-    if (emigrants?.length && workersRef.current.length > 1) {
-      workersRef.current[(index + 1) % workersRef.current.length].postMessage({ type: 'inject', builds: emigrants })
-    }
-
     coolDown(top ? !top.result.meetsRequired : true)
   }
 
@@ -416,18 +451,30 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   function finishForging() {
-    if (finishingRef.current || workersRef.current.length === 0) return
+    if (finishingRef.current || liveWorkers().length === 0) return
     finishingRef.current = true
+    if (flushRef.current != null) clearTimeout(flushRef.current)
+    flushRef.current = null
     setTempering(true)
     addLog(t('optimizer_log_tempering'), 'fire')
-    temperedRef.current = 0
-    workersRef.current.forEach(w => w.postMessage({ type: 'finish', temperMs: presetRef.current.temperMs }))
+    temperedRef.current = new Set()
+    workersRef.current.forEach((w, i) => { if (!deadRef.current.has(i)) w.postMessage({ type: 'finish', temperMs: presetRef.current.temperMs }) })
   }
 
   function onTempered(index: number, report: ForgeReport) {
     reportsRef.current[index] = report
-    temperedRef.current++
-    if (temperedRef.current < workersRef.current.length) return
+    temperedRef.current.add(index)
+    maybeForged()
+  }
+
+  // Done once every live Worker has tempered its share.
+  function maybeForged() {
+    const waiting = workersRef.current.some((_, i) => !deadRef.current.has(i) && !temperedRef.current.has(i))
+    if (waiting) return
+    completeForging()
+  }
+
+  function completeForging() {
     const forged = mergeResults(reportsRef.current).map(r => r.result)
     terminateWorkers()
     setTempering(false)
@@ -439,6 +486,44 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       allMet:  forged[0]?.meetsRequired ?? false,
       seconds: (performance.now() - startRef.current) / 1000,
     })
+  }
+
+  // Every live Worker built its engine: the search starts, and with it the
+  // clock and the stall timer.
+  function startIfReady() {
+    const live = liveWorkers()
+    if (searchingRef.current || catalogPendingRef.current || !live.length || readyRef.current < live.length) return
+    searchingRef.current = true
+    setPrep(null)
+    startRef.current = performance.now()
+    plateauRef.current = { ...plateauRef.current, at: startRef.current }
+    live.forEach(w => w.postMessage({ type: 'run' }))
+  }
+
+  // A Worker that crashed (a page-killed thread, a failed engine): the forge
+  // goes on with the others and keeps what that one had found. Only when none
+  // is left, or the one preparing the Dracorune catalog dies first, it stops.
+  function loseWorker(index: number, reason: string) {
+    if (deadRef.current.has(index) || !workersRef.current[index]) return
+    deadRef.current.add(index)
+    workersRef.current[index].terminate()
+    const live = liveWorkers().length
+    const found = reportsRef.current.some(r => r?.results.length)
+    if (!live || (!searchingRef.current && index === 0 && catalogPendingRef.current)) {
+      if (found) {
+        finishingRef.current = true
+        setTempering(false)
+        completeForging()
+        return
+      }
+      setError(t(reason === 'wasm-unavailable' ? 'optimizer_wasm_unavailable' : 'fg_engine_stopped'))
+      terminateWorkers()
+      setPhase('order')
+      return
+    }
+    addLog(t('fg_log_worker_lost', { n: live }), 'muted')
+    if (finishingRef.current) maybeForged()
+    else startIfReady()
   }
 
   function stoke() {
@@ -490,6 +575,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     dracoVariantsRef.current = cached?.variants ?? new Map()
     setPrep(draco && !cached ? 0 : null)
     reportsRef.current = Array(count).fill(null)
+    readyRef.current = 0
+    lastFlushRef.current = -Infinity
+    catalogPendingRef.current = Boolean(draco && !cached)
     bestRef.current = { score: -Infinity, generation: 0 }
     plateauRef.current = { score: -Infinity, at: performance.now() }
     setSettled(false)
@@ -517,7 +605,6 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (petBonuses.length) addLog(t('fg_log_pet_bonuses', { count: config.companionBonusCandidates.length }), 'muted')
     if (cached) addLog(t('fg_log_dracorunes_ready', { n: cached.variants.size.toLocaleString() }), 'muted')
     else if (draco) addLog(t('fg_log_preparing_dracorunes'), 'muted')
-    let ready = 0
     const seeds = Array.from({ length: count }, () => crypto.getRandomValues(new Uint32Array(1))[0])
     const team: Worker[] = []
 
@@ -532,27 +619,22 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
           dracoVariantsRef.current = msg.variants
           setPrep(1)
           addLog(t('fg_log_dracorunes_ready', { n: msg.variants.size.toLocaleString() }), 'muted')
-          team.slice(1).forEach((w, j) => w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds }))
+          addLog(t('fg_log_engine_starting'), 'muted')
+          catalogPendingRef.current = false
+          team.slice(1).forEach((w, j) => { if (!deadRef.current.has(j + 1)) w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds }) })
         } else if (msg.type === 'ready') {
-          ready++
-          if (ready === count) {
-            setPrep(null)
-            // The clock and the stall timer start with the search, not with
-            // the Workers' setup.
-            startRef.current = performance.now()
-            plateauRef.current = { ...plateauRef.current, at: startRef.current }
-            workersRef.current.forEach(w => w.postMessage({ type: 'run' }))
-          }
+          readyRef.current++
+          startIfReady()
         } else if (msg.type === 'report' && msg.report) {
           if (!finishingRef.current) onReport(i, msg.report, msg.emigrants)
         } else if (msg.type === 'tempered' && msg.report) {
           onTempered(i, msg.report)
         } else if (msg.type === 'error') {
-          setError(t('optimizer_wasm_unavailable'))
-          terminateWorkers()
-          setPhase('order')
+          loseWorker(i, (msg as { message?: string }).message ?? '')
         }
       }
+      worker.onerror = (e: ErrorEvent) => { e.preventDefault(); loseWorker(i, 'crashed') }
+      worker.onmessageerror = () => loseWorker(i, 'crashed')
       const seed = seeds[i]
       if (cached) worker.postMessage({ type: 'init', prepared: cached.catalog, seed, seedBuilds })
       else if (!draco) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds })
