@@ -83,7 +83,14 @@ impl WasmForge {
     pub fn finish(&mut self, temper_ms: f64) -> Result<JsValue, JsValue> {
         self.inner.temper(temper_ms, &js_sys::Date::now);
         self.inner.tidy(forge::TIDY_MS, &js_sys::Date::now);
+        self.inner.absorb_side(forge::TIDY_MS, &js_sys::Date::now);
         to_js(&self.inner.report())
+    }
+
+    /// Early polish on copies of the best builds: the search is untouched,
+    /// the builds shown can only get better (see Forge::polish_side).
+    pub fn polish(&mut self, budget_ms: f64) {
+        self.inner.polish_side(budget_ms, &js_sys::Date::now);
     }
 
     /// Bellows: fresh material for every island but the best one.

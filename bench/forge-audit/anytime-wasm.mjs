@@ -37,6 +37,8 @@ async function main() {
       // ones (e.g. 1,2,4,8,16), and the step budget.
       'early-hammers': { type: 'string', default: '' }, 'step-ms': { type: 'string', default: '150' },
       'hammer-ms': { type: 'string', default: '250' },
+      // Early polish on copies (WasmForge.polish), after the report, as the site's Worker.
+      'early-polish': { type: 'string', default: '' }, 'polish-ms': { type: 'string', default: '250' },
     },
   })
   const wasmDir = resolve(values.wasm)
@@ -49,7 +51,7 @@ async function main() {
     // What a Worker receives: the prepared order as one JSON string.
     const prepared = JSON.stringify({ config: { ...input.config, islands: Number(values.islands) }, items: input.items, sets: input.sets, base: input.base })
     for (const seed of values.seeds.split(',').map(Number)) {
-      const schedule = { early: values['early-hammers'] ? values['early-hammers'].split(',').map(Number) : [], stepMs: Number(values['step-ms']), hammerMs: Number(values['hammer-ms']) }
+      const schedule = { early: values['early-hammers'] ? values['early-hammers'].split(',').map(Number) : [], stepMs: Number(values['step-ms']), hammerMs: Number(values['hammer-ms']), polish: values['early-polish'] ? values['early-polish'].split(',').map(Number) : [], polishMs: Number(values['polish-ms']) }
       const run = await runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs: Number(values['temper-ms']), schedule })
       const line = { label: values.label, id: input.id, group: input.group, seed, workers, islands: Number(values.islands), seconds, items: input.items.length, preparedBytes: prepared.length, ...run }
       appendFileSync(values.out, JSON.stringify(line) + '\n')
@@ -158,6 +160,7 @@ async function worker() {
   const { wasmDir, bytes, seed, schedule } = workerData
   const early = new Set(schedule.early)
   let earlyDone = 0
+  let polished = 0
   const t = { start: now() }
   const mod = await import(pathToFileURL(join(wasmDir, 'dofus_forge_optimizer.js')).href)
   const exports = mod.initSync({ module: new WebAssembly.Module(bytes) })
@@ -178,6 +181,11 @@ async function worker() {
     if (!running) return
     const a = now()
     let report = forge.step(schedule.stepMs)
+    let polish = false
+    while (polished < schedule.polish.length && report.generation >= schedule.polish[polished]) {
+      polished++
+      polish = true
+    }
     const stepMs = now() - a
     let hammered = false, hammerMs = 0
     const earlyDue = [...early].some(g => g > earlyDone && g <= report.generation)
@@ -188,6 +196,7 @@ async function worker() {
       report = forge.temper(schedule.hammerMs)
       hammerMs = now() - h
       hammered = true
+      polish = false
     }
     let emigrants
     const wave = Math.floor(report.generation / MIGRATION_EVERY)
@@ -202,6 +211,7 @@ async function worker() {
     const reportMs = now() - r
     const s = summary(copy)
     parentPort.postMessage({ type: 'step', step: { at: now(), stepMs, hammered, hammerMs, reportMs, ...s, best: undefined }, emigrants })
+    if (polish) forge.polish(schedule.polishMs)
     setTimeout(loop, 0)
   }
   parentPort.on('message', msg => {
@@ -221,7 +231,8 @@ async function worker() {
       forge?.inject(msg.builds)
     } else if (msg.type === 'finish') {
       running = false
-      const report = forge.temper(msg.temperMs)
+      // As the site: the last tempering, tidy pass and (where the build has it) early polish's builds.
+      const report = forge.finish ? forge.finish(msg.temperMs) : forge.temper(msg.temperMs)
       const elu = performance.eventLoopUtilization(elu0)
       parentPort.postMessage({ type: 'tempered', at: now(), final: { ...summary(report), elu: elu.utilization, memoryBytes: exports.memory.buffer.byteLength } })
     }

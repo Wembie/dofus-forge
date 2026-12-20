@@ -490,6 +490,23 @@ fn feeds(i: usize, t: &Target) -> bool {
         || (t.idx == PROSPECTING && i == CHA)
 }
 
+// The best HALL_SIZE builds of `pool`, best first. Equal quality means the
+// builds only differ in filler items that add nothing to the order: not a
+// real alternative.
+fn top_distinct(mut pool: Vec<Individual>) -> Vec<Individual> {
+    pool.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
+    let mut hall: Vec<Individual> = Vec::with_capacity(HALL_SIZE);
+    for ind in pool {
+        if hall.iter().all(|h| h.hash != ind.hash && (h.score - ind.score).abs() > 1e-6) {
+            hall.push(ind);
+        }
+        if hall.len() >= HALL_SIZE {
+            break;
+        }
+    }
+    hall
+}
+
 #[derive(Clone, Copy)]
 struct Individual {
     genes: [i32; NSLOT],
@@ -691,6 +708,10 @@ pub struct Forge {
     // The hall's last reported builds: a build's result depends only on its
     // genes, and the hall barely changes between two reports.
     reported: std::cell::RefCell<Vec<([i32; NSLOT], BuildResult)>>,
+    // Builds the early polish found, kept apart from the hall so the search
+    // never sees them (see polish_side).
+    side: Vec<Individual>,
+    side_swap_cursor: usize,
     settle_tempered: bool,
     stagnation_reset: u32,
     set_rank_bias: f64,
@@ -1036,6 +1057,8 @@ impl Forge {
             cache: std::cell::RefCell::new(HashMap::with_capacity_and_hasher(1 << 16, IdentityBuild)),
             scratch: std::cell::RefCell::new(Scratch { extra: Vec::with_capacity(32), memo: Box::new(RuneMemo::new()) }),
             reported: std::cell::RefCell::new(Vec::new()),
+            side: Vec::new(),
+            side_swap_cursor: 0,
             settle_tempered: false,
             stagnation_reset: STAGNATION_RESET,
             set_rank_bias: 0.7,
@@ -2598,19 +2621,7 @@ impl Forge {
 
     fn merge_into_hall(&mut self, mut pool: Vec<Individual>) {
         pool.extend(self.hall.iter().copied());
-        pool.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
-        let mut hall: Vec<Individual> = Vec::with_capacity(HALL_SIZE);
-        // Equal quality means the builds only differ in filler items that
-        // add nothing to the order: not a real alternative.
-        for ind in pool {
-            if hall.iter().all(|h| h.hash != ind.hash && (h.score - ind.score).abs() > 1e-6) {
-                hall.push(ind);
-            }
-            if hall.len() >= HALL_SIZE {
-                break;
-            }
-        }
-        self.hall = hall;
+        self.hall = top_distinct(pool);
     }
 
     /// Runs one generation on every island.
@@ -2867,7 +2878,15 @@ impl Forge {
     pub fn tidy(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {
         let deadline = now() + budget_ms;
         let mut hall = self.hall.clone();
-        for ind in hall.iter_mut() {
+        self.tidy_list(&mut hall, deadline, now);
+        hall.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
+        let mut seen = HashSet::new();
+        hall.retain(|ind| seen.insert(ind.hash));
+        self.hall = hall;
+    }
+
+    fn tidy_list(&self, list: &mut [Individual], deadline: f64, now: &dyn Fn() -> f64) {
+        for ind in list.iter_mut() {
             let mut current = *ind;
             let mut changed = true;
             while changed && now() <= deadline {
@@ -2901,10 +2920,84 @@ impl Forge {
             }
             *ind = current;
         }
-        hall.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
-        let mut seen = HashSet::new();
-        hall.retain(|ind| seen.insert(ind.hash));
-        self.hall = hall;
+    }
+
+    /// Early polish (audit F1.1): the hall's builds polished slot by slot
+    /// and worn with the top-ranked sets, on copies. It reads the search but
+    /// never feeds it: what it finds goes to `side`, which only the report
+    /// and the final result see (never the hall, migration, restarts or the
+    /// hammer), and it takes no random draw. The search runs the same
+    /// generations with or without it, and the builds shown can only get
+    /// better.
+    pub fn polish_side(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {
+        let deadline = now() + budget_ms;
+        let mut found: Vec<Individual> = Vec::new();
+        for ind in &self.hall {
+            if now() > deadline {
+                break;
+            }
+            found.push(self.ascend(*ind, false, deadline, now));
+        }
+        let mut best = found.iter().chain(self.side.iter()).copied().max_by(|a, b| a.score.partial_cmp(&b.score).unwrap());
+        // Set swaps, as in tempering but with a cursor of their own.
+        let swap_sets = self.set_rank.len().min(SET_SWAP_SETS);
+        let mut tried = 0;
+        while let Some(current) = best {
+            if tried >= swap_sets || now() > deadline {
+                break;
+            }
+            let st = self.set_rank[(self.side_swap_cursor + tried) % swap_sets];
+            tried += 1;
+            let mut improved_to = None;
+            for g in self.set_placements(&current.genes, st) {
+                if now() > deadline {
+                    break;
+                }
+                let cand = self.ascend(self.make(g), false, deadline, now);
+                found.push(cand);
+                if cand.score > improved_to.map(|c: Individual| c.score).unwrap_or(current.score) + 1e-9 {
+                    improved_to = Some(cand);
+                }
+            }
+            if let Some(cand) = improved_to {
+                best = Some(cand);
+            }
+        }
+        if swap_sets > 0 {
+            self.side_swap_cursor = (self.side_swap_cursor + tried) % swap_sets;
+        }
+        found.extend(self.side.iter().copied());
+        self.side = top_distinct(found);
+    }
+
+    /// The hall plus what the early polish found apart, best first. Rank by
+    /// rank it is never below the hall alone: it only adds builds.
+    fn shown(&self) -> Vec<Individual> {
+        let mut all = self.hall.clone();
+        for ind in &self.side {
+            if all.iter().all(|h| h.hash != ind.hash && (h.score - ind.score).abs() > 1e-6) {
+                all.push(*ind);
+            }
+        }
+        // Stable: on a tie the hall's own build stays first.
+        all.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
+        all.truncate(HALL_SIZE.max(self.hall.len()));
+        all
+    }
+
+    /// After the final tempering and tidy pass: the early polish's builds,
+    /// tidied the same way, join the hall. Rank by rank the hall never gets
+    /// worse.
+    pub fn absorb_side(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {
+        if self.side.is_empty() {
+            return;
+        }
+        let deadline = now() + budget_ms;
+        let mut side = std::mem::take(&mut self.side);
+        self.tidy_list(&mut side, deadline, now);
+        self.side = side;
+        self.hall = self.shown();
+        self.side.clear();
     }
 
     /// Scores a given build exactly as the search would (points, exos and
@@ -2933,7 +3026,7 @@ impl Forge {
         probe!(results, {
             let previous = self.reported.take();
             let current: Vec<([i32; NSLOT], BuildResult)> = self
-                .hall
+                .shown()
                 .iter()
                 .map(|ind| match previous.iter().find(|(g, _)| *g == ind.genes) {
                     Some((g, r)) => (*g, r.clone()),
@@ -2947,7 +3040,8 @@ impl Forge {
     }
 
     pub fn report(&self) -> ForgeReport {
-        ForgeReport { generation: self.generation, evaluations: self.evaluations.get(), best_score: self.best_score(), results: self.results() }
+        let best_score = self.shown().first().map(|h| h.score).unwrap_or(f64::NEG_INFINITY);
+        ForgeReport { generation: self.generation, evaluations: self.evaluations.get(), best_score, results: self.results() }
     }
 
     // Dofus slots are interchangeable; a Prysmaradite always goes in the
@@ -4163,6 +4257,59 @@ mod tests {
         let mut a = Forge::new(cfg(), items.clone(), vec![], base(1), 42);
         let mut b = Forge::new(cfg(), items, vec![], base(1), 42);
         assert_eq!(run(&mut a, 20)[0].equipped, run(&mut b, 20)[0].equipped);
+    }
+
+    #[test]
+    fn early_polish_leaves_the_search_untouched() {
+        let slots = ["hat", "cape", "amulet", "belt"];
+        let mut items: Vec<CatalogItem> = (0..80)
+            .map(|i| item(i, slots[i as usize % 4], if i % 5 == 0 { Some(1) } else if i % 7 == 0 { Some(2) } else { None }, vec![effect("Vitality", i * 7 % 23), effect("Wisdom", i * 5 % 17), effect("Strength", i * 3 % 11)]))
+            .collect();
+        items.push(item(100, "hat", Some(3), vec![effect("Strength", 2)]));
+        items.push(item(101, "cape", Some(3), vec![effect("Strength", 2)]));
+        let set = |id: i64, members: Vec<i64>, n: &str, stat: &str, value: i64| {
+            let mut bonuses = HashMap::new();
+            bonuses.insert(n.to_string(), vec![effect(stat, value)]);
+            CatalogSet { ankama_id: id, items: members, bonuses, dofus_id: None }
+        };
+        let members = |id: i64| items.iter().filter(|it| it.set_id == Some(id)).map(|it| it.ankama_id).collect::<Vec<_>>();
+        let sets = vec![set(1, members(1), "2", "Vitality", 40), set(2, members(2), "2", "Wisdom", 30), set(3, vec![100, 101], "2", "Strength", 60)];
+        let cfg = || config(vec![cond("vitality", 60, 2), cond("wisdom", 40, 1), cond("strength", 0, 3)], &slots);
+        let mut a = Forge::new(cfg(), items.clone(), sets.clone(), base(1), 11);
+        let mut b = Forge::new(cfg(), items, sets, base(1), 11);
+        let genes = |f: &Forge| (f.islands.iter().map(|isl| isl.pop.iter().map(|i| (i.genes, i.score.to_bits())).collect::<Vec<_>>()).collect::<Vec<_>>(), f.hall.iter().map(|i| (i.genes, i.score.to_bits())).collect::<Vec<_>>());
+        let ranks_at_least = |hi: &[BuildResult], lo: &[BuildResult]| {
+            assert!(hi.len() >= lo.len());
+            for (h, l) in hi.iter().zip(lo) {
+                assert!(h.score >= l.score - 1e-9, "{} < {}", h.score, l.score);
+            }
+        };
+        let mut polished = false;
+        for g in 1..=45u64 {
+            a.run_generation();
+            b.run_generation();
+            if g % 30 == 0 {
+                a.temper(40.0, &ticking());
+                b.temper(40.0, &ticking());
+            } else if [1, 2, 4, 8, 16].contains(&g) {
+                b.polish_side(60.0, &ticking());
+                polished |= !b.side.is_empty();
+            }
+            assert!(genes(&a) == genes(&b), "the search moved at generation {g}");
+            ranks_at_least(&b.results(), &a.results());
+        }
+        assert!(polished);
+        for f in [&mut a, &mut b] {
+            f.temper(80.0, &ticking());
+            f.tidy(40.0, &ticking());
+            f.absorb_side(40.0, &ticking());
+        }
+        assert!(b.side.is_empty());
+        let (ra, rb) = (a.results(), b.results());
+        ranks_at_least(&rb, &ra);
+        for r in &rb {
+            b.verify(r).unwrap();
+        }
     }
 
     #[test]

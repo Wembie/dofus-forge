@@ -22,6 +22,9 @@ export const ISLANDS_PER_WORKER = 24
 export const HAMMER_EVERY = 30
 export const HAMMER_MS = 250
 export const TEMPER_MS = 3000
+/** The Worker's early polish on copies of the best builds (optimizer.worker.ts EARLY_POLISH). */
+export const EARLY_POLISH = [1, 2, 4, 8, 16]
+export const EARLY_POLISH_MS = 250
 
 export type Variant = { realId: number; rune: unknown }
 

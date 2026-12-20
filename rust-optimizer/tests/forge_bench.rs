@@ -38,6 +38,12 @@ struct Input {
     checkpoints: Vec<u64>,
     hammer_every: u64,
     hammer_ms: f64,
+    /// Generations after which the early polish runs (Forge::polish_side),
+    /// as the site's Worker does, and its budget.
+    #[serde(default)]
+    early_polish: Vec<u64>,
+    #[serde(default)]
+    early_polish_ms: f64,
     temper_ms: f64,
     /// Simulated milliseconds per clock read while tempering.
     clock_step: f64,
@@ -185,6 +191,8 @@ fn run_seed(input: &Input, seed: u64) -> Value {
                         if forge.generation() - *last >= input.hammer_every {
                             *last = forge.generation();
                             forge.temper(input.hammer_ms, &clock);
+                        } else if input.early_polish.contains(&forge.generation()) {
+                            forge.polish_side(input.early_polish_ms, &clock);
                         }
                     }
                 });
@@ -223,6 +231,7 @@ fn run_seed(input: &Input, seed: u64) -> Value {
                 let clock = simulated_clock(input.clock_step);
                 forge.temper(input.temper_ms, &clock);
                 forge.tidy(TIDY_MS, &clock);
+                forge.absorb_side(TIDY_MS, &clock);
             });
         }
     });

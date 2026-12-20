@@ -30,7 +30,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renam
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { BENCH_DIR, loadCatalog, readPin, type Catalog } from './catalog.ts'
-import { HAMMER_EVERY, HAMMER_MS, TEMPER_MS, WORKERS, prepareScenario } from './prepare.ts'
+import { EARLY_POLISH, EARLY_POLISH_MS, HAMMER_EVERY, HAMMER_MS, TEMPER_MS, WORKERS, prepareScenario } from './prepare.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { toScenarioResult, toSeedResult, type BenchRun, type RawRun, type ScenarioResult } from './results.ts'
 import { compareRuns, failed, mergeBaseline } from './compare.ts'
@@ -136,7 +136,7 @@ function runTask(runner: string, task: Task, catalog: Catalog, names: Map<number
   const input = `${files}-input.json`
   const output = `${files}-output.jsonl`
   writeFileSync(input, JSON.stringify({
-    id: s.id, seeds, workers: WORKERS, checkpoints, hammerEvery: HAMMER_EVERY, hammerMs: HAMMER_MS, temperMs: TEMPER_MS, clockStep: CLOCK_STEP,
+    id: s.id, seeds, workers: WORKERS, checkpoints, hammerEvery: HAMMER_EVERY, hammerMs: HAMMER_MS, earlyPolish: EARLY_POLISH, earlyPolishMs: EARLY_POLISH_MS, temperMs: TEMPER_MS, clockStep: CLOCK_STEP,
     watch: p.watch, config: p.config, items: p.items, sets: p.sets, base: p.base, reference: s.reference?.equipped ?? null,
   }))
   rmSync(output, { force: true })
@@ -218,7 +218,7 @@ async function main() {
     }
     const { checkpoints } = TIERS[tier]
     const seeds = values.seeds ? values.seeds.split(',').map(s => positive('seeds', s)) : TIERS[tier].seeds
-    const settings = { tier, seeds, checkpoints, pin: readPin(), WORKERS, HAMMER_EVERY, HAMMER_MS, TEMPER_MS, CLOCK_STEP }
+    const settings = { tier, seeds, checkpoints, pin: readPin(), WORKERS, HAMMER_EVERY, HAMMER_MS, EARLY_POLISH, EARLY_POLISH_MS, TEMPER_MS, CLOCK_STEP }
     let selected: Unit[] = units(scenarios.map(s => s.id), seeds)
     if (values.plan) {
       const count = shardCount(selected.length, positive('per-shard', values['per-shard']), positive('max-shards', values['max-shards']))

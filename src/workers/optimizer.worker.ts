@@ -37,6 +37,8 @@ type WasmForge = {
   // The last tempering plus the tidy pass (pieces with maluses on stats the
   // order ignores give way to cleaner ones at the same score or better).
   finish?:   (temperMs: number) => ForgeReport
+  // Early polish on copies of the best builds (the search is untouched).
+  polish?:   (budgetMs: number) => void
   stoke:     () => void
   emigrants: () => Equipped[]
   inject:    (builds: unknown) => void
@@ -63,12 +65,19 @@ const MIGRATION_EVERY = 41
 // back into the population while the forge keeps running.
 const HAMMER_EVERY = 30
 const HAMMER_MS = 250
+// Before the first hammer pass (generation 30, seconds after the click),
+// the best builds are polished on copies after these generations: better
+// builds show sooner and the search itself runs exactly as without it.
+// Must match EARLY_POLISH in bench/forge/prepare.ts.
+const EARLY_POLISH = [1, 2, 4, 8, 16]
+const EARLY_POLISH_MS = 250
 
 let wasmModule: WasmModule | null | undefined // undefined = not attempted yet, null = failed
 let forge: WasmForge | null = null
 let running = false
 let lastMigration = 0
 let lastHammer = 0
+let earlyPolished = 0 // marks of EARLY_POLISH already passed
 
 // A module using one SIMD128 instruction: engines that validate it (Chrome
 // 91+, Firefox 89+, Safari 16.4+) run the SIMD build of the engine, which
@@ -117,9 +126,15 @@ function loop() {
   if (!running || !forge) return
   try {
     let report = forge.step(STEP_BUDGET_MS)
+    let polish = false
+    while (earlyPolished < EARLY_POLISH.length && report.generation >= EARLY_POLISH[earlyPolished]) {
+      earlyPolished++
+      polish = true
+    }
     if (report.generation - lastHammer >= HAMMER_EVERY) {
       lastHammer = report.generation
       report = forge.temper(HAMMER_MS)
+      polish = false
     }
     const wave = Math.floor(report.generation / MIGRATION_EVERY)
     let emigrants: Equipped[] | undefined
@@ -128,6 +143,8 @@ function loop() {
       emigrants = forge.emigrants()
     }
     self.postMessage({ type: 'report', report, emigrants })
+    // After the report, so the first builds show without waiting for it.
+    if (polish) forge.polish?.(EARLY_POLISH_MS)
   } catch (err) {
     fail(err)
     return
@@ -150,6 +167,7 @@ async function handleMessage(msg: IncomingMessage) {
     running = false
     lastMigration = 0
     lastHammer = 0
+    earlyPolished = 0
     try {
       forge?.free()
       forge = null
