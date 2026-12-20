@@ -40,6 +40,21 @@ export function combinedEffects(item: AppItem, runes: Record<string, number> = {
   return effects
 }
 
+/** What the item should actually show as its own effects once a Dracorune
+ * is applied: its own stats, plus whatever the conversion changed. A forged
+ * rune's stat that the conversion left untouched (for example a flat spell
+ * damage % on a cape being element-converted) is left out: Forjamagia
+ * already shows it on its own, so repeating it here would just duplicate
+ * that line as if it belonged to the item itself. */
+export function dracoDisplayEffects(item: AppItem, runes: Record<string, number>, transformed: AppEffect[]): AppEffect[] {
+  const original = combinedEffects(item, runes)
+  const key = (rows: AppEffect[], stat: string) => rows.filter(e => e.stat === stat).map(e => `${e.min}|${e.max}`).join(',')
+  const changed = new Set([...original, ...transformed].map(e => e.stat).filter(stat => key(original, stat) !== key(transformed, stat)))
+  const result = item.effects.filter(e => !changed.has(e.stat))
+  for (const stat of changed) result.push(...transformed.filter(e => e.stat === stat))
+  return result
+}
+
 const best = (e: AppEffect) => e.max !== 0 && e.max > e.min ? e.max : e.min
 const attack = (item: AppItem, e: AppEffect) => item.slot === 'weapon' && WEAPON_ATTACK_IDS.has(e.effect_id ?? -1)
 

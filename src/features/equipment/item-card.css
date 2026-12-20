@@ -117,6 +117,16 @@
 .item-card-lines.is-runes b {
   color: var(--accent);
 }
+.item-card-lines.is-dracorunes .is-before {
+  color: var(--muted);
+  font: 12px 'IBM Plex Mono', ui-monospace, monospace;
+  text-decoration: line-through;
+  text-decoration-color: var(--line);
+}
+.item-card-lines.is-dracorunes svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
 .item-card-note {
   margin: 6px 0 0;
   font-size: 11px;

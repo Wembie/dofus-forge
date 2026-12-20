@@ -8,7 +8,7 @@ import type { AppItem } from '@/data/loaders.ts'
 import { useCharacterStage } from '@/components/useCharacterStage.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useDataStore } from '@/store/dataStore.ts'
-import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
+import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
 
 const CharacterStage = lazy(() => import('@/components/CharacterStage.tsx').then(m => ({ default: m.CharacterStage })))
 
@@ -127,8 +127,9 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
       {hovered && (() => {
         const rune = dracoRune(hovered.slot, hovered.item)
         const effects = rune ? transformDracorune(hovered.item, snapshot.r?.[hovered.slot] ?? {}, rune) : null
-        const effectiveItem = effects ? { ...hovered.item, effects } : hovered.item
+        const effectiveItem = effects ? { ...hovered.item, effects: dracoDisplayEffects(hovered.item, snapshot.r?.[hovered.slot] ?? {}, effects) } : hovered.item
         const dracoIcon = rune ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(rune)])?.image_url : undefined
+        const dracoOriginal = effects ? combinedEffects(hovered.item, snapshot.r?.[hovered.slot] ?? {}) : undefined
         return (
           <ItemHoverTooltip
             item={effectiveItem}
@@ -136,6 +137,8 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
             runes={snapshot.r?.[hovered.slot]}
             forjamagoName={snapshot.fn?.[hovered.slot]}
             dracoApplied={rune ? (dracoIcon ?? null) : undefined}
+            dracoOriginal={dracoOriginal}
+            dracoTransformed={effects ?? undefined}
           />
         )
       })()}

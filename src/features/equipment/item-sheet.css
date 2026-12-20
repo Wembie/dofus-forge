@@ -120,6 +120,16 @@
 .item-sheet-runes li.is-exotic img {
   border-color: var(--accent);
 }
+.item-sheet-dracorunes .item-sheet-draco-before {
+  color: var(--muted);
+  font: 13px 'IBM Plex Mono', ui-monospace, monospace;
+  text-decoration: line-through;
+  text-decoration-color: var(--line);
+}
+.item-sheet-dracorunes svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
 .item-sheet-actions {
   display: flex;
   flex-wrap: wrap;
