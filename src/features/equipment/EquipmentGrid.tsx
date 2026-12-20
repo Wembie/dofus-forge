@@ -14,7 +14,7 @@ import { ItemCard } from './ItemCard.tsx'
 import { isExoticKey } from '@/engine/runes.ts'
 import { legendaryBonusOf, legendaryEligible } from '@/engine/petLegendary.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { combinedEffects, DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
+import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { FORGEABLE_SLOTS } from './transcendence.ts'
 
 // Lazy: these only mount once the user opens them (catalog, runes, set
@@ -122,7 +122,7 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   const dracoIcon       = dracoActive ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
   const dracoEffects    = dracoActive ? transformDracorune(item!, slotRunes ?? {}, dracoApplied!.rune) : null
   const dracoOriginal   = dracoEffects ? combinedEffects(item!, slotRunes ?? {}) : undefined
-  const cardItem        = dracoEffects ? { ...item!, effects: dracoEffects } : item
+  const cardItem        = dracoEffects ? { ...item!, effects: dracoDisplayEffects(item!, slotRunes ?? {}, dracoEffects) } : item
 
   const [hovered, setHovered]   = useState(false)
   const [transition, setTransition] = useState<SlotTransition>({ item, sequence: 0 })
@@ -289,7 +289,7 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
         >
           <ItemCard item={cardItem!} runes={slotRunes} forjamagoName={forjamagoName} weaponTransform={weaponTransform}
             set={setName ? { name: setName, count: setCount ?? 0, max: setMax ?? 0, nextBonus } : undefined}
-            legendary={legendary} dracoApplied={dracoActive ? (dracoIcon ?? null) : undefined} dracoOriginal={dracoOriginal} />
+            legendary={legendary} dracoApplied={dracoActive ? (dracoIcon ?? null) : undefined} dracoOriginal={dracoOriginal} dracoTransformed={dracoEffects ?? undefined} />
         </div>
       )}
     </div>

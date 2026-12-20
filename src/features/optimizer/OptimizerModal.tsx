@@ -92,7 +92,7 @@ import { legendaryBonusOf } from "@/engine/petLegendary.ts";
 import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
 import { forgeSlotRunes } from "@/engine/runes.ts";
-import { combinedEffects, DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
+import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
 import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
 import { useToastStore } from "@/store/toastStore.ts";
@@ -1518,12 +1518,13 @@ function ResultCard({
   // item and the rune's icon, like the planner slot and a published build.
   const hoveredCard = (slot: SlotId, item: AppItem) => {
     const draco = real.dracorunes?.[slot];
-    if (!draco) return { item, dracoApplied: undefined, dracoOriginal: undefined };
+    if (!draco) return { item, dracoApplied: undefined, dracoOriginal: undefined, dracoTransformed: undefined };
     const effects = transformDracorune(item, slotRunes(slot), draco.rune);
     return {
-      item: effects ? { ...item, effects } : item,
+      item: effects ? { ...item, effects: dracoDisplayEffects(item, slotRunes(slot), effects) } : item,
       dracoApplied: dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(draco.rune)])?.image_url ?? null,
       dracoOriginal: effects ? combinedEffects(item, slotRunes(slot)) : undefined,
+      dracoTransformed: effects ?? undefined,
     };
   };
   const [hovered, setHovered] = useState<{ slot: SlotId; item: AppItem; rect: DOMRect } | null>(null);

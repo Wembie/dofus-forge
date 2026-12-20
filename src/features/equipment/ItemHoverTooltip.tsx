@@ -9,13 +9,14 @@ import { ItemCard } from './ItemCard.tsx'
 // weapon attack, magesmithy, conditions, lore) on hover. `runes`/
 // `forjamagoName` are optional — omit them for a plain catalog item with no
 // forgemagie.
-export function ItemHoverTooltip({ item, anchor, runes, forjamagoName, dracoApplied, dracoOriginal, legendary }: {
+export function ItemHoverTooltip({ item, anchor, runes, forjamagoName, dracoApplied, dracoOriginal, dracoTransformed, legendary }: {
   item: AppItem
   anchor: DOMRect
   runes?: Record<string, number>
   forjamagoName?: string
   dracoApplied?: string | null
   dracoOriginal?: AppEffect[]
+  dracoTransformed?: AppEffect[]
   legendary?: { name: string; text: string } | null
 }) {
   const TW     = 288
@@ -26,7 +27,7 @@ export function ItemHoverTooltip({ item, anchor, runes, forjamagoName, dracoAppl
 
   return createPortal(
     <div className="fixed z-[9999] pointer-events-none" style={{ left, top, width: TW }}>
-      <ItemCard item={item} runes={runes} forjamagoName={forjamagoName} dracoApplied={dracoApplied} dracoOriginal={dracoOriginal} legendary={legendary} />
+      <ItemCard item={item} runes={runes} forjamagoName={forjamagoName} dracoApplied={dracoApplied} dracoOriginal={dracoOriginal} dracoTransformed={dracoTransformed} legendary={legendary} />
     </div>,
     document.body,
   )

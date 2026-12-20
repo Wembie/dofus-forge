@@ -8,7 +8,7 @@ import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { useBuildStore, useDracorunes, type SlotId } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { combinedEffects, DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
+import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { ItemFactsList } from './ItemFacts.tsx'
 import { STAT_META, fmtValue, isIgnored, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
 import './item-sheet.css'
@@ -40,7 +40,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
   const dracoActive = slotId != null && dracoforgeGateOpen() && dracoApplied?.itemId === item.ankama_id
   const runesForSlot = useBuildStore(s => (slotId && s.runes[slotId]) || {})
   const dracoEffects = dracoActive ? transformDracorune(item, runesForSlot, dracoApplied!.rune) : null
-  const effectiveItem = dracoEffects ? { ...item, effects: dracoEffects } : item
+  const effectiveItem = dracoEffects ? { ...item, effects: dracoDisplayEffects(item, runesForSlot, dracoEffects) } : item
   const dracorunes = useDataStore(s => s.dracorunes)
   const dracoIcon = dracoActive ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
   const dracoOriginal = dracoActive ? combinedEffects(item, runesForSlot) : null

@@ -27,6 +27,11 @@ export interface ItemCardProps {
   /** The piece's effects (magesmithy runes included) before that conversion,
    * so the card can show exactly what the Dracorune changed. */
   dracoOriginal?: AppEffect[]
+  /** The raw, unfiltered conversion result: `item.effects` itself may have
+   * dropped an unchanged, rune-only stat (so it isn't duplicated against
+   * Forjamagia) — this is what the Dracorunas diff must compare against,
+   * or an untouched stat like it would wrongly look zeroed by the rune. */
+  dracoTransformed?: AppEffect[]
 }
 
 /**
@@ -35,12 +40,12 @@ export interface ItemCardProps {
  * effects, magesmithy, set, conditions and lore. Flat and quiet; each section
  * is separated by a thin rule.
  */
-export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, legendary, dracoApplied, dracoOriginal }: ItemCardProps) {
+export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, legendary, dracoApplied, dracoOriginal, dracoTransformed }: ItemCardProps) {
   const { t } = useTranslation()
   const all = item.effects.filter(e => !isIgnored(e.stat) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
   const dracoValue = (rows: AppEffect[], stat: string) => rows.filter(e => e.stat === stat).map(e => fmtValue(e.min, e.max)).join(' · ') || '0'
-  const dracoChanged = dracoOriginal
-    ? [...new Set([...dracoOriginal, ...item.effects].map(e => e.stat))].filter(stat => !isIgnored(stat) && dracoValue(dracoOriginal, stat) !== dracoValue(item.effects, stat))
+  const dracoChanged = dracoOriginal && dracoTransformed
+    ? [...new Set([...dracoOriginal, ...dracoTransformed].map(e => e.stat))].filter(stat => !isIgnored(stat) && dracoValue(dracoOriginal, stat) !== dracoValue(dracoTransformed, stat))
     : []
   const isWeapon = item.slot === 'weapon' || item.ap_cost != null
   const isAttack = (e: (typeof all)[number]) => e.effect_id != null && WEAPON_ATTACK_IDS.has(e.effect_id)
@@ -142,7 +147,7 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
                   {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} /> : <i />}
                   <span className="is-before">{dracoValue(dracoOriginal!, stat)}</span>
                   <ArrowRight size={11} aria-hidden="true" />
-                  <b>{dracoValue(item.effects, stat)}</b>
+                  <b>{dracoValue(dracoTransformed!, stat)}</b>
                   <span>{meta ? t(meta.tKey) : stat}</span>
                 </li>
               )
