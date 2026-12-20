@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Rostro 12: 19 clases, masculino y femenino** (0.4.57, 2026-12-19) — 38 retratos con rostro/peinado real del cliente 3.8.4.9 y traje habitual, tinta y acuarela, poses propias y originales/prompts archivados. Galería en 476/658, 182 pendientes; Belíade conserva sus diez rostros. Primeras generaciones y observaciones individuales para elección del usuario, sin retoques automáticos tras su última instrucción; primera Aniripsa seleccionada. Selector, Novedades, zoom y catálogo SQL aditivo actualizados; los 438 retratos y 88 banners anteriores permanecen intactos. [Arte y seguimiento](brand/profile-avatars/README.md). Cinco retoques femeninos pedidos por el usuario integrados (Steamer, Osamodas, Pandawa, Sacrógrito y Xelor), con primeros originales e intentos descartados archivados; Osamodas usa el segundo agarre compacto.
+
 - [x] **Forjadora: evolución de la búsqueda** (0.4.57, 2026-12-19) — gráfica rediseñada bajo el yunque y los controles, con línea sólida, escalones que muestran mejoras reales y mesetas, ganancia desde el primer equipo, hitos de objetivos y consulta con puntero o teclado. Presentación sobria con la tipografía del sitio, sin degradados, brillos, animaciones ni tarjetas anidadas; estado inicial, puntuaciones negativas, móvil, ambos temas y cuatro idiomas; historial acotado conservando el primer equipo.
 
 - [x] **Rostro 11 y veinte escenarios** (0.4.54, 2026-12-17) — 38 primeras generaciones de 19 clases, hombre y mujer, con modelos del cliente 3.8.4.9; Belíade conserva sus diez rostros. Veinte banners nuevos, 88 en total, con nombres en cuatro idiomas y filtros actualizados. Nueve retratos corregidos tras reinspección anatómica y de fidelidad, incluidos los cuatro detalles posteriores señalados por el usuario; originales, prompts exactos, intentos y observaciones anteriores archivados. Los defectos confirmados se corrigen antes de activar la imagen. Inventario actualizado sin sustituir modelos históricos: 438/658 rostros, 220 pendientes y 76 trajes alternativos reservados para después. [Retratos](brand/profile-avatars/README.md) · [Escenarios](brand/profile-banners/README.md).
@@ -836,7 +838,7 @@ Hallazgos concretos de una segunda pasada sobre el resto del código, mismo esti
 
  - [] agregar un atajo en la parte de cuando selecciona los items... algo para equipar todo el set de una, como shift + cllick iZQUIERDO O ALGO ASi, no se pensarle bien
 
-- [ ] **Continuar los rostros y peinados de los avatares** — 220 de los 658 rostros inventariados siguen pendientes, siempre con el traje habitual, conservando la técnica y creando poses propias. Belíade completó sus diez rostros en ambos sexos. Las demás clases continúan desde el rostro 12; los 76 trajes alternativos quedan para después. Tachar modelos verificados en [el seguimiento](brand/profile-avatars/PROGRESS.md).
+- [ ] **Continuar los rostros y peinados de los avatares** — 182 de los 658 rostros inventariados siguen pendientes, siempre con el traje habitual, conservando la técnica y creando poses propias. Belíade completó sus diez rostros en ambos sexos. Las demás clases continúan desde el rostro 13; los 76 trajes alternativos quedan para después. Tachar modelos verificados en [el seguimiento](brand/profile-avatars/PROGRESS.md).
 
 - [ ] **Trajes alternativos de los avatares, después de los rostros** — 76 trajes alternativos mapeados con sus ids y texturas; reservar su producción hasta terminar la prioridad de rostros/peinados.
 

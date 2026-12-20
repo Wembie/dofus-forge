@@ -1,0 +1,813 @@
+{
+  "verification": {
+    "clientVersion": "3.8.4.9",
+    "headSlot": 12,
+    "portraits": 38,
+    "historicalHeadsUnchanged": 658,
+    "historicalBodiesUnchanged": 116,
+    "sourceExport": "temp/profile-avatars/look-12/extracted-game-looks.json",
+    "sourceExportSha256": "f93045fc930a0dc815717334162c7e24c86472f8c5cbc38b8644e75e8c09284e",
+    "note": "Live installed-client creation tables match every historical model id/order/skin and all selected twelfth heads/usual outfits. Global inventory rows preserved."
+  },
+  "generationMetadataCorrection": [
+    {
+      "key": "cra-look-12-f",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 340,
+        "headSkin": 5240,
+        "bodySlot": 1,
+        "bodyId": 22,
+        "bodySkin": 91
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 341,
+        "headSkin": 5237,
+        "bodySlot": 1,
+        "bodyId": 22,
+        "bodySkin": 91
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "cra-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 336,
+        "headSkin": 5195,
+        "bodySlot": 1,
+        "bodyId": 21,
+        "bodySkin": 90
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 337,
+        "headSkin": 5196,
+        "bodySlot": 1,
+        "bodyId": 21,
+        "bodySkin": 90
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "ecaflip-look-12-f",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 445,
+        "headSkin": 5387,
+        "bodySlot": 1,
+        "bodyId": 16,
+        "bodySkin": 61
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 447,
+        "headSkin": 5392,
+        "bodySlot": 1,
+        "bodyId": 16,
+        "bodySkin": 61
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "ecaflip-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 453,
+        "headSkin": 5379,
+        "bodySlot": 1,
+        "bodyId": 14,
+        "bodySkin": 60
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 455,
+        "headSkin": 5384,
+        "bodySlot": 1,
+        "bodyId": 14,
+        "bodySkin": 60
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "eliotrope-look-12-f",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 351,
+        "headSkin": 5182,
+        "bodySlot": 1,
+        "bodyId": 37,
+        "bodySkin": 3180
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 352,
+        "headSkin": 5183,
+        "bodySlot": 1,
+        "bodyId": 37,
+        "bodySkin": 3180
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "eliotrope-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 346,
+        "headSkin": 5174,
+        "bodySlot": 1,
+        "bodyId": 36,
+        "bodySkin": 3179
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 347,
+        "headSkin": 5175,
+        "bodySlot": 1,
+        "bodyId": 36,
+        "bodySkin": 3179
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "eniripsa-look-12-f",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 408,
+        "headSkin": 5349,
+        "bodySlot": 1,
+        "bodyId": 18,
+        "bodySkin": 71
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 411,
+        "headSkin": 5350,
+        "bodySlot": 1,
+        "bodyId": 18,
+        "bodySkin": 71
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "eniripsa-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 417,
+        "headSkin": 5341,
+        "bodySlot": 1,
+        "bodyId": 17,
+        "bodySkin": 70
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 419,
+        "headSkin": 5342,
+        "bodySlot": 1,
+        "bodyId": 17,
+        "bodySkin": 70
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "enutrof-look-12-f",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 509,
+        "headSkin": 5447,
+        "bodySlot": 1,
+        "bodyId": 9,
+        "bodySkin": 31
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 510,
+        "headSkin": 5448,
+        "bodySlot": 1,
+        "bodyId": 9,
+        "bodySkin": 31
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "enutrof-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 499,
+        "headSkin": 5440,
+        "bodySlot": 1,
+        "bodyId": 8,
+        "bodySkin": 30
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 501,
+        "headSkin": 5441,
+        "bodySlot": 1,
+        "bodyId": 8,
+        "bodySkin": 30
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "feca-look-12-f",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 356,
+        "headSkin": 5252,
+        "bodySlot": 1,
+        "bodyId": 3,
+        "bodySkin": 11
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 357,
+        "headSkin": 5253,
+        "bodySlot": 1,
+        "bodyId": 3,
+        "bodySkin": 11
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "feca-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 360,
+        "headSkin": 5244,
+        "bodySlot": 1,
+        "bodyId": 2,
+        "bodySkin": 10
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 361,
+        "headSkin": 5249,
+        "bodySlot": 1,
+        "bodyId": 2,
+        "bodySkin": 10
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "foggernaut-look-12-f",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 461,
+        "headSkin": 5406,
+        "bodySlot": 1,
+        "bodyId": 35,
+        "bodySkin": 1664
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 463,
+        "headSkin": 5407,
+        "bodySlot": 1,
+        "bodyId": 35,
+        "bodySkin": 1664
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "foggernaut-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 467,
+        "headSkin": 5398,
+        "bodySlot": 1,
+        "bodyId": 34,
+        "bodySkin": 1663
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 469,
+        "headSkin": 5401,
+        "bodySlot": 1,
+        "bodyId": 34,
+        "bodySkin": 1663
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "forgelance-look-12-f",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 560,
+        "headSkin": 5512,
+        "bodySlot": 1,
+        "bodyId": 4,
+        "bodySkin": 3633
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 561,
+        "headSkin": 5514,
+        "bodySlot": 1,
+        "bodyId": 4,
+        "bodySkin": 3633
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "forgelance-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 553,
+        "headSkin": 5509,
+        "bodySlot": 1,
+        "bodyId": 5,
+        "bodySkin": 3221
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 554,
+        "headSkin": 5507,
+        "bodySlot": 1,
+        "bodyId": 5,
+        "bodySkin": 3221
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "huppermage-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 426,
+        "headSkin": 5369,
+        "bodySlot": 1,
+        "bodyId": 39,
+        "bodySkin": 3286
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 428,
+        "headSkin": 5366,
+        "bodySlot": 1,
+        "bodyId": 39,
+        "bodySkin": 3286
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "huppermage-look-12-m",
+      "actualPromptAlreadyUsed": true,
+      "declared": {
+        "headSlot": 12,
+        "headId": 437,
+        "headSkin": 5357,
+        "bodySlot": 1,
+        "bodyId": 38,
+        "bodySkin": 3285
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 439,
+        "headSkin": 5362,
+        "bodySlot": 1,
+        "bodyId": 38,
+        "bodySkin": 3285
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "iop-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 328,
+        "headSkin": 5234,
+        "bodySlot": 1,
+        "bodyId": 20,
+        "bodySkin": 81
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 318,
+        "headSkin": 5235,
+        "bodySlot": 1,
+        "bodyId": 20,
+        "bodySkin": 81
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "iop-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 315,
+        "headSkin": 5230,
+        "bodySlot": 1,
+        "bodyId": 19,
+        "bodySkin": 80
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 311,
+        "headSkin": 5231,
+        "bodySlot": 1,
+        "bodyId": 19,
+        "bodySkin": 80
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "masqueraider-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 515,
+        "headSkin": 5464,
+        "bodySlot": 1,
+        "bodyId": 33,
+        "bodySkin": 1438
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 516,
+        "headSkin": 5462,
+        "bodySlot": 1,
+        "bodyId": 33,
+        "bodySkin": 1438
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "masqueraider-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 521,
+        "headSkin": 5456,
+        "bodySlot": 1,
+        "bodyId": 32,
+        "bodySkin": 1437
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 522,
+        "headSkin": 5457,
+        "bodySlot": 1,
+        "bodyId": 32,
+        "bodySkin": 1437
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "osamodas-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 581,
+        "headSkin": 5554,
+        "bodySlot": 1,
+        "bodyId": 7,
+        "bodySkin": 21
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 580,
+        "headSkin": 5551,
+        "bodySlot": 1,
+        "bodyId": 7,
+        "bodySkin": 21
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "osamodas-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 585,
+        "headSkin": 5547,
+        "bodySlot": 1,
+        "bodyId": 6,
+        "bodySkin": 20
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 586,
+        "headSkin": 5545,
+        "bodySlot": 1,
+        "bodyId": 6,
+        "bodySkin": 20
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "ouginak-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 591,
+        "headSkin": 5538,
+        "bodySlot": 1,
+        "bodyId": 42,
+        "bodySkin": 3499
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 592,
+        "headSkin": 5539,
+        "bodySlot": 1,
+        "bodyId": 42,
+        "bodySkin": 3499
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "ouginak-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 596,
+        "headSkin": 5532,
+        "bodySlot": 1,
+        "bodyId": 40,
+        "bodySkin": 3498
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 598,
+        "headSkin": 5533,
+        "bodySlot": 1,
+        "bodyId": 40,
+        "bodySkin": 3498
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "pandawa-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 527,
+        "headSkin": 5473,
+        "bodySlot": 1,
+        "bodyId": 29,
+        "bodySkin": 121
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 529,
+        "headSkin": 5474,
+        "bodySlot": 1,
+        "bodyId": 29,
+        "bodySkin": 121
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "pandawa-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 536,
+        "headSkin": 5470,
+        "bodySlot": 1,
+        "bodyId": 28,
+        "bodySkin": 120
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 537,
+        "headSkin": 5468,
+        "bodySlot": 1,
+        "bodyId": 28,
+        "bodySkin": 120
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "rogue-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 546,
+        "headSkin": 5485,
+        "bodySlot": 1,
+        "bodyId": 31,
+        "bodySkin": 1407
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 548,
+        "headSkin": 5486,
+        "bodySlot": 1,
+        "bodyId": 31,
+        "bodySkin": 1407
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "rogue-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 540,
+        "headSkin": 5479,
+        "bodySlot": 1,
+        "bodyId": 30,
+        "bodySkin": 1405
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 542,
+        "headSkin": 5480,
+        "bodySlot": 1,
+        "bodyId": 30,
+        "bodySkin": 1405
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "sacrier-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 389,
+        "headSkin": 5322,
+        "bodySlot": 1,
+        "bodyId": 27,
+        "bodySkin": 111
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 390,
+        "headSkin": 5327,
+        "bodySlot": 1,
+        "bodyId": 27,
+        "bodySkin": 111
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "sacrier-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 398,
+        "headSkin": 5314,
+        "bodySlot": 1,
+        "bodyId": 26,
+        "bodySkin": 110
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 399,
+        "headSkin": 5315,
+        "bodySlot": 1,
+        "bodyId": 26,
+        "bodySkin": 110
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "sadida-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 473,
+        "headSkin": 5423,
+        "bodySlot": 1,
+        "bodyId": 25,
+        "bodySkin": 101
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 474,
+        "headSkin": 5421,
+        "bodySlot": 1,
+        "bodyId": 25,
+        "bodySkin": 101
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "sadida-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 481,
+        "headSkin": 5417,
+        "bodySlot": 1,
+        "bodyId": 23,
+        "bodySkin": 100
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 482,
+        "headSkin": 5418,
+        "bodySlot": 1,
+        "bodyId": 23,
+        "bodySkin": 100
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "sram-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 572,
+        "headSkin": 5525,
+        "bodySlot": 1,
+        "bodyId": 11,
+        "bodySkin": 41
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 574,
+        "headSkin": 5526,
+        "bodySlot": 1,
+        "bodyId": 11,
+        "bodySkin": 41
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "sram-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 565,
+        "headSkin": 5521,
+        "bodySlot": 1,
+        "bodyId": 10,
+        "bodySkin": 40
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 566,
+        "headSkin": 5519,
+        "bodySlot": 1,
+        "bodyId": 10,
+        "bodySkin": 40
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "xelor-look-12-f",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 487,
+        "headSkin": 5434,
+        "bodySlot": 1,
+        "bodyId": 13,
+        "bodySkin": 51
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 490,
+        "headSkin": 5435,
+        "bodySlot": 1,
+        "bodyId": 13,
+        "bodySkin": 51
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    },
+    {
+      "key": "xelor-look-12-m",
+      "actualPromptAlreadyUsed": false,
+      "declared": {
+        "headSlot": 12,
+        "headId": 494,
+        "headSkin": 5429,
+        "bodySlot": 1,
+        "bodyId": 12,
+        "bodySkin": 50
+      },
+      "renderedReference": {
+        "headSlot": 12,
+        "headId": 496,
+        "headSkin": 5432,
+        "bodySlot": 1,
+        "bodyId": 12,
+        "bodySkin": 50
+      },
+      "note": "Reference renders use the correct twelfth head (heads[11]). Initial job metadata used heads[10] by mistake. Preserve the exact actual prompt/declared ids; resolve catalog gameLook to the head actually rendered. Artwork is unchanged."
+    }
+  ],
+  "note": "Original actual prompts remain immutable. Reference render code uses heads[11] and correct twelfth-head textures. Catalog gameLook ids corrected to those actual renders without regenerating artwork."
+}

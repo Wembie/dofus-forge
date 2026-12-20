@@ -6987,6 +6987,29 @@
         "heads": "da74ba51c4dfa5385fc9f78fc07a85a874978c9bd787e2d1ef2b35e75c21ad91"
       },
       "note": "Eleventh heads and usual bodies verified against current installed client. All 620 historical heads and 78 bodies retain their source ids/order. Client adds one later head and body per gender in 19 classes; these are mapped only, not generated in the eleventh-head batch."
+    },
+    {
+      "headSlots": [
+        12
+      ],
+      "classes": 19,
+      "clientVersion": "3.8.4.9",
+      "tableSha256": {
+        "breeds": "d648e5c34b802f933cf2c31f006119f836d339d6a14f9cae3ef302c236fecffa",
+        "bodies": "6cfc123b47e3bec8599aed5f3a35153f5414826cbcdb1344aedf47093c269354",
+        "heads": "da74ba51c4dfa5385fc9f78fc07a85a874978c9bd787e2d1ef2b35e75c21ad91"
+      },
+      "verification": {
+        "clientVersion": "3.8.4.9",
+        "headSlot": 12,
+        "portraits": 38,
+        "historicalHeadsUnchanged": 658,
+        "historicalBodiesUnchanged": 116,
+        "sourceExport": "temp/profile-avatars/look-12/extracted-game-looks.json",
+        "sourceExportSha256": "f93045fc930a0dc815717334162c7e24c86472f8c5cbc38b8644e75e8c09284e",
+        "note": "Live installed-client creation tables match every historical model id/order/skin and all selected twelfth heads/usual outfits. Global inventory rows preserved."
+      },
+      "note": "Twelfth heads checked against live client tables and rendered exact models. All 658 historical head and 116 body rows unchanged; usual outfits only."
     }
   ]
 }

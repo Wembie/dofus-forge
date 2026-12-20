@@ -236,7 +236,7 @@ describe('AccountPage', () => {
     await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/iop-f.webp' }))
   })
 
-  it.each([2, 3, 4, 5, 6, 7])('inspects and saves face %s without changing the old avatar on preview', async headSlot => {
+  it.each([2, 3, 4, 5, 6, 7, 12])('inspects and saves face %s without changing the old avatar on preview', async headSlot => {
     useAuthStore.setState({ profile: { ...profile, avatar_url: '/avatars/classes/v1/iop-f.webp' } } as never)
     page()
     fireEvent.click(screen.getByRole('button', { name: 'auth_avatar_change' }))

@@ -1,11 +1,52 @@
 # Retratos de perfil de Forge
 
-Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Las 19 clases con rostro 11 tienen once variantes masculinas y femeninas; Belíade conserva sus diez: **438 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
+Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Las 19 clases con rostro 12 tienen doce variantes masculinas y femeninas; Belíade conserva sus diez: **476 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
 
 - [Progreso por clase, sexo y modelo](PROGRESS.md): lista completa con casillas de los rostros hechos y pendientes; los trajes alternativos van al final.
 - [Inventario del juego](game-looks.json): 658 rostros/peinados y 116 cuerpos de creación, incluidos los 40 trajes habituales y los 76 alternativos reservados para después.
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
+
+## Rostro 12 — Forge 0.4.57 — 2026-12-19
+
+**38 retratos nuevos** de 19 clases, hombre y mujer, con el duodécimo rostro/peinado y traje habitual del cliente instalado **DOFUS 3.8.4.9**. Cada uno se contrastó con dos ángulos de cabeza, cuerpo completo y sus once poses anteriores. Belíade ya completó sus diez rostros y no recibe una variante inventada. Total: **476/658 rostros producidos, 182 pendientes; 0/76 trajes alternativos**. Los 438 retratos y los 88 banners anteriores permanecen intactos.
+
+![Rostro 12, hombre y mujer](look-12-preview.webp)
+
+![Rostro 12 en recorte circular](look-12-circular-preview.webp)
+
+Se conservan las primeras generaciones y los prompts exactos. Por la última instrucción del usuario, **las observaciones se registran sin regenerar automáticamente**; únicamente se edita cuando pida una corrección concreta. La primera Aniripsa mujer vuelve a ser la seleccionada; el segundo dibujo permanece como alternativa archivada sin seleccionar. Las dos correcciones de Ocra y Zurcarák anteriores a esa instrucción se conservan con sus primeros originales. La revisión nativa, de detalles ampliados y círculos de 150/48 px documenta observaciones; no equivale a aprobación estética ni certifica toda la anatomía.
+
+Observaciones conservadas para tu elección; los detalles completos están en la revisión individual:
+
+| Retrato | Detalle pendiente de tu revisión |
+| --- | --- |
+| Aniripsa mujer | Se mantiene la primera, elegida expresamente; un dedo recogido no queda independiente. La corrección se archiva sin seleccionar. |
+| Osamodas hombre y Uginak mujer | No se distinguen por separado todos los dedos largos esperados en la mano visible. |
+| Yopuka mujer | Contornos centrales superpuestos en la mano que lanza el beso. |
+| Hipermaga mujer | La V muestra el lado plegado de la mano en lugar del dorso solicitado. |
+| Selotrop mujer y Sadida mujer | Elemento flotante y rama florida, respectivamente, añadidos sin solicitar. |
+| Zobal mujer y Xelor mujer | Aberturas de ojos más estrechas y marcas rectangulares en las mejillas, respectivamente, respecto a la referencia. |
+
+Varias puntas de pelo, orejas o cascos tienen poco margen dentro del cuadrado; no se cambia automáticamente la distancia del retrato. Una raíz tapada por ropa o un objeto no se certifica como visible, y una observación no equivale a aprobar la anatomía. No se retocarán estas primeras imágenes sin una petición concreta.
+
+**Cinco correcciones solicitadas por el usuario (19–20 de diciembre):**
+
+| Retrato femenino 12 | Cambio revisado |
+| --- | --- |
+| Steamer | Cuatro dedos largos separados sobre el cuello naranja; pulgar oculto detrás de esa pieza, muñeca y guante conservados. |
+| Osamodas | Mano compacta que pinza la pluma; los otros tres dedos se recogen hacia la palma. El usuario rechazó el primer retoque por dedos largos y rígidos; queda archivado sin seleccionar. Se usa el segundo. |
+| Pandawa | Separación de tinta más clara entre los cuatro dedos existentes de la mano cercana, conservando las palmas juntas y el pelaje. |
+| Sacrógrito | Pinza del lazo con pulgar e índice y otros tres dedos recogidos, cinco cadenas legibles y muñeca alineada. Primer retoque archivado sin usar porque el anular seguía ambiguo. |
+| Xelor | Agarre de la llave con pulgar e índice y tres dedos recogidos, conservando vendas, muñequera y material gris. |
+
+Cada reemplazo se inspeccionó individualmente a tamaño nativo, en el detalle marcado y en círculos de 150/48 px. Los primeros PNG/WebP, los retoques descartados y todos los prompts/referencias con hashes se conservan. `originalGeneration` conserva la revisión anterior; `correctionHistory` identifica el retoque activo y `unusedCorrectionHistory` los no seleccionados. `selectedProofs` apunta a los detalles de las correcciones; las imágenes de inspección usadas como entradas de edición permanecen inmutables. Se mantiene la primera Aniripsa elegida por el usuario y las demás observaciones de fidelidad no solicitadas.
+
+[Plan](look-12-plan.json) · [Revisión individual](look-12-review.json) · [Prompts y procedencia](manifest.json) · [Verificación de fuentes](look-12-source-audit.json). Los renders usan el rostro 12 real. Se corrigió un desplazamiento de ids en los metadatos de los primeros trabajos, preservando los prompts realmente usados y sin regenerar las ilustraciones.
+
+Los originales son PNG cuadrados y opacos; la web usa WebP de 512 px y aplica el círculo mediante CSS. Novedades destaca estos 38; elegir Belíade restablece el filtro de rostro 12 y mantiene disponibles sus diez rostros. Aplicar [la migración aditiva](../../../supabase/migrations/20261218010000_profile_twelfth_heads.sql) antes de desplegar: añade solo las 38 rutas exactas, con repetición segura y sin modificar perfiles, banners ni permisos. SQL alojado no ejecutado.
+
+Validación de la entrega del rostro 12: **47 pruebas existentes** de catálogo, selector y cuenta correctas; TypeScript y ESLint sin errores. Compilación de producción aislada sin avisos de Vite, presupuestos de las seis rutas y empaquetado del Worker en modo `--dry-run` correctos. Navegador: carga y zoom de los 38 retratos actualizados, aplicación explícita, filtros, retorno a Belíade y móvil de 320/390 px sin desbordamiento ni errores de página; veinte banners anteriores comprobados como regresión. **363 aserciones SQL locales** y actualización/repetición de migración verificadas durante la integración, conservando perfiles, catálogo anterior, permisos y RLS. La auditoría final confirma los cinco retoques, sus primeros originales e intentos descartados, la primera Aniripsa y los 438 retratos/88 banners históricos intactos. La compilación aislada no dispone de credenciales Supabase y omite el prerender de perfiles/builds de la comunidad; la migración alojada sigue pendiente. Las pruebas de código no certifican la anatomía ni sustituyen la elección visual del usuario.
 
 ## Rostro 11 — Forge 0.4.54 — 2026-12-17
 

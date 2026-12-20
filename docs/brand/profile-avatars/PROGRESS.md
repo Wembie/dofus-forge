@@ -4,54 +4,54 @@ Archivo generado con `node scripts/sync-avatar-progress.mjs` a partir de `game-l
 
 **Orden acordado:** rostros y peinados primero, con el traje habitual. Después los trajes alternativos. El estilo artístico sigue siendo tinta y acuarela.
 
-**Rostros:** 438/658 terminados; 220 pendientes. **Trajes alternativos:** 0/76 terminados, reservados para después.
+**Rostros:** 476/658 terminados; 182 pendientes. **Trajes alternativos:** 0/76 terminados, reservados para después.
 
 La posición del rostro empieza en 1 y sigue el orden del cliente. Cada entrada conserva el id y la textura del juego; no confundir la etiqueta interna con la posición de la galería. Un retrato solo se tacha cuando existe su archivo, coincide su hash y están guardados su prompt y su pose.
 
 ## Resumen de los rostros producidos
 
-| Clase | Sexo | Rostro 1 | Rostro 2 | Rostro 3 | Rostro 4 | Rostro 5 | Rostro 6 | Rostro 7 | Rostro 8 | Rostro 9 | Rostro 10 | Rostro 11 | Otros rostros pendientes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Ocra | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Ocra | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Zurcarák | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Zurcarák | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Aniripsa | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Aniripsa | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Anutrof | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Anutrof | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Selotrop | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Selotrop | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Feca | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Feca | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Steamer | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Steamer | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Forjalanza | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Forjalanza | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Hipermago | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Hipermago | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Yopuka | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Yopuka | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Zobal | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Zobal | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Osamodas | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Osamodas | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Uginak | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Uginak | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Pandawa | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Pandawa | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Tymador | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Tymador | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Sacrógrito | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Sacrógrito | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Sadida | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Sadida | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Sram | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Sram | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16, 17, 18 |
-| Xelor | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Xelor | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 12, 13, 14, 15, 16 |
-| Belíade | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | No existe | Ninguno |
-| Belíade | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | No existe | Ninguno |
+| Clase | Sexo | Rostro 1 | Rostro 2 | Rostro 3 | Rostro 4 | Rostro 5 | Rostro 6 | Rostro 7 | Rostro 8 | Rostro 9 | Rostro 10 | Rostro 11 | Rostro 12 | Otros rostros pendientes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ocra | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Ocra | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Zurcarák | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Zurcarák | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Aniripsa | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Aniripsa | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Anutrof | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Anutrof | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Selotrop | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Selotrop | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Feca | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Feca | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Steamer | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Steamer | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Forjalanza | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Forjalanza | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Hipermago | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Hipermago | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Yopuka | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Yopuka | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Zobal | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Zobal | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Osamodas | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Osamodas | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Uginak | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Uginak | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Pandawa | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Pandawa | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Tymador | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Tymador | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Sacrógrito | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Sacrógrito | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Sadida | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Sadida | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Sram | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Sram | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16, 17, 18 |
+| Xelor | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Xelor | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | 13, 14, 15, 16 |
+| Belíade | Masculino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | No existe | No existe | Ninguno |
+| Belíade | Femenino | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | Hecho | No existe | No existe | Ninguno |
 
 ## Rostros y peinados: lista completa
 
@@ -70,7 +70,7 @@ Traje habitual: id 21, textura 90.
 - [x] Rostro 9 · id 334 · textura 5189 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/cra-look-9-m.webp)
 - [x] Rostro 10 · id 335 · textura 5194 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/cra-look-10-m.webp)
 - [x] Rostro 11 · id 336 · textura 5195 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/cra-look-11-m.webp)
-- [ ] Rostro 12 · id 337 · textura 5196 · etiqueta 4.3
+- [x] Rostro 12 · id 337 · textura 5196 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/cra-look-12-m.webp)
 - [ ] Rostro 13 · id 363 · textura 5193 · etiqueta 1.4
 - [ ] Rostro 14 · id 364 · textura 5190 · etiqueta 2.4
 - [ ] Rostro 15 · id 365 · textura 5191 · etiqueta 3.4
@@ -93,7 +93,7 @@ Traje habitual: id 22, textura 91.
 - [x] Rostro 9 · id 338 · textura 5197 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/cra-look-9-f.webp)
 - [x] Rostro 10 · id 339 · textura 5198 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/cra-look-10-f.webp)
 - [x] Rostro 11 · id 340 · textura 5240 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/cra-look-11-f.webp)
-- [ ] Rostro 12 · id 341 · textura 5237 · etiqueta 4.3
+- [x] Rostro 12 · id 341 · textura 5237 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/cra-look-12-f.webp)
 - [ ] Rostro 13 · id 367 · textura 5238 · etiqueta 1.4
 - [ ] Rostro 14 · id 368 · textura 5239 · etiqueta 2.4
 - [ ] Rostro 15 · id 369 · textura 5199 · etiqueta 3.4
@@ -116,7 +116,7 @@ Traje habitual: id 14, textura 60.
 - [x] Rostro 9 · id 449 · textura 5377 · etiqueta 1.2 · [Ver retrato](../../../public/avatars/classes/v1/ecaflip-look-9-m.webp)
 - [x] Rostro 10 · id 451 · textura 5382 · etiqueta 2.2 · [Ver retrato](../../../public/avatars/classes/v1/ecaflip-look-10-m.webp)
 - [x] Rostro 11 · id 453 · textura 5379 · etiqueta 3.2 · [Ver retrato](../../../public/avatars/classes/v1/ecaflip-look-11-m.webp)
-- [ ] Rostro 12 · id 455 · textura 5384 · etiqueta 4.2
+- [x] Rostro 12 · id 455 · textura 5384 · etiqueta 4.2 · [Ver retrato](../../../public/avatars/classes/v1/ecaflip-look-12-m.webp)
 - [ ] Rostro 13 · id 450 · textura 5381 · etiqueta 1.3
 - [ ] Rostro 14 · id 452 · textura 5378 · etiqueta 2.3
 - [ ] Rostro 15 · id 454 · textura 5383 · etiqueta 3.3
@@ -139,7 +139,7 @@ Traje habitual: id 16, textura 61.
 - [x] Rostro 9 · id 441 · textura 5385 · etiqueta 1.2 · [Ver retrato](../../../public/avatars/classes/v1/ecaflip-look-9-f.webp)
 - [x] Rostro 10 · id 443 · textura 5390 · etiqueta 2.2 · [Ver retrato](../../../public/avatars/classes/v1/ecaflip-look-10-f.webp)
 - [x] Rostro 11 · id 445 · textura 5387 · etiqueta 3.2 · [Ver retrato](../../../public/avatars/classes/v1/ecaflip-look-11-f.webp)
-- [ ] Rostro 12 · id 447 · textura 5392 · etiqueta 4.2
+- [x] Rostro 12 · id 447 · textura 5392 · etiqueta 4.2 · [Ver retrato](../../../public/avatars/classes/v1/ecaflip-look-12-f.webp)
 - [ ] Rostro 13 · id 442 · textura 5389 · etiqueta 1.3
 - [ ] Rostro 14 · id 444 · textura 5386 · etiqueta 2.3
 - [ ] Rostro 15 · id 446 · textura 5391 · etiqueta 3.3
@@ -162,7 +162,7 @@ Traje habitual: id 17, textura 70.
 - [x] Rostro 9 · id 413 · textura 5343 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/eniripsa-look-9-m.webp)
 - [x] Rostro 10 · id 415 · textura 5340 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/eniripsa-look-10-m.webp)
 - [x] Rostro 11 · id 417 · textura 5341 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/eniripsa-look-11-m.webp)
-- [ ] Rostro 12 · id 419 · textura 5342 · etiqueta 4.3
+- [x] Rostro 12 · id 419 · textura 5342 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/eniripsa-look-12-m.webp)
 - [ ] Rostro 13 · id 414 · textura 5339 · etiqueta 1.4
 - [ ] Rostro 14 · id 416 · textura 5344 · etiqueta 2.4
 - [ ] Rostro 15 · id 418 · textura 5345 · etiqueta 3.4
@@ -185,7 +185,7 @@ Traje habitual: id 18, textura 71.
 - [x] Rostro 9 · id 404 · textura 5351 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/eniripsa-look-9-f.webp)
 - [x] Rostro 10 · id 406 · textura 5352 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/eniripsa-look-10-f.webp)
 - [x] Rostro 11 · id 408 · textura 5349 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/eniripsa-look-11-f.webp)
-- [ ] Rostro 12 · id 411 · textura 5350 · etiqueta 4.3
+- [x] Rostro 12 · id 411 · textura 5350 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/eniripsa-look-12-f.webp)
 - [ ] Rostro 13 · id 405 · textura 5347 · etiqueta 1.4
 - [ ] Rostro 14 · id 407 · textura 5348 · etiqueta 2.4
 - [ ] Rostro 15 · id 410 · textura 5353 · etiqueta 3.4
@@ -208,7 +208,7 @@ Traje habitual: id 8, textura 30.
 - [x] Rostro 9 · id 497 · textura 5439 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/enutrof-look-9-m.webp)
 - [x] Rostro 10 · id 498 · textura 5442 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/enutrof-look-10-m.webp)
 - [x] Rostro 11 · id 499 · textura 5440 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/enutrof-look-11-m.webp)
-- [ ] Rostro 12 · id 501 · textura 5441 · etiqueta 4.3
+- [x] Rostro 12 · id 501 · textura 5441 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/enutrof-look-12-m.webp)
 - [ ] Rostro 13 · id 500 · textura 5443 · etiqueta 3.4
 - [ ] Rostro 14 · id 502 · textura 5444 · etiqueta 4.4
 - [ ] Rostro 15 · id 642 · textura 5905 · etiqueta retro
@@ -229,7 +229,7 @@ Traje habitual: id 9, textura 31.
 - [x] Rostro 9 · id 506 · textura 5445 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/enutrof-look-9-f.webp)
 - [x] Rostro 10 · id 507 · textura 5446 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/enutrof-look-10-f.webp)
 - [x] Rostro 11 · id 509 · textura 5447 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/enutrof-look-11-f.webp)
-- [ ] Rostro 12 · id 510 · textura 5448 · etiqueta 4.3
+- [x] Rostro 12 · id 510 · textura 5448 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/enutrof-look-12-f.webp)
 - [ ] Rostro 13 · id 508 · textura 5449 · etiqueta 2.4
 - [ ] Rostro 14 · id 511 · textura 5450 · etiqueta 4.4
 - [ ] Rostro 15 · id 643 · textura 5906 · etiqueta retro
@@ -250,7 +250,7 @@ Traje habitual: id 36, textura 3179.
 - [x] Rostro 9 · id 342 · textura 5171 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/eliotrope-look-9-m.webp)
 - [x] Rostro 10 · id 345 · textura 5172 · etiqueta 2.2 · [Ver retrato](../../../public/avatars/classes/v1/eliotrope-look-10-m.webp)
 - [x] Rostro 11 · id 346 · textura 5174 · etiqueta 3.2 · [Ver retrato](../../../public/avatars/classes/v1/eliotrope-look-11-m.webp)
-- [ ] Rostro 12 · id 347 · textura 5175 · etiqueta 4.2
+- [x] Rostro 12 · id 347 · textura 5175 · etiqueta 4.2 · [Ver retrato](../../../public/avatars/classes/v1/eliotrope-look-12-m.webp)
 - [ ] Rostro 13 · id 379 · textura 5176 · etiqueta 5.1
 - [ ] Rostro 14 · id 380 · textura 5177 · etiqueta 2.3
 - [ ] Rostro 15 · id 381 · textura 5178 · etiqueta 3.3
@@ -273,7 +273,7 @@ Traje habitual: id 37, textura 3180.
 - [x] Rostro 9 · id 348 · textura 5180 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/eliotrope-look-9-f.webp)
 - [x] Rostro 10 · id 350 · textura 5181 · etiqueta 2.2 · [Ver retrato](../../../public/avatars/classes/v1/eliotrope-look-10-f.webp)
 - [x] Rostro 11 · id 351 · textura 5182 · etiqueta 3.2 · [Ver retrato](../../../public/avatars/classes/v1/eliotrope-look-11-f.webp)
-- [ ] Rostro 12 · id 352 · textura 5183 · etiqueta 4.2
+- [x] Rostro 12 · id 352 · textura 5183 · etiqueta 4.2 · [Ver retrato](../../../public/avatars/classes/v1/eliotrope-look-12-f.webp)
 - [ ] Rostro 13 · id 383 · textura 5185 · etiqueta 5.1
 - [ ] Rostro 14 · id 384 · textura 5186 · etiqueta 2.3
 - [ ] Rostro 15 · id 385 · textura 5187 · etiqueta 3.3
@@ -296,7 +296,7 @@ Traje habitual: id 2, textura 10.
 - [x] Rostro 9 · id 358 · textura 5242 · etiqueta 1.2 · [Ver retrato](../../../public/avatars/classes/v1/feca-look-9-m.webp)
 - [x] Rostro 10 · id 359 · textura 5247 · etiqueta 2.2 · [Ver retrato](../../../public/avatars/classes/v1/feca-look-10-m.webp)
 - [x] Rostro 11 · id 360 · textura 5244 · etiqueta 3.2 · [Ver retrato](../../../public/avatars/classes/v1/feca-look-11-m.webp)
-- [ ] Rostro 12 · id 361 · textura 5249 · etiqueta 4.2
+- [x] Rostro 12 · id 361 · textura 5249 · etiqueta 4.2 · [Ver retrato](../../../public/avatars/classes/v1/feca-look-12-m.webp)
 - [ ] Rostro 13 · id 375 · textura 5246 · etiqueta 1.3
 - [ ] Rostro 14 · id 376 · textura 5243 · etiqueta 2.3
 - [ ] Rostro 15 · id 377 · textura 5248 · etiqueta 3.3
@@ -319,7 +319,7 @@ Traje habitual: id 3, textura 11.
 - [x] Rostro 9 · id 353 · textura 5254 · etiqueta 1.2 · [Ver retrato](../../../public/avatars/classes/v1/feca-look-9-f.webp)
 - [x] Rostro 10 · id 354 · textura 5251 · etiqueta 2.2 · [Ver retrato](../../../public/avatars/classes/v1/feca-look-10-f.webp)
 - [x] Rostro 11 · id 356 · textura 5252 · etiqueta 3.2 · [Ver retrato](../../../public/avatars/classes/v1/feca-look-11-f.webp)
-- [ ] Rostro 12 · id 357 · textura 5253 · etiqueta 4.2
+- [x] Rostro 12 · id 357 · textura 5253 · etiqueta 4.2 · [Ver retrato](../../../public/avatars/classes/v1/feca-look-12-f.webp)
 - [ ] Rostro 13 · id 371 · textura 5250 · etiqueta 1.3
 - [ ] Rostro 14 · id 372 · textura 5255 · etiqueta 2.3
 - [ ] Rostro 15 · id 373 · textura 5256 · etiqueta 3.3
@@ -342,7 +342,7 @@ Traje habitual: id 34, textura 1663.
 - [x] Rostro 9 · id 464 · textura 5396 · etiqueta 1.2 · [Ver retrato](../../../public/avatars/classes/v1/foggernaut-look-9-m.webp)
 - [x] Rostro 10 · id 466 · textura 5397 · etiqueta 2.2 · [Ver retrato](../../../public/avatars/classes/v1/foggernaut-look-10-m.webp)
 - [x] Rostro 11 · id 467 · textura 5398 · etiqueta 3.2 · [Ver retrato](../../../public/avatars/classes/v1/foggernaut-look-11-m.webp)
-- [ ] Rostro 12 · id 469 · textura 5401 · etiqueta 4.2
+- [x] Rostro 12 · id 469 · textura 5401 · etiqueta 4.2 · [Ver retrato](../../../public/avatars/classes/v1/foggernaut-look-12-m.webp)
 - [ ] Rostro 13 · id 465 · textura 5399 · etiqueta 1.3
 - [ ] Rostro 14 · id 468 · textura 5400 · etiqueta 3.3
 - [ ] Rostro 15 · id 666 · textura 5929 · etiqueta retro
@@ -363,7 +363,7 @@ Traje habitual: id 35, textura 1664.
 - [x] Rostro 9 · id 457 · textura 5402 · etiqueta 1.2 · [Ver retrato](../../../public/avatars/classes/v1/foggernaut-look-9-f.webp)
 - [x] Rostro 10 · id 459 · textura 5403 · etiqueta 2.2 · [Ver retrato](../../../public/avatars/classes/v1/foggernaut-look-10-f.webp)
 - [x] Rostro 11 · id 461 · textura 5406 · etiqueta 3.2 · [Ver retrato](../../../public/avatars/classes/v1/foggernaut-look-11-f.webp)
-- [ ] Rostro 12 · id 463 · textura 5407 · etiqueta 4.2
+- [x] Rostro 12 · id 463 · textura 5407 · etiqueta 4.2 · [Ver retrato](../../../public/avatars/classes/v1/foggernaut-look-12-f.webp)
 - [ ] Rostro 13 · id 458 · textura 5405 · etiqueta 1.3
 - [ ] Rostro 14 · id 462 · textura 5404 · etiqueta 3.3
 - [ ] Rostro 15 · id 667 · textura 5930 · etiqueta retro
@@ -384,7 +384,7 @@ Traje habitual: id 5, textura 3221.
 - [x] Rostro 9 · id 550 · textura 5505 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/forgelance-look-9-m.webp)
 - [x] Rostro 10 · id 551 · textura 5506 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/forgelance-look-10-m.webp)
 - [x] Rostro 11 · id 553 · textura 5509 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/forgelance-look-11-m.webp)
-- [ ] Rostro 12 · id 554 · textura 5507 · etiqueta 4.3
+- [x] Rostro 12 · id 554 · textura 5507 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/forgelance-look-12-m.webp)
 - [ ] Rostro 13 · id 552 · textura 5508 · etiqueta 2.4
 - [ ] Rostro 14 · id 555 · textura 5515 · etiqueta 4.4
 - [ ] Rostro 15 · id 674 · textura 5937 · etiqueta retro
@@ -405,7 +405,7 @@ Traje habitual: id 4, textura 3633.
 - [x] Rostro 9 · id 556 · textura 5510 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/forgelance-look-9-f.webp)
 - [x] Rostro 10 · id 558 · textura 5516 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/forgelance-look-10-f.webp)
 - [x] Rostro 11 · id 560 · textura 5512 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/forgelance-look-11-f.webp)
-- [ ] Rostro 12 · id 561 · textura 5514 · etiqueta 4.3
+- [x] Rostro 12 · id 561 · textura 5514 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/forgelance-look-12-f.webp)
 - [ ] Rostro 13 · id 557 · textura 5511 · etiqueta 1.4
 - [ ] Rostro 14 · id 559 · textura 5513 · etiqueta 2.4
 - [ ] Rostro 15 · id 675 · textura 5938 · etiqueta retro
@@ -426,7 +426,7 @@ Traje habitual: id 38, textura 3285.
 - [x] Rostro 9 · id 431 · textura 5359 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/huppermage-look-9-m.webp)
 - [x] Rostro 10 · id 434 · textura 5360 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/huppermage-look-10-m.webp)
 - [x] Rostro 11 · id 437 · textura 5357 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/huppermage-look-11-m.webp)
-- [ ] Rostro 12 · id 439 · textura 5362 · etiqueta 4.3
+- [x] Rostro 12 · id 439 · textura 5362 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/huppermage-look-12-m.webp)
 - [ ] Rostro 13 · id 432 · textura 5355 · etiqueta 1.4
 - [ ] Rostro 14 · id 435 · textura 5356 · etiqueta 2.4
 - [ ] Rostro 15 · id 438 · textura 5361 · etiqueta 3.4
@@ -449,7 +449,7 @@ Traje habitual: id 39, textura 3286.
 - [x] Rostro 9 · id 421 · textura 5363 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/huppermage-look-9-f.webp)
 - [x] Rostro 10 · id 423 · textura 5368 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/huppermage-look-10-f.webp)
 - [x] Rostro 11 · id 426 · textura 5369 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/huppermage-look-11-f.webp)
-- [ ] Rostro 12 · id 428 · textura 5366 · etiqueta 4.3
+- [x] Rostro 12 · id 428 · textura 5366 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/huppermage-look-12-f.webp)
 - [ ] Rostro 13 · id 422 · textura 5367 · etiqueta 1.4
 - [ ] Rostro 14 · id 424 · textura 5364 · etiqueta 2.4
 - [ ] Rostro 15 · id 427 · textura 5365 · etiqueta 3.4
@@ -472,7 +472,7 @@ Traje habitual: id 19, textura 80.
 - [x] Rostro 9 · id 310 · textura 5228 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/iop-look-9-m.webp)
 - [x] Rostro 10 · id 317 · textura 5229 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/iop-look-10-m.webp)
 - [x] Rostro 11 · id 315 · textura 5230 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/iop-look-11-m.webp)
-- [ ] Rostro 12 · id 311 · textura 5231 · etiqueta 4.3
+- [x] Rostro 12 · id 311 · textura 5231 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/iop-look-12-m.webp)
 - [ ] Rostro 13 · id 503 · textura 5451 · etiqueta 1.4
 - [ ] Rostro 14 · id 504 · textura 5452 · etiqueta 4.4
 - [ ] Rostro 15 · id 652 · textura 5915 · etiqueta retro
@@ -493,7 +493,7 @@ Traje habitual: id 20, textura 81.
 - [x] Rostro 9 · id 333 · textura 5232 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/iop-look-9-f.webp)
 - [x] Rostro 10 · id 319 · textura 5233 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/iop-look-10-f.webp)
 - [x] Rostro 11 · id 328 · textura 5234 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/iop-look-11-f.webp)
-- [ ] Rostro 12 · id 318 · textura 5235 · etiqueta 4.3
+- [x] Rostro 12 · id 318 · textura 5235 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/iop-look-12-f.webp)
 - [ ] Rostro 13 · id 362 · textura 5236 · etiqueta 1.4
 - [ ] Rostro 14 · id 505 · textura 5453 · etiqueta 2.4
 - [ ] Rostro 15 · id 653 · textura 5916 · etiqueta retro
@@ -514,7 +514,7 @@ Traje habitual: id 32, textura 1437.
 - [x] Rostro 9 · id 518 · textura 5454 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/masqueraider-look-9-m.webp)
 - [x] Rostro 10 · id 519 · textura 5455 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/masqueraider-look-10-m.webp)
 - [x] Rostro 11 · id 521 · textura 5456 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/masqueraider-look-11-m.webp)
-- [ ] Rostro 12 · id 522 · textura 5457 · etiqueta 4.3
+- [x] Rostro 12 · id 522 · textura 5457 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/masqueraider-look-12-m.webp)
 - [ ] Rostro 13 · id 520 · textura 5458 · etiqueta 2.4
 - [ ] Rostro 14 · id 523 · textura 5459 · etiqueta 4.4
 - [ ] Rostro 15 · id 664 · textura 5927 · etiqueta retro
@@ -535,7 +535,7 @@ Traje habitual: id 33, textura 1438.
 - [x] Rostro 9 · id 512 · textura 5460 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/masqueraider-look-9-f.webp)
 - [x] Rostro 10 · id 514 · textura 5461 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/masqueraider-look-10-f.webp)
 - [x] Rostro 11 · id 515 · textura 5464 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/masqueraider-look-11-f.webp)
-- [ ] Rostro 12 · id 516 · textura 5462 · etiqueta 4.3
+- [x] Rostro 12 · id 516 · textura 5462 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/masqueraider-look-12-f.webp)
 - [ ] Rostro 13 · id 513 · textura 5463 · etiqueta 2.4
 - [ ] Rostro 14 · id 517 · textura 5465 · etiqueta 4.4
 - [ ] Rostro 15 · id 665 · textura 5928 · etiqueta retro
@@ -556,7 +556,7 @@ Traje habitual: id 6, textura 20.
 - [x] Rostro 9 · id 582 · textura 5543 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/osamodas-look-9-m.webp)
 - [x] Rostro 10 · id 584 · textura 5544 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/osamodas-look-10-m.webp)
 - [x] Rostro 11 · id 585 · textura 5547 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/osamodas-look-11-m.webp)
-- [ ] Rostro 12 · id 586 · textura 5545 · etiqueta 4.3
+- [x] Rostro 12 · id 586 · textura 5545 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/osamodas-look-12-m.webp)
 - [ ] Rostro 13 · id 583 · textura 5546 · etiqueta 1.4
 - [ ] Rostro 14 · id 587 · textura 5548 · etiqueta 4.4
 - [ ] Rostro 15 · id 640 · textura 5903 · etiqueta retro
@@ -577,7 +577,7 @@ Traje habitual: id 7, textura 21.
 - [x] Rostro 9 · id 576 · textura 5549 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/osamodas-look-9-f.webp)
 - [x] Rostro 10 · id 578 · textura 5550 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/osamodas-look-10-f.webp)
 - [x] Rostro 11 · id 581 · textura 5554 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/osamodas-look-11-f.webp)
-- [ ] Rostro 12 · id 580 · textura 5551 · etiqueta 4.3
+- [x] Rostro 12 · id 580 · textura 5551 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/osamodas-look-12-f.webp)
 - [ ] Rostro 13 · id 577 · textura 5552 · etiqueta 1.4
 - [ ] Rostro 14 · id 579 · textura 5553 · etiqueta 2.4
 - [ ] Rostro 15 · id 641 · textura 5904 · etiqueta retro
@@ -598,7 +598,7 @@ Traje habitual: id 40, textura 3498.
 - [x] Rostro 9 · id 599 · textura 5536 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/ouginak-look-9-m.webp)
 - [x] Rostro 10 · id 594 · textura 5531 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/ouginak-look-10-m.webp)
 - [x] Rostro 11 · id 596 · textura 5532 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/ouginak-look-11-m.webp)
-- [ ] Rostro 12 · id 598 · textura 5533 · etiqueta 4.3
+- [x] Rostro 12 · id 598 · textura 5533 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/ouginak-look-12-m.webp)
 - [ ] Rostro 13 · id 595 · textura 5534 · etiqueta 2.4
 - [ ] Rostro 14 · id 597 · textura 5535 · etiqueta 3.4
 - [ ] Rostro 15 · id 672 · textura 5935 · etiqueta retro
@@ -619,7 +619,7 @@ Traje habitual: id 42, textura 3499.
 - [x] Rostro 9 · id 588 · textura 5540 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/ouginak-look-9-f.webp)
 - [x] Rostro 10 · id 589 · textura 5537 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/ouginak-look-10-f.webp)
 - [x] Rostro 11 · id 591 · textura 5538 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/ouginak-look-11-f.webp)
-- [ ] Rostro 12 · id 592 · textura 5539 · etiqueta 4.3
+- [x] Rostro 12 · id 592 · textura 5539 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/ouginak-look-12-f.webp)
 - [ ] Rostro 13 · id 590 · textura 5541 · etiqueta 2.4
 - [ ] Rostro 14 · id 593 · textura 5542 · etiqueta 4.4
 - [ ] Rostro 15 · id 673 · textura 5936 · etiqueta retro
@@ -640,7 +640,7 @@ Traje habitual: id 28, textura 120.
 - [x] Rostro 9 · id 534 · textura 5467 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/pandawa-look-9-m.webp)
 - [x] Rostro 10 · id 531 · textura 5466 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/pandawa-look-10-m.webp)
 - [x] Rostro 11 · id 536 · textura 5470 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/pandawa-look-11-m.webp)
-- [ ] Rostro 12 · id 537 · textura 5468 · etiqueta 4.3
+- [x] Rostro 12 · id 537 · textura 5468 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/pandawa-look-12-m.webp)
 - [ ] Rostro 13 · id 532 · textura 5469 · etiqueta 1.4
 - [ ] Rostro 14 · id 535 · textura 5471 · etiqueta 2.4
 - [ ] Rostro 15 · id 660 · textura 5923 · etiqueta retro
@@ -661,7 +661,7 @@ Traje habitual: id 29, textura 121.
 - [x] Rostro 9 · id 524 · textura 5472 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/pandawa-look-9-f.webp)
 - [x] Rostro 10 · id 526 · textura 5476 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/pandawa-look-10-f.webp)
 - [x] Rostro 11 · id 527 · textura 5473 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/pandawa-look-11-f.webp)
-- [ ] Rostro 12 · id 529 · textura 5474 · etiqueta 4.3
+- [x] Rostro 12 · id 529 · textura 5474 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/pandawa-look-12-f.webp)
 - [ ] Rostro 13 · id 525 · textura 5475 · etiqueta 1.4
 - [ ] Rostro 14 · id 530 · textura 5477 · etiqueta 4.4
 - [ ] Rostro 15 · id 661 · textura 5924 · etiqueta retro
@@ -682,7 +682,7 @@ Traje habitual: id 30, textura 1405.
 - [x] Rostro 9 · id 538 · textura 5481 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/rogue-look-9-m.webp)
 - [x] Rostro 10 · id 539 · textura 5478 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/rogue-look-10-m.webp)
 - [x] Rostro 11 · id 540 · textura 5479 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/rogue-look-11-m.webp)
-- [ ] Rostro 12 · id 542 · textura 5480 · etiqueta 4.3
+- [x] Rostro 12 · id 542 · textura 5480 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/rogue-look-12-m.webp)
 - [ ] Rostro 13 · id 541 · textura 5482 · etiqueta 3.4
 - [ ] Rostro 14 · id 543 · textura 5483 · etiqueta 4.4
 - [ ] Rostro 15 · id 662 · textura 5925 · etiqueta retro
@@ -703,7 +703,7 @@ Traje habitual: id 31, textura 1407.
 - [x] Rostro 9 · id 544 · textura 5484 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/rogue-look-9-f.webp)
 - [x] Rostro 10 · id 545 · textura 5487 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/rogue-look-10-f.webp)
 - [x] Rostro 11 · id 546 · textura 5485 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/rogue-look-11-f.webp)
-- [ ] Rostro 12 · id 548 · textura 5486 · etiqueta 4.3
+- [x] Rostro 12 · id 548 · textura 5486 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/rogue-look-12-f.webp)
 - [ ] Rostro 13 · id 547 · textura 5488 · etiqueta 3.4
 - [ ] Rostro 14 · id 549 · textura 5489 · etiqueta 4.4
 - [ ] Rostro 15 · id 663 · textura 5926 · etiqueta retro
@@ -724,7 +724,7 @@ Traje habitual: id 26, textura 110.
 - [x] Rostro 9 · id 396 · textura 5312 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/sacrier-look-9-m.webp)
 - [x] Rostro 10 · id 397 · textura 5313 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/sacrier-look-10-m.webp)
 - [x] Rostro 11 · id 398 · textura 5314 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/sacrier-look-11-m.webp)
-- [ ] Rostro 12 · id 399 · textura 5315 · etiqueta 4.3
+- [x] Rostro 12 · id 399 · textura 5315 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/sacrier-look-12-m.webp)
 - [ ] Rostro 13 · id 400 · textura 5316 · etiqueta 1.4
 - [ ] Rostro 14 · id 401 · textura 5317 · etiqueta 2.4
 - [ ] Rostro 15 · id 402 · textura 5318 · etiqueta 3.4
@@ -747,7 +747,7 @@ Traje habitual: id 27, textura 111.
 - [x] Rostro 9 · id 387 · textura 5320 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/sacrier-look-9-f.webp)
 - [x] Rostro 10 · id 388 · textura 5325 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/sacrier-look-10-f.webp)
 - [x] Rostro 11 · id 389 · textura 5322 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/sacrier-look-11-f.webp)
-- [ ] Rostro 12 · id 390 · textura 5327 · etiqueta 4.3
+- [x] Rostro 12 · id 390 · textura 5327 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/sacrier-look-12-f.webp)
 - [ ] Rostro 13 · id 392 · textura 5324 · etiqueta 1.4
 - [ ] Rostro 14 · id 393 · textura 5321 · etiqueta 2.4
 - [ ] Rostro 15 · id 394 · textura 5326 · etiqueta 3.4
@@ -770,7 +770,7 @@ Traje habitual: id 23, textura 100.
 - [x] Rostro 9 · id 477 · textura 5413 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/sadida-look-9-m.webp)
 - [x] Rostro 10 · id 478 · textura 5414 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/sadida-look-10-m.webp)
 - [x] Rostro 11 · id 481 · textura 5417 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/sadida-look-11-m.webp)
-- [ ] Rostro 12 · id 482 · textura 5418 · etiqueta 4.3
+- [x] Rostro 12 · id 482 · textura 5418 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/sadida-look-12-m.webp)
 - [ ] Rostro 13 · id 479 · textura 5416 · etiqueta 1.4
 - [ ] Rostro 14 · id 480 · textura 5415 · etiqueta 4.4
 - [ ] Rostro 15 · id 656 · textura 5919 · etiqueta retro
@@ -791,7 +791,7 @@ Traje habitual: id 25, textura 101.
 - [x] Rostro 9 · id 470 · textura 5419 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/sadida-look-9-f.webp)
 - [x] Rostro 10 · id 471 · textura 5420 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/sadida-look-10-f.webp)
 - [x] Rostro 11 · id 473 · textura 5423 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/sadida-look-11-f.webp)
-- [ ] Rostro 12 · id 474 · textura 5421 · etiqueta 4.3
+- [x] Rostro 12 · id 474 · textura 5421 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/sadida-look-12-f.webp)
 - [ ] Rostro 13 · id 475 · textura 5422 · etiqueta 1.4
 - [ ] Rostro 14 · id 476 · textura 5424 · etiqueta 4.4
 - [ ] Rostro 15 · id 657 · textura 5920 · etiqueta retro
@@ -812,7 +812,7 @@ Traje habitual: id 10, textura 40.
 - [x] Rostro 9 · id 562 · textura 5517 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/sram-look-9-m.webp)
 - [x] Rostro 10 · id 564 · textura 5518 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/sram-look-10-m.webp)
 - [x] Rostro 11 · id 565 · textura 5521 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/sram-look-11-m.webp)
-- [ ] Rostro 12 · id 566 · textura 5519 · etiqueta 4.3
+- [x] Rostro 12 · id 566 · textura 5519 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/sram-look-12-m.webp)
 - [ ] Rostro 13 · id 563 · textura 5520 · etiqueta 1.4
 - [ ] Rostro 14 · id 567 · textura 5522 · etiqueta 4.4
 - [ ] Rostro 15 · id 644 · textura 5907 · etiqueta retro
@@ -833,7 +833,7 @@ Traje habitual: id 11, textura 41.
 - [x] Rostro 9 · id 568 · textura 5523 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/sram-look-9-f.webp)
 - [x] Rostro 10 · id 570 · textura 5524 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/sram-look-10-f.webp)
 - [x] Rostro 11 · id 572 · textura 5525 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/sram-look-11-f.webp)
-- [ ] Rostro 12 · id 574 · textura 5526 · etiqueta 4.3
+- [x] Rostro 12 · id 574 · textura 5526 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/sram-look-12-f.webp)
 - [ ] Rostro 13 · id 569 · textura 5527 · etiqueta 1.4
 - [ ] Rostro 14 · id 571 · textura 5528 · etiqueta 2.4
 - [ ] Rostro 15 · id 573 · textura 5529 · etiqueta 3.4
@@ -856,7 +856,7 @@ Traje habitual: id 12, textura 50.
 - [x] Rostro 9 · id 491 · textura 5427 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/xelor-look-9-m.webp)
 - [x] Rostro 10 · id 493 · textura 5428 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/xelor-look-10-m.webp)
 - [x] Rostro 11 · id 494 · textura 5429 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/xelor-look-11-m.webp)
-- [ ] Rostro 12 · id 496 · textura 5432 · etiqueta 4.3
+- [x] Rostro 12 · id 496 · textura 5432 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/xelor-look-12-m.webp)
 - [ ] Rostro 13 · id 492 · textura 5430 · etiqueta 1.4
 - [ ] Rostro 14 · id 495 · textura 5431 · etiqueta 3.4
 - [ ] Rostro 15 · id 646 · textura 5909 · etiqueta retro
@@ -877,7 +877,7 @@ Traje habitual: id 13, textura 51.
 - [x] Rostro 9 · id 483 · textura 5433 · etiqueta 1.3 · [Ver retrato](../../../public/avatars/classes/v1/xelor-look-9-f.webp)
 - [x] Rostro 10 · id 484 · textura 5437 · etiqueta 2.3 · [Ver retrato](../../../public/avatars/classes/v1/xelor-look-10-f.webp)
 - [x] Rostro 11 · id 487 · textura 5434 · etiqueta 3.3 · [Ver retrato](../../../public/avatars/classes/v1/xelor-look-11-f.webp)
-- [ ] Rostro 12 · id 490 · textura 5435 · etiqueta 4.3
+- [x] Rostro 12 · id 490 · textura 5435 · etiqueta 4.3 · [Ver retrato](../../../public/avatars/classes/v1/xelor-look-12-f.webp)
 - [ ] Rostro 13 · id 485 · textura 5436 · etiqueta 1.4
 - [ ] Rostro 14 · id 489 · textura 5438 · etiqueta 3.4
 - [ ] Rostro 15 · id 647 · textura 5910 · etiqueta retro

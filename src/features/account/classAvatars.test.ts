@@ -7,7 +7,7 @@ import { avatarHeadSlots, CLASS_AVATARS, isClassAvatarUrl } from './classAvatars
 
 describe('class profile portraits', () => {
   it('ships both distinct image files for every supported class', () => {
-    expect(CLASS_AVATARS).toHaveLength(438)
+    expect(CLASS_AVATARS).toHaveLength(476)
     expect(CLASS_AVATARS.filter(a => a.isNew)).toHaveLength(38)
     expect(avatarHeadSlots('bellaphone')).toHaveLength(10)
     expect(new Set(CLASS_AVATARS.map(a => a.url)).size).toBe(CLASS_AVATARS.length)
@@ -30,8 +30,9 @@ describe('class profile portraits', () => {
       'https://dofusforge.com/avatars/classes/v1/iop-m.webp',
       '//tracker.example/avatar.png',
       '/avatars/classes/v1/unknown-m.webp',
-      '/avatars/classes/v1/iop-look-12-m.webp',
+      '/avatars/classes/v1/iop-look-13-m.webp',
       '/avatars/classes/v1/bellaphone-look-11-m.webp',
+      '/avatars/classes/v1/bellaphone-look-12-m.webp',
       '/avatars/classes/v1/bellaphone-look-1-f.webp',
       '/avatars/classes/v1/iop-look-02-m.webp',
       '/avatars/classes/v2/iop-m.webp',

@@ -10,6 +10,9 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.57', date: '2026-12-19', notes: [
+    "Refined the twelfth-face female Steamer, Osamodas, Pandawa, Sacrier and Xelor hand details on request. The revised Osamodas uses a compact feather grip; first originals, rejected variants and exact edit prompts remain archived",
+    "Thirty-eight new profile portraits add the twelfth in-game face for 19 classes, male and female, bringing the gallery to 476. Bellaphone keeps its ten available faces; New highlights the twelfth-face collection. Earlier portraits, banners and saved choices are preserved",
+    "Portrait originals, exact prompts and individual enlarged/circular review observations are retained for your selection. The first twelfth-face female Eniripsa remains selected as requested; further edits are made only when requested",
     'The Forger has a new score chart beneath the furnace: a solid step line, gain since the first build, goal milestones, and pointer or keyboard exploration. The chart follows elapsed time through plateaus, handles negative scores and adapts to mobile and both themes, using the existing typography without decorative cards, gradients or effects',
     'The pieces of each Forger result now work like your worn pieces in the order: click one to pin it for the next search, right click to veto it, and click again to undo. A vetoed piece is greyed out with the veto mark',
   ] },
