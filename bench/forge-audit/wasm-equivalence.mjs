@@ -44,6 +44,9 @@ if (isMainThread) {
   for (let i = 0; i < 5; i++) report = forge.step(-1e9)
   const reportMs = (performance.now() - t) / 5
   // step(-1e9) still runs one generation each: compare after them too.
-  const digest = JSON.stringify(report)
+  // Object keys in sorted order: a HashMap's order in WASM depends on how
+  // many maps were created before it, not on what it holds.
+  const canonical = v => Array.isArray(v) ? v.map(canonical) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canonical(v[k])])) : v
+  const digest = JSON.stringify(canonical(report))
   parentPort.postMessage({ digest, constructMs, searchMs, reportMs })
 }
