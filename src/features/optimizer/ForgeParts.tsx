@@ -5,6 +5,7 @@ import type { ForgeRequirement } from './types.ts'
 import { OPTIMIZER_STATS } from './statList.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { clampLevel } from './forgeConfig.ts'
+import './forgeScene.css'
 
 const META_MAP = new Map(OPTIMIZER_STATS.map(m => [m.key, m]))
 
