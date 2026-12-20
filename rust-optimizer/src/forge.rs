@@ -688,6 +688,9 @@ pub struct Forge {
     evaluations: std::cell::Cell<u64>,
     cache: std::cell::RefCell<HashMap<u64, f64, IdentityBuild>>,
     scratch: std::cell::RefCell<Scratch>,
+    // The hall's last reported builds: a build's result depends only on its
+    // genes, and the hall barely changes between two reports.
+    reported: std::cell::RefCell<Vec<([i32; NSLOT], BuildResult)>>,
     settle_tempered: bool,
     stagnation_reset: u32,
     set_rank_bias: f64,
@@ -809,6 +812,19 @@ impl Forge {
                 })
             })
             .collect();
+        // Dense index of a stat name (the one +1 it adds), once per name:
+        // Dracorunas variants repeat the same handful of rune rows thousands
+        // of times.
+        let stat_index_memo: std::cell::RefCell<HashMap<String, Option<usize>>> = std::cell::RefCell::new(HashMap::new());
+        let stat_index = |name: &str| -> Option<usize> {
+            if let Some(&known) = stat_index_memo.borrow().get(name) {
+                return known;
+            }
+            let probe = dense(&raw_effects_block(&[ItemEffect { stat: name.to_string(), min: 1, max: 1, effect_id: None }], false));
+            let index = probe.iter().position(|v| *v == 1);
+            stat_index_memo.borrow_mut().insert(name.to_string(), index);
+            index
+        };
         lap_start!(t_new);
         let items: Vec<Item> = catalog
             .iter()
@@ -824,8 +840,7 @@ impl Forge {
                                     "Set bonus" => CondKind::SetPieces,
                                     s => {
                                         stat_key(s)?;
-                                        let probe = raw_effects_block(&[ItemEffect { stat: s.to_string(), min: 1, max: 1, effect_id: None }], false);
-                                        CondKind::Stat(dense(&probe).iter().position(|v| *v == 1)?)
+                                        CondKind::Stat(stat_index(s)?)
                                     }
                                 };
                                 let op = match c.operator.as_str() {
@@ -851,8 +866,7 @@ impl Forge {
                 let overrides = |rows: &Vec<CatalogRune>| -> Vec<(usize, i64)> {
                     rows.iter()
                         .filter_map(|row| {
-                            let probe = dense(&raw_effects_block(&[ItemEffect { stat: row.stat.clone(), min: 1, max: 1, effect_id: None }], false));
-                            let i = probe.iter().position(|v| *v == 1)?;
+                            let i = stat_index(&row.stat)?;
                             (row.value > 0 && !stat_targets[i].is_empty()).then_some((i, row.value))
                         })
                         .collect()
@@ -1021,6 +1035,7 @@ impl Forge {
             evaluations: std::cell::Cell::new(0),
             cache: std::cell::RefCell::new(HashMap::with_capacity_and_hasher(1 << 16, IdentityBuild)),
             scratch: std::cell::RefCell::new(Scratch { extra: Vec::with_capacity(32), memo: Box::new(RuneMemo::new()) }),
+            reported: std::cell::RefCell::new(Vec::new()),
             settle_tempered: false,
             stagnation_reset: STAGNATION_RESET,
             set_rank_bias: 0.7,
@@ -2915,7 +2930,20 @@ impl Forge {
     }
 
     pub fn results(&self) -> Vec<BuildResult> {
-        probe!(results, self.hall.iter().map(|ind| self.to_result(&ind.genes)).collect())
+        probe!(results, {
+            let previous = self.reported.take();
+            let current: Vec<([i32; NSLOT], BuildResult)> = self
+                .hall
+                .iter()
+                .map(|ind| match previous.iter().find(|(g, _)| *g == ind.genes) {
+                    Some((g, r)) => (*g, r.clone()),
+                    None => (ind.genes, self.to_result(&ind.genes)),
+                })
+                .collect();
+            let results = current.iter().map(|(_, r)| r.clone()).collect();
+            *self.reported.borrow_mut() = current;
+            results
+        })
     }
 
     pub fn report(&self) -> ForgeReport {
@@ -3017,7 +3045,9 @@ impl Forge {
             chance: ev.alloc[4],
             agility: ev.alloc[5],
         };
-        let mut result_sets = probe!(results_sets_clone, self.set_data.clone());
+        // Only a set granting a Dofus that is also worn needs its bonuses
+        // patched: copy the sets for that case alone.
+        let mut patched: Option<Vec<SetData>> = None;
         let worn = self.worn(g, NSLOT);
         for &(st, n) in &worn.sets[..worn.set_len] {
             if n < 2 {
@@ -3027,6 +3057,7 @@ impl Forge {
                 let equipped = g.iter().any(|&i| i >= 0 && self.items[i as usize].identity_id == grant.id);
                 if equipped {
                     let native = self.set_data[st].bonuses.get("2").cloned().unwrap_or_default();
+                    let result_sets = probe!(results_sets_clone, patched.get_or_insert_with(|| self.set_data.clone()));
                     for (tier, effects) in result_sets[st].bonuses.iter_mut() {
                         if tier.parse::<usize>().unwrap_or(0) < 2 {
                             continue;
@@ -3049,7 +3080,7 @@ impl Forge {
             allocated: allocated.clone(),
             scrolled: self.scrolled.clone(),
             items,
-            sets: &result_sets,
+            sets: patched.as_deref().unwrap_or(&self.set_data),
             rune_effects,
         }));
         if self.item_stat_caps {
