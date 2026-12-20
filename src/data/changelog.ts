@@ -11,6 +11,7 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.60', date: '2026-12-20', notes: [
     'The item sheet shows a Dracorunas section when a piece has one applied: each stat the conversion actually changed, with its old value crossed out next to the new one, right below Forjamagia',
+    'The same Dracorunas section now also shows on the item\'s hover card: on an equipped slot, on a published build and on the Forger\'s result pieces',
   ] },
   { version: '0.4.59', date: '2026-12-20', notes: [
     'The Forger searches up to about 10% faster and its engine starts about 10% sooner (up to 22% with pro exos), with exactly the same builds: the results shown during the search are only recomputed when a new build enters them, the engine no longer copies every set for each result, and browsers that support it (Chrome, Firefox, Safari 16.4 and later) run a SIMD build of the engine',

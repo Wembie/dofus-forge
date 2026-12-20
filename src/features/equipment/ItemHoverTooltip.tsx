@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import type { AppItem } from '@/data/loaders.ts'
+import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import { ItemCard } from './ItemCard.tsx'
 
 // Full item tooltip — portal, fixed position so it escapes any
@@ -9,12 +9,13 @@ import { ItemCard } from './ItemCard.tsx'
 // weapon attack, magesmithy, conditions, lore) on hover. `runes`/
 // `forjamagoName` are optional — omit them for a plain catalog item with no
 // forgemagie.
-export function ItemHoverTooltip({ item, anchor, runes, forjamagoName, dracoApplied, legendary }: {
+export function ItemHoverTooltip({ item, anchor, runes, forjamagoName, dracoApplied, dracoOriginal, legendary }: {
   item: AppItem
   anchor: DOMRect
   runes?: Record<string, number>
   forjamagoName?: string
   dracoApplied?: string | null
+  dracoOriginal?: AppEffect[]
   legendary?: { name: string; text: string } | null
 }) {
   const TW     = 288
@@ -25,7 +26,7 @@ export function ItemHoverTooltip({ item, anchor, runes, forjamagoName, dracoAppl
 
   return createPortal(
     <div className="fixed z-[9999] pointer-events-none" style={{ left, top, width: TW }}>
-      <ItemCard item={item} runes={runes} forjamagoName={forjamagoName} dracoApplied={dracoApplied} legendary={legendary} />
+      <ItemCard item={item} runes={runes} forjamagoName={forjamagoName} dracoApplied={dracoApplied} dracoOriginal={dracoOriginal} legendary={legendary} />
     </div>,
     document.body,
   )
