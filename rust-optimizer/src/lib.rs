@@ -1,3 +1,5 @@
+#[macro_use]
+pub mod probe;
 pub mod characteristics;
 pub mod optimizer_types;
 pub mod damage;
