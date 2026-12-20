@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftRight, Gem, Layers, LockKeyhole, Pin, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Gem, Layers, LockKeyhole, Pin, Sparkles, Trash2 } from 'lucide-react'
 import { Modal } from '@/ui'
 import type { AppItem } from '@/data/loaders.ts'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
@@ -8,9 +8,9 @@ import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { useBuildStore, useDracorunes, type SlotId } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
+import { combinedEffects, DRACORUNE_IDS, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { ItemFactsList } from './ItemFacts.tsx'
-import { STAT_META, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
+import { STAT_META, fmtValue, isIgnored, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
 import './item-sheet.css'
 
 interface ItemSheetProps {
@@ -43,6 +43,11 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
   const effectiveItem = dracoEffects ? { ...item, effects: dracoEffects } : item
   const dracorunes = useDataStore(s => s.dracorunes)
   const dracoIcon = dracoActive ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(dracoApplied!.rune)])?.image_url : undefined
+  const dracoOriginal = dracoActive ? combinedEffects(item, runesForSlot) : null
+  const dracoValue = (rows: typeof dracoOriginal, stat: string) => (rows ?? []).filter(e => e.stat === stat).map(e => fmtValue(e.min, e.max)).join(' · ') || '0'
+  const dracoChanged = dracoEffects && dracoOriginal
+    ? [...new Set([...dracoOriginal, ...dracoEffects].map(e => e.stat))].filter(stat => !isIgnored(stat) && dracoValue(dracoOriginal, stat) !== dracoValue(dracoEffects, stat))
+    : []
 
   // The slot's shortcuts work here too: C, R, P, Delete.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
@@ -103,6 +108,26 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
                       {url && <img src={url} onError={runeIconFallback(stat)} alt="" width={16} height={16} />}
                       <b>+{value}</b>
                       <span>{meta ? t(meta.tKey) : runeStat(stat)}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+
+          {dracoChanged.length > 0 && (
+            <div role="group" className="item-sheet-section" aria-label={t('beta_tab_dracorunes')}>
+              <h4>{dracoIcon ? <img src={dracoIcon} alt="" width={12} height={12} /> : <LockKeyhole size={12} aria-hidden="true" />}{t('beta_tab_dracorunes')}</h4>
+              <ul className="item-sheet-runes item-sheet-dracorunes">
+                {dracoChanged.map(stat => {
+                  const meta = STAT_META[stat]
+                  return (
+                    <li key={stat}>
+                      {meta?.icon && <img src={statIconUrl(meta.icon)} alt="" width={16} height={16} />}
+                      <span className="item-sheet-draco-before">{dracoValue(dracoOriginal, stat)}</span>
+                      <ArrowRight size={12} aria-hidden="true" />
+                      <b>{dracoValue(dracoEffects, stat)}</b>
+                      <span>{meta ? t(meta.tKey) : stat}</span>
                     </li>
                   )
                 })}
