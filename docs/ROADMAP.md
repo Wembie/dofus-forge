@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Forjadora: brasero, calor y templado** (0.4.57, 2026-12-20) — pequeño brasero lateral con tres llamas de ritmos distintos y carbón, dos ondas de aire caliente y enfriamiento visible del metal al templar. El martillo y las chispas paran, el brasero sigue encendido y tres trazos de vapor aparecen una sola vez; el metal queda gris. Transición completa en menos de 1,1 s para caber en Rápida, sin retrasar resultados; movimiento reducido respetado, prueba de enfriamiento/vapor ampliada y comprobación móvil con una forja real.
+
 - [x] **Forjadora: ambiente y respuesta del metal** (0.4.57, 2026-12-20) — nueve chispas con pequeñas esquirlas y trazos, cuatro extra cuando se encuentra una mejora, brasas ascendentes suaves y reacción breve de la pieza y del borde del yunque al impacto. Las partículas salen de los extremos de la cara del martillo y quedan ocultas detrás de este, sin añadir temporizadores. Se mantiene la parada al templar, el movimiento reducido y la comprobación de contacto en navegador; prueba ampliada para la reacción térmica y las chispas de mejora.
 
 - [x] **Forjadora: golpes coherentes sobre el diseño actual** (0.4.57, 2026-12-20) — mismo yunque y martillo, con arco de subida corregido, bajada acelerada, contacto sin atravesar la pieza y rebote corto. Chispas en coordenadas SVG y en el mismo ciclo; las mejoras se reservan para el golpe siguiente y el calor ya no reinicia temporizadores. Yunque rígido, sin humo oculto ni pulso independiente, parada al templar y movimiento reducido. Prueba de navegador de 11 posiciones en escritorio/tableta, contacto comprobado dentro de la forjadora móvil y regresiones para mejoras entre golpes.

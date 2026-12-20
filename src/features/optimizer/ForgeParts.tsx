@@ -50,6 +50,27 @@ export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: nu
         {/* Ground shadow */}
         <ellipse cx="124" cy="123" rx="78" ry="7" fill="black" opacity="0.35" />
 
+        <g className="forge-brazier" stroke="var(--metal-edge-strong)" strokeWidth="1" strokeLinejoin="round">
+          <ellipse cx="35" cy="125" rx="25" ry="3" fill="black" opacity="0.2" stroke="none" />
+          <path d="M23 118 L20 125 M47 118 L50 125" strokeWidth="2" />
+          <path d="M15 105 H55 L51 118 Q35 125 19 118Z" fill="var(--stage)" />
+          <ellipse cx="35" cy="105" rx="20" ry="5" fill="var(--canvas)" />
+          <g className="forge-coals" fill="var(--fire)" stroke="none">
+            <path d="M19 104 L25 101 L31 105 L26 108Z M31 104 L37 100 L44 104 L39 108Z M43 106 L48 102 L53 105 L49 108Z" />
+          </g>
+          <g className="forge-flame" style={{ '--flame-duration': '1.7s', '--flame-delay': '-0.4s' } as CSSProperties} stroke="none">
+            <path d="M23 105 C17 98 28 94 25 85 C36 94 30 96 33 101 C35 106 29 108 23 105Z" fill="var(--fire)" />
+          </g>
+          <g className="forge-flame" style={{ '--flame-duration': '2.3s', '--flame-delay': '-1.1s' } as CSSProperties} stroke="none">
+            <path d="M29 106 C22 96 38 92 34 76 C49 89 36 94 43 100 C46 107 37 109 29 106Z" fill="var(--fire)" />
+            <path d="M32 105 C28 100 36 96 35 89 C41 97 35 98 39 102 C42 106 36 108 32 105Z" fill="var(--gold-bright)" />
+          </g>
+          <g className="forge-flame" style={{ '--flame-duration': '1.3s', '--flame-delay': '-0.8s' } as CSSProperties} stroke="none">
+            <path d="M42 106 C37 100 49 95 47 87 C57 98 48 98 51 103 C53 108 46 109 42 106Z" fill="var(--fire)" />
+          </g>
+          <path d="M16 108 Q35 115 54 108 M24 113 L26 120 M46 113 L44 120" fill="none" />
+        </g>
+
         {/* Anvil, with a highlight along its top edge */}
         <g className="forge-anvil">
           <path d="M60 78 H182 Q198 78 204 68 L208 78 Q202 92 180 94 H162 L156 108 H172 V120 H70 V108 H86 L80 94 H68 Q56 92 60 78 Z" fill="var(--stage)" stroke="var(--metal-edge-strong)" strokeWidth="1.2" />
@@ -62,6 +83,13 @@ export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: nu
         <rect className="forge-piece-flash" x="105" y="71.5" width="32" height="4.5" rx="1.2" fill="var(--gold-bright)" />
         <g transform="translate(116 65)" fill="var(--fire)" pointerEvents="none">
           {FORGE_EMBERS.map((ember, index) => <circle key={index} className="forge-ambient-ember" cx={ember.x} r={ember.size} style={{ '--ember-drift': `${ember.drift}px`, '--ember-rise': `${ember.rise}px`, '--ember-delay': ember.delay } as CSSProperties} />)}
+        </g>
+        <g fill="none" stroke="var(--muted)" strokeWidth="0.8" strokeLinecap="round" pointerEvents="none">
+          <path className="forge-heat-haze" d="M109 67 C104 63 113 60 109 55 S113 47 110 43" style={{ '--haze-delay': '0s' } as CSSProperties} />
+          <path className="forge-heat-haze" d="M130 66 C125 61 134 58 130 54 S134 46 131 42" style={{ '--haze-delay': '-1.2s' } as CSSProperties} />
+        </g>
+        <g transform="translate(121 69)" fill="none" stroke="var(--ink-faint)" strokeWidth="1.2" strokeLinecap="round" pointerEvents="none">
+          {[-1, 0, 1].map((side, index) => <path key={side} className="forge-steam" d={`M${side * 6} 0 C${side * 6 - 5} -4 ${side * 6 + 4} -8 ${side * 6} -12 S${side * 6 + 3} -17 ${side * 6} -19`} style={{ '--steam-drift': `${side * 10}px`, '--steam-delay': `${index * 90}ms` } as CSSProperties} />)}
         </g>
 
         <g transform="translate(116 71)" fill="var(--fire)" pointerEvents="none">

@@ -126,6 +126,39 @@ test('the forge hammer contacts the piece without penetration and emits sparks o
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(() => scene.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await scene.evaluate(element => element.classList.add('is-tempering'))
+  const quench = await scene.evaluate(element => {
+    element.classList.add('is-tempering')
+    const piece = element.querySelector('.forge-piece')!
+    const steam = [...element.querySelectorAll('.forge-steam')]
+    const animations = element.getAnimations({ subtree: true })
+    const finite = animations.filter(animation => {
+      const target = (animation.effect as KeyframeEffect).target as Element
+      return target.matches('.forge-piece, .forge-steam')
+    })
+    const timings = finite.map(animation => animation.effect!.getTiming().iterations)
+    for (const animation of finite) { animation.pause(); animation.currentTime = 250 }
+    const warmFill = getComputedStyle(piece).fill
+    const visibleSteam = steam.some(path => Number(getComputedStyle(path).opacity) > 0)
+    for (const animation of finite) animation.currentTime = 1200
+    return {
+      finiteCount: finite.length,
+      timings,
+      visibleSteam,
+      warmFill,
+      coldFill: getComputedStyle(piece).fill,
+      steelFill: getComputedStyle(element.querySelector('.forge-hammer rect:nth-child(2)')!).fill,
+      steamFinished: steam.every(path => Number(getComputedStyle(path).opacity) === 0),
+      hammerStopped: element.querySelector('.forge-hammer')!.getAnimations().length === 0,
+      chipsStopped: [...element.querySelectorAll('.forge-spark')].every(path => path.getAnimations().length === 0),
+    }
+  })
+  expect(quench.finiteCount).toBe(4)
+  expect(quench.timings.every(iterations => iterations === 1)).toBe(true)
+  expect(quench.visibleSteam).toBe(true)
+  expect(quench.warmFill).not.toBe(quench.coldFill)
+  expect(quench.coldFill).toBe(quench.steelFill)
+  expect(quench.steamFinished).toBe(true)
+  expect(quench.hammerStopped && quench.chipsStopped).toBe(true)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(() => scene.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
 })
