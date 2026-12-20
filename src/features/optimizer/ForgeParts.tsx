@@ -9,11 +9,25 @@ import { clampLevel } from './forgeConfig.ts'
 const META_MAP = new Map(OPTIMIZER_STATS.map(m => [m.key, m]))
 
 const STRIKE_SPARKS = [
-  { dx: -24, dy: -21, size: 1.1 },
-  { dx: 21, dy: -26, size: 1.3 },
-  { dx: -7, dy: -31, size: 0.9 },
-  { dx: 30, dy: -12, size: 1 },
-  { dx: -31, dy: -9, size: 0.8 },
+  { dx: -28, dy: -26, size: 1.2, trail: 3, extra: false },
+  { dx: 24, dy: -33, size: 1.3, trail: 2.5, extra: false },
+  { dx: -9, dy: -40, size: 0.9, trail: 0, extra: false },
+  { dx: 40, dy: -17, size: 1, trail: 3.5, extra: false },
+  { dx: -42, dy: -11, size: 0.9, trail: 2, extra: false },
+  { dx: 13, dy: -21, size: 1.4, trail: 0, extra: false },
+  { dx: -19, dy: -15, size: 0.7, trail: 0, extra: false },
+  { dx: 32, dy: -40, size: 0.8, trail: 0, extra: false },
+  { dx: -37, dy: -34, size: 0.8, trail: 0, extra: false },
+  { dx: -52, dy: -25, size: 1.1, trail: 3, extra: true },
+  { dx: 46, dy: -29, size: 0.9, trail: 3, extra: true },
+  { dx: 3, dy: -49, size: 0.8, trail: 0, extra: true },
+  { dx: -18, dy: -46, size: 1, trail: 2, extra: true },
+]
+
+const FORGE_EMBERS = [
+  { x: -7, drift: -8, rise: -43, delay: '0s', size: 0.8 },
+  { x: 9, drift: 6, rise: -36, delay: '-0.9s', size: 1 },
+  { x: 0, drift: -3, rise: -51, delay: '-1.8s', size: 0.6 },
 ]
 
 export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: number; tempering: boolean }) {
@@ -40,10 +54,26 @@ export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: nu
         <g className="forge-anvil">
           <path d="M60 78 H182 Q198 78 204 68 L208 78 Q202 92 180 94 H162 L156 108 H172 V120 H70 V108 H86 L80 94 H68 Q56 92 60 78 Z" fill="var(--stage)" stroke="var(--metal-edge-strong)" strokeWidth="1.2" />
           <path d="M64 80 H178 Q190 80 196 72" fill="none" stroke="color-mix(in srgb, white 35%, transparent)" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
+          <path className="forge-contact-edge" d="M99 80 H145" fill="none" stroke="var(--fire)" strokeWidth="1.2" strokeLinecap="round" />
         </g>
 
         {/* Glowing piece on the anvil */}
         <rect className="forge-piece" x="104" y="71" width="34" height="7" rx="2" fill="var(--fire)" opacity={0.45 + warmth * 0.55} />
+        <rect className="forge-piece-flash" x="105" y="71.5" width="32" height="4.5" rx="1.2" fill="var(--gold-bright)" />
+        <g transform="translate(116 65)" fill="var(--fire)" pointerEvents="none">
+          {FORGE_EMBERS.map((ember, index) => <circle key={index} className="forge-ambient-ember" cx={ember.x} r={ember.size} style={{ '--ember-drift': `${ember.drift}px`, '--ember-rise': `${ember.rise}px`, '--ember-delay': ember.delay } as CSSProperties} />)}
+        </g>
+
+        <g transform="translate(116 71)" fill="var(--fire)" pointerEvents="none">
+          {STRIKE_SPARKS.map((spark, index) => (
+            <g key={index} className={`forge-spark${spark.extra ? ' is-extra' : ''}`} style={{ '--dx': `${spark.dx}px`, '--dy': `${spark.dy}px` } as CSSProperties}>
+              <g transform={`translate(${Math.sign(spark.dx) * 8} 0)`}>
+                <circle r={spark.size} />
+                {spark.trail > 0 && <path d={`M0 0 l${-Math.sign(spark.dx) * spark.trail} ${spark.trail * 0.6}`} fill="none" stroke="var(--gold-bright)" strokeWidth="1" strokeLinecap="round" />}
+              </g>
+            </g>
+          ))}
+        </g>
 
         {/* Hammer */}
         {/* The half-pixel stroke is part of the striking face: 73.5 - 2.5 = 71. */}
@@ -54,9 +84,7 @@ export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: nu
             <rect x="107" y="47" width="6" height="22" rx="2" fill="color-mix(in srgb, white 45%, transparent)" opacity="0.5" />
           </g>
         </g>
-        <g transform="translate(116 71)" fill="var(--fire)" pointerEvents="none">
-          {STRIKE_SPARKS.map((spark, index) => <circle key={index} className="forge-spark" r={spark.size} style={{ '--dx': `${spark.dx}px`, '--dy': `${spark.dy}px` } as CSSProperties} />)}
-        </g>
+
       </svg>
     </div>
   )

@@ -79,8 +79,8 @@ test('the forge hammer contacts the piece without penetration and emits sparks o
         const target = new DOMPoint(x + w / 2, piece.y.baseVal.value).matrixTransform(piece.getCTM()!)
         const corners = [[x - stroke, y - stroke], [x + w + stroke, y - stroke], [x - stroke, y + h + stroke], [x + w + stroke, y + h + stroke]]
           .map(([cx, cy]) => new DOMPoint(cx, cy).matrixTransform(hammer.getCTM()!))
-        const spark = element.querySelector<SVGCircleElement>('.forge-spark')!
-        const origin = new DOMPoint(0, 0).matrixTransform(spark.getCTM()!)
+        const spark = element.querySelector<SVGGElement>('.forge-spark')!
+        const origin = new DOMPoint(0, 0).matrixTransform(spark.querySelector('circle')!.getCTM()!)
         const anvil = element.querySelector<SVGGElement>('.forge-anvil')!.getCTM()!
         return {
           gap: target.y - face.y,
@@ -88,7 +88,11 @@ test('the forge hammer contacts the piece without penetration and emits sparks o
           penetration: Math.max(...corners.map(p => p.y)) - target.y,
           top: Math.min(...corners.map(p => p.y)),
           sparks: Number(getComputedStyle(spark).opacity),
-          emissionDistance: Math.hypot(origin.x - target.x, origin.y - target.y),
+          flash: Number(getComputedStyle(element.querySelector('.forge-piece-flash')!).opacity),
+          extraSparks: [...element.querySelectorAll('.forge-spark.is-extra')].map(s => Number(getComputedStyle(s).opacity)),
+          emissionOffset: Math.abs(origin.x - target.x),
+          emissionGap: origin.y - target.y,
+          contactHalfWidth: w / 2 * Math.abs(hammer.getCTM()!.a),
           anvil: [anvil.a, anvil.b, anvil.c, anvil.d, anvil.e, anvil.f],
         }
       }, phase)
@@ -99,13 +103,26 @@ test('the forge hammer contacts the piece without penetration and emits sparks o
       if (phase === 0.54 || phase === 0.57) {
         expect(Math.abs(frame.gap)).toBeLessThan(0.1)
         expect(Math.abs(frame.horizontalGap)).toBeLessThan(0.1)
-        if (phase === 0.54) expect(frame.emissionDistance).toBeLessThan(0.1)
+        if (phase === 0.54) {
+          expect(Math.abs(frame.emissionGap)).toBeLessThan(0.1)
+          expect(frame.emissionOffset).toBeLessThanOrEqual(frame.contactHalfWidth)
+        }
         expect(frame.sparks).toBeGreaterThan(0)
+        expect(frame.flash).toBeGreaterThan(0)
+        expect(frame.extraSparks.every(opacity => opacity === 0)).toBe(true)
       } else if (phase < 0.54 || phase > 0.74) {
         expect(frame.sparks).toBe(0)
+        if (phase < 0.54 || phase > 0.76) expect(frame.flash).toBe(0)
       }
     }
   }
+  const discovery = await scene.evaluate(element => {
+    element.classList.add('is-discovery')
+    for (const animation of element.getAnimations({ subtree: true })) animation.currentTime = Number(animation.effect!.getTiming().duration) * 0.54
+    return [...element.querySelectorAll('.forge-spark.is-extra')].map(s => Number(getComputedStyle(s).opacity))
+  })
+  expect(discovery.length).toBeGreaterThan(0)
+  expect(discovery.every(opacity => opacity > 0)).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(() => scene.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })

@@ -6,6 +6,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 ---
 
 ## [0.4.57] · 2026-12-19
+- The forge feels more alive: impact sparks now mix small chips and short trails, with extra sparks when a better build is found. Three faint embers rise from the hot piece, which briefly brightens and reflects warm light on the anvil at each strike. All effects respect tempering and reduced motion
 - The existing Forger animation now lifts the hammer slowly, accelerates the downward strike and adds a short rebound, with exact contact against the piece. Sparks share its timeline and start at the impact point, so changing heat or finding a better build no longer throws them out of sync. The anvil stays rigid and motion stops while tempering or with reduced motion enabled
 - Refined the twelfth-face female Steamer, Osamodas, Pandawa, Sacrier and Xelor hand details on request. The revised Osamodas uses a compact feather grip; first originals, rejected variants and exact edit prompts remain archived
 - Thirty-eight new profile portraits add the twelfth in-game face for 19 classes, male and female, bringing the gallery to 476. Bellaphone keeps its ten available faces; New highlights the twelfth-face collection. Earlier portraits, banners and saved choices are preserved

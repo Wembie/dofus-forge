@@ -240,10 +240,12 @@ body {
 /* ── La Forjadora ─────────────────────────────────────────────────────── */
 .forge-scene {
   --forge-cycle: 1350ms;
+  --forge-discovery: 0;
   --forge-spark-strength: calc(.35 + var(--forge-heat, 1) * .65);
   --forge-spark-travel: calc(.75 + var(--forge-heat, 1) * .25);
 }
 .forge-scene.is-discovery {
+  --forge-discovery: 1;
   --forge-spark-strength: 1;
   --forge-spark-travel: 1.2;
 }
@@ -264,8 +266,8 @@ body {
 }
 @keyframes forge-spark {
   0%, 53.99% { opacity: 0; transform: translate(0, 0) scale(1); }
-  54% { opacity: var(--forge-spark-strength); transform: translate(0, 0) scale(1); }
-  62% { opacity: calc(var(--forge-spark-strength) * .8); transform: translate(calc(var(--dx) * .45 * var(--forge-spark-travel)), calc(var(--dy) * var(--forge-spark-travel))) scale(.8); }
+  54% { opacity: calc(var(--forge-spark-strength) * var(--spark-presence, 1)); transform: translate(0, 0) scale(1); }
+  62% { opacity: calc(var(--forge-spark-strength) * var(--spark-presence, 1) * .8); transform: translate(calc(var(--dx) * .45 * var(--forge-spark-travel)), calc(var(--dy) * var(--forge-spark-travel))) scale(.8); }
   74%, 100% { opacity: 0; transform: translate(calc(var(--dx) * var(--forge-spark-travel)), calc(var(--dy) * .4 * var(--forge-spark-travel))) scale(.35); }
 }
 .forge-spark {
@@ -274,13 +276,50 @@ body {
   transform-origin: 0 0;
   animation: forge-spark var(--forge-cycle) linear infinite;
 }
+.forge-spark.is-extra {
+  --spark-presence: var(--forge-discovery);
+}
+@keyframes forge-piece-heat {
+  0%, 53.99%, 76%, 100% { opacity: 0; }
+  54% { opacity: calc(.25 + var(--forge-heat) * .3); }
+  62% { opacity: calc(.12 + var(--forge-heat) * .15); }
+}
+.forge-piece-flash {
+  opacity: 0;
+  animation: forge-piece-heat var(--forge-cycle) linear infinite;
+}
+@keyframes forge-contact-warmth {
+  0%, 53.99%, 78%, 100% { opacity: calc(var(--forge-heat) * .1); }
+  54% { opacity: calc(.15 + var(--forge-heat) * .4); }
+}
+.forge-contact-edge {
+  opacity: 0;
+  animation: forge-contact-warmth var(--forge-cycle) linear infinite;
+}
+@keyframes forge-ember-rise {
+  0%, 100% { opacity: 0; transform: translate(0, 0) scale(1); }
+  18% { opacity: calc(var(--forge-heat) * .55); }
+  65% { opacity: calc(var(--forge-heat) * .3); }
+  95% { opacity: 0; transform: translate(var(--ember-drift), var(--ember-rise)) scale(.25); }
+}
+.forge-ambient-ember {
+  opacity: 0;
+  animation: forge-ember-rise calc(var(--forge-cycle) * 2) linear infinite;
+  animation-delay: var(--ember-delay);
+}
 .forge-scene.is-tempering .forge-hammer,
-.forge-scene.is-tempering .forge-spark {
+.forge-scene.is-tempering .forge-spark,
+.forge-scene.is-tempering .forge-piece-flash,
+.forge-scene.is-tempering .forge-contact-edge,
+.forge-scene.is-tempering .forge-ambient-ember {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .forge-scene .forge-hammer,
-  .forge-scene .forge-spark {
+  .forge-scene .forge-spark,
+  .forge-scene .forge-piece-flash,
+  .forge-scene .forge-contact-edge,
+  .forge-scene .forge-ambient-ember {
     animation: none;
   }
 }
