@@ -16,7 +16,8 @@ Auditoría técnica del motor evolutivo de La Forjadora: React → Workers → R
   - SIMD128: resultados idénticos en 10/10 órdenes, 1,7–13,7 % más rápido (mediana 4,1 %).
   - Construcción de objetos: 51 % de `Forge::new`.
   - Bucle de runas.
-- **Un cambio de conducción muy prometedor: el martillo temprano** (pulidos extra en las generaciones 1, 2, 4, 8 y 16). En las 15 órdenes difíciles, a los 3 s el 87 % de las semillas cumple todos los mínimos, contra 69 % hoy. En pares misma orden y semilla gana 39 de 45 a los 3 s y 18 contra 5 al final; el ruido entre dos corridas iguales es 9 contra 5. Cambia la trayectoria, así que debe pasar el bench determinista y la regla «nunca baja» antes de publicarse.
+- **Regla del proyecto: mejorar en todo y no bajar nunca ninguna orden ni semilla.** El plan solo publica lo que no puede bajar por construcción (mismos resultados, o pulido que solo acepta mejoras) o lo que demuestra en el bench que no baja nada.
+- **Un cambio de conducción muy prometedor: el martillo temprano** (pulidos extra en las generaciones 1, 2, 4, 8 y 16). En las 15 órdenes difíciles, a los 3 s el 87 % de las semillas cumple todos los mínimos, contra 69 % hoy. En pares misma orden y semilla gana 39 de 45 a los 3 s y 18 contra 5 al final; el ruido entre dos corridas iguales es 9 contra 5. Cambia la trayectoria, así que debe pasar el bench determinista y la regla «nunca baja» antes de publicarse. **Tal como se probó no la cumple** (peor a los 2 s y 5 pares peores al final): se rediseña para que no pueda bajar (§6.1).
 - **El plan (§11):** primero lo que no cambia ningún resultado, luego el pulido final (no puede bajar nada por construcción), luego la conducción y por último los operadores de búsqueda, uno por uno y con ablación. Los métodos exactos quedan como referencia fuera de línea.
 
 ## 1. Método
@@ -265,6 +266,12 @@ Método: `--early-hammers 1,2,4,8,16` en el arnés (pulidos extra de 250 ms en e
 
 TTFF p95: 5,66 s → **2,64 s**. A los 2 s pierde porque los dos primeros pulidos retrasan el primer informe ~0,5 s. Al final, 18 contra 5 queda claramente por encima del ruido (prueba de signos bilateral: p ≈ 0,011, contra p ≈ 0,42 entre corridas iguales). Pero cambia la trayectoria: el templado consume el RNG de la búsqueda y devuelve builds pulidas a la población. Antes de publicarlo debe pasar el bench determinista con el mismo calendario (hay que añadirlo a `bench/forge/run.ts`) y la regla «nunca baja» con 17–20 semillas.
 
+**Tal como se probó, no cumple la regla «nunca baja»:** a los 2 s va peor (33 % contra 53 %) y al final hay 5 pares peores. Rediseño para que no pueda bajar:
+
+- El pulido temprano trabaja sobre **copias** que van solo al salón, sin volver a la población, y con un **RNG propio**. La búsqueda queda idéntica generación por generación y el salón solo puede ganar builds.
+- El primer informe se envía **antes** del primer pulido, para que los primeros segundos no empeoren.
+- Se vuelve a medir: la ganancia puede ser menor que la de esta prueba, porque parte venía de devolver las builds pulidas a la población.
+
 ![Competitivas: actual 30 s, martillo temprano, actual 60 s](img/quick-competitive.svg)
 ![Distancia mediana en las 15 órdenes difíciles](img/quick-gap.svg)
 ![Cumplen en las 15 órdenes difíciles](img/quick-valid.svg)
@@ -357,6 +364,8 @@ Dos reglas transversales:
 
 ## 10. Validación de cada cambio
 
+**Regla: mejorar en todo y no bajar nunca.** Un cambio sale solo si ninguna orden ni semilla del bench queda peor. Una sola bajada confirmada lo descarta, aunque suba en las demás.
+
 | Tipo | Puerta |
 |---|---|
 | Idéntico | `wasm-equivalence.mjs` sobre ≥ 10 órdenes (informe completo igual) + bench completo con 79 iguales + `cargo test`. Después, el arnés en tiempo real para cuantificar la ganancia |
@@ -377,7 +386,7 @@ Cada experimento lleva su hipótesis, su ablación y un commit reversible.
 | F0.4 | Bucle de runas: ganancias por objeto precalculadas y menos `exo_assign` | Idéntico | hasta ~15–25 % de la evaluación | Media-alta | Medio (empates) | §5.2 | P1 |
 | F0.5 | Pasos que respetan el presupuesto (cortar entre islas, no entre generaciones) | Idéntico por generación | informes y parada a tiempo | Media | Bajo | §4 | P1 |
 | F0.6 | Caché: saltarla para los hijos de las generaciones; no vaciarla entera | Idéntico (verificar) | pequeño | Baja | Bajo | §5.2 | P2 |
-| F1.1 | Martillo temprano (1, 2, 4, 8, 16) + soporte en `bench/forge/run.ts` | Conducción | 3 s: 69 % → 87 % cumplen (15 difíciles); TTFF p95 −3 s | Baja | Medio | §6.1 | **P0** tras el bench |
+| F1.1 | Martillo temprano (1, 2, 4, 8, 16) sobre copias al salón, RNG propio, primer informe antes; soporte en `bench/forge/run.ts` | Conducción sin tocar la búsqueda | a medir; la prueba sin estas garantías dio 3 s: 69 % → 87 % cumplen | Baja | Bajo | §6.1 | **P0** tras el bench |
 | F1.2 | RNG propio del templado | Trayectoria (una vez) | habilita F2 sin efecto mariposa | Baja | Medio | §9 | P1 |
 | F2.1 | Movimientos de dos piezas en el templado final | Pulido | sube órdenes atascadas (M193 §4) | Media | Bajo | H14 | P1 |
 | F2.2 | Recolocar runas y exos en la build entregada | Pulido | mejor build final | Media | Bajo | H14 | P1 |
@@ -392,6 +401,8 @@ Cada experimento lleva su hipótesis, su ablación y un commit reversible.
 | F4 | Referencia exacta fuera de línea (MILP/CP) | Fuera del producto | conocer la distancia real al óptimo | Alta | Nulo | — | P3 |
 
 **Orden recomendado:**
+
+Primero va todo lo que no puede bajar por construcción (F0, F1.1 rediseñado, F2); lo que mueve la búsqueda (F1.2, F3) va después y uno por uno, y solo se publica si nada baja.
 
 1. F0.1, F0.2 y F0.3: rápidas, idénticas, se notan en el navegador.
 2. F1.1 con su soporte en el bench.
