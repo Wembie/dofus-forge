@@ -3240,5 +3240,7 @@
   "optimizer_history_explore": "Explorer l’évolution du score",
   "optimizer_history_keyboard": "Utilisez les flèches pour parcourir les améliorations, Début et Fin pour aller aux extrémités et Échap pour revenir au direct.",
   "optimizer_history_curve": "Meilleur équipement",
-  "optimizer_history_milestone": "Objectif atteint"
+  "optimizer_history_milestone": "Objectif atteint",
+  "fg_anvil_picks_hint": "Clic : fixer · clic droit : interdire · la Forgeuse réarrange les pièces",
+  "fg_log_repicked": "🔥 Pièces fixées ou interdites : la Forgeuse réarrange le build à partir de ce qu’elle avait trouvé"
 }

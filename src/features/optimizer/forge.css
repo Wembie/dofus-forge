@@ -471,6 +471,11 @@ html.light .fg-dialog {
   font-size: 13px;
   font-weight: 600;
 }
+.fg-subtitle small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
 .fg-surplus h4 span {
   font: 500 12px "IBM Plex Mono";
   color: var(--accent);

@@ -3240,5 +3240,7 @@
   "optimizer_history_explore": "Explorar a evolução da pontuação",
   "optimizer_history_keyboard": "Use as setas para consultar cada melhoria, Home e End para ir aos extremos e Escape para voltar ao vivo.",
   "optimizer_history_curve": "Melhor conjunto",
-  "optimizer_history_milestone": "Objetivo alcançado"
+  "optimizer_history_milestone": "Objetivo alcançado",
+  "fg_anvil_picks_hint": "Clique: fixar · clique direito: vetar · a Forjadora reorganiza as peças",
+  "fg_log_repicked": "🔥 Peças fixadas ou vetadas: a Forjadora reorganiza a build a partir do que já tinha encontrado"
 }

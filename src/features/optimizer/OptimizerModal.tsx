@@ -1573,6 +1573,8 @@ function ResultCard({
             Tag = actions && !forge.config.lockedSlots.has(slot) ? "button" : "span";
           // Like the worn pieces of the order: click pins the piece for the
           // next search, right click vetoes it (a second click undoes either).
+          // During a search too: the running engine keeps its catalog, so the
+          // pick counts when the player forges again.
           const pick =
             Tag === "button"
               ? {
@@ -1833,8 +1835,11 @@ function Forging({ forge }: { forge: ForgeState }) {
         </section>
         {best && (
           <>
-            <h4 className="fg-subtitle">{t("optimizer_on_the_anvil")}</h4>
-            <ResultCard forge={forge} result={best} rank={1} actions={false} />
+            <h4 className="fg-subtitle">
+              {t("optimizer_on_the_anvil")}
+              <small>{t("fg_anvil_picks_hint")}</small>
+            </h4>
+            <ResultCard forge={forge} result={best} rank={1} />
           </>
         )}
       </section>

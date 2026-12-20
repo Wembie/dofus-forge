@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.58] · 2026-12-20
+- Pin or veto a piece on the anvil while the Forger is still searching: the search rearranges the build around it right away, starting from the builds it had already found, instead of waiting for the next forge. Several clicks in a row cost one restart, and with Dracorunes the prepared catalog is reused, also when you veto a piece and forge again
+
 ## [0.4.57] · 2026-12-19
 - The forge now has a small burning brazier and faint rising heat waves. Tempering stops the hammer, releases a short one-off puff of steam and cools the piece from orange to steel grey while the brazier stays lit. The transition finishes within the quick run and respects reduced motion
 - The forge feels more alive: impact sparks now mix small chips and short trails, with extra sparks when a better build is found. Three faint embers rise from the hot piece, which briefly brightens and reflects warm light on the anvil at each strike. All effects respect tempering and reduced motion

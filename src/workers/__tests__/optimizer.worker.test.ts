@@ -98,6 +98,10 @@ describe('optimizer worker', () => {
     expect(other.sets).toEqual(expected.sets)
     expect(other.engineBase).toEqual(expected.base)
     expect(other.sent).toEqual([{ type: 'ready' }])
+    // A pick made on the anvil reuses the catalog with the new pins and vetoes.
+    const picked = await run({ type: 'init', prepared: prepared.catalog, seed: 3, picks: { requiredItems: [7], bannedItems: [CLOAK.ankama_id] } })
+    expect(picked.items).toEqual(expected.items) // a vetoed item stays expanded: the engine drops it
+    expect(picked.engineConfig).toEqual({ ...expected.config, requiredItems: [7], bannedItems: [CLOAK.ankama_id] })
   })
 
   it('reserves the engine memory in one go before building the engine, sized from the catalog', async () => {

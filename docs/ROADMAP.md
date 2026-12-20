@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Forjadora: fijar y vetar en plena búsqueda** (0.4.58, 2026-12-20) — pedido del usuario: un clic (fijar) o clic derecho (vetar) sobre una pieza del yunque mientras busca reacomoda la build al momento. La búsqueda se reenciende 600 ms después del último clic, sembrada con las builds que ya tenía (las que siguen cumpliendo quedan a la vista mientras tanto). El catálogo de Dracorunas ya no depende de fijados ni vetados (el motor descarta los vetados por identidad), así que se reutiliza también al vetar y forjar de nuevo. Durante el templado el clic cuenta para la próxima forja.
+
 - [x] **Forjadora: brasero, calor y templado** (0.4.57, 2026-12-20) — pequeño brasero lateral con tres llamas de ritmos distintos y carbón, dos ondas de aire caliente y enfriamiento visible del metal al templar. El martillo y las chispas paran, el brasero sigue encendido y tres trazos de vapor aparecen una sola vez; el metal queda gris. Transición completa en menos de 1,1 s para caber en Rápida, sin retrasar resultados; movimiento reducido respetado, prueba de enfriamiento/vapor ampliada y comprobación móvil con una forja real.
 
 - [x] **Forjadora: ambiente y respuesta del metal** (0.4.57, 2026-12-20) — nueve chispas con pequeñas esquirlas y trazos, cuatro extra cuando se encuentra una mejora, brasas ascendentes suaves y reacción breve de la pieza y del borde del yunque al impacto. Las partículas salen de los extremos de la cara del martillo y quedan ocultas detrás de este, sin añadir temporizadores. Se mantiene la parada al templar, el movimiento reducido y la comprobación de contacto en navegador; prueba ampliada para la reacción térmica y las chispas de mejora.

@@ -3240,5 +3240,7 @@
   "optimizer_history_explore": "Explore score history",
   "optimizer_history_keyboard": "Use the arrow keys to explore improvements, Home and End to jump to either end, and Escape to return to live.",
   "optimizer_history_curve": "Best build",
-  "optimizer_history_milestone": "Goal reached"
+  "optimizer_history_milestone": "Goal reached",
+  "fg_anvil_picks_hint": "Click: pin · right click: veto · the Forger rearranges the pieces",
+  "fg_log_repicked": "🔥 Pieces pinned or vetoed: the Forger rearranges the build from what it had already found"
 }

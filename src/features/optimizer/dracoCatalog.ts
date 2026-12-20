@@ -106,14 +106,15 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
     variants.set(id, { itemId: item.ankama_id, rune, transcendence: new Map(), pro: new Map(), ...metadata })
     return id
   }
-  const banned = new Set(config.bannedItems)
   const proNames = config.proExoMax > 0 ? config.proExoLines.flatMap(stat => {
     const name = Object.keys(RUNE_WEIGHT).find(name => STAT_MAP[name] === stat)
     return name ? [{ stat, name }] : []
   }) : []
   for (const [index, item] of items.entries()) {
     if (onProgress && index % 64 === 0) onProgress(index, items.length)
-    if (item.level > config.maxLevel || banned.has(item.ankama_id)) continue
+    // Vetoed items are expanded too: the engine drops them by identity, so
+    // the same catalog serves any pins and vetoes.
+    if (item.level > config.maxLevel) continue
     const present = new Set(item.effects.map(e => e.stat))
     let runes: ForgeRune[] | null = null
     for (const [o, rune] of options.entries()) {
