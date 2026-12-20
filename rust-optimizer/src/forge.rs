@@ -106,6 +106,11 @@ fn fm_weight(i: usize) -> f64 {
     }
 }
 
+// (malus, extra) order for the tidy pass: fewer maluses, then more free stats.
+fn tidier(a: (f64, f64), b: (f64, f64)) -> bool {
+    a.0 < b.0 - 1e-9 || ((a.0 - b.0).abs() <= 1e-9 && a.1 > b.1 + 1e-9)
+}
+
 // Official transcendence runes (Tra / Pa / Ra ranks): stat, bonus per rank.
 // A rank only takes on an item whose existing line on that stat weighs at
 // most RANK_WEIGHT_LIMIT of it.
@@ -227,6 +232,8 @@ const REDISCOVERY_RESET: u32 = 12;
 // Top-ranked sets tried whole on the best piece during tempering.
 const SET_SWAP_SETS: usize = 30;
 pub const MIGRATION_EVERY: u64 = 41;
+// Time the final tidy pass may take after the last tempering.
+pub const TIDY_MS: f64 = 300.0;
 const MIGRATION_FRACTION: f64 = 0.03;
 // Candidates per slot for the tempering passes (best standalone value first).
 const SHORT_POOL: usize = 60;
@@ -686,6 +693,12 @@ pub struct Forge {
     set_rank_bias: f64,
     swap_cursor: usize,
     alloy_cursor: usize,
+    // [item] -> (malus, extra) on the stats this order does not score, in
+    // forgemagie weight. Only the final tidy pass reads it.
+    tidy: Vec<(f64, f64)>,
+    // [slot] -> items domination pruning dropped from the pool: equal on
+    // what the order scores, so still candidates for the tidy pass.
+    dropped: Vec<Vec<i32>>,
 }
 
 impl Forge {
@@ -1011,7 +1024,15 @@ impl Forge {
             set_rank_bias: 0.7,
             swap_cursor: 0,
             alloy_cursor: 0,
+            tidy: Vec::new(),
+            dropped: vec![Vec::new(); NSLOT],
         };
+        let unscored: Vec<usize> = (0..NF).filter(|&j| forge.stat_targets[j].is_empty() && forge.damage_mask & 1 << j == 0).collect();
+        forge.tidy = forge
+            .items
+            .iter()
+            .map(|it| unscored.iter().fold((0.0, 0.0), |(malus, extra), &j| (malus + (-it.vec[j]).max(0) as f64 * fm_weight(j), extra + it.vec[j] as f64 * fm_weight(j))))
+            .collect();
 
         // Pools: only items that can move at least one scored stat (directly,
         // through their set's bonuses, or by hosting a useful rune) earn a gene.
@@ -1373,7 +1394,9 @@ impl Forge {
                 .collect();
         }
         for &s in &self.free_slots.clone() {
-            self.pools[s] = std::mem::take(&mut pruned[s]);
+            let kept = std::mem::take(&mut pruned[s]);
+            self.dropped[s] = self.pools[s].iter().copied().filter(|i| !kept.contains(i)).collect();
+            self.pools[s] = kept;
         }
     }
 
@@ -2729,6 +2752,55 @@ impl Forge {
         self.merge_into_hall(found);
     }
 
+    /// Final pass, after the last tempering: on every build in the hall, a
+    /// piece with maluses on stats the order does not score (a trophy's
+    /// -30 Dodge and Lock, a Prysmaradite's malus) gives way to a cleaner
+    /// one whenever the build then scores at least as much. The search is
+    /// untouched and no score goes down: it only settles ties the search
+    /// left to chance (fewer maluses, then more free stats).
+    pub fn tidy(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {
+        let deadline = now() + budget_ms;
+        let mut hall = self.hall.clone();
+        for ind in hall.iter_mut() {
+            let mut current = *ind;
+            let mut changed = true;
+            while changed && now() <= deadline {
+                changed = false;
+                for &s in &self.free_slots {
+                    let worn = current.genes[s];
+                    if worn < 0 || self.tidy[worn as usize].0 <= 0.0 || now() > deadline {
+                        continue;
+                    }
+                    let rest = self.worn(&current.genes, s);
+                    let mut best = current;
+                    for &item in self.pools[s].iter().chain(self.dropped[s].iter()) {
+                        if !tidier(self.tidy[item as usize], self.tidy[best.genes[s] as usize]) {
+                            continue;
+                        }
+                        let mut g = current.genes;
+                        g[s] = item;
+                        if !self.valid(&g) {
+                            continue;
+                        }
+                        let cand = self.make_from(g, Some((&rest, s)));
+                        if cand.score >= best.score {
+                            best = cand;
+                        }
+                    }
+                    if best.hash != current.hash {
+                        current = best;
+                        changed = true;
+                    }
+                }
+            }
+            *ind = current;
+        }
+        hall.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
+        let mut seen = HashSet::new();
+        hall.retain(|ind| seen.insert(ind.hash));
+        self.hall = hall;
+    }
+
     /// Scores a given build exactly as the search would (points, exos and
     /// runes re-decided), and lists the items the search could never pick
     /// because they are missing from that slot's candidate pool.
@@ -3599,6 +3671,37 @@ mod tests {
         cfg.banned_items = vec![1];
         let mut f = Forge::new(cfg, items, vec![], base(1), 6);
         assert!(run(&mut f, 5).iter().all(|r| r.equipped.get("hat") != Some(&1)));
+    }
+
+    // Two pieces equal on everything the order scores: after the final tidy
+    // pass the one without maluses on ignored stats is worn, listed first or
+    // not, with and without catalog pruning, at the same score.
+    #[test]
+    fn tidy_prefers_the_piece_without_maluses() {
+        for prune in [true, false] {
+            let items = vec![
+                item(1, "hat", None, vec![effect("Vitality", 100), effect("Lock", -30), effect("Dodge", -30)]),
+                item(2, "hat", None, vec![effect("Vitality", 100)]),
+                item(3, "cape", None, vec![effect("Vitality", 50), effect("Initiative", -300)]),
+            ];
+            let mut cfg = config(vec![cond("vitality", 0, 1)], &["hat", "cape"]);
+            cfg.prune = prune;
+            let mut f = Forge::new(cfg, items, vec![], base(1), 6);
+            f.hall.clear();
+            f.merge_into_hall(vec![f.make({
+                let mut g = f.fixed;
+                g[ALL_SLOTS.iter().position(|&s| s == "hat").unwrap()] = 0;
+                g[ALL_SLOTS.iter().position(|&s| s == "cape").unwrap()] = 2;
+                g
+            })]);
+            let before = f.best_score();
+            f.tidy(1000.0, &ticking());
+            let best = &f.results()[0];
+            f.verify(best).unwrap();
+            assert_eq!(best.equipped.get("hat"), Some(&2), "prune {prune}");
+            assert_eq!(best.equipped.get("cape"), Some(&3), "no cleaner cape: kept");
+            assert!(f.best_score() >= before);
+        }
     }
 
     #[test]

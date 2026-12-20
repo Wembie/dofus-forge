@@ -9,6 +9,12 @@ export class WasmForge {
     free(): void;
     [Symbol.dispose](): void;
     emigrants(): any;
+    /**
+     * The last tempering, then the tidy pass on what it found (pieces with
+     * maluses on stats the order ignores give way to cleaner ones at the
+     * same score or better), then the final report.
+     */
+    finish(temper_ms: number): any;
     inject(builds: any): void;
     constructor(config: any, items: any, sets: any, base: any, seed: number);
     /**
@@ -50,6 +56,7 @@ export interface InitOutput {
     readonly init_panic_hook: () => void;
     readonly reserve_memory: (a: number) => void;
     readonly wasmforge_emigrants: (a: number) => [number, number, number];
+    readonly wasmforge_finish: (a: number, b: number) => [number, number, number];
     readonly wasmforge_inject: (a: number, b: any) => void;
     readonly wasmforge_new: (a: any, b: any, c: any, d: any, e: number) => [number, number, number];
     readonly wasmforge_step: (a: number, b: number) => [number, number, number];

@@ -34,6 +34,9 @@ const PROGRESS_MS = 100
 type WasmForge = {
   step:      (budgetMs: number) => ForgeReport
   temper:    (budgetMs: number) => ForgeReport
+  // The last tempering plus the tidy pass (pieces with maluses on stats the
+  // order ignores give way to cleaner ones at the same score or better).
+  finish?:   (temperMs: number) => ForgeReport
   stoke:     () => void
   emigrants: () => Equipped[]
   inject:    (builds: unknown) => void
@@ -181,7 +184,7 @@ async function handleMessage(msg: IncomingMessage) {
       return
     }
     try {
-      self.postMessage({ type: 'tempered', report: forge.temper(msg.temperMs) })
+      self.postMessage({ type: 'tempered', report: forge.finish ? forge.finish(msg.temperMs) : forge.temper(msg.temperMs) })
     } catch (err) {
       fail(err)
     }

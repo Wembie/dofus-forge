@@ -119,6 +119,19 @@ describe('optimizer worker', () => {
   })
 })
 
+describe('optimizer worker finish', () => {
+  it("ends with the engine's finish (tempering plus the tidy pass) when it has one", async () => {
+    const engine = ENGINE.replace('  temper() {', '  finish(ms) { return { generation: 2, evaluations: ms, bestScore: 0, results: [] } }\n  temper() {')
+    ;(globalThis as Record<string, unknown>).__forgeGate = Promise.resolve()
+    const fake: FakeSelf = { postMessage: vi.fn(), location: { origin: `data:text/javascript,${encodeURIComponent(engine)}` }, onmessage: null }
+    vi.stubGlobal('self', fake)
+    await import('../optimizer.worker.ts')
+    fake.onmessage!({ data: { type: 'init', config: {}, items: [], sets: [], base: {}, seed: 1 } })
+    fake.onmessage!({ data: { type: 'finish', temperMs: 3000 } })
+    await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledWith({ type: 'tempered', report: { generation: 2, evaluations: 3000, bestScore: 0, results: [] } }))
+  })
+})
+
 describe('optimizer worker startup', () => {
   it('starts loading the engine as soon as it exists, before any order arrives', async () => {
     const engine = ENGINE.replace('export default () => globalThis.__forgeGate;', 'export default () => { globalThis.__forgeLoads = (globalThis.__forgeLoads ?? 0) + 1; return globalThis.__forgeGate; };')
