@@ -110,6 +110,9 @@ function loop() {
 // One message at a time: a 'finish' that lands while 'init' is still loading
 // the engine must wait for the forge, or it would never be answered.
 let pending: Promise<void> = Promise.resolve()
+// The engine starts loading as soon as the Worker exists: the others no
+// longer wait for the first Worker's Dracorune catalog to fetch and compile it.
+void loadWasm()
 self.onmessage = (e: MessageEvent) => {
   pending = pending.then(() => handleMessage(e.data as IncomingMessage)).catch(fail)
 }
@@ -119,11 +122,6 @@ async function handleMessage(msg: IncomingMessage) {
     running = false
     lastMigration = 0
     lastHammer = 0
-    const wasm = await loadWasm()
-    if (!wasm) {
-      self.postMessage({ type: 'error', message: 'wasm-unavailable' })
-      return
-    }
     try {
       forge?.free()
       forge = null
@@ -147,6 +145,12 @@ async function handleMessage(msg: IncomingMessage) {
       } else {
         engine = { config: msg.config, items: msg.items, sets: msg.sets, base: msg.base }
         json = msg.items.length * PLAIN_ITEM_JSON_BYTES
+      }
+      // Loading since the Worker started, alongside the expansion above.
+      const wasm = await loadWasm()
+      if (!wasm) {
+        self.postMessage({ type: 'error', message: 'wasm-unavailable' })
+        return
       }
       wasm.reserve_memory?.(ENGINE_BASE_BYTES + ENGINE_BYTES_PER_JSON_BYTE * json)
       forge = new wasm.WasmForge(engine.config, engine.items, engine.sets, engine.base, msg.seed)
