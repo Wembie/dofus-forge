@@ -43,7 +43,7 @@ test('public routes render and the optimizer runs in the browser with WASM', asy
   await expect(dialog.getByText(/goes in Weapon/)).toBeVisible()
 
   const wasmLoaded = page.waitForResponse(response =>
-    response.url().includes('/wasm/dofus_forge_optimizer_bg.wasm') && response.ok(),
+    /\/wasm\/dofus_forge_optimizer(_simd)?_bg\.wasm/.test(response.url()) && response.ok(),
   )
   await dialog.getByRole('button', { name: 'Light the forge' }).click()
   await wasmLoaded

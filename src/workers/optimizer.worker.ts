@@ -70,12 +70,34 @@ let running = false
 let lastMigration = 0
 let lastHammer = 0
 
+// A module using one SIMD128 instruction: engines that validate it (Chrome
+// 91+, Firefox 89+, Safari 16.4+) run the SIMD build of the engine, which
+// finds the same builds a few % faster. Both builds share one JS glue.
+const SIMD_PROBE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])
+
+function supportsSimd(): boolean {
+  try {
+    return WebAssembly.validate(SIMD_PROBE)
+  } catch {
+    return false
+  }
+}
+
 async function loadWasm(): Promise<WasmModule | null> {
   if (wasmModule !== undefined) return wasmModule
   try {
     const root = `${self.location.origin}${import.meta.env.BASE_URL}wasm/`
     const mod = await import(/* @vite-ignore */ `${root}dofus_forge_optimizer.js`) as WasmModule
-    await mod.default({ module_or_path: `${root}dofus_forge_optimizer_bg.wasm` })
+    let loaded = false
+    if (supportsSimd()) {
+      try {
+        await mod.default({ module_or_path: `${root}dofus_forge_optimizer_simd_bg.wasm` })
+        loaded = true
+      } catch (err) {
+        console.warn('[optimizer.worker] SIMD engine failed to load, using the plain one:', err)
+      }
+    }
+    if (!loaded) await mod.default({ module_or_path: `${root}dofus_forge_optimizer_bg.wasm` })
     mod.init_panic_hook()
     wasmModule = mod
   } catch (err) {

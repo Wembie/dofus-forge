@@ -104,7 +104,7 @@ cd rust-optimizer
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cd ..
-wasm-pack build rust-optimizer --target web --release --out-dir ../public/wasm --no-pack --locked
+node scripts/build-wasm.mjs   # the plain and the SIMD128 build, both into public/wasm
 git diff --exit-code -- public/wasm
 ```
 

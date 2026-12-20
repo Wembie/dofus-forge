@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.59', date: '2026-12-20', notes: [
+    'The Forger searches up to about 10% faster and its engine starts about 10% sooner (up to 22% with pro exos), with exactly the same builds: the results shown during the search are only recomputed when a new build enters them, the engine no longer copies every set for each result, and browsers that support it (Chrome, Firefox, Safari 16.4 and later) run a SIMD build of the engine',
+  ] },
   { version: '0.4.58', date: '2026-12-20', notes: [
     'Pin or veto a piece on the anvil while the Forger is still searching: the search rearranges the build around it right away, starting from the builds it had already found, instead of waiting for the next forge. Several clicks in a row cost one restart, and with Dracorunes the prepared catalog is reused, also when you veto a piece and forge again',
     'The damage guide is now also a damage calculator guide: a new section shows how to calculate the damage of your spells in the planner, and its button opens the planner directly on Spells and weapon (it opens as soon as you pick a class if you have none yet). The guide\'s title mentions the formula and the calculator, with the current Dofus patch',

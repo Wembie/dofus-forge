@@ -62,7 +62,7 @@ for (const [label, list] of byLabel) {
     const ps = list.map(r => r.checkpoints.find(c => c.ms === ms))
     const valid = ps.filter(p => p?.bestValid != null).length
     const comp = list.filter((r, i) => competitive(r.id, ps[i])).length
-    const gaps = list.map((r, i) => gap(r.id, ps[i])).filter(g => g != null)
+    const gaps = list.map((r, i) => gap(r.id, ps[i])).filter(Number.isFinite)
     return [ms, { validShare: valid / list.length, competitiveShare: comp / list.length, gapMedian: med(gaps), gapP95: pct(gaps, 0.95) }]
   }))
   const finalComp = list.filter(r => competitive(r.id, { bestValid: r.final.bestValid, best: r.final.bestScore, met: r.final.requirementsMet })).length
