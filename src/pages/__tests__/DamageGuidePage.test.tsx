@@ -41,7 +41,7 @@ describe('DamageGuidePage', () => {
     renderGuide()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     const sections = screen.getAllByRole('heading', { level: 2 })
-    expect(sections).toHaveLength(8)
+    expect(sections).toHaveLength(9)
     const toc = screen.getByRole('navigation', { name: 'forgeguide_toc' })
     for (const a of toc.querySelectorAll('a')) {
       expect(document.getElementById(a.getAttribute('href')!.slice(1))).not.toBeNull()
@@ -58,6 +58,15 @@ describe('DamageGuidePage', () => {
     expect(crit).toBeGreaterThan(normal)
     expect(normal).toBe(465)
     expect(crit).toBe(546)
+  })
+
+  it('its calculator links open the planner on the spell panel', () => {
+    renderGuide()
+    const calc = screen.getAllByRole('link', { name: /dmgguide_cta_calc/ })
+    expect(calc).toHaveLength(2)
+    for (const a of calc) expect(a.getAttribute('href')).toMatch(/\?spells=1$/)
+    const builder = readFileSync(join(ROOT, 'src/pages/BuilderPage.tsx'), 'utf8')
+    expect(builder).toContain("searchParams.has('spells')")
   })
 
   it('is linked from the footer, the nav sheet and the prerendered sitemap pages', () => {
