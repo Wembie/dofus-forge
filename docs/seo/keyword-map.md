@@ -91,7 +91,7 @@ Conclusiones:
 | panoplie {nombre}, set {nombre} | `/sets/:slug` | Existe | Nada nuevo |
 | poids rune dofus 3, peso runas, dofus runes, runes de transcendance, rune trans, exo pa/pm/po/invo, over max | **`/runes`** | **No existe** | **Crear: tabla de pesos y transcendencia de Dofus 3.8 con los datos que ya tenemos** |
 | forgemagie, forjamagia dofus 3, guía forjamagia | `/runes` (sección) | No existe | Explicar el sistema en la misma página y enlazar al editor de runas del planner. No llamarlo "simulador de forjamagia": no calculamos probabilidades |
-| calcul dégâts dofus, formule dégâts, damage calculator | `/damage-guide` | Existe | Título con "calcul/calculator" solo si la guía enlaza al cálculo real de hechizos del planner |
+| calcul dégâts dofus, formule dégâts, damage calculator | `/damage-guide` | Hecho (0.4.58) | Título y H1 con "calcul/calculator"; la guía enlaza al cálculo real de hechizos del planner (`?spells=1`) |
 | dracorune, dofus dracorunes | `/forge-guide` (sección Dracorunas) | Parcial | Revisar que el término exacto aparezca en encabezados |
 | {objeto} dofus 3 | `/items/:slug` | No existe | Fase posterior: objetos fuera de sets, unos 6.800 archivos (cabe en el límite de 20.000) |
 | touch, retro, temporis, wakfu, unity, 1.29 | — | — | No apuntar |

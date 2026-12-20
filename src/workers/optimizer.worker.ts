@@ -12,7 +12,7 @@ type Equipped = Partial<Record<SlotId, number>>
 
 type IncomingMessage =
   | { type: 'init'; config: unknown; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; seed: number; seedBuilds?: Equipped[]; draco?: Draco }
-  | { type: 'init'; prepared: string; seed: number; seedBuilds?: Equipped[] }
+  | { type: 'init'; prepared: string; seed: number; seedBuilds?: Equipped[]; picks?: Picks }
   | { type: 'stoke' }
   | { type: 'run' }
   | { type: 'finish'; temperMs: number }
@@ -25,12 +25,18 @@ type IncomingMessage =
 // other Workers start from that same catalog, so migrants keep meaning the
 // same piece everywhere.
 type Draco = { applied: DracoruneMap }
+// The order's pins and vetoes, laid over a prepared catalog's config: the
+// catalog is the same for any picks (the engine drops vetoed items itself).
+type Picks = { requiredItems: number[]; bannedItems: number[] }
 type Prepared = { config: unknown; items: unknown; sets: unknown; base: unknown }
 const PROGRESS_MS = 100
 
 type WasmForge = {
   step:      (budgetMs: number) => ForgeReport
   temper:    (budgetMs: number) => ForgeReport
+  // The last tempering plus the tidy pass (pieces with maluses on stats the
+  // order ignores give way to cleaner ones at the same score or better).
+  finish?:   (temperMs: number) => ForgeReport
   stoke:     () => void
   emigrants: () => Equipped[]
   inject:    (builds: unknown) => void
@@ -129,6 +135,7 @@ async function handleMessage(msg: IncomingMessage) {
       let json: number
       if ('prepared' in msg) {
         engine = JSON.parse(msg.prepared) as Prepared
+        if (msg.picks) engine.config = { ...(engine.config as object), ...msg.picks }
         json = msg.prepared.length
       } else if (msg.draco) {
         let last = -Infinity
@@ -177,7 +184,7 @@ async function handleMessage(msg: IncomingMessage) {
       return
     }
     try {
-      self.postMessage({ type: 'tempered', report: forge.temper(msg.temperMs) })
+      self.postMessage({ type: 'tempered', report: forge.finish ? forge.finish(msg.temperMs) : forge.temper(msg.temperMs) })
     } catch (err) {
       fail(err)
     }

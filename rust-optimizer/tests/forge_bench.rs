@@ -12,7 +12,7 @@
 // tempering. Forges run in parallel between fixed sync points and tempering
 // uses a simulated clock, so the same input gives the same results on every
 // machine. Wall-clock times are measured too, but only compare on one machine.
-use dofus_forge_optimizer::forge::{Forge, MIGRATION_EVERY};
+use dofus_forge_optimizer::forge::{Forge, MIGRATION_EVERY, TIDY_MS};
 use dofus_forge_optimizer::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig};
 use dofus_forge_optimizer::stat_map::stat_key;
 use dofus_forge_optimizer::stats::get_stat;
@@ -219,7 +219,11 @@ fn run_seed(input: &Input, seed: u64) -> Value {
     let search_ms = started.elapsed().as_secs_f64() * 1000.0;
     std::thread::scope(|s| {
         for forge in forges.iter_mut() {
-            s.spawn(move || forge.temper(input.temper_ms, &simulated_clock(input.clock_step)));
+            s.spawn(move || {
+                let clock = simulated_clock(input.clock_step);
+                forge.temper(input.temper_ms, &clock);
+                forge.tidy(TIDY_MS, &clock);
+            });
         }
     });
     let total_ms = started.elapsed().as_secs_f64() * 1000.0;

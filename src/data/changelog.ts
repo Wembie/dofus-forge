@@ -9,6 +9,11 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.58', date: '2026-12-20', notes: [
+    'Pin or veto a piece on the anvil while the Forger is still searching: the search rearranges the build around it right away, starting from the builds it had already found, instead of waiting for the next forge. Several clicks in a row cost one restart, and with Dracorunes the prepared catalog is reused, also when you veto a piece and forge again',
+    'The damage guide is now also a damage calculator guide: a new section shows how to calculate the damage of your spells in the planner, and its button opens the planner directly on Spells and weapon (it opens as soon as you pick a class if you have none yet). The guide\'s title mentions the formula and the calculator, with the current Dofus patch',
+    'When two pieces give your order the same result, the Forger now keeps the one without maluses on stats you did not ask for: for example the Vulbis Dofus over the Voyager trophy (−30 dodge and lock) or a Prysmaradite with a malus, for the same MP. Your order never scores lower for it',
+  ] },
   { version: '0.4.57', date: '2026-12-19', notes: [
     'The forge now has a small burning brazier and faint rising heat waves. Tempering stops the hammer, releases a short one-off puff of steam and cools the piece from orange to steel grey while the brazier stays lit. The transition finishes within the quick run and respects reduced motion',
     'The forge feels more alive: impact sparks now mix small chips and short trails, with extra sparks when a better build is found. Three faint embers rise from the hot piece, which briefly brightens and reflects warm light on the anvil at each strike. All effects respect tempering and reduced motion',

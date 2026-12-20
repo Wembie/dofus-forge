@@ -106,6 +106,11 @@ fn fm_weight(i: usize) -> f64 {
     }
 }
 
+// (malus, extra) order for the tidy pass: fewer maluses, then more free stats.
+fn tidier(a: (f64, f64), b: (f64, f64)) -> bool {
+    a.0 < b.0 - 1e-9 || ((a.0 - b.0).abs() <= 1e-9 && a.1 > b.1 + 1e-9)
+}
+
 // Official transcendence runes (Tra / Pa / Ra ranks): stat, bonus per rank.
 // A rank only takes on an item whose existing line on that stat weighs at
 // most RANK_WEIGHT_LIMIT of it.
@@ -227,6 +232,8 @@ const REDISCOVERY_RESET: u32 = 12;
 // Top-ranked sets tried whole on the best piece during tempering.
 const SET_SWAP_SETS: usize = 30;
 pub const MIGRATION_EVERY: u64 = 41;
+// Time the final tidy pass may take after the last tempering.
+pub const TIDY_MS: f64 = 300.0;
 const MIGRATION_FRACTION: f64 = 0.03;
 // Candidates per slot for the tempering passes (best standalone value first).
 const SHORT_POOL: usize = 60;
@@ -686,6 +693,12 @@ pub struct Forge {
     set_rank_bias: f64,
     swap_cursor: usize,
     alloy_cursor: usize,
+    // [item] -> (malus, extra) on the stats this order does not score, in
+    // forgemagie weight. Only the final tidy pass reads it.
+    tidy: Vec<(f64, f64)>,
+    // [slot] -> items domination pruning dropped from the pool: equal on
+    // what the order scores, so still candidates for the tidy pass.
+    dropped: Vec<Vec<i32>>,
 }
 
 impl Forge {
@@ -796,6 +809,7 @@ impl Forge {
                 })
             })
             .collect();
+        lap_start!(t_new);
         let items: Vec<Item> = catalog
             .iter()
             .map(|it| {
@@ -954,6 +968,7 @@ impl Forge {
             .filter(|p| p.final_pct > 0 || p.vec.iter().any(|&v| v != 0))
             .collect();
 
+        lap!(t_new, new_items);
         let island_count = config.islands.clamp(1, TOTAL_ISLANDS);
         let mut forge = Forge {
             items,
@@ -1011,7 +1026,15 @@ impl Forge {
             set_rank_bias: 0.7,
             swap_cursor: 0,
             alloy_cursor: 0,
+            tidy: Vec::new(),
+            dropped: vec![Vec::new(); NSLOT],
         };
+        let unscored: Vec<usize> = (0..NF).filter(|&j| forge.stat_targets[j].is_empty() && forge.damage_mask & 1 << j == 0).collect();
+        forge.tidy = forge
+            .items
+            .iter()
+            .map(|it| unscored.iter().fold((0.0, 0.0), |(malus, extra), &j| (malus + (-it.vec[j]).max(0) as f64 * fm_weight(j), extra + it.vec[j] as f64 * fm_weight(j))))
+            .collect();
 
         // Pools: only items that can move at least one scored stat (directly,
         // through their set's bonuses, or by hosting a useful rune) earn a gene.
@@ -1048,10 +1071,16 @@ impl Forge {
         // A per-item cap can make a raw-stat "dominated" item the better pick
         // once capped — domination pruning only reasons about raw totals, so
         // it is unsafe to run once any catalog item actually carries a cap.
+        lap!(t_new, new_pools);
+        count!(catalog_items, forge.items.len());
+        count!(pool_items_before_prune, forge.pools.iter().map(Vec::len).sum::<usize>());
         if config.prune && !forge.item_stat_caps {
             forge.prune_dominated();
         }
+        lap!(t_new, new_prune);
         forge.mutable_slots = forge.free_slots.iter().copied().filter(|&s| !forge.pools[s].is_empty()).collect();
+        count!(pool_items, forge.pools.iter().map(Vec::len).sum::<usize>());
+        count!(mutable_slots, forge.mutable_slots.len());
         // Forged copies of the same base item share set membership: only the
         // one that scores best for this order (variant_values) represents
         // the family in set_members, so the search treats "any one of its
@@ -1126,6 +1155,7 @@ impl Forge {
             forge.short_pools[s].extend(extra);
         }
 
+        lap!(t_new, new_short_pools);
         // Sets ranked by what they bring to this order: their members' own
         // value plus the bonus they reach with every member worn.
         // Baseline: the best loose (set-less) item value each slot could hold.
@@ -1154,6 +1184,10 @@ impl Forge {
             .collect();
         ranked.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
         forge.set_rank = ranked.into_iter().map(|(_, st)| st).collect();
+        lap!(t_new, new_set_rank);
+        count!(ranked_sets, forge.set_rank.len());
+        count!(short_pool_items, forge.short_pools.iter().map(Vec::len).sum::<usize>());
+        count!(initial_individuals, island_count * ISLAND_SIZE);
 
         for _ in 0..island_count {
             let pop: Vec<Individual> = (0..ISLAND_SIZE).map(|_| forge.random_individual()).collect();
@@ -1162,7 +1196,10 @@ impl Forge {
             island.best = island.pop[0].score;
             forge.islands.push(island);
         }
+        lap!(t_new, new_population);
         forge.seed_alloys();
+        lap!(t_new, new_alloys);
+        count!(alloy_pool, forge.alloy_pool.len());
         forge.update_hall();
         forge
     }
@@ -1373,7 +1410,9 @@ impl Forge {
                 .collect();
         }
         for &s in &self.free_slots.clone() {
-            self.pools[s] = std::mem::take(&mut pruned[s]);
+            let kept = std::mem::take(&mut pruned[s]);
+            self.dropped[s] = self.pools[s].iter().copied().filter(|i| !kept.contains(i)).collect();
+            self.pools[s] = kept;
         }
     }
 
@@ -1503,13 +1542,18 @@ impl Forge {
     // slot changed (the polish), so a miss adds one item instead of all.
     fn make_from(&self, genes: [i32; NSLOT], rest: Option<(&Worn, usize)>) -> Individual {
         self.evaluations.set(self.evaluations.get() + 1);
+        count!(make);
         // Same genes always score the same: the search keeps revisiting
         // builds (mutations, polish neighbourhoods), so remember them.
         let key = genes.iter().fold(0x51_7C_C1_B7_27_22_0A_95u64, |h, &x| splitmix(h ^ (x as i64 as u64)));
         let cached = self.cache.borrow().get(&key).copied();
         let score = match cached {
-            Some(score) => score,
+            Some(score) => {
+                count!(cache_hit);
+                score
+            }
             None => {
+                count!(cache_miss);
                 let worn = match rest {
                     Some((rest, s)) => {
                         let mut w = *rest;
@@ -1520,9 +1564,10 @@ impl Forge {
                     }
                     None => self.worn(&genes, NSLOT),
                 };
-                let score = self.evaluate_worn(&genes, worn).score;
+                let score = probe!(eval_miss, self.evaluate_worn(&genes, worn).score);
                 let mut cache = self.cache.borrow_mut();
                 if cache.len() >= CACHE_SIZE {
+                    count!(cache_clear);
                     cache.clear();
                 }
                 cache.insert(key, score);
@@ -1933,6 +1978,7 @@ impl Forge {
     }
 
     fn evaluate_worn_as<const D: bool>(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
+        lap_start!(t_eval);
         let Worn { mut pre, sets: set_counts, set_len } = worn;
         let mut max_pieces = 0usize;
         for &(st, n) in &set_counts[..set_len] {
@@ -1994,6 +2040,7 @@ impl Forge {
             final_pct = self.pets[best.1].final_pct;
             pet = Some(best.1);
         }
+        lap!(t_eval, eval_sets_pet);
         // Exo runes first: +1 AP/MP/Range/Summons only where it closes a goal. Which
         // item hosts each one is decided after the transcendence runes, so an
         // exo never takes the only item a valuable rune fits on.
@@ -2068,7 +2115,10 @@ impl Forge {
         let mut rune = [None; NSLOT];
         let mut pro = 0u32;
         let mut pro_left = self.pro_max;
+        lap!(t_eval, eval_exo);
+        count!(alloc_calls);
         let mut alloc = self.allocate::<D>(&pre, extra);
+        lap!(t_eval, eval_alloc);
 
         if FORGEABLE.iter().any(|&s| g[s] >= 0 && !self.locked[s] && (pro_left > 0 || !self.items[g[s] as usize].runes.is_empty())) {
             let mut ch = Self::chars_of(&pre, &alloc);
@@ -2167,6 +2217,7 @@ impl Forge {
                         }
                     }
                 }
+                count!(rune_loop_iters);
                 let Some((s, i, v)) = best else { break };
                 if is_pro {
                     pro |= 1 << s;
@@ -2184,9 +2235,12 @@ impl Forge {
                     memo.damage.reset();
                 }
             }
+            lap!(t_eval, eval_runes);
             if rune.iter().any(|r| r.is_some()) {
+                count!(realloc_calls);
                 alloc = self.allocate::<D>(&pre, extra);
             }
+            lap!(t_eval, eval_realloc);
         }
         if let Some(at) = self.exo_assign(g, hosts, exo_kinds, taken) {
             for (&s, &kind) in at.iter().zip(exo_kinds) {
@@ -2241,6 +2295,19 @@ impl Forge {
         }
 
         let legal = self.valid(g);
+        #[cfg(feature = "profile")]
+        {
+            if !legal {
+                count!(eval_illegal);
+            } else if violation > 0.0 {
+                count!(eval_condition);
+            } else if deficit > 0.0 {
+                count!(eval_deficit);
+            } else {
+                count!(eval_met);
+            }
+        }
+        lap!(t_eval, eval_finish);
         let score = if !legal {
             TIER_ILLEGAL
         } else if violation > 0.0 {
@@ -2366,11 +2433,15 @@ impl Forge {
         let mut next = std::mem::take(&mut self.next_pop);
         next.clear();
         next.extend_from_slice(&self.islands[i].pop[..elite]);
+        lap_start!(t_evo);
         for _ in 0..immigrants {
             next.push(self.random_individual());
         }
+        count!(immigrants, immigrants);
+        lap!(t_evo, evolve_immigrants);
         while next.len() < n {
-            let mut g = self.tournament(i).genes;
+            let parent = self.tournament(i);
+            let mut g = parent.genes;
             let injected = self.rng.chance(SET_MUTATION_RATE) && {
                 let ok = self.inject_set(&mut g);
                 if ok && self.rng.chance(SECOND_SET_RATE) {
@@ -2381,7 +2452,36 @@ impl Forge {
             if !injected {
                 self.point_mutation(&mut g);
             }
-            next.push(self.make(g));
+            lap!(t_evo, evolve_select_mutate);
+            let child = self.make(g);
+            lap!(t_evo, evolve_make);
+            #[cfg(feature = "profile")]
+            {
+                count!(offspring);
+                if child.genes == parent.genes {
+                    count!(offspring_same_genes);
+                }
+                if child.score > parent.score + 1e-9 {
+                    count!(offspring_better);
+                } else if (child.score - parent.score).abs() <= 1e-9 {
+                    count!(offspring_equal);
+                }
+                if injected {
+                    count!(op_set);
+                    if child.score > parent.score + 1e-9 {
+                        count!(op_set_better);
+                    }
+                } else {
+                    count!(op_point);
+                    if child.score > parent.score + 1e-9 {
+                        count!(op_point_better);
+                    }
+                    if g.iter().zip(parent.genes.iter()).any(|(a, b)| *a < 0 && *b >= 0) {
+                        count!(op_point_empty);
+                    }
+                }
+            }
+            next.push(child);
         }
 
         // Duplicates waste the island's diversity: keep the best copy of each
@@ -2390,12 +2490,15 @@ impl Forge {
         let mut kept_hash = None;
         for individual in &mut next {
             if kept_hash == Some(individual.hash) {
+                count!(dedup_replaced);
                 *individual = self.random_individual();
             } else {
                 kept_hash = Some(individual.hash);
             }
         }
+        lap!(t_evo, evolve_dedup);
         next.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
+        lap!(t_evo, evolve_sort);
 
         let island = &mut self.islands[i];
         self.next_pop = std::mem::replace(&mut island.pop, next);
@@ -2434,6 +2537,9 @@ impl Forge {
             island.pop.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
             island.best = island.pop[0].score;
             island.stagnant = 0;
+            count!(restarts);
+            count!(restart_individuals, n);
+            lap!(t_evo, evolve_restart);
         }
     }
 
@@ -2494,14 +2600,18 @@ impl Forge {
 
     /// Runs one generation on every island.
     pub fn run_generation(&mut self) {
+        lap_start!(t_gen);
         self.generation += 1;
         for i in 0..self.islands.len() {
             self.evolve_island(i);
         }
+        lap!(t_gen, generation);
         if self.generation.is_multiple_of(MIGRATION_EVERY) {
             self.migrate();
+            lap!(t_gen, migrate);
         }
         self.update_hall();
+        lap!(t_gen, update_hall);
     }
 
     /// Whether tempered pieces are written back into the population.
@@ -2643,6 +2753,10 @@ impl Forge {
     /// a set drop) and re-polishing it, which escapes the local optima a
     /// single-slot polish cannot. Results also go back into the population.
     pub fn temper(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {
+        probe!(temper, self.temper_inner(budget_ms, now))
+    }
+
+    fn temper_inner(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {
         let deadline = now() + budget_ms;
         let mut found: Vec<Individual> = Vec::new();
         let starts = self.hall.clone();
@@ -2729,6 +2843,55 @@ impl Forge {
         self.merge_into_hall(found);
     }
 
+    /// Final pass, after the last tempering: on every build in the hall, a
+    /// piece with maluses on stats the order does not score (a trophy's
+    /// -30 Dodge and Lock, a Prysmaradite's malus) gives way to a cleaner
+    /// one whenever the build then scores at least as much. The search is
+    /// untouched and no score goes down: it only settles ties the search
+    /// left to chance (fewer maluses, then more free stats).
+    pub fn tidy(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {
+        let deadline = now() + budget_ms;
+        let mut hall = self.hall.clone();
+        for ind in hall.iter_mut() {
+            let mut current = *ind;
+            let mut changed = true;
+            while changed && now() <= deadline {
+                changed = false;
+                for &s in &self.free_slots {
+                    let worn = current.genes[s];
+                    if worn < 0 || self.tidy[worn as usize].0 <= 0.0 || now() > deadline {
+                        continue;
+                    }
+                    let rest = self.worn(&current.genes, s);
+                    let mut best = current;
+                    for &item in self.pools[s].iter().chain(self.dropped[s].iter()) {
+                        if !tidier(self.tidy[item as usize], self.tidy[best.genes[s] as usize]) {
+                            continue;
+                        }
+                        let mut g = current.genes;
+                        g[s] = item;
+                        if !self.valid(&g) {
+                            continue;
+                        }
+                        let cand = self.make_from(g, Some((&rest, s)));
+                        if cand.score >= best.score {
+                            best = cand;
+                        }
+                    }
+                    if best.hash != current.hash {
+                        current = best;
+                        changed = true;
+                    }
+                }
+            }
+            *ind = current;
+        }
+        hall.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
+        let mut seen = HashSet::new();
+        hall.retain(|ind| seen.insert(ind.hash));
+        self.hall = hall;
+    }
+
     /// Scores a given build exactly as the search would (points, exos and
     /// runes re-decided), and lists the items the search could never pick
     /// because they are missing from that slot's candidate pool.
@@ -2752,7 +2915,7 @@ impl Forge {
     }
 
     pub fn results(&self) -> Vec<BuildResult> {
-        self.hall.iter().map(|ind| self.to_result(&ind.genes)).collect()
+        probe!(results, self.hall.iter().map(|ind| self.to_result(&ind.genes)).collect())
     }
 
     pub fn report(&self) -> ForgeReport {
@@ -2811,7 +2974,7 @@ impl Forge {
 
     fn to_result(&self, g: &[i32; NSLOT]) -> BuildResult {
         let g = &self.arrange(g);
-        let ev = self.evaluate_best_exos(g);
+        let ev = probe!(results_exos, self.evaluate_best_exos(g));
         let mut items = Vec::new();
         let mut exo = HashMap::new();
         let mut runes = HashMap::new();
@@ -2854,7 +3017,7 @@ impl Forge {
             chance: ev.alloc[4],
             agility: ev.alloc[5],
         };
-        let mut result_sets = self.set_data.clone();
+        let mut result_sets = probe!(results_sets_clone, self.set_data.clone());
         let worn = self.worn(g, NSLOT);
         for &(st, n) in &worn.sets[..worn.set_len] {
             if n < 2 {
@@ -2881,14 +3044,14 @@ impl Forge {
                 }
             }
         }
-        let mut stats = compute_stats(&BuildInput {
+        let mut stats = probe!(results_compute_stats, compute_stats(&BuildInput {
             level: self.level,
             allocated: allocated.clone(),
             scrolled: self.scrolled.clone(),
             items,
             sets: &result_sets,
             rune_effects,
-        });
+        }));
         if self.item_stat_caps {
             let caps = self.eval_caps.get();
             stats.ap = stats.ap_raw.min(caps[0]);
@@ -3599,6 +3762,37 @@ mod tests {
         cfg.banned_items = vec![1];
         let mut f = Forge::new(cfg, items, vec![], base(1), 6);
         assert!(run(&mut f, 5).iter().all(|r| r.equipped.get("hat") != Some(&1)));
+    }
+
+    // Two pieces equal on everything the order scores: after the final tidy
+    // pass the one without maluses on ignored stats is worn, listed first or
+    // not, with and without catalog pruning, at the same score.
+    #[test]
+    fn tidy_prefers_the_piece_without_maluses() {
+        for prune in [true, false] {
+            let items = vec![
+                item(1, "hat", None, vec![effect("Vitality", 100), effect("Lock", -30), effect("Dodge", -30)]),
+                item(2, "hat", None, vec![effect("Vitality", 100)]),
+                item(3, "cape", None, vec![effect("Vitality", 50), effect("Initiative", -300)]),
+            ];
+            let mut cfg = config(vec![cond("vitality", 0, 1)], &["hat", "cape"]);
+            cfg.prune = prune;
+            let mut f = Forge::new(cfg, items, vec![], base(1), 6);
+            f.hall.clear();
+            f.merge_into_hall(vec![f.make({
+                let mut g = f.fixed;
+                g[ALL_SLOTS.iter().position(|&s| s == "hat").unwrap()] = 0;
+                g[ALL_SLOTS.iter().position(|&s| s == "cape").unwrap()] = 2;
+                g
+            })]);
+            let before = f.best_score();
+            f.tidy(1000.0, &ticking());
+            let best = &f.results()[0];
+            f.verify(best).unwrap();
+            assert_eq!(best.equipped.get("hat"), Some(&2), "prune {prune}");
+            assert_eq!(best.equipped.get("cape"), Some(&3), "no cleaner cape: kept");
+            assert!(f.best_score() >= before);
+        }
     }
 
     #[test]

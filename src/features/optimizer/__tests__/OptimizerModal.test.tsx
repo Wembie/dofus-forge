@@ -410,11 +410,12 @@ describe('OptimizerModal result pieces', () => {
 
   /** Starts a forge and has its worker report one result wearing both pieces. */
   function forgeResult(lockedHat: boolean) {
-    const workers: { onmessage: ((e: MessageEvent) => void) | null }[] = []
+    const workers: { onmessage: ((e: MessageEvent) => void) | null; sent: { type: string }[] }[] = []
     class FakeWorker {
       onmessage: ((event: MessageEvent) => void) | null = null
+      sent: { type: string }[] = []
       constructor() { workers.push(this) }
-      postMessage() {}
+      postMessage(msg: { type: string }) { this.sent.push(msg) }
       terminate() {}
     }
     vi.stubGlobal('Worker', FakeWorker)
@@ -431,6 +432,7 @@ describe('OptimizerModal result pieces', () => {
     act(() => {
       workers.forEach(w => w.onmessage?.({ data: { type: 'report', report: { generation: 1, evaluations: 1, bestScore: 10, results: [result] } } } as MessageEvent))
     })
+    return workers
   }
   /** Hovers each piece of the first result until the tooltip names the item. */
   const piece = (name: string) => {
@@ -460,6 +462,35 @@ describe('OptimizerModal result pieces', () => {
     piece('Kept Hat')
     const lines = [...document.body.querySelectorAll('.item-card .is-runes li')].map(li => li.textContent)
     expect(lines).toEqual(['+30stat_vitality'])
+  })
+
+  it('relights the running search when a piece on the anvil is pinned', async () => {
+    const workers = forgeResult(false)
+    const first = workers.length
+    fireEvent.click(piece('Forged Amulet'))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(workers.length).toBe(first * 2) // a fresh team, lit once for the click
+    const init = workers[first].sent.find(m => m.type === 'init') as unknown as { config: { requiredItems: number[] }; seedBuilds: unknown[] }
+    expect(init.config.requiredItems).toEqual([AMULET.ankama_id])
+    expect(init.seedBuilds).toEqual([{ amulet: AMULET.ankama_id, hat: HAT.ankama_id }]) // from what it had found
+    expect(screen.getByText(/fg_log_repicked/)).toBeTruthy()
+    expect(document.querySelector('.fg-result')).not.toBeNull() // the anvil keeps the build meanwhile
+  })
+
+  it('pins and vetoes a piece on the anvil while the search runs', () => {
+    forgeResult(true)
+    expect(screen.getByText('fg_anvil_picks_hint')).toBeTruthy()
+    const amulet = piece('Forged Amulet')
+    expect(amulet.tagName).toBe('BUTTON')
+    expect(piece('Kept Hat').tagName).toBe('SPAN') // a kept slot is not the search's to pick
+    fireEvent.click(amulet)
+    expect(amulet.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(amulet)
+    expect(amulet.getAttribute('aria-pressed')).toBe('false')
+    expect(fireEvent.contextMenu(amulet)).toBe(false)
+    expect(amulet.classList.contains('is-banned')).toBe(true)
+    fireEvent.contextMenu(amulet)
+    expect(amulet.classList.contains('is-banned')).toBe(false)
   })
 })
 

@@ -153,6 +153,21 @@ function BuilderContent() {
   // Workshop keys: F The Forger, H spells, S combat simulation, 1–6 a Dofus slot.
   const hasClassRef = useRef(false)
   hasClassRef.current = hasClass
+  // ?spells=1 (the damage guide's calculator link) opens the spell panel on
+  // arrival, once; with no class picked yet, it opens as soon as one is.
+  const pendingSpells = useRef(false)
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('spells')) return
+    pendingSpells.current = true
+    url.searchParams.delete('spells')
+    window.history.replaceState(window.history.state, '', url)
+  }, [])
+  useEffect(() => {
+    if (!pendingSpells.current || !hasClass) return
+    pendingSpells.current = false
+    setShowSpells(true)
+  }, [hasClass])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (keysBusy(e)) return

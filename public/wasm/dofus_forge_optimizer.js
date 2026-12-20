@@ -26,6 +26,20 @@ export class WasmForge {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
+     * The last tempering, then the tidy pass on what it found (pieces with
+     * maluses on stats the order ignores give way to cleaner ones at the
+     * same score or better), then the final report.
+     * @param {number} temper_ms
+     * @returns {any}
+     */
+    finish(temper_ms) {
+        const ret = wasm.wasmforge_finish(this.__wbg_ptr, temper_ms);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
      * @param {any} builds
      */
     inject(builds) {

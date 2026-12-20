@@ -1,3 +1,5 @@
+#[macro_use]
+pub mod probe;
 pub mod characteristics;
 pub mod optimizer_types;
 pub mod damage;
@@ -72,6 +74,15 @@ impl WasmForge {
     /// Final local polish of the best builds, then the final report.
     pub fn temper(&mut self, budget_ms: f64) -> Result<JsValue, JsValue> {
         self.inner.temper(budget_ms, &js_sys::Date::now);
+        to_js(&self.inner.report())
+    }
+
+    /// The last tempering, then the tidy pass on what it found (pieces with
+    /// maluses on stats the order ignores give way to cleaner ones at the
+    /// same score or better), then the final report.
+    pub fn finish(&mut self, temper_ms: f64) -> Result<JsValue, JsValue> {
+        self.inner.temper(temper_ms, &js_sys::Date::now);
+        self.inner.tidy(forge::TIDY_MS, &js_sys::Date::now);
         to_js(&self.inner.report())
     }
 
