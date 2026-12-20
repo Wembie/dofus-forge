@@ -2679,13 +2679,12 @@
   "fg_log_pet_bonuses_one": "Will try {{count}} pet bonus on every piece wearing a pet or petsmount.",
   "fg_log_pet_bonuses_other": "Will try {{count}} pet bonuses on every piece wearing a pet or petsmount.",
   "fg_log_preparing_dracorunes": "Preparing every piece the Dracorunes can forge…",
-
   "fg_log_dracorunes_ready": "{{n}} Dracorune pieces ready",
-
+  "fg_log_engine_starting": "Starting the engine on every thread…",
+  "fg_log_worker_lost": "One engine thread stopped: the forge goes on with {{n}}",
+  "fg_engine_stopped": "The engine stopped before finding a piece. Try again, or with fewer threads under Custom.",
   "fg_stage_dracorunes": "Preparing the Dracorunes… {{pct}}%",
-
   "fg_prep_dracorunes": "Dracorune preparation",
-
   "fg_prep_dracorunes_hint": "Forging this same order again skips this step.",
   "fg_pet_bonus_badge": "{{name}} bonus",
   "fg_passive_combat_hint": "You can adjust all configurable combat passives. The search compares the order’s stat goals; final damage and vulnerability apply in the planner when you load the build.",
@@ -3230,5 +3229,16 @@
   "runesguide_faq_6_q": "Can I magesmith an item after a Dracorune?",
   "runesguide_faq_6_a": "No. A Dracorune is final and blocks any later magesmithy on the item, so add its runes before.",
   "runesguide_faq_7_q": "What does the Ebony Dracorune do?",
-  "runesguide_faq_7_a": "It turns the item's elemental characteristics into Power and its elemental damage into Damage, at 70% of the highest line."
+  "runesguide_faq_7_a": "It turns the item's elemental characteristics into Power and its elemental damage into Damage, at 70% of the highest line.",
+  "optimizer_history_title": "Search progress",
+  "optimizer_history_hint": "The line shows the best build’s score. Green dots mark goals reached.",
+  "optimizer_history_all_met": "All met",
+  "optimizer_history_gain": "+{{value}} since the start",
+  "optimizer_history_seconds": "{{value}} s",
+  "optimizer_history_waiting": "Waiting for the first build…",
+  "optimizer_history_point": "{{score}} points · {{time}}",
+  "optimizer_history_explore": "Explore score history",
+  "optimizer_history_keyboard": "Use the arrow keys to explore improvements, Home and End to jump to either end, and Escape to return to live.",
+  "optimizer_history_curve": "Best build",
+  "optimizer_history_milestone": "Goal reached"
 }

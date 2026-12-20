@@ -114,3 +114,18 @@ describe('optimizer worker', () => {
     delete (globalThis as Record<string, unknown>).__forgeCalls
   })
 })
+
+describe('optimizer worker startup', () => {
+  it('starts loading the engine as soon as it exists, before any order arrives', async () => {
+    const engine = ENGINE.replace('export default () => globalThis.__forgeGate;', 'export default () => { globalThis.__forgeLoads = (globalThis.__forgeLoads ?? 0) + 1; return globalThis.__forgeGate; };')
+    ;(globalThis as Record<string, unknown>).__forgeGate = Promise.resolve()
+    const fake: FakeSelf = { postMessage: vi.fn(), location: { origin: `data:text/javascript,${encodeURIComponent(engine)}` }, onmessage: null }
+    vi.stubGlobal('self', fake)
+    await import('../optimizer.worker.ts')
+    await vi.waitFor(() => expect((globalThis as Record<string, unknown>).__forgeLoads).toBe(1))
+    fake.onmessage!({ data: { type: 'init', config: {}, items: [], sets: [], base: {}, seed: 1 } })
+    await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledWith({ type: 'ready' }))
+    expect((globalThis as Record<string, unknown>).__forgeLoads).toBe(1)
+    delete (globalThis as Record<string, unknown>).__forgeLoads
+  })
+})

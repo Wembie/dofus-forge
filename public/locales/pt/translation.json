@@ -2679,13 +2679,12 @@
   "fg_log_pet_bonuses_one": "Vai testar {{count}} bônus de mascote em cada peça com mascote ou montaria-mascote.",
   "fg_log_pet_bonuses_other": "Vai testar {{count}} bônus de mascote em cada peça com mascote ou montaria-mascote.",
   "fg_log_preparing_dracorunes": "Preparando cada peça que as Dracorunas podem forjar…",
-
   "fg_log_dracorunes_ready": "{{n}} peças com Dracorunas prontas",
-
+  "fg_log_engine_starting": "Ligando o motor em cada thread…",
+  "fg_log_worker_lost": "Uma thread do motor parou: a forja continua com {{n}}",
+  "fg_engine_stopped": "O motor parou antes de encontrar uma peça. Tente de novo, ou com menos threads em Personalizada.",
   "fg_stage_dracorunes": "Preparando as Dracorunas… {{pct}}%",
-
   "fg_prep_dracorunes": "Preparação das Dracorunas",
-
   "fg_prep_dracorunes_hint": "Forjar este mesmo pedido de novo pula esta etapa.",
   "fg_pet_bonus_badge": "bônus {{name}}",
   "fg_passive_combat_hint": "Você pode ajustar todas as passivas de combate configuráveis. A busca compara as metas de características; danos finais e vulnerabilidade são aplicados no planejador ao carregar a build.",
@@ -3230,5 +3229,16 @@
   "runesguide_faq_6_q": "Posso forjamagiar um item depois de uma Dracoruna?",
   "runesguide_faq_6_a": "Não. A Dracoruna é definitiva e bloqueia qualquer forjamagia posterior do item, então coloque as runas antes.",
   "runesguide_faq_7_q": "O que faz a Dracoruna de ébano?",
-  "runesguide_faq_7_a": "Troca as características elementais do item por Potência e os danos elementais por Danos, a 70 % da linha mais alta."
+  "runesguide_faq_7_a": "Troca as características elementais do item por Potência e os danos elementais por Danos, a 70 % da linha mais alta.",
+  "optimizer_history_title": "Evolução da busca",
+  "optimizer_history_hint": "A linha mostra a pontuação do melhor conjunto. Os pontos verdes indicam objetivos alcançados.",
+  "optimizer_history_all_met": "Tudo cumprido",
+  "optimizer_history_gain": "+{{value}} desde o início",
+  "optimizer_history_seconds": "{{value}} s",
+  "optimizer_history_waiting": "Aguardando o primeiro conjunto…",
+  "optimizer_history_point": "{{score}} pontos · {{time}}",
+  "optimizer_history_explore": "Explorar a evolução da pontuação",
+  "optimizer_history_keyboard": "Use as setas para consultar cada melhoria, Home e End para ir aos extremos e Escape para voltar ao vivo.",
+  "optimizer_history_curve": "Melhor conjunto",
+  "optimizer_history_milestone": "Objetivo alcançado"
 }

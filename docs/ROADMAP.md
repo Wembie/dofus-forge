@@ -7,9 +7,21 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Forjadora: brasero, calor y templado** (0.4.57, 2026-12-20) — pequeño brasero lateral con tres llamas de ritmos distintos y carbón, dos ondas de aire caliente y enfriamiento visible del metal al templar. El martillo y las chispas paran, el brasero sigue encendido y tres trazos de vapor aparecen una sola vez; el metal queda gris. Transición completa en menos de 1,1 s para caber en Rápida, sin retrasar resultados; movimiento reducido respetado, prueba de enfriamiento/vapor ampliada y comprobación móvil con una forja real.
+
+- [x] **Forjadora: ambiente y respuesta del metal** (0.4.57, 2026-12-20) — nueve chispas con pequeñas esquirlas y trazos, cuatro extra cuando se encuentra una mejora, brasas ascendentes suaves y reacción breve de la pieza y del borde del yunque al impacto. Las partículas salen de los extremos de la cara del martillo y quedan ocultas detrás de este, sin añadir temporizadores. Se mantiene la parada al templar, el movimiento reducido y la comprobación de contacto en navegador; prueba ampliada para la reacción térmica y las chispas de mejora.
+
+- [x] **Forjadora: golpes coherentes sobre el diseño actual** (0.4.57, 2026-12-20) — mismo yunque y martillo, con arco de subida corregido, bajada acelerada, contacto sin atravesar la pieza y rebote corto. Chispas en coordenadas SVG y en el mismo ciclo; las mejoras se reservan para el golpe siguiente y el calor ya no reinicia temporizadores. Yunque rígido, sin humo oculto ni pulso independiente, parada al templar y movimiento reducido. Prueba de navegador de 11 posiciones en escritorio/tableta, contacto comprobado dentro de la forjadora móvil y regresiones para mejoras entre golpes.
+
+- [x] **Rostro 12: 19 clases, masculino y femenino** (0.4.57, 2026-12-19) — 38 retratos con rostro/peinado real del cliente 3.8.4.9 y traje habitual, tinta y acuarela, poses propias y originales/prompts archivados. Galería en 476/658, 182 pendientes; Belíade conserva sus diez rostros. Primeras generaciones y observaciones individuales para elección del usuario, sin retoques automáticos tras su última instrucción; primera Aniripsa seleccionada. Selector, Novedades, zoom y catálogo SQL aditivo actualizados; los 438 retratos y 88 banners anteriores permanecen intactos. [Arte y seguimiento](brand/profile-avatars/README.md). Cinco retoques femeninos pedidos por el usuario integrados (Steamer, Osamodas, Pandawa, Sacrógrito y Xelor), con primeros originales e intentos descartados archivados; Osamodas usa el segundo agarre compacto.
+
+- [x] **Forjadora: evolución de la búsqueda** (0.4.57, 2026-12-19) — gráfica rediseñada bajo el yunque y los controles, con línea sólida, escalones que muestran mejoras reales y mesetas, ganancia desde el primer equipo, hitos de objetivos y consulta con puntero o teclado. Presentación sobria con la tipografía del sitio, sin degradados, brillos, animaciones ni tarjetas anidadas; estado inicial, puntuaciones negativas, móvil, ambos temas y cuatro idiomas; historial acotado conservando el primer equipo.
+
 - [x] **Rostro 11 y veinte escenarios** (0.4.54, 2026-12-17) — 38 primeras generaciones de 19 clases, hombre y mujer, con modelos del cliente 3.8.4.9; Belíade conserva sus diez rostros. Veinte banners nuevos, 88 en total, con nombres en cuatro idiomas y filtros actualizados. Nueve retratos corregidos tras reinspección anatómica y de fidelidad, incluidos los cuatro detalles posteriores señalados por el usuario; originales, prompts exactos, intentos y observaciones anteriores archivados. Los defectos confirmados se corrigen antes de activar la imagen. Inventario actualizado sin sustituir modelos históricos: 438/658 rostros, 220 pendientes y 76 trajes alternativos reservados para después. [Retratos](brand/profile-avatars/README.md) · [Escenarios](brand/profile-banners/README.md).
 
 - [x] **M192 — La Forjadora arranca antes con Dracorunas** (0.4.53, 2026-12-17) — la preparación del catálogo de Dracorunas es ~4,3× más rápida con el mismo resultado (70 encargos del bench idénticos, 301 s → 70 s en total), la hace un solo worker y los demás parten de su copia JSON, se reusa al forjar el mismo encargo otra vez y la barra muestra su avance. Ver M192 en Pendientes para lo que sigue.
+- [x] **M193 bloque 5 (parte) — La Forjadora más firme en móvil** (0.4.57, 2026-12-20) — cada worker carga el motor desde que se crea, el tope de tiempo cuenta solo la búsqueda, la pantalla se redibuja como mucho 4 veces por segundo y un worker caído ya no tira ni cuelga la forja (sigue con los demás y conserva lo encontrado). El catálogo como texto a Rust se probó y descartó por memoria. Ver M193 en Pendientes.
+- [x] **Forjadora: fijar y vetar desde los resultados** (0.4.57, 2026-12-19) — pedido del usuario: los íconos de cada resultado funcionan como las piezas que llevas puestas en el encargo. Clic fija la pieza para la próxima búsqueda, clic derecho la veta, otro clic lo deshace; la vetada queda atenuada con su marca. Las ranuras conservadas no cambian.
 - [x] **M192 — El motor reserva su memoria de una vez** (0.4.56, 2026-12-18) — crear el motor en un worker nuevo era lo más lento del arranque: su memoria crecía de a poco mientras leía el catálogo y el navegador la copiaba entera en cada crecimiento. Ahora el worker la reserva antes, según el tamaño del catálogo: con pro exo, de 9,5 s a 0,5 s en PC; el resto, ~1/3 más rápido. El motor queda idéntico (mismos resultados con la misma semilla).
 
 - [x] **Divinidades y poderes: 20 alternativas y revisión de marcos** (0.4.52, 2026-12-15) — completados los retratos de Forjalanza y Bellaphone desde sus referencias extraídas del juego, con un banner propio para cada una. Veinte marcos SVG revisados sobre sus propios retratos: nueve motivos ajustados, ocho conservados y tres nuevos, con 140 mediciones de centrado/tamaño. Primeras generaciones, correcciones, referencias y prompts conservados. Selección actual aplicada a las rutas principales del evento en `dev`, conservando los recibos. [Arte y seguimiento](brand/event-cosmetics/choose-your-main/alternatives-v2/README.md) · [Marcos](brand/event-cosmetics/choose-your-main/alternatives-v2/frames/README.md).
@@ -727,6 +739,51 @@ Pedido del usuario (2026-12-17). Con Dracorunas, La Forjadora se quedaba quieta 
 - [ ] **Modo daño**: la relevancia solo mira las stats con mínimo (PA, PM, alcance, vida), así que no ofrece runas de transcendencia de característica o daño elemental en las variantes. Corregirlo encarece esa expansión (dmg aire 1,8 → 7,8 s antes del punto 1); va con el bench.
 - [ ] **Expansión en el motor Rust**: lo más rápido y sin pasar 20–40 MB de JSON al motor; trabajo grande, en `forge-next` o en su propia versión.
 
+#### M193 — Barrido total de La Forjadora: qué falta para mejorarla entera
+
+Pedido del usuario (2026-12-19): revisar toda La Forjadora (motor, reglas del juego, app y rendimiento) y anotar lo que realmente falta. Todo dentro de las reglas del juego: nada inventa runas, exos ni conversiones; lo no confirmado (convertir el golpe neutral del arma a un elemento) no se hace sin prueba. Cada cambio del motor pasa por el bench (rescore + confirmación con 6 semillas) y la regla «nunca baja».
+
+**Hallazgos medidos que motivan el plan**
+
+- **Modo daño = modo stats en órdenes imposibles.** La puntuación va por niveles (`forge.rs:2243-2252`): mientras falte un mínimo, la calidad es solo −(lo que falta, por ley); el daño (y el sobrante en modo stats) no cuenta. La orden Cra del jugador (`player-cra-str-crit-res`, 7 de 13 mínimos) da −592 y el mismo set en los dos modos.
+- **La búsqueda se estanca, no le falta tiempo.** Esa orden con presupuesto tipo Maestra (8 workers, 1 500 generaciones, templado 6 s): −592 desde la generación 50–150 hasta la 1 500 en las 3 semillas; solo una llega a −562 (lo que sacó el jugador en Maestra), y solo en el templado final.
+- 7 de las 78 órdenes del bench terminan sin cumplir todos los mínimos. En PvP y resistencias el resultado varía 3–11 % entre semillas. Las mejores builds de modo daño llevan 0–1 piezas con Dracoruna, contra 4–8 en modo stats.
+- El bench imprime la Fuerza sola; el motor y la app cuentan Fuerza + Potencia (en la orden Cra: 1 674 de 1 700, no 1 408).
+
+**1. Legalidad (primero)**
+- [ ] **Condiciones de equipo sin stats de combate.** La pasiva se suma al objeto (`forge.rs:866`) y el bonus de mascota a `pre` antes de comprobar condiciones (`forge.rs:2200-2215`): la Fuerza de combate puede desbloquear un objeto que en el juego no se puede equipar, y «PA < 12» puede fallar sin razón. Confirmar primero la regla del juego.
+- [ ] **Condiciones O/Y.** `scripts/lib/normalize.ts:71-78` descarta la relación y todo se lee como Y; 76 objetos tienen 2 o más condiciones de característica. Si alguna es O, se rechazan builds legales.
+- [ ] **Test de paridad Forjadora ↔ planificador.** Ningún test pasa la misma build por `compute_stats` (Rust) y `computeStats` (TS). Ya difieren: piezas de set (TS cuenta distintas, `stats.ts:80-89`; Rust todas, `stats.rs:141-147`), la línea de ataque 278 «curas neutrales» (`stat_map.rs:42-51` vs `statMap.ts:22`) y el respaldo por nombre de robo.
+
+**2. Órdenes imposibles**
+- [ ] **Ordenar por mínimos cumplidos primero** y desempatar por sobrante (o daño en modo daño); el salón (top 10) guarda builds empatadas en vez de una por puntuación (`forge.rs:2485`), así el pulido final parte de más. Confirmar en las 7 órdenes imposibles del bench y en las dos del jugador.
+- [ ] **Pantalla:** cuánto falta en cada mínimo, cuánto pesa en la calidad, cuál conviene bajar (botón «relajar este»), y distinguir orden contradictoria (mínimo sobre un tope estricto) de búsqueda corta. En modo daño, una calidad negativa sale hoy bajo «Daño medio».
+
+**3. Modo daño**
+- [ ] **Runas de daño en las Dracorunas** (ver M192 «Modo daño»): `dracoCatalog.ts:91-101` solo mira `config.stats`; `forge.rs:842` filtra `overrides` sin `damage_mask` (los objetos normales usan `scored()`, `forge.rs:733`); la variante que representa a una pieza de set se elige sin contar daño (`forge.rs:1064`).
+- [ ] **Daño final % y vulnerabilidad** de Dofus y objetos, hoy descartados a propósito (`forgePassives.ts:15-26`, 22 + 4 entradas): el Turquesa, el Carmesí y el Vulbis quedan subvalorados, y los objetos Pryssure suman +1 a +3 PA sin su −10/−35/−50 % de daño final.
+- [ ] **Hechizos de varios elementos**: `forgeDamage.ts:86` descarta `element === 'mixed'` (18 hechizos: Hipermago, Ecaflip, Bumerán, Toque…); sus líneas ya traen el elemento concreto.
+- [ ] **Golpe de arma** (coste PA, crítico y bonus crítico del arma, % daño de arma, cuerpo a cuerpo/distancia) y **elegir qué maximizar** (hechizos, arma o ambos; cuerpo a cuerpo/distancia). Los datos ya están (782 armas).
+- [ ] Peso por hechizo (coste PA, lanzamientos por turno) en vez de un lanzamiento de cada uno; venenos/daño diferido hoy solo se muestran (`forgeDamage.ts:108-123`).
+
+**4. Búsqueda (calidad)**
+- [ ] **Movimientos de dos piezas** (los dos anillos, dos piezas del mismo set) en el pulido, que hoy cambia una ranura a la vez (`forge.rs:2606`; cambiar de familia de set depende de saltos aleatorios y 30 cambios de set completo, `forge.rs:2671`).
+- [ ] **Sesgar los cambios aleatorios hacia los mejores candidatos** en vez de sacar uniforme de pools de ~21 000 con Dracorunas (`forge.rs:2351`). No quitar candidatos: la poda de copias ya falló (M192).
+- [ ] **Recolocar runas y exos** después de colocarlos (hoy una sola pasada, `forge.rs:2079-2186`; las combinaciones de exos solo se prueban en la build entregada, `forge.rs:2789`).
+
+**5. Rapidez y móvil**
+- [x] **El reloj arranca con el motor listo** (0.4.57). Ya se reiniciaba al estar listos todos los workers; faltaba que el tope no se revisara durante la preparación (con Dracorunas en móvil podía templar antes de buscar). Ahora el tope cuenta solo la búsqueda y el registro dice «Encendiendo el motor en cada hilo…» mientras se crean los motores. Pendiente: el texto de la barra (sigue en «Dracorunas 100 %» hasta que arranca), en `OptimizerModal.tsx`.
+- [x] **Workers en paralelo** (0.4.57). Cada worker empieza a cargar el motor al crearse y el 0 expande sin esperarlo. Medido: cargar y compilar el WASM son ~44 ms en PC (más en móvil y en la primera visita), que ahora se solapan con la preparación.
+- [ ] **Mínimo de generaciones** en dispositivos lentos: la parada es por reloj con 96 islas fijas (`useForge.ts:391-398`, 463); entre la generación 150 y 300 aún hay mejoras de hasta 4 % (y −870 → −640 en `player-str-crit-res`).
+- [x] **Pantalla ~4 actualizaciones/s** (0.4.57). Los informes se guardan al llegar (y la migración sigue igual) pero la pantalla se redibuja como mucho cada 250 ms, siempre con el último.
+- [x] **Un worker caído no tira ni cuelga la forja** (0.4.57). `onerror`/`onmessageerror` y los errores del worker lo dan por perdido: la forja sigue con los demás (migración, templado y arranque cuentan solo los vivos) y conserva lo que encontró. Si no queda ninguno, muestra lo encontrado; sin nada, un mensaje según la causa. Si cae el que prepara las Dracorunas antes de terminar, se detiene.
+- [ ] ~~**Catálogo a Rust como texto**~~ — probado y descartado (2026-12-20): `from_json` (bytes UTF-8 con `serde_json`) daba resultados idénticos y creaba el motor 30–40 % más rápido sin `JSON.parse`, pero la memoria del WASM (que no se devuelve) quedaba 20–42 MB más alta por worker (pro exo 117 → 159 MB, con reserva de 3,2× el JSON): +90–170 MB fijos con 4 workers en un iPhone. Pasado como texto, wasm-bindgen reservaba el triple al ver un acento (242 MB). Choca con «nada empeora».
+- [ ] Workers según la memoria del dispositivo; confirmar antes de cerrar con Escape/Atrás durante la forja (hoy pierde resultados y la caché de Dracorunas).
+
+**Menores:** comparar el resultado con el equipo actual en modo stats; tooltip de piezas accesible con teclado; mezcla de voseo y tú en español; algunos textos fr/pt iguales al inglés; tope de 3 exos; sin escalado de objetos por nivel.
+
+Orden recomendado: 5 (barato, quita cuelgues) → runas de daño en Dracorunas → 2 → 1 (tras confirmar reglas) → 4 → resto de 3.
+
 ### Social / Supabase — usar el resto de las tablas ya existentes
 Orden recomendado (impacto/esfuerzo, de mayor a menor). M50-M52 ya hechos — ver Completados.
 
@@ -788,7 +845,7 @@ Hallazgos concretos de una segunda pasada sobre el resto del código, mismo esti
 
  - [] agregar un atajo en la parte de cuando selecciona los items... algo para equipar todo el set de una, como shift + cllick iZQUIERDO O ALGO ASi, no se pensarle bien
 
-- [ ] **Continuar los rostros y peinados de los avatares** — 220 de los 658 rostros inventariados siguen pendientes, siempre con el traje habitual, conservando la técnica y creando poses propias. Belíade completó sus diez rostros en ambos sexos. Las demás clases continúan desde el rostro 12; los 76 trajes alternativos quedan para después. Tachar modelos verificados en [el seguimiento](brand/profile-avatars/PROGRESS.md).
+- [ ] **Continuar los rostros y peinados de los avatares** — 182 de los 658 rostros inventariados siguen pendientes, siempre con el traje habitual, conservando la técnica y creando poses propias. Belíade completó sus diez rostros en ambos sexos. Las demás clases continúan desde el rostro 13; los 76 trajes alternativos quedan para después. Tachar modelos verificados en [el seguimiento](brand/profile-avatars/PROGRESS.md).
 
 - [ ] **Trajes alternativos de los avatares, después de los rostros** — 76 trajes alternativos mapeados con sus ids y texturas; reservar su producción hasta terminar la prioridad de rostros/peinados.
 

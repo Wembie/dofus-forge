@@ -9,6 +9,17 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.57', date: '2026-12-19', notes: [
+    'The forge now has a small burning brazier and faint rising heat waves. Tempering stops the hammer, releases a short one-off puff of steam and cools the piece from orange to steel grey while the brazier stays lit. The transition finishes within the quick run and respects reduced motion',
+    'The forge feels more alive: impact sparks now mix small chips and short trails, with extra sparks when a better build is found. Three faint embers rise from the hot piece, which briefly brightens and reflects warm light on the anvil at each strike. All effects respect tempering and reduced motion',
+    'The existing Forger animation now lifts the hammer slowly, accelerates the downward strike and adds a short rebound, with exact contact against the piece. Sparks share its timeline and start at the impact point, so changing heat or finding a better build no longer throws them out of sync. The anvil stays rigid; hammer strikes stop while tempering and all effects respect reduced motion',
+    "Refined the twelfth-face female Steamer, Osamodas, Pandawa, Sacrier and Xelor hand details on request. The revised Osamodas uses a compact feather grip; first originals, rejected variants and exact edit prompts remain archived",
+    "Thirty-eight new profile portraits add the twelfth in-game face for 19 classes, male and female, bringing the gallery to 476. Bellaphone keeps its ten available faces; New highlights the twelfth-face collection. Earlier portraits, banners and saved choices are preserved",
+    "Portrait originals, exact prompts and individual enlarged/circular review observations are retained for your selection. The first twelfth-face female Eniripsa remains selected as requested; further edits are made only when requested",
+    'The Forger has a new score chart beneath the furnace: a solid step line, gain since the first build, goal milestones, and pointer or keyboard exploration. The chart follows elapsed time through plateaus, handles negative scores and adapts to mobile and both themes, using the existing typography without decorative cards, gradients or effects',
+    'The pieces of each Forger result now work like your worn pieces in the order: click one to pin it for the next search, right click to veto it, and click again to undo. A vetoed piece is greyed out with the veto mark',
+    'The Forger is sturdier and starts sooner on phones: every engine thread starts loading while the Dracorunes are prepared instead of after, the time limit counts only the search (no longer the preparation), the page redraws the search four times a second instead of on every report, and a thread that stops (a phone closing it for memory, a failed engine) no longer stops or freezes the whole forge: the others go on and what it found is kept',
+  ] },
   { version: '0.4.56', date: '2026-12-18', notes: [
     'The Forger starts much sooner: its engine now reserves the memory it needs in one go instead of growing it bit by bit while it reads the item catalog, which could copy that memory over and over. With Dracorunes and pro exos the engine took 9.5 s to build on a PC and now takes 0.5 s; other orders start about a third sooner. The builds found are exactly the same',
   ] },

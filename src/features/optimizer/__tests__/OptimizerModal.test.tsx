@@ -761,3 +761,89 @@ describe('OptimizerModal smith scale', () => {
     expect(within(scale).getAllByRole('listitem')).toHaveLength(10)
   })
 })
+
+describe('OptimizerModal workers that stop', () => {
+  afterEach(() => vi.useRealTimers())
+  type Msg = { type: string; [k: string]: unknown }
+  const workers: { onmessage: ((e: MessageEvent) => void) | null; onerror: ((e: unknown) => void) | null; messages: Msg[] }[] = []
+  class FakeWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null
+    onerror: ((event: unknown) => void) | null = null
+    onmessageerror: (() => void) | null = null
+    messages: Msg[] = []
+    constructor() { workers.push(this) }
+    postMessage(message: Msg) { this.messages.push(message) }
+    terminate() {}
+  }
+  const result = (score: number) => ({ equipped: { amulet: DOFUS[0].ankama_id }, stats: {}, score, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 })
+  const send = (w: number, data: unknown) => act(() => { workers[w].onmessage?.({ data } as MessageEvent) })
+  const report = (w: number, score: number) => send(w, { type: 'report', report: { generation: 1, evaluations: 1, bestScore: score, results: [result(score)] } })
+  function light(over: { threads: number; capSec?: number; dracorunes?: boolean }) {
+    workers.length = 0
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, dracorunes: over.dracorunes ?? false, stats: order.stats.map(r => r.stat === 'ap' ? activatedReq('ap') : r), intensity: 'custom', custom: { threads: over.threads, capSec: over.capSec ?? 0, stallSec: 60 } })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+  }
+  const shownScore = () => document.querySelector('.fg-result .fg-quality b')?.textContent
+
+  it('goes on with the other Workers when one stops, and keeps what every one found', () => {
+    light({ threads: 2 })
+    expect(workers).toHaveLength(2)
+    send(0, { type: 'ready' })
+    send(1, { type: 'ready' })
+    expect(workers.every(w => w.messages.some(m => m.type === 'run'))).toBe(true)
+    report(0, 50)
+    send(0, { type: 'error', message: 'wasm-run-failed' })
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByText(/fg_log_worker_lost/)).toBeTruthy()
+    act(() => { workers[1].onerror?.({ preventDefault() {} }) })
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.querySelectorAll('.fg-result').length).toBeGreaterThan(0)
+    expect(shownScore()).toBe('50')
+  })
+
+  it('stops with a message only when no Worker is left and nothing was found', () => {
+    light({ threads: 1 })
+    send(0, { type: 'error', message: 'wasm-unavailable' })
+    expect(screen.getByRole('alert').textContent).toContain('optimizer_wasm_unavailable')
+    cleanup()
+    light({ threads: 1 })
+    act(() => { workers[0].onerror?.({ preventDefault() {} }) })
+    expect(screen.getByRole('alert').textContent).toContain('fg_engine_stopped')
+  })
+
+  it('redraws the search at most every 250 ms, always ending on the latest report', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 1 })
+    send(0, { type: 'ready' })
+    report(0, 10)
+    expect(shownScore()).toBe('10')
+    act(() => { vi.advanceTimersByTime(100) })
+    report(0, 20)
+    report(0, 30)
+    expect(shownScore()).toBe('10')
+    act(() => { vi.advanceTimersByTime(200) })
+    expect(shownScore()).toBe('30')
+  })
+
+  it('counts the time limit from the search, not from the Dracorune preparation', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 2, capSec: 30, dracorunes: true })
+    const finished = () => workers.some(w => w.messages.some(m => m.type === 'finish'))
+    expect(workers[0].messages.some(m => m.type === 'init' && 'draco' in m)).toBe(true)
+    act(() => { vi.advanceTimersByTime(40_000) })
+    expect(finished()).toBe(false)
+    send(0, { type: 'prepared', catalog: '{}', variants: new Map() })
+    expect(workers[1].messages.some(m => m.type === 'init' && m.prepared === '{}')).toBe(true)
+    send(0, { type: 'ready' })
+    send(1, { type: 'ready' })
+    act(() => { vi.advanceTimersByTime(29_000) })
+    expect(finished()).toBe(false)
+    act(() => { vi.advanceTimersByTime(2_000) })
+    expect(finished()).toBe(true)
+  })
+})

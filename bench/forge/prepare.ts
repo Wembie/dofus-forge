@@ -9,7 +9,7 @@ import { DEFAULTS_REV, parseConfig, toWireConfig, withLegendaryBans, isActive } 
 import { leyPreset, OPTIMIZER_STATS } from '@/features/optimizer/statList.ts'
 import { decodeOrder } from '@/features/optimizer/forgeShare.ts'
 import { forgePassiveEffects, forgePassiveState, petBonusWire, withOverrides } from '@/features/optimizer/forgePassives.ts'
-import { damageSpells, damageWire, suggestedSpells } from '@/features/optimizer/forgeDamage.ts'
+import { damageSpells, damageWire, playedElements, suggestedSpells } from '@/features/optimizer/forgeDamage.ts'
 import { prepareDracoCatalog } from '@/features/optimizer/dracoCatalog.ts'
 import type { OptimizerConfig, OptimizerStatKey } from '@/features/optimizer/types.ts'
 import type { Catalog } from './catalog.ts'
@@ -94,12 +94,17 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
 
   let spells: number[] = []
   let damage = null
-  if (s.damage) {
+  // A pasted order code in damage mode carries its own spells and hit. Like
+  // the Forge, spells the pinned data no longer has fall back to the ones the
+  // order's characteristics play (ids change between game versions).
+  const asked = s.damage ?? (config.damage.on ? { hit: config.damage.hit, elements: playedElements(config.stats.filter(r => r.minimum > 0 || r.weight > 0).map(r => r.stat), null), spells: config.damage.spells } : null)
+  if (asked) {
     const all = damageSpells(catalog.spells(s.class), s.level)
-    spells = s.damage.spells ?? suggestedSpells(all, s.damage.elements)
+    const known = (asked.spells ?? []).filter(id => all.some(sp => sp.spell.id === id))
+    spells = known.length ? known : suggestedSpells(all, asked.elements)
     const chosen = all.filter(sp => spells.includes(sp.spell.id))
-    damage = damageWire(chosen, s.damage.hit)
-    if (!damage) throw new Error(`${s.id}: no ${s.class} spell to average for ${s.damage.elements.join('/')}`)
+    damage = damageWire(chosen, asked.hit)
+    if (!damage) throw new Error(`${s.id}: no ${s.class} spell to average for ${asked.elements.join('/')}`)
   }
 
   const islands = Math.max(ISLANDS_PER_WORKER, Math.ceil(96 / WORKERS))

@@ -237,70 +237,7 @@ body {
   from { transform: translateY(14px); }
   to   { transform: none; }
 }
-/* ── La Forjadora ─────────────────────────────────────────────────────── */
-/* All four of the below share the same 1.1s cycle and the same 58% "impact"
-   mark (0.58 * 1100ms = 638ms — the JS spark burst in ForgeScene uses a
-   640ms setTimeout to land on that same instant), so the hammer landing,
-   the anvil compressing, the flash and the spark shower all read as one hit. */
-@keyframes forge-hammer {
-  0%, 38% { transform: rotate(-40deg); }
-  58%     { transform: rotate(6deg); }
-  70%     { transform: rotate(0deg); }
-  100%    { transform: rotate(-40deg); }
-}
-.forge-hammer {
-  transform-origin: 85% 85%;
-  animation: forge-hammer 1.1s cubic-bezier(.55, 0, .2, 1) infinite;
-}
-@keyframes forge-impact-flash {
-  0%, 52%, 100% { opacity: 0; }
-  58%           { opacity: .9; }
-  68%           { opacity: 0; }
-}
-.forge-impact-flash {
-  animation: forge-impact-flash 1.1s linear infinite;
-}
-@keyframes forge-anvil-hit {
-  0%, 54%, 100% { transform: translateY(0) scaleY(1); }
-  58%           { transform: translateY(1.5px) scaleY(.985); }
-  66%           { transform: translateY(0) scaleY(1); }
-}
-.forge-anvil-hit {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: forge-anvil-hit 1.1s linear infinite;
-}
-@keyframes forge-spark {
-  0%   { transform: translate(0, 0) scale(1); opacity: 1; background: var(--accent); }
-  70%  { background: var(--fire); }
-  100% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; background: var(--fire); }
-}
-.forge-spark {
-  position: absolute;
-  border-radius: 999px;
-  animation: forge-spark var(--life, .7s) cubic-bezier(.2, .7, .4, 1) forwards;
-  pointer-events: none;
-}
-@keyframes forge-wisp {
-  0%   { transform: translate(0, 0) scale(.5); opacity: 0; }
-  15%  { opacity: .5; }
-  100% { transform: translate(var(--drift), -68px) scale(1.7); opacity: 0; }
-}
-/* Smoke wisps are not drawn: no blurred decoration in the forge scene. */
-.forge-wisp {
-  display: none;
-}
-@keyframes forge-ember {
-  0%, 100% { opacity: calc(.35 + var(--heat, 1) * .4); transform: scale(1); }
-  50%      { opacity: calc(.5 + var(--heat, 1) * .5); transform: scale(1.08); }
-}
-.forge-ember {
-  animation: forge-ember 1.8s var(--ease-inout) infinite;
-}
-@keyframes forge-flicker {
-  0%   { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
-}
+/* ── La Forjadora: the scene's own styles live in features/optimizer/forgeScene.css ── */
 .forge-heat-fill {
   background: var(--fire);
 }
