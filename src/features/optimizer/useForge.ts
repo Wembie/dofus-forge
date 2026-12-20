@@ -61,6 +61,9 @@ type DracoVariants = ReturnType<typeof prepareDracoCatalog>['variants']
 // same data arrays and the same key (wire config, base and staged runes).
 type PreparedCatalog = { key: string; equipment: unknown; sets: unknown; catalog: string; variants: DracoVariants }
 const ISLANDS_PER_WORKER = 24
+// A pin or veto on the anvil while the search runs relights it this long
+// after the last click, so several picks in a row cost one restart.
+const REPICK_MS = 600
 const MIN_TOTAL_ISLANDS = 96
 export const HW = Math.max(1, globalThis.navigator?.hardwareConcurrency || 4)
 const BELLOWS_COOLDOWN_MS = 4000
@@ -218,6 +221,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const startRef     = useRef(0)
   const runRef       = useRef<Promise<number | null> | null>(null)
   const finishingRef = useRef(false)
+  // The pins and vetoes the running search was lit with.
+  const litPicksRef  = useRef<{ required: readonly number[]; banned: readonly number[] } | null>(null)
   const presetRef    = useRef<ForgeSettings>(INTENSITY.standard)
   const logIdRef     = useRef(0)
   // Items whose passive the current forge counts (marked on the result cards).
@@ -299,6 +304,22 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const picked = suggestedSpells(damageCatalog, played)
     if (picked.length) setDamage({ spells: picked })
   }, [needsPick]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A piece pinned or vetoed on the anvil while the search runs: the search
+  // relights with it, starting from the builds it had already found (those
+  // that still fit) so nothing good is lost. Not while tempering: then the
+  // pick counts in the next forge.
+  const relightRef = useRef<() => void>(() => {})
+  relightRef.current = () => {
+    const lit = litPicksRef.current
+    if (phase !== 'forging' || finishingRef.current || !lit || (lit.required === required && lit.banned === banned)) return
+    lightForge(results.map(r => r.equipped), true)
+  }
+  useEffect(() => {
+    if (phase !== 'forging') return
+    const id = setTimeout(() => relightRef.current(), REPICK_MS)
+    return () => clearTimeout(id)
+  }, [required, banned, phase])
 
   function terminateWorkers() {
     workersRef.current.forEach(w => w.terminate())
@@ -539,7 +560,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setTimeout(() => setBellowsReady(true), BELLOWS_COOLDOWN_MS)
   }
 
-  function lightForge(seedBuilds: Equipped[] = []) {
+  function lightForge(seedBuilds: Equipped[] = [], repick = false) {
     if (!selectedClass) { setError(t('optimizer_no_class')); return }
     if (!equipment || !sets) return
     if (config.damage.on && !damageChosen.length) { setError(t(classSpells ? 'fg_damage_no_spells' : 'fg_damage_loading')); return }
@@ -548,7 +569,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (placements.some(p => p.status === 'no_slot' || p.status === 'prysmaradite')) { setError(t('optimizer_items_conflicts')); return }
     setError(null)
     terminateWorkers()
-    track('forge_run', { intensity: config.intensity })
+    litPicksRef.current = { required, banned }
+    if (!repick) track('forge_run', { intensity: config.intensity })
 
     const preset = forgeSettings(config)
     presetRef.current = preset
@@ -569,7 +591,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // thread) and sends it back with which real item each is; the others
     // start from that copy. The same order forged again reuses it.
     const draco = dracoforgeGateOpen() && config.dracorunes ? { applied: useDracorunes.getState().applied } : null
-    const dracoKey = draco ? JSON.stringify({ wire, base, applied: draco.applied }) : ''
+    // Pins and vetoes stay out of the key: the engine applies them itself, so
+    // one catalog serves every pick (a pick on the anvil relights at once).
+    const dracoKey = draco ? JSON.stringify({ wire: { ...wire, requiredItems: [], bannedItems: [] }, base, applied: draco.applied }) : ''
+    const enginePicks = { requiredItems: wire.requiredItems, bannedItems: wire.bannedItems }
     const kept = preparedRef.current
     const cached = draco && kept && kept.key === dracoKey && kept.equipment === equipment && kept.sets === sets ? kept : null
     dracoVariantsRef.current = cached?.variants ?? new Map()
@@ -591,7 +616,13 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       transcendence: config.transcendence,
       requirements:  config.stats.filter(r => r.minimum > 0).length,
     })
-    setResults([])
+    // A relight keeps showing what it had found that still fits the picks,
+    // until the new search reports.
+    const bannedIds = new Set(picks.banned)
+    setResults(repick ? results.filter(r => {
+      const ids = new Set(Object.values(realResult(r).equipped))
+      return picks.required.every(id => ids.has(id)) && ![...ids].some(id => bannedIds.has(id))
+    }) : [])
     setHeat(1)
     setElapsed(0)
     setStrikes(0)
@@ -599,7 +630,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setTempering(false)
     setLog([])
     setScoreHistory([])
-    addLog(t(seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
+    addLog(t(repick ? 'fg_log_repicked' : seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
     if (petBonuses.length) addLog(t('fg_log_pet_bonuses', { count: config.companionBonusCandidates.length }), 'muted')
@@ -621,7 +652,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
           addLog(t('fg_log_dracorunes_ready', { n: msg.variants.size.toLocaleString() }), 'muted')
           addLog(t('fg_log_engine_starting'), 'muted')
           catalogPendingRef.current = false
-          team.slice(1).forEach((w, j) => { if (!deadRef.current.has(j + 1)) w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds }) })
+          team.slice(1).forEach((w, j) => { if (!deadRef.current.has(j + 1)) w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds, picks: enginePicks }) })
         } else if (msg.type === 'ready') {
           readyRef.current++
           startIfReady()
@@ -636,7 +667,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       worker.onerror = (e: ErrorEvent) => { e.preventDefault(); loseWorker(i, 'crashed') }
       worker.onmessageerror = () => loseWorker(i, 'crashed')
       const seed = seeds[i]
-      if (cached) worker.postMessage({ type: 'init', prepared: cached.catalog, seed, seedBuilds })
+      if (cached) worker.postMessage({ type: 'init', prepared: cached.catalog, seed, seedBuilds, picks: enginePicks })
       else if (!draco) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds })
       // The others wait for the first Worker's catalog ('prepared' above).
       else if (i === 0) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, draco })

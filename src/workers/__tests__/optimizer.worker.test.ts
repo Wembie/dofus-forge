@@ -98,6 +98,10 @@ describe('optimizer worker', () => {
     expect(other.sets).toEqual(expected.sets)
     expect(other.engineBase).toEqual(expected.base)
     expect(other.sent).toEqual([{ type: 'ready' }])
+    // A pick made on the anvil reuses the catalog with the new pins and vetoes.
+    const picked = await run({ type: 'init', prepared: prepared.catalog, seed: 3, picks: { requiredItems: [7], bannedItems: [CLOAK.ankama_id] } })
+    expect(picked.items).toEqual(expected.items) // a vetoed item stays expanded: the engine drops it
+    expect(picked.engineConfig).toEqual({ ...expected.config, requiredItems: [7], bannedItems: [CLOAK.ankama_id] })
   })
 
   it('reserves the engine memory in one go before building the engine, sized from the catalog', async () => {
@@ -112,6 +116,19 @@ describe('optimizer worker', () => {
     await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledWith({ type: 'ready' }))
     expect((globalThis as Record<string, unknown>).__forgeCalls).toEqual([24 * 2 ** 20 + 2.2 * prepared.length, 'engine'])
     delete (globalThis as Record<string, unknown>).__forgeCalls
+  })
+})
+
+describe('optimizer worker finish', () => {
+  it("ends with the engine's finish (tempering plus the tidy pass) when it has one", async () => {
+    const engine = ENGINE.replace('  temper() {', '  finish(ms) { return { generation: 2, evaluations: ms, bestScore: 0, results: [] } }\n  temper() {')
+    ;(globalThis as Record<string, unknown>).__forgeGate = Promise.resolve()
+    const fake: FakeSelf = { postMessage: vi.fn(), location: { origin: `data:text/javascript,${encodeURIComponent(engine)}` }, onmessage: null }
+    vi.stubGlobal('self', fake)
+    await import('../optimizer.worker.ts')
+    fake.onmessage!({ data: { type: 'init', config: {}, items: [], sets: [], base: {}, seed: 1 } })
+    fake.onmessage!({ data: { type: 'finish', temperMs: 3000 } })
+    await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledWith({ type: 'tempered', report: { generation: 2, evaluations: 3000, bestScore: 0, results: [] } }))
   })
 })
 

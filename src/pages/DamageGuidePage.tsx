@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BarChart2, ChevronDown, Flame, HelpCircle, Percent, Shield, Sword, Target, Zap, type LucideIcon } from 'lucide-react'
+import { BarChart2, Calculator, ChevronDown, Flame, HelpCircle, Percent, Shield, Sword, Target, Zap, type LucideIcon } from 'lucide-react'
+import { DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { Actions, GoLink, Reading, SectionHead } from '@/features/reading/Reading.tsx'
@@ -16,7 +17,8 @@ const SECTIONS: Section[] = [
   { id: 'resistance', Icon: Shield,     count: 3, layout: 'grid', example: true },
   { id: 'push',       Icon: Target,     count: 2, layout: 'grid' },
   { id: 'example',    Icon: BarChart2,  count: 0, layout: 'chart' },
-  { id: 'faq',        Icon: HelpCircle, count: 4, layout: 'faq' },
+  { id: 'calculator', Icon: Calculator, count: 3, layout: 'steps' },
+  { id: 'faq',        Icon: HelpCircle, count: 5, layout: 'faq' },
 ]
 
 /** A stacked fraction (numerator, rule, denominator), like a textbook equation. */
@@ -85,9 +87,12 @@ export function DamageGuidePage() {
   const { t, i18n } = useTranslation()
   const prefix = langPathPrefix(i18n.language)
   const homePath = `/${langPathRootSegment(i18n.language)}`
+  // ?spells=1 opens the planner's spell panel, where every spell's damage is
+  // computed with this formula for the build being edited.
+  const calcPath = `${homePath}?spells=1`
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, 'damage-guide', {
-    title: t('dmgguide_seo_title'),
-    description: t('dmgguide_seo_description'),
+    title: t('dmgguide_seo_title', { patch: DOFUS_PATCH }),
+    description: t('dmgguide_seo_description', { patch: DOFUS_PATCH }),
   })
 
   const hit = damageExample(0)
@@ -106,9 +111,9 @@ export function DamageGuidePage() {
       intro={
         <>
           <p>{t('dmgguide_intro')}</p>
-          <GuideByline slug="damage-guide" headline={t('dmgguide_title')} description={t('dmgguide_seo_description')} />
+          <GuideByline slug="damage-guide" headline={t('dmgguide_title')} description={t('dmgguide_seo_description', { patch: DOFUS_PATCH })} />
           <Actions>
-            <GoLink to={`${homePath}`} primary><Sword size={17} aria-hidden="true" />{t('dmgguide_cta_open')}</GoLink>
+            <GoLink to={calcPath} primary><Calculator size={17} aria-hidden="true" />{t('dmgguide_cta_calc')}</GoLink>
             <GoLink to={`/${prefix}forge-guide`}><Flame size={17} aria-hidden="true" />{t('dmgguide_cta_forge')}</GoLink>
           </Actions>
         </>
@@ -187,6 +192,14 @@ export function DamageGuidePage() {
                 { label: t('dmgguide_mastery_bar_50_0'), value: masteryBase50, max: masteryBase100b },
                 { label: t('dmgguide_mastery_bar_50_10'), value: masteryBase50b, max: masteryBase100b },
               ]} />
+            )}
+            {s.id === 'calculator' && (
+              <>
+                <p className="rd-formula-note">{t('dmgguide_calculator_note')}</p>
+                <Actions>
+                  <GoLink to={calcPath} primary><Calculator size={17} aria-hidden="true" />{t('dmgguide_cta_calc')}</GoLink>
+                </Actions>
+              </>
             )}
             {s.example && s.id !== 'example' && (
               <p className="rd-example">

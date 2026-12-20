@@ -75,6 +75,15 @@ impl WasmForge {
         to_js(&self.inner.report())
     }
 
+    /// The last tempering, then the tidy pass on what it found (pieces with
+    /// maluses on stats the order ignores give way to cleaner ones at the
+    /// same score or better), then the final report.
+    pub fn finish(&mut self, temper_ms: f64) -> Result<JsValue, JsValue> {
+        self.inner.temper(temper_ms, &js_sys::Date::now);
+        self.inner.tidy(forge::TIDY_MS, &js_sys::Date::now);
+        to_js(&self.inner.report())
+    }
+
     /// Bellows: fresh material for every island but the best one.
     pub fn stoke(&mut self) {
         self.inner.stoke();
