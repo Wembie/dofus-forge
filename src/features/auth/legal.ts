@@ -30,14 +30,16 @@ export function isLegalPage(pathname: string): boolean {
   return /^\/(?:(?:es|fr|pt)\/)?(?:terms|privacy)\/?$/.test(pathname)
 }
 
-/** A Google account that has not chosen its public username yet: it signed
- * up without the form, so the database gave it a placeholder. Email accounts
- * carry the name they chose at sign-up in their metadata, and keep it when
- * they later link Google. */
+const OAUTH_PROVIDERS = ['google', 'discord']
+
+/** An OAuth account (Google, Discord) that has not chosen its public username
+ * yet: it signed up without the form, so the database gave it a placeholder.
+ * Email accounts carry the name they chose at sign-up in their metadata, and
+ * keep it when they later link an OAuth provider. */
 export function needsUsername(user: Pick<User, 'user_metadata' | 'app_metadata'> | null | undefined): boolean {
   if (!user) return false
   const providers = (user.app_metadata?.providers ?? [user.app_metadata?.provider]) as unknown[]
-  return providers.includes('google') && typeof user.user_metadata?.username !== 'string'
+  return providers.some(p => OAUTH_PROVIDERS.includes(p as string)) && typeof user.user_metadata?.username !== 'string'
 }
 
 /** Documents the user has not accepted in their current version. */

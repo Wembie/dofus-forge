@@ -5,7 +5,7 @@ import {useAuthFlow,type AuthServices} from '../useAuthFlow.ts'
 vi.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key})}))
 const event={preventDefault:()=>{}} as React.FormEvent
 function setup(initialMode:'signin'|'signup'|'forgot'='signin'){
- const api:AuthServices={signIn:vi.fn().mockResolvedValue({error:null}),signUp:vi.fn().mockResolvedValue({error:null}),requestPasswordReset:vi.fn().mockResolvedValue({error:null}),signInWithGoogle:vi.fn().mockResolvedValue({error:null})},close=vi.fn()
+ const api:AuthServices={signIn:vi.fn().mockResolvedValue({error:null}),signUp:vi.fn().mockResolvedValue({error:null}),requestPasswordReset:vi.fn().mockResolvedValue({error:null}),signInWithGoogle:vi.fn().mockResolvedValue({error:null}),signInWithDiscord:vi.fn().mockResolvedValue({error:null})},close=vi.fn()
  const hook=renderHook(()=>useAuthFlow({onClose:close,initialMode,services:api}))
  act(()=>{hook.result.current.setEmail(' player@example.com ');hook.result.current.setPassword('abcdef');hook.result.current.setUsername(' Brasa ');hook.result.current.setCaptchaToken('test-token')})
  return {...hook,api,close}
@@ -21,5 +21,7 @@ describe('shared access flow',()=>{
  it('still signs in with an older password that predates the policy',async()=>{const h=setup();await act(()=>h.result.current.submit(event));expect(h.api.signIn).toHaveBeenCalledWith('player@example.com','abcdef','test-token')})
  it('hands off to Google once and stays busy while the browser leaves',async()=>{const h=setup();let pending!:Promise<void>;act(()=>{pending=h.result.current.google();void h.result.current.google()});await act(()=>pending);expect(h.api.signInWithGoogle).toHaveBeenCalledTimes(1);expect(h.result.current.busy).toBe(true);expect(h.result.current.error).toBeNull();expect(h.close).not.toHaveBeenCalled()})
  it('shows a Google error and lets the player try again',async()=>{const h=setup();vi.mocked(h.api.signInWithGoogle).mockResolvedValueOnce({error:'Unsupported provider'});await act(()=>h.result.current.google());expect(h.result.current.error).toBe('Unsupported provider');expect(h.result.current.busy).toBe(false);vi.mocked(h.api.signInWithGoogle).mockRejectedValueOnce(new Error('offline'));await act(()=>h.result.current.google());expect(h.result.current.error).toBe('auth_connection_error');expect(h.result.current.busy).toBe(false);expect(h.api.signInWithGoogle).toHaveBeenCalledTimes(2)})
+ it('hands off to Discord the same way, staying busy on success since the browser is leaving',async()=>{const h=setup();await act(()=>h.result.current.discord());expect(h.api.signInWithDiscord).toHaveBeenCalledTimes(1);expect(h.result.current.busy).toBe(true);expect(h.result.current.error).toBeNull()})
+ it('shows a Discord error and lets the player try again',async()=>{const h=setup();vi.mocked(h.api.signInWithDiscord).mockResolvedValueOnce({error:'Unsupported provider'});await act(()=>h.result.current.discord());expect(h.result.current.error).toBe('Unsupported provider');expect(h.result.current.busy).toBe(false)})
  it('uses the same neutral confirmation for password recovery',async()=>{const h=setup('forgot');await act(()=>h.result.current.submit(event));expect(h.api.requestPasswordReset).toHaveBeenCalledWith('player@example.com','test-token');expect(h.result.current.resetSent).toBe(true)})
 })

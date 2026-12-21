@@ -21,6 +21,15 @@ export function GoogleMark() {
   )
 }
 
+/** Discord's "Clyde" blurple mark, as its brand guidelines ask for. */
+export function DiscordMark() {
+  return (
+    <svg className="access-discord-mark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+      <path fill="#5865F2" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.86-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.63-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.88 1.52.07.07 0 0 0-.04.03C1.08 8.55.37 12.6.72 16.6a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 6 3.04.08.08 0 0 0 .08-.03c.46-.64.88-1.31 1.23-2.02a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08 0c3.93 1.8 8.18 1.8 12.06 0a.07.07 0 0 1 .08 0c.12.1.25.2.37.29a.08.08 0 0 1 0 .13 12.3 12.3 0 0 1-1.87.9.08.08 0 0 0-.04.11c.36.71.78 1.38 1.23 2.02a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6.01-3.04.08.08 0 0 0 .03-.06c.42-4.62-.7-8.63-2.97-12.2a.06.06 0 0 0-.03-.03ZM8.68 14.16c-1.18 0-2.15-1.08-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.17 1.09 2.15 2.42 0 1.34-.95 2.42-2.15 2.42Zm7.65 0c-1.18 0-2.15-1.08-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.17 1.09 2.15 2.42 0 1.34-.94 2.42-2.15 2.42Z" />
+    </svg>
+  )
+}
+
 /** Sign in, sign up or ask for a reset link, in one window that switches between them. */
 export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boolean; onClose: () => void; initialMode?: AuthMode }) {
   const { t } = useTranslation()
@@ -69,6 +78,10 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boo
                 <button type="button" className="access-google" onClick={flow.google} disabled={busy}>
                   <GoogleMark />
                   {t('auth_google')}
+                </button>
+                <button type="button" className="access-discord" onClick={flow.discord} disabled={busy}>
+                  <DiscordMark />
+                  {t('auth_discord')}
                 </button>
                 <p className="access-divider"><span>{t('auth_or_email')}</span></p>
               </>

@@ -166,6 +166,31 @@
 .access-google-mark {
   flex: none;
 }
+.access-discord {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--text);
+  font-weight: 500;
+}
+.access-discord:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.access-discord:disabled {
+  opacity: .6;
+  cursor: progress;
+}
+.access-discord-mark {
+  flex: none;
+}
 .access-divider {
   display: flex;
   align-items: center;

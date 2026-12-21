@@ -3258,5 +3258,7 @@
   "fg_turbo": "Turbo",
   "fg_turbo_hint": "Un hilo más y unos {{mb}} MB de memoria pulen las mejores piezas mientras la búsqueda sigue: las buenas aparecen antes. La búsqueda es la misma con o sin turbo.",
   "fg_turbo_unavailable": "Turbo no está disponible en este equipo: necesita un núcleo libre aparte de los hilos de la búsqueda y no se usa en móviles.",
-  "fg_log_turbo": "Turbo: un hilo más pule las mejores piezas."
+  "fg_log_turbo": "Turbo: un hilo más pule las mejores piezas.",
+  "auth_discord": "Continuar con Discord",
+  "account_linked_discord": "Discord"
 }
