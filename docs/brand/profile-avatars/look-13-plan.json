@@ -312,5 +312,19 @@
       "status": "generated-and-inspected"
     }
   ],
-  "status": "complete-awaiting-user-aesthetic-review"
+  "status": "complete-awaiting-user-aesthetic-review",
+  "latestRequestedCorrections": {
+    "date": "2026-12-20",
+    "release": "0.4.61",
+    "userRequested": true,
+    "headSlot": 13,
+    "assets": [
+      "public/avatars/classes/v1/cra-look-13-m.webp",
+      "public/avatars/classes/v1/feca-look-13-f.webp",
+      "public/avatars/classes/v1/forgelance-look-13-m.webp",
+      "public/avatars/classes/v1/ouginak-look-13-f.webp",
+      "public/avatars/classes/v1/pandawa-look-13-m.webp"
+    ],
+    "originalsArchived": true
+  }
 }

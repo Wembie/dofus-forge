@@ -25,11 +25,7 @@ Detalles concretos que quedan para elección del usuario, conservando la primera
 | --- | --- |
 | Zurcarák mujer | Tres dedos largos distinguibles en el agarre de la taza; el cuarto no se puede establecer. |
 | Aniripsa mujer | Tres cadenas de dedos largos en el gesto del beso; el cuarto no queda legible. |
-| Feca mujer | El pellizco del tirante deja solo dos dedos largos curvados adicionales distinguibles. |
-| Forjalanza hombre | Tres cadenas largas distinguibles en la mano que revisa el brazal; falta establecer la cuarta. |
 | Yopuka mujer | El agarre del mechón deja dos dedos largos curvados adicionales distinguibles; no se certifica el cuarto. |
-| Uginak mujer | Usa la mano izquierda en lugar de la derecha pedida; dos dedos largos curvados adicionales distinguibles en el agarre de la hoja. |
-| Pandawa hombre | Dos cadenas largas adicionales distinguibles en el pellizco del pañuelo; tampoco se establece el cuarto dedo largo. El nudo aparece al otro lado del modelo. |
 | Sram mujer | La superposición inferior entre dedos y pulgar no permite trazar el cuarto dedo largo por separado. |
 | Xelor mujer | Revisar superposición de los dedos inferiores y contacto sobre la lente, en lugar de solo el puente. |
 | Zobal hombre | Añadió una máscara de repuesto en un bastón detrás del hombro, que no estaba pedida. |
@@ -39,6 +35,22 @@ Los márgenes estrechos de pelo, orejas o sombreros y las oclusiones naturales d
 Novedades destaca estos 38; elegir Belíade restablece el filtro de rostro 13 y mantiene sus diez modelos. Aplicar [la migración aditiva](../../../supabase/migrations/20261220010000_profile_thirteenth_heads.sql) antes de desplegar: añade solo las 38 rutas exactas con repetición segura, sin cambiar perfiles, banners ni permisos. SQL alojado no ejecutado.
 
 Validación local: 1.154 pruebas en 142 archivos, TypeScript/ESLint, build de producción, presupuestos de tamaño y simulación del Worker; 363 aserciones SQL en quince suites y migración repetida desde 476 retratos preservando perfiles, catálogos, permisos y RLS. En navegador se cargaron y ampliaron los 38 retratos, se comprobó la selección explícita y los filtros, y se inspeccionaron galería/zoom a 320 y 390 px sin desbordamiento ni errores. El build aislado omite el prerender de builds/perfiles de comunidad al no cargar credenciales de Supabase. Estas comprobaciones funcionales no convierten las observaciones visuales anteriores en aprobaciones.
+
+### Correcciones solicitadas del rostro 13 — 0.4.61
+
+Se sustituyeron únicamente las cinco manos señaladas por el usuario después de inspeccionar cada resultado nativo, el detalle de la mano y los círculos de 150/48 px:
+
+![Cinco manos: antes y corregidas](look-13-hand-corrections-preview.webp)
+
+| Retrato | Corrección seleccionada |
+| --- | --- |
+| Pandawa hombre | Índice, tres dedos largos curvados y un pulgar en el pañuelo. El primer retoque añadió seis dedos y se conserva descartado; se seleccionó el segundo. |
+| Uginak mujer | Índice/pulgar en el tallo y tres dedos curvados separados, con pelo y garras propios de la clase. |
+| Forjalanza hombre | Cuatro dedos largos sobre el brazal opuesto, con pulgar natural al otro lado del borde opaco. |
+| Feca mujer | Tres dedos curvados independientes además del índice y el pulgar del pellizco del tirante. |
+| Ocra hombre | Agarre de brújula con cuatro dedos largos y un pulgar corto opuesto, continuo con la palma del mismo guante izquierdo. |
+
+Los primeros PNG, prompts y referencias permanecen inmutables; los WebP anteriores y el intento descartado están en [el archivo](archive/), enlazados por `originalGeneration` y `unusedCorrectionHistory` del manifiesto. Cada `correctionHistory` contiene el prompt exacto realmente usado y hashes de entrada/salida. El resto de los 509 retratos y los 88 banners permanece idéntico. No cambian rutas, catálogo SQL ni elecciones guardadas, por lo que estos retoques no requieren otra migración. Continúan las demás observaciones de primeras generaciones; no se retocaron automáticamente. Uginak conserva la mano izquierda de su composición y Pandawa conserva el lado original de su nudo del pañuelo.
 
 ## Rostro 12 — Forge 0.4.57 — 2026-12-19
 
