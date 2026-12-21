@@ -46,6 +46,12 @@ async function main() {
       // (own seed, outside the migration ring), whose builds count in the
       // `+p` line too and feed the polisher.
       scouts: { type: 'string', default: '0' },
+      // A second polisher, fed the same builds, running the engine's
+      // polish() (the turbo polisher's own moves) instead of temper(): its
+      // builds count in a `<label>+q` line, the same search again, so +p
+      // and +q compare the two polishers exactly.
+      // (--b-method temper makes both polishers the same: the noise floor.)
+      'polisher-b': { type: 'boolean', default: false }, 'b-method': { type: 'string', default: 'polish' }, 'b-polish-ms': { type: 'string', default: '' },
     },
   })
   const wasmDir = resolve(values.wasm)
@@ -58,18 +64,19 @@ async function main() {
     // What a Worker receives: the prepared order as one JSON string.
     const prepared = JSON.stringify({ config: { ...input.config, islands: Number(values.islands) }, items: input.items, sets: input.sets, base: input.base })
     for (const seed of values.seeds.split(',').map(Number)) {
-      const schedule = { early: values['early-hammers'] ? values['early-hammers'].split(',').map(Number) : [], stepMs: Number(values['step-ms']), hammerMs: Number(values['hammer-ms']), feed: values.polisher, polishMs: Number(values['polish-ms']) }
-      const { polished, ...run } = await runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs: Number(values['temper-ms']), schedule, polisher: values.polisher, scouts: Number(values.scouts) })
+      const schedule = { early: values['early-hammers'] ? values['early-hammers'].split(',').map(Number) : [], stepMs: Number(values['step-ms']), hammerMs: Number(values['hammer-ms']), feed: values.polisher || values['polisher-b'], bMethod: values['b-method'], bPolishMs: Number(values['b-polish-ms'] || values['polish-ms']), polishMs: Number(values['polish-ms']) }
+      const { polished, polishedB, ...run } = await runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs: Number(values['temper-ms']), schedule, polisher: values.polisher, polisherB: values['polisher-b'], scouts: Number(values.scouts) })
       const line = { label: values.label, id: input.id, group: input.group, seed, workers, islands: Number(values.islands), seconds, items: input.items.length, preparedBytes: prepared.length, ...run }
       appendFileSync(values.out, JSON.stringify(line) + '\n')
       if (polished) appendFileSync(values.out, JSON.stringify({ ...line, label: `${values.label}+p`, ...polished }) + '\n')
+      if (polishedB) appendFileSync(values.out, JSON.stringify({ ...line, label: `${values.label}+q`, ...polishedB }) + '\n')
       const ttff = run.firstValidMs == null ? '—' : `${(run.firstValidMs / 1000).toFixed(2)} s`
       console.error(`[anytime] ${input.id} seed ${seed}: ready ${(run.readyMs / 1000).toFixed(2)} s, first valid ${ttff}, best ${run.final.bestScore?.toFixed(1)}, ${run.evalsPerSec.toFixed(0)} evals/s`)
     }
   }
 }
 
-function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, schedule, polisher, scouts = 0 }) {
+function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, schedule, polisher, polisherB = false, scouts = 0 }) {
   return new Promise((done, fail) => {
     const t0 = now()
     const team = []
@@ -85,9 +92,8 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
     const extras = []
     const fed = new Set()
     const feed = top => {
-      const p = extras.find(x => x.role === 'polish')
       const fresh = (top ?? []).filter(b => { const k = JSON.stringify(b); return !fed.has(k) && fed.add(k) })
-      if (p && fresh.length && !finishing) p.w.postMessage({ type: 'feed', builds: fresh })
+      if (fresh.length && !finishing) extras.forEach(x => { if (x.role !== 'scout') x.w.postMessage({ type: 'feed', builds: fresh }) })
     }
     const end = () => {
       if (finals.length < workers || extras.some(x => !x.final)) return
@@ -95,9 +101,14 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
       extras.forEach(x => x.w.terminate())
       const base = summarize({ t0, readyAt, steps, inits, finals })
       if (!extras.length) return done(base)
-      const extraSteps = extras.flatMap(x => x.steps.map(s => ({ ...s, worker: x.key })))
-      const turbo = summarize({ t0, readyAt, steps, inits, finals, extraSteps, extraFinals: extras.map(x => x.final) })
-      done({ ...base, polished: { firstValidMs: turbo.firstValidMs, checkpoints: turbo.checkpoints, timeline: turbo.timeline, final: turbo.final, extras: extras.map(x => ({ role: x.role, init: x.init, steps: x.steps.length, memoryBytes: x.final.memoryBytes })) } })
+      const line = group => {
+        const xs = extras.filter(x => x.group === group)
+        if (!xs.length) return undefined
+        const extraSteps = xs.flatMap(x => x.steps.map(s => ({ ...s, worker: x.key })))
+        const turbo = summarize({ t0, readyAt, steps, inits, finals, extraSteps, extraFinals: xs.map(x => x.final) })
+        return { firstValidMs: turbo.firstValidMs, checkpoints: turbo.checkpoints, timeline: turbo.timeline, final: turbo.final, extras: xs.map(x => ({ role: x.role, init: x.init, steps: x.steps.length, memoryBytes: x.final.memoryBytes })) }
+      }
+      done({ ...base, polished: line('p'), polishedB: line('q') })
     }
     const finish = () => {
       if (finishing) return
@@ -105,10 +116,12 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
       team.forEach(w => w.postMessage({ type: 'finish', temperMs }))
       extras.forEach(x => x.w.postMessage({ type: 'finish', temperMs }))
     }
-    const roles = [...(polisher ? ['polish'] : []), ...Array.from({ length: scouts }, () => 'scout')]
+    const roles = [...(polisher ? ['polish'] : []), ...(polisherB ? ['polishB'] : []), ...Array.from({ length: scouts }, () => 'scout')]
     roles.forEach((role, k) => {
-      const x = { role, key: `${role}${k}`, steps: [], final: null, init: null }
-      x.w = new Worker(fileURLToPath(import.meta.url), { workerData: { wasmDir, bytes, seed: (seed * 0x9E3779B9 + 977 + k) >>> 0, schedule, role: role === 'polish' ? 'polish' : 'search' } })
+      const x = { role, group: role === 'polishB' ? 'q' : 'p', key: `${role}${k}`, steps: [], final: null, init: null }
+      // Both polishers share a seed: they differ only in their moves.
+      const own = role === 'scout' ? k : 0
+      x.w = new Worker(fileURLToPath(import.meta.url), { workerData: { wasmDir, bytes, seed: (seed * 0x9E3779B9 + 977 + own) >>> 0, schedule, role: role === 'scout' ? 'search' : 'polish', method: role === 'polishB' ? schedule.bMethod : 'temper', polishMs: role === 'polishB' ? schedule.bPolishMs : schedule.polishMs } })
       x.w.on('error', fail)
       x.w.on('message', msg => {
         if (msg.type === 'ready') {
@@ -124,7 +137,7 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
       })
       // Scouts build their engines once the search runs: eight engines built
       // at once took 40% longer each and started the search 330 ms later.
-      if (role === 'polish') x.w.postMessage({ type: 'init', prepared })
+      if (role !== 'scout') x.w.postMessage({ type: 'init', prepared })
       extras.push(x)
     })
     for (let i = 0; i < workers; i++) {
@@ -217,7 +230,7 @@ function summarize({ t0, readyAt, steps, inits, finals, extraSteps = [], extraFi
 }
 
 async function worker() {
-  const { wasmDir, bytes, seed, schedule, role } = workerData
+  const { wasmDir, bytes, seed, schedule, role, method = 'temper', polishMs = schedule.polishMs } = workerData
   const early = new Set(schedule.early)
   let earlyDone = 0
   const t = { start: now() }
@@ -273,7 +286,7 @@ async function worker() {
   const polishLoop = () => {
     if (!running) return
     const a = now()
-    const report = forge.temper(schedule.polishMs)
+    const report = forge[method](polishMs)
     const stepMs = now() - a
     parentPort.postMessage({ type: 'step', step: { at: now(), stepMs, hammered: false, hammerMs: 0, reportMs: 0, ...summary(report), best: undefined } })
     setTimeout(polishLoop, 0)
