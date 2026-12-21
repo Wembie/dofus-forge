@@ -66,6 +66,29 @@ const ISLANDS_PER_WORKER = 24
 const REPICK_MS = 600
 const MIN_TOTAL_ISLANDS = 96
 export const HW = Math.max(1, globalThis.navigator?.hardwareConcurrency || 4)
+// Turbo: one more Worker polishes copies of the best builds while the
+// others search (see the polisher in optimizer.worker.ts). Engine memory
+// measured per Worker on the bench orders: 82 MB median, 89 MB at most.
+export const TURBO_MB = 90
+const TURBO_KEY = 'dofus-forge-turbo'
+/**
+ * Whether this device can run the polisher beside `threads` search Workers:
+ * a free core for it, not a phone or tablet, and at least 4 GB of memory
+ * where the browser says (Chromium only).
+ */
+export function turboAvailable(threads: number): boolean {
+  const nav = globalThis.navigator as (Navigator & { deviceMemory?: number; userAgentData?: { mobile?: boolean } }) | undefined
+  if (HW <= threads) return false
+  if (nav?.userAgentData?.mobile || globalThis.matchMedia?.('(pointer: coarse)').matches) return false
+  return (nav?.deviceMemory ?? 8) >= 4
+}
+function loadTurbo(): boolean {
+  try {
+    return localStorage.getItem(TURBO_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 const BELLOWS_COOLDOWN_MS = 4000
 const LOG_SIZE = 7
 const SCORE_HISTORY_SIZE = 60
@@ -132,6 +155,21 @@ export function mergeResults(reports: (ForgeReport | null)[]): { result: BuildRe
   return ranked.filter((r, i) => i === 0 || Math.abs(r.result.score - ranked[i - 1].result.score) > 1e-6)
 }
 
+/**
+ * Turbo: the polisher's builds count only where they meet at least as many
+ * minimums as the search's best one (all of them, once it meets them all).
+ * Ranked by quality alone, a build with less total shortfall but fewer
+ * minimums met would take the top on an order nothing fully meets.
+ */
+export function withPolished(reports: (ForgeReport | null)[], polish: number): (ForgeReport | null)[] {
+  const own = polish >= 0 ? reports[polish] : null
+  if (!own) return reports
+  const top = mergeResults(reports.filter((_, i) => i !== polish))[0]?.result
+  const floor = !top ? -Infinity : top.meetsRequired ? Infinity : top.requirementsMet
+  const results = own.results.filter(r => r.meetsRequired || r.requirementsMet >= floor)
+  return reports.map((r, i) => (i === polish ? { ...own, results } : r))
+}
+
 export function targetValue(result: BuildResult, stat: OptimizerStatKey): number {
   const own = (result.stats as unknown as Record<string, number>)[stat] ?? 0
   return POWER_BOOSTED.has(stat) ? own + result.stats.power : own
@@ -195,6 +233,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const [error,          setError]          = useState<string | null>(null)
   // Share of the Dracorune catalog prepared (0-1) before the search starts; null otherwise.
   const [prep,           setPrep]           = useState<number | null>(null)
+  const [turbo,          setTurboState]     = useState(loadTurbo)
   const [showSlots,      setShowSlots]      = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
     const cfg = loadSavedConfig()
@@ -203,6 +242,13 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   })
 
   const workersRef   = useRef<Worker[]>([])
+  // The polisher's index in workersRef (turbo), -1 without one; and the
+  // search Workers' count, which come first.
+  const polishRef    = useRef(-1)
+  const searchCountRef = useRef(0)
+  // Builds already handed to the polisher (fingerprints), once its engine is built.
+  const fedRef       = useRef<Set<string>>(new Set())
+  const polishReadyRef = useRef(false)
   const reportsRef   = useRef<(ForgeReport | null)[]>([])
   const temperedRef  = useRef<Set<number>>(new Set())
   // Workers that crashed or failed: the forge goes on with the others.
@@ -332,6 +378,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   const liveWorkers = () => workersRef.current.filter((_, i) => !deadRef.current.has(i))
+  const searchWorkers = () => workersRef.current.filter((_, i) => !deadRef.current.has(i) && i !== polishRef.current)
+
+  function setTurbo(on: boolean) {
+    setTurboState(on)
+    try {
+      localStorage.setItem(TURBO_KEY, on ? '1' : '0')
+    } catch { /* private mode: the choice lasts this visit */ }
+  }
 
   function handleClose() {
     terminateWorkers()
@@ -409,9 +463,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   function onReport(index: number, report: ForgeReport, emigrants?: Equipped[]) {
     reportsRef.current[index] = report
-    // Ring migration: each Worker's emigrants go to the next live one.
+    // Ring migration: each Worker's emigrants go to the next live one (the
+    // search Workers only: the polisher sends nothing back).
     if (emigrants?.length) {
-      const n = workersRef.current.length
+      const n = searchCountRef.current
       for (let k = 1; k < n; k++) {
         const next = (index + k) % n
         if (deadRef.current.has(next)) continue
@@ -430,8 +485,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     flushRef.current = null
     if (finishingRef.current) return
     lastFlushRef.current = performance.now()
-    const ranked = mergeResults(reportsRef.current)
+    const ranked = mergeResults(withPolished(reportsRef.current, polishRef.current))
     setResults(ranked.map(r => r.result))
+    feedPolisher()
     const generation = Math.max(...reportsRef.current.map(r => r?.generation ?? 0))
     generationRef.current = generation
     setStrikes(reportsRef.current.reduce((sum, r) => sum + (r?.evaluations ?? 0), 0))
@@ -456,6 +512,21 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       if (significant) plateauRef.current = { score: top.result.score, at: performance.now() }
     }
     coolDown(top ? !top.result.meetsRequired : true)
+  }
+
+  // Turbo: the search Workers' best builds the polisher has not seen yet.
+  function feedPolisher() {
+    const p = polishRef.current
+    if (p < 0 || !polishReadyRef.current || deadRef.current.has(p)) return
+    const fresh = mergeResults(reportsRef.current.slice(0, searchCountRef.current))
+      .slice(0, 3)
+      .filter(r => {
+        const fp = fingerprint(r.result)
+        if (fedRef.current.has(fp)) return false
+        fedRef.current.add(fp)
+        return true
+      })
+    if (fresh.length) workersRef.current[p].postMessage({ type: 'inject', builds: fresh.map(r => r.result.equipped) })
   }
 
   // Seconds since the last significant gain decide when the forge settles.
@@ -496,7 +567,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   function completeForging() {
-    const forged = mergeResults(reportsRef.current).map(r => r.result)
+    const forged = mergeResults(withPolished(reportsRef.current, polishRef.current)).map(r => r.result)
     terminateWorkers()
     setTempering(false)
 
@@ -512,7 +583,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // Every live Worker built its engine: the search starts, and with it the
   // clock and the stall timer.
   function startIfReady() {
-    const live = liveWorkers()
+    const live = searchWorkers()
     if (searchingRef.current || catalogPendingRef.current || !live.length || readyRef.current < live.length) return
     searchingRef.current = true
     setPrep(null)
@@ -528,7 +599,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (deadRef.current.has(index) || !workersRef.current[index]) return
     deadRef.current.add(index)
     workersRef.current[index].terminate()
-    const live = liveWorkers().length
+    // Without its polisher the forge is the same search as without turbo.
+    if (index === polishRef.current) {
+      if (finishingRef.current) maybeForged()
+      return
+    }
+    const live = searchWorkers().length
     const found = reportsRef.current.some(r => r?.results.length)
     if (!live || (!searchingRef.current && index === 0 && catalogPendingRef.current)) {
       if (found) {
@@ -549,7 +625,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   function stoke() {
     if (!bellowsReady || finishingRef.current) return
-    workersRef.current.forEach(w => w.postMessage({ type: 'stoke' }))
+    searchWorkers().forEach(w => w.postMessage({ type: 'stoke' }))
     bestRef.current = { ...bestRef.current, generation: generationRef.current }
     plateauRef.current = { ...plateauRef.current, at: performance.now() }
     setSettled(false)
@@ -575,6 +651,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const preset = forgeSettings(config)
     presetRef.current = preset
     const count = preset.threads
+    const polish = turbo && turboAvailable(count) ? count : -1
+    const total = polish < 0 ? count : count + 1
+    polishRef.current = polish
+    searchCountRef.current = count
+    fedRef.current = new Set()
+    polishReadyRef.current = false
     const picks = withLegendaryBans(config, { required: placements.filter(p => p.status === 'placed').map(p => p.id), banned }, equipment)
     // Resolved once per forge; the engine folds them into each item's stats.
     const excludedIds = new Set(config.passiveExcluded)
@@ -599,7 +681,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const cached = draco && kept && kept.key === dracoKey && kept.equipment === equipment && kept.sets === sets ? kept : null
     dracoVariantsRef.current = cached?.variants ?? new Map()
     setPrep(draco && !cached ? 0 : null)
-    reportsRef.current = Array(count).fill(null)
+    reportsRef.current = Array(total).fill(null)
     readyRef.current = 0
     lastFlushRef.current = -Infinity
     catalogPendingRef.current = Boolean(draco && !cached)
@@ -632,14 +714,16 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setScoreHistory([])
     addLog(t(repick ? 'fg_log_repicked' : seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
+    if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')
     if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
     if (petBonuses.length) addLog(t('fg_log_pet_bonuses', { count: config.companionBonusCandidates.length }), 'muted')
     if (cached) addLog(t('fg_log_dracorunes_ready', { n: cached.variants.size.toLocaleString() }), 'muted')
     else if (draco) addLog(t('fg_log_preparing_dracorunes'), 'muted')
-    const seeds = Array.from({ length: count }, () => crypto.getRandomValues(new Uint32Array(1))[0])
+    const seeds = Array.from({ length: total }, () => crypto.getRandomValues(new Uint32Array(1))[0])
     const team: Worker[] = []
+    const roleOf = (i: number) => (i === polish ? 'polish' : 'search')
 
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < total; i++) {
       const worker = new Worker(new URL('../../workers/optimizer.worker.ts', import.meta.url), { type: 'module' })
       worker.onmessage = (e: MessageEvent) => {
         const msg = e.data as { type: string; report?: ForgeReport; emigrants?: Equipped[]; variants?: DracoVariants; catalog?: string; done?: number; total?: number }
@@ -652,10 +736,16 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
           addLog(t('fg_log_dracorunes_ready', { n: msg.variants.size.toLocaleString() }), 'muted')
           addLog(t('fg_log_engine_starting'), 'muted')
           catalogPendingRef.current = false
-          team.slice(1).forEach((w, j) => { if (!deadRef.current.has(j + 1)) w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds, picks: enginePicks }) })
+          team.slice(1).forEach((w, j) => { if (!deadRef.current.has(j + 1)) w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds, picks: enginePicks, role: roleOf(j + 1) }) })
         } else if (msg.type === 'ready') {
-          readyRef.current++
-          startIfReady()
+          // The polisher starts on its own: the search never waits for it.
+          if (i === polish) {
+            polishReadyRef.current = true
+            worker.postMessage({ type: 'run' })
+          } else {
+            readyRef.current++
+            startIfReady()
+          }
         } else if (msg.type === 'report' && msg.report) {
           if (!finishingRef.current) onReport(i, msg.report, msg.emigrants)
         } else if (msg.type === 'tempered' && msg.report) {
@@ -667,8 +757,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       worker.onerror = (e: ErrorEvent) => { e.preventDefault(); loseWorker(i, 'crashed') }
       worker.onmessageerror = () => loseWorker(i, 'crashed')
       const seed = seeds[i]
-      if (cached) worker.postMessage({ type: 'init', prepared: cached.catalog, seed, seedBuilds, picks: enginePicks })
-      else if (!draco) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds })
+      const role = roleOf(i)
+      if (cached) worker.postMessage({ type: 'init', prepared: cached.catalog, seed, seedBuilds, picks: enginePicks, role })
+      else if (!draco) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, role })
       // The others wait for the first Worker's catalog ('prepared' above).
       else if (i === 0) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, draco })
       team.push(worker)
@@ -744,6 +835,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     log,
     scoreHistory,
     prep,
+    turbo,
+    setTurbo,
     bellowsReady,
     settled,
     error,

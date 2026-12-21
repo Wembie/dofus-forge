@@ -81,6 +81,8 @@ import {
   formatCount,
   requirementChecks,
   surplusRows,
+  TURBO_MB,
+  turboAvailable,
   useForge,
   type Forge as ForgeState,
 } from "@/features/optimizer/useForge.ts";
@@ -1162,6 +1164,7 @@ function Rules({ forge }: { forge: ForgeState }) {
     setConfig((c) => ({ ...c, intensity: "custom", custom: { ...shown, ...patch } }));
   const duration = (secs: number) =>
     secs <= 0 ? t("fg_no_limit") : secs < 60 ? t("fg_secs", { n: secs }) : t("fg_mins", { n: Math.round((secs / 60) * 10) / 10 });
+  const turboOk = turboAvailable(forgeSettings(config).threads);
   return (
     <section className="fg-rules" aria-labelledby="fg-rules-title">
       <header className="fg-step">
@@ -1234,6 +1237,11 @@ function Rules({ forge }: { forge: ForgeState }) {
             <p>{t("fg_adv_hint")}</p>
           </>
         )}
+        <label className="fg-check">
+          <input type="checkbox" checked={forge.turbo && turboOk} disabled={!turboOk} onChange={(e) => forge.setTurbo(e.target.checked)} />
+          {t("fg_turbo")}
+        </label>
+        <p>{turboOk ? t("fg_turbo_hint", { mb: TURBO_MB }) : t("fg_turbo_unavailable")}</p>
       </section>
       <section className="fg-rule" aria-label={t("fg_level_chars")}>
         <h4>{t("fg_level_chars")}</h4>

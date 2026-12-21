@@ -11,8 +11,8 @@ import { prepareDracoCatalog } from '@/features/optimizer/dracoCatalog.ts'
 type Equipped = Partial<Record<SlotId, number>>
 
 type IncomingMessage =
-  | { type: 'init'; config: unknown; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; seed: number; seedBuilds?: Equipped[]; draco?: Draco }
-  | { type: 'init'; prepared: string; seed: number; seedBuilds?: Equipped[]; picks?: Picks }
+  | { type: 'init'; config: unknown; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; seed: number; seedBuilds?: Equipped[]; draco?: Draco; role?: Role }
+  | { type: 'init'; prepared: string; seed: number; seedBuilds?: Equipped[]; picks?: Picks; role?: Role }
   | { type: 'stoke' }
   | { type: 'run' }
   | { type: 'finish'; temperMs: number }
@@ -29,6 +29,11 @@ type Draco = { applied: DracoruneMap }
 // catalog is the same for any picks (the engine drops vetoed items itself).
 type Picks = { requiredItems: number[]; bannedItems: number[] }
 type Prepared = { config: unknown; items: unknown; sets: unknown; base: unknown }
+// Turbo: one more Worker that searches nothing itself. It polishes copies
+// of the best builds the others report ('inject') with tempering passes and
+// reports what it finds; nothing goes back to the search, which runs exactly
+// as without it.
+type Role = 'search' | 'polish'
 const PROGRESS_MS = 100
 
 type WasmForge = {
@@ -63,12 +68,15 @@ const MIGRATION_EVERY = 41
 // back into the population while the forge keeps running.
 const HAMMER_EVERY = 30
 const HAMMER_MS = 250
+// The polisher's tempering pass between two reports.
+const POLISH_MS = 250
 
 let wasmModule: WasmModule | null | undefined // undefined = not attempted yet, null = failed
 let forge: WasmForge | null = null
 let running = false
 let lastMigration = 0
 let lastHammer = 0
+let role: Role = 'search'
 
 // A module using one SIMD128 instruction: engines that validate it (Chrome
 // 91+, Firefox 89+, Safari 16.4+) run the SIMD build of the engine, which
@@ -135,6 +143,17 @@ function loop() {
   setTimeout(loop, 0)
 }
 
+function polishLoop() {
+  if (!running || !forge) return
+  try {
+    self.postMessage({ type: 'report', report: forge.temper(POLISH_MS) })
+  } catch (err) {
+    fail(err)
+    return
+  }
+  setTimeout(polishLoop, 0)
+}
+
 // One message at a time: a 'finish' that lands while 'init' is still loading
 // the engine must wait for the forge, or it would never be answered.
 let pending: Promise<void> = Promise.resolve()
@@ -150,6 +169,7 @@ async function handleMessage(msg: IncomingMessage) {
     running = false
     lastMigration = 0
     lastHammer = 0
+    role = msg.role ?? 'search'
     try {
       forge?.free()
       forge = null
@@ -194,7 +214,8 @@ async function handleMessage(msg: IncomingMessage) {
   if (msg.type === 'run') {
     if (!forge || running) return
     running = true
-    loop()
+    if (role === 'polish') polishLoop()
+    else loop()
     return
   }
   if (msg.type === 'finish') {

@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.61', date: '2026-12-20', notes: [
+    'The Forger has a Turbo switch, below the intensity: on a computer with a core to spare it adds one more thread that keeps polishing the best builds while the search goes on, for about 90 MB more memory. On 15 hard orders, 80% of searches met every minimum after 3 seconds instead of 66%, and the slowest ones found their first such build in 3.3 s instead of 6.1 s. The search itself is the same with or without it, and the polisher only adds builds that meet as many minimums, so nothing gets worse. It is off by default and unavailable on phones, tablets and computers without a free core',
+  ] },
   { version: '0.4.60', date: '2026-12-20', notes: [
     'The item sheet shows a Dracorunas section when a piece has one applied: each stat the conversion actually changed, with its old value crossed out next to the new one, right below Forjamagia. A forged stat the conversion left untouched (a flat spell damage % bonus, for example) no longer also repeats itself in Effects as if it were the item\'s own',
     'The same Dracorunas section now also shows on the item\'s hover card: on an equipped slot, on a published build and on the Forger\'s result pieces',

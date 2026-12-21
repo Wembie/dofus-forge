@@ -3254,5 +3254,9 @@
   "dmgguide_calculator_3_body": "Un desglose muestra cada paso de la fórmula: tirada base, característica y Potencia, daño fijo, cada multiplicador % y el total.",
   "dmgguide_calculator_note": "El resultado es el daño antes de las resistencias del objetivo: réstalas como se explica en la sección de resistencias.",
   "dmgguide_faq_5_title": "¿Hay una calculadora de daño para Dofus 3?",
-  "dmgguide_faq_5_body": "Sí. El planner de Dofus Forge calcula el daño de cada hechizo y arma con los stats de tu build, normal y crítico, y muestra cada paso de la fórmula. Es gratis y no necesita cuenta."
+  "dmgguide_faq_5_body": "Sí. El planner de Dofus Forge calcula el daño de cada hechizo y arma con los stats de tu build, normal y crítico, y muestra cada paso de la fórmula. Es gratis y no necesita cuenta.",
+  "fg_turbo": "Turbo",
+  "fg_turbo_hint": "Un hilo más y unos {{mb}} MB de memoria pulen las mejores piezas mientras la búsqueda sigue: las buenas aparecen antes. La búsqueda es la misma con o sin turbo.",
+  "fg_turbo_unavailable": "Turbo no está disponible en este equipo: necesita un núcleo libre aparte de los hilos de la búsqueda y no se usa en móviles.",
+  "fg_log_turbo": "Turbo: un hilo más pule las mejores piezas."
 }
