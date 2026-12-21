@@ -42,6 +42,10 @@ async function main() {
       // anything back: each run then also writes a `<label>+p` line, the same
       // search with the polisher's builds counted too.
       polisher: { type: 'boolean', default: false }, 'polish-ms': { type: 'string', default: '250' },
+      // Turbo scouts: this many more search Workers, each its own search
+      // (own seed, outside the migration ring), whose builds count in the
+      // `+p` line too and feed the polisher.
+      scouts: { type: 'string', default: '0' },
     },
   })
   const wasmDir = resolve(values.wasm)
@@ -55,7 +59,7 @@ async function main() {
     const prepared = JSON.stringify({ config: { ...input.config, islands: Number(values.islands) }, items: input.items, sets: input.sets, base: input.base })
     for (const seed of values.seeds.split(',').map(Number)) {
       const schedule = { early: values['early-hammers'] ? values['early-hammers'].split(',').map(Number) : [], stepMs: Number(values['step-ms']), hammerMs: Number(values['hammer-ms']), feed: values.polisher, polishMs: Number(values['polish-ms']) }
-      const { polished, ...run } = await runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs: Number(values['temper-ms']), schedule, polisher: values.polisher })
+      const { polished, ...run } = await runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs: Number(values['temper-ms']), schedule, polisher: values.polisher, scouts: Number(values.scouts) })
       const line = { label: values.label, id: input.id, group: input.group, seed, workers, islands: Number(values.islands), seconds, items: input.items.length, preparedBytes: prepared.length, ...run }
       appendFileSync(values.out, JSON.stringify(line) + '\n')
       if (polished) appendFileSync(values.out, JSON.stringify({ ...line, label: `${values.label}+p`, ...polished }) + '\n')
@@ -65,7 +69,7 @@ async function main() {
   }
 }
 
-function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, schedule, polisher }) {
+function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, schedule, polisher, scouts = 0 }) {
   return new Promise((done, fail) => {
     const t0 = now()
     const team = []
@@ -75,44 +79,54 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
     let ready = 0
     let readyAt = null
     let finishing = false
-    // The polisher: its own steps and final, fed every build a search Worker
-    // reports among its top ones, once.
-    let polish = null
-    const polishSteps = []
-    let polishFinal = null
-    let polishInit = null
+    // Turbo extras, each starting as soon as its engine is built: the
+    // polisher (fed every build a search Worker or scout reports among its
+    // top ones, once) and the scouts. Their steps and finals stay apart.
+    const extras = []
     const fed = new Set()
+    const feed = top => {
+      const p = extras.find(x => x.role === 'polish')
+      const fresh = (top ?? []).filter(b => { const k = JSON.stringify(b); return !fed.has(k) && fed.add(k) })
+      if (p && fresh.length && !finishing) p.w.postMessage({ type: 'feed', builds: fresh })
+    }
     const end = () => {
-      if (finals.length < workers || (polish && !polishFinal)) return
+      if (finals.length < workers || extras.some(x => !x.final)) return
       team.forEach(x => x.terminate())
-      polish?.terminate()
+      extras.forEach(x => x.w.terminate())
       const base = summarize({ t0, readyAt, steps, inits, finals })
-      if (!polish) return done(base)
-      const withPolish = summarize({ t0, readyAt, steps, inits, finals, extraSteps: polishSteps, extraFinal: polishFinal })
-      done({ ...base, polished: { firstValidMs: withPolish.firstValidMs, checkpoints: withPolish.checkpoints, timeline: withPolish.timeline, final: withPolish.final, polisher: { init: polishInit, steps: polishSteps.length, memoryBytes: polishFinal.memoryBytes } } })
+      if (!extras.length) return done(base)
+      const extraSteps = extras.flatMap(x => x.steps.map(s => ({ ...s, worker: x.key })))
+      const turbo = summarize({ t0, readyAt, steps, inits, finals, extraSteps, extraFinals: extras.map(x => x.final) })
+      done({ ...base, polished: { firstValidMs: turbo.firstValidMs, checkpoints: turbo.checkpoints, timeline: turbo.timeline, final: turbo.final, extras: extras.map(x => ({ role: x.role, init: x.init, steps: x.steps.length, memoryBytes: x.final.memoryBytes })) } })
     }
     const finish = () => {
       if (finishing) return
       finishing = true
       team.forEach(w => w.postMessage({ type: 'finish', temperMs }))
-      polish?.postMessage({ type: 'finish', temperMs })
+      extras.forEach(x => x.w.postMessage({ type: 'finish', temperMs }))
     }
-    if (polisher) {
-      polish = new Worker(fileURLToPath(import.meta.url), { workerData: { wasmDir, bytes, seed: (seed * 0x9E3779B9 + 977) >>> 0, schedule, role: 'polish' } })
-      polish.on('error', fail)
-      polish.on('message', msg => {
+    const roles = [...(polisher ? ['polish'] : []), ...Array.from({ length: scouts }, () => 'scout')]
+    roles.forEach((role, k) => {
+      const x = { role, key: `${role}${k}`, steps: [], final: null, init: null }
+      x.w = new Worker(fileURLToPath(import.meta.url), { workerData: { wasmDir, bytes, seed: (seed * 0x9E3779B9 + 977 + k) >>> 0, schedule, role: role === 'polish' ? 'polish' : 'search' } })
+      x.w.on('error', fail)
+      x.w.on('message', msg => {
         if (msg.type === 'ready') {
-          polishInit = { ...msg.timings, at: msg.at - t0 }
-          polish.postMessage({ type: 'run' })
+          x.init = { ...msg.timings, at: msg.at - t0 }
+          x.w.postMessage({ type: 'run' })
         } else if (msg.type === 'step') {
-          polishSteps.push({ ...msg.step, at: msg.step.at - t0 })
+          x.steps.push({ ...msg.step, at: msg.step.at - t0, top: undefined })
+          if (role === 'scout') feed(msg.step.top)
         } else if (msg.type === 'tempered') {
-          polishFinal = { ...msg.final, at: msg.at - t0 }
+          x.final = { ...msg.final, at: msg.at - t0 }
           end()
         }
       })
-      polish.postMessage({ type: 'init', prepared })
-    }
+      // Scouts build their engines once the search runs: eight engines built
+      // at once took 40% longer each and started the search 330 ms later.
+      if (role === 'polish') x.w.postMessage({ type: 'init', prepared })
+      extras.push(x)
+    })
     for (let i = 0; i < workers; i++) {
       const w = new Worker(fileURLToPath(import.meta.url), { workerData: { wasmDir, bytes, seed: (seed * 0x9E3779B9 + i) >>> 0, schedule } })
       w.on('error', fail)
@@ -122,13 +136,13 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
           if (++ready === workers) {
             readyAt = now()
             team.forEach(x => x.postMessage({ type: 'run' }))
+            extras.forEach(x => { if (x.role === 'scout') x.w.postMessage({ type: 'init', prepared }) })
             setTimeout(finish, Math.max(0, seconds * 1000 - (readyAt - t0)))
           }
         } else if (msg.type === 'step') {
           steps[i].push({ ...msg.step, at: msg.step.at - t0, top: undefined })
           if (msg.emigrants?.length && !finishing) team[(i + 1) % workers].postMessage({ type: 'inject', builds: msg.emigrants })
-          const fresh = (msg.step.top ?? []).filter(b => { const k = JSON.stringify(b); return !fed.has(k) && fed.add(k) })
-          if (polish && fresh.length && !finishing) polish.postMessage({ type: 'feed', builds: fresh })
+          feed(msg.step.top)
         } else if (msg.type === 'tempered') {
           finals.push({ worker: i, ...msg.final, at: msg.at - t0 })
           end()
@@ -142,11 +156,11 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
 
 const CHECKPOINTS = [100, 250, 500, 1000, 2000, 3000, 5000, 10000, 20000, 30000, 60000]
 
-function summarize({ t0, readyAt, steps, inits, finals, extraSteps = [], extraFinal = null }) {
+function summarize({ t0, readyAt, steps, inits, finals, extraSteps = [], extraFinals = [] }) {
   // Merged best over the Workers at every step end, in time order (with
-  // the polisher's, when given, as one more Worker).
-  const events = steps.flatMap((list, w) => list.map(s => ({ ...s, worker: w }))).concat(extraSteps.map(s => ({ ...s, worker: 'polish' }))).sort((a, b) => a.at - b.at)
-  const search = events.filter(e => e.worker !== 'polish')
+  // the turbo extras', when given, keyed by name).
+  const events = steps.flatMap((list, w) => list.map(s => ({ ...s, worker: w }))).concat(extraSteps).sort((a, b) => a.at - b.at)
+  const search = events.filter(e => typeof e.worker === 'number')
   const latest = new Map()
   const timeline = []
   let firstValidMs = null
@@ -157,11 +171,11 @@ function summarize({ t0, readyAt, steps, inits, finals, extraSteps = [], extraFi
       if (s.bestScore > best) { best = s.bestScore; met = s.requirementsMet }
       if (s.bestValid != null && (bestValid == null || s.bestValid > bestValid)) bestValid = s.bestValid
     }
-    for (const [w, s] of latest) if (w !== 'polish') take(s)
-    // As the site (withPolished in useForge.ts): the polisher's best counts
+    for (const [w, s] of latest) if (typeof w === 'number') take(s)
+    // As the site (withPolished in useForge.ts): a turbo extra's best counts
     // only when it meets every minimum, or as many as the search's best.
-    const p = latest.get('polish')
-    if (p && (p.bestValid != null || (bestValid == null && p.requirementsMet >= met))) take(p)
+    const floorValid = bestValid, floorMet = met
+    for (const [w, s] of latest) if (typeof w !== 'number' && (s.bestValid != null || (floorValid == null && s.requirementsMet >= floorMet))) take(s)
     if (bestValid != null && firstValidMs == null) firstValidMs = e.at
     const last = timeline[timeline.length - 1]
     if (!last || last.best !== best || last.bestValid !== bestValid) timeline.push({ at: e.at, best, bestValid, met })
@@ -178,7 +192,9 @@ function summarize({ t0, readyAt, steps, inits, finals, extraSteps = [], extraFi
   const evaluations = steps.reduce((sum, l) => sum + (l.length ? l[l.length - 1].evaluations : 0), 0)
   const generations = steps.map(l => l.length ? l[l.length - 1].generation : 0)
   const searchSec = (searchEnd - (readyAt - t0)) / 1000
-  const all = extraFinal ? [...finals, extraFinal] : finals
+  const pick = list => list.reduce((b, f) => (f.bestScore > (b?.bestScore ?? -Infinity) ? f : b), null)
+  const own = pick(finals), ownValid = finals.some(f => f.bestValid != null)
+  const all = [...finals, ...extraFinals.filter(f => f.bestValid != null || (!ownValid && f.requirementsMet >= (own?.requirementsMet ?? 0)))]
   const finalBest = all.reduce((b, f) => (f.bestScore > (b?.bestScore ?? -Infinity) ? f : b), null)
   const finalValid = all.filter(f => f.bestValid != null).reduce((b, f) => (b == null || f.bestValid > b ? f.bestValid : b), null)
   return {
