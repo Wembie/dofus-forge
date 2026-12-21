@@ -83,6 +83,7 @@ impl WasmForge {
     pub fn finish(&mut self, temper_ms: f64) -> Result<JsValue, JsValue> {
         self.inner.temper(temper_ms, &js_sys::Date::now);
         self.inner.tidy(forge::TIDY_MS, &js_sys::Date::now);
+        self.inner.deepen_runes();
         to_js(&self.inner.report())
     }
 

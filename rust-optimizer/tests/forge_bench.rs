@@ -226,6 +226,15 @@ fn run_seed(input: &Input, seed: u64) -> Value {
             });
         }
     });
+    let shallow = merged(&forges);
+    let mut shallow_top: Vec<f64> = forges.iter().flat_map(Forge::results).map(|r| r.score).collect();
+    shallow_top.sort_by(|a, b| b.total_cmp(a));
+    let deep_started = Instant::now();
+    for forge in forges.iter_mut() {
+        forge.deepen_runes();
+        forge.results();
+    }
+    let deep_ms = deep_started.elapsed().as_secs_f64() * 1000.0;
     let total_ms = started.elapsed().as_secs_f64() * 1000.0;
 
     let mut errors = Vec::new();
@@ -261,6 +270,8 @@ fn run_seed(input: &Input, seed: u64) -> Value {
         "best": m.best.as_ref().map(|r| describe(r, &input.watch)),
         "bestValid": m.best_valid.as_ref().map(|r| describe(r, &input.watch)),
         "topScores": finals.iter().take(5).map(|r| r.score).collect::<Vec<_>>(),
+        "shallow": { "best": shallow.best.as_ref().map(|r| r.score), "bestValid": shallow.best_valid.as_ref().map(|r| r.score), "topScores": shallow_top.iter().take(5).collect::<Vec<_>>() },
+        "deepMs": deep_ms,
         "reference": reference,
         "verifyErrors": errors,
     })
