@@ -37,6 +37,11 @@ async function main() {
       // ones (e.g. 1,2,4,8,16), and the step budget.
       'early-hammers': { type: 'string', default: '' }, 'step-ms': { type: 'string', default: '150' },
       'hammer-ms': { type: 'string', default: '250' },
+      // One more Worker that only polishes copies of the best builds the
+      // search Workers report (temper passes of this length), never feeding
+      // anything back: each run then also writes a `<label>+p` line, the same
+      // search with the polisher's builds counted too.
+      polisher: { type: 'boolean', default: false }, 'polish-ms': { type: 'string', default: '250' },
     },
   })
   const wasmDir = resolve(values.wasm)
@@ -49,17 +54,18 @@ async function main() {
     // What a Worker receives: the prepared order as one JSON string.
     const prepared = JSON.stringify({ config: { ...input.config, islands: Number(values.islands) }, items: input.items, sets: input.sets, base: input.base })
     for (const seed of values.seeds.split(',').map(Number)) {
-      const schedule = { early: values['early-hammers'] ? values['early-hammers'].split(',').map(Number) : [], stepMs: Number(values['step-ms']), hammerMs: Number(values['hammer-ms']) }
-      const run = await runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs: Number(values['temper-ms']), schedule })
+      const schedule = { early: values['early-hammers'] ? values['early-hammers'].split(',').map(Number) : [], stepMs: Number(values['step-ms']), hammerMs: Number(values['hammer-ms']), feed: values.polisher, polishMs: Number(values['polish-ms']) }
+      const { polished, ...run } = await runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs: Number(values['temper-ms']), schedule, polisher: values.polisher })
       const line = { label: values.label, id: input.id, group: input.group, seed, workers, islands: Number(values.islands), seconds, items: input.items.length, preparedBytes: prepared.length, ...run }
       appendFileSync(values.out, JSON.stringify(line) + '\n')
+      if (polished) appendFileSync(values.out, JSON.stringify({ ...line, label: `${values.label}+p`, ...polished }) + '\n')
       const ttff = run.firstValidMs == null ? '—' : `${(run.firstValidMs / 1000).toFixed(2)} s`
       console.error(`[anytime] ${input.id} seed ${seed}: ready ${(run.readyMs / 1000).toFixed(2)} s, first valid ${ttff}, best ${run.final.bestScore?.toFixed(1)}, ${run.evalsPerSec.toFixed(0)} evals/s`)
     }
   }
 }
 
-function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, schedule }) {
+function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, schedule, polisher }) {
   return new Promise((done, fail) => {
     const t0 = now()
     const team = []
@@ -69,10 +75,43 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
     let ready = 0
     let readyAt = null
     let finishing = false
+    // The polisher: its own steps and final, fed every build a search Worker
+    // reports among its top ones, once.
+    let polish = null
+    const polishSteps = []
+    let polishFinal = null
+    let polishInit = null
+    const fed = new Set()
+    const end = () => {
+      if (finals.length < workers || (polish && !polishFinal)) return
+      team.forEach(x => x.terminate())
+      polish?.terminate()
+      const base = summarize({ t0, readyAt, steps, inits, finals })
+      if (!polish) return done(base)
+      const withPolish = summarize({ t0, readyAt, steps, inits, finals, extraSteps: polishSteps, extraFinal: polishFinal })
+      done({ ...base, polished: { firstValidMs: withPolish.firstValidMs, checkpoints: withPolish.checkpoints, timeline: withPolish.timeline, final: withPolish.final, polisher: { init: polishInit, steps: polishSteps.length, memoryBytes: polishFinal.memoryBytes } } })
+    }
     const finish = () => {
       if (finishing) return
       finishing = true
       team.forEach(w => w.postMessage({ type: 'finish', temperMs }))
+      polish?.postMessage({ type: 'finish', temperMs })
+    }
+    if (polisher) {
+      polish = new Worker(fileURLToPath(import.meta.url), { workerData: { wasmDir, bytes, seed: (seed * 0x9E3779B9 + 977) >>> 0, schedule, role: 'polish' } })
+      polish.on('error', fail)
+      polish.on('message', msg => {
+        if (msg.type === 'ready') {
+          polishInit = { ...msg.timings, at: msg.at - t0 }
+          polish.postMessage({ type: 'run' })
+        } else if (msg.type === 'step') {
+          polishSteps.push({ ...msg.step, at: msg.step.at - t0 })
+        } else if (msg.type === 'tempered') {
+          polishFinal = { ...msg.final, at: msg.at - t0 }
+          end()
+        }
+      })
+      polish.postMessage({ type: 'init', prepared })
     }
     for (let i = 0; i < workers; i++) {
       const w = new Worker(fileURLToPath(import.meta.url), { workerData: { wasmDir, bytes, seed: (seed * 0x9E3779B9 + i) >>> 0, schedule } })
@@ -86,14 +125,13 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
             setTimeout(finish, Math.max(0, seconds * 1000 - (readyAt - t0)))
           }
         } else if (msg.type === 'step') {
-          steps[i].push({ ...msg.step, at: msg.step.at - t0 })
+          steps[i].push({ ...msg.step, at: msg.step.at - t0, top: undefined })
           if (msg.emigrants?.length && !finishing) team[(i + 1) % workers].postMessage({ type: 'inject', builds: msg.emigrants })
+          const fresh = (msg.step.top ?? []).filter(b => { const k = JSON.stringify(b); return !fed.has(k) && fed.add(k) })
+          if (polish && fresh.length && !finishing) polish.postMessage({ type: 'feed', builds: fresh })
         } else if (msg.type === 'tempered') {
           finals.push({ worker: i, ...msg.final, at: msg.at - t0 })
-          if (finals.length === workers) {
-            team.forEach(x => x.terminate())
-            done(summarize({ t0, readyAt, steps, inits, finals }))
-          }
+          end()
         }
       })
       team.push(w)
@@ -104,19 +142,26 @@ function runOnce({ prepared, bytes, wasmDir, workers, seconds, seed, temperMs, s
 
 const CHECKPOINTS = [100, 250, 500, 1000, 2000, 3000, 5000, 10000, 20000, 30000, 60000]
 
-function summarize({ t0, readyAt, steps, inits, finals }) {
-  // Merged best over the Workers at every step end, in time order.
-  const events = steps.flatMap((list, w) => list.map(s => ({ ...s, worker: w }))).sort((a, b) => a.at - b.at)
+function summarize({ t0, readyAt, steps, inits, finals, extraSteps = [], extraFinal = null }) {
+  // Merged best over the Workers at every step end, in time order (with
+  // the polisher's, when given, as one more Worker).
+  const events = steps.flatMap((list, w) => list.map(s => ({ ...s, worker: w }))).concat(extraSteps.map(s => ({ ...s, worker: 'polish' }))).sort((a, b) => a.at - b.at)
+  const search = events.filter(e => e.worker !== 'polish')
   const latest = new Map()
   const timeline = []
   let firstValidMs = null
   for (const e of events) {
     latest.set(e.worker, e)
     let best = -Infinity, bestValid = null, met = 0
-    for (const s of latest.values()) {
+    const take = s => {
       if (s.bestScore > best) { best = s.bestScore; met = s.requirementsMet }
       if (s.bestValid != null && (bestValid == null || s.bestValid > bestValid)) bestValid = s.bestValid
     }
+    for (const [w, s] of latest) if (w !== 'polish') take(s)
+    // As the site (withPolished in useForge.ts): the polisher's best counts
+    // only when it meets every minimum, or as many as the search's best.
+    const p = latest.get('polish')
+    if (p && (p.bestValid != null || (bestValid == null && p.requirementsMet >= met))) take(p)
     if (bestValid != null && firstValidMs == null) firstValidMs = e.at
     const last = timeline[timeline.length - 1]
     if (!last || last.best !== best || last.bestValid !== bestValid) timeline.push({ at: e.at, best, bestValid, met })
@@ -127,14 +172,15 @@ function summarize({ t0, readyAt, steps, inits, finals }) {
     return cur && { best: cur.best, bestValid: cur.bestValid, met: cur.met }
   }
   const checkpoints = CHECKPOINTS.map(ms => ({ ms, ...at(ms) }))
-  const stepMs = events.map(e => e.stepMs).sort((a, b) => a - b)
+  const stepMs = search.map(e => e.stepMs).sort((a, b) => a - b)
   const q = p => stepMs.length ? stepMs[Math.min(stepMs.length - 1, Math.floor(p * stepMs.length))] : null
   const searchEnd = Math.max(...steps.map(l => l.length ? l[l.length - 1].at : 0))
   const evaluations = steps.reduce((sum, l) => sum + (l.length ? l[l.length - 1].evaluations : 0), 0)
   const generations = steps.map(l => l.length ? l[l.length - 1].generation : 0)
   const searchSec = (searchEnd - (readyAt - t0)) / 1000
-  const finalBest = finals.reduce((b, f) => (f.bestScore > (b?.bestScore ?? -Infinity) ? f : b), null)
-  const finalValid = finals.filter(f => f.bestValid != null).reduce((b, f) => (b == null || f.bestValid > b ? f.bestValid : b), null)
+  const all = extraFinal ? [...finals, extraFinal] : finals
+  const finalBest = all.reduce((b, f) => (f.bestScore > (b?.bestScore ?? -Infinity) ? f : b), null)
+  const finalValid = all.filter(f => f.bestValid != null).reduce((b, f) => (b == null || f.bestValid > b ? f.bestValid : b), null)
   return {
     readyMs: readyAt - t0,
     inits,
@@ -146,16 +192,16 @@ function summarize({ t0, readyAt, steps, inits, finals }) {
     evalsPerSec: evaluations / Math.max(searchSec, 1e-9),
     gensPerSec: generations.reduce((a, b) => a + b, 0) / generations.length / Math.max(searchSec, 1e-9),
     stepMs: { p50: q(0.5), p95: q(0.95), max: stepMs[stepMs.length - 1] ?? null, n: stepMs.length },
-    hammerMs: events.filter(e => e.hammered).map(e => e.hammerMs),
-    reportMs: { p50: [...events.map(e => e.reportMs)].sort((a, b) => a - b)[Math.floor(events.length / 2)] ?? null },
+    hammerMs: search.filter(e => e.hammered).map(e => e.hammerMs),
+    reportMs: { p50: [...search.map(e => e.reportMs)].sort((a, b) => a - b)[Math.floor(search.length / 2)] ?? null },
     elu: finals.map(f => f.elu),
     memoryBytes: finals.map(f => f.memoryBytes),
-    final: { bestScore: finalBest?.bestScore ?? null, bestValid: finalValid, requirementsMet: finalBest?.requirementsMet ?? null, requirementsTotal: finalBest?.requirementsTotal ?? null, at: Math.max(...finals.map(f => f.at)), best: finalBest?.best ?? null },
+    final: { bestScore: finalBest?.bestScore ?? null, bestValid: finalValid, requirementsMet: finalBest?.requirementsMet ?? null, requirementsTotal: finalBest?.requirementsTotal ?? null, at: Math.max(...all.map(f => f.at)), best: finalBest?.best ?? null },
   }
 }
 
 async function worker() {
-  const { wasmDir, bytes, seed, schedule } = workerData
+  const { wasmDir, bytes, seed, schedule, role } = workerData
   const early = new Set(schedule.early)
   let earlyDone = 0
   const t = { start: now() }
@@ -201,8 +247,20 @@ async function worker() {
     const copy = structuredClone(report)
     const reportMs = now() - r
     const s = summary(copy)
-    parentPort.postMessage({ type: 'step', step: { at: now(), stepMs, hammered, hammerMs, reportMs, ...s, best: undefined }, emigrants })
+    // With a polisher: the top builds too, for the main thread to feed it.
+    const top = schedule.feed ? copy.results.slice(0, 3).map(r => r.equipped) : undefined
+    parentPort.postMessage({ type: 'step', step: { at: now(), stepMs, hammered, hammerMs, reportMs, ...s, best: undefined, top }, emigrants })
     setTimeout(loop, 0)
+  }
+  // The polisher: temper passes on its own hall (the fed builds, its own
+  // starting population and the alloys), one report each.
+  const polishLoop = () => {
+    if (!running) return
+    const a = now()
+    const report = forge.temper(schedule.polishMs)
+    const stepMs = now() - a
+    parentPort.postMessage({ type: 'step', step: { at: now(), stepMs, hammered: false, hammerMs: 0, reportMs: 0, ...summary(report), best: undefined } })
+    setTimeout(polishLoop, 0)
   }
   parentPort.on('message', msg => {
     if (msg.type === 'init') {
@@ -216,8 +274,9 @@ async function worker() {
       parentPort.postMessage({ type: 'ready', at: now(), timings: { wasmMs: t.wasmMs, parseMs: t.parseMs, constructMs: t.constructMs } })
     } else if (msg.type === 'run') {
       running = true
-      loop()
-    } else if (msg.type === 'inject') {
+      if (role === 'polish') polishLoop()
+      else loop()
+    } else if (msg.type === 'inject' || msg.type === 'feed') {
       forge?.inject(msg.builds)
     } else if (msg.type === 'finish') {
       running = false

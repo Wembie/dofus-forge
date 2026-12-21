@@ -7010,6 +7010,25 @@
         "note": "Live installed-client creation tables match every historical model id/order/skin and all selected twelfth heads/usual outfits. Global inventory rows preserved."
       },
       "note": "Twelfth heads checked against live client tables and rendered exact models. All 658 historical head and 116 body rows unchanged; usual outfits only."
+    },
+    {
+      "headSlots": [
+        13
+      ],
+      "classes": 19,
+      "clientVersion": "3.8.4.9",
+      "tableSha256": "f93045fc930a0dc815717334162c7e24c86472f8c5cbc38b8644e75e8c09284e",
+      "verification": {
+        "clientVersion": "3.8.4.9",
+        "headSlot": 13,
+        "portraits": 38,
+        "historicalHeadsUnchanged": 658,
+        "historicalBodiesUnchanged": 116,
+        "sourceExport": "temp/profile-avatars/look-13/verified-tables.json",
+        "sourceExportSha256": "f93045fc930a0dc815717334162c7e24c86472f8c5cbc38b8644e75e8c09284e",
+        "note": "Fresh installed client tables match all historical head/body ids, order and skins. Prompt and renderer both select zero-based heads[12] for the one-based thirteenth head. Usual body slot one only."
+      },
+      "note": "Both fresh table extractions match all historical 658 heads and 116 body rows. Renderer and actual prompts select zero-based heads[12], one-based head13. Usual outfit only; reference/provenance hashes retained in look-13-source-audit.json."
     }
   ]
 }

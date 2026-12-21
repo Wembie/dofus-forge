@@ -3254,5 +3254,9 @@
   "dmgguide_calculator_3_body": "A breakdown lists every step of the formula: base roll, characteristic and Power, flat damage, each % multiplier and the total.",
   "dmgguide_calculator_note": "The result is the damage before the target's resistances: subtract them as explained in the resistance section.",
   "dmgguide_faq_5_title": "Is there a damage calculator for Dofus 3?",
-  "dmgguide_faq_5_body": "Yes. The Dofus Forge planner calculates the damage of every spell and weapon with your build's stats, normal and critical, and shows each step of the formula. It is free and needs no account."
+  "dmgguide_faq_5_body": "Yes. The Dofus Forge planner calculates the damage of every spell and weapon with your build's stats, normal and critical, and shows each step of the formula. It is free and needs no account.",
+  "fg_turbo": "Turbo",
+  "fg_turbo_hint": "One more thread and about {{mb}} MB of memory polish the best pieces while the search goes on: good ones show up sooner. The search is the same with or without turbo.",
+  "fg_turbo_unavailable": "Turbo is not available on this device: it needs a free core besides the search threads, and is off on phones and tablets.",
+  "fg_log_turbo": "Turbo: one more thread polishes the best pieces."
 }

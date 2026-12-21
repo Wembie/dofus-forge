@@ -54,6 +54,27 @@ test('public routes render and the optimizer runs in the browser with WASM', asy
   expect(pageErrors).toEqual([])
 })
 
+test('turbo forges with one more Worker that polishes the best builds', async ({ page }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', error => pageErrors.push(error.message))
+  await page.goto('en/', { waitUntil: 'domcontentloaded' })
+  await hydrated(page)
+  await page.getByRole('button', { name: 'The Forger' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('radio', { name: 'Iop' }).click()
+  await dialog.getByRole('radio', { name: 'Quick' }).click()
+  await dialog.getByRole('button', { name: 'Add AP to the order' }).click()
+  const turbo = dialog.getByRole('checkbox', { name: 'Turbo' })
+  test.skip(await turbo.isDisabled(), 'no free core for the polisher on this machine')
+  await turbo.check()
+  await dialog.getByRole('button', { name: 'Light the forge' }).click()
+  await expect(dialog.getByText('Turbo: one more thread polishes the best pieces.')).toBeVisible()
+  await expect(dialog.getByText(/Build #1/)).toBeVisible({ timeout: 60_000 })
+  // Quick searches with 4 Workers; the polisher is the fifth.
+  expect(page.workers()).toHaveLength(5)
+  expect(pageErrors).toEqual([])
+})
+
 test('the forge hammer contacts the piece without penetration and emits sparks on impact', async ({ page }) => {
   await page.goto('en/forge-guide', { waitUntil: 'domcontentloaded' })
   await hydrated(page)
