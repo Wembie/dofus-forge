@@ -6,6 +6,8 @@ Game version is read automatically from `public/data/version.json` (currently **
 ---
 
 ## [0.4.61] · 2026-12-20
+- Thirty-eight profile portraits add the thirteenth in-game face for 19 classes, male and female: 514 portraits in total. Bellaphone keeps its ten available faces, and New highlights the thirteenth-face collection. Earlier portraits, banners and saved choices are preserved
+- Every first portrait, exact prompt and individual enlarged/circular review observation is retained for user selection; further edits are made only on request
 - The Forger has a Turbo switch, below the intensity: on a computer with a core to spare it adds one more thread that keeps polishing the best builds while the search goes on, for about 90 MB more memory. On 15 hard orders, 80% of searches met every minimum after 3 seconds instead of 66%, and the slowest ones found their first such build in 3.3 s instead of 6.1 s. The search itself is the same with or without it, and the polisher only adds builds that meet as many minimums, so nothing gets worse. It is off by default and unavailable on phones, tablets and computers without a free core
 
 ## [0.4.60] · 2026-12-20
