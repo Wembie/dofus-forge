@@ -3258,5 +3258,7 @@
   "fg_turbo": "Turbo",
   "fg_turbo_hint": "Un thread de plus et environ {{mb}} Mo de mémoire peaufinent les meilleures pièces pendant la recherche : les bonnes apparaissent plus tôt. La recherche est la même avec ou sans turbo.",
   "fg_turbo_unavailable": "Le turbo n’est pas disponible sur cet appareil : il lui faut un cœur libre en plus des threads de recherche, et il est désactivé sur mobile et tablette.",
-  "fg_log_turbo": "Turbo : un thread de plus peaufine les meilleures pièces."
+  "fg_log_turbo": "Turbo : un thread de plus peaufine les meilleures pièces.",
+  "auth_discord": "Continuer avec Discord",
+  "account_linked_discord": "Discord"
 }

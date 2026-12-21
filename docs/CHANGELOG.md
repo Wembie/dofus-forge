@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.62] · 2026-12-21
+- Sign in with Discord, next to Google on the sign-in form. An account that signed up with it is asked to choose a username the same way a Google account is, and the account page now also shows "Signed in with Discord" when it applies
+
 ## [0.4.61] · 2026-12-20
 - Corrected missing fingers on the thirteenth-face male Pandawa, female Ouginak, male Forgelance and female Feca portraits, and rebuilt the male Cra compass grip with a natural opposed thumb. Original artwork, rejected attempts and exact edit prompts remain archived
 - Thirty-eight profile portraits add the thirteenth in-game face for 19 classes, male and female: 514 portraits in total. Bellaphone keeps its ten available faces, and New highlights the thirteenth-face collection. Earlier portraits, banners and saved choices are preserved

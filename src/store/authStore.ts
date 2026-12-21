@@ -59,9 +59,11 @@ type AuthState = {
   signIn:               (email: string, password: string, captchaToken: string) => Promise<{ error: string | null }>
   /** Leaves for Google's sign-in page; the session arrives when it sends the player back to this page. */
   signInWithGoogle:     () => Promise<{ error: string | null }>
+  /** Same as signInWithGoogle, through Discord's OAuth page instead. */
+  signInWithDiscord:    () => Promise<{ error: string | null }>
   signOut:              () => Promise<void>
   updateUsername:       (username: string) => Promise<{ error: string | null }>
-  /** First choice of username for an account made with Google: saves it on the profile and in the auth metadata. */
+  /** First choice of username for an account made with Google or Discord: saves it on the profile and in the auth metadata. */
   chooseUsername:       (username: string) => Promise<{ error: string | null }>
   updateProfile:        (edits: ProfileEdits) => Promise<{ error: string | null }>
   uploadAvatar:         (file: File) => Promise<{ url: string | null; error: string | null }>
@@ -338,6 +340,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Back to the page the player started from. The URL must match the
     // Redirect URLs allow list in the Supabase dashboard (https://dofusforge.com/**).
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: authReturnUrl(window.location) } })
+    return { error: error?.message ?? null }
+  },
+
+  signInWithDiscord: async () => {
+    const supabase = await getSupabase()
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: authReturnUrl(window.location) } })
     return { error: error?.message ?? null }
   },
 

@@ -18,13 +18,15 @@ describe('legal acceptance', () => {
     expect(legalAcceptance(['privacy'], now)).not.toHaveProperty('terms_version')
   })
 
-  it('asks a Google account for a username until it has chosen one, and never an email account', () => {
+  it('asks a Google or Discord account for a username until it has chosen one, and never an email account', () => {
     const account = (meta: Record<string, unknown>, app: Record<string, unknown>) => ({ user_metadata: meta, app_metadata: app })
     expect(needsUsername(account({ full_name: 'Jane' }, { provider: 'google', providers: ['google'] }))).toBe(true)
     expect(needsUsername(account({ username: 'jane' }, { provider: 'google', providers: ['google'] }))).toBe(false)
     expect(needsUsername(account({ username: 'brasa' }, { provider: 'email', providers: ['email', 'google'] }))).toBe(false)
     expect(needsUsername(account({}, { provider: 'email', providers: ['email'] }))).toBe(false)
     expect(needsUsername(account({}, { provider: 'google' }))).toBe(true)
+    expect(needsUsername(account({ full_name: 'Jan' }, { provider: 'discord', providers: ['discord'] }))).toBe(true)
+    expect(needsUsername(account({ username: 'jan' }, { provider: 'discord', providers: ['discord'] }))).toBe(false)
     expect(needsUsername(null)).toBe(false)
   })
 

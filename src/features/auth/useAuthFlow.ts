@@ -5,7 +5,7 @@ import { LEGAL_DOCS, type LegalDoc } from './legal.ts'
 import { USERNAME_RE, PASSWORD_MIN_LENGTH, passwordGaps } from './authRules.ts'
 
 export type AuthMode = 'signin' | 'signup' | 'forgot'
-export type AuthServices = Pick<ReturnType<typeof useAuthStore.getState>, 'signIn' | 'signUp' | 'requestPasswordReset' | 'signInWithGoogle'>
+export type AuthServices = Pick<ReturnType<typeof useAuthStore.getState>, 'signIn' | 'signUp' | 'requestPasswordReset' | 'signInWithGoogle' | 'signInWithDiscord'>
 
 /** Shared access flow. A preview can inject local services without replacing the account store. */
 export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
@@ -62,13 +62,13 @@ export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
       if (mine === request.current) { submitting.current = false; setBusy(false) }
     }
   }
-  /** Hands off to Google's page. On success the browser leaves, so the form stays busy until then. */
-  async function google() {
+  /** Hands off to the provider's page. On success the browser leaves, so the form stays busy until then. */
+  async function oauth(signInWith: () => Promise<{ error: string | null }>) {
     if (submitting.current) return
     const mine = ++request.current
     submitting.current = true; setBusy(true); setError(null)
     try {
-      const { error: err } = await (services ?? useAuthStore.getState()).signInWithGoogle()
+      const { error: err } = await signInWith()
       if (mine !== request.current || !err) return
       setError(err)
     } catch {
@@ -77,5 +77,7 @@ export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
     }
     submitting.current = false; setBusy(false)
   }
-  return { mode, email, setEmail, password, setPassword, username, setUsername, busy, error, signedUp, resetSent, captchaToken, setCaptchaToken, turnstileKey, accepted, setAccepted, legalOk, switchMode, close, submit, google }
+  const google = () => oauth(() => (services ?? useAuthStore.getState()).signInWithGoogle())
+  const discord = () => oauth(() => (services ?? useAuthStore.getState()).signInWithDiscord())
+  return { mode, email, setEmail, password, setPassword, username, setUsername, busy, error, signedUp, resetSent, captchaToken, setCaptchaToken, turnstileKey, accepted, setAccepted, legalOk, switchMode, close, submit, google, discord }
 }

@@ -3258,5 +3258,7 @@
   "fg_turbo": "Turbo",
   "fg_turbo_hint": "One more thread and about {{mb}} MB of memory polish the best pieces while the search goes on: good ones show up sooner. The search is the same with or without turbo.",
   "fg_turbo_unavailable": "Turbo is not available on this device: it needs a free core besides the search threads, and is off on phones and tablets.",
-  "fg_log_turbo": "Turbo: one more thread polishes the best pieces."
+  "fg_log_turbo": "Turbo: one more thread polishes the best pieces.",
+  "auth_discord": "Continue with Discord",
+  "account_linked_discord": "Discord"
 }

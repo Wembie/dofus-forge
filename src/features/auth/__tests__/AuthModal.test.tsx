@@ -27,3 +27,21 @@ describe('AuthModal Google button', () => {
     expect(screen.queryByRole('button', { name: 'auth_google' })).toBeNull()
   })
 })
+
+describe('AuthModal Discord button', () => {
+  it('offers Discord when signing in and signing up, and sends the player there', () => {
+    const signInWithDiscord = vi.fn().mockResolvedValue({ error: null })
+    useAuthStore.setState({ signInWithDiscord })
+    render(<AuthModal open onClose={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'auth_discord' }))
+    expect(signInWithDiscord).toHaveBeenCalledTimes(1)
+    cleanup()
+    render(<AuthModal open onClose={() => {}} initialMode="signup" />)
+    expect(screen.getByRole('button', { name: 'auth_discord' })).toBeTruthy()
+  })
+
+  it('leaves it out of the password reset form', () => {
+    render(<AuthModal open onClose={() => {}} initialMode="forgot" />)
+    expect(screen.queryByRole('button', { name: 'auth_discord' })).toBeNull()
+  })
+})
