@@ -13,10 +13,15 @@ export const GUIDES: Record<GuideSlug, { published: string; modified: string; na
 
 export const GUIDE_AUTHOR = { name: 'Wembie', username: 'wembie' }
 
-/** TechArticle for a guide, tied to the page and organization nodes of siteJsonLd. */
-export function guideArticleLd(slug: GuideSlug, lang: SeoLang, headline: string, description: string) {
-  const tags = seoTags(lang, slug)
-  const { published, modified } = GUIDES[slug]
+/** Class guides (/classes/:id): first published 2026-10-02; `modified` moves
+ * with their own text, and the page also counts the game data's date. */
+export const CLASS_GUIDE_DATES = { published: '2026-10-02', modified: '2026-12-22' }
+
+/** TechArticle tied to the page and organization nodes of siteJsonLd. */
+export function articleLd({ path, lang, headline, description, published, modified }: {
+  path: string; lang: SeoLang; headline: string; description: string; published: string; modified: string
+}) {
+  const tags = seoTags(lang, path)
   return {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
@@ -33,4 +38,10 @@ export function guideArticleLd(slug: GuideSlug, lang: SeoLang, headline: string,
     publisher: { '@id': `${SITE}/#organization` },
     about: { '@type': 'VideoGame', name: 'Dofus' },
   }
+}
+
+/** TechArticle for a guide. */
+export function guideArticleLd(slug: GuideSlug, lang: SeoLang, headline: string, description: string) {
+  const { published, modified } = GUIDES[slug]
+  return articleLd({ path: slug, lang, headline, description, published, modified })
 }
