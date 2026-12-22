@@ -74,3 +74,7 @@ marketing/
 
 # Forge bench scratch (inputs, raw output, latest report)
 bench/forge/.work/
+
+# local debug scratch (gear-skin render harness, dev-only junctions/scripts)
+_scratch_*
+public/char/

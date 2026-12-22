@@ -506,16 +506,17 @@ fn final_rune_pass_never_scores_less() {
     for case in &cases() {
         let mut f = forge(case, 1);
         let builds = random_builds(case, fnv(case.name));
-        let shallow: Vec<Option<f64>> = builds.iter().map(|b| f.assess(b).0.map(|r| r.score)).collect();
+        let shallow: Vec<Option<(f64, usize)>> = builds.iter().map(|b| f.assess(b).0.map(|r| (r.score, r.requirements_met))).collect();
         f.deepen_runes();
         for (build, before) in builds.iter().zip(shallow) {
             let (r, _) = f.assess(build);
             assert_eq!(r.is_some(), before.is_some(), "[{}] the rune pass changed whether a build scores", case.name);
-            let (Some(r), Some(before)) = (r, before) else { continue };
+            let (Some(r), Some((before, met))) = (r, before) else { continue };
             if let Err(e) = f.verify(&r) {
                 panic!("[{}] re-placed runes disagree with the stats engine: {e}\n{}", case.name, summary(Some(&r)));
             }
             assert!(r.score >= before, "[{}] the rune pass lowered a build from {before} to {}", case.name, r.score);
+            assert!(r.requirements_met >= met, "[{}] the rune pass dropped minimums met from {met} to {}", case.name, r.requirements_met);
             raised += usize::from(r.score > before + 1e-9);
         }
     }

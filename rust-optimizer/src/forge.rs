@@ -3094,7 +3094,9 @@ impl Forge {
                     self.rune_forced.set(Some(cand));
                     let ev = self.evaluate(g);
                     self.rune_forced.set(None);
-                    if ev.score > best.score + 1e-9 {
+                    // A higher score that meets fewer minimums is a worse
+                    // build for the player (impossible orders), so never trade one.
+                    if ev.requirements_met >= best.requirements_met && ev.score > best.score + 1e-9 {
                         best = ev;
                         cur = cand;
                         improved = true;
