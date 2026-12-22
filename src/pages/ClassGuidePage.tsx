@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { ArrowRight, ChevronDown, Hammer, Heart, Star, Sword, User } from 'lucide-react'
@@ -91,9 +91,11 @@ export function ClassGuidePage() {
   const toc = [
     ...(guide.official ? [{ id: 'overview', label: t('class_guide_nav_overview') }] : []),
     { id: 'element', label: t('class_guide_nav_element') },
+    ...(guide.gear && guide.gear.elements.length > 0 ? [{ id: 'gear', label: t('class_guide_nav_gear') }] : []),
     { id: 'stuff', label: t('class_guide_nav_stuff') },
     ...(guide.classSets.length > 0 ? [{ id: 'class-sets', label: t('class_guide_nav_class_sets') }] : []),
     { id: 'spells', label: t('class_guide_nav_spells') },
+    ...(guide.patch ? [{ id: 'patch', label: t('class_guide_nav_patch', { patch: guide.patch.patch }) }] : []),
     ...(guide.notes ? [{ id: 'notes', label: t('class_guide_nav_notes') }] : []),
     { id: 'community-builds', label: t('class_guide_nav_builds') },
     ...(faq.length > 0 ? [{ id: 'faq', label: t('class_guide_nav_faq') }] : []),
@@ -234,6 +236,10 @@ export function ClassGuidePage() {
         )}
       </section>
 
+      {guide.gear && guide.gear.elements.length > 0 && (
+        <GearSection gear={guide.gear} className={className} own={own} homePath={homePath} date={date} />
+      )}
+
       <section id="stuff" className="rd-section">
         <SectionHead>{t('class_guide_stuff_title', { class: className })}</SectionHead>
         <p className="rd-lead">{t('class_guide_elements_note')}</p>
@@ -304,6 +310,8 @@ export function ClassGuidePage() {
         )}
         <p className="rd-formula-note">{t('class_guide_spells_note')}</p>
       </section>
+
+      {guide.patch && <PatchSection patch={guide.patch} className={className} />}
 
       {guide.notes && (
         <section id="notes" className="rd-section">
@@ -392,6 +400,148 @@ export function ClassGuidePage() {
 
 const DAMAGE_ORDER: DamageElement[] = ['earth', 'fire', 'water', 'air', 'neutral']
 
+type Patch = NonNullable<Guide['patch']>
+type PatchValue = Patch['changed'][number]['fields'][number]['before']
+
+/** The class's spells that changed since the previous patch, each field before and after. */
+function PatchSection({ patch, className }: { patch: Patch; className: string }) {
+  const { t } = useTranslation()
+  const show = (field: string, v: PatchValue): string => {
+    if (Array.isArray(v)) {
+      if (field === 'range') return `${v[0]}–${v[1]}`
+      return (v as { kind: string; element: string; min: number; max: number }[])
+        .map(h => `${t(`elem_${h.element}`)} ${h.min === h.max ? h.min : `${h.min}–${h.max}`}${h.kind === 'steal' ? ` (${t('class_guide_patch_steal')})` : ''}`)
+        .join(', ')
+    }
+    if (field === 'crit') return `${v}%`
+    if (field === 'perTurn' && v === 0) return '∞'
+    return String(v)
+  }
+  const unchanged = !patch.isNew && patch.changed.length === 0 && patch.added.length === 0 && patch.removed === 0
+  return (
+    <section id="patch" className="rd-section">
+      <SectionHead>{t('class_guide_patch_title', { class: className, patch: patch.patch })}</SectionHead>
+      {patch.isNew && <p className="rd-lead">{t('class_guide_patch_new', { class: className, patch: patch.patch })}</p>}
+      {unchanged && <p className="rd-lead">{t('class_guide_patch_none', { class: className, from: patch.from, to: patch.to })}</p>}
+      {patch.changed.length > 0 && (
+        <>
+          <p className="rd-lead">{t('class_guide_patch_lead', { from: patch.from, to: patch.to })}</p>
+          <div className="rd-table-scroll">
+            <table className="rd-table cg-patch">
+              <thead>
+                <tr>
+                  <th scope="col">{t('class_guide_patch_spell')}</th>
+                  <th scope="col">{t('class_guide_patch_change')}</th>
+                  <th scope="col">{t('class_guide_patch_before', { version: patch.from })}</th>
+                  <th scope="col">{t('class_guide_patch_after', { version: patch.to })}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {patch.changed.flatMap(sp => sp.fields.map((f, i) => (
+                  <tr key={`${sp.id}-${f.field}`}>
+                    {i === 0 && <th scope="row" rowSpan={sp.fields.length}>{sp.name}</th>}
+                    <td>{t(`class_guide_patch_field_${f.field}`)}</td>
+                    <td>{show(f.field, f.before)}</td>
+                    <td><b>{show(f.field, f.after)}</b></td>
+                  </tr>
+                )))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      {patch.added.length > 0 && <p>{t('class_guide_patch_added', { list: patch.added.join(', ') })}</p>}
+      {patch.removed > 0 && <p>{t('class_guide_patch_removed', { total: patch.removed })}</p>}
+    </section>
+  )
+}
+
+type Gear = NonNullable<Guide['gear']>
+
+/**
+ * The Forger's build for each element the class plays, at every guide level
+ * and in PvP: one element at a time, every one of them in the HTML.
+ */
+function GearSection({ gear, className, own, homePath, date }: {
+  gear: Gear; className: string; own: GuideElement | null; homePath: string; date: (iso: string) => string
+}) {
+  const { t, i18n } = useTranslation()
+  const elements = [...gear.elements].sort((a, b) => Number(b.element === own) - Number(a.element === own))
+  const [active, setActive] = useState(elements[0].element)
+  return (
+    <section id="gear" className="rd-section">
+      <SectionHead>{t('class_guide_gear_title', { class: className })}</SectionHead>
+      <p className="rd-lead">{t('class_guide_gear_note', { date: date(gear.generated), version: gear.gameVersion })}</p>
+      <div className="site-segmented cg-gear-pick" role="radiogroup" aria-label={t('class_guide_gear_pick')}>
+        {elements.map(({ element }) => (
+          <button key={element} type="button" role="radio" aria-checked={element === active} onClick={() => setActive(element)}>
+            <img src={statIconUrl(ELEMENT_ICON[element])} alt="" width={16} height={16} />
+            {t(ELEMENT_STAT_KEY[element])}
+          </button>
+        ))}
+      </div>
+      {elements.map(({ element, builds }) => (
+        <ol key={element} className="cg-gear" data-element={element} hidden={element !== active}>
+          {builds.map(b => (
+            <li key={b.id}>
+              <article aria-label={b.pvp ? t('class_guide_gear_pvp', { level: b.level }) : t('class_guide_gear_level', { level: b.level })}>
+                <header>
+                  <h3>
+                    {b.pvp ? t('class_guide_gear_pvp', { level: b.level }) : t('class_guide_gear_level', { level: b.level })}
+                    <span className="cg-gear-stat-name"> · {t(ELEMENT_STAT_KEY[element])}</span>
+                  </h3>
+                  <ul className="cg-gear-stats">
+                    {b.stats.map(st => (
+                      <li key={st.key} title={t(st.label)}>
+                        <img src={statIconUrl(st.icon)} alt="" width={15} height={15} />
+                        <b>{st.value}</b>
+                        <span className="sr-only">{t(st.label)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {b.met < b.total && <p className="cg-gear-met">{t('class_guide_gear_met', { met: b.met, total: b.total })}</p>}
+                </header>
+                <ul className="cg-gear-items">
+                  {b.pieces.map(p => (
+                    <li key={p.slot}>
+                      {p.image && <img src={p.image} alt="" width={32} height={32} loading="lazy" decoding="async" />}
+                      <span>
+                        {p.name}
+                        <small>
+                          {t('class_guide_gear_item_level', { level: p.level })}
+                          {p.exo && <> · {t('class_guide_gear_exo', { stat: t(`stat_${p.exo}`) })}</>}
+                          {p.dracorune && <> · {t('class_guide_gear_dracorune')}</>}
+                        </small>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <footer>
+                  {b.sets.length > 0 && (
+                    <p>
+                      {t('class_guide_gear_sets')}{' '}
+                      {b.sets.map((s, i) => (
+                        <span key={s.name}>
+                          {i > 0 && ', '}
+                          {s.slug ? <Link to={setPath(i18n.language, s.slug)}>{s.name}</Link> : s.name} ({s.pieces})
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                  <Link className="cg-gear-open" to={`${homePath}?b=${b.code}`}>
+                    <Hammer size={15} aria-hidden="true" />
+                    {t('class_guide_gear_open')}
+                  </Link>
+                </footer>
+              </article>
+            </li>
+          ))}
+        </ol>
+      ))}
+    </section>
+  )
+}
+
 type T = ReturnType<typeof useTranslation>['t']
 
 /** Questions answered from the guide's own data; one is left out when its data is missing. */
@@ -436,6 +586,31 @@ function faqItems({ t, guide, className, own, and, elName, buildElements, counte
     out.push({
       q: t('class_guide_faq_variants_q', { class: className }),
       a: t('class_guide_faq_variants_a', { class: className, pairs: guide.pairs.length, first: Math.min(...variants), last: Math.max(...variants) }),
+    })
+  }
+  const gearElement = guide.gear?.elements.find(e => e.element === own) ?? guide.gear?.elements[0]
+  const gear200 = gearElement?.builds.find(b => b.level === 200 && !b.pvp)
+  if (gearElement && gear200) {
+    const value = (key: string) => gear200.stats.find(st => st.key === key)?.value ?? 0
+    const stat = t(ELEMENT_STAT_KEY[gearElement.element])
+    out.push({
+      q: t('class_guide_faq_gear_q', { class: className, patch: DOFUS_PATCH }),
+      a: t('class_guide_faq_gear_a', {
+        stat, ap: value('ap'), mp: value('mp'), hp: value('maxHp'),
+        main: value(ELEMENT_ICON[gearElement.element]),
+        items: and(gear200.pieces.filter(p => !p.slot.startsWith('dofus') && p.slot !== 'companion').map(p => p.name)),
+      }),
+    })
+  }
+  if (guide.patch) {
+    const p = guide.patch
+    out.push({
+      q: t('class_guide_faq_patch_q', { class: className, patch: p.patch }),
+      a: p.isNew
+        ? t('class_guide_patch_new', { class: className, patch: p.patch })
+        : p.changed.length > 0
+          ? t('class_guide_faq_patch_changed', { total: p.changed.length, from: p.from, to: p.to, list: and(p.changed.map(c => c.name)) })
+          : t('class_guide_patch_none', { class: className, from: p.from, to: p.to }),
     })
   }
   const element = own ?? GUIDE_ELEMENTS[0]
