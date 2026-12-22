@@ -1,0 +1,187 @@
+/* Class guides only. */
+
+/* Spell cards: the game icon, base numbers at the last grade, the official text. */
+.rd-spells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rd-spells article {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--rd-spell);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.rd-spells .rd-spell-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.rd-spells .rd-spell-head img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+}
+.rd-spells h3 {
+  margin: 0;
+  font: 600 15px "Source Sans 3";
+}
+.rd-spells small {
+  font: 400 11px "IBM Plex Mono";
+  color: var(--muted);
+}
+.rd-spells p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.rd-spells ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.rd-spells li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rd-spells li img {
+  width: 15px;
+  height: 15px;
+}
+.rd-spells li i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.rd-spells li b {
+  font: 500 13px "IBM Plex Mono";
+}
+.rd-spells .cg-kinds,
+.cg-pairs .cg-kinds {
+  margin: 8px 0 0;
+  font: 500 12px "IBM Plex Mono";
+  color: var(--text);
+}
+.rd-spells p,
+.cg-pairs p {
+  margin-top: 8px;
+}
+
+/* Base spell and its variant side by side, in the order they are learnt. */
+.cg-pairs {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cg-pairs > li {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cg-pairs article {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--rd-spell);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.cg-pairs .rd-spell-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.cg-pairs .rd-spell-head img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+}
+.cg-pairs h3 {
+  margin: 0;
+  font: 600 15px "Source Sans 3";
+}
+.cg-pairs small {
+  font: 400 11px "IBM Plex Mono";
+  color: var(--muted);
+}
+.cg-pairs p {
+  margin-bottom: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.cg-pairs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.cg-pairs li li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cg-pairs li li img {
+  width: 15px;
+  height: 15px;
+}
+.cg-pairs li li i,
+.cg-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.cg-pairs li li b {
+  font: 500 13px "IBM Plex Mono";
+}
+.cg-dot {
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+
+/* Roles: the game's own 0-10 values; the featured ones get its text below. */
+.cg-roles li > b {
+  width: auto;
+}
+.cg-highlights {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Element by level: spells the class has, then its best damage per AP. */
+.cg-levels td small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.cg-levels td.is-lead b {
+  color: var(--accent);
+}
+
+.cg-notes p {
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .cg-pairs > li,
+  .rd-spells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

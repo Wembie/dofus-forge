@@ -92,6 +92,20 @@ jobs:
           fi
           pnpm fetch-legendary-pets $ARGS
 
+      # The class guides' official presentation (roles, complexity, texts) and
+      # spell unlock levels, from the same game data as the spells. Its own
+      # step: a failure keeps the previous files and never holds back the update.
+      - name: Generate class guide data
+        continue-on-error: true
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          ARGS=""
+          if [ "$FORCE" = "true" ]; then
+            ARGS="--force"
+          fi
+          pnpm fetch-class-guide $ARGS
+
       # Dofus 3.8 Dracorunes (names, flavor text, icons): resources, so
       # fetch-data's equipment/consumables never include them. Its own step:
       # a failure keeps the previous files and never holds back the update.
