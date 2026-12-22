@@ -21,6 +21,17 @@ Needs Node and a Rust toolchain (`rustup`; CI pins 1.99.0). The report is printe
 written to `bench/forge/.work/<tier>-report.md`, the raw results to
 `bench/forge/.work/<tier>-latest.json`.
 
+## The class guides' gear
+
+`pnpm forge:guides` (`guide.ts`) runs the guides' own orders through the
+same runner: one per element at levels 20, 50, 80, 110, 140, 170 and 200,
+plus a PvP order per element at 200, on the site's current game data (not
+the pin). Below 200 the orders leave out exos, transcendence runes and
+Dracorunes. The builds go to `public/data/class-gear.json`, which every
+class guide reads; the run is skipped when the game version and the orders
+are unchanged (`--force` forges again, `--only fire-110,pvp-air-200` redoes
+some). The data workflow runs it after every game data update.
+
 ## What a run measures
 
 For each scenario and seed, `rust-optimizer/tests/forge_bench.rs` reproduces

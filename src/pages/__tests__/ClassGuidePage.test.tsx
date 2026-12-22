@@ -32,9 +32,9 @@ const NOTES = {
   sections: { en: [{ title: 'Leveling', body: ['Fire first.'] }] },
 }
 
-async function renderGuide(withNotes = false) {
+async function renderGuide(withNotes = false, patch?: unknown) {
   const guide = await loadClassGuide('en', 'cra')
-  loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS }
+  loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS, ...(patch !== undefined ? { patch } : {}) }
   return render(<MemoryRouter><ClassGuidePage /></MemoryRouter>)
 }
 
@@ -61,7 +61,7 @@ describe('ClassGuidePage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     const toc = screen.getAllByRole('navigation', { name: 'class_guide_nav_label' })[0]
     const ids = [...toc.querySelectorAll('a')].map(a => a.getAttribute('href')!.slice(1))
-    expect(ids).toEqual(['overview', 'element', 'stuff', 'spells', 'community-builds', 'faq'])
+    expect(ids).toEqual(['overview', 'element', 'gear', 'stuff', 'spells', 'patch', 'community-builds', 'faq'])
     for (const id of ids) expect(document.getElementById(id)).not.toBeNull()
   })
 
@@ -71,6 +71,43 @@ describe('ClassGuidePage', () => {
     expect(container.querySelectorAll('.cg-levels tbody tr')).toHaveLength(7)
     expect(container.querySelectorAll('.cg-levels .is-lead').length).toBeGreaterThanOrEqual(7)
     expect(container.querySelectorAll('ol.cg-pairs > li')).toHaveLength(22)
+  })
+
+  it('shows the Forger gear one element at a time, each build linking to the planner', async () => {
+    const { container } = await renderGuide()
+    const panels = [...container.querySelectorAll<HTMLOListElement>('ol.cg-gear')]
+    expect(panels).toHaveLength(4)
+    expect(panels.filter(p => !p.hidden)).toHaveLength(1)
+    for (const p of panels) expect(p.querySelectorAll(':scope > li')).toHaveLength(8)
+    const links = [...container.querySelectorAll<HTMLAnchorElement>('.cg-gear-open')]
+    expect(links).toHaveLength(32)
+    for (const a of links) expect(a.getAttribute('href')).toMatch(/\?b=v1:/)
+    const radios = screen.getAllByRole('radio')
+    expect(radios.filter(r => r.getAttribute('aria-checked') === 'true')).toHaveLength(1)
+    radios[1].click()
+    await screen.findAllByRole('radio')
+    expect(panels.findIndex(p => !p.hidden)).toBe(1)
+  })
+
+  it('says what changed since the previous patch, or that nothing did', async () => {
+    await renderGuide()
+    const section = document.getElementById('patch')!
+    expect(section.textContent).toContain('class_guide_patch_none')
+    expect(section.querySelector('table')).toBeNull()
+    cleanup()
+    await renderGuide(false, {
+      patch: '3.8', from: '3.7.14.18', to: '3.8.4.9', isNew: false, added: ['New Arrow'], removed: 0,
+      changed: [{ id: 1, name: 'Magic Arrow', image: null, fields: [
+        { field: 'range', before: [1, 6], after: [1, 8] },
+        { field: 'hits', before: [{ kind: 'damage', element: 'air', min: 25, max: 28 }], after: [{ kind: 'damage', element: 'air', min: 27, max: 30 }] },
+      ] }],
+    })
+    const rows = [...document.querySelectorAll('#patch tbody tr')].map(r => [...r.querySelectorAll('th, td')].map(c => c.textContent))
+    expect(rows).toEqual([
+      ['Magic Arrow', 'class_guide_patch_field_range', '1–6', '1–8'],
+      ['class_guide_patch_field_hits', 'elem_air 25–28', 'elem_air 27–30'],
+    ])
+    expect(document.getElementById('patch')!.textContent).toContain('class_guide_patch_added')
   })
 
   it('marks itself up as an article with a FAQ', async () => {

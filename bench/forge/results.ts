@@ -15,6 +15,9 @@ export type RawBuild = {
   equipped: Record<string, number>
   exo: Record<string, string>
   runes: Record<string, { stat: string; value: number }>
+  /** Characteristic points the Forge spent, and the ones it scrolled. */
+  allocated?: Record<string, number>
+  scrolled?: Record<string, boolean>
   stats: Record<string, number>
 }
 

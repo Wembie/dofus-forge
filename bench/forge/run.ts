@@ -24,7 +24,7 @@
 // Exit code: 1 when a build fails verification or the runs cannot be
 // compared, 2 when the only problem is a scenario that got worse (then
 // rescore.ts tells a search regression from a rule change).
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
@@ -32,9 +32,10 @@ import { parseArgs } from 'node:util'
 import { BENCH_DIR, loadCatalog, readPin, type Catalog } from './catalog.ts'
 import { HAMMER_EVERY, HAMMER_MS, TEMPER_MS, WORKERS, prepareScenario } from './prepare.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
-import { toScenarioResult, toSeedResult, type BenchRun, type RawRun, type ScenarioResult } from './results.ts'
+import { toScenarioResult, toSeedResult, type BenchRun, type ScenarioResult } from './results.ts'
 import { compareRuns, failed, mergeBaseline } from './compare.ts'
 import { renderReport } from './report.ts'
+import { buildRunner, runOrder } from './runner.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units, type Unit } from './shard.ts'
 import type { Scenario, Tier } from './scenario.ts'
 
@@ -52,18 +53,6 @@ const CLOCK_STEP = 0.2
 
 const ROOT = resolve(BENCH_DIR, '../..')
 const WORK = join(BENCH_DIR, '.work')
-const RUST = join(ROOT, 'rust-optimizer')
-
-function buildRunner(): string {
-  console.error('[bench] building the Rust runner (release)…')
-  const out = execFileSync('cargo', ['test', '--release', '--locked', '--test', 'forge_bench', '--no-run', '--message-format=json'], { cwd: RUST, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] })
-  for (const line of out.split('\n')) {
-    if (!line.startsWith('{')) continue
-    const msg = JSON.parse(line) as { reason?: string; target?: { name?: string }; executable?: string | null }
-    if (msg.reason === 'compiler-artifact' && msg.target?.name === 'forge_bench' && msg.executable) return msg.executable
-  }
-  throw new Error('cargo did not report the forge_bench test binary')
-}
 
 /** A saved run (the committed baseline, a shard), or null when the file does not exist. */
 function readRun(path: string): BenchRun | null {
@@ -81,7 +70,7 @@ const ENGINE_PATHS = ['rust-optimizer/src', 'rust-optimizer/tests/forge_bench.rs
 const BENCH_PATHS = ['bench/forge', 'src/features/optimizer', 'src/engine', 'tsconfig.bench.json']
 
 /** Bench files that run, compare or report but never change a result. */
-const ORCHESTRATION = /[\\/]bench[\\/]forge[\\/](run|shard|compare|report|rescore|confirm)\.ts$|\.test\.ts$/
+const ORCHESTRATION = /[\\/]bench[\\/]forge[\\/](run|runner|guide|shard|compare|report|rescore|confirm)\.ts$|\.test\.ts$/
 
 function fingerprint(settings: unknown, paths = [...ENGINE_PATHS, ...BENCH_PATHS]): string {
   const hash = createHash('sha256').update(JSON.stringify(settings))
@@ -133,26 +122,10 @@ type Task = { scenario: Scenario; seeds: number[]; checkpoints: number[] }
 function runTask(runner: string, task: Task, catalog: Catalog, names: Map<number, string>, files: string): Promise<ScenarioResult> {
   const { scenario: s, seeds, checkpoints } = task
   const p = prepareScenario(s, catalog)
-  const input = `${files}-input.json`
-  const output = `${files}-output.jsonl`
-  writeFileSync(input, JSON.stringify({
+  return runOrder(runner, s.id, {
     id: s.id, seeds, workers: WORKERS, checkpoints, hammerEvery: HAMMER_EVERY, hammerMs: HAMMER_MS, temperMs: TEMPER_MS, clockStep: CLOCK_STEP,
     watch: p.watch, config: p.config, items: p.items, sets: p.sets, base: p.base, reference: s.reference?.equipped ?? null,
-  }))
-  rmSync(output, { force: true })
-  return new Promise((done, fail) => {
-    const child = spawn(runner, ['--ignored', '--exact', 'run_order', '--nocapture'], { env: { ...process.env, BENCH_INPUT: input, BENCH_OUTPUT: output }, stdio: ['ignore', 'ignore', 'inherit'] })
-    child.on('error', fail)
-    child.on('close', (code, signal) => {
-      if (code !== 0) return fail(new Error(`${s.id}: the runner exited with ${code ?? signal}`))
-      try {
-        const raws = readFileSync(output, 'utf8').trim().split('\n').map(l => JSON.parse(l) as RawRun)
-        done(toScenarioResult(s, raws.map(r => toSeedResult(r, names, p.variants))))
-      } catch (e) {
-        fail(e)
-      }
-    })
-  })
+  }, files).then(raws => toScenarioResult(s, raws.map(r => toSeedResult(r, names, p.variants))))
 }
 
 /** Runs the tasks `jobs` at a time; `slot` tells concurrent tasks apart. */

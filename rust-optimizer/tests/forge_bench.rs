@@ -71,6 +71,8 @@ fn describe(r: &BuildResult, watch: &[String]) -> Value {
         "equipped": r.equipped,
         "exo": r.exo,
         "runes": r.runes,
+        "allocated": r.allocated,
+        "scrolled": r.scrolled,
         "stats": stats,
     })
 }

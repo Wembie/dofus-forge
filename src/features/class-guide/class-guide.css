@@ -179,6 +179,110 @@
   line-height: 1.7;
 }
 
+/* The Forger's gear: one element at a time, a card per level. */
+.cg-gear-pick {
+  display: inline-flex;
+  margin: 16px 0 0;
+}
+.cg-gear-pick img {
+  width: 16px;
+  height: 16px;
+}
+.cg-gear {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cg-gear article {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.cg-gear header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+}
+.cg-gear h3 {
+  margin: 0;
+  font: 600 15px "Source Sans 3";
+}
+.cg-gear-stat-name {
+  font-weight: 400;
+  color: var(--muted);
+}
+.cg-gear-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cg-gear-stats li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cg-gear-stats b {
+  font: 500 13px "IBM Plex Mono";
+}
+.cg-gear-met {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cg-gear-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px 14px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.cg-gear-items li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.cg-gear-items img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.cg-gear-items small {
+  display: block;
+  font: 400 11px "IBM Plex Mono";
+  color: var(--muted);
+}
+.cg-gear footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.cg-gear footer p {
+  margin: 0;
+  color: var(--muted);
+}
+.cg-gear-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
 @media (max-width: 700px) {
   .cg-pairs > li,
   .rd-spells {
