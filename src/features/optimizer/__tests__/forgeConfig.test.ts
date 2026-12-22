@@ -48,8 +48,14 @@ describe('a new order', () => {
   it('fills in the usual minimum and cap when a goal is turned on', () => {
     expect(activatedReq('ap')).toEqual({ stat: 'ap', minimum: 12, weight: leyPreset('ap', 2), cap: 12, strictCap: false })
     expect(activatedReq('mp')).toMatchObject({ minimum: 6, cap: 6 })
-    expect(activatedReq('agility')).toEqual({ stat: 'agility', minimum: 0, weight: leyPreset('agility', 2), cap: null, strictCap: false })
-    expect(activatedReq('earthResPercent')).toMatchObject({ minimum: 0, cap: 50 })
+    expect(activatedReq('agility')).toEqual({ stat: 'agility', minimum: 1250, weight: leyPreset('agility', 2), cap: null, strictCap: false })
+    expect(activatedReq('earthResPercent')).toMatchObject({ minimum: 30, cap: 50 })
+    expect(activatedReq('maxHp')).toMatchObject({ minimum: 4500 })
+    expect(activatedReq('range')).toMatchObject({ minimum: 6, cap: 6 })
+    // Power and general Damage start without a minimum on purpose.
+    expect(activatedReq('power')).toMatchObject({ minimum: 0 })
+    expect(activatedReq('damage')).toMatchObject({ minimum: 0 })
+    expect(activatedReq('meleeDamagePercent')).toMatchObject({ minimum: 0 })
   })
 })
 

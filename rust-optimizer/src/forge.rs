@@ -503,6 +503,9 @@ struct Island {
     stagnant: u32,
 }
 
+// Per slot: a forced (stat, value, pro exo) rune, or none.
+type RunePlan = [Option<(usize, i64, bool)>; NSLOT];
+
 struct Eval {
     score: f64,
     alloc: [i64; 6],
@@ -652,6 +655,12 @@ pub struct Forge {
     // Exo kinds to place (bit k-1: AP, MP, Range, Summons) instead of the
     // search's own pick: set only while to_result tries every combination.
     exo_forced: std::cell::Cell<Option<u8>>,
+    // Runes (stat, value, pro exo) to place instead of the search's greedy
+    // pick: set only while the final rune pass tries other placements.
+    rune_forced: std::cell::Cell<Option<RunePlan>>,
+    // Set by the last pass: builds handed out from then on also get their
+    // runes re-placed (refine_runes), kept only when they score more.
+    deep_runes: std::cell::Cell<bool>,
     base_pre: Vec60,
     targets: Vec<Target>,
     stat_targets: Vec<Vec<usize>>, // [dense stat] -> targets it feeds
@@ -1005,6 +1014,8 @@ impl Forge {
             item_stat_caps,
             eval_caps: std::cell::Cell::new([12, 6, 6, 6]),
             exo_forced: std::cell::Cell::new(None),
+            rune_forced: std::cell::Cell::new(None),
+            deep_runes: std::cell::Cell::new(false),
             base_pre,
             targets,
             stat_targets,
@@ -2130,6 +2141,7 @@ impl Forge {
         let mut rune = [None; NSLOT];
         let mut pro = 0u32;
         let mut pro_left = self.pro_max;
+        let mut infeasible = false;
         lap!(t_eval, eval_exo);
         count!(alloc_calls);
         let mut alloc = self.allocate::<D>(&pre, extra);
@@ -2141,7 +2153,24 @@ impl Forge {
             // carries it, and only changes once a placed rune moves a target
             // it reads: compute each one once, forget it when that happens.
             memo.clear();
-            loop {
+            if let Some(forced) = self.rune_forced.get() {
+                for &s in &FORGEABLE {
+                    if let Some((i, v, is_pro)) = forced[s] {
+                        pre[i] += v;
+                        rune[s] = Some((i, v));
+                        used[s] = true;
+                        taken |= 1 << s;
+                        if is_pro {
+                            pro |= 1 << s;
+                        }
+                    }
+                }
+                // The exos must still find their items.
+                if !exo_kinds.is_empty() && self.exo_assign(g, hosts, exo_kinds, taken).is_none() {
+                    infeasible = true;
+                }
+            }
+            while self.rune_forced.get().is_none() {
                 let mut best: Option<(usize, usize, i64)> = None;
                 let mut best_gain = 0.0f64;
                 let mut open = [0usize; FORGEABLE.len()];
@@ -2323,7 +2352,9 @@ impl Forge {
             }
         }
         lap!(t_eval, eval_finish);
-        let score = if !legal {
+        let score = if infeasible {
+            f64::NEG_INFINITY
+        } else if !legal {
             TIER_ILLEGAL
         } else if violation > 0.0 {
             TIER_CONDITION - violation.min(9e8)
@@ -2864,6 +2895,13 @@ impl Forge {
     /// one whenever the build then scores at least as much. The search is
     /// untouched and no score goes down: it only settles ties the search
     /// left to chance (fewer maluses, then more free stats).
+    /// After the last pass: builds handed out from now on also get their
+    /// runes re-placed (refine_runes), so the final report carries them.
+    pub fn deepen_runes(&mut self) {
+        self.deep_runes.set(true);
+        self.reported.take();
+    }
+
     pub fn tidy(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {
         let deadline = now() + budget_ms;
         let mut hall = self.hall.clone();
@@ -3000,9 +3038,85 @@ impl Forge {
         best
     }
 
+    // Final pass on a build handed out: the search places runes greedily,
+    // one at a time; here each forgeable item tries every rune it may take
+    // (and none) with the others kept, points re-decided, until no single
+    // change scores more. Starts from the greedy placement and only takes
+    // strict gains, so it never scores less.
+    fn refine_runes(&self, g: &[i32; NSLOT], start: Eval) -> Eval {
+        if start.score == f64::NEG_INFINITY || start.score <= TIER_CONDITION {
+            return start;
+        }
+        let mut mask = 0u8;
+        for &kind in &start.exo {
+            if kind > 0 {
+                mask |= 1 << (kind - 1);
+            }
+        }
+        let mut cur: RunePlan = [None; NSLOT];
+        for (s, r) in cur.iter_mut().enumerate() {
+            *r = start.rune[s].map(|(i, v)| (i, v, start.pro & (1 << s) != 0));
+        }
+        let mut best = start;
+        self.exo_forced.set(Some(mask));
+        for _ in 0..4 {
+            let mut improved = false;
+            for &s in &FORGEABLE {
+                if g[s] < 0 || self.locked[s] {
+                    continue;
+                }
+                let host = &self.items[g[s] as usize];
+                let pros = cur.iter().enumerate().filter(|&(t, r)| t != s && r.is_some_and(|r| r.2)).count();
+                let mut options: Vec<Option<(usize, i64, bool)>> = vec![None];
+                options.extend(host.runes.iter().map(|&(i, v)| Some((i, v, false))));
+                if host.pro_host && pros < self.pro_max {
+                    match &host.pro_runes {
+                        Some(list) => options.extend(list.iter().map(|&(i, v)| Some((i, v, true)))),
+                        None => {
+                            for &(i, top) in &self.pro_table {
+                                let mut hv = top;
+                                while hv > 0 && (host.lines[i] + hv) as f64 * fm_weight(i) > EXOTIC_WEIGHT_LIMIT {
+                                    hv -= 1;
+                                }
+                                if hv > 0 {
+                                    options.push(Some((i, hv, true)));
+                                }
+                            }
+                        }
+                    }
+                }
+                for opt in options {
+                    if opt == cur[s] {
+                        continue;
+                    }
+                    let mut cand = cur;
+                    cand[s] = opt;
+                    self.rune_forced.set(Some(cand));
+                    let ev = self.evaluate(g);
+                    self.rune_forced.set(None);
+                    // A higher score that meets fewer minimums is a worse
+                    // build for the player (impossible orders), so never trade one.
+                    if ev.requirements_met >= best.requirements_met && ev.score > best.score + 1e-9 {
+                        best = ev;
+                        cur = cand;
+                        improved = true;
+                    }
+                }
+            }
+            if !improved {
+                break;
+            }
+        }
+        self.exo_forced.set(None);
+        best
+    }
+
     fn to_result(&self, g: &[i32; NSLOT]) -> BuildResult {
         let g = &self.arrange(g);
-        let ev = probe!(results_exos, self.evaluate_best_exos(g));
+        let mut ev = probe!(results_exos, self.evaluate_best_exos(g));
+        if self.deep_runes.get() {
+            ev = self.refine_runes(g, ev);
+        }
         let mut items = Vec::new();
         let mut exo = HashMap::new();
         let mut runes = HashMap::new();

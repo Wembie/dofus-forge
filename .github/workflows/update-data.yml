@@ -92,6 +92,27 @@ jobs:
           fi
           pnpm fetch-legendary-pets $ARGS
 
+      # The class guides' official presentation (roles, complexity, texts) and
+      # spell unlock levels, from the same game data as the spells. Its own
+      # step: a failure keeps the previous files and never holds back the update.
+      - name: Generate class guide data
+        continue-on-error: true
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          ARGS=""
+          if [ "$FORCE" = "true" ]; then
+            ARGS="--force"
+          fi
+          pnpm fetch-class-guide $ARGS
+
+      # What changed in each class's spells since the previous patch
+      # (scripts/class-patch.ts): compares the fresh spell files with HEAD's,
+      # so it runs after fetch-data and before the commit. Its own step.
+      - name: Compare class spells with the previous patch
+        continue-on-error: true
+        run: pnpm class-patch
+
       # Dofus 3.8 Dracorunes (names, flavor text, icons): resources, so
       # fetch-data's equipment/consumables never include them. Its own step:
       # a failure keeps the previous files and never holds back the update.
@@ -105,6 +126,19 @@ jobs:
             ARGS="--force"
           fi
           pnpm fetch-dracorunes $ARGS
+
+      # The class guides' gear (bench/forge/guide.ts): the Forger's build for
+      # each element and level, forged again only when the game version or the
+      # orders change (the runner is compiled only then). Its own steps: a
+      # failure keeps the previous builds and never holds back the update.
+      - name: Install Rust 1.99.0
+        continue-on-error: true
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          rustup default 1.99.0
+      - name: Forge the class guides' gear
+        continue-on-error: true
+        run: pnpm forge:guides
 
       - name: Sync item icons to R2
         env:

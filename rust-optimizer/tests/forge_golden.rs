@@ -496,3 +496,29 @@ fn forging_is_unchanged() {
         record(&format!("run:{}:{}", case.name, plan.seed), lines, details);
     }
 }
+
+// The final rune pass starts from the search's own placement and keeps only
+// strict gains: on every random build of every case it scores at least as
+// much, and the stats engine agrees with what it hands out.
+#[test]
+fn final_rune_pass_never_scores_less() {
+    let mut raised = 0;
+    for case in &cases() {
+        let mut f = forge(case, 1);
+        let builds = random_builds(case, fnv(case.name));
+        let shallow: Vec<Option<(f64, usize)>> = builds.iter().map(|b| f.assess(b).0.map(|r| (r.score, r.requirements_met))).collect();
+        f.deepen_runes();
+        for (build, before) in builds.iter().zip(shallow) {
+            let (r, _) = f.assess(build);
+            assert_eq!(r.is_some(), before.is_some(), "[{}] the rune pass changed whether a build scores", case.name);
+            let (Some(r), Some((before, met))) = (r, before) else { continue };
+            if let Err(e) = f.verify(&r) {
+                panic!("[{}] re-placed runes disagree with the stats engine: {e}\n{}", case.name, summary(Some(&r)));
+            }
+            assert!(r.score >= before, "[{}] the rune pass lowered a build from {before} to {}", case.name, r.score);
+            assert!(r.requirements_met >= met, "[{}] the rune pass dropped minimums met from {met} to {}", case.name, r.requirements_met);
+            raised += usize::from(r.score > before + 1e-9);
+        }
+    }
+    assert!(raised > 0, "the rune pass raised no build at all");
+}

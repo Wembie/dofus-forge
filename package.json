@@ -1,7 +1,7 @@
 {
   "name": "dofus-forge",
   "private": true,
-  "version": "0.4.62",
+  "version": "0.4.63",
   "type": "module",
   "packageManager": "pnpm@11.20.0",
   "scripts": {
@@ -21,6 +21,8 @@
     "fetch-passives": "tsx scripts/fetch-passives.ts",
     "fetch-legendary-pets": "tsx scripts/fetch-legendary-pets.ts",
     "fetch-dracorunes": "tsx scripts/fetch-dracorunes.ts",
+    "fetch-class-guide": "tsx scripts/fetch-class-guide.ts",
+    "class-patch": "tsx scripts/class-patch.ts",
     "fetch-images": "tsx scripts/fetch-images.ts",
     "check:classes": "tsx scripts/check-game-classes.ts",
     "check:unmapped-effects": "tsx scripts/check-unmapped-effects.ts",
@@ -34,7 +36,8 @@
     "upload-items": "node scripts/upload-items.mjs",
     "bench:forge": "tsx --tsconfig tsconfig.bench.json bench/forge/run.ts",
     "bench:forge:full": "tsx --tsconfig tsconfig.bench.json bench/forge/run.ts --tier full",
-    "bench:forge:explore": "tsx --tsconfig tsconfig.bench.json bench/forge/explore.ts"
+    "bench:forge:explore": "tsx --tsconfig tsconfig.bench.json bench/forge/explore.ts",
+    "forge:guides": "tsx --tsconfig tsconfig.bench.json bench/forge/guide.ts"
   },
   "dependencies": {
     "@cf-wasm/resvg": "^0.4.0",

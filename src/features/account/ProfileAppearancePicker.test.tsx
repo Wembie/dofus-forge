@@ -137,32 +137,32 @@ describe('ProfileAppearancePicker — progressive gallery', () => {
   const cards = () => document.querySelectorAll('.appearance-gallery > .appearance-art-grid .appearance-art-inspect').length
   const more = () => document.querySelector<HTMLButtonElement>('.appearance-more > button')
 
-  it('shows the thirteenth head as new and previews it before applying', () => {
+  it('shows the fourteenth head as new and previews it before applying', () => {
     const onChange = vi.fn()
     render(<ProfileAppearancePicker {...baseProps} onChange={onChange} />)
     fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
     fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'iop' } })
     fireEvent.click(screen.getByRole('checkbox', { name: 'appearance_new' }))
     expect(cards()).toBe(2)
-    fireEvent.change(screen.getByLabelText('appearance_face'), { target: { value: '13' } })
+    fireEvent.change(screen.getByLabelText('appearance_face'), { target: { value: '14' } })
     expect(cards()).toBe(2)
-    const option = screen.getByDisplayValue('/avatars/classes/v1/iop-look-13-f.webp')
+    const option = screen.getByDisplayValue('/avatars/classes/v1/iop-look-14-f.webp')
     fireEvent.click(within(option.closest('article')!).getByRole('button'))
-    expect(document.querySelector('.appearance-inspection img')?.getAttribute('src')).toBe('/avatars/classes/v1/iop-look-13-f.webp')
+    expect(document.querySelector('.appearance-inspection img')?.getAttribute('src')).toBe('/avatars/classes/v1/iop-look-14-f.webp')
     expect(onChange).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'account_avatar_use' }))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ avatar: '/avatars/classes/v1/iop-look-13-f.webp' }))
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ avatar: '/avatars/classes/v1/iop-look-14-f.webp' }))
   })
 
   it('resets an unavailable face when switching to Bellaphone', () => {
     render(<ProfileAppearancePicker {...baseProps} />)
     fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
-    fireEvent.change(screen.getByLabelText('appearance_face'), { target: { value: '13' } })
+    fireEvent.change(screen.getByLabelText('appearance_face'), { target: { value: '14' } })
     fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value: 'bellaphone' } })
     const face = screen.getByLabelText('appearance_face') as HTMLSelectElement
     expect(face.value).toBe('all')
-    expect([...face.options].some(option => option.value === '13')).toBe(false)
+    expect([...face.options].some(option => option.value === '14')).toBe(false)
     expect(cards()).toBe(20)
     fireEvent.change(face, { target: { value: '10' } })
     expect(screen.getByDisplayValue('/avatars/classes/v1/bellaphone-look-10-f.webp')).toBeTruthy()

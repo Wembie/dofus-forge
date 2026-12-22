@@ -9,10 +9,14 @@ name: Forge bench
 # with 3 more seeds (one unlucky seed is noise). A drop that comes from a
 # corrected game rule is reported, not failed.
 #
-#   push to dev       full tier (every order, 3 seeds) against the commit before
-#   PR into dev       quick tier (15 orders, 1 seed)
-#   PR into main      full tier against main
+#   PR into dev       quick tier (15 orders, 1 seed) against dev
+#   PR into main      full tier (every order, 3 seeds) against main
 #   Run workflow      either tier, against any base (a branch, a tag, a commit)
+#
+# Push to dev does not run this: dev never merges straight to main, so every
+# change gets compared at PR time anyway, and running the full tier again on
+# every push (several land per hour, often in parallel) would just burn
+# runners waiting on its own queue.
 #
 # Only what can change the builds the bench finds starts it: the engine, the
 # TypeScript that turns an order into the engine's input, the bench itself.
@@ -21,26 +25,8 @@ name: Forge bench
 # Each shard job runs about 12 order seeds, balanced by their times in the
 # newest cloud run of the tier (the committed baseline's before the first); adding orders adds shard jobs, not time. The merged
 # results of every engine are cached: when the base engine already ran with
-# the same bench (the commit before a push is the last push), its results are
-# reused and only this change's engine runs.
+# the same bench, its results are reused and only this change's engine runs.
 on:
-  push:
-    branches: [dev]
-    paths:
-      - 'rust-optimizer/src/**'
-      - 'rust-optimizer/Cargo.toml'
-      - 'rust-optimizer/Cargo.lock'
-      - 'rust-optimizer/tests/forge_bench.rs'
-      - 'src/features/optimizer/**/*.ts'
-      - 'src/engine/**/*.ts'
-      - 'src/features/builds/snapshotStats.ts'
-      - 'src/data/versionGate.ts'
-      - 'bench/**'
-      - 'tsconfig.bench.json'
-      - '.github/workflows/forge-bench.yml'
-      - '!**/*.test.ts'
-      - '!**/__tests__/**'
-      - '!**/*.md'
   pull_request:
     branches: [main, dev]
     paths:
@@ -73,10 +59,9 @@ on:
 permissions:
   contents: read
 
-# A newer commit on a PR replaces its run; each push to dev keeps its own,
-# since each measures its own change against the commit before.
+# A newer commit on a PR replaces its run.
 concurrency:
-  group: forge-bench-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
+  group: forge-bench-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -114,7 +99,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
           INPUT_TIER: ${{ inputs.tier }}
           INPUT_BASE: ${{ inputs.base_ref }}
         run: |
@@ -122,9 +106,6 @@ jobs:
             tier=quick
             if [ "$PR_BASE_REF" = main ]; then tier=full; fi
             base="$PR_BASE_SHA"
-          elif [ "$EVENT" = push ]; then
-            tier=full
-            base="$PUSH_BEFORE"
           else
             tier="$INPUT_TIER"
             git fetch --depth=1 origin "$INPUT_BASE"
@@ -187,7 +168,11 @@ jobs:
           rm -rf rust-optimizer/src
           git checkout FETCH_HEAD -- rust-optimizer/src rust-optimizer/Cargo.toml rust-optimizer/Cargo.lock
 
-      - uses: dtolnay/rust-toolchain@92e73e19cbfb3981e63ef478a16f95f415e634d3 # 1.99.0
+      # rustup ships on GitHub's runners: no third-party action pin to go stale.
+      - name: Install Rust 1.99.0
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          rustup default 1.99.0
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -351,7 +336,8 @@ jobs:
           fi
           pnpm bench:forge --merge out/head-*.json --out "$work/cache/run.json"
 
-      # Only a complete run is kept: the next push takes it as its base.
+      # Only a complete run is kept: a later PR against this same commit
+      # takes it as its base instead of rerunning the engine.
       - name: Keep this engine's results for later runs
         if: needs.shard.result == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

@@ -1,0 +1,332 @@
+{
+  "requestedOn": "2026-12-21",
+  "headSlot": 14,
+  "targetPortraits": 38,
+  "excludedCompletedClass": "bellaphone",
+  "sourceClientVersion": "3.8.4.9",
+  "release": "0.4.63",
+  "selectionPolicy": "Keep every FIRST output for user choice; inspect exact current game references, thirteen previous poses, native/enlarged details and150/48 circles individually. Do not automatically correct or reframe without a specific user request. Verify actual opposed thumbs and four long fingers rather than merely count ambiguous glove shapes. Preserve previous corrected selections and all originals.",
+  "items": [
+    {
+      "key": "cra-look-14-m",
+      "classId": "cra",
+      "gender": "male",
+      "headId": 364,
+      "headSkin": 5190,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "cra-look-14-f",
+      "classId": "cra",
+      "gender": "female",
+      "headId": 368,
+      "headSkin": 5239,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "ecaflip-look-14-m",
+      "classId": "ecaflip",
+      "gender": "male",
+      "headId": 452,
+      "headSkin": 5378,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "ecaflip-look-14-f",
+      "classId": "ecaflip",
+      "gender": "female",
+      "headId": 444,
+      "headSkin": 5386,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "eniripsa-look-14-m",
+      "classId": "eniripsa",
+      "gender": "male",
+      "headId": 416,
+      "headSkin": 5344,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "eniripsa-look-14-f",
+      "classId": "eniripsa",
+      "gender": "female",
+      "headId": 407,
+      "headSkin": 5348,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "enutrof-look-14-m",
+      "classId": "enutrof",
+      "gender": "male",
+      "headId": 502,
+      "headSkin": 5444,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "enutrof-look-14-f",
+      "classId": "enutrof",
+      "gender": "female",
+      "headId": 511,
+      "headSkin": 5450,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "eliotrope-look-14-m",
+      "classId": "eliotrope",
+      "gender": "male",
+      "headId": 380,
+      "headSkin": 5177,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "eliotrope-look-14-f",
+      "classId": "eliotrope",
+      "gender": "female",
+      "headId": 384,
+      "headSkin": 5186,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "feca-look-14-m",
+      "classId": "feca",
+      "gender": "male",
+      "headId": 376,
+      "headSkin": 5243,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "feca-look-14-f",
+      "classId": "feca",
+      "gender": "female",
+      "headId": 372,
+      "headSkin": 5255,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "foggernaut-look-14-m",
+      "classId": "foggernaut",
+      "gender": "male",
+      "headId": 468,
+      "headSkin": 5400,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "foggernaut-look-14-f",
+      "classId": "foggernaut",
+      "gender": "female",
+      "headId": 462,
+      "headSkin": 5404,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "forgelance-look-14-m",
+      "classId": "forgelance",
+      "gender": "male",
+      "headId": 555,
+      "headSkin": 5515,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "forgelance-look-14-f",
+      "classId": "forgelance",
+      "gender": "female",
+      "headId": 559,
+      "headSkin": 5513,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "huppermage-look-14-m",
+      "classId": "huppermage",
+      "gender": "male",
+      "headId": 435,
+      "headSkin": 5356,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "huppermage-look-14-f",
+      "classId": "huppermage",
+      "gender": "female",
+      "headId": 424,
+      "headSkin": 5364,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "iop-look-14-m",
+      "classId": "iop",
+      "gender": "male",
+      "headId": 504,
+      "headSkin": 5452,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "iop-look-14-f",
+      "classId": "iop",
+      "gender": "female",
+      "headId": 505,
+      "headSkin": 5453,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "masqueraider-look-14-m",
+      "classId": "masqueraider",
+      "gender": "male",
+      "headId": 523,
+      "headSkin": 5459,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "masqueraider-look-14-f",
+      "classId": "masqueraider",
+      "gender": "female",
+      "headId": 517,
+      "headSkin": 5465,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "osamodas-look-14-m",
+      "classId": "osamodas",
+      "gender": "male",
+      "headId": 587,
+      "headSkin": 5548,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "osamodas-look-14-f",
+      "classId": "osamodas",
+      "gender": "female",
+      "headId": 579,
+      "headSkin": 5553,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "ouginak-look-14-m",
+      "classId": "ouginak",
+      "gender": "male",
+      "headId": 597,
+      "headSkin": 5535,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "ouginak-look-14-f",
+      "classId": "ouginak",
+      "gender": "female",
+      "headId": 593,
+      "headSkin": 5542,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "pandawa-look-14-m",
+      "classId": "pandawa",
+      "gender": "male",
+      "headId": 535,
+      "headSkin": 5471,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "pandawa-look-14-f",
+      "classId": "pandawa",
+      "gender": "female",
+      "headId": 530,
+      "headSkin": 5477,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "rogue-look-14-m",
+      "classId": "rogue",
+      "gender": "male",
+      "headId": 543,
+      "headSkin": 5483,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "rogue-look-14-f",
+      "classId": "rogue",
+      "gender": "female",
+      "headId": 549,
+      "headSkin": 5489,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "sacrier-look-14-m",
+      "classId": "sacrier",
+      "gender": "male",
+      "headId": 401,
+      "headSkin": 5317,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "sacrier-look-14-f",
+      "classId": "sacrier",
+      "gender": "female",
+      "headId": 393,
+      "headSkin": 5321,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "sadida-look-14-m",
+      "classId": "sadida",
+      "gender": "male",
+      "headId": 480,
+      "headSkin": 5415,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "sadida-look-14-f",
+      "classId": "sadida",
+      "gender": "female",
+      "headId": 476,
+      "headSkin": 5424,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "sram-look-14-m",
+      "classId": "sram",
+      "gender": "male",
+      "headId": 567,
+      "headSkin": 5522,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "sram-look-14-f",
+      "classId": "sram",
+      "gender": "female",
+      "headId": 571,
+      "headSkin": 5528,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "xelor-look-14-m",
+      "classId": "xelor",
+      "gender": "male",
+      "headId": 495,
+      "headSkin": 5431,
+      "status": "generated-and-inspected"
+    },
+    {
+      "key": "xelor-look-14-f",
+      "classId": "xelor",
+      "gender": "female",
+      "headId": 489,
+      "headSkin": 5438,
+      "status": "generated-and-inspected"
+    }
+  ],
+  "status": "complete-awaiting-user-aesthetic-review",
+  "latestRequestedCorrections": {
+    "date": "2026-12-22",
+    "release": "0.4.63",
+    "userRequested": true,
+    "headSlot": 14,
+    "assets": [
+      "public/avatars/classes/v1/cra-look-14-m.webp",
+      "public/avatars/classes/v1/enutrof-look-14-f.webp",
+      "public/avatars/classes/v1/ouginak-look-14-f.webp"
+    ],
+    "originalsArchived": true,
+    "reason": "User rejected prior Cra/Enutrof/Ouginak anatomy; rebuild three gestures and preserve approved Huppermage.",
+    "userApprovedPreservedAsset": "public/avatars/classes/v1/huppermage-look-14-f.webp",
+    "userApprovedPreservedSha256": "286bc1e9b8de0eb2632409db5ce73a0447e166af9c13c27999030bfa49751830",
+    "userAestheticReviewPending": true
+  }
+}

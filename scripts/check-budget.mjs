@@ -26,11 +26,16 @@ const CLIENT = 'dist/client'
 // / re-measured 2026-12-18 (0.4.55: the new /runes guide is linked from the
 // footer, the nav sheet and the home copy, and its route joins the manifest
 // every page loads) at 212.3 kB actual — raised with the same headroom.
+//
+// /classes/iop re-measured 2026-12-22 (0.4.63: the class guide gained the
+// official overview, the element-by-level table, the spell pairs, author
+// notes and an FAQ, ~4.6 kB for the page chunk) at 181.8 kB actual — raised
+// with the same headroom.
 const BUDGETS = {
   '/':                 { js: 214, css: 16 },
   '/explore':          { js: 190, css: 17 },
   '/about':            { js: 180, css: 16 },
-  '/classes/iop':      { js: 181, css: 19 },
+  '/classes/iop':      { js: 185, css: 19 },
   '/sets':             { js: 179, css: 16 },
   '/sets/gobball-set': { js: 183, css: 16 },
 }

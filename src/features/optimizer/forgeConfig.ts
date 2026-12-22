@@ -88,11 +88,53 @@ export function clampLevel(v: number | null | undefined, fallback = MAX_LEVEL): 
 export const DEFAULTS_REV = 2
 
 // The minimum (and cap) a goal starts with when the player turns it on,
-// e.g. 12 AP. Keys: OPTIMIZER_STATS in statList.ts. `cap` is optional:
-// left out, the goal takes the stat's suggested cap (suggestedCap).
+// e.g. 12 AP: a usual endgame target, for the player to adjust. Keys:
+// OPTIMIZER_STATS in statList.ts. `cap` is optional: left out, the goal
+// takes the stat's suggested cap (suggestedCap). Power and general Damage
+// start at 0 on purpose: a minimum there usually forces worse pieces (see
+// fg_power_hint / fg_damage_hint).
 const DEFAULT_GOALS: Partial<Record<OptimizerStatKey, { minimum: number; cap?: number }>> = {
   ap: { minimum: 12, cap: 12 },
   mp: { minimum: 6, cap: 6 },
+  range: { minimum: 6 },
+  summons: { minimum: 6 },
+  maxHp: { minimum: 4500 },
+  wisdom: { minimum: 300 },
+  strength: { minimum: 1250 },
+  intelligence: { minimum: 1250 },
+  chance: { minimum: 1250 },
+  agility: { minimum: 1250 },
+  fireDamage: { minimum: 150 },
+  earthDamage: { minimum: 150 },
+  waterDamage: { minimum: 150 },
+  airDamage: { minimum: 150 },
+  neutralDamage: { minimum: 150 },
+  bestElemDamage: { minimum: 150 },
+  critChance: { minimum: 75 },
+  critDamage: { minimum: 150 },
+  critResistance: { minimum: 100 },
+  neutralResFixed: { minimum: 40 },
+  earthResFixed: { minimum: 40 },
+  fireResFixed: { minimum: 40 },
+  waterResFixed: { minimum: 40 },
+  airResFixed: { minimum: 40 },
+  neutralResPercent: { minimum: 30 },
+  earthResPercent: { minimum: 30 },
+  fireResPercent: { minimum: 30 },
+  waterResPercent: { minimum: 30 },
+  airResPercent: { minimum: 30 },
+  heals: { minimum: 75 },
+  initiative: { minimum: 2000 },
+  lock: { minimum: 100 },
+  dodge: { minimum: 100 },
+  prospecting: { minimum: 200 },
+  apReduction: { minimum: 85 },
+  mpReduction: { minimum: 85 },
+  apParry: { minimum: 85 },
+  mpParry: { minimum: 85 },
+  pushbackDamage: { minimum: 300 },
+  pushbackResist: { minimum: 100 },
+  pods: { minimum: 5000 },
 }
 
 /** A goal as it starts when the player turns it on: default ley, minimum and cap. */
