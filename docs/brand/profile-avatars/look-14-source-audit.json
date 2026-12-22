@@ -1,0 +1,15 @@
+{
+  "clientVersion": "3.8.4.9",
+  "headSlot": 14,
+  "portraits": 38,
+  "historicalHeadsUnchanged": 658,
+  "historicalBodiesUnchanged": 116,
+  "sourceExport": "temp/profile-avatars/look-14/verified-tables.json",
+  "sourceExportSha256": "f93045fc930a0dc815717334162c7e24c86472f8c5cbc38b8644e75e8c09284e",
+  "note": "Fresh installed client tables match all historical head/body ids, order and skins. Prompt and renderer both select zero-based heads[13] for the one-based fourteenth head. Usual body slot one only.",
+  "referencePortraits": 38,
+  "referenceFiles": 190,
+  "rendererHeadIndex": 13,
+  "usualBodySlot": 1,
+  "previousPortraitsPerIdentity": 13
+}

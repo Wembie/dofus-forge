@@ -8,7 +8,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000000c2', 'avatar-b@test.invalid', '{"username":"avatar_b"}');
 
 set local role anon;
-select is((select count(*) from public.profile_avatar_catalog), 514::bigint,
+select is((select count(*) from public.profile_avatar_catalog), 552::bigint,
   'anonymous readers see all shipped portraits');
 select throws_ok($$ insert into public.profile_avatar_catalog (path) values ('/avatars/classes/v1/fake-m.webp') $$,
   '42501', null, 'anonymous clients cannot expand the catalog');
@@ -37,10 +37,10 @@ select throws_ok($$ update public.profiles set avatar_url = '//tracker.example/a
   '23503', null, 'a scheme-relative avatar is rejected');
 select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/fake-m.webp' where id = auth.uid() $$,
   '23503', null, 'an unregistered local image is rejected');
-select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/iop-look-14-m.webp' where id = auth.uid() $$,
+select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/iop-look-15-m.webp' where id = auth.uid() $$,
   '23503', null, 'an unfinished face is not selectable through the API');
-select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/bellaphone-look-13-f.webp' where id = auth.uid() $$,
-  '23503', null, 'Bellaphone has no thirteenth head to select through the API');
+select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/bellaphone-look-14-f.webp' where id = auth.uid() $$,
+  '23503', null, 'Bellaphone has no fourteenth head to select through the API');
 select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/iop-look-2-m.webp?redirect=1' where id = auth.uid() $$,
   '23503', null, 'a second-face URL cannot be modified through a query string');
 select throws_ok($$ update public.profiles set avatar_url = '/avatars/classes/v1/iop-m.webp?redirect=1' where id = auth.uid() $$,

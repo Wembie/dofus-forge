@@ -1,11 +1,48 @@
 # Retratos de perfil de Forge
 
-Colección original de fan art de las 20 clases de Dofus, basada en los modelos reales del cliente. Las 19 clases con rostro 13 tienen trece variantes masculinas y femeninas; Belíade conserva sus diez: **514 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
+Colección original de fan art de las 20clases de Dofus, basada en los modelos reales del cliente. Las 19clases con rostro 14 tienen catorce variantes masculinas y femeninas; Belíade conserva sus diez: **552 retratos** con traje habitual, poses propias y el mismo acabado de tinta y acuarela.
 
 - [Progreso por clase, sexo y modelo](PROGRESS.md): lista completa con casillas de los rostros hechos y pendientes; los trajes alternativos van al final.
 - [Inventario del juego](game-looks.json): 658 rostros/peinados y 116 cuerpos de creación, incluidos los 40 trajes habituales y los 76 alternativos reservados para después.
 - [Prompts y procedencia de cada imagen](manifest.json): prompt exacto, pose, referencias, hash y `gameLook` con posición, id y textura de cabeza/cuerpo.
 - [Plantilla para continuar](prompt-template.json): conservar la técnica artística y los rasgos del modelo, inventando un gesto y expresión distintos para cada retrato.
+
+## Rostro 14 — Forge 0.4.63 — 2026-12-22
+
+**38 retratos nuevos** de 19 clases, hombre y mujer, con el decimocuarto rostro/peinado real y traje habitual del cliente instalado **DOFUS 3.8.4.9**. Dos extracciones independientes verifican los 658 rostros y 116 cuerpos históricos; render y prompts usan `heads[13]` para el rostro 14. Cada identidad se contrastó con dos ángulos, modelo completo y sus trece poses anteriores. Belíade ya completó sus diez rostros. Total: **552/658 producidos, 106 pendientes; 0/76 trajes alternativos**. Los 514 retratos y los 88 banners anteriores permanecen intactos.
+
+![Rostro 14, hombre y mujer](look-14-preview.webp)
+
+![Rostro 14 en recorte circular](look-14-circular-preview.webp)
+
+Se conserva **cada primera generación**, su PNG cuadrado opaco y el prompt exacto usado por la herramienta integrada `image_gen`. Los originales están en `temp/profile-avatars/masters/v1/*-look-14-*.png`; la web usa WebP de 512 px y aplica el círculo mediante CSS. La inspección individual nativa, de manos ampliadas y círculos de 150/48 px registra observaciones y **no equivale a aprobación anatómica o estética**. No se regenera ni reencuadra automáticamente: el usuario elige qué correcciones solicita.
+
+Las observaciones concretas, incluidas dudas de dedos, lateralidad, márgenes y fidelidad, se conservan por retrato en [la revisión individual](look-14-review.json). Una mano expuesta con un dedo ausente no se certifica como una oclusión por perspectiva; los pulgares tapados por un objeto sólido se distinguen de los que no se pueden establecer.
+
+Detalles principales pendientes de la elección del usuario, conservando las primeras imágenes:
+
+| Retrato 14 | Observación de la inspección ampliada |
+| --- | --- |
+| Hipermaga mujer | La palma del beso muestra tres dedos largos y un pulgar: falta el cuarto largo. Usó el brazo izquierdo en lugar del derecho pedido. |
+| Uginak mujer | La palma expuesta muestra tres dedos largos y un pulgar; falta un largo y no hay un objeto que lo oculte. |
+| Sram hombre | El guante abierto tiene cinco dedos largos y un pulgar: seis en total. |
+| Sram mujer | El cuarto dedo largo y el pulgar no se pueden trazar por separado bajo la barbilla. |
+| Steamer mujer | Dos dedos libres tienen puntas y raíces muy superpuestas junto al engranaje. |
+| Pandawa mujer | Solo se distinguen dos dedos libres además de índice/pulgar en el adorno del pelo; el tercero no queda establecido. |
+| Ocra hombre y mujer | Hay superposiciones en los guantes que impiden certificar todas las raíces por separado. |
+| Tymador hombre | Los dedos del guante lejano quedan muy superpuestos en los brazos cruzados. |
+| Anutrof hombre | Añadió gafas que el rostro 14 del juego no tiene. |
+| Selotrop mujer | El arco azul de la boca tiene distinta orientación respecto al modelo. |
+| Osamodas mujer | Añadió un tofu y una marca negra bajo el ojo que no estaban pedidos ni pertenecen al rostro. |
+| Tymador mujer | Añadió dos estrellas en la oreja cercana en lugar de una. |
+
+Varias puntas de pelo, orejas o cascos tienen menos margen superior del pedido. Se conserva el encuadre de cada primera generación; las observaciones no activan retoques automáticos ni equivalen a aprobar toda la anatomía.
+
+[Plan](look-14-plan.json) · [Revisión individual](look-14-review.json) · [Prompts y procedencia](manifest.json) · [Verificación de fuentes](look-14-source-audit.json).
+
+Novedades destaca estos 38; elegir Belíade restablece el filtro de rostro 14 y mantiene sus diez modelos. Aplicar [la migración aditiva](../../../supabase/migrations/20261221010000_profile_fourteenth_heads.sql) antes de desplegar: añade solo las 38 rutas exactas con repetición segura, sin cambiar perfiles, banners ni permisos. SQL alojado no ejecutado.
+
+Validación local: 1.159 pruebas en 142 archivos, TypeScript/ESLint, build de producción, presupuestos de tamaño y simulación del Worker; 363 aserciones SQL en quince suites y migración repetida desde 514 retratos preservando perfiles, catálogos, permisos y RLS. En navegador se cargaron y ampliaron los 38 retratos, se comprobó la selección explícita y los filtros, y se inspeccionaron galería/zoom a 320 y 390 px sin desbordamiento ni errores. El build aislado omite el prerender de builds/perfiles de comunidad al no cargar credenciales de Supabase. Estas comprobaciones funcionales no convierten las observaciones visuales anteriores en aprobaciones.
 
 ## Rostro 13 — Forge 0.4.61 — 2026-12-20
 
@@ -340,7 +377,7 @@ Los originales PNG están en `temp/profile-avatars/masters/v1/`. La web usa WebP
 1. Ejecutar `python scripts/extract-avatar-looks.py --export-head <posición>` con el cliente del juego instalado. Exporta referencias locales y actualiza el inventario sin cambiar los modelos usados por el planificador.
 2. Renderizar el rostro seleccionado desde dos ángulos con el renderer existente; observar sus diferencias. Algunos rostros cambian la máscara o eliminan la capucha/sombrero.
 3. Revisar las poses existentes, elegir una nueva y generar una ilustración por sexo usando el retrato aprobado como referencia de técnica y los renders como referencia de identidad.
-4. Inspeccionar individualmente el PNG nativo, cada mano ampliada y el recorte circular pequeño. Archivar siempre el primer original y su prompt. Corregir y reinspeccionar cualquier defecto anatómico o de fidelidad confirmado antes de activar el WebP; conservar todos los intentos y prompts exactos. No confundir una oclusión natural con un dedo ausente ni publicar un fallo confirmado como pendiente de elección.
+4. Inspeccionar individualmente el PNG nativo, cada mano ampliada y el recorte circular pequeño. Archivar siempre el primer original y su prompt. Por la última instrucción del usuario, conservar cada primera generación y registrar las observaciones concretas sin regenerar ni reencuadrar automáticamente. Corregir solo cuando el usuario solicite ese cambio y reinspeccionar el resultado; conservar todos los intentos y prompts exactos. No confundir una oclusión natural con un dedo ausente ni certificar como correcta una anatomía dudosa.
 5. Ejecutar `node scripts/sync-avatar-progress.mjs`. Solo tacha retratos con archivo, hash y prompt verificados. Los demás quedan pendientes.
 6. Registrar únicamente los retratos terminados en el selector y en una migración aditiva de `profile_avatar_catalog`, reflejada en `schema.sql`. Los prompts y el progreso viven en el repositorio; la base de datos solo autoriza rutas públicas exactas.
 
