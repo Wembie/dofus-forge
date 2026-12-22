@@ -194,6 +194,11 @@ function GoalRow({
             <title>{t("optimizer_unpursued_hint")}</title>
           </AlertTriangle>
         )}
+        {(meta.key === "power" || meta.key === "damage") && (
+          <AlertTriangle size={13} aria-label={t(meta.key === "power" ? "fg_power_hint" : "fg_damage_hint")}>
+            <title>{t(meta.key === "power" ? "fg_power_hint" : "fg_damage_hint")}</title>
+          </AlertTriangle>
+        )}
       </span>
       <label className="fg-num">
         <span>{t("optimizer_min_val_label")}</span>

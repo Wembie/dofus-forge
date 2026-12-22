@@ -3260,5 +3260,7 @@
   "fg_turbo_unavailable": "Turbo no está disponible en este equipo: necesita un núcleo libre aparte de los hilos de la búsqueda y no se usa en móviles.",
   "fg_log_turbo": "Turbo: un hilo más pule las mejores piezas.",
   "auth_discord": "Continuar con Discord",
-  "account_linked_discord": "Discord"
+  "account_linked_discord": "Discord",
+  "fg_power_hint": "Ojo: pedir un mínimo de Potencia suele empeorar el resultado. La Potencia solo suma a los daños de cada elemento, así que es mejor poner los mínimos en las características o los daños de tus elementos. Donde sí sirve es en Máx, para ponerle un tope.",
+  "fg_damage_hint": "Ojo: pedir un mínimo de Daños generales suele empeorar el resultado. Es mejor poner los mínimos en los daños de los elementos que usas. Donde sí sirve es en Máx, para ponerle un tope."
 }

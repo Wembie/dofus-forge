@@ -3260,5 +3260,7 @@
   "fg_turbo_unavailable": "Le turbo n’est pas disponible sur cet appareil : il lui faut un cœur libre en plus des threads de recherche, et il est désactivé sur mobile et tablette.",
   "fg_log_turbo": "Turbo : un thread de plus peaufine les meilleures pièces.",
   "auth_discord": "Continuer avec Discord",
-  "account_linked_discord": "Discord"
+  "account_linked_discord": "Discord",
+  "fg_power_hint": "Attention : exiger un minimum de Puissance dégrade souvent le résultat. La Puissance ne fait que s'ajouter aux dommages de chaque élément : mieux vaut placer les minimums sur les caractéristiques ou les dommages de vos éléments. Elle sert surtout dans Max, pour la plafonner.",
+  "fg_damage_hint": "Attention : exiger un minimum de Dommages généraux dégrade souvent le résultat. Mieux vaut placer les minimums sur les dommages des éléments que vous jouez. Ils servent surtout dans Max, pour les plafonner."
 }

@@ -3260,5 +3260,7 @@
   "fg_turbo_unavailable": "Turbo is not available on this device: it needs a free core besides the search threads, and is off on phones and tablets.",
   "fg_log_turbo": "Turbo: one more thread polishes the best pieces.",
   "auth_discord": "Continue with Discord",
-  "account_linked_discord": "Discord"
+  "account_linked_discord": "Discord",
+  "fg_power_hint": "Careful: a minimum on Power usually makes the result worse. Power only adds to each element's damage, so put the minimums on your elements' characteristics or damage instead. It is useful in Max, to put a ceiling on it.",
+  "fg_damage_hint": "Careful: a minimum on general Damage usually makes the result worse. Put the minimums on the damage of the elements you use instead. It is useful in Max, to put a ceiling on it."
 }

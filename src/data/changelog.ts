@@ -9,6 +9,10 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.63', date: '2026-12-22', notes: [
+    "When you add a stat to the Forger it now starts with a usual minimum you can change: 4500 HP, 1250 in each characteristic, 300 Wisdom, 6 Range and 6 Summons, 75% Critical, 150 elemental and Critical damage, 40 fixed and 30% resistances, 100 Critical and Pushback resistance, 2000 Initiative, 200 Prospecting, 100 Lock and Dodge, 85 AP/MP Parry and Reduction, 75 Heals, 300 Pushback damage and 5000 Pods. Power and general Damage still start at 0, with a warning: a minimum there usually makes the result worse, and they are better used with Max",
+    "5 more hats/capes/shields now draw on the animated character (Billreola, Portal de los viajeros, Hoplon mellado, Alas de Elil, Pelta de Elil); 22 others introduced since the last pass stay undrawn rather than show the wrong shape",
+  ] },
   { version: '0.4.62', date: '2026-12-21', notes: [
     'Sign in with Discord, next to Google on the sign-in form. An account that signed up with it is asked to choose a username the same way a Google account is, and the account page now also shows "Signed in with Discord" when it applies',
     "The Forger's final result places runes better: once the search ends, each item of the builds it hands out tries every rune and pro exo it may take, the others kept and points re-decided, and keeps a change only when the build scores more. On 79 bench orders × 3 seeds, 60 of 237 results came out higher (up to +6.7%, most +0.1 to 1%) and none lower, for about 10 ms more at the end. The search itself is unchanged",

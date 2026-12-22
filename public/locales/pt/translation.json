@@ -3260,5 +3260,7 @@
   "fg_turbo_unavailable": "O turbo não está disponível neste aparelho: precisa de um núcleo livre além das threads da busca e fica desligado em celulares e tablets.",
   "fg_log_turbo": "Turbo: uma thread a mais refina as melhores peças.",
   "auth_discord": "Continuar com o Discord",
-  "account_linked_discord": "Discord"
+  "account_linked_discord": "Discord",
+  "fg_power_hint": "Atenção: pedir um mínimo de Potência costuma piorar o resultado. A Potência só soma aos danos de cada elemento, então é melhor colocar os mínimos nas características ou nos danos dos seus elementos. Ela é útil no Máx, para limitá-la.",
+  "fg_damage_hint": "Atenção: pedir um mínimo de Danos gerais costuma piorar o resultado. É melhor colocar os mínimos nos danos dos elementos que você usa. Eles são úteis no Máx, para limitá-los."
 }
