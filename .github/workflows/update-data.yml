@@ -131,8 +131,11 @@ jobs:
       # each element and level, forged again only when the game version or the
       # orders change (the runner is compiled only then). Its own steps: a
       # failure keeps the previous builds and never holds back the update.
-      - uses: dtolnay/rust-toolchain@92e73e19cbfb3981e63ef478a16f95f415e634d3 # 1.99.0
+      - name: Install Rust 1.99.0
         continue-on-error: true
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          rustup default 1.99.0
       - name: Forge the class guides' gear
         continue-on-error: true
         run: pnpm forge:guides

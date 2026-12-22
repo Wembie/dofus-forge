@@ -13,7 +13,7 @@
 // Writes public/data/class-patch.json; nothing when the game version is the
 // one already compared (unless --force or --from).
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { ClassPatch, SpellSig } from '../src/features/class-guide/patch.ts'
@@ -61,12 +61,22 @@ function gitShow(rev: string, path: string): string | null {
   }
 }
 
+/** The file's previous contents, or null when it does not exist yet (read once: no check-then-read race). */
+function readPrevious<T>(path: string): T | null {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as T
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw e
+  }
+}
+
 const same = (a: SpellSig, b: SpellSig) => JSON.stringify(a) === JSON.stringify(b)
 
 function main() {
   const { values } = parseArgs({ options: { force: { type: 'boolean' }, from: { type: 'string' } } })
   const { gameVersion } = JSON.parse(readFileSync(join(DATA, 'version.json'), 'utf8')) as { gameVersion: string }
-  const previous = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, 'utf8')) as ClassPatch) : null
+  const previous = readPrevious<ClassPatch>(OUT)
   if (!values.force && !values.from && previous?.schema === SCHEMA && previous.to === gameVersion) {
     console.log(`[class-patch] up to date for ${gameVersion}`)
     return
