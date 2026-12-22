@@ -44,20 +44,22 @@ Validación local: 1.159 pruebas en 142 archivos, TypeScript/ESLint, build de pr
 
 ### Correcciones solicitadas del rostro 14 — 0.4.63
 
-Se sustituyeron únicamente los cuatro retratos señalados por el usuario, tras revisar cada resultado nativo, la zona exacta ampliada y los círculos de 150/48 px:
+El usuario aprobó únicamente **Hipermaga mujer** y rechazó el brazo de Ocra y las manos de Anutrof/Uginak de la primera revisión. La evaluación anterior no detectó correctamente la torsión y la rigidez. Las versiones rechazadas y sus notas previas permanecen archivadas con ese estado explícito; no se consideran aprobadas por haber pasado pruebas de código.
 
-![Antes y después de las cuatro correcciones](look-14-requested-corrections-preview.webp)
+![Versiones rechazadas y nuevas propuestas](look-14-natural-retry-preview.webp)
 
-| Retrato | Corrección seleccionada |
+| Retrato | Revisión actual |
 | --- | --- |
-| Ocra hombre | Codo, antebrazo, brazal y muñeca derechos forman una cadena continua. Se conserva el gesto de señalar; el pulgar se superpone a los dedos plegados y no se certifican todas las raíces del guante por separado. |
-| Anutrof mujer | Pulgar corto y opuesto bajo el cierre, con índice arriba y tres dedos largos recogidos: cinco dedos y contacto coherente. |
-| Hipermaga mujer | Cuatro dedos largos independientes y un pulgar en la palma que lanza el beso, conservando el mismo brazo izquierdo. |
-| Uginak mujer | Cuatro dedos largos y un pulgar, con cinco garras y pelaje. El primer retoque seguía teniendo solo tres largos y queda descartado; se seleccionó el segundo. |
+| Ocra hombre | El índice apunta hacia delante, a la derecha de la imagen. El antebrazo, brazal y muñeca siguen esa dirección en lugar de volver hacia su bíceps. El pulgar se superpone a los dedos recogidos en la vista dorsal y no se certifican todas sus raíces por separado. |
+| Anutrof mujer | Mano derecha reconstruida descansando sobre el abrigo, con palma hacia la tela, cuatro dedos largos relajados y un pulgar corto. Se eliminó el pellizco rígido del cierre. |
+| Hipermaga mujer | **Aprobada por el usuario y conservada exactamente**, tanto el archivo como sus metadatos individuales. |
+| Uginak mujer | Palma menos abultada y cuatro dedos largos en una curva escalonada, con anular/meñique más recogidos, pulgar opuesto y garras cortas. El intento 3 volvió a omitir un dedo y queda descartado; la nueva propuesta usa el intento 4. |
 
-Los primeros PNG permanecen inmutables y los WebP anteriores están en [el archivo](archive/). El manifiesto conserva `originalGeneration`, el prompt exacto y hashes de cada `correctionHistory`, y el intento de Uginak rechazado en `unusedCorrectionHistory`. Se usó la herramienta integrada `image_gen`. Los otros 548 retratos y los 88 banners no cambian. Las rutas y el catálogo son los mismos: estos reemplazos no requieren otra migración. Continúan las demás observaciones de esta tanda; esta revisión se limita a las cuatro correcciones solicitadas.
+Se revisaron cada PNG nativo, el brazo/mano completos ampliados y los círculos de 150/48 px. Las tres propuestas nuevas quedan para la elección estética del usuario; la inspección documentada no garantiza que le gusten. Los 549 retratos restantes, incluida Hipermaga, y los 88 banners mantienen sus hashes. Las rutas y el catálogo son los mismos, por lo que estos reemplazos no requieren otra migración.
 
-Validación de estos reemplazos: 49 pruebas de catálogo, selector y cuenta; TypeScript/ESLint, build de producción, presupuestos y simulación del Worker. Los cuatro WebP se cargaron, ampliaron y seleccionaron explícitamente en navegador, sin cambiar la elección al previsualizar; el detalle de Ocra se inspeccionó a 320/390 px sin desbordamiento ni errores. La auditoría SHA verifica las cuatro sustituciones, los originales archivados, el intento descartado y los 548 retratos/88 banners intactos.
+Los primeros PNG y todas las correcciones anteriores permanecen inmutables. El manifiesto conserva `originalGeneration`, cada prompt exacto, referencias y hashes, las correcciones rechazadas por el usuario y los intentos descartados. Los WebP históricos están en [el archivo](archive/). Se usó la herramienta integrada `image_gen`. La [comparativa de la primera revisión](look-14-requested-corrections-preview.webp) es histórica: sus versiones de Ocra, Anutrof y Uginak fueron rechazadas. Continúan las demás observaciones de esta tanda.
+
+Validación de esta revisión: seis pruebas de archivos/catálogo, auditoría SHA de los 552 retratos y 88 banners, TypeScript/ESLint, build de producción, presupuestos y simulación del Worker. En navegador se cargaron, ampliaron y seleccionaron las tres propuestas y la Hipermaga conservada; el detalle de Ocra se inspeccionó a 320/390 px sin errores ni desbordamiento. Estas comprobaciones verifican la integración y conservación de archivos, no la aceptación estética de las nuevas propuestas.
 
 ## Rostro 13 — Forge 0.4.61 — 2026-12-20
 

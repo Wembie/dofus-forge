@@ -6,7 +6,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 ---
 
 ## [0.4.63] · 2026-12-22
-- Corrected the fourteenth-face male Cra arm, restored the female Enutrof thumb and the missing fingers on female Huppermage and Ouginak. Original images, exact edit prompts and the rejected Ouginak attempt remain archived
+- Rebuilt the fourteenth-face male Cra pointing arm and female Enutrof/Ouginak hand gestures after user review. The approved female Huppermage correction is preserved, along with original artwork, exact prompts and all rejected attempts
 - Each class guide is now a full guide built from the game's own data: how Ankama presents the class (its roles out of 10 and its complexity), which element its damage spells favour at levels 20 to 200 with their best damage per AP, every spell next to its variant with the level each one unlocks, and answers to the usual questions (best element, element while levelling, role, difficulty, variants, set at level 100). It is regenerated with every game patch, and notes signed by a player of the class can be added to it
 - Thirty-eight profile portraits add the fourteenth in-game face for 19 classes, male and female: 552 portraits in total. Bellaphone keeps its ten available faces, and New highlights the fourteenth-face collection. Earlier portraits, banners and saved choices are preserved
 - Every first image and exact prompt is retained with individual native, enlarged-hand and circular observations for user choice; specific anatomy/fidelity issues remain documented and are edited only on request

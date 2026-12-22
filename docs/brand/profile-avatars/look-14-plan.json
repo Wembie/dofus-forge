@@ -321,9 +321,12 @@
     "assets": [
       "public/avatars/classes/v1/cra-look-14-m.webp",
       "public/avatars/classes/v1/enutrof-look-14-f.webp",
-      "public/avatars/classes/v1/huppermage-look-14-f.webp",
       "public/avatars/classes/v1/ouginak-look-14-f.webp"
     ],
-    "originalsArchived": true
+    "originalsArchived": true,
+    "reason": "User rejected prior Cra/Enutrof/Ouginak anatomy; rebuild three gestures and preserve approved Huppermage.",
+    "userApprovedPreservedAsset": "public/avatars/classes/v1/huppermage-look-14-f.webp",
+    "userApprovedPreservedSha256": "286bc1e9b8de0eb2632409db5ce73a0447e166af9c13c27999030bfa49751830",
+    "userAestheticReviewPending": true
   }
 }
