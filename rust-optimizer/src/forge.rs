@@ -245,8 +245,12 @@ const ALLOY_SETS: usize = 30;
 const ALLOY_QUADS: usize = 12;
 const ALLOY_SEEDS_PER_ISLAND: usize = 24;
 const ALLOY_POOL: usize = 256;
-// Evaluation cache entries per Forge (~16 MB).
-const CACHE_SIZE: usize = 400_000;
+// Evaluation cache per Forge (~10 MB): two halves, so filling one drops only
+// the older half instead of everything (each fills 2^18 hash buckets), plus a
+// small one for the generations' children, which rarely repeat and would
+// otherwise push out the polish's neighbourhoods (2^16 buckets).
+const CACHE_HALF: usize = 229_376;
+const KIDS_CACHE: usize = 57_344;
 
 // The cache keys are already well-mixed 64-bit hashes: no need to hash
 // them again.
@@ -696,6 +700,8 @@ pub struct Forge {
     inject_turn: usize,
     evaluations: std::cell::Cell<u64>,
     cache: std::cell::RefCell<HashMap<u64, f64, IdentityBuild>>,
+    cache_old: std::cell::RefCell<HashMap<u64, f64, IdentityBuild>>,
+    cache_kids: std::cell::RefCell<HashMap<u64, f64, IdentityBuild>>,
     scratch: std::cell::RefCell<Scratch>,
     // The hall's last reported builds: a build's result depends only on its
     // genes, and the hall barely changes between two reports.
@@ -1045,6 +1051,8 @@ impl Forge {
             inject_turn: 0,
             evaluations: std::cell::Cell::new(0),
             cache: std::cell::RefCell::new(HashMap::with_capacity_and_hasher(1 << 16, IdentityBuild)),
+            cache_old: std::cell::RefCell::new(HashMap::with_hasher(IdentityBuild)),
+            cache_kids: std::cell::RefCell::new(HashMap::with_hasher(IdentityBuild)),
             scratch: std::cell::RefCell::new(Scratch { extra: Vec::with_capacity(32), memo: Box::new(RuneMemo::new()) }),
             reported: std::cell::RefCell::new(Vec::new()),
             settle_tempered: false,
@@ -1567,12 +1575,30 @@ impl Forge {
     // `rest`: the build without slot `s` already summed, when only that
     // slot changed (the polish), so a miss adds one item instead of all.
     fn make_from(&self, genes: [i32; NSLOT], rest: Option<(&Worn, usize)>) -> Individual {
+        self.make_cached(genes, rest, false)
+    }
+
+    // A generation's child: kept apart in the small children's cache.
+    fn make_child(&self, genes: [i32; NSLOT]) -> Individual {
+        self.make_cached(genes, None, true)
+    }
+
+    fn make_cached(&self, genes: [i32; NSLOT], rest: Option<(&Worn, usize)>, child: bool) -> Individual {
         self.evaluations.set(self.evaluations.get() + 1);
         count!(make);
         // Same genes always score the same: the search keeps revisiting
         // builds (mutations, polish neighbourhoods), so remember them.
         let key = genes.iter().fold(0x51_7C_C1_B7_27_22_0A_95u64, |h, &x| splitmix(h ^ (x as i64 as u64)));
-        let cached = self.cache.borrow().get(&key).copied();
+        let mut cached = self.cache.borrow().get(&key).copied();
+        if cached.is_none() {
+            cached = self.cache_kids.borrow().get(&key).copied();
+        }
+        if cached.is_none() {
+            cached = self.cache_old.borrow().get(&key).copied();
+            if let (Some(score), false) = (cached, child) {
+                self.remember(key, score);
+            }
+        }
         let score = match cached {
             Some(score) => {
                 count!(cache_hit);
@@ -1591,16 +1617,29 @@ impl Forge {
                     None => self.worn(&genes, NSLOT),
                 };
                 let score = probe!(eval_miss, self.evaluate_worn(&genes, worn).score);
-                let mut cache = self.cache.borrow_mut();
-                if cache.len() >= CACHE_SIZE {
-                    count!(cache_clear);
-                    cache.clear();
+                if child {
+                    let mut kids = self.cache_kids.borrow_mut();
+                    if kids.len() >= KIDS_CACHE {
+                        kids.clear();
+                    }
+                    kids.insert(key, score);
+                } else {
+                    self.remember(key, score);
                 }
-                cache.insert(key, score);
                 score
             }
         };
         Individual { genes, score, hash: self.hash(&genes) }
+    }
+
+    fn remember(&self, key: u64, score: f64) {
+        let mut cache = self.cache.borrow_mut();
+        if cache.len() >= CACHE_HALF {
+            count!(cache_clear);
+            std::mem::swap(&mut *cache, &mut *self.cache_old.borrow_mut());
+            cache.clear();
+        }
+        cache.insert(key, score);
     }
 
     // Order-insensitive for the interchangeable ring and Dofus slots, so the
@@ -2499,7 +2538,7 @@ impl Forge {
                 self.point_mutation(&mut g);
             }
             lap!(t_evo, evolve_select_mutate);
-            let child = self.make(g);
+            let child = self.make_child(g);
             lap!(t_evo, evolve_make);
             #[cfg(feature = "profile")]
             {
