@@ -23,13 +23,11 @@ Detalles principales pendientes de la elección del usuario, conservando las pri
 
 | Retrato 14 | Observación de la inspección ampliada |
 | --- | --- |
-| Hipermaga mujer | La palma del beso muestra tres dedos largos y un pulgar: falta el cuarto largo. Usó el brazo izquierdo en lugar del derecho pedido. |
-| Uginak mujer | La palma expuesta muestra tres dedos largos y un pulgar; falta un largo y no hay un objeto que lo oculte. |
 | Sram hombre | El guante abierto tiene cinco dedos largos y un pulgar: seis en total. |
 | Sram mujer | El cuarto dedo largo y el pulgar no se pueden trazar por separado bajo la barbilla. |
 | Steamer mujer | Dos dedos libres tienen puntas y raíces muy superpuestas junto al engranaje. |
 | Pandawa mujer | Solo se distinguen dos dedos libres además de índice/pulgar en el adorno del pelo; el tercero no queda establecido. |
-| Ocra hombre y mujer | Hay superposiciones en los guantes que impiden certificar todas las raíces por separado. |
+| Ocra mujer | Hay superposiciones en los guantes que impiden certificar todas las raíces por separado. |
 | Tymador hombre | Los dedos del guante lejano quedan muy superpuestos en los brazos cruzados. |
 | Anutrof hombre | Añadió gafas que el rostro 14 del juego no tiene. |
 | Selotrop mujer | El arco azul de la boca tiene distinta orientación respecto al modelo. |
@@ -43,6 +41,23 @@ Varias puntas de pelo, orejas o cascos tienen menos margen superior del pedido. 
 Novedades destaca estos 38; elegir Belíade restablece el filtro de rostro 14 y mantiene sus diez modelos. Aplicar [la migración aditiva](../../../supabase/migrations/20261221010000_profile_fourteenth_heads.sql) antes de desplegar: añade solo las 38 rutas exactas con repetición segura, sin cambiar perfiles, banners ni permisos. SQL alojado no ejecutado.
 
 Validación local: 1.159 pruebas en 142 archivos, TypeScript/ESLint, build de producción, presupuestos de tamaño y simulación del Worker; 363 aserciones SQL en quince suites y migración repetida desde 514 retratos preservando perfiles, catálogos, permisos y RLS. En navegador se cargaron y ampliaron los 38 retratos, se comprobó la selección explícita y los filtros, y se inspeccionaron galería/zoom a 320 y 390 px sin desbordamiento ni errores. El build aislado omite el prerender de builds/perfiles de comunidad al no cargar credenciales de Supabase. Estas comprobaciones funcionales no convierten las observaciones visuales anteriores en aprobaciones.
+
+### Correcciones solicitadas del rostro 14 — 0.4.63
+
+Se sustituyeron únicamente los cuatro retratos señalados por el usuario, tras revisar cada resultado nativo, la zona exacta ampliada y los círculos de 150/48 px:
+
+![Antes y después de las cuatro correcciones](look-14-requested-corrections-preview.webp)
+
+| Retrato | Corrección seleccionada |
+| --- | --- |
+| Ocra hombre | Codo, antebrazo, brazal y muñeca derechos forman una cadena continua. Se conserva el gesto de señalar; el pulgar se superpone a los dedos plegados y no se certifican todas las raíces del guante por separado. |
+| Anutrof mujer | Pulgar corto y opuesto bajo el cierre, con índice arriba y tres dedos largos recogidos: cinco dedos y contacto coherente. |
+| Hipermaga mujer | Cuatro dedos largos independientes y un pulgar en la palma que lanza el beso, conservando el mismo brazo izquierdo. |
+| Uginak mujer | Cuatro dedos largos y un pulgar, con cinco garras y pelaje. El primer retoque seguía teniendo solo tres largos y queda descartado; se seleccionó el segundo. |
+
+Los primeros PNG permanecen inmutables y los WebP anteriores están en [el archivo](archive/). El manifiesto conserva `originalGeneration`, el prompt exacto y hashes de cada `correctionHistory`, y el intento de Uginak rechazado en `unusedCorrectionHistory`. Se usó la herramienta integrada `image_gen`. Los otros 548 retratos y los 88 banners no cambian. Las rutas y el catálogo son los mismos: estos reemplazos no requieren otra migración. Continúan las demás observaciones de esta tanda; esta revisión se limita a las cuatro correcciones solicitadas.
+
+Validación de estos reemplazos: 49 pruebas de catálogo, selector y cuenta; TypeScript/ESLint, build de producción, presupuestos y simulación del Worker. Los cuatro WebP se cargaron, ampliaron y seleccionaron explícitamente en navegador, sin cambiar la elección al previsualizar; el detalle de Ocra se inspeccionó a 320/390 px sin desbordamiento ni errores. La auditoría SHA verifica las cuatro sustituciones, los originales archivados, el intento descartado y los 548 retratos/88 banners intactos.
 
 ## Rostro 13 — Forge 0.4.61 — 2026-12-20
 
