@@ -10,7 +10,7 @@
 // Stats-mode orders do not depend on the class (no spells are averaged), so
 // every class page reads the same builds and shows the elements it plays.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { BENCH_DIR, type Catalog } from './catalog.ts'
@@ -117,12 +117,22 @@ function toGear(order: Scenario, raw: RawBuild, variants: Record<number, Variant
   }
 }
 
+/** The file's previous contents, or null when it does not exist yet (read once: no check-then-read race). */
+function readPrevious<T>(path: string): T | null {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as T
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw e
+  }
+}
+
 async function main() {
   const { values } = parseArgs({ options: { force: { type: 'boolean' }, only: { type: 'string' }, jobs: { type: 'string' } } })
   const catalog = currentCatalog()
   const orders = guideOrders()
   const key = createHash('sha256').update(JSON.stringify({ SCHEMA, GENERATIONS, game: catalog.pin.gameVersion, orders })).digest('hex').slice(0, 16)
-  const previous = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, 'utf8')) as GearData) : null
+  const previous = readPrevious<GearData>(OUT)
   const only = values.only?.split(',').map(s => s.trim()).filter(Boolean)
   if (!values.force && !only && previous?.key === key) {
     console.log(`[gear] up to date for ${catalog.pin.gameVersion}`)
