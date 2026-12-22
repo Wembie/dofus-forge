@@ -272,7 +272,7 @@ fn run_seed(input: &Input, seed: u64) -> Value {
         "best": m.best.as_ref().map(|r| describe(r, &input.watch)),
         "bestValid": m.best_valid.as_ref().map(|r| describe(r, &input.watch)),
         "topScores": finals.iter().take(5).map(|r| r.score).collect::<Vec<_>>(),
-        "shallow": { "best": shallow.best.as_ref().map(|r| r.score), "bestValid": shallow.best_valid.as_ref().map(|r| r.score), "topScores": shallow_top.iter().take(5).collect::<Vec<_>>() },
+        "shallow": { "best": shallow.best.as_ref().map(|r| r.score), "bestMet": shallow.best.as_ref().map(|r| r.requirements_met), "bestValid": shallow.best_valid.as_ref().map(|r| r.score), "topScores": shallow_top.iter().take(5).collect::<Vec<_>>() },
         "deepMs": deep_ms,
         "reference": reference,
         "verifyErrors": errors,
