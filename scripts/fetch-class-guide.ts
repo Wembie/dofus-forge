@@ -54,8 +54,15 @@ const arrayOf = (v: unknown) => (((v as Ref)?.Array ?? []) as unknown[])
 
 /** Keeps <b> and </b>, drops any other tag, collapses the game's blank lines. */
 function cleanText(s: string): string {
-  return s
-    .replace(/<(?!\/?b>)[^>]*>/g, '')
+  let stripped = s
+  // Looped to a fixed point: a single pass can leave a tag reassembled from
+  // the fragments around a removed one (e.g. "<scr<b>ipt>").
+  for (;;) {
+    const next = stripped.replace(/<(?!\/?b>)[^>]*>/g, '')
+    if (next === stripped) break
+    stripped = next
+  }
+  return stripped
     .replace(/\r/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
