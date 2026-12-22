@@ -387,6 +387,10 @@ Marcar con `[x]` cuando se complete.
 
 - [ ] **Ampliar la colección de banners de perfil** — generar más lugares y dimensiones de Dofus en futuras entregas, con referencias del cliente vigente, composiciones distintas y el mismo estilo de tinta y acuarela. Mantener los prompts exactos, las fuentes y la plantilla en `docs/brand/profile-banners/`; conservar los PNG originales y exportar WebP panorámicos. La colección queda abierta a nuevas zonas y propuestas del usuario.
 
+- [ ] **Restricción de búsqueda: "maximizar daño con [hechizo/arma]"** — propuesta de `Jaime-Le-Flan` en Reddit. Pedir a la Forjadora que optimice priorizando el daño de un hechizo específico (o del arma) elegido por el usuario, en vez de solo el daño total/score genérico.
+
+- [ ] **Simulación multi-nivel por equipo (clase + elemento + sorts + tramos de nivel)** — propuesta de `throwaway6382363` en Reddit, reaccionando a la anterior. Lo que falta frente a stuffer/enklume según el usuario: dejar definir una lista de personajes con su clase/elemento/set de hechizos (idealmente por rango de nivel), y que el sitio muestre en qué niveles conviene reequipar (dónde "sale algo del lote") en vez de simular manualmente nivel por nivel (60, 65, 70...) para ver si algún stuff nuevo se desbloquea y vale la pena.
+
 ### SEO — competir por el primer puesto en búsquedas relevantes
 
 Pedido del usuario (2026-11-22). **Objetivo: alcanzar y sostener el mejor posicionamiento posible, incluido el puesto 1, por consulta, idioma y mercado.** No existe una implementación que garantice estar siempre primero: Google decide el orden y este cambia según búsqueda, competencia, país, dispositivo y fecha. Separar las tareas que podemos completar de los resultados de posicionamiento que debemos medir.
