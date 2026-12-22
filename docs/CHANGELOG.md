@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.64] · 2026-12-22
+- The Forger searches a little faster with the same results: its memory of builds it already scored no longer empties all at once when full (it drops only the older half), and the generations' children, which rarely repeat, get a small memory of their own instead of pushing out the polishing's builds. On 79 bench orders the builds and scores came out identical and every order scored fewer builds from scratch (0.5 to 8.3% fewer, 5.5% on average), for about 1 MB more per engine thread
+
 ## [0.4.63] · 2026-12-22
 - Rebuilt the fourteenth-face male Cra pointing arm and female Enutrof/Ouginak hand gestures after user review. The approved female Huppermage correction is preserved, along with original artwork, exact prompts and all rejected attempts
 - Each class guide says what changed for the class in the current patch: every spell whose AP cost, range, casts per turn, critical chance, damage or heals changed since the previous patch, before and after, and the spells added or removed, with a question in its FAQ. In 3.8 no spell changed its numbers since 3.7.14.18; Bellaphone is new. It updates with every game data refresh
