@@ -123,7 +123,7 @@ const DEFAULT_GOALS: Partial<Record<OptimizerStatKey, { minimum: number; cap?: n
   fireResPercent: { minimum: 30 },
   waterResPercent: { minimum: 30 },
   airResPercent: { minimum: 30 },
-  heals: { minimum: 75 },
+  heals: { minimum: 50 },
   initiative: { minimum: 2000 },
   lock: { minimum: 100 },
   dodge: { minimum: 100 },

@@ -10,6 +10,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.65', date: '2026-12-23', notes: [
+    "Heals added to the Forger now start at a minimum of 50 instead of 75.",
     "The Forger's final result tries changing two pieces at once: after the last tempering, the three best builds of each engine thread pair their most promising single changes (two pieces of another set, say), which a piece-by-piece polish never reaches when neither change pays off alone. The new build is added next to the one it came from, so the final rune placement keeps the better of the two. On 79 bench orders × 3 seeds, 7 results came out higher (up to +2.1%, on 5 orders) and none lower, for about 20 ms more at the end (60 ms at worst). The search itself is unchanged",
   ] },
   { version: '0.4.64', date: '2026-12-22', notes: [
