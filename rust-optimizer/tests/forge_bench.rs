@@ -219,15 +219,22 @@ fn run_seed(input: &Input, seed: u64) -> Value {
     }
 
     let search_ms = started.elapsed().as_secs_f64() * 1000.0;
+    let finish_started = Instant::now();
+    let pair_ms = std::sync::Mutex::new(Vec::<f64>::new());
+    let pair_ms = &pair_ms;
     std::thread::scope(|s| {
         for forge in forges.iter_mut() {
             s.spawn(move || {
                 let clock = simulated_clock(input.clock_step);
                 forge.temper(input.temper_ms, &clock);
+                let t = Instant::now();
+                forge.pair_pass();
+                pair_ms.lock().unwrap().push(t.elapsed().as_secs_f64() * 1000.0);
                 forge.tidy(TIDY_MS, &clock);
             });
         }
     });
+    let finish_ms = finish_started.elapsed().as_secs_f64() * 1000.0;
     let shallow = merged(&forges);
     let mut shallow_top: Vec<f64> = forges.iter().flat_map(Forge::results).map(|r| r.score).collect();
     shallow_top.sort_by(|a, b| b.total_cmp(a));
@@ -274,6 +281,8 @@ fn run_seed(input: &Input, seed: u64) -> Value {
         "topScores": finals.iter().take(5).map(|r| r.score).collect::<Vec<_>>(),
         "shallow": { "best": shallow.best.as_ref().map(|r| r.score), "bestMet": shallow.best.as_ref().map(|r| r.requirements_met), "bestValid": shallow.best_valid.as_ref().map(|r| r.score), "topScores": shallow_top.iter().take(5).collect::<Vec<_>>() },
         "deepMs": deep_ms,
+        "finishMs": finish_ms,
+        "pairMs": pair_ms.lock().unwrap().iter().cloned().fold(0.0, f64::max),
         "reference": reference,
         "verifyErrors": errors,
     })
