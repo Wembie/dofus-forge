@@ -239,6 +239,11 @@ const MIGRATION_FRACTION: f64 = 0.03;
 const SHORT_POOL: usize = 60;
 // Items kept per (requested stat, slot) for targeted repairs.
 const STAT_POOL: usize = 15;
+// Final two-piece pass: the best single changes kept per round, paired
+// with each other, and the rounds per build.
+const PAIR_MOVES: usize = 48;
+const PAIR_ROUNDS: usize = 4;
+const PAIR_BUILDS: usize = 3;
 // Alloy seeding: every combination of 1–3 sets among the top ALLOY_SETS
 // (and of 4 among the top ALLOY_QUADS), greedily completed with loose items.
 const ALLOY_SETS: usize = 30;
@@ -2939,6 +2944,79 @@ impl Forge {
     pub fn deepen_runes(&mut self) {
         self.deep_runes.set(true);
         self.reported.take();
+    }
+
+    /// Final pass, after the last tempering: each build in the hall tries
+    /// changing two pieces at once (among its most promising single
+    /// changes), which a slot-by-slot polish cannot reach when neither
+    /// change pays off alone (two pieces of another set, say). A change is
+    /// kept only when the build scores more and meets as many minimums.
+    /// The improved builds join the hall next to the ones they came from,
+    /// so the runes placed at the end still pick the best of both.
+    pub fn pair_pass(&mut self) {
+        let mut hall = self.hall.clone();
+        for ind in self.hall.iter().take(PAIR_BUILDS) {
+            let polished = self.pair_polish(*ind);
+            if polished.hash != ind.hash {
+                hall.push(polished);
+            }
+        }
+        hall.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
+        let mut seen = HashSet::new();
+        hall.retain(|ind| seen.insert(ind.hash));
+        self.hall = hall;
+        self.reported.take();
+    }
+
+    fn pair_polish(&self, mut current: Individual) -> Individual {
+        if self.free_slots.len() < 2 {
+            return current;
+        }
+        let mut met = self.evaluate(&current.genes).requirements_met;
+        for _ in 0..PAIR_ROUNDS {
+            let mut singles: Vec<(f64, usize, i32)> = Vec::new();
+            for &s in &self.free_slots {
+                let rest = self.worn(&current.genes, s);
+                for &item in std::iter::once(&-1).chain(self.short_pools[s].iter()) {
+                    if item == current.genes[s] {
+                        continue;
+                    }
+                    let mut g = current.genes;
+                    g[s] = item;
+                    if !self.valid(&g) {
+                        continue;
+                    }
+                    singles.push((self.make_from(g, Some((&rest, s))).score, s, item));
+                }
+            }
+            singles.sort_by(|a, b| b.0.total_cmp(&a.0));
+            singles.truncate(PAIR_MOVES);
+            let mut better: Vec<Individual> = Vec::new();
+            for (i, &(_, s1, a)) in singles.iter().enumerate() {
+                for &(_, s2, b) in &singles[i + 1..] {
+                    if s1 == s2 {
+                        continue;
+                    }
+                    let mut g = current.genes;
+                    g[s1] = a;
+                    g[s2] = b;
+                    if !self.valid(&g) {
+                        continue;
+                    }
+                    let cand = self.make(g);
+                    if cand.score > current.score + 1e-9 {
+                        better.push(cand);
+                    }
+                }
+            }
+            better.sort_by(|a, b| b.score.total_cmp(&a.score));
+            let Some(next) = better.into_iter().find(|c| self.evaluate(&c.genes).requirements_met >= met) else { break };
+            let next_met = self.evaluate(&next.genes).requirements_met;
+            let polished = self.ascend(next, false, f64::INFINITY, &|| 0.0);
+            let polished_met = self.evaluate(&polished.genes).requirements_met;
+            (current, met) = if polished_met >= next_met { (polished, polished_met) } else { (next, next_met) };
+        }
+        current
     }
 
     pub fn tidy(&mut self, budget_ms: f64, now: &dyn Fn() -> f64) {

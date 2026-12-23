@@ -501,6 +501,41 @@ fn forging_is_unchanged() {
 // strict gains: on every random build of every case it scores at least as
 // much, and the stats engine agrees with what it hands out.
 #[test]
+fn final_pair_pass_never_scores_less() {
+    for (k, case) in cases().iter().enumerate() {
+        let run = |pairs: bool| {
+            let mut f = forge(case, 21 + k as u64);
+            let now = simulated_clock();
+            for _ in 0..40 {
+                f.run_generation();
+            }
+            f.temper(200.0, &now);
+            let before: Vec<u64> = f.results().iter().map(|r| r.score.to_bits()).collect();
+            if pairs {
+                f.pair_pass();
+            }
+            f.deepen_runes();
+            (f.results(), before, f)
+        };
+        let (plain, _, _) = run(false);
+        let (paired, before, f) = run(true);
+        for r in &paired {
+            if let Err(e) = f.verify(r) {
+                panic!("[{}] a two-piece build disagrees with the stats engine: {e}\n{}", case.name, summary(Some(r)));
+            }
+        }
+        assert!(paired.len() >= before.len(), "[{}] the pair pass dropped a build from the hall", case.name);
+        let top = |rs: &[BuildResult]| rs.iter().map(|r| (r.meets_required, r.requirements_met, r.score)).fold(None, |m: Option<(bool, usize, f64)>, x| match m {
+            Some(m) if (m.0, m.1) > (x.0, x.1) || ((m.0, m.1) == (x.0, x.1) && m.2 >= x.2) => Some(m),
+            _ => Some(x),
+        });
+        let (a, b) = (top(&plain).unwrap(), top(&paired).unwrap());
+        let not_lower = if (b.0, b.1) == (a.0, a.1) { b.2 >= a.2 - 1e-9 } else { (b.0, b.1) > (a.0, a.1) };
+        assert!(not_lower, "[{}] the pair pass lowered the best build from {a:?} to {b:?}", case.name);
+    }
+}
+
+#[test]
 fn final_rune_pass_never_scores_less() {
     let mut raised = 0;
     for case in &cases() {
