@@ -7,11 +7,11 @@ import { useAuthStore } from '@/store/authStore.ts'
 import { useCosmeticsStore } from '@/features/cosmetics/store.ts'
 import { useCosmeticAssets } from '@/features/cosmetics/assets.ts'
 import AdminCosmeticsPage from '../AdminCosmeticsPage.tsx'
-const mocks = vi.hoisted(() => ({ workspace: vi.fn(), save: vi.fn(), grant: vi.fn(), register: vi.fn() }))
+const mocks = vi.hoisted(() => ({ workspace: vi.fn(), save: vi.fn(), grant: vi.fn(), register: vi.fn(), report: vi.fn() }))
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
 vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
-vi.mock('@/features/cosmetics/adminApi.ts', async original => ({ ...await original<typeof import('@/features/cosmetics/adminApi.ts')>(), fetchCosmeticWorkspace: mocks.workspace, saveCosmeticEvent: mocks.save, grantCosmetic: mocks.grant, registerCosmetic: mocks.register, searchCosmeticUsers: async () => [{ id: 'member', username: 'exploradora' }] }))
+vi.mock('@/features/cosmetics/adminApi.ts', async original => ({ ...await original<typeof import('@/features/cosmetics/adminApi.ts')>(), fetchCosmeticWorkspace: mocks.workspace, saveCosmeticEvent: mocks.save, grantCosmetic: mocks.grant, registerCosmetic: mocks.register, fetchEventReport: mocks.report, searchCosmeticUsers: async () => [{ id: 'member', username: 'exploradora' }] }))
 const item = { id: 'custom_portrait', kind: 'avatar' as const, appearanceSlug: 'custom_portrait', assetPath: '/avatars/exclusive/v1/custom-portrait.webp', name: { es: 'Retrato de la comunidad' }, unlockSource: 'event' as const, threshold: null, outset: 10 }
 beforeEach(() => {
   vi.clearAllMocks()
@@ -79,5 +79,17 @@ describe('cosmetic administration', () => {
     fireEvent.change(screen.getByLabelText('cosmetic_admin_note'), { target: { value: 'Ganadora del concurso' } })
     fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_grant' }))
     await waitFor(() => expect(mocks.grant).toHaveBeenCalledExactlyOnceWith('member', item.id, 'Ganadora del concurso'))
+  })
+  it('opens an event\'s analytics and comes back to the list', async () => {
+    const event = { slug: 'christmas_2026', revision: 1, title: { es: 'Navidad de la comunidad' }, description: { es: '' }, starts_at: '2026-12-24T00:00:00Z', ends_at: '2026-12-26T00:00:00Z',
+      status: 'published', popup_mode: 'auto', audience: 'everyone', recipients: [], groups: [], claimCount: 4, updatedAt: '2026-12-24T00:00:00Z' }
+    mocks.workspace.mockResolvedValue({ events: [event], items: [item], history: [] })
+    mocks.report.mockResolvedValue({ eligible: 9, claimed: 4, pending: 5, firstClaim: null, lastClaim: null, choices: [], days: [], list: 'claimed', rowTotal: 0, rows: [] })
+    show(); fireEvent.click(await screen.findByRole('button', { name: /cosmetic_report_open/ }))
+    expect(await screen.findByRole('heading', { name: 'Navidad de la comunidad', level: 2 })).toBeTruthy()
+    await waitFor(() => expect(mocks.report).toHaveBeenCalledWith('christmas_2026', 'claimed', 0, ''))
+    expect((await screen.findByText('cosmetic_report_pending')).parentElement?.querySelector('dd')?.textContent).toBe('5')
+    fireEvent.click(screen.getByRole('button', { name: /cosmetic_report_back/ }))
+    expect(await screen.findByRole('button', { name: 'cosmetic_admin_new_event' })).toBeTruthy()
   })
 })

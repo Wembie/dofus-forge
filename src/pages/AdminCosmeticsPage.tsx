@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Copy, Gift, Plus, RefreshCw } from 'lucide-react'
+import { BarChart3, Copy, Gift, Plus, RefreshCw } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
@@ -10,6 +10,7 @@ import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { emptyEvent, fetchCosmeticWorkspace, grantCosmetic, registerCosmetic, saveCosmeticEvent, type AdminEvent, type CosmeticUserOption, type CosmeticWorkspace, type EventDraft } from '@/features/cosmetics/adminApi.ts'
 import { isLocalCosmeticPath, localizedText, useCosmeticAssets, type CosmeticAsset } from '@/features/cosmetics/assets.ts'
 import { EventEditor } from '@/features/cosmetics/EventEditor.tsx'
+import { EventReport } from '@/features/cosmetics/EventReport.tsx'
 import { CosmeticUserSearch } from '@/features/cosmetics/UserSearch.tsx'
 import { useCosmeticsStore, COSMETICS_CHANGED } from '@/features/cosmetics/store.ts'
 import '@/features/admin/admin.css'
@@ -22,6 +23,7 @@ export function AdminCosmeticsPage() {
   const [workspace, setWorkspace] = useState(EMPTY), [loading, setLoading] = useState(true), [error, setError] = useState(false)
   const [tab, setTab] = useState<'events' | 'items' | 'grants' | 'history'>('events'), [query, setQuery] = useState(''), [status, setStatus] = useState('all')
   const [editor, setEditor] = useState<{ key: string; draft: EventDraft; locked: boolean } | null>(null)
+  const [report, setReport] = useState<AdminEvent | null>(null)
   const [busy, setBusy] = useState(false), [notice, setNotice] = useState<string | null>(null)
   const [selectedUser, setSelectedUser] = useState<CosmeticUserOption | null>(null), [grantItem, setGrantItem] = useState(''), [note, setNote] = useState('')
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, 'admin/cosmetics', { title: `${t('cosmetic_admin_heading')} · Dofus Forge`, noindex: true })
@@ -51,10 +53,10 @@ export function AdminCosmeticsPage() {
     <nav className="admin-tabs" aria-label={t('cosmetic_admin_sections')}>{(['events', 'items', 'grants', 'history'] as const).map(value => <button type="button" key={value} aria-current={tab === value ? 'page' : undefined} onClick={() => { setTab(value); setEditor(null) }}>{t(`cosmetic_admin_tab_${value}`)}<span>{value === 'events' ? workspace.events.length : value === 'items' ? workspace.items.length : ''}</span></button>)}</nav>
     {notice && <p role="status" className="cosmetic-admin-notice">{t(notice)}</p>}
     {authLoading || loading ? <p role="status">{t('cosmetic_admin_loading')}</p> : error ? <div role="alert"><p>{t('cosmetic_admin_load_error')}</p><button type="button" onClick={() => void load()}>{t('cosmetic_admin_refresh')}</button></div> : <>
-      {tab === 'events' && (editor ? <EventEditor key={editor.key} initial={editor.draft} locked={editor.locked} items={workspace.items} busy={busy} onClose={() => setEditor(null)} onSave={draft => void act(async () => { await saveCosmeticEvent(draft); return 'cosmetic_admin_event_saved' }, () => setEditor(null))} /> : <section>
+      {tab === 'events' && (report ? <EventReport key={report.slug} event={report} items={workspace.items} onClose={() => setReport(null)} /> : editor ? <EventEditor key={editor.key} initial={editor.draft} locked={editor.locked} items={workspace.items} busy={busy} onClose={() => setEditor(null)} onSave={draft => void act(async () => { await saveCosmeticEvent(draft); return 'cosmetic_admin_event_saved' }, () => setEditor(null))} /> : <section>
         <div className="cosmetic-admin-section-heading"><h2>{t('cosmetic_admin_tab_events')}</h2><button className="site-primary" type="button" onClick={() => edit()}><Plus size={16} aria-hidden="true" />{t('cosmetic_admin_new_event')}</button></div>
         <div className="cosmetic-admin-fields"><label>{t('cosmetic_admin_search_events')}<input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label><label>{t('cosmetic_admin_status')}<select value={status} onChange={e => setStatus(e.target.value)}><option value="all">{t('cosmetic_source_all')}</option>{(['draft', 'published', 'paused', 'archived'] as const).map(value => <option key={value} value={value}>{t(`cosmetic_admin_status_${value}`)}</option>)}</select></label></div>
-        <div className="cosmetic-admin-events">{events.map(event => <article key={event.slug} className="cosmetic-admin-event"><div><span className="cosmetic-admin-state">{t(`cosmetic_admin_status_${event.status}`)}</span><h3>{localizedText(event.title, i18n.language) || event.slug}</h3><p>{localizedText(event.description, i18n.language)}</p><small>{new Date(event.starts_at).toLocaleString(i18n.language, { timeZone: 'UTC' })} — {event.ends_at ? new Date(event.ends_at).toLocaleString(i18n.language, { timeZone: 'UTC' }) + ' UTC' : t('cosmetic_drop_permanent')}</small><p>{t('cosmetic_admin_claim_count', { count: event.claimCount })} · {t('cosmetic_admin_group_count', { count: event.groups.length })}</p></div><div className="cosmetic-admin-actions"><button type="button" onClick={() => edit(event)}>{t('cosmetic_admin_edit')}</button><button type="button" onClick={() => edit(event, true)}><Copy size={14} aria-hidden="true" />{t('cosmetic_admin_duplicate')}</button></div></article>)}</div>
+        <div className="cosmetic-admin-events">{events.map(event => <article key={event.slug} className="cosmetic-admin-event"><div><span className="cosmetic-admin-state">{t(`cosmetic_admin_status_${event.status}`)}</span><h3>{localizedText(event.title, i18n.language) || event.slug}</h3><p>{localizedText(event.description, i18n.language)}</p><small>{new Date(event.starts_at).toLocaleString(i18n.language, { timeZone: 'UTC' })} — {event.ends_at ? new Date(event.ends_at).toLocaleString(i18n.language, { timeZone: 'UTC' }) + ' UTC' : t('cosmetic_drop_permanent')}</small><p>{t('cosmetic_admin_claim_count', { count: event.claimCount })} · {t('cosmetic_admin_group_count', { count: event.groups.length })}</p></div><div className="cosmetic-admin-actions"><button type="button" onClick={() => setReport(event)}><BarChart3 size={14} aria-hidden="true" />{t('cosmetic_report_open')}</button><button type="button" onClick={() => edit(event)}>{t('cosmetic_admin_edit')}</button><button type="button" onClick={() => edit(event, true)}><Copy size={14} aria-hidden="true" />{t('cosmetic_admin_duplicate')}</button></div></article>)}</div>
         {!events.length && <p className="admin-state">{t('cosmetic_admin_empty_events')}</p>}
       </section>)}
       {tab === 'items' && <CosmeticLibrary items={workspace.items} busy={busy} onRegister={item => void act(async () => { await registerCosmetic(item); return 'cosmetic_admin_item_saved' })} />}
