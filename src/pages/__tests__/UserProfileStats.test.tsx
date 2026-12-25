@@ -123,7 +123,7 @@ describe('profile stats', () => {
     expect(value('profile_owner_unlisted')).toBe('1')
     expect(value('profile_owner_private')).toBe('2')
     expect(card.getByText('streak_build_capacity')).toBeTruthy()
-    expect(card.getByRole('link', { name: /profile_owner_manage/ }).getAttribute('href')).toMatch(/\/my-builds$/)
+    expect(card.getByRole('link', { name: /profile_owner_manage/ }).getAttribute('href')).toBe('/es/my-builds')
   })
 
   it('the owner card stays hidden when the breakdown is unavailable', async () => {

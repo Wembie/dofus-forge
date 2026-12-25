@@ -60,8 +60,7 @@ describe('event choices', () => {
     fireEvent.click(screen.getByRole('button', { name: 'cosmetic_claim' }))
     fireEvent.click(await screen.findByRole('button', { name: /cosmetic_customize/ }, SLOW))
     expect(onClose).toHaveBeenCalledOnce()
-    const avatar = event.items.find(i => i.id === mixed.avatar)!
-    expect(screen.getByTestId('where').textContent).toMatch(new RegExp(`/account\\?cosmetic=${avatar.appearanceSlug}#appearance$`))
+    expect(screen.getByTestId('where').textContent).toBe('/es/account?cosmetic=evangelyne_nowel_2026#appearance')
   })
   it('uses the server receipt if another tab already claimed different choices', async () => {
     const saved = { avatar: 'kerubim_nowel_2026_avatar', banner: 'evangelyne_nowel_2026_banner' }

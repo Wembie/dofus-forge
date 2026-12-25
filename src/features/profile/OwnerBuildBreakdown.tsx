@@ -58,7 +58,7 @@ export function OwnerBuildBreakdown({ userId, fetcher = fetchMyBuildBreakdown }:
             )}
           </div>
         )}
-        <Link to={`${langPathPrefix(i18n.language)}/my-builds`}>{t('profile_owner_manage')}<ArrowRight size={14} aria-hidden="true" /></Link>
+        <Link to={`/${langPathPrefix(i18n.language)}my-builds`}>{t('profile_owner_manage')}<ArrowRight size={14} aria-hidden="true" /></Link>
       </footer>
     </section>
   )
