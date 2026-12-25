@@ -108,7 +108,7 @@ describe('CommunityPage', () => {
 
   it('lists every player as a card, loads more and re-sorts from the first page', async () => {
     api.fetchCommunityWeek.mockResolvedValue(week())
-    const players = (from: number, n: number) => Array.from({ length: n }, (_, i) => ({ ...member(`player_${from + i}`), likes: i, joined: '2026-08-04T10:00:00Z' }))
+    const players = (from: number, n: number) => Array.from({ length: n }, (_, i) => ({ ...member(`player_${from + i}`), likes: i, joined: '2026-08-04T10:00:00Z', ranks: [] }))
     api.listCommunityProfiles
       .mockResolvedValueOnce({ total: 30, players: players(0, 24) })
       .mockResolvedValueOnce({ total: 30, players: players(24, 6) })
@@ -127,9 +127,24 @@ describe('CommunityPage', () => {
     expect(screen.queryByRole('link', { name: /player_29/ })).toBeNull()
   })
 
+  it('shows a player\'s public rank on their card, with a count for any extra', async () => {
+    api.fetchCommunityWeek.mockResolvedValue(week())
+    const rank = (name: string) => ({ name, description: '', icon: 'anvil', color: '#aabbcc', badgeStyle: 'standard' })
+    api.listCommunityProfiles.mockResolvedValue({ total: 2, players: [
+      { ...member('ranked'), likes: 0, joined: null, ranks: [rank('Cartographer'), rank('Founder')] },
+      { ...member('plain'), likes: 0, joined: null, ranks: [] },
+    ] })
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'community_board_players' }))
+    const ranked = await screen.findByRole('link', { name: /ranked/ })
+    expect(within(ranked).getByText('Cartographer')).toBeTruthy()
+    expect(within(ranked).getByText('+1').getAttribute('title')).toBe('Founder')
+    expect(screen.getByRole('link', { name: /plain/ }).querySelector('.rank-badge')).toBeNull()
+  })
+
   it('offers a retry when the players fail to load', async () => {
     api.fetchCommunityWeek.mockResolvedValue(week())
-    api.listCommunityProfiles.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ total: 1, players: [{ ...member('back_again'), likes: 0, joined: null }] })
+    api.listCommunityProfiles.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ total: 1, players: [{ ...member('back_again'), likes: 0, joined: null, ranks: [] }] })
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: 'community_board_players' }))
     fireEvent.click(await screen.findByRole('button', { name: 'explore_retry' }))

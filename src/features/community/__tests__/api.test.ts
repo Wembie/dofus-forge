@@ -103,4 +103,15 @@ describe('players directory', () => {
     expect(parsePlayerPage({ total: 'x', players: [entry('abc', { joined: 'soon' })] }).players[0].joined).toBeNull()
     await expect(listCommunityProfiles('builds', 0, vi.fn(async () => json({}, 500)) as never)).rejects.toThrow('COMMUNITY_PLAYERS_UNAVAILABLE')
   })
+
+  it('keeps valid public ranks in order and drops malformed ones', async () => {
+    const { parsePlayerPage } = await import('../api.ts')
+    const rank = (name: string, extra = {}) => ({ rank_name: name, rank_description: '', rank_icon: 'anvil', rank_color: '#aabbcc', badge_style: 'standard', ...extra })
+    const page = parsePlayerPage({ total: 2, players: [
+      entry('tinta_ocra', { ranks: [rank('Cartographer'), rank('Broken', { rank_icon: 'not-an-icon' }), rank('Founder')] }),
+      entry('savia_lenta', { ranks: 'nope' }),
+    ] })
+    expect(page.players[0].ranks.map(r => r.name)).toEqual(['Cartographer', 'Founder'])
+    expect(page.players[1].ranks).toEqual([])
+  })
 })

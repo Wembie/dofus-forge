@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Flame, Heart, Layers, Loader2, WifiOff } from 'lucide-react'
 import { DIRECTORY_PAGE_SIZE, PLAYER_SORTS, listCommunityProfiles, type DirectoryPlayer, type PlayerSort } from './api.ts'
 import { MemberAvatar } from './MemberAvatar.tsx'
+import { CustomRankBadge } from '@/features/ranks/CustomRankBadge.tsx'
 
 type State = { players: DirectoryPlayer[]; total: number; page: number; status: 'loading' | 'done' | 'failed' }
 
@@ -52,6 +53,12 @@ export function PlayerDirectory({ prefix }: { prefix: string }) {
               <Link to={`/${prefix}u/${player.username}`} className="community-card">
                 <MemberAvatar member={player} />
                 <strong>{player.username}</strong>
+                {player.ranks.length > 0 && (
+                  <span className="community-card-ranks">
+                    <CustomRankBadge rank={player.ranks[0]} />
+                    {player.ranks.length > 1 && <small title={player.ranks.slice(1).map(r => r.name).join(', ')}>+{player.ranks.length - 1}</small>}
+                  </span>
+                )}
                 {player.joined && <small>{t('community_member_since', { date: month.format(new Date(player.joined)) })}</small>}
                 <dl>
                   <div><dt><Layers size={13} aria-hidden="true" />{t('community_stat_builds')}</dt><dd>{nf.format(player.publicBuilds)}</dd></div>

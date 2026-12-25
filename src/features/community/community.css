@@ -166,10 +166,14 @@ a.podium-entry:focus-visible, .podium-activity summary:focus-visible { outline: 
 .community-card:hover { border-color: var(--metal-edge-strong); background: var(--hover); }
 .community-card:hover strong { color: var(--accent); }
 .community-card .streak-frame { margin-bottom: 8px; }
+.community-card-ranks { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; margin: 2px 0; }
+.community-card-ranks .rank-badge { min-width: 0; max-width: 100%; overflow: hidden; }
+.community-card-ranks small { color: var(--muted); font: 12px 'IBM Plex Mono', monospace; }
 .community-card .account-avatar { width: 72px; height: 72px; background: var(--hover); }
 .community-card strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 17px/1.25 Alegreya, Georgia, serif; }
 .community-card small { color: var(--muted); font-size: 12px; }
-.community-card dl { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--subtle); }
+.community-card dl { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--subtle); }
+.community-card > small { margin-bottom: 8px; }
 .community-card dl div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; min-width: 0; }
 .community-card dt { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; white-space: nowrap; }
 .community-card dd { margin: 0; font: 600 16px/1.2 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }

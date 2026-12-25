@@ -2,7 +2,7 @@
 -- what never does, who is left out, and what anonymous callers can reach.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(35);
 
 insert into auth.users (id,email,raw_user_meta_data) values
  ('00000000-0000-4000-8000-0000000000c0','cw-author@test.invalid','{"username":"cw_author"}'),
@@ -95,6 +95,26 @@ select is((select x.e->>'username' from jsonb_array_elements(list_community_prof
 select is(jsonb_array_length(list_community_profiles('builds',1000)->'players'),0,'pages past the end are empty');
 select ok(not ((list_community_profiles('builds',0)->'players'->0) ?| array['role','last_active_date','settings','id']),
   'a directory entry exposes no private profile field');
+reset role;
+
+insert into custom_rank_definitions(id,slug,name,icon,color,is_public,sort_order) values
+ ('00000000-0000-4000-8000-0000000000a1','cw-public','Cartographer','anvil','#aabbcc',true,1),
+ ('00000000-0000-4000-8000-0000000000a2','cw-hidden','Hidden helper','anvil','#aabbcc',false,0),
+ ('00000000-0000-4000-8000-0000000000a3','cw-expired','Old champion','anvil','#aabbcc',true,0);
+insert into custom_rank_assignments(user_id,rank_id,internal_note) values
+ ('00000000-0000-4000-8000-0000000000c0','00000000-0000-4000-8000-0000000000a1','private admin note'),
+ ('00000000-0000-4000-8000-0000000000c2','00000000-0000-4000-8000-0000000000a2','');
+insert into custom_rank_assignments(user_id,rank_id,starts_at,expires_at) values
+ ('00000000-0000-4000-8000-0000000000c1','00000000-0000-4000-8000-0000000000a3',now() - interval '10 days',now() - interval '1 day');
+set local role anon;
+create temporary table cw_dir as
+  select x.e from jsonb_array_elements(list_community_profiles('name',0)->'players') x(e) where x.e->>'username' like 'cw\_%';
+select is((select e->'ranks'->0->>'rank_name' from cw_dir where e->>'username'='cw_author'),'Cartographer','a directory card carries the player''s public rank');
+select is((select e->'ranks' from cw_dir where e->>'username'='cw_fan'),'[]'::jsonb,'an expired rank is left out');
+select is((select array(select jsonb_object_keys(e->'ranks'->0) order by 1) from cw_dir where e->>'username'='cw_author'),
+  array['badge_style','rank_color','rank_description','rank_icon','rank_name'],'a rank exposes only what its badge shows, never notes or dates');
+select is((select e->'ranks' from cw_dir where e->>'username'='cw_old'),'[]'::jsonb,'a hidden rank never reaches the directory');
+select is((select e->'ranks' from cw_dir where e->>'username'='cw_broken'),'[]'::jsonb,'a player without ranks gets an empty list');
 reset role;
 
 select * from finish();

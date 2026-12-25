@@ -1,4 +1,6 @@
 import type { FrameMode } from '@/features/cosmetics/frames.ts'
+import { parsePublicCustomRanks } from '@/features/ranks/api.ts'
+import type { PublicCustomRank } from '@/features/ranks/catalog.tsx'
 
 export type CommunityMember = {
   username: string
@@ -23,7 +25,8 @@ export type CreatorEntry = CommunityMember & {
   activeDays: number
 }
 
-export type DirectoryPlayer = CommunityMember & { likes: number; joined: string | null }
+/** ranks: the player's public custom ranks, in display order (usually one). */
+export type DirectoryPlayer = CommunityMember & { likes: number; joined: string | null; ranks: PublicCustomRank[] }
 export type PlayerSort = 'builds' | 'streak' | 'newest' | 'name'
 export const PLAYER_SORTS: PlayerSort[] = ['builds', 'streak', 'newest', 'name']
 export const DIRECTORY_PAGE_SIZE = 24
@@ -74,6 +77,7 @@ export function parsePlayerPage(value: unknown): PlayerPage {
       ...member(p),
       likes: int(p.likes),
       joined: typeof p.joined === 'string' && !Number.isNaN(Date.parse(p.joined)) ? p.joined : null,
+      ranks: parsePublicCustomRanks(p.ranks),
     })),
   }
 }
