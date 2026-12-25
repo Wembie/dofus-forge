@@ -110,6 +110,17 @@ describe('card lists fetch only the equipment of each snapshot', () => {
     expect(select).toMatch(/updated_at/)
     expect(data?.snapshot.a[0]).toBe(1)
   })
+
+  it('tells a missing build apart from a failed request', async () => {
+    mock.on('builds', { data: null })
+    expect(await fetchBuildById('b1')).toEqual({ data: null, error: null })
+    expect(mock.callsTo('builds')[0].ops.some(([op]) => op === 'maybeSingle')).toBe(true)
+  })
+
+  it('treats a malformed id as missing', async () => {
+    mock.on('builds', { error: { code: '22P02', message: 'invalid input syntax for type uuid' } })
+    expect(await fetchBuildById('not-a-uuid')).toEqual({ data: null, error: null })
+  })
 })
 
 describe('build history', () => {
@@ -221,7 +232,7 @@ describe('build game versions', () => {
   const versions = { game_version: '3.8.0.0', created_game_version: '3.7.12.12' }
 
   it('keeps origin and saved versions on list and detail rows without extra requests', async () => {
-    mock.on('builds', call => ({ data: call.ops.some(([op]) => op === 'single')
+    mock.on('builds', call => ({ data: call.ops.some(([op]) => op === 'maybeSingle')
       ? { id: 'b1', snapshot: snap(), ...versions }
       : [{ id: 'b1', class_slug: 'iop', level: 200, e: [], ...versions }] }))
     expect((await fetchPublicBuilds({ sort: 'recent', page: 0 })).data[0]).toMatchObject(versions)

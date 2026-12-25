@@ -37,6 +37,8 @@ export function MyBuildsPage() {
   const [loadError, setLoadError]   = useState(false)
   const [bookmarked, setBookmarked] = useState<BuildRow[] | null>(null)
   const [collections, setCollections] = useState<CollectionRow[] | null>(null)
+  // Which lazily loaded tab failed, so it shows a retry instead of looking empty.
+  const [tabFailed, setTabFailed]   = useState<{ bookmarked: boolean; collections: boolean }>({ bookmarked: false, collections: false })
   const [query, setQuery]           = useState('')
   const [visibility, setVisibility] = useState('all')
   const [sort, setSort]             = useState<'recent' | 'name'>('recent')
@@ -59,12 +61,25 @@ export function MyBuildsPage() {
   // Bookmarks and collections load the first time their tab opens.
   useEffect(() => {
     if (tab !== 'bookmarked' || bookmarked != null || !session) return
-    fetchMyBookmarkedBuilds(session.user.id).then(({ data }) => setBookmarked(data))
+    fetchMyBookmarkedBuilds(session.user.id).then(({ data, error }) => {
+      setTabFailed(f => ({ ...f, bookmarked: Boolean(error) }))
+      setBookmarked(data)
+    })
   }, [tab, bookmarked, session])
   useEffect(() => {
     if (tab !== 'collections' || collections != null || !session) return
-    fetchUserCollections(session.user.id, false, session.user.id).then(({ data }) => setCollections(data))
+    fetchUserCollections(session.user.id, false, session.user.id).then(({ data, error }) => {
+      setTabFailed(f => ({ ...f, collections: Boolean(error) }))
+      setCollections(data)
+    })
   }, [tab, collections, session])
+  // Clearing a tab's list makes its effect above fetch it again.
+  const retryTab = () => {
+    if (tab === 'mine') load()
+    else if (tab === 'bookmarked') setBookmarked(null)
+    else setCollections(null)
+  }
+  const failed = tab === 'mine' ? loadError : tabFailed[tab]
 
   // Each tab starts with its filters cleared.
   useEffect(() => { setQuery(''); setVisibility('all'); setActionError(false) }, [tab])
@@ -165,9 +180,9 @@ export function MyBuildsPage() {
 
               {tabLoading ? (
                 <div className="library-loading" role="status"><span />{t('auth_loading')}</div>
-              ) : tab === 'mine' && loadError ? (
+              ) : failed ? (
                 <Empty title={t('lib_load_error')} body={t('lib_load_error_hint')}>
-                  <button type="button" onClick={load}>{t('explore_retry')}</button>
+                  <button type="button" onClick={retryTab}>{t('explore_retry')}</button>
                 </Empty>
               ) : tab === 'collections' ? (
                 shownCollections.length ? (

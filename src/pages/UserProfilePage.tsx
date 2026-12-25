@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { ArrowRight, User, UserPlus, UserCheck } from 'lucide-react'
+import { ArrowRight, User, UserPlus, UserCheck, WifiOff } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langPathPrefix } from '@/i18n/langPath.ts'
@@ -80,6 +80,10 @@ export function UserProfilePage() {
   const [profile, setProfile]   = useState<PublicProfile | null>(seed?.profile ?? null)
   const [loading, setLoading]   = useState(!seed)
   const [notFound, setNotFound] = useState(!!seed && !seed.profile)
+  // A failed request (offline, server error), told apart from an unknown user.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey]   = useState(0)
+  const [buildsFailed, setBuildsFailed] = useState(false)
   const [customRanks, setCustomRanks] = useState<PublicCustomRank[]>(summary?.combined ? parsePublicCustomRanks(summary.ranks) : [])
   const [loginStreakBest, setLoginStreakBest] = useState(summary?.loginStreakBest ?? 0)
   const [exclusiveAvatarSlug, setExclusiveAvatarSlug] = useState(summary?.exclusiveAvatarSlug ?? null)
@@ -109,6 +113,7 @@ export function UserProfilePage() {
     let cancelled = false
     const fromSeed = seededUsername.current === username
     seededUsername.current = null
+    setLoadFailed(false)
     if (!fromSeed) {
       setLoading(true)
       setNotFound(false)
@@ -117,8 +122,14 @@ export function UserProfilePage() {
       setExclusiveAvatarSlug(null)
       setExclusiveBannerSlug(null)
     }
-    fetchProfileByUsername(username).then(({ data }) => {
+    fetchProfileByUsername(username).then(({ data, error }) => {
       if (cancelled) return
+      if (error) {
+        // A prerendered profile stays on screen when only its refresh failed.
+        if (!fromSeed || !seed?.profile) { setProfile(null); setNotFound(false); setLoadFailed(true) }
+        setLoading(false)
+        return
+      }
       if (!data) { setProfile(null); setNotFound(true); setLoading(false); return }
       setProfile(data)
       setFollowerCount(data.followers_count)
@@ -139,7 +150,7 @@ export function UserProfilePage() {
     })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-fetching on session change would race the optimistic toggle below; session is read fresh inside, just not a re-trigger
-  }, [username])
+  }, [username, reloadKey])
 
   const handleToggleFollow = useCallback(async () => {
     if (!session || !profile) return
@@ -154,8 +165,10 @@ export function UserProfilePage() {
 
   const loadBuilds = useCallback(async (userId: string, nextPage: number, reset: boolean) => {
     setBuildsLoading(true)
-    const { data, count } = await fetchPublicBuilds({ userId, sort: 'likes', page: nextPage })
+    setBuildsFailed(false)
+    const { data, count, error } = await fetchPublicBuilds({ userId, sort: 'likes', page: nextPage })
     setBuildsLoading(false)
+    if (error) { setBuildsFailed(true); return }
     if (count != null) setTotal(count)
     setBuilds(prev => reset ? data : [...prev, ...data])
   }, [])
@@ -179,6 +192,25 @@ export function UserProfilePage() {
         <main id="main-content" className="account-page">
           <div className="account-study"><p role="status" className="account-list-state">{t('auth_loading')}</p></div>
         </main>
+      </div>
+    )
+  }
+
+  if (loadFailed && !profile) {
+    return (
+      <div className="min-h-screen bg-forge-bg text-forge-text">
+        <SiteHeader />
+        <main id="main-content" className="account-page">
+          <div className="account-study">
+            <div className="account-empty" role="alert">
+              <WifiOff size={30} aria-hidden="true" />
+              <h1>{t('load_failed_title')}</h1>
+              <p>{t('load_failed_hint')}</p>
+              <button type="button" className="site-primary" onClick={() => setReloadKey(k => k + 1)}>{t('explore_retry')}</button>
+            </div>
+          </div>
+        </main>
+        <SiteFooter />
       </div>
     )
   }
@@ -296,7 +328,12 @@ export function UserProfilePage() {
           <p className="public-only-note">{t('account_public_note')}</p>
 
           {tab === 'builds' ? (
-            builds.length === 0 && !buildsLoading ? (
+            buildsFailed && builds.length === 0 ? (
+              <div className="account-empty" role="alert">
+                <p>{t('explore_load_error')}</p>
+                <button type="button" className="account-button" onClick={() => loadBuilds(profile.id, 0, true)}>{t('explore_retry')}</button>
+              </div>
+            ) : builds.length === 0 && !buildsLoading ? (
               <div className="account-empty"><p>{t('profile_no_builds')}</p></div>
             ) : (
               <>

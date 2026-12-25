@@ -172,8 +172,12 @@ export const fetchBuildById = guard(async function fetchBuildById(id: string) {
     .select(columns)
     .eq('id', id)
     .setHeader(BUILD_LINK_HEADER, id)
-    .single())
-  if (error) return { data: null, error: error.message }
+    .maybeSingle())
+  // A missing, private or malformed id (22P02: not a uuid) is "not found"
+  // (data and error both null); any other error is a failed request the page
+  // can offer to retry.
+  if (error) return { data: null, error: error.code === '22P02' ? null : error.message }
+  if (!data) return { data: null, error: null }
   return { data: safeRow(data as unknown as BuildDetailRow), error: null }
 }, error => ({ data: null, error }))
 

@@ -2,7 +2,7 @@ import { VISUAL_REVISION } from '../data/visual.ts'
 import { lazy, Suspense, useEffect, useState, useCallback, useId, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { ArrowLeft, ArrowUpRight, Award, Bookmark, Compass, Eye, Flag, FolderPlus, GitFork, Heart, History, MessageSquare, RotateCcw, Star, UploadCloud } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Award, Bookmark, Compass, Eye, Flag, FolderPlus, GitFork, Heart, History, MessageSquare, RotateCcw, Star, UploadCloud, WifiOff } from 'lucide-react'
 import { ReportModal } from '@/features/moderation/ReportModal.tsx'
 import type { ReportTarget } from '@/features/builds/api.ts'
 import { Modal } from '@/ui'
@@ -43,6 +43,7 @@ import {
 import { SENTINEL_BUILD_ID } from '@/data/prerenderSentinels.ts'
 import { equippedCatalog } from '@/data/buildCatalog.server.ts'
 import './build-detail.css'
+import { useToastStore } from '@/store/toastStore.ts'
 
 const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
 const SetDetailModal = lazy(() => import('@/features/equipment/SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
@@ -208,6 +209,9 @@ export function BuildDetailPage() {
   const resolvedClassLabel    = useClassName(build?.class_slug)
   const [loading, setLoading] = useState(!seed)
   const [notFound, setNotFound] = useState(!!seed && !seed.build)
+  // A failed request (offline, server error), told apart from a missing build.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey]   = useState(0)
 
   const [liked, setLiked]         = useState(false)
   const [likeCount, setLikeCount] = useState(seed?.build?.like_count ?? 0)
@@ -237,6 +241,7 @@ export function BuildDetailPage() {
   const [forkParent, setForkParent]     = useState<BuildSummary | null | undefined>(undefined)
   const [forks, setForks]               = useState<{ data: BuildRow[]; count: number }>({ data: [], count: 0 })
   const [commentText, setCommentText]   = useState('')
+  const [commentFailed, setCommentFailed] = useState(false)
   const [postingComment, setPostingComment] = useState(false)
 
   const baseSeoTitle = build ? t('build_detail_seo_title', { class: resolvedClassLabel, level: build.level }) : undefined
@@ -255,6 +260,7 @@ export function BuildDetailPage() {
     let cancelled = false
     const fromSeed = seededId.current === id
     seededId.current = null
+    setLoadFailed(false)
     if (!fromSeed) {
       setLoading(true)
       setNotFound(false)
@@ -271,7 +277,13 @@ export function BuildDetailPage() {
     }
     fetchBuildById(id).then(({ data, error }) => {
       if (cancelled) return
-      if (error || !data) { setBuild(null); setNotFound(true); setLoading(false); return }
+      if (error) {
+        // A prerendered build stays on screen when only its refresh failed.
+        if (!fromSeed || !seed?.build) { setBuild(null); setNotFound(false); setLoadFailed(true) }
+        setLoading(false)
+        return
+      }
+      if (!data) { setBuild(null); setNotFound(true); setLoading(false); return }
       setBuild(data)
       setLikeCount(data.like_count)
       setLoading(false)
@@ -282,8 +294,8 @@ export function BuildDetailPage() {
     fetchForks(id).then(({ data, count }) => { if (!cancelled) setForks({ data, count }) })
     fetchBuildHistory(id).then(({ data }) => { if (!cancelled) setHistory(data) })
     return () => { cancelled = true }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately only re-fetch on id change, not on every session refresh
-  }, [id])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately only re-fetch on id change (or a retry), not on every session refresh
+  }, [id, reloadKey])
 
   useEffect(() => {
     setLiked(false)
@@ -367,7 +379,7 @@ export function BuildDetailPage() {
   async function openVersion(version: BuildVersion) {
     if (!build) return
     const snap = await fetchVersionSnapshot(build.id, version.id)
-    if (!snap) return
+    if (!snap) { useToastStore.getState().addToast(t('build_version_open_error'), '!'); return }
     const lang = langPathRootSegment(i18n.language.slice(0, 2))
     const linkParam = session?.user.id === build.user_id ? `&edit=${build.id}` : build.visibility === 'public' ? `&fork=${build.id}` : ''
     navigate(`/${lang}?b=${encodeSnapshot({ ...snap, n: version.label || build.name || undefined })}${linkParam}`)
@@ -379,7 +391,7 @@ export function BuildDetailPage() {
     if (!build || session?.user.id !== build.user_id) return false
     setRestoring(version.id)
     const snap = await fetchVersionSnapshot(build.id, version.id)
-    if (!snap) { setRestoring(null); return false }
+    if (!snap) { setRestoring(null); useToastStore.getState().addToast(t('build_restore_error'), '!'); return false }
     const { error } = await updateBuild(build.id, {
       name:        build.name,
       visibility:  build.visibility,
@@ -395,6 +407,7 @@ export function BuildDetailPage() {
       setHistory(versions)
     }
     setRestoring(null)
+    if (error) useToastStore.getState().addToast(t('build_restore_error'), '!')
     return !error
   }
 
@@ -422,13 +435,14 @@ export function BuildDetailPage() {
     e.preventDefault()
     if (!session || !id || !commentText.trim()) return
     setPostingComment(true)
+    setCommentFailed(false)
     const { error } = await postComment(id, session.user.id, commentText.trim())
     setPostingComment(false)
-    if (!error) {
-      setCommentText('')
-      const { data } = await fetchComments(id)
-      setComments(data)
-    }
+    // The text stays in the box so nothing typed is lost.
+    if (error) { setCommentFailed(true); return }
+    setCommentText('')
+    const { data } = await fetchComments(id)
+    setComments(data)
   }
 
   // Separate from computedStats below: this only needs the snapshot's bitmask
@@ -495,6 +509,28 @@ export function BuildDetailPage() {
             </div>
           </div>
         </main>
+      </div>
+    )
+  }
+
+  if (loadFailed && !build) {
+    return (
+      <div className="min-h-screen bg-forge-bg text-forge-text">
+        <SiteHeader />
+        <main id="main-content" className="detail-page">
+          <div className="detail-study">
+            <div className="detail-missing" role="alert">
+              <WifiOff size={32} aria-hidden="true" />
+              <h1>{t('load_failed_title')}</h1>
+              <p>{t('load_failed_hint')}</p>
+              <button type="button" className="site-primary" onClick={() => setReloadKey(k => k + 1)}>
+                <RotateCcw size={16} aria-hidden="true" />
+                {t('explore_retry')}
+              </button>
+            </div>
+          </div>
+        </main>
+        <SiteFooter />
       </div>
     )
   }
@@ -712,6 +748,7 @@ export function BuildDetailPage() {
                   <textarea id={commentId} rows={3} maxLength={COMMENT_MAX} value={commentText}
                     placeholder={t('build_comment_placeholder')} onChange={e => setCommentText(e.target.value)}
                     aria-describedby={`${commentId}-count`} />
+                  {commentFailed && <p className="detail-comment-error" role="alert">{t('build_comment_error')}</p>}
                   <div>
                     <small id={`${commentId}-count`} className="detail-count">{nf.format(commentText.length)} / {nf.format(COMMENT_MAX)}</small>
                     <button type="submit" className="site-primary" disabled={postingComment || !commentText.trim()}>
