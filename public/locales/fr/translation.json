@@ -3075,7 +3075,6 @@
   "community_rule_active_days_other": "{{count}} points par jour de connexion cette semaine, jusqu’à {{max}}, dès que vous avez gagné d’autres points",
   "cosmetic_permanent_hint": "Le cadeau réclamé reste définitivement sur votre compte. Vous pourrez ensuite choisir chaque cosmétique depuis votre profil.",
   "cosmetic_claim_success": "Cadeau ajouté à votre collection",
-  "cosmetic_open_collection": "Voir ma collection",
   "cosmetic_claiming": "Enregistrement sur votre compte…",
   "cosmetic_claim": "Réclamer le cadeau",
   "cosmetic_signin_claim": "Se connecter pour réclamer",

@@ -3075,7 +3075,6 @@
   "community_rule_active_days_other": "{{count}} points per day you signed in this week, up to {{max}}, once you earned other points",
   "cosmetic_permanent_hint": "Claiming saves the gift to your account permanently. You can then choose each cosmetic from your profile.",
   "cosmetic_claim_success": "Gift saved to your collection",
-  "cosmetic_open_collection": "View my collection",
   "cosmetic_claiming": "Saving to your account…",
   "cosmetic_claim": "Claim gift",
   "cosmetic_signin_claim": "Sign in to claim",

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import '@/test/i18n.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import { DropModal } from './DropModal.tsx'
@@ -50,6 +50,18 @@ describe('event choices', () => {
     expect(claim).toHaveBeenCalledExactlyOnceWith('christmas_2026', mixed)
     expect(screen.queryAllByRole('radio')).toHaveLength(2)
     expect(screen.getAllByRole('radio').every(r => r.matches(':disabled'))).toBe(true)
+  })
+  it('after claiming, takes you to the Appearance section with the received portrait open', async () => {
+    claim.mockResolvedValue({ error: null, choices: mixed })
+    const onClose = vi.fn()
+    const Where = () => { const l = useLocation(); return <p data-testid="where">{l.pathname + l.search + l.hash}</p> }
+    render(<MemoryRouter initialEntries={['/events']}><Routes><Route path="*" element={<><DropModal event={event} onClose={onClose} /><Where /></>} /></Routes></MemoryRouter>)
+    selectMixed()
+    fireEvent.click(screen.getByRole('button', { name: 'cosmetic_claim' }))
+    fireEvent.click(await screen.findByRole('button', { name: /cosmetic_customize/ }, SLOW))
+    expect(onClose).toHaveBeenCalledOnce()
+    const avatar = event.items.find(i => i.id === mixed.avatar)!
+    expect(screen.getByTestId('where').textContent).toMatch(new RegExp(`/account\\?cosmetic=${avatar.appearanceSlug}#appearance$`))
   })
   it('uses the server receipt if another tab already claimed different choices', async () => {
     const saved = { avatar: 'kerubim_nowel_2026_avatar', banner: 'evangelyne_nowel_2026_banner' }

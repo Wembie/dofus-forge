@@ -3075,7 +3075,6 @@
   "community_rule_active_days_other": "{{count}} puntos por cada día que entraste esta semana, hasta {{max}}, si ya ganaste otros puntos",
   "cosmetic_permanent_hint": "Al reclamarlo, el regalo se guarda para siempre en tu cuenta. Después puedes elegir cada cosmético desde tu perfil.",
   "cosmetic_claim_success": "Regalo guardado en tu colección",
-  "cosmetic_open_collection": "Ver mi colección",
   "cosmetic_claiming": "Guardando en tu cuenta…",
   "cosmetic_claim": "Reclamar regalo",
   "cosmetic_signin_claim": "Iniciar sesión para reclamar",
