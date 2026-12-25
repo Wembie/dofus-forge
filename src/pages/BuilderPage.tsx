@@ -22,6 +22,7 @@ import { useBuildStore } from '@/store/buildStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 import { assignSetSlots } from '@/features/equipment/setSlots.ts'
 import { useHistoryStore } from '@/store/historyStore.ts'
+import { resetBuildWithUndo } from '@/features/workshop/resetBuild.ts'
 import { useHistory } from '@/store/useHistory.ts'
 import { BrandMark, Frame, Modal } from '@/ui'
 import { useCompareStore } from '@/store/compareStore.ts'
@@ -120,8 +121,6 @@ function BuilderContent() {
   const canRedo   = useHistoryStore(s => s.canRedo)
   const undo      = useHistoryStore(s => s.undo)
   const redo      = useHistoryStore(s => s.redo)
-  const reset        = useBuildStore(s => s.reset)
-  const clearHistory = useHistoryStore(s => s.clear)
   const [showChangelog,  setShowChangelog]  = useState(false)
   const [showOptimizer,  setShowOptimizer]  = useState(false)
   const [sharedOrder,    setSharedOrder]    = useState<string | null>(null)
@@ -195,8 +194,7 @@ function BuilderContent() {
   const sidebarLeft = sidebarSide === 'left'
 
   function resetBuild() {
-    reset()
-    clearHistory()
+    resetBuildWithUndo({ done: t('reset_build_done'), undo: t('undo') })
     // useBuildUrl skips updating the URL once selectedClass is null (nothing
     // to encode), so without this the old ?b=... stays stuck in the address
     // bar even though the build itself was reset.

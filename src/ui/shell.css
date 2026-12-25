@@ -1412,6 +1412,20 @@ button.workshop-level:hover {
   font-size: 13px;
   line-height: 1.35;
 }
+.site-toast-action {
+  flex-shrink: 0;
+  margin-left: 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.site-toast-action:hover { background: var(--hover); }
+.site-toast-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Rotate / walk buttons under the animated character. */
 .character-stage-button {

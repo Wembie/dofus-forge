@@ -99,6 +99,19 @@ export function Toaster() {
                 : toast.icon}
             </span>
             <span className="site-toast-text">{toast.message}</span>
+            {toast.action && (
+              <button
+                type="button"
+                className="site-toast-action"
+                onClick={e => {
+                  e.stopPropagation()
+                  toast.action!.onRun()
+                  removeToast(toast.id)
+                }}
+              >
+                {toast.action.label}
+              </button>
+            )}
           </div>
         )
       })}

@@ -9,6 +9,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 - What's New in every language: the in-app notes (src/data/changelog.ts) were humanized for players in English, with no long dashes or code names, and translated to Spanish (voseo), French and Brazilian Portuguese in public/changelog/{es,fr,pt}.json, keyed by version with the same notes in the same order. The modal fetches the file of the current language lazily (cache-busted by app version) and falls back to English per version when the note count or title differs, marking that section lang="en". changelogI18n.test.ts fails if a version is missing or out of line. docs/CHANGELOG.md stays the detailed developer history.
 - French locale: magesmithy labels and two guide texts said Forgesort; the game term is Forgemagie, already used in 40 other strings.
 - Mount type labels: French had Seemyool and Rhineetle swapped (Volkorne/Muldo); Portuguese used Dragopavo, Seemyool and Mulagua. They now match the game data: Muldo/Volkorne and Dragoperu/Marmula/Vulkórnio.
+- Planner reset is undoable: the logo and the Reset build command no longer wipe an unpublished build for good. resetBuildWithUndo (src/features/workshop/resetBuild.ts) keeps the reset build in historyStore.clearForReset, so one undo (Ctrl+Z or the toast's Undo button, shown 8 s) restores it with its linkedBuildId/forkOf; starting a new build drops the backup. Toasts can now carry an action button (toastStore/Toaster). M195.
 
 ## [0.4.65] · 2026-12-23
 - Heals added to the Forger now start at a minimum of 50 instead of 75.

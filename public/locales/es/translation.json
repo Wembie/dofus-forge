@@ -227,6 +227,7 @@
   "forjamago_name_placeholder": "Tu nombre de forjamago…",
   "view_set": "Ver set",
   "reset_build": "Reiniciar build",
+  "reset_build_done": "Build reiniciada",
   "stat_group_primary": "Efectos principales",
   "stat_group_resistance": "Resistencias",
   "stat_group_pctmod": "Modificadores %",

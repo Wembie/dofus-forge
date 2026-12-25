@@ -227,6 +227,7 @@
   "forjamago_name_placeholder": "Your magesmith name…",
   "view_set": "View set",
   "reset_build": "Reset build",
+  "reset_build_done": "Build reset",
   "stat_group_primary": "Main Effects",
   "stat_group_resistance": "Resistances",
   "stat_group_pctmod": "% Modifiers",
