@@ -1085,3 +1085,13 @@ a.people-open {
   .profile-owner-builds dl > div:nth-last-child(-n+2) { border-bottom: 0; }
   .profile-owner-builds > footer > a { min-height: 44px; }
 }
+
+.public-profile-listbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 24px; }
+.public-profile-listbar > .public-only-note { margin-block: 0; }
+.public-profile-sort { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.public-profile-sort select { min-height: 40px; padding: 6px 30px 6px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--text); font-size: 14px; }
+@media (max-width: 700px) {
+  .public-profile-sort { width: 100%; }
+  .public-profile-sort select { flex: 1; min-height: 44px; font-size: 16px; }
+}
+

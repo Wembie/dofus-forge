@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createRoutesStub } from 'react-router'
 import '@/test/i18n.ts'
 import { useAuthStore } from '@/store/authStore.ts'
@@ -15,6 +15,7 @@ const quota = vi.hoisted(() => ({ fetchMyBuildBreakdown: vi.fn() }))
 vi.mock('@/features/builds/api.ts', async original => ({ ...await original<typeof import('@/features/builds/api.ts')>(), ...api }))
 vi.mock('@/features/profile/buildQuota.ts', async original => ({ ...await original<typeof import('@/features/profile/buildQuota.ts')>(), ...quota }))
 vi.mock('@/features/builds/useIsFollowing.ts', () => ({ useIsFollowing: () => [false, () => {}] }))
+vi.mock('@/features/builds/BuildCard.tsx', () => ({ BuildCard: ({ build }: { build: { name: string } }) => <p>{build.name}</p> }))
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
 vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
@@ -60,6 +61,45 @@ describe('profile stats', () => {
     expect(grid.getByText('12')).toBeTruthy()
     expect(screen.queryByText('profile_owner_title')).toBeNull()
     expect(quota.fetchMyBuildBreakdown).not.toHaveBeenCalled()
+  })
+
+  it('lists the public builds newest first', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    renderProfile()
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenCalled())
+    expect(api.fetchPublicBuilds).toHaveBeenCalledWith(expect.objectContaining({ userId: 'owner', sort: 'recent', page: 0 }))
+  })
+
+  it('re-sorts the public builds, and a slow older order never overwrites the new one', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    const card = (id: string, name: string) => ({
+      id, name, slug: null, class_slug: 'iop', gender: 'male', level: 200, visibility: 'public', is_featured: false,
+      like_count: 0, avg_rating: 0, rating_count: 0, view_count: 0, comment_count: 0, created_at: '2026-12-01T00:00:00Z',
+      game_version: '3.8.0.0', user_id: 'owner', fork_of: null, profiles: { username: 'tinta', display_name: null, avatar_url: null }, build_tags: [],
+    })
+    let releaseSlow: (v: unknown) => void = () => {}
+    api.fetchPublicBuilds.mockImplementation(async ({ sort }: { sort: string }) => {
+      if (sort === 'recent') return { data: [card('b1', 'Newest build'), card('b2', 'Older build')], count: 2, error: null }
+      if (sort === 'likes') return new Promise(resolve => { releaseSlow = resolve })
+      return { data: [card('b3', 'Most viewed build')], count: 2, error: null }
+    })
+    renderProfile()
+    const select = await screen.findByRole('combobox', { name: 'lib_sort' })
+    expect(await screen.findByText('Newest build')).toBeTruthy()
+    fireEvent.change(select, { target: { value: 'likes' } })
+    fireEvent.change(select, { target: { value: 'views' } })
+    expect(await screen.findByText('Most viewed build')).toBeTruthy()
+    releaseSlow({ data: [card('b9', 'Stale liked build')], count: 2, error: null })
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(screen.queryByText('Stale liked build')).toBeNull()
+    expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'views', page: 0 }))
+  })
+
+  it('hides the order control when there is nothing to sort', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    renderProfile()
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenCalled())
+    expect(screen.queryByRole('combobox', { name: 'lib_sort' })).toBeNull()
   })
 
   it('hides views and remixes until the server returns them', async () => {

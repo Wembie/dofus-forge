@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useCallback, useRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { ArrowRight, User, UserPlus, UserCheck, WifiOff } from 'lucide-react'
@@ -24,7 +24,7 @@ import { StreakChip } from '@/features/profile/StreakChip.tsx'
 import { OwnerBuildBreakdown } from '@/features/profile/OwnerBuildBreakdown.tsx'
 import { effectiveAvatarUrl, effectiveBannerUrl } from '@/features/profile/exclusiveRewards.ts'
 import {
-  fetchProfileByUsername, fetchPublicBuilds, fetchProfileSummary, fetchUserCollections, type CollectionRow,
+  type ExploreSort, fetchProfileByUsername, fetchPublicBuilds, fetchProfileSummary, fetchUserCollections, type CollectionRow,
   followUser, unfollowUser,
   type PublicProfile, type BuildRow,
 } from '@/features/builds/api.ts'
@@ -34,6 +34,9 @@ import { useDateFormatter } from '@/ui/useDateFormatter.ts'
 // Runs only while prerendering the authors of public builds
 // (react-router.config.ts). A profile that no longer exists is never served
 // from that file: the Worker checks first.
+// Newest first by default: a visitor sees what the player is working on now.
+const PROFILE_BUILD_SORT = 'recent' as const
+const PROFILE_BUILD_SORTS: ExploreSort[] = ['recent', 'likes', 'rating', 'views']
 const NO_PROFILE = { profile: null, summary: null, builds: [] as BuildRow[], total: 0, collections: [] as CollectionRow[] }
 
 export async function loader({ params }: LoaderFunctionArgs) {
@@ -43,7 +46,7 @@ export async function loader({ params }: LoaderFunctionArgs) {
   if (!profile) return NO_PROFILE
   const [summary, builds, collections] = await Promise.all([
     fetchProfileSummary(profile.id),
-    fetchPublicBuilds({ userId: profile.id, sort: 'likes', page: 0 }),
+    fetchPublicBuilds({ userId: profile.id, sort: PROFILE_BUILD_SORT, page: 0 }),
     fetchUserCollections(profile.id, true, null),
   ])
   return { profile, summary, builds: builds.data, total: builds.count ?? 0, collections: collections.data }
@@ -106,10 +109,13 @@ export function UserProfilePage() {
   const [page, setPage]             = useState(0)
   const [total, setTotal]           = useState(seed?.total ?? 0)
   const [buildsLoading, setBuildsLoading] = useState(false)
+  const [buildSort, setBuildSort] = useState<ExploreSort>(PROFILE_BUILD_SORT)
+  const buildsRequest = useRef(0)
+  const sortId = useId()
   const [tab, setTab]         = useState<'builds' | 'collections'>('builds')
   const [people, setPeople]   = useState<'followers' | 'following' | null>(null)
   const [copied, setCopied]   = useState('')
-  useEffect(() => { setTab('builds'); setCopied('') }, [username])
+  useEffect(() => { setTab('builds'); setCopied(''); setBuildSort(PROFILE_BUILD_SORT) }, [username])
 
   useEffect(() => {
     if (!username) return
@@ -168,10 +174,13 @@ export function UserProfilePage() {
     if (error) { setIsFollowing(!next); setFollowerCount(c => c + (next ? -1 : 1)) }
   }, [session, profile, isFollowing, setIsFollowing])
 
-  const loadBuilds = useCallback(async (userId: string, nextPage: number, reset: boolean) => {
+  const loadBuilds = useCallback(async (userId: string, nextPage: number, reset: boolean, sort: ExploreSort) => {
+    // Only the latest request lands: a slow page of the previous order never overwrites the new one.
+    const request = ++buildsRequest.current
     setBuildsLoading(true)
     setBuildsFailed(false)
-    const { data, count, error } = await fetchPublicBuilds({ userId, sort: 'likes', page: nextPage })
+    const { data, count, error } = await fetchPublicBuilds({ userId, sort, page: nextPage })
+    if (request !== buildsRequest.current) return
     setBuildsLoading(false)
     if (error) { setBuildsFailed(true); return }
     if (count != null) setTotal(count)
@@ -181,8 +190,8 @@ export function UserProfilePage() {
   useEffect(() => {
     if (!profile) return
     setPage(0)
-    loadBuilds(profile.id, 0, true)
-  }, [profile, loadBuilds])
+    loadBuilds(profile.id, 0, true, buildSort)
+  }, [profile, buildSort, loadBuilds])
 
   usePageSeo(lang as SeoLang, `u/${username ?? ''}`, {
     title: profile ? t('profile_seo_title', { username: profile.username }) : undefined,
@@ -340,13 +349,23 @@ export function UserProfilePage() {
               {t('account_all_collections')}
             </button>
           </nav>
-          <p className="public-only-note">{t('account_public_note')}</p>
+          <div className="public-profile-listbar">
+            <p className="public-only-note">{t('account_public_note')}</p>
+            {tab === 'builds' && total > 1 && (
+              <div className="public-profile-sort">
+                <label htmlFor={sortId}>{t('lib_sort')}</label>
+                <select id={sortId} value={buildSort} onChange={e => setBuildSort(e.target.value as ExploreSort)}>
+                  {PROFILE_BUILD_SORTS.map(sort => <option key={sort} value={sort}>{t(`sort_${sort}`)}</option>)}
+                </select>
+              </div>
+            )}
+          </div>
 
           {tab === 'builds' ? (
             buildsFailed && builds.length === 0 ? (
               <div className="account-empty" role="alert">
                 <p>{t('explore_load_error')}</p>
-                <button type="button" className="account-button" onClick={() => loadBuilds(profile.id, 0, true)}>{t('explore_retry')}</button>
+                <button type="button" className="account-button" onClick={() => loadBuilds(profile.id, 0, true, buildSort)}>{t('explore_retry')}</button>
               </div>
             ) : builds.length === 0 && !buildsLoading ? (
               <div className="account-empty"><p>{t('profile_no_builds')}</p></div>
@@ -358,7 +377,7 @@ export function UserProfilePage() {
                 </div>
                 {builds.length < total && (
                   <button type="button" className="profile-more" disabled={buildsLoading}
-                    onClick={() => { const next = page + 1; setPage(next); loadBuilds(profile.id, next, false) }}>
+                    onClick={() => { const next = page + 1; setPage(next); loadBuilds(profile.id, next, false, buildSort) }}>
                     {t(buildsLoading ? 'auth_loading' : 'explore_load_more')}
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
