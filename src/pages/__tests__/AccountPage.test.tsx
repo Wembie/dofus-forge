@@ -38,6 +38,11 @@ const page = (appearance = true) => {
 const pickClass = (value: string) => fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value } })
 const searchBanners = (value: string) => fireEvent.change(screen.getByPlaceholderText('account_banner_search'), { target: { value } })
 
+// Renders every portrait/item card in jsdom: about 1-2 s alone, but over 40 s
+// when the whole suite runs in parallel on a loaded machine (seen with the repo
+// folder syncing), past the global 20 s limit.
+vi.setConfig({ testTimeout: 60_000 })
+
 describe('AccountPage', () => {
   it('preserves an unsaved biography when cosmetic ownership refreshes', () => {
     page(false)
