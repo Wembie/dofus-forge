@@ -121,6 +121,19 @@ export async function fetchCosmeticEvents(): Promise<CosmeticEvent[]> {
   if (error) throw new Error('COSMETIC_EVENTS_UNAVAILABLE')
   return parseCosmeticEvents(data)
 }
+/** Events for anonymous visitors through one plain REST call, so the ~230 kB
+ * Supabase client still isn't downloaded by people who never sign in. */
+export async function fetchPublicCosmeticEvents(fetcher: typeof fetch = fetch): Promise<CosmeticEvent[]> {
+  const url = import.meta.env.VITE_SUPABASE_URL, key = import.meta.env.VITE_SUPABASE_ANON_KEY
+  if (!url || !key) throw new Error('COSMETIC_EVENTS_UNAVAILABLE')
+  const response = await fetcher(`${url}/rest/v1/rpc/get_cosmetic_events`, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!response.ok) throw new Error('COSMETIC_EVENTS_UNAVAILABLE')
+  return parseCosmeticEvents(await response.json())
+}
 export async function fetchMyCosmetics(): Promise<OwnedCosmetic[]> {
   const supabase = await getSupabase()
   const { data, error } = await supabase.rpc('get_my_cosmetics')

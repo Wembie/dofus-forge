@@ -10,6 +10,7 @@ import { langFromPath, langPathRootSegment } from './i18n/langPath.ts'
 import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
 import { BRAND } from './data/brand.ts'
 const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticEvents })))
+const EventTeaser = lazy(() => import('./features/cosmetics/EventTeaser.tsx').then(m => ({ default: m.EventTeaser })))
 
 export const links = () => [{ rel: 'stylesheet', href: stylesheet }]
 
@@ -236,6 +237,7 @@ export default function App() {
       <UpdateBanner />
       <ConsentGate />
       <Suspense fallback={null}><CosmeticEvents /></Suspense>
+      <Suspense fallback={null}><EventTeaser /></Suspense>
     </>
   )
 }
