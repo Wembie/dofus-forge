@@ -155,7 +155,7 @@ Las antiguas tablas normalizadas `build_items` / `build_characteristics` / `buil
 
 ### Contadores desnormalizados
 
-`like_count`, `bookmark_count`, `comment_count`, `avg_rating`, `rating_count`, `followers_count`, `following_count`, `builds_count` — todos mantenidos por triggers.
+`like_count`, `bookmark_count`, `comment_count`, `avg_rating`, `rating_count`, `followers_count`, `following_count`, `builds_count` — todos mantenidos por triggers. `rating_score` es una columna generada (promedio bayesiano `(avg_rating × rating_count + 15) / (rating_count + 5)`, 0 sin votos) que ordena «Mejor valoradas».
 
 **Por qué:** `ORDER BY like_count DESC` en Explore sobre 10K builds es O(log n) con índice. Un `COUNT(*)` con JOIN sería O(n) en cada request.
 

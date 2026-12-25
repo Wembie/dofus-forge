@@ -13,9 +13,37 @@ export type CosmeticEvent = {
 }
 export type OwnedCosmetic = CosmeticEventItem & { eligible: boolean; acquiredAt: string | null }
 
-export function formatEventDates(event: Pick<CosmeticEvent, 'startsAt' | 'endsAt'>, language: string) {
-  const format = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })
+// Dates are shown in the visitor's own time zone, with its name, so nobody has
+// to convert from UTC (Christmas 2026 closed at 00:00 UTC, which was still the
+// 24th in the Americas). `timeZone` is only passed by tests.
+export function formatEventDates(event: Pick<CosmeticEvent, 'startsAt' | 'endsAt'>, language: string, timeZone?: string) {
+  const format = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short', ...(timeZone ? { timeZone } : {}) })
   return { start: format.format(new Date(event.startsAt)), end: event.endsAt === null ? null : format.format(new Date(event.endsAt)) }
+}
+
+const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR
+
+/** "in 5 hours" / "dentro de 5 horas": days from two days on, then hours, then minutes. */
+export function formatTimeLeft(ms: number, language: string) {
+  const format = new Intl.RelativeTimeFormat(language, { numeric: 'always' })
+  if (ms >= 2 * DAY) return format.format(Math.floor(ms / DAY), 'day')
+  if (ms >= HOUR) return format.format(Math.floor(ms / HOUR), 'hour')
+  return format.format(Math.max(1, Math.ceil(ms / MINUTE)), 'minute')
+}
+
+export type EventCountdown = { key: 'cosmetic_closes_in' | 'cosmetic_opens_in'; ms: number; urgent: boolean }
+
+/** Time until a scheduled event opens or an active one closes, at server time `now`. */
+export function eventCountdown(event: Pick<CosmeticEvent, 'state' | 'startsAt' | 'endsAt'>, now: number): EventCountdown | null {
+  if (event.state === 'scheduled') {
+    const ms = Date.parse(event.startsAt) - now
+    return ms > 0 ? { key: 'cosmetic_opens_in', ms, urgent: false } : null
+  }
+  if (event.state === 'active' && event.endsAt) {
+    const ms = Date.parse(event.endsAt) - now
+    return ms > 0 ? { key: 'cosmetic_closes_in', ms, urgent: ms < DAY } : null
+  }
+  return null
 }
 
 function record(raw: unknown): Record<string, unknown> | null {
@@ -92,6 +120,19 @@ export async function fetchCosmeticEvents(): Promise<CosmeticEvent[]> {
   const { data, error } = await supabase.rpc('get_cosmetic_events')
   if (error) throw new Error('COSMETIC_EVENTS_UNAVAILABLE')
   return parseCosmeticEvents(data)
+}
+/** Events for anonymous visitors through one plain REST call, so the ~230 kB
+ * Supabase client still isn't downloaded by people who never sign in. */
+export async function fetchPublicCosmeticEvents(fetcher: typeof fetch = fetch): Promise<CosmeticEvent[]> {
+  const url = import.meta.env.VITE_SUPABASE_URL, key = import.meta.env.VITE_SUPABASE_ANON_KEY
+  if (!url || !key) throw new Error('COSMETIC_EVENTS_UNAVAILABLE')
+  const response = await fetcher(`${url}/rest/v1/rpc/get_cosmetic_events`, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!response.ok) throw new Error('COSMETIC_EVENTS_UNAVAILABLE')
+  return parseCosmeticEvents(await response.json())
 }
 export async function fetchMyCosmetics(): Promise<OwnedCosmetic[]> {
   const supabase = await getSupabase()

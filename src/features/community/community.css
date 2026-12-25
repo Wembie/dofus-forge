@@ -1,0 +1,250 @@
+/* Community page. 0.4.0 rules: clean surfaces, 1 px lines,
+   copper only for the first place and actions, IBM Plex Mono for figures,
+   Alegreya for titles, radius 5 (controls) / 8 (panels). */
+.community-page { width: min(1140px, 100%); margin: 0 auto; padding: 40px 24px 64px; }
+.community-heading { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-bottom: 20px; }
+.community-heading-link { display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 5px; color: var(--text); font-size: 13px; text-decoration: none; }
+.community-heading-link:hover { background: var(--hover); }
+.community-heading .account-eyebrow { display: flex; align-items: center; gap: 7px; }
+.community-heading h1 { font: 500 44px/1.1 Alegreya, Georgia, serif; color: var(--text); margin: 12px 0; }
+.community-heading div > p:last-child { color: var(--muted); max-width: 680px; font-size: 15px; line-height: 1.6; margin: 0; }
+
+
+.community-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.community-tabs.events-filters { border-bottom: 0; margin-bottom: 0; }
+.community-search { position: relative; display: flex; align-items: center; width: min(300px, 100%); margin-bottom: 8px; }
+.community-search > svg { position: absolute; left: 11px; color: var(--muted); pointer-events: none; }
+.community-search input { width: 100%; min-height: 40px; padding: 8px 36px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--text); font-size: 14px; }
+.community-search input::placeholder { color: var(--muted); }
+.community-search input::-webkit-search-cancel-button { display: none; }
+.community-search button { position: absolute; right: 4px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; }
+.community-search button:hover { background: var(--hover); color: var(--text); }
+
+.community-week { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: 880px; margin: 0 auto 12px; color: var(--muted); font: 12px/1.5 'IBM Plex Mono', monospace; letter-spacing: 0.3px; }
+.community-week .cosmetic-countdown { margin: 0; font-family: 'Source Sans 3', Arial, sans-serif; letter-spacing: 0; }
+
+.community-stage {
+  --podium-landscape: url('/banners/locations/v1/astrub.webp');
+  max-width: 880px;
+  margin: 0 auto 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.community-podium {
+  display: grid;
+  grid-template-areas: "second first third";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 80px clamp(16px, 4vw, 48px) 0;
+  list-style: none;
+  border-radius: inherit;
+  background-color: var(--stage);
+  background-image: linear-gradient(to bottom, color-mix(in srgb, var(--stage) 36%, transparent), var(--stage) 98%), var(--podium-landscape);
+  background-position: center, center 42%;
+  background-size: cover;
+}
+.community-step { --portrait: 76px; display: flex; flex-direction: column; min-width: 0; }
+.community-step.is-rank-1 { grid-area: first; --portrait: 100px; }
+.community-step.is-rank-2 { grid-area: second; padding-top: 40px; }
+.community-step.is-rank-3 { grid-area: third; padding-top: 60px; }
+.podium-entry {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 146px;
+  padding: 0 16px 16px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+.is-rank-1 .podium-entry { border-top-color: var(--accent); }
+a.podium-entry:hover { border-color: var(--metal-edge-strong); background: var(--hover); }
+a.podium-entry:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+a.podium-entry:focus-visible, .podium-activity summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; z-index: 1; }
+.podium-entry > .streak-frame, .podium-vacancy { margin-top: calc(var(--portrait) / -2); }
+.podium-entry .account-avatar, .podium-vacancy {
+  width: var(--portrait);
+  height: var(--portrait);
+  background: var(--stage);
+}
+.podium-place {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font: 500 14px/1 'IBM Plex Mono', monospace;
+}
+.is-rank-1 .podium-place, .is-rank-1 .podium-score b { color: var(--accent); }
+.podium-identity { display: grid; gap: 2px; width: 100%; min-width: 0; }
+.podium-identity strong { overflow-wrap: anywhere; font: 600 21px/1.15 Alegreya, Georgia, serif; }
+.is-rank-1 .podium-identity strong { font-size: 26px; }
+.podium-identity small, .podium-score { color: var(--muted); font-size: 13px; }
+.podium-score { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 5px; padding-top: 8px; border-top: 1px solid var(--line); min-width: 45%; }
+.podium-score b { color: var(--text); font: 500 24px/1.15 'IBM Plex Mono', monospace; }
+.is-rank-1 .podium-score b { font-size: 30px; }
+.podium-entry.is-open { border-style: dashed; background: var(--stage); color: var(--muted); }
+.podium-entry.is-open strong { font-weight: 500; }
+.podium-vacancy { display: grid; place-items: center; border: 1px dashed var(--metal-edge-strong); border-radius: 50%; }
+.podium-activity { padding: 0 20px; border-top: 1px solid var(--line); }
+.podium-activity summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--text); cursor: pointer; font-size: 14px; list-style: none; }
+.podium-activity summary::-webkit-details-marker { display: none; }
+.podium-activity[open] summary svg { transform: rotate(180deg); }
+.podium-activity-row { display: grid; grid-template-columns: minmax(100px, 1fr) 3fr; align-items: baseline; gap: 8px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+.podium-activity-row strong { overflow-wrap: anywhere; font: 600 16px/1.3 Alegreya, Georgia, serif; }
+.podium-activity-row dl { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; }
+.podium-activity-row dl div, .podium-activity-row dt { display: inline-flex; align-items: baseline; gap: 5px; }
+.podium-activity-row dt { align-items: center; color: var(--muted); font-size: 13px; }
+.podium-activity-row dd { margin: 0; color: var(--text); font: 500 13px/1.4 'IBM Plex Mono', monospace; }
+.community-stage-empty {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  overflow: hidden;
+}
+.community-stage-empty::after { content: ''; background: var(--stage) var(--podium-landscape) center / cover; }
+.community-stage-empty > div { align-self: center; padding: 32px; }
+.community-stage-empty h2 { margin: 0; color: var(--text); font: 500 30px/1.15 Alegreya, Georgia, serif; }
+.community-stage-empty p { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.podium-show-streaks { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; color: var(--accent); font-weight: 600; }
+.podium-show-streaks:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The rest, ranked as ordinary rows. */
+.community-panel { max-width: 880px; margin: 0 auto 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.community-panel-title { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); font: 600 18px/1.3 Alegreya, Georgia, serif; color: var(--text); }
+.community-table { margin: 0; padding: 0; list-style: none; }
+.community-table li { display: grid; grid-template-columns: 36px minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 10px 18px; border-top: 1px solid var(--subtle); }
+.community-table li:first-child { border-top: 0; }
+.community-rank { color: var(--muted); font: 600 14px/1 'IBM Plex Mono', monospace; text-align: center; }
+.community-row-person { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--text); text-decoration: none; }
+.community-row-person:hover strong { color: var(--accent); }
+.community-row-person .account-avatar, .community-people .account-avatar { width: 40px; height: 40px; font-size: 18px; background: var(--hover); }
+.community-person { display: flex; flex-direction: column; min-width: 0; }
+.community-person strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.community-person small { color: var(--muted); font-size: 12px; }
+.community-bar { height: 6px; border-radius: 3px; background: var(--subtle); overflow: hidden; }
+.community-bar span { display: block; height: 100%; border-radius: 3px; background: var(--metal-edge-strong); }
+.community-row-value { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.community-row-value strong { color: var(--text); font: 600 15px 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+
+.community-people { margin: 0; padding: 0; list-style: none; }
+.community-people a { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--subtle); color: var(--text); text-decoration: none; }
+.community-people li:first-child a { border-top: 0; }
+.community-people a:hover { background: var(--hover); }
+.community-person-streak { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: var(--muted); font: 12px 'IBM Plex Mono', monospace; white-space: nowrap; }
+.community-empty-line { margin: 0; padding: 18px; color: var(--muted); font-size: 14px; }
+.community-empty { min-height: 260px; }
+.community-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 260px; margin: 0; color: var(--muted); font-size: 14px; }
+.community-search-note { max-width: 880px; margin: 0 auto; text-align: center; }
+.community-rules { max-width: 880px; margin: 0 auto; color: var(--muted); font-size: 13px; }
+.community-rules summary { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); font-weight: 600; list-style: none; }
+.community-rules summary::-webkit-details-marker { display: none; }
+.community-rules summary svg { color: var(--muted); transition: transform 150ms ease; }
+.community-rules[open] summary svg { transform: rotate(180deg); }
+.community-rules ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; margin: 4px 0 10px; padding: 0; list-style: none; }
+.community-rules li { display: flex; align-items: center; gap: 8px; }
+.community-rules p { margin: 6px 0; line-height: 1.6; }
+
+/* Players directory: every player as a card. */
+.community-directory { max-width: 1040px; margin: 0 auto 28px; }
+.community-directory-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; margin-bottom: 16px; }
+.community-directory-head h2 { margin: 0; font: 600 20px/1.3 Alegreya, Georgia, serif; color: var(--text); }
+.community-sort { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.community-sort select { min-height: 40px; padding: 6px 30px 6px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--text); font-size: 14px; }
+.community-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.community-card { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; padding: 20px 14px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); text-align: center; text-decoration: none; transition: border-color 150ms ease, background 150ms ease; }
+.community-card:hover { border-color: var(--metal-edge-strong); background: var(--hover); }
+.community-card:hover strong { color: var(--accent); }
+.community-card .streak-frame { margin-bottom: 8px; }
+.community-card-ranks { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; margin: 2px 0; }
+.community-card-ranks .rank-badge { min-width: 0; max-width: 100%; overflow: hidden; }
+.community-card-ranks small { color: var(--muted); font: 12px 'IBM Plex Mono', monospace; }
+.community-card .account-avatar { width: 72px; height: 72px; background: var(--hover); }
+.community-card strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 17px/1.25 Alegreya, Georgia, serif; }
+.community-card small { color: var(--muted); font-size: 12px; }
+.community-card dl { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--subtle); }
+.community-card > small { margin-bottom: 8px; }
+.community-card dl div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; min-width: 0; }
+.community-card dt { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.community-card dd { margin: 0; font: 600 16px/1.2 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+.community-more { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 20px auto 0; padding: 10px 20px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer; }
+.community-more:hover { background: var(--hover); }
+
+@media (max-width: 760px) {
+  .community-page { padding: 24px 16px 48px; }
+  .community-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .community-heading h1 { font-size: 34px; }
+  .community-heading-link { padding: 0; border: 0; font-size: 12px; }
+  .community-toolbar { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .community-search { width: 100%; margin: 0; }
+  .community-search input { font-size: 16px; min-height: 44px; }
+  .community-table li { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; }
+  .community-bar { display: none; }
+  .community-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .community-card { padding: 16px 8px 10px; }
+  .community-card .account-avatar { width: 56px; height: 56px; }
+  .community-card strong { font-size: 15px; }
+  .community-card dd { font-size: 14px; }
+  .community-card dt { font-size: 10px; }
+  .community-card dt svg { display: none; }
+  .community-tabs.events-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .community-tabs.events-filters button { flex-shrink: 0; white-space: nowrap; }
+  .community-directory-head { align-items: center; }
+  .community-sort select { font-size: 16px; min-height: 44px; }
+}
+
+@media (min-width: 721px) and (max-width: 840px) {
+  .community-step.is-rank-1 { --portrait: 84px; }
+  .podium-place { left: 8px; }
+}
+
+@media (max-width: 720px) {
+  .community-stage-empty { grid-template-columns: 1fr; }
+  .community-stage-empty::after { grid-row: 1; height: 96px; }
+  .community-stage-empty > div { padding: 20px; }
+  .community-podium {
+    grid-template-areas: "first" "second" "third";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 60px 0 0;
+    background-size: auto, auto 220px;
+    background-position: center, center top;
+    background-repeat: no-repeat;
+  }
+  .community-step.is-rank-1 { --portrait: 80px; padding-inline: 12px; }
+  .community-step:not(.is-rank-1) { padding-top: 0; }
+  .is-rank-1 .podium-entry { min-height: 0; padding-bottom: 16px; gap: 8px; }
+  .community-step:not(.is-rank-1) .podium-entry {
+    --portrait: 44px;
+    display: grid;
+    grid-template-columns: 24px 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 70px;
+    padding: 12px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    text-align: start;
+  }
+  .community-step:last-child .podium-entry { border-radius: 0 0 8px 8px; }
+  .community-step:not(.is-rank-1) .podium-place { position: static; }
+  .community-step:not(.is-rank-1) :is(.streak-frame, .podium-vacancy) { margin-top: 0; }
+  .community-step:not(.is-rank-1) .account-avatar { font-size: 22px; }
+  .community-step:not(.is-rank-1) .podium-identity strong { font-size: 17px; }
+  .community-step:not(.is-rank-1) .podium-score { flex-direction: column; align-items: flex-end; gap: 0; padding: 0; border: 0; }
+  .community-step:not(.is-rank-1) .podium-score b { font-size: 18px; }
+  .podium-entry.is-open .podium-identity { grid-column: 3 / -1; }
+  .podium-activity { padding: 0 12px; }
+  .podium-activity-row { grid-template-columns: 1fr; }
+}

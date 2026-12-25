@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Flame, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { formatStreakDayChange } from './streakDay.ts'
 import { Modal } from '@/ui'
 import { EXCLUSIVE_CHAPTERS, EXCLUSIVE_REWARDS, nextExclusiveRewards, type ExclusiveChapter, type ExclusiveReward } from './exclusiveRewards.ts'
 import type { ExclusiveUnlock } from './exclusiveUnlocks.ts'
@@ -22,7 +23,8 @@ export function StreakPanel({ current, best, unlocks, unrestricted = false, buil
   buildQuota?: BuildQuota | null
   onCustomize: (slug?: string) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const dayChange = formatStreakDayChange(Date.now(), i18n.language)
   const location = useLocation()
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -90,6 +92,7 @@ export function StreakPanel({ current, best, unlocks, unrestricted = false, buil
       </div>
       {progress}
       <p className="streak-panel-note">{t(best > current ? 'streak_keep_rewards' : 'streak_start_hint')}</p>
+      <p className="streak-panel-note streak-day-change">{t('streak_day_change', { time: dayChange })}</p>
       {buildQuota && <div className="streak-build-quota">
         <div><span>{t('streak_build_capacity_label')}</span><strong>{t(buildQuota.limit === null ? 'streak_build_capacity_unlimited' : 'streak_build_capacity', { used: buildQuota.used, limit: buildQuota.limit })}</strong></div>
         <div><span>{t('streak_build_bonus', { count: buildQuota.streak_bonus })}</span>{buildQuota.limit !== null && <small>{t('streak_build_next', { count: 5 - buildQuota.active_streak % 5 })}</small>}</div>
@@ -147,7 +150,7 @@ export function StreakPanel({ current, best, unlocks, unrestricted = false, buil
                   )
                 })}
               </div>
-              <details className="streak-how"><summary>{t('streak_how')}</summary><p>{t('streak_how_daily')}</p><p>{t('streak_how_reset')}</p><p>{t('streak_keep_rewards')}</p><p>{t('streak_build_rules')}</p></details>
+              <details className="streak-how"><summary>{t('streak_how')}</summary><p>{t('streak_how_daily', { time: dayChange })}</p><p>{t('streak_how_reset')}</p><p>{t('streak_keep_rewards')}</p><p>{t('streak_build_rules')}</p></details>
               <button type="button" className="account-button streak-customize" onClick={() => customize()}>{t('streak_gallery')}<ArrowUpRight size={16} aria-hidden="true" /></button>
             </>
           )}

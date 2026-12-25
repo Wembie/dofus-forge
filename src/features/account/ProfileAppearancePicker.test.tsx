@@ -18,6 +18,11 @@ const baseProps = {
   disabled: false, onChange: vi.fn(),
 }
 
+// Renders every portrait/item card in jsdom: about 1-2 s alone, but over 40 s
+// when the whole suite runs in parallel on a loaded machine (seen with the repo
+// folder syncing), past the global 20 s limit.
+vi.setConfig({ testTimeout: 60_000 })
+
 describe('ProfileAppearancePicker — exclusives filter', () => {
   it('filters events by per-kind ownership and clears a selected exclusive back to initials', () => {
     useCosmeticAssets.setState({ items: ['kerubim', 'evangelyne'].flatMap(character => (['avatar', 'banner'] as const).map(kind => parseCosmeticAsset({ id: `${character}_nowel_2026_${kind}`, kind, appearance_slug: `${character}_nowel_2026`, asset_path: `/${kind}s/exclusive/v1/${character}-nowel-2026.webp`, name_i18n: { es: `${character} de invierno` } })!)) })

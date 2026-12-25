@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ArrowUpRight, ChevronDown, Compass, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, Compass, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { Modal } from '@/ui'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
@@ -315,10 +315,16 @@ export function ExplorePage() {
               <h1>{t('explore_title')}</h1>
               <p>{t('explore_intro')}</p>
             </div>
-            <Link to={`/${prefix}`}>
-              {t('lib_workshop')}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
+            <div className="explore-heading-links">
+              <Link to={`/${prefix}community`}>
+                <Users size={16} aria-hidden="true" />
+                {t('explore_community_link')}
+              </Link>
+              <Link to={`/${prefix}`}>
+                {t('lib_workshop')}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
           <CommunitySummary initial={seed?.stats ?? null} catalog={seed?.catalog ?? null} />
           <section className="explore-controls" aria-label={t('explore_controls')}>

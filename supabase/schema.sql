@@ -4504,3 +4504,552 @@ insert into public.profile_avatar_catalog (path) values
   ('/avatars/classes/v1/xelor-look-14-m.webp'),
   ('/avatars/classes/v1/xelor-look-14-f.webp')
 on conflict (path) do nothing;
+
+-- M196 — Community page: weekly creator and streak boards, player search.
+--
+-- Built to cost nothing as the site grows:
+--   * Weekly views add 1 to ONE row per build and week (build_view_weeks),
+--     never a row per view; weeks older than 8 are pruned.
+--   * pg_cron precomputes both boards every 10 minutes into one cached row,
+--     so a visit reads a single jsonb value (get_community_week). The Worker
+--     then serves that answer from Cloudflare's edge cache for 5 minutes.
+--   * The weekly scans only read this week's rows, through created_at indexes.
+--   * Search walks the username index by prefix, 10 rows at most.
+--
+-- Points (also in src/features/community/rules.ts, shown on the page): a view
+-- by someone else 1, a comment 2 (once per player and build), a like 3, a
+-- remix 5, a rating 1 (whatever its stars, since 20261225020000), plus 1
+-- per day active this week (at most 7) for players
+-- who earned points. Only what OTHER players do counts, on public builds not
+-- hidden by moderation. Admins are left out of both boards.
+
+create table if not exists public.build_view_weeks (
+  week_start date not null,
+  build_id   uuid not null references public.builds(id) on delete cascade,
+  views      int  not null default 0 check (views >= 0),
+  primary key (week_start, build_id)
+);
+grant all on public.build_view_weeks to service_role;
+alter table public.build_view_weeks enable row level security;
+revoke all on public.build_view_weeks from anon, authenticated;
+
+create table if not exists public.community_week_cache (
+  id           boolean primary key default true check (id),
+  payload      jsonb not null,
+  refreshed_at timestamptz not null default now()
+);
+grant all on public.community_week_cache to service_role;
+alter table public.community_week_cache enable row level security;
+revoke all on public.community_week_cache from anon, authenticated;
+
+create index if not exists idx_build_likes_created    on public.build_likes(created_at);
+create index if not exists idx_build_ratings_created  on public.build_ratings(created_at);
+create index if not exists idx_build_comments_created on public.build_comments(created_at) where deleted_at is null;
+create index if not exists idx_builds_forks_created   on public.builds(created_at) where fork_of is not null;
+create index if not exists idx_profiles_username_prefix on public.profiles(username text_pattern_ops);
+create index if not exists idx_profiles_active_streak on public.profiles(login_streak_current desc) where login_streak_current > 0;
+
+-- Same as the last version, plus the weekly counter for views by someone
+-- other than the author.
+create or replace function public.record_view(p_build_id uuid, p_user_id uuid, p_ip_hash text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_user    uuid := auth.uid();
+  v_headers json := nullif(current_setting('request.headers', true), '')::json;
+  v_ip      text;
+  v_visitor text;
+  v_owner   uuid;
+begin
+  select user_id into v_owner from builds
+   where id = p_build_id and (visibility in ('public', 'unlisted') or user_id = v_user);
+  if not found then
+    return;
+  end if;
+  if v_user is null then
+    v_ip := nullif(trim(coalesce(v_headers->>'cf-connecting-ip', v_headers->>'x-real-ip',
+                                 split_part(v_headers->>'x-forwarded-for', ',', 1))), '');
+    if v_ip is null then
+      return;
+    end if;
+    v_visitor := md5(p_build_id::text || current_date::text || v_ip);
+  end if;
+  if not exists (
+    select 1 from build_view_events
+    where build_id = p_build_id
+      and (user_id = v_user or ip_hash = v_visitor)
+      and viewed_at > now() - interval '1 hour'
+  ) then
+    insert into build_view_events(build_id, user_id, ip_hash)
+    values (p_build_id, v_user, v_visitor);
+    update builds set view_count = view_count + 1 where id = p_build_id;
+    delete from build_view_events where build_id = p_build_id and viewed_at <= now() - interval '1 hour';
+    if v_user is distinct from v_owner then
+      insert into build_view_weeks (week_start, build_id, views)
+      values ((date_trunc('week', now() at time zone 'utc'))::date, p_build_id, 1)
+      on conflict (week_start, build_id) do update set views = build_view_weeks.views + 1;
+    end if;
+  end if;
+end; $$;
+revoke all on function public.record_view(uuid, uuid, text) from public;
+grant execute on function public.record_view(uuid, uuid, text) to anon, authenticated;
+
+-- What the page shows of a player: never role, settings or last_active_date.
+create or replace function public.community_member_json(p public.profiles)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'username', p.username,
+    'avatar_url', p.avatar_url,
+    'exclusive_avatar_slug', p.exclusive_avatar_slug,
+    'frame_mode', p.frame_mode,
+    'cosmetic_frame_id', p.cosmetic_frame_id,
+    'best_streak', p.login_streak_best,
+    'streak', case when p.last_active_date >= (now() at time zone 'utc')::date - 1 then p.login_streak_current else 0 end,
+    'public_builds', (select count(*) from builds b where b.user_id = p.id and b.visibility = 'public' and not b.moderation_hidden)
+  )
+$$;
+revoke all on function public.community_member_json(public.profiles) from public, anon, authenticated;
+
+create or replace function public.community_week_payload()
+returns jsonb language sql stable security definer set search_path = public as $$
+  with bounds as (
+    select (date_trunc('week', now() at time zone 'utc'))::date as week_start,
+           date_trunc('week', now() at time zone 'utc') at time zone 'utc' as since,
+           (now() at time zone 'utc')::date as today
+  ),
+  pub as (
+    select b.id, b.user_id from builds b where b.visibility = 'public' and not b.moderation_hidden
+  ),
+  acts as (
+    select p.user_id, 'view' as kind, w.views::numeric as pts
+      from build_view_weeks w join pub p on p.id = w.build_id cross join bounds
+     where w.week_start = bounds.week_start
+    union all
+    select p.user_id, 'like', 3
+      from build_likes l join pub p on p.id = l.build_id cross join bounds
+     where l.created_at >= bounds.since and l.user_id <> p.user_id
+    union all
+    select p.user_id, 'rating', greatest(r.rating * 2 - 5, 0)
+      from build_ratings r join pub p on p.id = r.build_id cross join bounds
+     where r.created_at >= bounds.since and r.user_id <> p.user_id
+    union all
+    select p.user_id, 'comment', 2
+      from (select distinct c.build_id, c.user_id from build_comments c cross join bounds
+             where c.created_at >= bounds.since and c.deleted_at is null) c
+      join pub p on p.id = c.build_id
+     where c.user_id <> p.user_id
+    union all
+    select p.user_id, 'remix', 5
+      from (select distinct f.fork_of, f.user_id from builds f cross join bounds
+             where f.fork_of is not null and f.created_at >= bounds.since) f
+      join pub p on p.id = f.fork_of
+     where f.user_id <> p.user_id
+  ),
+  sums as (
+    select user_id,
+           coalesce(sum(pts) filter (where kind = 'view'), 0)::int  as views,
+           count(*) filter (where kind = 'like')                    as likes,
+           count(*) filter (where kind = 'rating')                  as ratings,
+           coalesce(sum(pts) filter (where kind = 'rating'), 0)::int as rating_points,
+           count(*) filter (where kind = 'comment')                 as comments,
+           count(*) filter (where kind = 'remix')                   as remixes,
+           sum(pts)::int                                            as earned
+      from acts group by user_id
+  ),
+  creators as (
+    select pr, s.*,
+           case when pr.last_active_date >= bounds.week_start
+                then least(pr.login_streak_current, pr.last_active_date - bounds.week_start + 1, 7) else 0 end as active_days
+      from sums s join profiles pr on pr.id = s.user_id cross join bounds
+     where s.earned > 0 and pr.role <> 'admin'
+  ),
+  top_creators as (
+    select c.*, c.earned + c.active_days as score from creators c
+     order by c.earned + c.active_days desc, (c.pr).username limit 25
+  ),
+  top_streaks as (
+    select pr from profiles pr cross join bounds
+     where pr.login_streak_current > 0 and pr.last_active_date >= bounds.today - 1 and pr.role <> 'admin'
+     order by pr.login_streak_current desc, pr.login_streak_best desc, pr.username limit 25
+  )
+  select jsonb_build_object(
+    'week_start', (select week_start from bounds),
+    'generated_at', now(),
+    'creators', coalesce((select jsonb_agg(community_member_json(t.pr) || jsonb_build_object(
+        'score', t.score, 'views', t.views, 'likes', t.likes, 'ratings', t.ratings,
+        'rating_points', t.rating_points, 'comments', t.comments, 'remixes', t.remixes,
+        'active_days', t.active_days) order by t.score desc, (t.pr).username) from top_creators t), '[]'::jsonb),
+    'streaks', coalesce((select jsonb_agg(community_member_json(t.pr)
+        order by (t.pr).login_streak_current desc, (t.pr).login_streak_best desc, (t.pr).username) from top_streaks t), '[]'::jsonb)
+  )
+$$;
+revoke all on function public.community_week_payload() from public, anon, authenticated;
+
+create or replace function public.refresh_community_week()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  insert into community_week_cache (id, payload, refreshed_at) values (true, community_week_payload(), now())
+    on conflict (id) do update set payload = excluded.payload, refreshed_at = excluded.refreshed_at;
+  delete from build_view_weeks where week_start < (date_trunc('week', now() at time zone 'utc'))::date - 56;
+end; $$;
+revoke all on function public.refresh_community_week() from public, anon, authenticated;
+
+-- Reads the cached row. If pg_cron stalled or the week just rolled over, it
+-- computes the answer instead (still read-only, so PostgREST serves it on GET).
+create or replace function public.get_community_week()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select c.payload from community_week_cache c
+      where c.refreshed_at > now() - interval '30 minutes'
+        and (c.payload->>'week_start')::date = (date_trunc('week', now() at time zone 'utc'))::date),
+    community_week_payload())
+$$;
+revoke all on function public.get_community_week() from public;
+grant execute on function public.get_community_week() to anon, authenticated;
+
+-- Prefix search over the username index: usernames are [a-z0-9_-], so the
+-- range [q, q || '~') is exactly "starts with q" with no LIKE escaping.
+create or replace function public.search_community_profiles(p_query text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  v_q text := left(regexp_replace(lower(coalesce(p_query, '')), '[^a-z0-9_-]', '', 'g'), 30);
+begin
+  if length(v_q) < 2 then
+    return '[]'::jsonb;
+  end if;
+  return coalesce((
+    select jsonb_agg(community_member_json(m.pr) order by m.exact desc, (m.pr).username)
+      from (select pr, pr.username = v_q as exact from profiles pr
+             where pr.username ~>=~ v_q and pr.username ~<~ (v_q || '~')
+             order by pr.username = v_q desc, pr.username limit 10) m
+  ), '[]'::jsonb);
+end; $$;
+revoke all on function public.search_community_profiles(text) from public;
+grant execute on function public.search_community_profiles(text) to anon, authenticated;
+
+select public.refresh_community_week();
+
+-- Same name replaces the existing job, so re-running this file is safe.
+select cron.schedule('refresh-community-week', '*/10 * * * *', 'select public.refresh_community_week()');
+
+notify pgrst, 'reload schema';
+
+-- M196 follow-up (user decisions, 2026-12-25):
+--   * A rating is worth 1 point, whatever its stars.
+--     20261225010000_community_week.sql weighted it by the stars (5 stars = 5);
+--     everything else in the board stays the same.
+--   * Admins take part in both boards like everyone else: their streaks and
+--     the interactions on their builds are just as real.
+--   * Players directory: every player, 24 per page, sorted by public builds,
+--     current streak, newest or name. One aggregate over public builds and
+--     one page of profiles per call; no stored state.
+
+create or replace function public.community_week_payload()
+returns jsonb language sql stable security definer set search_path = public as $$
+  with bounds as (
+    select (date_trunc('week', now() at time zone 'utc'))::date as week_start,
+           date_trunc('week', now() at time zone 'utc') at time zone 'utc' as since,
+           (now() at time zone 'utc')::date as today
+  ),
+  pub as (
+    select b.id, b.user_id from builds b where b.visibility = 'public' and not b.moderation_hidden
+  ),
+  acts as (
+    select p.user_id, 'view' as kind, w.views::numeric as pts
+      from build_view_weeks w join pub p on p.id = w.build_id cross join bounds
+     where w.week_start = bounds.week_start
+    union all
+    select p.user_id, 'like', 3
+      from build_likes l join pub p on p.id = l.build_id cross join bounds
+     where l.created_at >= bounds.since and l.user_id <> p.user_id
+    union all
+    select p.user_id, 'rating', 1
+      from build_ratings r join pub p on p.id = r.build_id cross join bounds
+     where r.created_at >= bounds.since and r.user_id <> p.user_id
+    union all
+    select p.user_id, 'comment', 2
+      from (select distinct c.build_id, c.user_id from build_comments c cross join bounds
+             where c.created_at >= bounds.since and c.deleted_at is null) c
+      join pub p on p.id = c.build_id
+     where c.user_id <> p.user_id
+    union all
+    select p.user_id, 'remix', 5
+      from (select distinct f.fork_of, f.user_id from builds f cross join bounds
+             where f.fork_of is not null and f.created_at >= bounds.since) f
+      join pub p on p.id = f.fork_of
+     where f.user_id <> p.user_id
+  ),
+  sums as (
+    select user_id,
+           coalesce(sum(pts) filter (where kind = 'view'), 0)::int  as views,
+           count(*) filter (where kind = 'like')                    as likes,
+           count(*) filter (where kind = 'rating')                  as ratings,
+           coalesce(sum(pts) filter (where kind = 'rating'), 0)::int as rating_points,
+           count(*) filter (where kind = 'comment')                 as comments,
+           count(*) filter (where kind = 'remix')                   as remixes,
+           sum(pts)::int                                            as earned
+      from acts group by user_id
+  ),
+  creators as (
+    select pr, s.*,
+           case when pr.last_active_date >= bounds.week_start
+                then least(pr.login_streak_current, pr.last_active_date - bounds.week_start + 1, 7) else 0 end as active_days
+      from sums s join profiles pr on pr.id = s.user_id cross join bounds
+     where s.earned > 0
+  ),
+  top_creators as (
+    select c.*, c.earned + c.active_days as score from creators c
+     order by c.earned + c.active_days desc, (c.pr).username limit 25
+  ),
+  top_streaks as (
+    select pr from profiles pr cross join bounds
+     where pr.login_streak_current > 0 and pr.last_active_date >= bounds.today - 1
+     order by pr.login_streak_current desc, pr.login_streak_best desc, pr.username limit 25
+  )
+  select jsonb_build_object(
+    'week_start', (select week_start from bounds),
+    'generated_at', now(),
+    'creators', coalesce((select jsonb_agg(community_member_json(t.pr) || jsonb_build_object(
+        'score', t.score, 'views', t.views, 'likes', t.likes, 'ratings', t.ratings,
+        'rating_points', t.rating_points, 'comments', t.comments, 'remixes', t.remixes,
+        'active_days', t.active_days) order by t.score desc, (t.pr).username) from top_creators t), '[]'::jsonb),
+    'streaks', coalesce((select jsonb_agg(community_member_json(t.pr)
+        order by (t.pr).login_streak_current desc, (t.pr).login_streak_best desc, (t.pr).username) from top_streaks t), '[]'::jsonb)
+  )
+$$;
+revoke all on function public.community_week_payload() from public, anon, authenticated;
+
+create index if not exists idx_profiles_created on public.profiles(created_at desc);
+
+create or replace function public.list_community_profiles(p_sort text default 'builds', p_page int default 0)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with stats as (
+    select b.user_id, count(*) as builds, coalesce(sum(b.like_count), 0) as likes
+      from builds b where b.visibility = 'public' and not b.moderation_hidden
+     group by b.user_id
+  ),
+  rows as (
+    select p, coalesce(s.builds, 0) as builds, coalesce(s.likes, 0) as likes,
+           case when p.last_active_date >= (now() at time zone 'utc')::date - 1 then p.login_streak_current else 0 end as streak
+      from profiles p left join stats s on s.user_id = p.id
+  ),
+  ranked as (
+    select r.*, row_number() over (order by
+       case when p_sort = 'streak' then r.streak end desc nulls last,
+       case when p_sort = 'newest' then (r.p).created_at end desc nulls last,
+       case when p_sort = 'name' then (r.p).username end asc,
+       case when p_sort not in ('streak', 'newest', 'name') then r.builds end desc nulls last,
+       r.likes desc, (r.p).username) as n
+      from rows r
+  ),
+  page as (
+    select * from ranked
+     where n > greatest(least(coalesce(p_page, 0), 1000), 0) * 24
+     order by n limit 24
+  )
+  select jsonb_build_object(
+    'total', (select count(*) from profiles),
+    'players', coalesce((select jsonb_agg(community_member_json(pg.p) || jsonb_build_object(
+        'likes', pg.likes, 'joined', (pg.p).created_at) order by pg.n) from page pg), '[]'::jsonb)
+  )
+$$;
+revoke all on function public.list_community_profiles(text, int) from public;
+grant execute on function public.list_community_profiles(text, int) to anon, authenticated;
+
+select public.refresh_community_week();
+
+notify pgrst, 'reload schema';
+
+-- Profile stats (0.4.66).
+--
+-- 1. get_public_profile_summary also returns view_count (views of the
+--    account's public builds) and remix_count (distinct people who remixed one
+--    of its public builds; one remix per person and build, own remixes do not
+--    count, the same rule as the community week).
+-- 2. get_my_build_breakdown(): the signed-in account's own builds by
+--    visibility plus its build quota. Only the owner sees these counts: a
+--    public profile never reveals how many private or unlisted builds exist.
+create or replace function public.get_public_profile_summary(p_user_id uuid)
+returns jsonb language sql stable set search_path = public as $$
+  select jsonb_build_object(
+    'ranks',                coalesce((select jsonb_agg(to_jsonb(r)) from get_public_custom_ranks(p_user_id) r), '[]'::jsonb),
+    'login_streak_best',     (select login_streak_best from profiles where id = p_user_id),
+    'exclusive_avatar_slug', (select exclusive_avatar_slug from profiles where id = p_user_id),
+    'exclusive_banner_slug', (select exclusive_banner_slug from profiles where id = p_user_id),
+    'frame_mode', (select frame_mode from profiles where id = p_user_id),
+    'cosmetic_frame_id', (select cosmetic_frame_id from profiles where id = p_user_id),
+    'build_count',   (select count(*) from builds where user_id = p_user_id and visibility = 'public'),
+    'like_count',    (select coalesce(sum(like_count), 0) from builds where user_id = p_user_id and visibility = 'public'),
+    'view_count',    (select coalesce(sum(view_count), 0) from builds where user_id = p_user_id and visibility = 'public'),
+    'remix_count',   (select count(*) from (
+                        select distinct f.fork_of, f.user_id
+                          from builds o join builds f on f.fork_of = o.id
+                         where o.user_id = p_user_id and o.visibility = 'public'
+                           and f.user_id <> p_user_id) r),
+    'comment_count', (select count(*) from build_comments c join builds b on b.id = c.build_id
+                      where c.user_id = p_user_id and c.deleted_at is null and b.visibility = 'public')
+  )
+$$;
+
+create or replace function public.get_my_build_breakdown() returns jsonb
+language sql volatile security definer set search_path = public as $$
+  select case when auth.uid() is null then null else
+    jsonb_build_object(
+      'public',   count(*) filter (where b.visibility = 'public'),
+      'unlisted', count(*) filter (where b.visibility = 'unlisted'),
+      'private',  count(*) filter (where b.visibility = 'private'),
+      'quota',    public.build_quota_for(auth.uid())
+    ) end
+    from public.builds b where b.user_id = auth.uid()
+$$;
+revoke all on function public.get_my_build_breakdown() from public, anon;
+grant execute on function public.get_my_build_breakdown() to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- Players directory: public custom ranks on each card (0.4.66).
+--
+-- list_community_profiles adds 'ranks' to each of the (at most 24) players
+-- of a page: the same public, active, unexpired ranks a profile shows
+-- (get_public_custom_ranks, indexed by user_id), in their display order.
+-- Internal notes, assignment dates and hidden ranks are never included.
+create or replace function public.list_community_profiles(p_sort text default 'builds', p_page int default 0)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with stats as (
+    select b.user_id, count(*) as builds, coalesce(sum(b.like_count), 0) as likes
+      from builds b where b.visibility = 'public' and not b.moderation_hidden
+     group by b.user_id
+  ),
+  rows as (
+    select p, coalesce(s.builds, 0) as builds, coalesce(s.likes, 0) as likes,
+           case when p.last_active_date >= (now() at time zone 'utc')::date - 1 then p.login_streak_current else 0 end as streak
+      from profiles p left join stats s on s.user_id = p.id
+  ),
+  ranked as (
+    select r.*, row_number() over (order by
+       case when p_sort = 'streak' then r.streak end desc nulls last,
+       case when p_sort = 'newest' then (r.p).created_at end desc nulls last,
+       case when p_sort = 'name' then (r.p).username end asc,
+       case when p_sort not in ('streak', 'newest', 'name') then r.builds end desc nulls last,
+       r.likes desc, (r.p).username) as n
+      from rows r
+  ),
+  page as (
+    select * from ranked
+     where n > greatest(least(coalesce(p_page, 0), 1000), 0) * 24
+     order by n limit 24
+  )
+  select jsonb_build_object(
+    'total', (select count(*) from profiles),
+    'players', coalesce((select jsonb_agg(community_member_json(pg.p) || jsonb_build_object(
+        'likes', pg.likes, 'joined', (pg.p).created_at,
+        'ranks', coalesce((select jsonb_agg(to_jsonb(r)) from get_public_custom_ranks((pg.p).id) r), '[]'::jsonb))
+        order by pg.n) from page pg), '[]'::jsonb)
+  )
+$$;
+revoke all on function public.list_community_profiles(text, int) from public;
+grant execute on function public.list_community_profiles(text, int) to anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+-- Event analytics for admins (0.4.66).
+--
+-- admin_cosmetic_event_report(slug, list, page, query) answers, for one event:
+--   eligible: who could claim it. 'selected' events: the chosen recipients.
+--             'everyone' events: accounts created before the event closed
+--             (an account made afterwards never had the chance).
+--   claimed / pending: who claimed it, and who was eligible and never did.
+--   choices: how many players picked each option of each group.
+--   days: claims per UTC day.
+--   rows: one page (50) of the claimed list (newest first, with choices) or
+--         of the pending list (by username), optionally filtered by a
+--         username prefix; row_total counts that filtered list.
+-- Admins only (require_cosmetic_admin); read-only.
+create index if not exists idx_cosmetic_claims_event on public.cosmetic_claims(event_slug, claimed_at desc);
+
+create or replace function public.admin_cosmetic_event_report(
+  p_slug text, p_list text default 'claimed', p_page int default 0, p_query text default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  v_event cosmetic_events;
+  v_list text := case when p_list = 'pending' then 'pending' else 'claimed' end;
+  v_page int := greatest(least(coalesce(p_page, 0), 1000), 0);
+  v_query text := left(regexp_replace(lower(coalesce(p_query, '')), '[^a-z0-9_-]', '', 'g'), 30);
+  v_result jsonb;
+begin
+  perform require_cosmetic_admin();
+  select * into v_event from cosmetic_events where slug = p_slug;
+  if not found then raise exception 'COSMETIC_EVENT_NOT_FOUND' using errcode = 'P0002'; end if;
+
+  with eligible as (
+    select p.id, p.username, p.created_at from profiles p
+     where (v_event.audience = 'everyone' and p.created_at < coalesce(v_event.ends_at, now()))
+        or (v_event.audience = 'selected' and exists (
+              select 1 from cosmetic_event_recipients r where r.event_slug = p_slug and r.user_id = p.id))
+  ),
+  claims as (
+    select c.user_id, c.claimed_at, c.choices, p.username
+      from cosmetic_claims c join profiles p on p.id = c.user_id
+     where c.event_slug = p_slug
+  ),
+  pending as (
+    select e.* from eligible e where not exists (select 1 from claims c where c.user_id = e.id)
+  ),
+  claimed_rows as (
+    select * from claims where v_query = '' or username like v_query || '%'
+  ),
+  pending_rows as (
+    select * from pending where v_query = '' or username like v_query || '%'
+  )
+  select jsonb_build_object(
+    'eligible', (select count(*) from eligible),
+    'claimed',  (select count(*) from claims),
+    'pending',  (select count(*) from pending),
+    'first_claim', (select min(claimed_at) from claims),
+    'last_claim',  (select max(claimed_at) from claims),
+    'choices', (select coalesce(jsonb_agg(jsonb_build_object('group', x.grp, 'option', x.opt, 'count', x.n) order by x.grp, x.n desc, x.opt), '[]'::jsonb)
+                  from (select ch.key as grp, ch.value #>> '{}' as opt, count(*) as n
+                          from claims c cross join lateral jsonb_each(c.choices) ch group by 1, 2) x),
+    'days', (select coalesce(jsonb_agg(jsonb_build_object('day', x.d, 'count', x.n) order by x.d), '[]'::jsonb)
+               from (select (claimed_at at time zone 'utc')::date as d, count(*) as n from claims group by 1) x),
+    'list', v_list,
+    'row_total', case when v_list = 'pending' then (select count(*) from pending_rows) else (select count(*) from claimed_rows) end,
+    'rows', case when v_list = 'pending' then
+        (select coalesce(jsonb_agg(jsonb_build_object('username', x.username, 'joined', x.created_at) order by x.username), '[]'::jsonb)
+           from (select * from pending_rows order by username limit 50 offset v_page * 50) x)
+      else
+        (select coalesce(jsonb_agg(jsonb_build_object('username', x.username, 'claimed_at', x.claimed_at, 'choices', x.choices)
+                  order by x.claimed_at desc, x.username), '[]'::jsonb)
+           from (select * from claimed_rows order by claimed_at desc, username limit 50 offset v_page * 50) x)
+      end
+  ) into v_result;
+  return v_result;
+end;
+$$;
+revoke all on function public.admin_cosmetic_event_report(text, text, int, text) from public, anon;
+grant execute on function public.admin_cosmetic_event_report(text, text, int, text) to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- Top rated: a build with one 5-star rating tied every other 5.0 build and
+-- outranked builds rated 4.9 by dozens of players, with ties broken by id
+-- (effectively random). rating_score is a Bayesian average: every rated build
+-- starts as if it had 5 ratings of 3 stars, so the score only climbs towards
+-- its own average as ratings come in. Unrated builds score 0 and sort last.
+alter table public.builds
+  add column if not exists rating_score numeric(5,4) generated always as (
+    case when rating_count > 0
+      then round((avg_rating * rating_count + 15) / (rating_count + 5), 4)
+      else 0
+    end
+  ) stored;
+
+drop index if exists public.idx_builds_explore_rating;
+drop index if exists public.idx_builds_public_rating;
+drop index if exists public.idx_builds_class_rating;
+
+create index if not exists idx_builds_public_rating_score
+  on public.builds(rating_score desc, rating_count desc, id) where visibility = 'public';
+create index if not exists idx_builds_class_rating_score
+  on public.builds(class_slug, rating_score desc, rating_count desc, id) where visibility = 'public';
+
+notify pgrst, 'reload schema';

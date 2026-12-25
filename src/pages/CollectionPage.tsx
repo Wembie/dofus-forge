@@ -35,6 +35,10 @@ export function CollectionPage() {
     noindex: !collection?.is_public,
   })
 
+  // A failed request (offline, server error), told apart from a missing collection.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey]   = useState(0)
+
   useEffect(() => {
     if (!id) return
     let cancelled = false
@@ -42,13 +46,15 @@ export function CollectionPage() {
     setCollection(null)
     setDialog(null)
     setError(false)
-    fetchCollection(id, session?.user.id ?? null).then(({ data }) => {
+    setLoadFailed(false)
+    fetchCollection(id, session?.user.id ?? null).then(({ data, error: err }) => {
       if (cancelled) return
       setCollection(data)
+      setLoadFailed(Boolean(err))
       setLoading(false)
     })
     return () => { cancelled = true }
-  }, [id, session])
+  }, [id, session, reloadKey])
 
   const isOwner = !!collection && session?.user.id === collection.user_id
 
@@ -81,6 +87,10 @@ export function CollectionPage() {
           )}
           {loading ? (
             <div className="library-loading" role="status"><span />{t('auth_loading')}</div>
+          ) : loadFailed ? (
+            <Empty title={t('load_failed_title')} body={t('load_failed_hint')}>
+              <button type="button" onClick={() => setReloadKey(k => k + 1)}>{t('explore_retry')}</button>
+            </Empty>
           ) : !collection ? (
             <Empty title={t('collection_not_found')} body={t('lib_collection_unavailable')} />
           ) : (

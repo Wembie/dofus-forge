@@ -9,6 +9,7 @@ import { openCosmeticEvent, useCosmeticsStore } from '@/features/cosmetics/store
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { eventAwardedItems, eventTitle, formatEventDates, type CosmeticEvent } from '@/features/cosmetics/api.ts'
+import { EventCountdown } from '@/features/cosmetics/EventCountdown.tsx'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import '@/features/cosmetics/cosmetics.css'
 
@@ -41,7 +42,7 @@ function CollectionEvent({ event, onCustomize }: { event: CosmeticEvent; onCusto
   const portrait = items.find(i => i.kind === 'avatar'), banner = items.find(i => i.kind === 'banner')
   return <article className="cosmetic-event-card">
     {banner && <button type="button" className="cosmetic-event-art" aria-label={t('events_preview_named', { name: eventTitle(event, i18n.language) })} onClick={() => openCosmeticEvent(event.slug)}><img className="cosmetic-event-banner" src={banner.assetPath} alt="" width={1920} height={640} loading="lazy" /></button>}
-    <div><h2>{eventTitle(event, i18n.language)}</h2><p>{t(event.claimedAt ? 'cosmetic_collected' : `cosmetic_${event.state}`)}</p><small>{event.endsAt ? t('cosmetic_drop_window', dates) : t('cosmetic_drop_permanent')}</small>
+    <div><h2>{eventTitle(event, i18n.language)}</h2><p>{t(event.claimedAt ? 'cosmetic_collected' : `cosmetic_${event.state}`)}</p><small>{event.endsAt ? t('cosmetic_drop_window', dates) : t('cosmetic_drop_permanent')}</small>{!event.claimedAt && <EventCountdown event={event} />}
       <button type="button" className="account-button" onClick={() => event.claimedAt ? onCustomize(portrait?.appearanceSlug ?? undefined) : openCosmeticEvent(event.slug)}>{t(event.claimedAt ? 'cosmetic_customize' : event.state === 'active' ? 'cosmetic_claim_short' : 'cosmetic_preview')}<ArrowRight size={15} aria-hidden="true" /></button>
     </div>
   </article>

@@ -63,6 +63,7 @@ export function SiteFooter() {
           <h2>{t('footer_group_product')}</h2>
           <Link to={homePath}>{t('nav_workshop')}</Link>
           {page('explore', 'explore_open')}
+          {page('community', 'nav_community')}
           {page('my-builds', 'my_builds')}
           {page('sets', 'nav_sets')}
           {page('events', 'events_page_title')}

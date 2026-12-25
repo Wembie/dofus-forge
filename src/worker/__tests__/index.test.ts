@@ -502,3 +502,35 @@ describe('public profile previews', () => {
     expect(renderProfileSvg).not.toHaveBeenCalled()
   })
 })
+
+describe('community week route', () => {
+  const week = (init?: RequestInit) => worker.fetch(new Request('https://dofusforge.com/api/community-week', init), env())
+
+  it('answers from the edge cache, so Supabase is asked once', async () => {
+    const fetchMock = vi.fn(async () => new Response('{"week_start":"2026-12-21","creators":[],"streaks":[]}', { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const first = await week()
+    expect(first.status).toBe(200)
+    expect(first.headers.get('Content-Type')).toContain('application/json')
+    expect(first.headers.get('Cache-Control')).toBe('public, max-age=300')
+    expect(await first.json()).toMatchObject({ week_start: '2026-12-21' })
+    expect((await week()).status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toBe(`${SUPABASE_URL}/rest/v1/rpc/get_community_week`)
+  })
+
+  it('never caches a failure', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })))
+    const response = await week()
+    expect(response.status).toBe(502)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('network') }))
+    expect((await week()).status).toBe(502)
+    expect(store.size).toBe(0)
+  })
+
+  it('only reads', async () => {
+    const response = await week({ method: 'POST', body: '{}' })
+    expect(response.status).toBe(405)
+  })
+})

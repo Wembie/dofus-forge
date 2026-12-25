@@ -1,7 +1,7 @@
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useCallback, useRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { ArrowRight, User, UserPlus, UserCheck } from 'lucide-react'
+import { ArrowRight, User, UserPlus, UserCheck, WifiOff } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langPathPrefix } from '@/i18n/langPath.ts'
@@ -21,9 +21,10 @@ import { fetchPublicCustomRanks, parsePublicCustomRanks } from '@/features/ranks
 import type { PublicCustomRank } from '@/features/ranks/catalog.tsx'
 import { streakFrameTier } from '@/features/profile/milestones.ts'
 import { StreakChip } from '@/features/profile/StreakChip.tsx'
+import { OwnerBuildBreakdown } from '@/features/profile/OwnerBuildBreakdown.tsx'
 import { effectiveAvatarUrl, effectiveBannerUrl } from '@/features/profile/exclusiveRewards.ts'
 import {
-  fetchProfileByUsername, fetchPublicBuilds, fetchProfileSummary, fetchUserCollections, type CollectionRow,
+  type ExploreSort, fetchProfileByUsername, fetchPublicBuilds, fetchProfileSummary, fetchUserCollections, type CollectionRow,
   followUser, unfollowUser,
   type PublicProfile, type BuildRow,
 } from '@/features/builds/api.ts'
@@ -33,6 +34,9 @@ import { useDateFormatter } from '@/ui/useDateFormatter.ts'
 // Runs only while prerendering the authors of public builds
 // (react-router.config.ts). A profile that no longer exists is never served
 // from that file: the Worker checks first.
+// Newest first by default: a visitor sees what the player is working on now.
+const PROFILE_BUILD_SORT = 'recent' as const
+const PROFILE_BUILD_SORTS: ExploreSort[] = ['recent', 'likes', 'rating', 'views']
 const NO_PROFILE = { profile: null, summary: null, builds: [] as BuildRow[], total: 0, collections: [] as CollectionRow[] }
 
 export async function loader({ params }: LoaderFunctionArgs) {
@@ -42,7 +46,7 @@ export async function loader({ params }: LoaderFunctionArgs) {
   if (!profile) return NO_PROFILE
   const [summary, builds, collections] = await Promise.all([
     fetchProfileSummary(profile.id),
-    fetchPublicBuilds({ userId: profile.id, sort: 'likes', page: 0 }),
+    fetchPublicBuilds({ userId: profile.id, sort: PROFILE_BUILD_SORT, page: 0 }),
     fetchUserCollections(profile.id, true, null),
   ])
   return { profile, summary, builds: builds.data, total: builds.count ?? 0, collections: collections.data }
@@ -80,6 +84,10 @@ export function UserProfilePage() {
   const [profile, setProfile]   = useState<PublicProfile | null>(seed?.profile ?? null)
   const [loading, setLoading]   = useState(!seed)
   const [notFound, setNotFound] = useState(!!seed && !seed.profile)
+  // A failed request (offline, server error), told apart from an unknown user.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey]   = useState(0)
+  const [buildsFailed, setBuildsFailed] = useState(false)
   const [customRanks, setCustomRanks] = useState<PublicCustomRank[]>(summary?.combined ? parsePublicCustomRanks(summary.ranks) : [])
   const [loginStreakBest, setLoginStreakBest] = useState(summary?.loginStreakBest ?? 0)
   const [exclusiveAvatarSlug, setExclusiveAvatarSlug] = useState(summary?.exclusiveAvatarSlug ?? null)
@@ -89,6 +97,8 @@ export function UserProfilePage() {
 
   const [stats, setStats] = useState(summary?.stats ?? { buildCount: 0, likeCount: 0 })
   const [commentCount, setCommentCount] = useState(summary?.commentCount ?? 0)
+  const [viewCount, setViewCount] = useState<number | null>(summary?.viewCount ?? null)
+  const [remixCount, setRemixCount] = useState<number | null>(summary?.remixCount ?? null)
 
   const [isFollowing, setIsFollowing] = useIsFollowing(session?.user.id ?? null, profile?.id ?? null)
   const [followerCount, setFollowerCount] = useState(seed?.profile?.followers_count ?? 0)
@@ -99,16 +109,20 @@ export function UserProfilePage() {
   const [page, setPage]             = useState(0)
   const [total, setTotal]           = useState(seed?.total ?? 0)
   const [buildsLoading, setBuildsLoading] = useState(false)
+  const [buildSort, setBuildSort] = useState<ExploreSort>(PROFILE_BUILD_SORT)
+  const buildsRequest = useRef(0)
+  const sortId = useId()
   const [tab, setTab]         = useState<'builds' | 'collections'>('builds')
   const [people, setPeople]   = useState<'followers' | 'following' | null>(null)
   const [copied, setCopied]   = useState('')
-  useEffect(() => { setTab('builds'); setCopied('') }, [username])
+  useEffect(() => { setTab('builds'); setCopied(''); setBuildSort(PROFILE_BUILD_SORT) }, [username])
 
   useEffect(() => {
     if (!username) return
     let cancelled = false
     const fromSeed = seededUsername.current === username
     seededUsername.current = null
+    setLoadFailed(false)
     if (!fromSeed) {
       setLoading(true)
       setNotFound(false)
@@ -117,8 +131,14 @@ export function UserProfilePage() {
       setExclusiveAvatarSlug(null)
       setExclusiveBannerSlug(null)
     }
-    fetchProfileByUsername(username).then(({ data }) => {
+    fetchProfileByUsername(username).then(({ data, error }) => {
       if (cancelled) return
+      if (error) {
+        // A prerendered profile stays on screen when only its refresh failed.
+        if (!fromSeed || !seed?.profile) { setProfile(null); setNotFound(false); setLoadFailed(true) }
+        setLoading(false)
+        return
+      }
       if (!data) { setProfile(null); setNotFound(true); setLoading(false); return }
       setProfile(data)
       setFollowerCount(data.followers_count)
@@ -127,6 +147,8 @@ export function UserProfilePage() {
         if (cancelled) return
         setStats(s.stats)
         setCommentCount(s.commentCount)
+        setViewCount(s.viewCount)
+        setRemixCount(s.remixCount)
         setLoginStreakBest(s.loginStreakBest)
         setExclusiveAvatarSlug(s.exclusiveAvatarSlug)
         setFrameMode(s.frameMode ?? 'auto')
@@ -139,7 +161,7 @@ export function UserProfilePage() {
     })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-fetching on session change would race the optimistic toggle below; session is read fresh inside, just not a re-trigger
-  }, [username])
+  }, [username, reloadKey])
 
   const handleToggleFollow = useCallback(async () => {
     if (!session || !profile) return
@@ -152,10 +174,15 @@ export function UserProfilePage() {
     if (error) { setIsFollowing(!next); setFollowerCount(c => c + (next ? -1 : 1)) }
   }, [session, profile, isFollowing, setIsFollowing])
 
-  const loadBuilds = useCallback(async (userId: string, nextPage: number, reset: boolean) => {
+  const loadBuilds = useCallback(async (userId: string, nextPage: number, reset: boolean, sort: ExploreSort) => {
+    // Only the latest request lands: a slow page of the previous order never overwrites the new one.
+    const request = ++buildsRequest.current
     setBuildsLoading(true)
-    const { data, count } = await fetchPublicBuilds({ userId, sort: 'likes', page: nextPage })
+    setBuildsFailed(false)
+    const { data, count, error } = await fetchPublicBuilds({ userId, sort, page: nextPage })
+    if (request !== buildsRequest.current) return
     setBuildsLoading(false)
+    if (error) { setBuildsFailed(true); return }
     if (count != null) setTotal(count)
     setBuilds(prev => reset ? data : [...prev, ...data])
   }, [])
@@ -163,8 +190,8 @@ export function UserProfilePage() {
   useEffect(() => {
     if (!profile) return
     setPage(0)
-    loadBuilds(profile.id, 0, true)
-  }, [profile, loadBuilds])
+    loadBuilds(profile.id, 0, true, buildSort)
+  }, [profile, buildSort, loadBuilds])
 
   usePageSeo(lang as SeoLang, `u/${username ?? ''}`, {
     title: profile ? t('profile_seo_title', { username: profile.username }) : undefined,
@@ -179,6 +206,25 @@ export function UserProfilePage() {
         <main id="main-content" className="account-page">
           <div className="account-study"><p role="status" className="account-list-state">{t('auth_loading')}</p></div>
         </main>
+      </div>
+    )
+  }
+
+  if (loadFailed && !profile) {
+    return (
+      <div className="min-h-screen bg-forge-bg text-forge-text">
+        <SiteHeader />
+        <main id="main-content" className="account-page">
+          <div className="account-study">
+            <div className="account-empty" role="alert">
+              <WifiOff size={30} aria-hidden="true" />
+              <h1>{t('load_failed_title')}</h1>
+              <p>{t('load_failed_hint')}</p>
+              <button type="button" className="site-primary" onClick={() => setReloadKey(k => k + 1)}>{t('explore_retry')}</button>
+            </div>
+          </div>
+        </main>
+        <SiteFooter />
       </div>
     )
   }
@@ -211,6 +257,15 @@ export function UserProfilePage() {
   const bannerUrl = effectiveBannerUrl(profile.banner_url, exclusiveBannerSlug)
   const hasBanner = isProfileBannerUrl(profile.banner_url) || !!exclusiveBannerSlug
   const frameTier = streakFrameTier(loginStreakBest)
+  // Views and remixes appear once the server returns them (older deployments don't).
+  const metrics: [number, string][] = [
+    [stats.buildCount, 'profile_public_builds'],
+    [stats.likeCount, 'profile_likes_received'],
+    ...(viewCount === null ? [] : [[viewCount, 'profile_views_received'] as [number, string]]),
+    ...(remixCount === null ? [] : [[remixCount, 'profile_remixes_received'] as [number, string]]),
+    [commentCount, 'profile_comments_posted'],
+  ]
+  const formatMetric = (value: number) => new Intl.NumberFormat(lang, value >= 10_000 ? { notation: 'compact', maximumFractionDigits: 1 } : {}).format(value)
 
 
   async function copyLink() {
@@ -275,15 +330,16 @@ export function UserProfilePage() {
               {t('auth_stat_following')}
             </button>
           </nav>
-          <section className={'public-profile-metrics' + (loginStreakBest > 0 ? ' has-streak' : '')} aria-label={t('account_counts')}>
-            {([[stats.buildCount, 'profile_public_builds'], [stats.likeCount, 'profile_likes_received'], [commentCount, 'profile_comments_posted']] as const).map(([value, key]) => (
+          <section className="public-profile-metrics" aria-label={t('account_counts')}>
+            {metrics.map(([value, key]) => (
               <div key={key}>
-                <strong>{value}</strong>
+                <strong title={String(value)}>{formatMetric(value)}</strong>
                 <span>{t(key)}</span>
               </div>
             ))}
             <StreakChip best={loginStreakBest} metric />
           </section>
+          {isOwnProfile && <OwnerBuildBreakdown userId={profile.id} />}
 
           <nav className="account-tabs" aria-label={t('account_public_identity')}>
             <button type="button" aria-current={tab === 'builds' ? 'page' : undefined} onClick={() => setTab('builds')}>
@@ -293,10 +349,25 @@ export function UserProfilePage() {
               {t('account_all_collections')}
             </button>
           </nav>
-          <p className="public-only-note">{t('account_public_note')}</p>
+          <div className="public-profile-listbar">
+            <p className="public-only-note">{t('account_public_note')}</p>
+            {tab === 'builds' && total > 1 && (
+              <div className="public-profile-sort">
+                <label htmlFor={sortId}>{t('lib_sort')}</label>
+                <select id={sortId} value={buildSort} onChange={e => setBuildSort(e.target.value as ExploreSort)}>
+                  {PROFILE_BUILD_SORTS.map(sort => <option key={sort} value={sort}>{t(`sort_${sort}`)}</option>)}
+                </select>
+              </div>
+            )}
+          </div>
 
           {tab === 'builds' ? (
-            builds.length === 0 && !buildsLoading ? (
+            buildsFailed && builds.length === 0 ? (
+              <div className="account-empty" role="alert">
+                <p>{t('explore_load_error')}</p>
+                <button type="button" className="account-button" onClick={() => loadBuilds(profile.id, 0, true, buildSort)}>{t('explore_retry')}</button>
+              </div>
+            ) : builds.length === 0 && !buildsLoading ? (
               <div className="account-empty"><p>{t('profile_no_builds')}</p></div>
             ) : (
               <>
@@ -306,7 +377,7 @@ export function UserProfilePage() {
                 </div>
                 {builds.length < total && (
                   <button type="button" className="profile-more" disabled={buildsLoading}
-                    onClick={() => { const next = page + 1; setPage(next); loadBuilds(profile.id, next, false) }}>
+                    onClick={() => { const next = page + 1; setPage(next); loadBuilds(profile.id, next, false, buildSort) }}>
                     {t(buildsLoading ? 'auth_loading' : 'explore_load_more')}
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>

@@ -1,0 +1,2 @@
+.cosmetic-countdown { display: flex; align-items: center; gap: 6px; margin-block: 6px; color: var(--text); font-size: 13px; font-weight: 600; }
+.cosmetic-countdown.is-urgent { color: var(--accent); }

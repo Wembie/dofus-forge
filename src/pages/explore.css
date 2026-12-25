@@ -35,7 +35,13 @@
   margin: 0;
   max-width: 650px;
 }
-.explore-heading > a {
+.explore-heading-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.explore-heading-links > a {
   color: var(--text);
   text-decoration: none;
   display: flex;
@@ -48,7 +54,7 @@
   font-size: 13px;
   flex-shrink: 0;
 }
-.explore-heading > a:hover {
+.explore-heading-links > a:hover {
   background: var(--hover);
 }
 .explore-community {
@@ -542,7 +548,7 @@
   .explore-heading p:not(.account-eyebrow) {
     font-size: 14px;
   }
-  .explore-heading > a {
+  .explore-heading-links > a {
     border: 0;
     padding: 0;
     min-height: 40px;

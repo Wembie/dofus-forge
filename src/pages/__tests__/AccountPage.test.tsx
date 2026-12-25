@@ -38,6 +38,13 @@ const page = (appearance = true) => {
 const pickClass = (value: string) => fireEvent.change(screen.getByLabelText('appearance_class'), { target: { value } })
 const searchBanners = (value: string) => fireEvent.change(screen.getByPlaceholderText('account_banner_search'), { target: { value } })
 
+// Renders every portrait/item card in jsdom: about 1-2 s alone, but over 40 s
+// when the whole suite runs in parallel on a loaded machine (seen with the repo
+// folder syncing), past the global 20 s limit.
+vi.setConfig({ testTimeout: 60_000 })
+// waitFor's default 1 s is too short under the same load.
+const SLOW = { timeout: 10_000 }
+
 describe('AccountPage', () => {
   it('preserves an unsaved biography when cosmetic ownership refreshes', () => {
     page(false)
@@ -56,7 +63,7 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     expect(updateProfile).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ frame_mode: 'custom', cosmetic_frame_id: 'frame_nowel_2026' }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ frame_mode: 'custom', cosmetic_frame_id: 'frame_nowel_2026' }), SLOW)
   })
   it.each(['bonta', 'moon', 'osavora', 'gisgoul', 'kontatras-castle', 'obscure-dimension'])('inspects %s without selecting it, then saves the explicit choice', async location => {
     page()
@@ -69,15 +76,15 @@ describe('AccountPage', () => {
     expect((screen.getByRole('button', { name: /account_save/ }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_back' }))
     const returned = () => screen.getAllByRole('button', { name: 'account_banner_view' }).find(button => button.querySelector('img')?.getAttribute('src') === `/banners/locations/v1/${location}.webp`)!
-    await waitFor(() => expect(document.activeElement).toBe(returned()))
+    await waitFor(() => expect(document.activeElement).toBe(returned()), SLOW)
     fireEvent.click(returned())
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_use' }))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), SLOW)
     expect(document.querySelector('.appearance-summary-cover > img')?.getAttribute('src')).toBe(`/banners/locations/v1/${location}.webp`)
     expect(updateProfile).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ banner_url: `/banners/locations/v1/${location}.webp` }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ banner_url: `/banners/locations/v1/${location}.webp` }), SLOW)
   })
 
   it('discards an unsaved banner and can remove a previously saved one', async () => {
@@ -93,7 +100,7 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_remove' }))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ banner_url: null }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ banner_url: null }), SLOW)
   })
 
   it('keeps the selected banner after a failed save for retry', async () => {
@@ -105,10 +112,10 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     const save = screen.getByRole('button', { name: /account_save/ })
     fireEvent.click(save)
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('account_save_error'))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('account_save_error'), SLOW)
     expect(document.querySelector('.appearance-summary-cover > img')?.getAttribute('src')).toBe('/banners/locations/v1/frigost.webp')
     fireEvent.click(save)
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(2), SLOW)
   })
 
   it('marks unsaved changes, discards them, and saves only what changed', async () => {
@@ -122,7 +129,7 @@ describe('AccountPage', () => {
     expect((screen.getByLabelText('auth_bio') as HTMLTextAreaElement).value).toBe('')
     fireEvent.change(screen.getByLabelText('auth_bio'), { target: { value: 'Pyro' } })
     fireEvent.click(save)
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: 'Pyro' }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: 'Pyro' }), SLOW)
     expect(updateUsername).not.toHaveBeenCalled()
   })
   it('keeps public identity separate and saves appearance without publishing an unsaved biography', async () => {
@@ -136,11 +143,11 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByDisplayValue('/avatars/classes/v1/iop-f.webp'))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/iop-f.webp' }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/iop-f.webp' }), SLOW)
     fireEvent.click(screen.getByRole('button', { name: /^account_tab_profile/ }))
     expect((screen.getByLabelText('auth_bio') as HTMLTextAreaElement).value).toBe('Mi biografía pendiente')
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: 'Mi biografía pendiente' }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'Brasa', bio: 'Mi biografía pendiente' }), SLOW)
   })
 
   it('asks before signing out', () => {
@@ -169,10 +176,10 @@ describe('AccountPage', () => {
     expect(updateProfile).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'account_discard' }))
     expect(document.querySelector('.appearance-avatar-trigger img')).toBeNull()
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), SLOW)
     choose()
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: url }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: url }), SLOW)
   })
 
   it('keeps the chosen avatar after a network failure so it can be retried', async () => {
@@ -185,11 +192,11 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     const save = screen.getByRole('button', { name: /account_save/ }) as HTMLButtonElement
     fireEvent.click(save)
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('account_save_error'))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('account_save_error'), SLOW)
     expect(save.disabled).toBe(false)
     expect(document.querySelector('.appearance-avatar-trigger img')?.getAttribute('src')).toBe(url)
     fireEvent.click(save)
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(2), SLOW)
   })
 
   it('can replace a saved class portrait with the initial avatar', async () => {
@@ -199,7 +206,7 @@ describe('AccountPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'account_avatar_default' }))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: null }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: null }), SLOW)
   })
 
   it('opens the full illustration without choosing it and restores focus when returning', async () => {
@@ -217,7 +224,7 @@ describe('AccountPage', () => {
     await waitFor(() => {
       const returnedCard = screen.getByDisplayValue('/avatars/classes/v1/iop-f.webp').closest('article')!
       expect(document.activeElement).toBe(within(returnedCard).getByRole('button'))
-    })
+    }, SLOW)
     expect((screen.getByDisplayValue('/avatars/classes/v1/iop-f.webp') as HTMLInputElement).checked).toBe(false)
   })
 
@@ -231,9 +238,9 @@ describe('AccountPage', () => {
     expect(document.querySelector('.appearance-avatar-trigger img')?.getAttribute('src')).toBe('/avatars/classes/v1/iop-f.webp')
     expect(document.querySelector('.account-identity img')).toBeNull()
     expect(updateProfile).not.toHaveBeenCalled()
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), SLOW)
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/iop-f.webp' }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/iop-f.webp' }), SLOW)
   })
 
   it.each([2, 3, 4, 5, 6, 7, 12, 13, 14])('inspects and saves face %s without changing the old avatar on preview', async headSlot => {
@@ -248,9 +255,9 @@ describe('AccountPage', () => {
     expect(updateProfile).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'account_avatar_use' }))
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), SLOW)
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: `/avatars/classes/v1/iop-look-${headSlot}-f.webp` }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: `/avatars/classes/v1/iop-look-${headSlot}-f.webp` }), SLOW)
   })
 
   it('finds localized class names without accents and explains an empty search', () => {
@@ -283,15 +290,15 @@ describe('AccountPage', () => {
     expect(document.querySelector('.appearance-avatar-trigger img')).toBeNull()
     expect((screen.getByRole('button', { name: /account_save/ }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'report_cancel' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), SLOW)
     expect(updateProfile).not.toHaveBeenCalled()
     chooseCombination()
     fireEvent.click(screen.getByRole('button', { name: 'appearance_apply' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), SLOW)
     expect(document.querySelector('.appearance-avatar-trigger img')?.getAttribute('src')).toBe('/avatars/classes/v1/pandawa-look-5-m.webp')
     expect(updateProfile).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/pandawa-look-5-m.webp', banner_url: '/banners/locations/v1/grobe.webp' }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ avatar_url: '/avatars/classes/v1/pandawa-look-5-m.webp', banner_url: '/banners/locations/v1/grobe.webp' }), SLOW)
   })
 
   it('combines class, gender, face and new filters and retains them across keyboard tab navigation', () => {

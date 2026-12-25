@@ -107,7 +107,8 @@ function cardRow({ e, a, s, r, ...row }: CardRow): BuildRow {
 const cardRows = (rows: unknown[]): BuildRow[] => (rows as CardRow[]).map(cardRow)
 
 const SORT_COLUMN: Record<ExploreSort, string> = {
-  rating: 'avg_rating',
+  // Bayesian average (generated column): one 5-star vote no longer beats dozens of 4.9s.
+  rating: 'rating_score',
   likes:  'like_count',
   recent: 'created_at',
   views:  'view_count',
@@ -128,10 +129,11 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
       .select(opts.tagId ? `${columns}, filter_tag:build_tags!inner(tag_id)` : columns, opts.page === 0 ? { count: 'exact' } : undefined)
       .eq('visibility', 'public')
       .order(SORT_COLUMN[opts.sort], { ascending: false })
-      // Tie-breaker: most builds share like/view/rating counts (often 0), and
-      // offset pages over an unstable order repeat or skip builds on "Load more".
-      .order('id', { ascending: true })
-      .range(from, to)
+    // Equal rating scores: the build more players rated comes first.
+    if (opts.sort === 'rating') query = query.order('rating_count', { ascending: false })
+    // Tie-breaker: most builds share like/view/rating counts (often 0), and
+    // offset pages over an unstable order repeat or skip builds on "Load more".
+    query = query.order('id', { ascending: true }).range(from, to)
     if (opts.tagId) query = query.eq('filter_tag.tag_id', opts.tagId)
     if (opts.classSlug) query = query.eq('class_slug', opts.classSlug)
     if (opts.userId) query = query.eq('user_id', opts.userId)
@@ -172,8 +174,12 @@ export const fetchBuildById = guard(async function fetchBuildById(id: string) {
     .select(columns)
     .eq('id', id)
     .setHeader(BUILD_LINK_HEADER, id)
-    .single())
-  if (error) return { data: null, error: error.message }
+    .maybeSingle())
+  // A missing, private or malformed id (22P02: not a uuid) is "not found"
+  // (data and error both null); any other error is a failed request the page
+  // can offer to retry.
+  if (error) return { data: null, error: error.code === '22P02' ? null : error.message }
+  if (!data) return { data: null, error: null }
   return { data: safeRow(data as unknown as BuildDetailRow), error: null }
 }, error => ({ data: null, error }))
 
@@ -867,6 +873,9 @@ export const fetchUserPublicStats = guard(async function fetchUserPublicStats(us
 export type ProfileSummary = {
   stats:        { buildCount: number; likeCount: number }
   commentCount: number
+  /** Views of the public builds and distinct remixes others made of them; null until the server returns them. */
+  viewCount:    number | null
+  remixCount:   number | null
   /** Raw get_public_custom_ranks rows; parse each with parsePublicCustomRank. All active admin ranks, shown together. */
   ranks:        unknown[]
   /** Permanent high-water marks (M188) — frame/badge tier is a pure function of these, see milestones.ts. */
@@ -891,6 +900,7 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
   if (!error && data) {
     const s = data as {
       ranks?: unknown[]; build_count?: number; like_count?: number; comment_count?: number
+      view_count?: number; remix_count?: number
       login_streak_best?: number
       exclusive_avatar_slug?: string | null; exclusive_banner_slug?: string | null
       frame_mode?: string; cosmetic_frame_id?: string | null
@@ -898,6 +908,8 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
     return {
       stats: { buildCount: Number(s.build_count ?? 0), likeCount: Number(s.like_count ?? 0) },
       commentCount: Number(s.comment_count ?? 0),
+      viewCount: s.view_count == null ? null : Number(s.view_count),
+      remixCount: s.remix_count == null ? null : Number(s.remix_count),
       ranks: s.ranks ?? [],
       loginStreakBest: Number(s.login_streak_best ?? 0),
       exclusiveAvatarSlug: s.exclusive_avatar_slug ?? null,
@@ -908,8 +920,8 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
     }
   }
   const [stats, comments] = await Promise.all([fetchUserPublicStats(userId), fetchPublicCommentCount(userId)])
-  return { stats: { buildCount: stats.buildCount, likeCount: stats.likeCount }, commentCount: comments.count, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }
-}, () => ({ stats: { buildCount: 0, likeCount: 0 }, commentCount: 0, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }))
+  return { stats: { buildCount: stats.buildCount, likeCount: stats.likeCount }, commentCount: comments.count, viewCount: null, remixCount: null, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }
+}, () => ({ stats: { buildCount: 0, likeCount: 0 }, commentCount: 0, viewCount: null, remixCount: null, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }))
 
 /**
  * Comments this user has posted, scoped to comments on PUBLIC builds only

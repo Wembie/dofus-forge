@@ -14,7 +14,15 @@ interface HistoryState {
   undo:   () => void
   redo:   () => void
   clear:  () => void
+  /** Clears the history before a build reset but keeps the reset build so a
+   * single undo brings it back (with its published link or remix origin).
+   * The backup is dropped as soon as a new build starts being edited. */
+  clearForReset: (state: BuildState) => void
 }
+
+// The build wiped by the last reset, if undo can still restore it.
+type ResetBackup = { encoded: string; linkedBuildId: string | null; forkOf: string | null }
+let resetBackup: ResetBackup | null = null
 
 // Undo/redo apply a snapshot to the build store, which notifies the history
 // tracker like any other change. `applying` keeps that change from being
@@ -34,9 +42,9 @@ export function trackBuildChange(state: BuildState) {
 
 // Undoing an edit must not unlink the build from its published row (or its
 // remix origin): those aren't part of the snapshot, so carry them over.
-function applyFromHistory(snap: BuildSnapshot) {
+function applyFromHistory(snap: BuildSnapshot, links?: Pick<ResetBackup, 'linkedBuildId' | 'forkOf'>) {
   const store = useBuildStore.getState()
-  const { linkedBuildId, forkOf } = store
+  const { linkedBuildId, forkOf } = links ?? store
   applying = true
   try {
     store.applySnapshot(snap)
@@ -57,6 +65,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
 
   push: (state) => {
     if (!state.selectedClass) return
+    resetBackup = null
     const encoded = encodeBuild(state)
     set(s => {
       const past = [...s.past, encoded].slice(-MAX_HISTORY)
@@ -66,7 +75,15 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
 
   undo: () => {
     const { past, future } = get()
-    if (past.length < 2) return
+    if (past.length < 2) {
+      const backup = resetBackup
+      const snap = backup && decodeBuild(backup.encoded)
+      if (!backup || !snap) return
+      resetBackup = null
+      applyFromHistory(snap, backup)
+      set({ past: [backup.encoded], future: [], canUndo: false, canRedo: false })
+      return
+    }
 
     const current = past[past.length - 1]
     const prev    = past[past.length - 2]
@@ -101,6 +118,14 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
 
   clear: () => {
     lastEncoded = ''
+    resetBackup = null
     set({ past: [], future: [], canUndo: false, canRedo: false })
+  },
+
+  clearForReset: (state) => {
+    get().clear()
+    if (!state.selectedClass) return
+    resetBackup = { encoded: encodeBuild(state), linkedBuildId: state.linkedBuildId, forkOf: state.forkOf }
+    set({ canUndo: true })
   },
 }))

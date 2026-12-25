@@ -45,3 +45,45 @@ export async function searchCosmeticUsers(query: string): Promise<CosmeticUserOp
   if (error) throw new Error('COSMETIC_USERS_UNAVAILABLE')
   return data ?? []
 }
+
+export type EventReportList = 'claimed' | 'pending'
+export type EventReportRow = { username: string; at: string | null; choices: Record<string, string> }
+export type EventReport = {
+  eligible: number; claimed: number; pending: number; firstClaim: string | null; lastClaim: string | null
+  choices: { group: string; option: string; count: number }[]
+  days: { day: string; count: number }[]
+  list: EventReportList; rowTotal: number; rows: EventReportRow[]
+}
+export const EVENT_REPORT_PAGE_SIZE = 50
+
+const count = (value: unknown) => (typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0)
+const isoOrNull = (value: unknown) => (typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null)
+const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
+
+/** Validates admin_cosmetic_event_report; anything malformed is dropped, never shown as a real figure. */
+export function parseEventReport(data: unknown): EventReport {
+  const raw = isRecord(data) ? data : {}
+  const list: EventReportList = raw.list === 'pending' ? 'pending' : 'claimed'
+  const rows = (Array.isArray(raw.rows) ? raw.rows : []).filter(isRecord).filter(r => typeof r.username === 'string' && r.username)
+  return {
+    eligible: count(raw.eligible), claimed: count(raw.claimed), pending: count(raw.pending),
+    firstClaim: isoOrNull(raw.first_claim), lastClaim: isoOrNull(raw.last_claim),
+    choices: (Array.isArray(raw.choices) ? raw.choices : []).filter(isRecord)
+      .filter(c => typeof c.group === 'string' && typeof c.option === 'string')
+      .map(c => ({ group: String(c.group), option: String(c.option), count: count(c.count) })),
+    days: (Array.isArray(raw.days) ? raw.days : []).filter(isRecord).filter(d => isoOrNull(d.day))
+      .map(d => ({ day: String(d.day), count: count(d.count) })),
+    list, rowTotal: count(raw.row_total),
+    rows: rows.map(r => ({
+      username: String(r.username),
+      at: isoOrNull(list === 'pending' ? r.joined : r.claimed_at),
+      choices: isRecord(r.choices) ? Object.fromEntries(Object.entries(r.choices).filter(([, v]) => typeof v === 'string')) as Record<string, string> : {},
+    })),
+  }
+}
+
+export async function fetchEventReport(slug: string, list: EventReportList, page: number, query: string): Promise<EventReport> {
+  const { data, error } = await (await getSupabase()).rpc('admin_cosmetic_event_report', { p_slug: slug, p_list: list, p_page: page, p_query: query || null })
+  if (error) throw new Error('COSMETIC_REPORT_UNAVAILABLE')
+  return parseEventReport(data)
+}

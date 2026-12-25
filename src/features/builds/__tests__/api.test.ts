@@ -110,6 +110,17 @@ describe('card lists fetch only the equipment of each snapshot', () => {
     expect(select).toMatch(/updated_at/)
     expect(data?.snapshot.a[0]).toBe(1)
   })
+
+  it('tells a missing build apart from a failed request', async () => {
+    mock.on('builds', { data: null })
+    expect(await fetchBuildById('b1')).toEqual({ data: null, error: null })
+    expect(mock.callsTo('builds')[0].ops.some(([op]) => op === 'maybeSingle')).toBe(true)
+  })
+
+  it('treats a malformed id as missing', async () => {
+    mock.on('builds', { error: { code: '22P02', message: 'invalid input syntax for type uuid' } })
+    expect(await fetchBuildById('not-a-uuid')).toEqual({ data: null, error: null })
+  })
 })
 
 describe('build history', () => {
@@ -221,7 +232,7 @@ describe('build game versions', () => {
   const versions = { game_version: '3.8.0.0', created_game_version: '3.7.12.12' }
 
   it('keeps origin and saved versions on list and detail rows without extra requests', async () => {
-    mock.on('builds', call => ({ data: call.ops.some(([op]) => op === 'single')
+    mock.on('builds', call => ({ data: call.ops.some(([op]) => op === 'maybeSingle')
       ? { id: 'b1', snapshot: snap(), ...versions }
       : [{ id: 'b1', class_slug: 'iop', level: 200, e: [], ...versions }] }))
     expect((await fetchPublicBuilds({ sort: 'recent', page: 0 })).data[0]).toMatchObject(versions)
@@ -317,11 +328,23 @@ describe('round trips saved on the detail and profile pages', () => {
       error: null,
     } as never)
     await expect(fetchProfileSummary('u1')).resolves.toEqual({
-      stats: { buildCount: 2, likeCount: 5 }, commentCount: 1, ranks: [{ rank_name: 'x' }],
+      stats: { buildCount: 2, likeCount: 5 }, commentCount: 1, viewCount: null, remixCount: null, ranks: [{ rank_name: 'x' }],
       loginStreakBest: 45, exclusiveAvatarSlug: 'kerubim', exclusiveBannerSlug: null, frameMode: 'auto', frameCosmeticId: null, combined: true,
     })
     mock.client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'not found' } } as never)
-    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ combined: false, ranks: [], loginStreakBest: 0 })
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ combined: false, ranks: [], loginStreakBest: 0, viewCount: null, remixCount: null })
+  })
+
+  it('reads the views and remixes a profile received', async () => {
+    mock.client.rpc.mockResolvedValueOnce({
+      data: { build_count: 2, like_count: 5, comment_count: 1, view_count: 1530, remix_count: 4 },
+      error: null,
+    } as never)
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ viewCount: 1530, remixCount: 4, combined: true })
+    mock.client.rpc.mockResolvedValueOnce({ data: { build_count: 0, view_count: 0, remix_count: 0 }, error: null } as never)
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ viewCount: 0, remixCount: 0 })
+    mock.client.rpc.mockRejectedValueOnce(new Error('offline') as never)
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ viewCount: null, remixCount: null, combined: false, commentCount: 0 })
   })
 
   it('reuses the community stats for 5 minutes', async () => {
@@ -415,6 +438,17 @@ describe('fetchPublicBuilds ordering', () => {
     await fetchPublicBuilds({ sort: 'views', page: 1 })
     const orders = mock.callsTo('builds')[0].ops.filter(([op]) => op === 'order').map(([, args]) => args[0])
     expect(orders).toEqual(['view_count', 'id'])
+  })
+
+  it('top rated uses the vote-weighted score, then the number of ratings', async () => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'rating', page: 0 })
+    const orders = mock.callsTo('builds')[0].ops.filter(([op]) => op === 'order').map(([, args]) => args)
+    expect(orders).toEqual([
+      ['rating_score', { ascending: false }],
+      ['rating_count', { ascending: false }],
+      ['id', { ascending: true }],
+    ])
   })
 })
 

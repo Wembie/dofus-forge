@@ -1,12 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import '@/test/i18n.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import { DropModal } from './DropModal.tsx'
 import type { CosmeticEvent } from './api.ts'
 import { useCosmeticsStore } from './store.ts'
+// The claim resolves through the store and the modal's transitions; on a
+// loaded machine (the full suite in parallel) that takes longer than the
+// default 1 s, as with the other heavy jsdom suites.
+vi.setConfig({ testTimeout: 60_000 })
+const SLOW = { timeout: 10_000 }
 const claim = vi.hoisted(() => vi.fn())
 vi.mock('./api.ts', async original => ({ ...await original<typeof import('./api.ts')>(), claimCosmeticEvent: claim }))
 const event: CosmeticEvent = {
@@ -41,16 +46,27 @@ describe('event choices', () => {
     expect((screen.getByRole('button', { name: 'cosmetic_claim' }) as HTMLButtonElement).disabled).toBe(true)
     selectMixed()
     fireEvent.click(screen.getByRole('button', { name: 'cosmetic_claim' }))
-    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('cosmetic_claim_success'))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('cosmetic_claim_success'), SLOW)
     expect(claim).toHaveBeenCalledExactlyOnceWith('christmas_2026', mixed)
     expect(screen.queryAllByRole('radio')).toHaveLength(2)
     expect(screen.getAllByRole('radio').every(r => r.matches(':disabled'))).toBe(true)
+  })
+  it('after claiming, takes you to the Appearance section with the received portrait open', async () => {
+    claim.mockResolvedValue({ error: null, choices: mixed })
+    const onClose = vi.fn()
+    const Where = () => { const l = useLocation(); return <p data-testid="where">{l.pathname + l.search + l.hash}</p> }
+    render(<MemoryRouter initialEntries={['/events']}><Routes><Route path="*" element={<><DropModal event={event} onClose={onClose} /><Where /></>} /></Routes></MemoryRouter>)
+    selectMixed()
+    fireEvent.click(screen.getByRole('button', { name: 'cosmetic_claim' }))
+    fireEvent.click(await screen.findByRole('button', { name: /cosmetic_customize/ }, SLOW))
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(screen.getByTestId('where').textContent).toBe('/es/account?cosmetic=evangelyne_nowel_2026#appearance')
   })
   it('uses the server receipt if another tab already claimed different choices', async () => {
     const saved = { avatar: 'kerubim_nowel_2026_avatar', banner: 'evangelyne_nowel_2026_banner' }
     claim.mockResolvedValue({ error: null, alreadyClaimed: true, choices: saved })
     show(); selectMixed(); fireEvent.click(screen.getByRole('button', { name: 'cosmetic_claim' }))
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy(), SLOW)
     expect((screen.getAllByRole('radio') as HTMLInputElement[]).map(r => r.value)).toEqual([saved.avatar, saved.banner])
   })
   it('does not offer a claim outside the event window', () => {
@@ -70,14 +86,14 @@ describe('event choices', () => {
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(document.querySelector('.cosmetic-art-view img')?.getAttribute('src')).toBe('/avatars/exclusive/v1/evangelyne-nowel-2026.webp')
     fireEvent.click(screen.getByRole('button', { name: 'cosmetic_art_back' }))
-    await waitFor(() => expect(document.activeElement).toBe(document.querySelector('img[src="/avatars/exclusive/v1/evangelyne-nowel-2026.webp"]')!.closest('button')))
+    await waitFor(() => expect(document.activeElement).toBe(document.querySelector('img[src="/avatars/exclusive/v1/evangelyne-nowel-2026.webp"]')!.closest('button')), SLOW)
     expect(screen.getAllByRole('radio').some(input => (input as HTMLInputElement).checked)).toBe(false)
     expect(claim).not.toHaveBeenCalled()
     selectMixed()
     fireEvent.click(document.querySelector('img[src="/banners/exclusive/v1/kerubim-nowel-2026.webp"]')!.closest('button')!)
     expect(document.querySelector('.cosmetic-art-view img')?.getAttribute('width')).toBe('1920')
     fireEvent.keyDown(document, { key: 'Escape' })
-    await waitFor(() => expect(document.querySelector('.cosmetic-art-view')).toBeNull())
+    await waitFor(() => expect(document.querySelector('.cosmetic-art-view')).toBeNull(), SLOW)
     expect((screen.getAllByRole('radio') as HTMLInputElement[]).filter(input => input.checked).map(input => input.value)).toEqual([mixed.avatar, mixed.banner])
   })
 })

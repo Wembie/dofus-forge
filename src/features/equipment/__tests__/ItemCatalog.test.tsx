@@ -39,6 +39,11 @@ afterEach(() => {
 
 const cardCount = () => screen.queryAllByText(/^Item \d+$/).length
 
+// Renders every portrait/item card in jsdom: about 1-2 s alone, but over 40 s
+// when the whole suite runs in parallel on a loaded machine (seen with the repo
+// folder syncing), past the global 20 s limit.
+vi.setConfig({ testTimeout: 60_000 })
+
 describe('ItemCatalog', () => {
   it('Escape closes only the set modal both while loading and after it opens', async () => {
     const onClose = vi.fn()
@@ -57,10 +62,11 @@ describe('ItemCatalog', () => {
     onClose.mockClear()
     act(() => { useDataStore.setState({ sets: [{ ...SET, items: [1, 2], bonuses: { 2: [] } }] }) })
     fireEvent.click(screen.getByRole('button', { name: /Test Set/ }))
-    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(2))
+    // The set modal is lazy-loaded; its first import can outlast waitFor's 1 s default under load.
+    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(2), { timeout: 15_000 })
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).not.toHaveBeenCalled()
-    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1))
+    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1), { timeout: 15_000 })
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)
   })

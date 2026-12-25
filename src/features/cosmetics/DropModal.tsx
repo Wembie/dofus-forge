@@ -7,10 +7,14 @@ import { useAuthStore } from '@/store/authStore.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { StreakFrame } from '@/features/profile/StreakFrame.tsx'
+import { EventCountdown } from './EventCountdown.tsx'
 import { claimCosmeticEvent, eventAwardedItems, eventDescription, eventGroups, eventTitle, formatEventDates, type CosmeticChoices, type CosmeticEvent, type CosmeticEventItem } from './api.ts'
 import { BundleChoices } from './BundleChoices.tsx'
 import { localizedText } from './assets.ts'
 import { COSMETICS_CHANGED, useCosmeticsStore } from './store.ts'
+
+// The profile's Appearance section, with the received portrait already open when there is one.
+const appearanceLink = (prefix: string, slug?: string | null) => `/${prefix}account${slug ? `?cosmetic=${encodeURIComponent(slug)}` : ''}#appearance`
 
 export function DropModal({ event, onClose, preview = false }: { event: CosmeticEvent; onClose: () => void; preview?: boolean }) {
   const { t, i18n } = useTranslation(), navigate = useNavigate(), id = useId()
@@ -94,12 +98,13 @@ export function DropModal({ event, onClose, preview = false }: { event: Cosmetic
         {isClaimed && <Check size={18} aria-hidden="true" />}
       </div>)}</section>)}
       <p className="cosmetic-drop-window">{event.endsAt ? t('cosmetic_drop_window', dates) : t('cosmetic_drop_permanent')}</p>
+      {!isClaimed && <EventCountdown event={event} />}
       {groups.length > 0 && <p className="cosmetic-drop-note">{t(isClaimed ? 'cosmetic_choice_saved' : 'cosmetic_event_choice_rule')}</p>}
       <p className="cosmetic-drop-note">{t('cosmetic_permanent_hint')}</p>
       {bundleGroups.length > 0 && !isClaimed && <p className="cosmetic-bundle-rule">{t('cosmetic_bundle_once')}</p>}
       {confirming && !isClaimed && <div className="cosmetic-bundle-confirm" role="status"><strong>{bundleGroups.map(group => localizedText(group.bundles?.find(bundle => bundle.slug === chosen[group.slug])?.title, i18n.language)).filter(Boolean).join(' · ')}</strong><p>{t('cosmetic_bundle_confirm_hint')}</p><button type="button" className="account-button" disabled={busy} onClick={() => setConfirming(false)}>{t('cosmetic_bundle_keep_browsing')}</button></div>}
       {error && <p role="alert" className="cosmetic-drop-error">{t(error)}</p>}
-      {preview ? <p className="cosmetic-drop-state">{t('cosmetic_admin_preview_hint')}</p> : isClaimed ? <div className="cosmetic-drop-success" role="status"><p><Check size={17} aria-hidden="true" />{t('cosmetic_claim_success')}</p><button type="button" className="site-primary" onClick={() => { onClose(); navigate(`/${langPathPrefix(i18n.language)}events?view=owned`) }}>{t('cosmetic_open_collection')}<ArrowRight size={16} aria-hidden="true" /></button></div>
+      {preview ? <p className="cosmetic-drop-state">{t('cosmetic_admin_preview_hint')}</p> : isClaimed ? <div className="cosmetic-drop-success" role="status"><p><Check size={17} aria-hidden="true" />{t('cosmetic_claim_success')}</p><button type="button" className="site-primary" onClick={() => { onClose(); navigate(appearanceLink(langPathPrefix(i18n.language), portrait?.appearanceSlug)) }}>{t('cosmetic_customize')}<ArrowRight size={16} aria-hidden="true" /></button></div>
         : bundleSection === 'standby' ? null : event.state === 'active' ? <button type="button" className="site-primary cosmetic-claim" disabled={busy || !!userId && !ready} onClick={userId ? () => { if (bundleGroups.length > 0 && !confirming) setConfirming(true); else void claim() } : () => { onClose(); requestAnimationFrame(requestSignIn) }}>{t(busy ? 'cosmetic_claiming' : userId ? bundleGroups.length > 0 ? confirming ? 'cosmetic_bundle_confirm' : 'cosmetic_bundle_claim' : 'cosmetic_claim' : 'cosmetic_signin_claim')}<Gift size={17} aria-hidden="true" /></button>
           : <p className="cosmetic-drop-state">{t(event.state === 'scheduled' ? 'cosmetic_scheduled' : 'cosmetic_ended')}</p>}
     </div>}
