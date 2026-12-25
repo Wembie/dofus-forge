@@ -641,7 +641,9 @@ Pedido del usuario (2026-12-25): una página de usuarios con podio semanal para 
 - [x] **Navegación** — Comunidad al lado de Explorar en el menú, el menú móvil, el footer y la paleta; Explorar y Comunidad se enlazan entre sí.
 - [x] **Aplicar `20261225010000_community_week.sql` en Supabase** — validada en Supabase local (schema completo + reaplicación + 387 pgTAP) y aplicada al servicio alojado el 2026-12-25.
 - [x] **Directorio de jugadores** — pestaña «Jugadores» (`src/features/community/PlayerDirectory.tsx`): todos los jugadores en tarjetas con builds públicas, me gusta recibidos, racha actual y mes de registro; orden por builds, racha, más nuevos o A-Z; 24 por página con «Cargar más» (`list_community_profiles`, sin estado guardado). Si algún día hay decenas de miles de jugadores, cachear las primeras páginas como el podio.
+- [x] **Estadísticas del perfil** — el perfil público suma vistas recibidas y remixes recibidos (uno por persona y build pública, sin contar los propios) a `get_public_profile_summary`. En tu propio perfil, la tarjeta «Tus builds» (`OwnerBuildBreakdown`) muestra total, públicas, no listadas, privadas y el cupo, desde `get_my_build_breakdown()` (solo la cuenta dueña; las visitas nunca ven builds ocultas). `20261225030000_profile_stats.sql`, pgTAP `profile_stats.test.sql`.
 - [ ] **Aplicar `20261225020000_community_players.sql` en Supabase** — una calificación vale 1 punto y el directorio de jugadores. Validada en Supabase local (393 pgTAP). Aplicar antes de publicar dev → main.
+- [ ] **Aplicar `20261225030000_profile_stats.sql` en Supabase** — vistas y remixes del perfil público y la tarjeta «Tus builds»; sin aplicarla el perfil oculta esas cifras y la tarjeta.
 - [ ] **Ganadores de la semana pasada** (idea) — guardar el top 3 al cerrar cada semana (una fila por semana) y mostrarlo arriba del podio.
 
 ### UI / Polish

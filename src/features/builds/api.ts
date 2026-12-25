@@ -871,6 +871,9 @@ export const fetchUserPublicStats = guard(async function fetchUserPublicStats(us
 export type ProfileSummary = {
   stats:        { buildCount: number; likeCount: number }
   commentCount: number
+  /** Views of the public builds and distinct remixes others made of them; null until the server returns them. */
+  viewCount:    number | null
+  remixCount:   number | null
   /** Raw get_public_custom_ranks rows; parse each with parsePublicCustomRank. All active admin ranks, shown together. */
   ranks:        unknown[]
   /** Permanent high-water marks (M188) — frame/badge tier is a pure function of these, see milestones.ts. */
@@ -895,6 +898,7 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
   if (!error && data) {
     const s = data as {
       ranks?: unknown[]; build_count?: number; like_count?: number; comment_count?: number
+      view_count?: number; remix_count?: number
       login_streak_best?: number
       exclusive_avatar_slug?: string | null; exclusive_banner_slug?: string | null
       frame_mode?: string; cosmetic_frame_id?: string | null
@@ -902,6 +906,8 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
     return {
       stats: { buildCount: Number(s.build_count ?? 0), likeCount: Number(s.like_count ?? 0) },
       commentCount: Number(s.comment_count ?? 0),
+      viewCount: s.view_count == null ? null : Number(s.view_count),
+      remixCount: s.remix_count == null ? null : Number(s.remix_count),
       ranks: s.ranks ?? [],
       loginStreakBest: Number(s.login_streak_best ?? 0),
       exclusiveAvatarSlug: s.exclusive_avatar_slug ?? null,
@@ -912,7 +918,7 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
     }
   }
   const [stats, comments] = await Promise.all([fetchUserPublicStats(userId), fetchPublicCommentCount(userId)])
-  return { stats: { buildCount: stats.buildCount, likeCount: stats.likeCount }, commentCount: comments.count, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }
+  return { stats: { buildCount: stats.buildCount, likeCount: stats.likeCount }, commentCount: comments.count, viewCount: null, remixCount: null, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }
 }, () => ({ stats: { buildCount: 0, likeCount: 0 }, commentCount: 0, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }))
 
 /**

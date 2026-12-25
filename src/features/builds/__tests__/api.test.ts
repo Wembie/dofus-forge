@@ -328,11 +328,21 @@ describe('round trips saved on the detail and profile pages', () => {
       error: null,
     } as never)
     await expect(fetchProfileSummary('u1')).resolves.toEqual({
-      stats: { buildCount: 2, likeCount: 5 }, commentCount: 1, ranks: [{ rank_name: 'x' }],
+      stats: { buildCount: 2, likeCount: 5 }, commentCount: 1, viewCount: null, remixCount: null, ranks: [{ rank_name: 'x' }],
       loginStreakBest: 45, exclusiveAvatarSlug: 'kerubim', exclusiveBannerSlug: null, frameMode: 'auto', frameCosmeticId: null, combined: true,
     })
     mock.client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'not found' } } as never)
-    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ combined: false, ranks: [], loginStreakBest: 0 })
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ combined: false, ranks: [], loginStreakBest: 0, viewCount: null, remixCount: null })
+  })
+
+  it('reads the views and remixes a profile received', async () => {
+    mock.client.rpc.mockResolvedValueOnce({
+      data: { build_count: 2, like_count: 5, comment_count: 1, view_count: 1530, remix_count: 4 },
+      error: null,
+    } as never)
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ viewCount: 1530, remixCount: 4, combined: true })
+    mock.client.rpc.mockResolvedValueOnce({ data: { build_count: 0, view_count: 0, remix_count: 0 }, error: null } as never)
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ viewCount: 0, remixCount: 0 })
   })
 
   it('reuses the community stats for 5 minutes', async () => {

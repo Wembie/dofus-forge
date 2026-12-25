@@ -19,6 +19,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Your streak panel now says at what time, in your own time zone, the streak day changes.",
     "When a build, profile, collection or library list fails to load (a connection problem, for example), the page now says so and offers Try again, instead of claiming it doesn't exist or is empty. A comment that fails to post shows an error and keeps your text, and opening or restoring a version that fails now tells you.",
     "New Community page: see who the community followed this week on a podium, check the longest active streaks, browse every player as a card (public builds, likes received and streak; sorted by builds, streak, newest or name) and find anyone by name. Your public builds earn points when other players view (1), comment (2), like (3), rate (1) or remix them (5), plus 1 for each day you visit that week, up to 7. Your own actions never count, and the week restarts every Monday at 00:00 UTC. You'll find it next to Explore in the menu, and Explore and Community now link to each other.",
+    "Player profiles now show the views and remixes their public builds received. On your own profile, a card only you can see counts all your builds (public, unlisted and private) and how many of your build slots you are using.",
   ] },
   { version: '0.4.65', date: '2026-12-23', notes: [
     "Heals you add to the Forger now start at a minimum of 50 instead of 75.",

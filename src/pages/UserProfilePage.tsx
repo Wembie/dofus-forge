@@ -21,6 +21,7 @@ import { fetchPublicCustomRanks, parsePublicCustomRanks } from '@/features/ranks
 import type { PublicCustomRank } from '@/features/ranks/catalog.tsx'
 import { streakFrameTier } from '@/features/profile/milestones.ts'
 import { StreakChip } from '@/features/profile/StreakChip.tsx'
+import { OwnerBuildBreakdown } from '@/features/profile/OwnerBuildBreakdown.tsx'
 import { effectiveAvatarUrl, effectiveBannerUrl } from '@/features/profile/exclusiveRewards.ts'
 import {
   fetchProfileByUsername, fetchPublicBuilds, fetchProfileSummary, fetchUserCollections, type CollectionRow,
@@ -93,6 +94,8 @@ export function UserProfilePage() {
 
   const [stats, setStats] = useState(summary?.stats ?? { buildCount: 0, likeCount: 0 })
   const [commentCount, setCommentCount] = useState(summary?.commentCount ?? 0)
+  const [viewCount, setViewCount] = useState<number | null>(summary?.viewCount ?? null)
+  const [remixCount, setRemixCount] = useState<number | null>(summary?.remixCount ?? null)
 
   const [isFollowing, setIsFollowing] = useIsFollowing(session?.user.id ?? null, profile?.id ?? null)
   const [followerCount, setFollowerCount] = useState(seed?.profile?.followers_count ?? 0)
@@ -138,6 +141,8 @@ export function UserProfilePage() {
         if (cancelled) return
         setStats(s.stats)
         setCommentCount(s.commentCount)
+        setViewCount(s.viewCount)
+        setRemixCount(s.remixCount)
         setLoginStreakBest(s.loginStreakBest)
         setExclusiveAvatarSlug(s.exclusiveAvatarSlug)
         setFrameMode(s.frameMode ?? 'auto')
@@ -243,6 +248,15 @@ export function UserProfilePage() {
   const bannerUrl = effectiveBannerUrl(profile.banner_url, exclusiveBannerSlug)
   const hasBanner = isProfileBannerUrl(profile.banner_url) || !!exclusiveBannerSlug
   const frameTier = streakFrameTier(loginStreakBest)
+  // Views and remixes appear once the server returns them (older deployments don't).
+  const metrics: [number, string][] = [
+    [stats.buildCount, 'profile_public_builds'],
+    [stats.likeCount, 'profile_likes_received'],
+    ...(viewCount === null ? [] : [[viewCount, 'profile_views_received'] as [number, string]]),
+    ...(remixCount === null ? [] : [[remixCount, 'profile_remixes_received'] as [number, string]]),
+    [commentCount, 'profile_comments_posted'],
+  ]
+  const formatMetric = (value: number) => new Intl.NumberFormat(lang, value >= 10_000 ? { notation: 'compact', maximumFractionDigits: 1 } : {}).format(value)
 
 
   async function copyLink() {
@@ -307,15 +321,16 @@ export function UserProfilePage() {
               {t('auth_stat_following')}
             </button>
           </nav>
-          <section className={'public-profile-metrics' + (loginStreakBest > 0 ? ' has-streak' : '')} aria-label={t('account_counts')}>
-            {([[stats.buildCount, 'profile_public_builds'], [stats.likeCount, 'profile_likes_received'], [commentCount, 'profile_comments_posted']] as const).map(([value, key]) => (
+          <section className="public-profile-metrics" aria-label={t('account_counts')}>
+            {metrics.map(([value, key]) => (
               <div key={key}>
-                <strong>{value}</strong>
+                <strong title={String(value)}>{formatMetric(value)}</strong>
                 <span>{t(key)}</span>
               </div>
             ))}
             <StreakChip best={loginStreakBest} metric />
           </section>
+          {isOwnProfile && <OwnerBuildBreakdown userId={profile.id} />}
 
           <nav className="account-tabs" aria-label={t('account_public_identity')}>
             <button type="button" aria-current={tab === 'builds' ? 'page' : undefined} onClick={() => setTab('builds')}>
