@@ -21,3 +21,7 @@ The reason is simple. Several agents work in parallel. Bumping on every commit m
 3. `VERSION` and `package.json` always carry the same value. The PR check "Validate release version consistency" fails otherwise.
 
 `chore`, `docs`, `test`, `refactor` and similar commits without a user-facing change do not touch the version.
+
+## What's New in every language (user instruction, 2026-12-25)
+
+The in-app "What's New" window shows `src/data/changelog.ts` (English) and, for the other languages, `public/changelog/es.json`, `fr.json` and `pt.json` (`{ "<version>": { "title"?, "notes": [...] } }`, same notes in the same order). Every note you add or change in `changelog.ts` must be added or changed in those three files in the same commit; `src/features/changelog/__tests__/changelogI18n.test.ts` fails otherwise. Write every note for players, humanized: say plainly what changed for them, keep every fact and number, no long dashes (— or –), no internal file or function names, the site's own UI names (The Forger / La Forjadora / La Forgeuse / A Forjadora), Spanish with voseo, French with "vous", Brazilian Portuguese with "você". `docs/CHANGELOG.md` stays the detailed developer history.

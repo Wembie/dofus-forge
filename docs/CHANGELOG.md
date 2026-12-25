@@ -5,6 +5,11 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.66] · 2026-12-25
+- What's New in every language: the in-app notes (src/data/changelog.ts) were humanized for players in English, with no long dashes or code names, and translated to Spanish (voseo), French and Brazilian Portuguese in public/changelog/{es,fr,pt}.json, keyed by version with the same notes in the same order. The modal fetches the file of the current language lazily (cache-busted by app version) and falls back to English per version when the note count or title differs, marking that section lang="en". changelogI18n.test.ts fails if a version is missing or out of line. docs/CHANGELOG.md stays the detailed developer history.
+- French locale: magesmithy labels and two guide texts said Forgesort; the game term is Forgemagie, already used in 40 other strings.
+- Mount type labels: French had Seemyool and Rhineetle swapped (Volkorne/Muldo); Portuguese used Dragopavo, Seemyool and Mulagua. They now match the game data: Muldo/Volkorne and Dragoperu/Marmula/Vulkórnio.
+
 ## [0.4.65] · 2026-12-23
 - Heals added to the Forger now start at a minimum of 50 instead of 75.
 - The Forger's final result tries changing two pieces at once: after the last tempering, the three best builds of each engine thread pair their most promising single changes (two pieces of another set, say), which a piece-by-piece polish never reaches when neither change pays off alone. The new build is added next to the one it came from, so the final rune placement keeps the better of the two. On 79 bench orders × 3 seeds, 7 results came out higher (up to +2.1%, on 5 orders) and none lower, for about 20 ms more at the end (60 ms at worst). The search itself is unchanged
