@@ -631,6 +631,18 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 
 Búsqueda global (M25; la paleta Ctrl+K de `src/components/CommandPalette.tsx` solo busca acciones), experiencia móvil del planificador y primera visita en móvil (M151), exportar/importar JSON (M39; tampoco hay importación desde otras herramientas), changelog en 4 idiomas (M171), popup y portada de eventos (UI / Polish), feed de seguidos y funciones sociales (M194). Deshacer/rehacer en el taller ya existe (`src/store/historyStore.ts`, 40 pasos).
 
+### M196 — Página de comunidad (2026-12-25)
+
+Pedido del usuario (2026-12-25): una página de usuarios con podio semanal para que la comunidad siga viva, con buscador de jugadores, siguiendo el diseño 0.4.0 y «lo más escalable posible pensando siempre en 0 costos».
+
+- [x] **Podio semanal de creadores y rachas activas** — `/community` (`src/pages/CommunityPage.tsx`): podio 2 · 1 · 3 con puestos libres, puestos 4-25 en tabla, pestaña de rachas activas y «Cómo se cuenta». Puntos (`src/features/community/rules.ts`, mismo cálculo en `community_week_payload`): vista de otro jugador 1, comentario 2 (uno por jugador y build), me gusta 3, remix 5, calificación 1 (sin importar las estrellas, decisión del usuario; `20261225020000_community_rating_points.sql`) y +1 por día activo en la semana (máx. 7) si ya ganó otros puntos. Solo cuenta lo que hacen otros en builds públicas no ocultas; participan todos, admins incluidos (decisión del usuario: todo es real); la semana empieza el lunes 00:00 UTC.
+- [x] **Costo cero al crecer** — vistas semanales en una fila por build y semana (`build_view_weeks`, se borran a las 8 semanas) sumadas en `record_view`; pg_cron recalcula cada 10 min en una sola fila (`community_week_cache`); `get_community_week` es de solo lectura (GET) y recalcula en vivo si la caché está vieja o cambió la semana; el Worker sirve `/api/community-week` desde la caché de Cloudflare 5 min (en desarrollo cae directo a Supabase); índices por `created_at` para leer solo la semana. Sin descargar supabase-js en la página.
+- [x] **Buscador de jugadores** — `search_community_profiles`: prefijo del nombre sobre el índice `text_pattern_ops`, máx. 10, desde 2 caracteres, espera de 300 ms entre teclas; distingue error de «sin resultados».
+- [x] **Aplicar `20261225010000_community_week.sql` en Supabase** — validada en Supabase local (schema completo + reaplicación + 387 pgTAP) y aplicada al servicio alojado el 2026-12-25.
+- [x] **Directorio de jugadores** — pestaña «Jugadores» (`src/features/community/PlayerDirectory.tsx`): todos los jugadores en tarjetas con builds públicas, me gusta recibidos, racha actual y mes de registro; orden por builds, racha, más nuevos o A-Z; 24 por página con «Cargar más» (`list_community_profiles`, sin estado guardado). Si algún día hay decenas de miles de jugadores, cachear las primeras páginas como el podio.
+- [ ] **Aplicar `20261225020000_community_players.sql` en Supabase** — una calificación vale 1 punto y el directorio de jugadores. Validada en Supabase local (393 pgTAP). Aplicar antes de publicar dev → main.
+- [ ] **Ganadores de la semana pasada** (idea) — guardar el top 3 al cerrar cada semana (una fila por semana) y mostrarlo arriba del podio.
+
 ### UI / Polish
 
 - [ ] **Admin de eventos — creación guiada y revisión antes de publicar** — pendiente por decisión del usuario (2026-12-04), sin implementar por ahora. Prioridad alta: organizar contenido, recompensas y publicación en secciones claras; mostrar un resumen de audiencia, fechas y regalos antes de publicar; avisar al salir o cambiar de pestaña con cambios sin guardar. Conservar el diseño 0.4.0 y el editor genérico.

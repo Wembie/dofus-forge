@@ -385,6 +385,38 @@ async function serveProfileOg(request: Request, env: Env, ctx: ExecutionContext 
   )
 }
 
+// The community boards change at most every 10 minutes (pg_cron refreshes
+// them in the database), so 5 minutes of edge cache keeps almost every visit
+// off Supabase. One cache entry for everyone: the answer is the same for all.
+const COMMUNITY_WEEK_TTL = 300
+
+async function serveCommunityWeek(request: Request, env: Env, ctx: ExecutionContext | undefined): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  const cache = caches.default
+  const cacheKey = new Request(new URL('/api/community-week', request.url).toString())
+  const cached = await cache.match(cacheKey)
+  if (cached) return cached
+
+  const unavailable = () => new Response('{"error":"unavailable"}', { status: 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+  let upstream: Response
+  try {
+    upstream = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/get_community_week`, {
+      headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` },
+    })
+  } catch {
+    return unavailable()
+  }
+  if (!upstream.ok) return unavailable()
+
+  const response = new Response(await upstream.text(), {
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${COMMUNITY_WEEK_TTL}` },
+  })
+  const stored = cache.put(cacheKey, response.clone()).catch(() => undefined)
+  if (ctx) ctx.waitUntil(stored)
+  else await stored
+  return response
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
@@ -427,6 +459,8 @@ export default {
         return withSecurityHeaders(new Response('Internal error', { status: 500 }))
       }
     }
+
+    if (url.pathname === '/api/community-week') return withSecurityHeaders(await serveCommunityWeek(request, env, ctx))
 
     const buildMatch = url.pathname.match(BUILD_ROUTE)
     if (buildMatch) {
