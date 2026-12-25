@@ -10,6 +10,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.66', date: '2026-12-25', notes: [
+    "The Community podium highlights first place in copper. On a phone you see the leader first, and you can expand the activity behind the top three creators’ scores. Each visit shows the podium in front of a different Dofus location, picked at random from the 88 profile banners.",
     "What's New now reads in your language: Spanish, French and Portuguese join English, and every note since 0.1.0 was rewritten in plain words, without code names. A note that is not translated yet shows in English.",
     "French: the Magesmithy tab is called Forgemagie, as in the game, instead of Forgesort.",
     "French and Portuguese: the mount filters in the catalog and the Forger show the right names (Muldo and Volkorne were swapped in French; Portuguese now says Dragoperu, Marmula and Vulkórnio).",

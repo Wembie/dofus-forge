@@ -1,21 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { CalendarCheck, ChevronDown, Clock, Compass, Crown, Eye, Flame, GitFork, Heart, Loader2, MessageSquare, Search, Star, UserRound, Users, WifiOff, X } from 'lucide-react'
+import { ArrowRight, CalendarCheck, ChevronDown, Clock, Compass, Crown, Eye, Flame, GitFork, Heart, Loader2, MessageSquare, Search, Star, UserRound, Users, WifiOff, X } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { formatTimeLeft } from '@/features/cosmetics/api.ts'
-import { fetchCommunityWeek, searchCommunityProfiles, searchableQuery, type CommunityMember, type CommunityWeek, type CreatorEntry } from '@/features/community/api.ts'
+import { fetchCommunityWeek, searchCommunityProfiles, searchableQuery, type CommunityMember, type CommunityWeek } from '@/features/community/api.ts'
 import { CREATOR_POINTS, weekBounds } from '@/features/community/rules.ts'
 import { MemberAvatar } from '@/features/community/MemberAvatar.tsx'
+import { CommunityPodium, type RankedMember } from '@/features/community/CommunityPodium.tsx'
+import { landscapeStyle, pickPodiumLandscape } from '@/features/community/landscape.ts'
 import { PlayerDirectory } from '@/features/community/PlayerDirectory.tsx'
 import '@/features/account/account.css'
 import '@/features/community/community.css'
 
 type Board = 'creators' | 'streaks' | 'players'
-type Ranked = { member: CommunityMember | CreatorEntry; value: number; rank: number }
 type Search = { query: string; status: 'loading' | 'done' | 'failed'; results: CommunityMember[] }
 
 const SEARCH_DELAY_MS = 300
@@ -25,6 +26,9 @@ export function CommunityPage() {
   const lang = i18n.language.slice(0, 2)
   const prefix = langPathPrefix(i18n.language)
   const [board, setBoard] = useState<Board>('creators')
+  const streaksTab = useRef<HTMLButtonElement>(null)
+  // A different location behind the podium on each visit; kept while switching boards.
+  const [landscape] = useState(() => pickPodiumLandscape())
   const [week, setWeek] = useState<CommunityWeek | null>(null)
   const [failed, setFailed] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -54,7 +58,7 @@ export function CommunityPage() {
     return () => { clearTimeout(timer); controller.abort() }
   }, [term])
 
-  const rows: Ranked[] = useMemo(() => {
+  const rows: RankedMember[] = useMemo(() => {
     if (!week) return []
     const list = board === 'creators'
       ? week.creators.map(member => ({ member, value: member.score }))
@@ -67,7 +71,6 @@ export function CommunityPage() {
   const day = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' })
   const closes = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }).format(end)
   const unit = (value: number) => t(board === 'creators' ? 'community_points' : 'community_day_unit', { count: value })
-  const podium: (Ranked | number)[] = rows.length ? [rows[1] ?? 2, rows[0], rows[2] ?? 3] : []
   const searching = query.trim().length > 0
 
   return (
@@ -89,7 +92,7 @@ export function CommunityPage() {
         <div className="community-toolbar">
           <nav className="events-filters community-tabs" aria-label={t('community_boards_label')}>
             <button type="button" aria-current={board === 'creators' ? 'page' : undefined} onClick={() => setBoard('creators')}><Crown size={15} aria-hidden="true" />{t('community_board_creators')}</button>
-            <button type="button" aria-current={board === 'streaks' ? 'page' : undefined} onClick={() => setBoard('streaks')}><Flame size={15} aria-hidden="true" />{t('community_board_streaks')}</button>
+            <button ref={streaksTab} type="button" aria-current={board === 'streaks' ? 'page' : undefined} onClick={() => setBoard('streaks')}><Flame size={15} aria-hidden="true" />{t('community_board_streaks')}</button>
             <button type="button" aria-current={board === 'players' ? 'page' : undefined} onClick={() => setBoard('players')}><UserRound size={15} aria-hidden="true" />{t('community_board_players')}</button>
           </nav>
           <label className="community-search">
@@ -120,40 +123,21 @@ export function CommunityPage() {
               <span className="cosmetic-countdown"><Clock size={14} aria-hidden="true" />{t('community_week_closes', { time: formatTimeLeft(end - now, i18n.language), when: closes })}</span>
             </div>
 
-            {podium.length ? (
-              <ol className="community-podium" aria-label={t('community_podium_label')}>
-                {podium.map(r => typeof r === 'number' ? (
-                  <li key={`open-${r}`} className={`community-step is-rank-${r} is-open`} value={r}>
-                    <div className="community-step-person">
-                      <span className="community-medal" aria-hidden="true">{r}</span>
-                      <span className="community-open-avatar" aria-hidden="true" />
-                      <strong>{t('community_spot_open')}</strong>
-                      <small>{t(board === 'creators' ? 'community_spot_open_creators' : 'community_spot_open_streaks')}</small>
-                    </div>
-                    <div className="community-plinth" />
-                  </li>
-                ) : (
-                  <li key={r.member.username} className={`community-step is-rank-${r.rank}`} value={r.rank}>
-                    <Link to={`/${prefix}u/${r.member.username}`} className="community-step-person">
-                      <span className="community-medal" aria-hidden="true">{r.rank}</span>
-                      <MemberAvatar member={r.member} />
-                      <strong>{r.member.username}</strong>
-                      <small>{t('community_public_builds', { count: r.member.publicBuilds })}</small>
-                    </Link>
-                    <div className="community-plinth">
-                      <span className="community-score">{r.value.toLocaleString(i18n.language)}</span>
-                      <span className="community-score-unit">{unit(r.value)}</span>
-                      {'score' in r.member && <Breakdown entry={r.member} />}
-                    </div>
-                  </li>
-                ))}
-              </ol>
+            {rows.length ? (
+              <CommunityPodium rows={rows} board={board} prefix={prefix} landscape={landscape} />
             ) : (
-              <div className="account-empty community-empty">
-                {board === 'creators' ? <Crown size={30} aria-hidden="true" /> : <Flame size={30} aria-hidden="true" />}
-                <h2>{t('community_podium_empty_title')}</h2>
-                <p>{t(board === 'creators' ? 'community_podium_empty' : 'community_streaks_empty')}</p>
-              </div>
+              <section className="community-stage community-stage-empty" style={landscapeStyle(landscape)}>
+                <div>
+                  <h2>{t(board === 'creators' ? 'community_podium_empty_title' : 'community_board_streaks')}</h2>
+                  <p>{t(board === 'creators' ? 'community_podium_empty' : 'community_streaks_empty')}</p>
+                  {board === 'creators' && week.streaks.length > 0 && (
+                    <button type="button" className="podium-show-streaks" onClick={() => {
+                      setBoard('streaks')
+                      streaksTab.current?.focus()
+                    }}>{t('community_show_streaks')}<ArrowRight size={16} aria-hidden="true" /></button>
+                  )}
+                </div>
+              </section>
             )}
 
             {rows.length > 3 && (
@@ -224,24 +208,6 @@ function SearchResults({ search, tooShort, prefix }: { search: Search | null; to
         </ul>
       ) : <p className="community-empty-line">{t('community_search_empty')}</p>}
     </section>
-  )
-}
-
-function Breakdown({ entry }: { entry: CreatorEntry }) {
-  const { t } = useTranslation()
-  const items = [
-    { Icon: Eye, value: entry.views, label: t('community_views') },
-    { Icon: Heart, value: entry.likes, label: t('community_likes') },
-    { Icon: Star, value: entry.ratings, label: t('community_ratings') },
-    { Icon: GitFork, value: entry.remixes, label: t('community_remixes') },
-    { Icon: MessageSquare, value: entry.comments, label: t('community_comments') },
-    { Icon: CalendarCheck, value: entry.activeDays, label: t('community_active_days') },
-  ].filter(item => item.value > 0)
-  if (!items.length) return null
-  return (
-    <ul className="community-breakdown">
-      {items.map(({ Icon, value, label }) => <li key={label} title={label}><Icon size={13} aria-hidden="true" /><span className="sr-only">{label}</span>{value}</li>)}
-    </ul>
   )
 }
 

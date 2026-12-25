@@ -27,16 +27,30 @@ beforeEach(() => { for (const fn of Object.values(api)) fn.mockReset() })
 afterEach(cleanup)
 
 describe('CommunityPage', () => {
-  it('stands the top three as 2 · 1 · 3 and lists the rest below', async () => {
+  it('exposes the podium in rank order and lists the rest below', async () => {
     api.fetchCommunityWeek.mockResolvedValue(week({ creators: ['first', 'second', 'third', 'fourth'].map((u, i) => creator(u, 40 - i * 10)) }))
     renderPage()
     const podium = await screen.findByRole('list', { name: 'community_podium_label' })
     expect(within(podium).getAllByRole('link').map(a => a.textContent)).toEqual([
-      expect.stringContaining('second'), expect.stringContaining('first'), expect.stringContaining('third'),
+      expect.stringContaining('first'), expect.stringContaining('second'), expect.stringContaining('third'),
     ])
-    expect(within(podium).getAllByRole('link')[1].getAttribute('href')).toMatch(/\/u\/first$/)
+    expect(within(podium).getAllByRole('link')[0].getAttribute('href')).toMatch(/\/u\/first$/)
+    fireEvent.click(screen.getByText('community_podium_activity'))
+    expect(screen.getAllByText('community_views')).toHaveLength(3)
     expect(screen.getByRole('heading', { name: 'community_rest_title' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /fourth/ })).toBeTruthy()
+  })
+
+  it('puts one banner location behind the podium and keeps it across boards', async () => {
+    api.fetchCommunityWeek.mockResolvedValue(week({ creators: [creator('first', 9)], streaks: [] }))
+    renderPage()
+    const podium = await screen.findByRole('list', { name: 'community_podium_label' })
+    const stage = podium.parentElement as HTMLElement
+    const landscape = stage.style.getPropertyValue('--podium-landscape')
+    expect(landscape).toMatch(/^url\('.*\/banners\/locations\/v1\/[a-z-]+\.webp'\)$/)
+    fireEvent.click(screen.getByRole('button', { name: /community_board_streaks/ }))
+    const empty = await screen.findByText('community_streaks_empty')
+    expect((empty.closest('.community-stage') as HTMLElement).style.getPropertyValue('--podium-landscape')).toBe(landscape)
   })
 
   it('keeps open spots on the podium instead of hiding a lone leader', async () => {
@@ -50,8 +64,10 @@ describe('CommunityPage', () => {
     api.fetchCommunityWeek.mockResolvedValue(week({ streaks: [member('daily', { streak: 9 })] }))
     renderPage()
     expect(await screen.findByText('community_podium_empty')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'community_board_streaks' }))
+    fireEvent.click(screen.getByRole('button', { name: 'community_show_streaks' }))
     expect(await screen.findByRole('link', { name: /daily/ })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'community_board_streaks' }))
+    expect(screen.queryByText('community_podium_activity')).toBeNull()
   })
 
   it('offers a retry when the boards fail to load', async () => {
