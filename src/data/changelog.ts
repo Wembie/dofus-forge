@@ -16,6 +16,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Clicking the logo or Reset build no longer loses your build for good: a notice lets you undo it for 8 seconds, and Ctrl+Z brings it back too, still linked to your published build.",
     "Event dates now show in your own time zone instead of UTC, with a countdown to when an event closes or opens. On its last day the countdown stands out.",
     "If you are not signed in, a small notice now tells you when an event is on, how long it lasts and that a free account is needed to claim its reward. You can hide it, and it stays hidden for that event.",
+    "Your streak panel now says at what time, in your own time zone, the streak day changes.",
   ] },
   { version: '0.4.65', date: '2026-12-23', notes: [
     "Heals you add to the Forger now start at a minimum of 50 instead of 75.",

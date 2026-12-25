@@ -14,6 +14,11 @@ const setup = (current = 4, best = 45, initialEntry = '/account') => {
 }
 
 describe('streak progress and reward browsing', () => {
+  it('says when the streak day changes, in local time', () => {
+    setup()
+    expect(screen.getByText('streak_day_change')).toBeTruthy()
+  })
+
   it('lets administrators browse and select all artwork without inventing a streak record', async () => {
     const customize = vi.fn()
     render(<MemoryRouter><StreakPanel current={0} best={0} unrestricted unlocks={EXCLUSIVE_REWARDS.map(r => ({ slug: r.slug, threshold: r.threshold, eligible: true, progress: 0 }))} onCustomize={customize} /></MemoryRouter>)
