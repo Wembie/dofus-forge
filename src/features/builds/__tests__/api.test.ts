@@ -439,6 +439,17 @@ describe('fetchPublicBuilds ordering', () => {
     const orders = mock.callsTo('builds')[0].ops.filter(([op]) => op === 'order').map(([, args]) => args[0])
     expect(orders).toEqual(['view_count', 'id'])
   })
+
+  it('top rated uses the vote-weighted score, then the number of ratings', async () => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'rating', page: 0 })
+    const orders = mock.callsTo('builds')[0].ops.filter(([op]) => op === 'order').map(([, args]) => args)
+    expect(orders).toEqual([
+      ['rating_score', { ascending: false }],
+      ['rating_count', { ascending: false }],
+      ['id', { ascending: true }],
+    ])
+  })
 })
 
 describe('unlisted builds: opened by link', () => {

@@ -25,6 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Player profiles now show the views and remixes their public builds received. On your own profile, a card only you can see counts all your builds (public, unlisted and private) and how many of your build slots you are using.",
     "A player's profile now lists their public builds newest first, so you see what they are working on right now. A new Sort menu also orders them by most liked, top rated or most viewed.",
     "Admins can now open the analytics of each event: how many players could claim it, who claimed it and who never did, what they chose and how many claims came in each day.",
+    "Top rated now takes into account how many players rated a build: a build with a single 5-star rating no longer jumps ahead of builds that many players rated 4.9, and builds with the same rating show the one with more votes first. The stars you see are still the real average.",
   ] },
   { version: '0.4.65', date: '2026-12-23', notes: [
     "Heals you add to the Forger now start at a minimum of 50 instead of 75.",

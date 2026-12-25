@@ -647,10 +647,12 @@ Pedido del usuario (2026-12-25): una página de usuarios con podio semanal para 
 - [x] **Builds del perfil por más recientes** — el perfil público ordena sus builds públicas por fecha de creación (antes por me gusta), con el índice `idx_builds_user_created`, y un menú Ordenar (recientes, likes, valoración, vistas) que descarta respuestas viejas.
 - [x] **Rangos en las tarjetas de jugadores** — `list_community_profiles` incluye los rangos públicos vigentes de cada jugador (`get_public_custom_ranks`); la tarjeta muestra el primero y «+N» si hay más. Nunca salen rangos ocultos, vencidos ni notas. `20261225040000_community_player_ranks.sql`.
 - [x] **Analítica de eventos para admins** — cada evento en `/admin/cosmetics` tiene «Analítica» (`EventReport.tsx`, `admin_cosmetic_event_report`, solo admins): cuentas que podían reclamarlo, reclamaron, nunca reclamaron y tasa; elecciones por grupo; reclamos por día UTC; listas «Reclamaron» y «Nunca reclamaron» de a 50 con búsqueda por nombre. `20261225050000_cosmetic_event_report.sql`, pgTAP `cosmetic_event_report.test.sql`.
+- [x] **Mejor valoradas pondera la cantidad de votos** — `builds.rating_score` (promedio bayesiano: como si cada build calificada empezara con 5 votos de 3★; sin votos = 0, al final); empate → más votos → id. Una sola calificación de 5 ya no supera a muchas de 4,9. `20261225060000_build_rating_score.sql`, pgTAP `build_rating_score.test.sql`.
 - [ ] **Aplicar `20261225020000_community_players.sql` en Supabase** — una calificación vale 1 punto y el directorio de jugadores. Validada en Supabase local (393 pgTAP). Aplicar antes de publicar dev → main.
 - [ ] **Aplicar `20261225030000_profile_stats.sql` en Supabase** — vistas y remixes del perfil público y la tarjeta «Tus builds»; sin aplicarla el perfil oculta esas cifras y la tarjeta.
 - [ ] **Aplicar `20261225040000_community_player_ranks.sql` en Supabase** — rangos en las tarjetas de jugadores; sin aplicarla las tarjetas salen sin rango.
 - [ ] **Aplicar `20261225050000_cosmetic_event_report.sql` en Supabase** — analítica de eventos para admins; sin aplicarla la vista «Analítica» muestra error.
+- [ ] **Aplicar `20261225060000_build_rating_score.sql` en Supabase** — orden «Mejor valoradas» ponderado por votos; sin aplicarla Explorar falla al ordenar por valoración (la columna no existe). Aplicar antes de publicar.
 - [ ] **Ganadores de la semana pasada** (idea) — guardar el top 3 al cerrar cada semana (una fila por semana) y mostrarlo arriba del podio.
 
 ### UI / Polish

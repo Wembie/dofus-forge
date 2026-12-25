@@ -107,7 +107,8 @@ function cardRow({ e, a, s, r, ...row }: CardRow): BuildRow {
 const cardRows = (rows: unknown[]): BuildRow[] => (rows as CardRow[]).map(cardRow)
 
 const SORT_COLUMN: Record<ExploreSort, string> = {
-  rating: 'avg_rating',
+  // Bayesian average (generated column): one 5-star vote no longer beats dozens of 4.9s.
+  rating: 'rating_score',
   likes:  'like_count',
   recent: 'created_at',
   views:  'view_count',
@@ -128,10 +129,11 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
       .select(opts.tagId ? `${columns}, filter_tag:build_tags!inner(tag_id)` : columns, opts.page === 0 ? { count: 'exact' } : undefined)
       .eq('visibility', 'public')
       .order(SORT_COLUMN[opts.sort], { ascending: false })
-      // Tie-breaker: most builds share like/view/rating counts (often 0), and
-      // offset pages over an unstable order repeat or skip builds on "Load more".
-      .order('id', { ascending: true })
-      .range(from, to)
+    // Equal rating scores: the build more players rated comes first.
+    if (opts.sort === 'rating') query = query.order('rating_count', { ascending: false })
+    // Tie-breaker: most builds share like/view/rating counts (often 0), and
+    // offset pages over an unstable order repeat or skip builds on "Load more".
+    query = query.order('id', { ascending: true }).range(from, to)
     if (opts.tagId) query = query.eq('filter_tag.tag_id', opts.tagId)
     if (opts.classSlug) query = query.eq('class_slug', opts.classSlug)
     if (opts.userId) query = query.eq('user_id', opts.userId)
