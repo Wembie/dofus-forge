@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/authStore.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { StreakFrame } from '@/features/profile/StreakFrame.tsx'
+import { EventCountdown } from './EventCountdown.tsx'
 import { claimCosmeticEvent, eventAwardedItems, eventDescription, eventGroups, eventTitle, formatEventDates, type CosmeticChoices, type CosmeticEvent, type CosmeticEventItem } from './api.ts'
 import { BundleChoices } from './BundleChoices.tsx'
 import { localizedText } from './assets.ts'
@@ -94,6 +95,7 @@ export function DropModal({ event, onClose, preview = false }: { event: Cosmetic
         {isClaimed && <Check size={18} aria-hidden="true" />}
       </div>)}</section>)}
       <p className="cosmetic-drop-window">{event.endsAt ? t('cosmetic_drop_window', dates) : t('cosmetic_drop_permanent')}</p>
+      {!isClaimed && <EventCountdown event={event} />}
       {groups.length > 0 && <p className="cosmetic-drop-note">{t(isClaimed ? 'cosmetic_choice_saved' : 'cosmetic_event_choice_rule')}</p>}
       <p className="cosmetic-drop-note">{t('cosmetic_permanent_hint')}</p>
       {bundleGroups.length > 0 && !isClaimed && <p className="cosmetic-bundle-rule">{t('cosmetic_bundle_once')}</p>}

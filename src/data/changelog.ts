@@ -14,6 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "French: the Magesmithy tab is called Forgemagie, as in the game, instead of Forgesort.",
     "French and Portuguese: the mount filters in the catalog and the Forger show the right names (Muldo and Volkorne were swapped in French; Portuguese now says Dragoperu, Marmula and Vulkórnio).",
     "Clicking the logo or Reset build no longer loses your build for good: a notice lets you undo it for 8 seconds, and Ctrl+Z brings it back too, still linked to your published build.",
+    "Event dates now show in your own time zone instead of UTC, with a countdown to when an event closes or opens. On its last day the countdown stands out.",
   ] },
   { version: '0.4.65', date: '2026-12-23', notes: [
     "Heals you add to the Forger now start at a minimum of 50 instead of 75.",
