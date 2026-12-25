@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { BookOpen, Compass, FolderOpen, Gift, Hammer, Home, Info, Keyboard, Library, Menu, Search, Settings, ShieldCheck, SunMoon, Volume2 } from 'lucide-react'
+import { BookOpen, Compass, FolderOpen, Gift, Hammer, Home, Info, Keyboard, Library, Menu, Search, Settings, ShieldCheck, SunMoon, Volume2, Users } from 'lucide-react'
 import { toggleTheme } from '@/ui/ThemeToggle.tsx'
 import { BrandMark } from '@/ui'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
@@ -36,6 +36,7 @@ export function SiteHeader({ brand, commands, workshop = false }: {
 
   const links: [string, string, typeof Compass][] = [
     ['explore', 'explore_open', Compass],
+    ['community', 'nav_community', Users],
     ['my-builds', 'my_builds', FolderOpen],
     ['sets', 'nav_sets', Library],
     ['events', 'events_page_title', Gift],
@@ -85,6 +86,7 @@ export function SiteHeader({ brand, commands, workshop = false }: {
         commands={commands ? [...commands(() => setShowSettings(true)), { key: 'events', label: t('events_page_title'), Icon: Gift, onRun: () => navigate(`/${prefix}events`) }] : [
           { key: 'home',       label: t('app_title'),      Icon: Home,       onRun: () => navigate(homePath) },
           { key: 'explore',    label: t('explore_open'),   Icon: Compass,    onRun: () => navigate(`/${prefix}explore`) },
+          { key: 'community', label: t('nav_community'), Icon: Users, onRun: () => navigate(`/${prefix}community`) },
           { key: 'my-builds',  label: t('my_builds'),      Icon: FolderOpen, onRun: () => navigate(`/${prefix}my-builds`) },
           { key: 'sets',       label: t('nav_sets'),       Icon: Library,    onRun: () => navigate(`/${prefix}sets`) },
           { key: 'events', label: t('events_page_title'), Icon: Gift, onRun: () => navigate(`/${prefix}events`) },

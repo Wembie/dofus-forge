@@ -1,7 +1,7 @@
 import type { ElementType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
-import { BookOpen, ChevronRight, Compass, FolderOpen, Gem, Gift, Hammer, Info, Keyboard, Library, Settings, ShieldCheck, Wand2, Zap } from 'lucide-react'
+import { BookOpen, ChevronRight, Compass, FolderOpen, Gem, Gift, Hammer, Info, Keyboard, Library, Settings, ShieldCheck, Wand2, Zap, Users } from 'lucide-react'
 import { Modal } from '@/ui'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 
@@ -30,6 +30,7 @@ export function SiteNavSheet({ open, onClose, isAdmin, onSettings }: {
     ]],
     ['nav_group_community', [
       item('explore', 'explore_open', Compass),
+      item('community', 'nav_community', Users),
       item('events', 'events_page_title', Gift),
     ]],
     ['nav_group_learn', [
