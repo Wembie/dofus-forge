@@ -343,6 +343,8 @@ describe('round trips saved on the detail and profile pages', () => {
     await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ viewCount: 1530, remixCount: 4, combined: true })
     mock.client.rpc.mockResolvedValueOnce({ data: { build_count: 0, view_count: 0, remix_count: 0 }, error: null } as never)
     await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ viewCount: 0, remixCount: 0 })
+    mock.client.rpc.mockRejectedValueOnce(new Error('offline') as never)
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ viewCount: null, remixCount: null, combined: false, commentCount: 0 })
   })
 
   it('reuses the community stats for 5 minutes', async () => {

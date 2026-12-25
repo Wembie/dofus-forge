@@ -919,7 +919,7 @@ export const fetchProfileSummary = guard(async function fetchProfileSummary(user
   }
   const [stats, comments] = await Promise.all([fetchUserPublicStats(userId), fetchPublicCommentCount(userId)])
   return { stats: { buildCount: stats.buildCount, likeCount: stats.likeCount }, commentCount: comments.count, viewCount: null, remixCount: null, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }
-}, () => ({ stats: { buildCount: 0, likeCount: 0 }, commentCount: 0, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }))
+}, () => ({ stats: { buildCount: 0, likeCount: 0 }, commentCount: 0, viewCount: null, remixCount: null, ranks: [], ...EMPTY_SUMMARY_PICKS, combined: false }))
 
 /**
  * Comments this user has posted, scoped to comments on PUBLIC builds only
