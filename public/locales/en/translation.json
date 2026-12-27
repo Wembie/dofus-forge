@@ -3465,5 +3465,8 @@
   "cosmetic_report_empty_claimed": "Nobody has claimed it yet.",
   "cosmetic_report_empty_pending": "Everyone who could claim it already did.",
   "cosmetic_report_no_match": "No player matches the search.",
-  "cosmetic_report_page_hint": "Lists load {{count}} players at a time."
+  "cosmetic_report_page_hint": "Lists load {{count}} players at a time.",
+  "lang_suggest_text": "This site is available in English",
+  "lang_suggest_accept": "Switch to English",
+  "lang_suggest_dismiss": "Close"
 }

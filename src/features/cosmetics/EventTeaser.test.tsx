@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
 import { useAuthStore } from '@/store/authStore.ts'
+import { useLangSuggestionStore } from '@/i18n/langSuggestion.ts'
 import { SIGN_IN_EVENT } from '@/features/auth/requestSignIn.ts'
 import { EventTeaser } from './EventTeaser.tsx'
 import { teaserEvent, dismissedTeasers } from './eventTeaserState.ts'
@@ -85,6 +86,14 @@ describe('EventTeaser', () => {
     useAuthStore.setState({ session: null })
     await show('/es/events')
     expect(screen.queryByRole('complementary')).toBeNull()
+  })
+
+  it('waits while the language suggestion holds the same corner', async () => {
+    useLangSuggestionStore.setState({ open: true })
+    await show()
+    expect(screen.queryByRole('complementary')).toBeNull()
+    act(() => useLangSuggestionStore.setState({ open: false }))
+    expect(screen.getByRole('complementary', { name: 'event_teaser_label' })).toBeTruthy()
   })
 
   it('remembers a dismissal for that event', async () => {

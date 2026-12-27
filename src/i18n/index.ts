@@ -2,6 +2,7 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { fetchBackend } from './fetchBackend.ts'
+import { captureSavedLang } from './langSuggestion.ts'
 
 /**
  * Starts the browser's i18n instance in the URL's language. Resolves once
@@ -10,6 +11,7 @@ import { fetchBackend } from './fetchBackend.ts'
  * caches the choice (localStorage) for the bare-URL language redirect.
  */
 export function initI18n(lng: string) {
+  captureSavedLang()
   return i18n
     .use(fetchBackend)
     .use(LanguageDetector)

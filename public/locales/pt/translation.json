@@ -3465,5 +3465,8 @@
   "cosmetic_report_empty_claimed": "Ninguém resgatou ainda.",
   "cosmetic_report_empty_pending": "Todos que podiam resgatar já resgataram.",
   "cosmetic_report_no_match": "Nenhum jogador corresponde à busca.",
-  "cosmetic_report_page_hint": "As listas carregam {{count}} jogadores por vez."
+  "cosmetic_report_page_hint": "As listas carregam {{count}} jogadores por vez.",
+  "lang_suggest_text": "Este site está disponível em português",
+  "lang_suggest_accept": "Mudar para português",
+  "lang_suggest_dismiss": "Fechar"
 }

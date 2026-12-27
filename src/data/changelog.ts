@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.67', date: '2026-12-27', notes: [
+    "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",
+  ] },
   { version: '0.4.66', date: '2026-12-25', notes: [
     "The Community podium highlights first place in copper. On a phone you see the leader first, and you can expand the activity behind the top three creators’ scores. Each visit shows the podium in front of a different Dofus location, picked at random from the 88 profile banners.",
     "What's New now reads in your language: Spanish, French and Portuguese join English, and every note since 0.1.0 was rewritten in plain words, without code names. A note that is not translated yet shows in English.",

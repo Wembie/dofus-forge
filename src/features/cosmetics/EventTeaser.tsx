@@ -5,6 +5,7 @@ import { Gift, X } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore.ts'
 import { requestSignUp } from '@/features/auth/requestSignIn.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
+import { useLangSuggestionStore } from '@/i18n/langSuggestion.ts'
 import { eventTitle, fetchPublicCosmeticEvents, type CosmeticEvent } from './api.ts'
 import { dismissTeaser, dismissedTeasers, readCache, teaserEvent, writeCache } from './eventTeaserState.ts'
 import { EventCountdown } from './EventCountdown.tsx'
@@ -24,7 +25,8 @@ export function EventTeaser() {
   const signedOut = useAuthStore(s => !s.loading && !s.session)
   const [event, setEvent] = useState<CosmeticEvent | null>(null)
   const prefix = langPathPrefix(i18n.language)
-  const hidden = /\/(events|admin)(\/|$)/.test(pathname)
+  const langOffered = useLangSuggestionStore(s => s.open)
+  const hidden = langOffered || /\/(events|admin)(\/|$)/.test(pathname)
 
   useEffect(() => {
     if (!signedOut) { setEvent(null); return }
