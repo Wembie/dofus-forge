@@ -42,8 +42,11 @@ insert into build_comments(build_id,user_id,content)
   select id, '00000000-0000-4000-8000-0000000000f1', 'Nice' from builds
    where user_id in ('00000000-0000-4000-8000-0000000000f0','00000000-0000-4000-8000-0000000000f3');
 insert into builds (user_id,name,game_version,class_slug,visibility,snapshot,fork_of)
-  select '00000000-0000-4000-8000-0000000000f1', 'Remix', '3.7.0.0', 'cra', 'private', '{"v":1}', id from builds
+  select '00000000-0000-4000-8000-0000000000f1', 'Remix', '3.7.0.0', 'cra', 'public', '{"v":1}', id from builds
    where user_id in ('00000000-0000-4000-8000-0000000000f0','00000000-0000-4000-8000-0000000000f3');
+-- A private remix of a public build gives its author nothing.
+insert into builds (user_id,name,game_version,class_slug,visibility,snapshot,fork_of) values
+ ('00000000-0000-4000-8000-0000000000f3','Private remix','3.7.0.0','cra','private','{"v":1}','00000000-0000-4000-8000-0000000001a1');
 insert into build_comments(build_id,user_id,content) values
  ('00000000-0000-4000-8000-0000000001a1','00000000-0000-4000-8000-0000000000f0','Own public comment'),
  ('00000000-0000-4000-8000-0000000001a5','00000000-0000-4000-8000-0000000000f0','Own comment on a hidden build');
@@ -90,7 +93,7 @@ select is((select (e->>'views')::int from pb_entry),2,'views of unlisted, privat
 select is((select (e->>'likes')::int from pb_entry),2,'likes on unlisted, private, hidden or not yet published builds do not count');
 select is((select (e->>'ratings')::int from pb_entry),2,'ratings on unlisted, private, hidden or not yet published builds do not count');
 select is((select (e->>'comments')::int from pb_entry),1,'comments on unlisted, private, hidden or not yet published builds do not count');
-select is((select (e->>'remixes')::int from pb_entry),1,'remixes of unlisted, private, hidden or not yet published builds do not count');
+select is((select (e->>'remixes')::int from pb_entry),1,'only public remixes of builds that are public count');
 select is((select (e->>'public_builds')::int from pb_entry),2,'the board shows public builds only');
 select ok(not exists (select 1 from pb, jsonb_array_elements(pb.p->'creators') e where e->>'username'='pb_quiet'),
   'a player with only private and unlisted builds earns nothing, whatever happens on them');
@@ -110,15 +113,15 @@ create temporary table pb_sum as select get_public_profile_summary('00000000-000
 select is((select (s->>'build_count')::int from pb_sum),2,'the profile counts public builds, not unlisted, private or hidden ones');
 select is((select (s->>'like_count')::int from pb_sum),3,'the profile counts likes of public builds only');
 select is((select (s->>'view_count')::int from pb_sum),3,'the profile counts views of public builds only');
-select is((select (s->>'remix_count')::int from pb_sum),2,'the profile counts remixes of public builds only');
+select is((select (s->>'remix_count')::int from pb_sum),2,'the profile counts public remixes of public builds only');
 select is((select (s->>'comment_count')::int from pb_sum),1,'comments left on hidden builds are not counted');
 select is((select (get_public_profile_summary('00000000-0000-4000-8000-0000000000f3')->>'like_count')::int),0,
   'likes on private and unlisted builds never reach the profile');
 
 select is((public.build_quota_for('00000000-0000-4000-8000-0000000000f0')->>'used')::int,5,
   'every build still takes a slot, private, unlisted and hidden ones included');
-select is((public.build_quota_for('00000000-0000-4000-8000-0000000000f3')->>'used')::int,2,
-  'private and unlisted builds use slots even though they earn nothing');
+select is((public.build_quota_for('00000000-0000-4000-8000-0000000000f3')->>'used')::int,3,
+  'private and unlisted builds (a private remix included) use slots even though they earn nothing');
 
 update builds set public_since = '2000-01-01' where id = '00000000-0000-4000-8000-0000000001a1';
 select ok((select public_since > '2000-01-01' from builds where id='00000000-0000-4000-8000-0000000001a1'),

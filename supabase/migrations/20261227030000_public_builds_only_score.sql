@@ -161,7 +161,8 @@ returns jsonb language sql stable security definer set search_path = public as $
     select f.owner_id, 'remix', 5
       from (select distinct p.user_id as owner_id, f.fork_of, f.user_id
               from builds f join pub p on p.id = f.fork_of cross join bounds
-             where f.created_at >= bounds.since and f.created_at >= p.public_since
+             where f.visibility = 'public' and not f.moderation_hidden
+               and f.public_since >= bounds.since and f.public_since >= p.public_since
                and f.user_id <> p.user_id) f
   ),
   sums as (
@@ -222,6 +223,7 @@ returns jsonb language sql stable set search_path = public as $$
                         select distinct f.fork_of, f.user_id
                           from builds o join builds f on f.fork_of = o.id
                          where o.user_id = p_user_id and o.visibility = 'public' and not o.moderation_hidden
+                           and f.visibility = 'public' and not f.moderation_hidden
                            and f.user_id <> p_user_id) r),
     'comment_count', (select count(*) from build_comments c join builds b on b.id = c.build_id
                       where c.user_id = p_user_id and c.deleted_at is null
