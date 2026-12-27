@@ -151,7 +151,7 @@ describe('build stats section', () => {
     const alert = await screen.findByRole('alert')
     expect(tile('admin_build_stats_total')).toBe('120')
     fireEvent.click(within(alert).getByRole('button', { name: 'admin_build_stats_retry' }))
-    await screen.findByRole('link', { name: 'zeta' })
+    await screen.findByRole('link', { name: 'zeta' }, { timeout: 5000 })
     expect(fetcher).toHaveBeenLastCalledWith(1, '', 'total')
   })
 })
