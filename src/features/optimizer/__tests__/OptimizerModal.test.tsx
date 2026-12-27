@@ -475,6 +475,17 @@ describe('OptimizerModal result pieces', () => {
     expect(init.seedBuilds).toEqual([{ amulet: AMULET.ankama_id, hat: HAT.ankama_id }]) // from what it had found
     expect(screen.getByText(/fg_log_repicked/)).toBeTruthy()
     expect(document.querySelector('.fg-result')).not.toBeNull() // the anvil keeps the build meanwhile
+    expect(screen.queryByText('optimizer_history_waiting')).toBeNull() // the chart starts from the kept build
+  })
+
+  it('shows the waiting chart after a relight that keeps no build', async () => {
+    const workers = forgeResult(false)
+    const first = workers.length
+    fireEvent.contextMenu(piece('Forged Amulet'))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(workers.length).toBe(first * 2)
+    expect(document.querySelector('.fg-result')).toBeNull()
+    expect(screen.getAllByText('optimizer_history_waiting').length).toBeGreaterThan(0)
   })
 
   it('pins and vetoes a piece on the anvil while the search runs', () => {

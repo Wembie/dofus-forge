@@ -701,17 +701,20 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // A relight keeps showing what it had found that still fits the picks,
     // until the new search reports.
     const bannedIds = new Set(picks.banned)
-    setResults(repick ? results.filter(r => {
+    const stillFit = repick ? results.filter(r => {
       const ids = new Set(Object.values(realResult(r).equipped))
       return picks.required.every(id => ids.has(id)) && ![...ids].some(id => bannedIds.has(id))
-    }) : [])
+    }) : []
+    setResults(stillFit)
     setHeat(1)
     setElapsed(0)
     setStrikes(0)
     setBurst(0)
     setTempering(false)
     setLog([])
-    setScoreHistory([])
+    // The chart starts from the best build the anvil kept, so it never says it
+    // is waiting for a first build while one is on screen.
+    setScoreHistory(stillFit.length ? [{ t: 0, score: Math.max(...stillFit.map(r => r.score)), milestone: null }] : [])
     addLog(t(repick ? 'fg_log_repicked' : seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')

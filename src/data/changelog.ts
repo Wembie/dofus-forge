@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.68', date: '2026-12-27', notes: [
+    "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",
+  ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",
     "Build pages have a Share button. On your phone it opens the share menu so you can send the build to WhatsApp, Discord or anywhere else; on a computer it copies the link.",
