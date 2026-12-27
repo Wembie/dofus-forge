@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react'
+import { memo, Suspense, useDeferredValue, useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLoaderData, useSearchParams, type LoaderFunctionArgs } from 'react-router'
 import { Layers, Search, X } from 'lucide-react'
@@ -9,7 +9,7 @@ import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { Breadcrumbs } from '@/seo/JsonLd.tsx'
 import { DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { normalizeSearch } from '@/ui'
-import { GUIDE_ELEMENTS, LEVEL_BRACKETS, type GuideElement } from '@/data/setGuide.ts'
+import { GUIDE_ELEMENTS, LEVEL_BRACKETS, type GuideElement, type SetLink } from '@/data/setGuide.ts'
 import { ElementChips, SetCard } from '@/features/set-guide/SetGuideUI.tsx'
 import { ELEMENT_ICON, ELEMENT_STAT_KEY } from '@/features/set-guide/setGuideLinks.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
@@ -22,6 +22,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 const bracketKey = ([min, max]: readonly [number, number]) => `${min}-${max}`
 const noSubscription = () => () => {}
+
+// Every 24 cards are a Suspense boundary, so React hydrates the prerendered
+// list slice by slice in the background instead of 500+ cards in one long
+// task. Memoized so the re-render right after hydration (URL filters) never
+// reaches a slice still waiting: React would hydrate them all at once then.
+const SetGrid = memo(function SetGrid({ sets }: { sets: readonly SetLink[] }) {
+  const slices = []
+  for (let i = 0; i < sets.length; i += 24) {
+    slices.push(<Suspense key={i} fallback={null}>{sets.slice(i, i + 24).map(s => <SetCard key={s.id} set={s} />)}</Suspense>)
+  }
+  return <div className="sp-grid">{slices}</div>
+})
 
 /**
  * Every set with a page, grouped by level bracket. The full list is in the
@@ -147,9 +159,7 @@ export function SetsPage() {
                   <h2 id={`${id}-b${g.min}`}>{bracketLabel(g.min, g.max)}</h2>
                   <span>{t('sets_shown', { count: g.sets.length })}</span>
                 </div>
-                <div className="sp-grid">
-                  {g.sets.map(s => <SetCard key={s.id} set={s} />)}
-                </div>
+                <SetGrid sets={g.sets} />
               </section>
             ))
           )}
