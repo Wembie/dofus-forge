@@ -3472,5 +3472,9 @@
   "build_share": "Compartilhar",
   "build_share_text": "Confira esta build no Dofus Forge",
   "build_share_copied": "Link copiado",
-  "build_share_copy_error": "Não foi possível copiar o link. Copie-o pela barra de endereços."
+  "build_share_copy_error": "Não foi possível copiar o link. Copie-o pela barra de endereços.",
+  "not_found_kicker": "Erro 404",
+  "not_found_title": "Esta página não existe",
+  "not_found_body": "O link pode estar digitado errado ou a página pode ter mudado de lugar. Escolha para onde você quer ir.",
+  "not_found_planner": "Abrir o planejador"
 }

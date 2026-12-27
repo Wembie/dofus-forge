@@ -101,7 +101,8 @@
   gap: 10px;
   margin-top: 8px;
 }
-.rd-actions a {
+.rd-actions a,
+.rd-actions button {
   min-height: 46px;
   padding: 10px 16px;
   font-size: 14px;

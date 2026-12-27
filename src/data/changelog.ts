@@ -12,6 +12,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",
     "Build pages have a Share button. On your phone it opens the share menu so you can send the build to WhatsApp, Discord or anywhere else; on a computer it copies the link.",
+    "Mistyped or old links now show a \"This page does not exist\" page with links to the planner, Explore and Community, instead of opening the planner or sending you to the home page without a word.",
   ] },
   { version: '0.4.66', date: '2026-12-25', notes: [
     "The Community podium highlights first place in copper. On a phone you see the leader first, and you can expand the activity behind the top three creators’ scores. Each visit shows the podium in front of a different Dofus location, picked at random from the 88 profile banners.",

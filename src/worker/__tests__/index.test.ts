@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 const render = vi.fn(() => ({ asPng: () => new Uint8Array([137, 80, 78, 71]) }))
 vi.mock('@cf-wasm/resvg/workerd', () => ({ Resvg: { async: vi.fn(async () => ({ render })) } }))
@@ -404,8 +406,32 @@ describe('pages that are all prerendered', () => {
     expect(await res.text()).toBe(FALLBACK)
   })
 
+  it.each(['', '/en', '/es', '/fr', '/pt'])('serves the community page under %s with 200', async prefix => {
+    const res = await get(`${prefix}/community`)
+    expect(res.status).toBe(200)
+    expect(await res.text()).toBe(FALLBACK)
+  })
+
+  // A page in routes.ts that is neither prerendered nor in CLIENT_ONLY would
+  // reach people fine but answer crawlers 404 (/community did, until M197).
+  it('answers 200 for every app route that has no prerendered file', async () => {
+    const { default: routes } = await import('../../routes.ts')
+    const config = readFileSync(join(__dirname, '..', '..', '..', 'react-router.config.ts'), 'utf8')
+    const prerendered = config.slice(config.indexOf('const STATIC_PAGES'), config.indexOf('type PublicBuild'))
+    const root = routes.find(r => r.id === 'lang-root')!
+    const paths = root.children!.map(r => r.path).filter((p): p is string => !!p && p !== '*')
+    // Builds and profiles have their own Worker routes, tested above.
+    const isPrerendered = (p: string) => (p.includes('/:') ? prerendered.includes(`\`${p.split('/:')[0]}/`) : prerendered.includes(`'${p}'`))
+    const clientOnly = paths.filter(p => !/^(build|u)\//.test(p) && !isPrerendered(p))
+    expect(clientOnly).toContain('events')
+    for (const path of clientOnly) {
+      const url = `/${path.replace(/:[a-zA-Z]+/g, 'some-id')}`
+      for (const prefix of ['', '/es']) expect((await get(`${prefix}${url}`)).status, `${prefix}${url}`).toBe(200)
+    }
+  })
+
   it('answers 404 with the app document for any other unknown path, never a copy of the home page', async () => {
-    for (const path of ['/this-page-does-not-exist', '/Explore', '/classes', '/fr/nope', '/admin/nope', '/events/nope', '/es/admin/cosmetics/nope', '/c', '/.well-known/agent']) {
+    for (const path of ['/this-page-does-not-exist', '/Explore', '/classes', '/fr/nope', '/es/xyz', '/en/nope/deeper', '/community/nope', '/admin/nope', '/events/nope', '/es/admin/cosmetics/nope', '/c', '/.well-known/agent']) {
       const res = await get(path)
       expect(res.status, path).toBe(404)
       expect(await res.text()).toBe(FALLBACK)
