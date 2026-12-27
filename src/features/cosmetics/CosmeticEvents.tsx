@@ -32,7 +32,7 @@ export function CosmeticEvents() {
     if (authLoading || !userId) return
     setVisible(null); setRequested(null)
     void useCosmeticsStore.getState().refresh(userId)
-    const refresh = () => { if (document.visibilityState === 'visible') void useCosmeticsStore.getState().refresh(userId) }
+    const refresh = () => { if (document.visibilityState === 'visible') void useCosmeticsStore.getState().refreshIfStale(userId) }
     window.addEventListener('focus', refresh); window.addEventListener('online', refresh); document.addEventListener('visibilitychange', refresh)
     return () => { window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', refresh) }
   }, [userId, authLoading])

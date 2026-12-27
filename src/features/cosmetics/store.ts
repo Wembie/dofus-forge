@@ -10,7 +10,8 @@ export function openCosmeticEvent(slug: string) {
 }
 type State = {
   userId: string | null | undefined; events: CosmeticEvent[]; inventory: OwnedCosmetic[]
-  loading: boolean; failed: boolean; loadedAt: number; refresh: (userId: string | null, force?: boolean) => Promise<void>
+  loading: boolean; failed: boolean; loadedAt: number; checkedAt: number; refresh: (userId: string | null, force?: boolean) => Promise<void>
+  refreshIfStale: (userId: string | null) => Promise<void>
 }
 // The catalog is the same for everyone and only grows with a deploy (its art
 // ships in the site), so it is read once per visit from the file the deploy
@@ -48,8 +49,23 @@ export function ensureCosmeticCatalog(id?: string | null): void {
   loadCatalog().then(() => resolveMissing(id ? [id] : [])).catch(() => { /* The next frame drawn tries again. */ })
 }
 
+// Coming back to the tab asks again only after this long: players switch
+// between the game and the site all the time, for the same answer.
+const FRESH_MS = 5 * 60_000
+
+/** Wall clock on purpose: performance.now() and timers can stop while the
+ * device sleeps. An event that opened or closed meanwhile is never fresh. */
+function isFresh({ events, checkedAt }: State): boolean {
+  const elapsed = Date.now() - checkedAt
+  if (elapsed < 0 || elapsed >= FRESH_MS) return false
+  return !events.some(event => [event.startsAt, event.endsAt].some(at => {
+    const wait = at ? Date.parse(at) - Date.parse(event.serverNow) : 0
+    return wait > 0 && wait <= elapsed
+  }))
+}
+
 export const useCosmeticsStore = create<State>((set, get) => ({
-  userId: undefined, events: [], inventory: [], loading: false, failed: false, loadedAt: 0,
+  userId: undefined, events: [], inventory: [], loading: false, failed: false, loadedAt: 0, checkedAt: 0,
   refresh: async (userId, force = false) => {
     const previous = get()
     if (!force && previous.loading && previous.userId === userId) return
@@ -58,10 +74,15 @@ export const useCosmeticsStore = create<State>((set, get) => ({
     try {
       const [events, inventory] = await Promise.all([fetchCosmeticEvents(), userId ? fetchMyCosmetics() : Promise.resolve([]), loadCatalog()])
       if (request !== sequence) return
-      set({ events, inventory, loading: false, loadedAt: performance.now() })
+      set({ events, inventory, loading: false, loadedAt: performance.now(), checkedAt: Date.now() })
       void resolveMissing([...inventory, ...events.flatMap(event => event.items)].map(item => item.id)).catch(() => { /* The next refresh tries again. */ })
     } catch {
       if (request === sequence) set({ loading: false, failed: true })
     }
+  },
+  refreshIfStale: async userId => {
+    const state = get()
+    if (state.userId === userId && !state.failed && isFresh(state)) return
+    await state.refresh(userId)
   },
 }))

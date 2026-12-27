@@ -15,7 +15,7 @@ beforeEach(() => {
   fetchEvents.mockReset()
   fetchEvents.mockResolvedValue([event])
   useAuthStore.setState({ session: { user: { id: 'member' } } as never, loading: false })
-  useCosmeticsStore.setState({ userId: undefined, events: [], inventory: [], loading: false, failed: false, loadedAt: 0 })
+  useCosmeticsStore.setState({ userId: undefined, events: [], inventory: [], loading: false, failed: false, loadedAt: 0, checkedAt: 0 })
 })
 afterEach(cleanup)
 function show() { return render(<MemoryRouter initialEntries={['/es/build/any-build']}><CosmeticDropEntry /><CosmeticEvents /></MemoryRouter>) }
@@ -61,5 +61,54 @@ describe('site-wide cosmetic announcements', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     fireEvent.click(screen.getByRole('button', { name: 'cosmetic_open_drop' }))
     expect(await screen.findByRole('dialog', { name: 'Evento activo' })).toBeTruthy()
+  })
+})
+
+describe('coming back to the tab', () => {
+  const quiet: CosmeticEvent = { ...event, popupMode: 'none' }
+  const comeBack = () => act(async () => { window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange')) })
+  let now = 0
+  beforeEach(async () => {
+    now = Date.now()
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
+    fetchEvents.mockResolvedValue([quiet])
+    show()
+    await waitFor(() => expect(useCosmeticsStore.getState().checkedAt).toBe(now))
+    fetchEvents.mockClear()
+  })
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('does not ask again within five minutes, and does after them', async () => {
+    now += 5 * 60_000 - 1
+    await comeBack(); await comeBack()
+    expect(fetchEvents).not.toHaveBeenCalled()
+    now += 1
+    await comeBack()
+    expect(fetchEvents).toHaveBeenCalledTimes(1)
+    await comeBack()
+    expect(fetchEvents).toHaveBeenCalledTimes(1)
+  })
+  it('asks at once when an event opened or closed meanwhile', async () => {
+    useCosmeticsStore.setState({ events: [{ ...quiet, serverNow: '2026-12-24T23:59:00Z' }] })
+    now += 59_000
+    await comeBack()
+    expect(fetchEvents).not.toHaveBeenCalled()
+    now += 1_000
+    await comeBack()
+    expect(fetchEvents).toHaveBeenCalledTimes(1)
+  })
+  it('asks at once after a failure or when the clock went back', async () => {
+    useCosmeticsStore.setState({ failed: true })
+    await comeBack()
+    expect(fetchEvents).toHaveBeenCalledTimes(1)
+    now -= 60_000
+    await comeBack()
+    expect(fetchEvents).toHaveBeenCalledTimes(2)
+  })
+  it('never delays another account or a claim', async () => {
+    await act(async () => { await useCosmeticsStore.getState().refreshIfStale('someone-else') })
+    expect(fetchEvents).toHaveBeenCalledTimes(1)
+    await act(async () => { await useCosmeticsStore.getState().refresh('someone-else', true) })
+    expect(fetchEvents).toHaveBeenCalledTimes(2)
   })
 })
