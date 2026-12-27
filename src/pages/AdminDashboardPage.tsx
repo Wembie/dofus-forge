@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
+import { BuildStats } from '@/features/admin/BuildStats.tsx'
 import '@/features/admin/admin.css'
 
 const RANK_FEATURES = [
@@ -84,6 +85,8 @@ export function AdminDashboardPage() {
                   </Link>
                 </div>
               </section>
+
+              <BuildStats />
 
               <p className="admin-note">
                 <ShieldCheck size={14} aria-hidden="true" />
