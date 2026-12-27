@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useCosmeticsStore } from './store.ts'
 const mocks = vi.hoisted(() => ({ events: vi.fn(), inventory: vi.fn() }))
-vi.mock('./api.ts', () => ({ fetchCosmeticEvents: mocks.events, fetchMyCosmetics: mocks.inventory, fetchCosmeticCatalog: async () => [] }))
+vi.mock('./api.ts', () => ({ fetchCosmeticEvents: mocks.events, fetchMyCosmetics: mocks.inventory, fetchCosmeticCatalog: async () => [], fetchPublishedCatalog: async () => null }))
 beforeEach(() => { mocks.events.mockReset(); mocks.inventory.mockReset(); useCosmeticsStore.setState({ userId: undefined, events: [], inventory: [], loading: false, failed: false }) })
 describe('account-scoped cosmetic loading', () => {
   it('discards an old account response after switching accounts', async () => {

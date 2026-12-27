@@ -8,7 +8,7 @@ import { useCosmeticsStore } from './store.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import type { CosmeticEvent } from './api.ts'
 const fetchEvents = vi.hoisted(() => vi.fn())
-vi.mock('./api.ts', async original => ({ ...await original<typeof import('./api.ts')>(), fetchCosmeticEvents: fetchEvents, fetchCosmeticCatalog: async () => [], fetchMyCosmetics: async () => [] }))
+vi.mock('./api.ts', async original => ({ ...await original<typeof import('./api.ts')>(), fetchCosmeticEvents: fetchEvents, fetchCosmeticCatalog: async () => [], fetchPublishedCatalog: async () => null, fetchMyCosmetics: async () => [] }))
 const event: CosmeticEvent = { slug: 'community_drop', title: { es: 'Evento activo' }, state: 'active', serverNow: '2026-12-24T12:00:00Z', startsAt: '2026-12-24T00:00:00Z', endsAt: '2026-12-25T00:00:00Z', claimedAt: null, choices: {}, items: [{ id: 'frame_gold', kind: 'frame', appearanceSlug: null, assetPath: '/frames/v1/frame-gold.svg', owned: false, selectionMode: 'included' }] }
 beforeEach(() => {
   sessionStorage.clear()
