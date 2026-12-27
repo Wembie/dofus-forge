@@ -590,12 +590,12 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 #### P1 — Razones para volver
 
 - [ ] **Notificaciones de eventos, racha y rangos en la campanita** — `NotificationType` solo tiene los 7 tipos sociales (`src/features/builds/api.ts:437`; enum `notification_type` en `supabase/schema.sql:20-23`). Añadir: evento abierto, evento por cerrar (p. ej. 6 h antes), racha en riesgo y rango nuevo. Requiere migración del enum y un trabajo programado que las genere. No hay push ni correo (sin service worker; `supabase/email-templates/` solo tiene correos de auth).
-- [ ] **«Novedades» con indicador de no leído** — no se guarda la última versión vista (`src/features/changelog/ChangelogModal.tsx:41` solo marca la entrada más reciente como «actual»). Guardar la versión vista en `localStorage`, mostrar un punto en el acceso a Novedades y resaltar solo las notas nuevas. Hacerlo junto con M171 (changelog en 4 idiomas, en curso).
+- [x] **«Novedades» con indicador de no leído** — no se guarda la última versión vista (`src/features/changelog/ChangelogModal.tsx:41` solo marca la entrada más reciente como «actual»). Guardar la versión vista en `localStorage`, mostrar un punto en el acceso a Novedades y resaltar solo las notas nuevas. Hacerlo junto con M171 (changelog en 4 idiomas, en curso). Hecho (0.4.67): `changelogSeen.ts`.
 - [ ] **Avisar cuando una build guardada quedó desactualizada por un parche** — `BuildGameVersion.tsx:7-15` solo muestra la versión de creación y de guardado. La comparación de objetos entre versiones ya existe en la herramienta beta (`scripts/fetch-beta.ts:64`, `changedItems` → `tools/beta/data/changes.json`) y las guías de clase ya muestran cambios de hechizos por parche (`scripts/class-patch.ts`, `src/features/class-guide/patch.ts`). Reutilizarlo para marcar «este objeto cambió en la versión X» en la build. Relacionado con los avisos de parche de M194.
 
 #### P1 — Fricción del día a día
 
-- [ ] **Explorar: volver desde una build regresa a la página 1** — `page` vive solo en estado (`src/pages/ExplorePage.tsx:252`) y `clientLoader` devuelve null (`:37`); `<ScrollRestoration/>` (`src/root.tsx:210`) no alcanza tarjetas más allá de las primeras 24. Los filtros sí están en la URL (`:222-240`). Además, el enlace «Explorar» del detalle va a `/explore` sin la consulta (`BuildDetailPage.tsx:547`).
+- [x] **Explorar: volver desde una build regresa a la página 1** — `page` vive solo en estado (`src/pages/ExplorePage.tsx:252`) y `clientLoader` devuelve null (`:37`); `<ScrollRestoration/>` (`src/root.tsx:210`) no alcanza tarjetas más allá de las primeras 24. Los filtros sí están en la URL (`:222-240`). Además, el enlace «Explorar» del detalle va a `/explore` sin la consulta (`BuildDetailPage.tsx:547`). Hecho (0.4.67): `?page=N` y scroll restaurado.
 - [x] **Explorar: filtro por rango de nivel** — `fetchPublicBuilds` solo acepta clase, etiqueta, búsqueda y orden (`src/features/builds/api.ts:116`). Un jugador nivel 80 ve builds 200 mezcladas. Hecho (0.4.67).
 - [x] **Copiar link y compartir desde el detalle de build** — `BuildDetailPage.tsx` no tiene botón de copiar ni de compartir (copiar link solo existe en las tarjetas, `src/features/library/LibraryParts.tsx:143`). Usar `navigator.share` en móvil (no se usa en ninguna parte; hoy todo es portapapeles: `SharePanel.tsx:43`, `ComparePanel.tsx:126`, `UserProfilePage.tsx:218`, `OptimizerModal.tsx:1970`). Hecho (0.4.67, M197).
 - [ ] **«Comparar con mi build» desde el detalle** — el comparador (`src/features/compare/ComparePanel.tsx:56`) solo se abre desde el taller (`WorkshopBar` `onCompare`, paleta `BuilderPage.tsx:312`, o `?b=A&c=B` vía `useCompareUrl.ts`). Añadir un botón en el detalle que abra el planificador con esa build como referencia.
@@ -607,12 +607,12 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 - [ ] **Remixes: «ver todos»** — se muestra el total pero se listan como máximo 6 (`api.ts:523`, `BuildDetailPage.tsx:655,795-819`).
 - [ ] **Perfil: pestaña en la URL, orden y filtro por clase** — la pestaña builds/colecciones no está en la URL (`UserProfilePage.tsx:102`) y las builds siempre van por likes (`:157`).
 - [ ] **Lista de builds que me gustaron** — los marcadores tienen pestaña; los likes no. `viewedRecently` (`api.ts:618`) solo evita contar dos veces la misma visita, no hay «vistas recientemente».
-- [ ] **Recuperar la build al reabrir la web** — recargar conserva la build por `?b=`, pero cerrar la pestaña y volver a entrar la pierde. Guardar un borrador local y ofrecer recuperarlo (`savedBuilds.ts` es legado de solo lectura).
+- [x] **Recuperar la build al reabrir la web** — recargar conserva la build por `?b=`, pero cerrar la pestaña y volver a entrar la pierde. Guardar un borrador local y ofrecer recuperarlo (`savedBuilds.ts` es legado de solo lectura). Hecho (0.4.67): `buildDraft.ts`.
 
 #### P1 — Confianza y legal
 
 - [ ] **Borrar cuenta y descargar mis datos desde la app** — `AccountPage.tsx:300-420` solo tiene Perfil, Apariencia, Seguridad y Sesión; no existe ninguna función de borrado en `src`. La política de privacidad promete copia portable y eliminación gratuitas y la única vía es `mailto:contact@dofusforge.com` (`SiteFooter.tsx:99`). Relevante por RGPD (Francia es el mayor mercado). Ver también M158.
-- [ ] **Traducir los errores de autenticación** — `signIn` devuelve `error?.message` de Supabase sin mapear (`src/store/authStore.ts:335`; también `:327,396,436`) y `useAuthFlow.ts:52` / `AccountPage.tsx:238` lo muestran tal cual: un jugador francés ve «Invalid login credentials». `'Not signed in'` también está fijo en inglés (`authStore.ts:359,386,403`).
+- [x] **Traducir los errores de autenticación** — `signIn` devuelve `error?.message` de Supabase sin mapear (`src/store/authStore.ts:335`; también `:327,396,436`) y `useAuthFlow.ts:52` / `AccountPage.tsx:238` lo muestran tal cual: un jugador francés ve «Invalid login credentials». `'Not signed in'` también está fijo en inglés (`authStore.ts:359,386,403`). Hecho (0.4.67): `authErrors.ts`.
 - [x] **Página 404 real** — una URL desconocida redirige a la portada sin explicar nada (`src/CatchAllRoute.tsx:4`) y las rutas desconocidas bajo `/es/...` muestran el planificador (`routes.ts:42`): soft 404 para buscadores. `public/404.html` está solo en inglés (`:50-52`). Mostrar una 404 traducida con enlaces útiles y responder con estado 404. Hecho (0.4.67): `NotFoundPage.tsx`; de paso `/community` respondía 404 a los buscadores y ahora se prerenderiza.
 - [ ] **Canal de reportes y sugerencias dentro de la app** — solo hay Discord, X y correo en el footer (`SiteFooter.tsx:88-89,99`). La pantalla de error (`root.tsx:249-262`) solo ofrece ir al inicio: añadir «reintentar» y «reportar este error».
 - [ ] **Retorno tras confirmar correo o restablecer contraseña** — OAuth vuelve a la misma ruta (`authReturnUrl`, `authStore.ts:198-203`), pero la confirmación de registro y el restablecimiento van a la raíz (`authStore.ts:314,431`), perdiendo idioma y página.
@@ -648,12 +648,12 @@ Pedido del usuario (2026-12-25): una página de usuarios con podio semanal para 
 - [x] **Rangos en las tarjetas de jugadores** — `list_community_profiles` incluye los rangos públicos vigentes de cada jugador (`get_public_custom_ranks`); la tarjeta muestra el primero y «+N» si hay más. Nunca salen rangos ocultos, vencidos ni notas. `20261225040000_community_player_ranks.sql`.
 - [x] **Analítica de eventos para admins** — cada evento en `/admin/cosmetics` tiene «Analítica» (`EventReport.tsx`, `admin_cosmetic_event_report`, solo admins): cuentas que podían reclamarlo, reclamaron, nunca reclamaron y tasa; elecciones por grupo; reclamos por día UTC; listas «Reclamaron» y «Nunca reclamaron» de a 50 con búsqueda por nombre. `20261225050000_cosmetic_event_report.sql`, pgTAP `cosmetic_event_report.test.sql`.
 - [x] **Mejor valoradas pondera la cantidad de votos** — `builds.rating_score` (promedio bayesiano: como si cada build calificada empezara con 5 votos de 3★; sin votos = 0, al final); empate → más votos → id. Una sola calificación de 5 ya no supera a muchas de 4,9. `20261225060000_build_rating_score.sql`, pgTAP `build_rating_score.test.sql`.
-- [ ] **Aplicar `20261225020000_community_players.sql` en Supabase** — una calificación vale 1 punto y el directorio de jugadores. Validada en Supabase local (393 pgTAP). Aplicar antes de publicar dev → main.
-- [ ] **Aplicar `20261225030000_profile_stats.sql` en Supabase** — vistas y remixes del perfil público y la tarjeta «Tus builds»; sin aplicarla el perfil oculta esas cifras y la tarjeta.
-- [ ] **Aplicar `20261225040000_community_player_ranks.sql` en Supabase** — rangos en las tarjetas de jugadores; sin aplicarla las tarjetas salen sin rango.
-- [ ] **Aplicar `20261225050000_cosmetic_event_report.sql` en Supabase** — analítica de eventos para admins; sin aplicarla la vista «Analítica» muestra error.
-- [ ] **Aplicar `20261225060000_build_rating_score.sql` en Supabase** — orden «Mejor valoradas» ponderado por votos; sin aplicarla Explorar falla al ordenar por valoración (la columna no existe). Aplicar antes de publicar.
-- [ ] **Aplicar `20261227010000_admin_build_stats.sql` en Supabase** — analítica de builds del panel de admin; sin aplicarla esa sección muestra error.
+- [x] **Aplicar `20261225020000_community_players.sql` en Supabase** — una calificación vale 1 punto y el directorio de jugadores. Validada en Supabase local (393 pgTAP). Aplicar antes de publicar dev → main. Hecho: comprobada en producción con consultas de solo lectura (2026-12-27).
+- [x] **Aplicar `20261225030000_profile_stats.sql` en Supabase** — vistas y remixes del perfil público y la tarjeta «Tus builds»; sin aplicarla el perfil oculta esas cifras y la tarjeta. Hecho: comprobada en producción con consultas de solo lectura (2026-12-27).
+- [x] **Aplicar `20261225040000_community_player_ranks.sql` en Supabase** — rangos en las tarjetas de jugadores; sin aplicarla las tarjetas salen sin rango. Hecho: comprobada en producción con consultas de solo lectura (2026-12-27).
+- [x] **Aplicar `20261225050000_cosmetic_event_report.sql` en Supabase** — analítica de eventos para admins; sin aplicarla la vista «Analítica» muestra error. Hecho: comprobada en producción con consultas de solo lectura (2026-12-27).
+- [x] **Aplicar `20261225060000_build_rating_score.sql` en Supabase** — orden «Mejor valoradas» ponderado por votos; sin aplicarla Explorar falla al ordenar por valoración (la columna no existe). Aplicar antes de publicar. Hecho: comprobada en producción con consultas de solo lectura (2026-12-27).
+- [x] **Aplicar `20261227010000_admin_build_stats.sql` en Supabase** — analítica de builds del panel de admin; sin aplicarla esa sección muestra error. Hecho: comprobada en producción con consultas de solo lectura (2026-12-27).
 - [ ] **Ganadores de la semana pasada** (idea) — guardar el top 3 al cerrar cada semana (una fila por semana) y mostrarlo arriba del podio.
 
 ### M197 — Atraer jugadores y que vuelvan (plan 2026-12-27)
@@ -689,8 +689,8 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 #### 3. Fricción del día a día
 
 - [x] **Explorar recuerda la página al volver de una build** (M195 P1). Hecho (0.4.67): `?page=N` y posición de scroll restaurada.
-- [ ] **Explorar: filtro por rango de nivel** (M195 P1).
-- [ ] **Guardar como copia al editar una build propia** (M195 P1).
+- [x] **Explorar: filtro por rango de nivel** (M195 P1). Hecho (0.4.67).
+- [x] **Guardar como copia al editar una build propia** (M195 P1). Hecho (0.4.67).
 - [ ] **Mis builds: duplicar y renombrar desde la tarjeta** (M195 P1).
 - [ ] **Editar y borrar comentarios propios** (M195 P1).
 - [x] **Errores de inicio de sesión traducidos** (M195 P1). Hecho (0.4.67): `authErrors.ts`.
