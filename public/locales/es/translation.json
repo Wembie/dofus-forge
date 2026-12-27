@@ -2076,6 +2076,8 @@
   "explore_searching": "Buscando equipos…",
   "explore_load_error": "No pudimos cargar las builds",
   "explore_load_error_hint": "Conservamos tu búsqueda y tus filtros. Reintenta para recuperar los resultados.",
+  "explore_stale": "No pudimos actualizar la lista. Las builds que ves son las que ya estaban cargadas.",
+  "explore_stale_filters": "No pudimos aplicar esa búsqueda. Las builds que ves son de la lista anterior.",
   "explore_no_results": "No encontramos equipos con esos filtros",
   "explore_no_results_hint": "Prueba otro nombre o quita una clase o etiqueta. Puedes limpiar los filtros para empezar de nuevo.",
   "explore_no_builds": "El próximo equipo puede ser el tuyo",

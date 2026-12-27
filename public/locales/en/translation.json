@@ -2076,6 +2076,8 @@
   "explore_searching": "Searching builds…",
   "explore_load_error": "We couldn’t load the builds",
   "explore_load_error_hint": "Your search and filters are preserved. Retry to retrieve the results.",
+  "explore_stale": "We couldn’t refresh the list. The builds you see are the ones already loaded.",
+  "explore_stale_filters": "We couldn’t apply that search. The builds you see are from the previous list.",
   "explore_no_results": "No builds match these filters",
   "explore_no_results_hint": "Try another name or remove a class or tag. Clear the filters to start again.",
   "explore_no_builds": "The next build could be yours",

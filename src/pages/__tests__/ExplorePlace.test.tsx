@@ -153,3 +153,43 @@ describe('Explore level filter', () => {
     await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ maxLevel: null })))
   })
 })
+
+describe('Explore when a load fails', () => {
+  const offline = { data: [], error: 'Failed to fetch', count: null }
+
+  it('keeps the builds of the previous search, says so, and retries the new one', async () => {
+    renderExplore('/explore')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+    api.fetchPublicBuilds.mockResolvedValueOnce(offline)
+    fireEvent.change(screen.getAllByLabelText('lib_sort')[0], { target: { value: 'rating' } })
+    expect((await screen.findByRole('alert')).textContent).toContain('explore_stale_filters')
+    expect(screen.getAllByRole('article')).toHaveLength(24)
+    expect(screen.queryByText('explore_load_error')).toBeNull()
+    // "Load more" would append the new search's page 2 to the old list.
+    expect(screen.queryByRole('button', { name: /explore_load_more/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'explore_retry' }))
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+    expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'rating', page: 0, pageSize: 24 }))
+    expect(screen.getByRole('button', { name: /explore_load_more/ })).toBeTruthy()
+  })
+
+  it('says the list is only out of date when it is the same search', async () => {
+    renderExplore('/explore')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+    const sort = () => screen.getAllByLabelText('lib_sort')[0]
+    api.fetchPublicBuilds.mockResolvedValue(offline)
+    fireEvent.change(sort(), { target: { value: 'likes' } })
+    expect((await screen.findByRole('alert')).textContent).toContain('explore_stale_filters')
+    fireEvent.change(sort(), { target: { value: 'recent' } })
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/^explore_stale(?!_filters)/))
+    expect(screen.getAllByRole('article')).toHaveLength(24)
+  })
+
+  it('still shows the full error with nothing to keep', async () => {
+    api.fetchPublicBuilds.mockResolvedValue(offline)
+    renderExplore('/explore?sort=rating')
+    expect((await screen.findAllByText('explore_load_error')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('button', { name: 'explore_retry' })).toBeTruthy()
+  })
+})

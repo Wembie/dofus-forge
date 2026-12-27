@@ -349,6 +349,11 @@ export function ExplorePage() {
   const [loading, setLoading] = useState(!seed)
   const [error, setError]   = useState<'initial' | 'more' | null>(null)
 
+  // Which filters the builds on screen belong to: after a failed load they can
+  // be the previous search's, and the page says so instead of mixing them up.
+  const filterKey = JSON.stringify(filters)
+  const [shownKey, setShownKey] = useState(seed?.builds.length ? JSON.stringify(EMPTY_FILTERS) : '')
+
   const tagId = tagList?.find(tag => tag.name === filters.tag)?.id ?? null
   const unknownTag = !!filters.tag && tagList != null && tagList.length > 0 && tagId == null
   // A ?tag= link waits for the tag catalog, so it doesn't first list everything.
@@ -386,6 +391,7 @@ export function ExplorePage() {
     setPage(nextPage)
     firstNew.current = !restore && nextPage > 0 ? data[0]?.id ?? null : null
     setBuilds(prev => (restore || nextPage === 0 ? data : [...prev, ...data]))
+    setShownKey(filterKey)
     if (restore && restoreScroll.current != null) setScrollPending(true)
     if (!restore && nextPage > 0) {
       setParamsRef.current(prev => {
@@ -394,7 +400,7 @@ export function ExplorePage() {
         return out
       }, { replace: true, preventScrollReset: true })
     }
-  }, [filters.classId, filters.sort, filters.search, filters.minLevel, filters.maxLevel, tagId, unknownTag])
+  }, [filters.classId, filters.sort, filters.search, filters.minLevel, filters.maxLevel, filterKey, tagId, unknownTag])
 
   // The prerendered first page is a build-time snapshot (it only reflects
   // builds that existed at the last deploy), so it always gets replaced with
@@ -431,6 +437,8 @@ export function ExplorePage() {
   const active = !!filters.search || !!filters.classId || !!filters.tag || hasLevel
   const filterCount = Number(!!filters.classId) + Number(!!filters.tag) + Number(hasLevel)
   const searchPending = search !== filters.search
+  // A failed refresh keeps the builds already on screen.
+  const stale = error === 'initial' && builds.length > 0
   const showing = t('explore_showing', { shown: nf.format(builds.length), total: nf.format(total) })
 
   return (
@@ -514,9 +522,15 @@ export function ExplorePage() {
             <h2>{t('explore_results')}</h2>
             <p role="status" aria-live="polite">
               {(loading && !builds.length) || searchPending ? t('explore_searching')
-                : error === 'initial' ? t('explore_load_error') : showing}
+                : error === 'initial' && !stale ? t('explore_load_error') : showing}
             </p>
           </div>
+          {stale && (
+            <div className="explore-inline-error" role="alert">
+              <p>{t(shownKey === filterKey ? 'explore_stale' : 'explore_stale_filters')}</p>
+              <button type="button" onClick={() => load(urlPageRef.current, true)}>{t('explore_retry')}</button>
+            </div>
+          )}
           <div className="explore-results" aria-busy={loading || searchPending}>
             {loading && !builds.length ? (
               <div className="explore-loading" role="status">
@@ -525,7 +539,7 @@ export function ExplorePage() {
                   {[0, 1, 2].map(i => <div key={i} className="explore-skeleton"><span /><span /><span /></div>)}
                 </div>
               </div>
-            ) : error === 'initial' ? (
+            ) : error === 'initial' && !stale ? (
               <ExploreEmpty title={t('explore_load_error')} body={t('explore_load_error_hint')}>
                 <button type="button" onClick={() => load(0)}>{t('explore_retry')}</button>
               </ExploreEmpty>
@@ -543,7 +557,7 @@ export function ExplorePage() {
               </div>
             )}
           </div>
-          {builds.length > 0 && builds.length < total && (
+          {!stale && builds.length > 0 && builds.length < total && (
             <div className="explore-pagination">
               {error === 'more' && <p role="alert">{t('explore_more_error')}</p>}
               <button type="button" className="explore-more" disabled={loading} onClick={() => load(page + 1)}>
@@ -553,7 +567,7 @@ export function ExplorePage() {
               <span>{showing}</span>
             </div>
           )}
-          {builds.length > 0 && builds.length >= total && !loading && <p className="explore-end">{t('explore_end')}</p>}
+          {!stale && builds.length > 0 && builds.length >= total && !loading && <p className="explore-end">{t('explore_end')}</p>}
         </div>
       </main>
       {filtersOpen && <FilterDialog filters={filters} tags={tagList} onApply={setFilters} onClose={() => setFiltersOpen(false)} />}

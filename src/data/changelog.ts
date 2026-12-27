@@ -26,6 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "New streaks guide: it explains how each day counts (00:00 UTC, shown in your local time), when a streak breaks, how many build slots it adds (50 to start and 1 more every 5 days, no cap) in a table, which frames and portraits your record unlocks, and what you keep if the streak breaks. Find it in the footer, the menu, your account and your profile.",
     "Admins get much deeper site analytics: growth, retention, engagement, the Forger and moderation over 7, 30 or 90 days.",
     "Special portraits, scenes and frames now load with the site itself instead of being requested again on every visit and every time you return to the tab. What you have unlocked or claimed is still checked live.",
+    "If Explore can't load the builds, for example because of a connection problem, the ones already on screen stay there, with a notice and a Try again button. The notice also tells you when they belong to your previous search.",
   ] },
   { version: '0.4.66', date: '2026-12-25', notes: [
     "The Community podium highlights first place in copper. On a phone you see the leader first, and you can expand the activity behind the top three creators’ scores. Each visit shows the podium in front of a different Dofus location, picked at random from the 88 profile banners.",

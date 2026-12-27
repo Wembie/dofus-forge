@@ -2076,6 +2076,8 @@
   "explore_searching": "Buscando conjuntos…",
   "explore_load_error": "Não foi possível carregar os conjuntos",
   "explore_load_error_hint": "Sua busca e seus filtros foram preservados. Tente novamente para recuperar os resultados.",
+  "explore_stale": "Não foi possível atualizar a lista. Os conjuntos que você vê são os que já estavam carregados.",
+  "explore_stale_filters": "Não foi possível aplicar essa busca. Os conjuntos que você vê são da lista anterior.",
   "explore_no_results": "Nenhum conjunto corresponde a esses filtros",
   "explore_no_results_hint": "Tente outro nome ou remova uma classe ou etiqueta. Limpe os filtros para recomeçar.",
   "explore_no_builds": "O próximo conjunto pode ser o seu",

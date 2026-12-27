@@ -2076,6 +2076,8 @@
   "explore_searching": "Recherche d’équipements…",
   "explore_load_error": "Impossible de charger les équipements",
   "explore_load_error_hint": "Votre recherche et vos filtres sont conservés. Réessayez pour retrouver les résultats.",
+  "explore_stale": "Impossible d’actualiser la liste. Les équipements affichés sont ceux déjà chargés.",
+  "explore_stale_filters": "Impossible d’appliquer cette recherche. Les équipements affichés viennent de la liste précédente.",
   "explore_no_results": "Aucun équipement ne correspond à ces filtres",
   "explore_no_results_hint": "Essayez un autre nom ou retirez une classe ou une étiquette. Effacez les filtres pour recommencer.",
   "explore_no_builds": "Le prochain équipement pourrait être le vôtre",
