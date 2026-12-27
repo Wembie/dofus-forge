@@ -596,10 +596,10 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 #### P1 — Fricción del día a día
 
 - [ ] **Explorar: volver desde una build regresa a la página 1** — `page` vive solo en estado (`src/pages/ExplorePage.tsx:252`) y `clientLoader` devuelve null (`:37`); `<ScrollRestoration/>` (`src/root.tsx:210`) no alcanza tarjetas más allá de las primeras 24. Los filtros sí están en la URL (`:222-240`). Además, el enlace «Explorar» del detalle va a `/explore` sin la consulta (`BuildDetailPage.tsx:547`).
-- [ ] **Explorar: filtro por rango de nivel** — `fetchPublicBuilds` solo acepta clase, etiqueta, búsqueda y orden (`src/features/builds/api.ts:116`). Un jugador nivel 80 ve builds 200 mezcladas.
+- [x] **Explorar: filtro por rango de nivel** — `fetchPublicBuilds` solo acepta clase, etiqueta, búsqueda y orden (`src/features/builds/api.ts:116`). Un jugador nivel 80 ve builds 200 mezcladas. Hecho (0.4.67).
 - [x] **Copiar link y compartir desde el detalle de build** — `BuildDetailPage.tsx` no tiene botón de copiar ni de compartir (copiar link solo existe en las tarjetas, `src/features/library/LibraryParts.tsx:143`). Usar `navigator.share` en móvil (no se usa en ninguna parte; hoy todo es portapapeles: `SharePanel.tsx:43`, `ComparePanel.tsx:126`, `UserProfilePage.tsx:218`, `OptimizerModal.tsx:1970`). Hecho (0.4.67, M197).
 - [ ] **«Comparar con mi build» desde el detalle** — el comparador (`src/features/compare/ComparePanel.tsx:56`) solo se abre desde el taller (`WorkshopBar` `onCompare`, paleta `BuilderPage.tsx:312`, o `?b=A&c=B` vía `useCompareUrl.ts`). Añadir un botón en el detalle que abra el planificador con esa build como referencia.
-- [ ] **Guardar como copia al editar una build propia** — `PublishModal.tsx:138-148` siempre llama a `updateBuild` si hay `linkedBuildId`, así que no se puede sacar una variante (p. ej. PvP) sin sobrescribir la original.
+- [x] **Guardar como copia al editar una build propia** — `PublishModal.tsx:138-148` siempre llama a `updateBuild` si hay `linkedBuildId`, así que no se puede sacar una variante (p. ej. PvP) sin sobrescribir la original. Hecho (0.4.67): «Guardar como build nueva» en Publicar.
 - [ ] **Mis builds: duplicar y renombrar desde la tarjeta** — el menú solo tiene copiar link, visibilidad, borrar y quitar marcador (`LibraryParts.tsx:197-220`). Importa porque hay límite de builds (`BUILD_LIMIT_REACHED`, `PublishModal.tsx:154`). Búsqueda, visibilidad, orden y vista no están en la URL y se reinician al cambiar de pestaña (`MyBuildsPage.tsx:40-43,70`).
 - [ ] **Deshacer en acciones inmediatas** — quitar un marcador (`MyBuildsPage.tsx:72-78`) y quitar de una colección (`CollectionPage.tsx:55-63`) ocurren al instante sin toast de deshacer.
 - [ ] **Editar y borrar comentarios propios** — las acciones de comentario son solo like y reportar (`BuildDetailPage.tsx:744-757`); `api.ts` no tiene función para borrar comentarios.
@@ -668,7 +668,7 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [x] **Notas de versión de Discord hacia la web** — el bot enlaza a la sección de novedades de la web (versión exacta) en vez del release de GitHub, también cuando el texto pasa el límite de Discord, y publica las notas para jugadores en español en vez del historial técnico. El repo es público pero no se quiere facilitar que lo encuentren. Hecho (0.4.67): `scripts/discord-release-payload.ts` y `?changelog=<versión>` abre Novedades en esa versión.
 - [ ] **Importar builds de DofusBook** — pegar el link o el export de una build de DofusBook y abrirla en el planificador. Antes de implementar: investigar formato, cómo leerla y si es legal (términos de DofusBook, robots.txt, una build pedida por el jugador frente a scraping masivo; pedir permiso si hace falta). Solo DofusBook por ahora; registrar qué otras herramientas son las más usadas para después. La importación debe ser completa (pedido del usuario 2026-12-27): objetos, runas de cada línea, exos, runas de trascendencia, Dracorunas, pasivas, puntos de características y pergaminos, montura y todo lo demás que tenga la build; lo que DofusBook no guarde se avisa al importar. **Investigación (2026-12-27):** DofusBook no tiene export; los datos salen de su API `api/stuffs/dofus/public/{id}` (cada objeto trae su id oficial de Ankama, así que el mapeo es directo), pero su Cloudflare bloquea pedidos automáticos (403) y sus CGU (art. 10 y 11) prohíben extraer contenido sin permiso escrito. Decisión: **no implementar sin permiso de DofusBook**; escribirles para pedir acceso a esa API (un pedido por importación, User-Agent honesto, límite por IP) o un botón de export. Guardan las líneas de forjamagia como valor final; exos, trascendencia y Dracorunas se deducen comparando con el objeto, y no guardan pasivas. Mientras tanto, la vía limpia es el **código RoxxSolver** (formato abierto con licencia MIT que DofusBook ya sabe leer): importar esos códigos y **exportar a DofusBook** por su ruta de importación. Otras herramientas usadas: DofusDB (~0,5-0,6 M visitas/mes), DofusRoom, RoxxSolver, Dofus-Stuffer, Dofus Fashionista.
 - [ ] **Links cortos y «Copiar para foro/Reddit/Discord»** (idea, investigación 2026-12-27) — `dofusforge.com/b/<código>` resuelto en el Worker y botones que copian BBCode/Markdown con la imagen OG y el link. Las guías francesas citan builds con los links cortos de DofusBook (`d-bk.net`); un link corto pegado en una guía es un backlink. S, costo 0.
-- [ ] **Título y descripción de cada build con números reales** — hoy todas dicen lo mismo; poner PA/PM/alcance, elemento, vitalidad y set principal en `<title>`, `og:description` y la meta descripción (lo que muestran Google y Discord). S.
+- [x] **Título y descripción de cada build con números reales** — hoy todas dicen lo mismo; poner PA/PM/alcance, elemento, vitalidad y set principal en `<title>`, `og:description` y la meta descripción (lo que muestran Google y Discord). S. Hecho en parte (0.4.67): la descripción, `og:description` y `twitter:description` llevan PA/PM/alcance, vida, elementos y set principal (`src/worker/buildPreviewText.ts`); el `<title>` no cambió.
 - [ ] **Páginas de equipo por nivel y elemento** — unas 20 por idioma (p. ej. «stuff feu 101-150»), no una por objeto; `docs/seo/keyword-map.md` tiene 54 búsquedas en francés sin página. M.
 - [ ] **Tarjeta de build para insertar** (`/embed/build/:id`, iframe) para blogs, Notion y paneles de Twitch. M.
 - [ ] **«Mi build actual» para streamers** — `/u/<nombre>/stuff` redirige a la build fijada, para el comando `!stuff` (84 % de los streams de Dofus son en francés). S.
@@ -681,20 +681,26 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 #### 2. Que vuelvan
 
 - [ ] **Campanita: evento abierto, evento por cerrar, rango nuevo, ganador de la semana** (M195 P1).
-- [ ] **Novedades con punto de no leído** (M195 P1).
+- [x] **Novedades con punto de no leído** (M195 P1). Hecho (0.4.67): `changelogSeen.ts`.
 - [ ] **Aviso de build desactualizada por un parche** (M195 P1).
 - [ ] **Ganadores de la semana pasada arriba del podio** (M196, idea).
-- [ ] **Recuperar la build al volver a entrar** (M195 P1).
+- [x] **Recuperar la build al volver a entrar** (M195 P1). Hecho (0.4.67): `buildDraft.ts` y `ResumeDraft.tsx`; nunca pisa un link compartido.
 
 #### 3. Fricción del día a día
 
-- [ ] **Explorar recuerda la página al volver de una build** (M195 P1).
+- [x] **Explorar recuerda la página al volver de una build** (M195 P1). Hecho (0.4.67): `?page=N` y posición de scroll restaurada.
 - [ ] **Explorar: filtro por rango de nivel** (M195 P1).
 - [ ] **Guardar como copia al editar una build propia** (M195 P1).
 - [ ] **Mis builds: duplicar y renombrar desde la tarjeta** (M195 P1).
 - [ ] **Editar y borrar comentarios propios** (M195 P1).
-- [ ] **Errores de inicio de sesión traducidos** (M195 P1).
+- [x] **Errores de inicio de sesión traducidos** (M195 P1). Hecho (0.4.67): `authErrors.ts`.
 - [ ] **Borrar cuenta y descargar mis datos** — la política de privacidad lo promete (M195 P1).
+- [x] **Solo las builds públicas suman puntos** — pedido del usuario (2026-12-27): las privadas y no listadas siguen ocupando espacio pero no suman en Comunidad; un remix suma solo si es público; la analítica de admin cuenta todo. Hecho (0.4.67): migración `20261227030000_public_builds_only_score.sql` (`builds.public_since`).
+- [x] **Página de rachas** (`/streaks`) — cómo cuenta un día, cuándo se corta, tabla de espacios (50 + 1 cada 5 días, sin tope), marcos y retratos. Hecho (0.4.67): `StreaksGuidePage.tsx`, `streakRules.ts`.
+- [x] **Idioma de cada build** — es/en/fr/pt, elegido por defecto según el idioma del sitio; insignia en tarjetas y en la build; filtro en Explorar. Hecho (0.4.67): migración `20261227040000_build_language.sql`.
+- [x] **Espacios usados en Publicar** (p. ej. «18/50») — una línea en el pie del diálogo, al publicar y al actualizar. Hecho (0.4.67).
+- [x] **Veto con pulsación larga en la Forjadora en pantallas táctiles**. Hecho (0.4.67): `pieceGestures.ts`.
+- [x] **Analítica del sitio para admins** (7/30/90 días: crecimiento, retención, embudo de creadores, uso de la Forjadora). Hecho (0.4.67): `admin_site_insights`, `SiteInsights.tsx`.
 
 #### 4. Medir
 
