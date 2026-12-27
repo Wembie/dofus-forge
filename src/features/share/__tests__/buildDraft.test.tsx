@@ -5,7 +5,7 @@ import '@/test/i18n.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { ResumeDraft } from '@/features/workshop/ResumeDraft.tsx'
-import { encodeBuild } from '../codec.ts'
+import { decodeBuild, encodeBuild, encodeSnapshot } from '../codec.ts'
 import { DRAFT_KEY, DRAFT_SAVE_MS, readDraft, useBuildDraft, writeDraft } from '../buildDraft.ts'
 
 function Harness() {
@@ -79,6 +79,26 @@ describe('build draft', () => {
     expect(readDraft()?.b).toBe(own)
 
     act(() => { build().setLevel(90); vi.advanceTimersByTime(DRAFT_SAVE_MS) })
+    expect(readDraft()?.b).toBe(encodeBuild(build()))
+  })
+
+  it('keeps the draft when the build page opens a build whose link is encoded differently', () => {
+    const own = encodedIop(160)
+    writeDraft({ b: own, savedAt: Date.now() })
+    build().setClass('sram')
+    build().setLevel(120)
+    const snap = decodeBuild(encodeBuild(build()))!
+    // Same build, keys in another order (as a snapshot read back from the database).
+    const reordered = Object.fromEntries(Object.entries(snap).reverse()) as typeof snap
+    const shared = encodeSnapshot(reordered)
+    expect(shared).not.toBe(encodeBuild(build()))
+    build().reset()
+    window.history.replaceState(null, '', `/?b=${shared}`)
+    render(<Harness />)
+    act(() => { build().applySnapshot(decodeBuild(shared)!); vi.advanceTimersByTime(DRAFT_SAVE_MS) })
+    expect(readDraft()?.b).toBe(own)
+
+    act(() => { fireEvent.pointerDown(window); build().setLevel(90); vi.advanceTimersByTime(DRAFT_SAVE_MS) })
     expect(readDraft()?.b).toBe(encodeBuild(build()))
   })
 

@@ -89,17 +89,17 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   const build = await fetchBuildPageMeta(env, id).catch(() => undefined)
   const isPublic = build?.visibility === 'public'
   if (isData) return isPublic ? env.ASSETS.fetch(request) : NOT_FOUND()
+  const summary = isPublic ? storedSummary(env, id, lang, build) : undefined
   if (isPublic) {
-    const summary = storedSummary(env, id, lang, build)
     const prerendered = await env.ASSETS.fetch(request)
-    if (prerendered.status !== 404) return withBuildSummary(env, new URL(request.url).origin, lang, build, await summary, prerendered)
+    if (prerendered.status !== 404) return withBuildSummary(env, new URL(request.url).origin, lang, build, await summary!, prerendered)
   }
   // Published since the last deploy, unlisted, private or gone: the app
   // document, with the preview tags filled in for public/unlisted builds.
   const fallback = await serveFallback(env, request, build === null ? 404 : 200)
   if (!build) return fallback
   try {
-    return await rewriteBuildMeta(env, new URL(request.url).origin, lang, id, build, fallback)
+    return await rewriteBuildMeta(env, new URL(request.url).origin, lang, id, build, fallback, summary)
   } catch {
     return fallback
   }
@@ -273,11 +273,12 @@ async function withBuildSummary(env: Env, origin: string, lang: Lang, build: Bui
   }
 }
 
-async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, assetResponse: Response): Promise<Response> {
+// `pending` reuses the summary lookup a public build already started.
+async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, assetResponse: Response, pending?: Promise<BuildSummary | null>): Promise<Response> {
   const [classNames, translation, summary] = await Promise.all([
     getClassNames(env.ASSETS, origin),
     getTranslation(env.ASSETS, origin, lang),
-    storedSummary(env, id, lang, build),
+    pending ?? storedSummary(env, id, lang, build),
   ])
   const classLabel = classNames[build.class_slug]?.[lang] ?? build.class_slug
 

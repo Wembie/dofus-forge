@@ -47,6 +47,10 @@ begin
 end;
 $$;
 
+-- Entering the public state resets the build's public_views; the table's key
+-- is (week_start, build_id), so without this the reset scans every row.
+create index if not exists idx_build_view_weeks_build on public.build_view_weeks(build_id);
+
 -- Clients never choose public_since: an insert takes it from the visibility
 -- it is created with, an update only moves it when the build enters or leaves
 -- the public state (visibility or moderation_hidden); edits that keep the

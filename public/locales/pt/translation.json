@@ -2085,7 +2085,7 @@
   "explore_more_error": "Não foi possível carregar mais resultados. Os conjuntos anteriores continuam aqui; tentar novamente retoma do mesmo ponto.",
   "explore_retry_more": "Tentar carregar mais",
   "explore_end": "Você viu todos os resultados desta busca.",
-  "explore_showing": "{{shown}} de {{total}} conjuntos",
+  "explore_showing": "{{shown}} de {{total}} builds",
   "lib_workshop": "Abrir a oficina",
   "lib_clear": "Limpar busca",
   "lib_sort": "Ordenar",

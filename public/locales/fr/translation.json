@@ -2085,7 +2085,7 @@
   "explore_more_error": "Impossible de charger la suite. Les équipements précédents sont conservés ; réessayer reprend au même endroit.",
   "explore_retry_more": "Réessayer de charger la suite",
   "explore_end": "Vous avez vu tous les résultats de cette recherche.",
-  "explore_showing": "{{shown}} équipements sur {{total}}",
+  "explore_showing": "{{shown}} builds sur {{total}}",
   "lib_workshop": "Ouvrir l’atelier",
   "lib_clear": "Effacer la recherche",
   "lib_sort": "Trier",

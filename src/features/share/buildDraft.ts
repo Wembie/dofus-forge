@@ -76,13 +76,28 @@ export function useBuildDraft() {
 
     let timer: ReturnType<typeof setTimeout> | null = null
     let pending: BuildState | null = null
+    // A shared ?b= is not always byte-equal to encodeBuild of the state it
+    // loads (snapshots from the database or older links order or omit fields
+    // differently), so the build it loaded becomes the baseline: the first
+    // save before the player touches anything records it instead of writing.
+    let baseline: string | null = null
+    let touched = false
+    const markTouched = () => { touched = true }
     const flush = () => {
       if (timer) clearTimeout(timer)
       timer = null
       if (!pending) return
       const draft = draftFromState(pending)
       pending = null
-      if (draft.b !== sharedB) writeDraft(draft)
+      if (sharedB !== null) {
+        if (draft.b === sharedB) { baseline ??= draft.b; return }
+        if (baseline === null && !touched) {
+          baseline = draft.b
+          return
+        }
+        if (draft.b === baseline) return
+      }
+      writeDraft(draft)
     }
     const unsubscribe = useBuildStore.subscribe((state, previous) => {
       if (state.selectedClass) {
@@ -98,10 +113,14 @@ export function useBuildDraft() {
       }
     })
     window.addEventListener('pagehide', flush)
+    window.addEventListener('pointerdown', markTouched, true)
+    window.addEventListener('keydown', markTouched, true)
     return () => {
       flush()
       unsubscribe()
       window.removeEventListener('pagehide', flush)
+      window.removeEventListener('pointerdown', markTouched, true)
+      window.removeEventListener('keydown', markTouched, true)
     }
   }, [])
 

@@ -103,7 +103,9 @@ jobs:
       # The script builds payload.json with JSON.stringify, so note text is
       # never spliced into this shell script, and it keeps the description
       # under Discord's 4096-char cap by cutting on a line boundary before
-      # the site link.
+      # the site link. A manual rerun (run_attempt > 1) posts again on
+      # purpose, so a failed post can be retried once the tag exists; only
+      # rerun a job whose Discord step failed.
       - name: Post release notes to Discord
         if: steps.tag_check.outputs.exists == 'false' || github.run_attempt > 1
         env:
