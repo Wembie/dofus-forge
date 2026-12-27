@@ -702,6 +702,14 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [x] **Veto con pulsación larga en la Forjadora en pantallas táctiles**. Hecho (0.4.67): `pieceGestures.ts`.
 - [x] **Analítica del sitio para admins** (7/30/90 días: crecimiento, retención, embudo de creadores, uso de la Forjadora). Hecho (0.4.67): `admin_site_insights`, `SiteInsights.tsx`.
 
+#### 6. Pendientes encontrados al validar 0.4.67 (2026-12-27)
+
+- [ ] **Gráfico de la Forjadora vacío al fijar o vetar en plena búsqueda** — dice «Esperando la primera build» aunque el yunque ya tiene builds. Causa: el reinicio por fijar/vetar vacía el historial (`useForge.ts`, `setScoreHistory([])`) mientras conserva las builds que siguen sirviendo. Arreglo: al reiniciar por fijar/vetar, arrancar el historial con la mejor build que quedó, en el segundo 0. Test del reinicio con builds guardadas. S.
+- [ ] **Vista previa vieja de una build recién editada** — Publicar precalienta la imagen (`warmShareCard`), pero la imagen y su resumen quedan en caché del borde (`s-maxage=86400`) y en R2, y editar no los renueva. Arreglo: versionar la dirección de la imagen con el `updated_at` de la build, para que cada edición genere imagen y resumen nuevos. Worker + página de la build + test del Worker. S-M.
+- [ ] **Tooltip del planificador se sale de la pantalla en celular** — limitar el ancho a la pantalla (`max-width: calc(100vw - 16px)`) y correrlo hacia adentro en los bordes. Probar en 320 y 390 px. S.
+- [ ] **La 404 tarda unos segundos en aparecer** — hoy el Worker sirve la página de respaldo vacía y la 404 aparece solo cuando carga el código. Arreglo: prerenderizar una 404 por idioma y que el Worker la devuelva con estado 404; ojo con el presupuesto de peso. M.
+- [ ] **/sets lento en celular** — medir primero con el perfil de rendimiento en celular. Candidatos: dibujar solo lo visible (paginar o virtualizar), `loading="lazy"` en las imágenes y aligerar el JSON inicial. M-L.
+
 #### 4. Medir
 
 - [x] **Analítica de builds para admins** — en el panel de admin: total de builds y por visibilidad (públicas, no listadas, privadas), creadores, builds nuevas en 7 y 30 días, por clase, por día y una tabla de creadores con sus conteos y búsqueda. Solo métricas: nunca se muestra el nombre, contenido ni link de una build privada o no listada de otro jugador. Hecho (0.4.67): `admin_build_stats`, `BuildStats.tsx`.
