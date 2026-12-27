@@ -11,6 +11,7 @@ import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { Actions, GoLink, Reading, SectionHead } from '@/features/reading/Reading.tsx'
 import { CLASS_GUIDE_DATES, GUIDE_AUTHOR, articleLd } from '@/features/reading/guides.ts'
+import { TableScroll } from '@/features/reading/TableScroll.tsx'
 import { ELEM_COLOR, fmtRange } from '@/features/spells/spellCalc.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { loadClassGuide, type ClassGuide } from '@/data/classGuide.server.ts'
@@ -195,7 +196,7 @@ export function ClassGuidePage() {
         {guide.levels.length > 0 && (
           <>
             <h3 className="rd-sub">{t('class_guide_levels_title', { class: className })}</h3>
-            <div className="rd-table-scroll">
+            <TableScroll label={t('class_guide_levels_title', { class: className })}>
               <table className="rd-table cg-levels">
                 <thead>
                   <tr>
@@ -222,7 +223,7 @@ export function ClassGuidePage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
             <p className="rd-formula-note">{t('class_guide_levels_note')}</p>
             {top200 && top200.leaders.length > 0 && (
               <p className="rd-example">
@@ -426,7 +427,7 @@ function PatchSection({ patch, className }: { patch: Patch; className: string })
       {patch.changed.length > 0 && (
         <>
           <p className="rd-lead">{t('class_guide_patch_lead', { from: patch.from, to: patch.to })}</p>
-          <div className="rd-table-scroll">
+          <TableScroll label={t('class_guide_patch_title', { class: className, patch: patch.patch })}>
             <table className="rd-table cg-patch">
               <thead>
                 <tr>
@@ -447,7 +448,7 @@ function PatchSection({ patch, className }: { patch: Patch; className: string })
                 )))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </>
       )}
       {patch.added.length > 0 && <p>{t('class_guide_patch_added', { list: patch.added.join(', ') })}</p>}

@@ -3521,5 +3521,19 @@
   "workshop_resume_action": "Resume",
   "workshop_resume_dismiss": "Discard the last build",
   "workshop_retry": "Retry",
-  "workshop_changelog_unread": "Unread news"
+  "workshop_changelog_unread": "Unread news",
+  "quickfix_catalog_items_hint_touch": "Tap a piece to equip it · the pin button equips it and pins it for {{forge}}",
+  "quickfix_cmp_need_ref_title": "The reference build is missing",
+  "quickfix_cmp_need_ref_body": "Your build is ready. Set it as the reference and swap pieces, or paste another build's link or code to compare against it.",
+  "quickfix_auth_err_invalid_credentials": "The email or password doesn't match. Check them and try again.",
+  "quickfix_auth_err_email_not_confirmed": "You haven't confirmed your email yet. Open the link we sent you, then sign in.",
+  "quickfix_auth_err_user_exists": "An account with that email already exists. Sign in or reset your password.",
+  "quickfix_auth_err_same_password": "Your new password must be different from the current one.",
+  "quickfix_auth_err_invalid_email": "That email doesn't look valid. Check it and try again.",
+  "quickfix_auth_err_rate_limited": "Too many attempts in a row. Wait a moment and try again.",
+  "quickfix_auth_err_captcha": "We couldn't verify that you're human. Complete the check again.",
+  "quickfix_auth_err_signup_disabled": "New accounts can't be created right now. Try again later.",
+  "quickfix_auth_err_provider_disabled": "That sign-in method isn't available right now. Use another one.",
+  "quickfix_auth_err_not_signed_in": "You're signed out. Sign in again to continue.",
+  "quickfix_auth_err_generic": "Something went wrong with your account. Try again in a moment."
 }

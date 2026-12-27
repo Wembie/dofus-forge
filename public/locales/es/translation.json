@@ -3521,5 +3521,19 @@
   "workshop_resume_action": "Retomar",
   "workshop_resume_dismiss": "Descartar el último build",
   "workshop_retry": "Reintentar",
-  "workshop_changelog_unread": "Hay novedades sin leer"
+  "workshop_changelog_unread": "Hay novedades sin leer",
+  "quickfix_catalog_items_hint_touch": "Tocá una pieza para equiparla · el botón con el alfiler la equipa y la fija en {{forge}}",
+  "quickfix_cmp_need_ref_title": "Falta la build de referencia",
+  "quickfix_cmp_need_ref_body": "Tu build ya está lista. Fijala como referencia y cambiá piezas, o pegá el enlace o el código de otra build para compararla.",
+  "quickfix_auth_err_invalid_credentials": "El correo o la contraseña no coinciden. Revisalos y probá de nuevo.",
+  "quickfix_auth_err_email_not_confirmed": "Todavía no confirmaste tu correo. Abrí el enlace que te enviamos y después iniciá sesión.",
+  "quickfix_auth_err_user_exists": "Ya hay una cuenta con ese correo. Iniciá sesión o recuperá tu contraseña.",
+  "quickfix_auth_err_same_password": "La nueva contraseña tiene que ser distinta de la actual.",
+  "quickfix_auth_err_invalid_email": "Ese correo no parece válido. Revisalo y probá de nuevo.",
+  "quickfix_auth_err_rate_limited": "Demasiados intentos seguidos. Esperá un momento y probá otra vez.",
+  "quickfix_auth_err_captcha": "No pudimos verificar que sos una persona. Completá la verificación otra vez.",
+  "quickfix_auth_err_signup_disabled": "Ahora mismo no se pueden crear cuentas nuevas. Probá más tarde.",
+  "quickfix_auth_err_provider_disabled": "Ese método de inicio de sesión no está disponible ahora. Usá otro.",
+  "quickfix_auth_err_not_signed_in": "Tu sesión se cerró. Iniciá sesión de nuevo para continuar.",
+  "quickfix_auth_err_generic": "Algo salió mal con tu cuenta. Probá de nuevo en un momento."
 }

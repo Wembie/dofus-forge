@@ -4,6 +4,7 @@ import { ArrowRight, Check } from 'lucide-react'
 import { Modal } from '@/ui'
 import { useAuthStore } from '@/store/authStore.ts'
 import { passwordGaps } from './authRules.ts'
+import { authErrorText } from './authErrors.ts'
 import { AccessLayout } from './AccessParts.tsx'
 import { AccessPassword } from './AccessPassword.tsx'
 
@@ -39,7 +40,7 @@ export function ResetPasswordModal() {
     setBusy(true)
     const { error: err } = await updatePassword(password)
     setBusy(false)
-    if (err) { setError(err === 'weak_password' ? t('auth_password_weak') : err); return }
+    if (err) { setError(authErrorText(t, err)); return }
     setDone(true)
   }
 

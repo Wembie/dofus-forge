@@ -3521,5 +3521,19 @@
   "workshop_resume_action": "Reprendre",
   "workshop_resume_dismiss": "Ignorer le dernier build",
   "workshop_retry": "Réessayer",
-  "workshop_changelog_unread": "Nouveautés non lues"
+  "workshop_changelog_unread": "Nouveautés non lues",
+  "quickfix_catalog_items_hint_touch": "Touchez une pièce pour l’équiper · le bouton épingle l’équipe et l’épingle pour {{forge}}",
+  "quickfix_cmp_need_ref_title": "Il manque le build de référence",
+  "quickfix_cmp_need_ref_body": "Votre build est prêt. Définissez-le comme référence puis changez des pièces, ou collez le lien ou le code d’un autre build pour le comparer.",
+  "quickfix_auth_err_invalid_credentials": "L’e-mail ou le mot de passe ne correspond pas. Vérifiez-les et réessayez.",
+  "quickfix_auth_err_email_not_confirmed": "Vous n’avez pas encore confirmé votre e-mail. Ouvrez le lien que nous vous avons envoyé, puis connectez-vous.",
+  "quickfix_auth_err_user_exists": "Un compte existe déjà avec cet e-mail. Connectez-vous ou réinitialisez votre mot de passe.",
+  "quickfix_auth_err_same_password": "Le nouveau mot de passe doit être différent de l’actuel.",
+  "quickfix_auth_err_invalid_email": "Cet e-mail ne semble pas valide. Vérifiez-le et réessayez.",
+  "quickfix_auth_err_rate_limited": "Trop de tentatives d’affilée. Patientez un instant puis réessayez.",
+  "quickfix_auth_err_captcha": "Nous n’avons pas pu vérifier que vous êtes humain. Refaites la vérification.",
+  "quickfix_auth_err_signup_disabled": "La création de compte est momentanément indisponible. Réessayez plus tard.",
+  "quickfix_auth_err_provider_disabled": "Ce mode de connexion n’est pas disponible pour le moment. Utilisez-en un autre.",
+  "quickfix_auth_err_not_signed_in": "Vous êtes déconnecté. Reconnectez-vous pour continuer.",
+  "quickfix_auth_err_generic": "Un problème est survenu avec votre compte. Réessayez dans un instant."
 }

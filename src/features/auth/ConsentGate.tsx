@@ -6,6 +6,7 @@ import { Modal } from '@/ui'
 import { useAuthStore } from '@/store/authStore.ts'
 import { isLegalPage, needsUsername, pendingLegalDocs, type LegalDoc } from './legal.ts'
 import { USERNAME_PATTERN, USERNAME_RE } from './authRules.ts'
+import { authErrorText } from './authErrors.ts'
 import { AccessLayout, AccessLegalChecks } from './AccessParts.tsx'
 
 const noop = () => {}
@@ -45,13 +46,13 @@ export function ConsentGate() {
       const { error: err } = await chooseUsername(name)
       if (err) {
         setBusy(false)
-        setError(err === 'username_taken' ? t('auth_username_taken') : err === 'invalid_username' ? t('auth_username_invalid') : err)
+        setError(authErrorText(t, err))
         return
       }
     }
     const { error: err } = pending.length ? await acceptLegal(pending) : { error: null }
     setBusy(false)
-    if (err) { setError(err); return }
+    if (err) { setError(authErrorText(t, err)); return }
     setChecked({})
     setUsername('')
   }
