@@ -20,6 +20,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     "A small dot next to What's New now tells you when there is a release you have not read yet; opening the window clears it. If the item catalog fails to load, a Retry button appears next to the error and reloads it without touching your build.",
     "Sign-in and account errors now appear in your language with a clear next step (wrong email or password, email not confirmed yet, too many attempts, connection lost) instead of the server's raw English message.",
     "Small fixes: the item catalog names The Forger instead of showing a placeholder and explains the pin button on touch screens; the comparison panel tells you exactly what is missing; wide tables on the runes page and class guides can be scrolled with the keyboard; the footer's Discord and X links are easier to tap.",
+    "Links to your builds now show real numbers in their preview on Discord, WhatsApp and other apps: AP, MP, range, HP, the main elements and the main set, in the language of the link.",
+    "When you edit one of your published builds, you can now choose between updating it or saving your changes as a new build, leaving the original as it was. The new build counts toward your build limit.",
   ] },
   { version: '0.4.66', date: '2026-12-25', notes: [
     "The Community podium highlights first place in copper. On a phone you see the leader first, and you can expand the activity behind the top three creators’ scores. Each visit shows the podium in front of a different Dofus location, picked at random from the 88 profile banners.",

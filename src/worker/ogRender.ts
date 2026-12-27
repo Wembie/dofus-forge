@@ -2,7 +2,7 @@ import { VISUAL_REVISION } from '../data/visual.ts'
 import { renderBuildSvg, type OgFont } from './ogImage.ts'
 import { CARD_STATS, ELEMENT_COLOR, renderClassSvg, renderSetSvg, setFacts, setIdForSlug, type OgChip } from './ogPages.ts'
 import { getClassNames, getEquipment, getSets, getTranslation, statIconDataUri, toDataUri, type Lang } from './data.ts'
-import { buildOgImageData } from './buildImageData.ts'
+import { buildOgImageData, type BuildSummary } from './buildImageData.ts'
 import type { BuildMeta } from './supabase.ts'
 
 // Mirrors src/features/set-guide/setGuideLinks.ts's ELEMENT_STAT_KEY: a set/class
@@ -77,7 +77,8 @@ export async function cardHash(rendererFingerprint: string, input: PageCardInput
 
 // ── Build cards ──────────────────────────────────────────────────────────
 
-export async function renderBuildCard(src: OgSources, lang: Lang, build: BuildMeta): Promise<string> {
+/** The card's SVG, plus the numbers it draws for the build page's preview text. */
+export async function renderBuildCard(src: OgSources, lang: Lang, build: BuildMeta): Promise<{ svg: string; summary: BuildSummary | null }> {
   const { assets, origin, bucket } = src
   // Stats must be computed from the English equipment/sets data, same as the
   // client (store/dataStore.ts): STAT_MAP's keys are English effect names, so
@@ -114,7 +115,9 @@ export async function renderBuildCard(src: OgSources, lang: Lang, build: BuildMe
     toDataUri(assets, origin, LOGO_PATH),
   ])
 
-  return renderBuildSvg({ ...data, portraitUrl: portraitUri ?? '', logoUrl: logoUri }, src.fonts)
+  const { summary, ...card } = data
+  const svg = await renderBuildSvg({ ...card, portraitUrl: portraitUri ?? '', logoUrl: logoUri }, src.fonts)
+  return { svg, summary: summary ?? null }
 }
 
 // ── Set and class cards: input, then render ──────────────────────────────

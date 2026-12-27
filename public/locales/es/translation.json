@@ -3535,5 +3535,15 @@
   "quickfix_auth_err_signup_disabled": "Ahora mismo no se pueden crear cuentas nuevas. Probá más tarde.",
   "quickfix_auth_err_provider_disabled": "Ese método de inicio de sesión no está disponible ahora. Usá otro.",
   "quickfix_auth_err_not_signed_in": "Tu sesión se cerró. Iniciá sesión de nuevo para continuar.",
-  "quickfix_auth_err_generic": "Algo salió mal con tu cuenta. Probá de nuevo en un momento."
+  "quickfix_auth_err_generic": "Algo salió mal con tu cuenta. Probá de nuevo en un momento.",
+  "growth_publish_save_mode_label": "¿Qué querés guardar?",
+  "growth_publish_save_update": "Actualizar esta build",
+  "growth_publish_save_update_hint": "Reemplaza la build publicada. El enlace, los me gusta y los comentarios se mantienen.",
+  "growth_publish_save_copy": "Guardar como build nueva",
+  "growth_publish_save_copy_hint": "Crea otra build con estos cambios y deja la original como está. Cuenta para tu límite de builds.",
+  "growth_publish_submit_copy": "Guardar como nueva",
+  "growth_build_seo_summary": "Build de {{class}} nivel {{level}}: {{stats}}.",
+  "growth_build_seo_hp": "PV",
+  "growth_build_seo_elements": "Elementos: {{elements}}.",
+  "growth_build_seo_set": "Con {{set}}."
 }

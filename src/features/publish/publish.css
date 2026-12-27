@@ -223,6 +223,10 @@
 .publish-dialog .library-privacy-choices legend {
   grid-column: 1 / -1;
 }
+/* Update or copy: two choices, side by side. */
+.publish-dialog .publish-save-mode {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .publish-dialog .library-privacy-choices > label {
   display: grid;
   grid-template-columns: auto 1fr;

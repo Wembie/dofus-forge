@@ -65,6 +65,67 @@ describe('PublishModal', () => {
   })
 })
 
+describe('PublishModal (editing your own build)', () => {
+  const warm = vi.fn(async () => new Response())
+  beforeEach(() => {
+    api.fetchBuildById.mockResolvedValue({ data: row(ME, { fork_of: 'someone-else' }), error: null })
+    api.publishBuild.mockReset()
+    warm.mockClear()
+    vi.stubGlobal('fetch', warm)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  async function ready() {
+    renderModal()
+    await waitFor(() => expect((screen.getByRole('button', { name: 'publish_submit_update' }) as HTMLButtonElement).disabled).toBe(false))
+  }
+
+  it('offers updating this build or saving a new one, with Update chosen', async () => {
+    await ready()
+    expect((screen.getByRole('radio', { name: /growth_publish_save_update/ }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByRole('radio', { name: /growth_publish_save_copy/ }) as HTMLInputElement).checked).toBe(false)
+  })
+
+  it('updates the same build by default', async () => {
+    await ready()
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit_update' }))
+    await waitFor(() => expect(api.updateBuild).toHaveBeenCalledWith('b1', expect.objectContaining({ name: 'Build' })))
+    expect(api.publishBuild).not.toHaveBeenCalled()
+    expect(useBuildStore.getState().linkedBuildId).toBe('b1')
+    expect(warm).toHaveBeenCalledWith('/og/en/b1.png', expect.anything())
+  })
+
+  it('saves a copy as a new build of yours, with its tags and no remix link', async () => {
+    api.publishBuild.mockResolvedValue({ data: { id: 'b2', slug: null }, error: null } as never)
+    await ready()
+    fireEvent.click(screen.getByRole('radio', { name: /growth_publish_save_copy/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'growth_publish_submit_copy' }))
+    await waitFor(() => expect(api.publishBuild).toHaveBeenCalledWith(expect.objectContaining({ name: 'Build', visibility: 'public', forkOf: null })))
+    expect(api.updateBuild).not.toHaveBeenCalled()
+    await waitFor(() => expect(api.setBuildTags).toHaveBeenCalledWith('b2', [3]))
+    expect(useBuildStore.getState().linkedBuildId).toBe('b2')
+    expect(warm).toHaveBeenCalledWith('/og/en/b2.png', expect.anything())
+  })
+
+  it('shows the build limit when the copy goes over it, and keeps editing the original', async () => {
+    api.publishBuild.mockResolvedValue({ data: null, error: 'BUILD_LIMIT_REACHED' } as never)
+    await ready()
+    fireEvent.click(screen.getByRole('radio', { name: /growth_publish_save_copy/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'growth_publish_submit_copy' }))
+    expect(await screen.findByText('publish_limit_reached')).toBeTruthy()
+    expect(api.updateBuild).not.toHaveBeenCalled()
+    expect(useBuildStore.getState().linkedBuildId).toBe('b1')
+  })
+
+  it('does not warm the share card of a private build', async () => {
+    api.fetchBuildById.mockResolvedValue({ data: row(ME, { visibility: 'private' }), error: null })
+    await ready()
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit_update' }))
+    await waitFor(() => expect(api.updateBuild).toHaveBeenCalled())
+    expect(warm).not.toHaveBeenCalled()
+  })
+})
+
 describe('PublishModal (new build)', () => {
   const TAGS = Array.from({ length: 7 }, (_, i) => ({ id: i + 1, name: 'tag' + i, category: 'playstyle' as const }))
   beforeEach(() => {

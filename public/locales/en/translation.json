@@ -3535,5 +3535,15 @@
   "quickfix_auth_err_signup_disabled": "New accounts can't be created right now. Try again later.",
   "quickfix_auth_err_provider_disabled": "That sign-in method isn't available right now. Use another one.",
   "quickfix_auth_err_not_signed_in": "You're signed out. Sign in again to continue.",
-  "quickfix_auth_err_generic": "Something went wrong with your account. Try again in a moment."
+  "quickfix_auth_err_generic": "Something went wrong with your account. Try again in a moment.",
+  "growth_publish_save_mode_label": "What do you want to save?",
+  "growth_publish_save_update": "Update this build",
+  "growth_publish_save_update_hint": "Replaces the published build. Its link, likes and comments stay.",
+  "growth_publish_save_copy": "Save as a new build",
+  "growth_publish_save_copy_hint": "Creates another build with these changes and leaves the original as it is. Counts toward your build limit.",
+  "growth_publish_submit_copy": "Save as new",
+  "growth_build_seo_summary": "{{class}} build, level {{level}}: {{stats}}.",
+  "growth_build_seo_hp": "HP",
+  "growth_build_seo_elements": "Elements: {{elements}}.",
+  "growth_build_seo_set": "With {{set}}."
 }

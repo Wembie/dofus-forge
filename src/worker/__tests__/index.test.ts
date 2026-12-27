@@ -32,6 +32,8 @@ vi.mock('../ogProfile.ts', async importOriginal => ({ ...(await importOriginal<t
 
 const { default: worker } = await import('../index.ts')
 const { buildCardKey, pageCardKey } = await import('../ogRender.ts')
+const { buildOgImageData } = await import('../buildImageData.ts')
+const { getTranslation } = await import('../data.ts')
 
 const ID = '26ba3a5b-43a7-4e5d-ae86-4abb11865e4e'
 const SUPABASE_URL = 'https://x.supabase.co'
@@ -558,5 +560,99 @@ describe('community week route', () => {
   it('only reads', async () => {
     const response = await week({ method: 'POST', body: '{}' })
     expect(response.status).toBe(405)
+  })
+})
+
+describe('build preview text from the stored card', () => {
+  const SUMMARY = { ap: 12, mp: 6, range: 5, hp: 4250, elements: ['fire', 'air'], set: 'Set de jalató' }
+  const KEY = (lang: 'en' | 'es') => buildCardKey(ID, lang, '2026-10-01T00:00:00Z')
+  let tags: Record<string, string>
+  let heads: Map<string, Record<string, string>>
+
+  const siteEnv = (extra: Record<string, unknown> = {}) => env({
+    ASSETS: {
+      fetch: async (req: Request) => {
+        const path = new URL(req.url).pathname
+        if (path === '/__spa-fallback') return new Response('<html>app</html>', { headers: { 'Content-Type': 'text/html' } })
+        if (path === `/es/build/${ID}`) return new Response('<html>prerendered build</html>', { headers: { 'Content-Type': 'text/html' } })
+        return new Response('Not found', { status: 404 })
+      },
+    },
+    OG_BUCKET: {
+      head: vi.fn(async (key: string) => (heads.has(key) ? { customMetadata: heads.get(key) } : null)),
+      get: async () => null,
+      put: async () => undefined,
+    },
+    ...extra,
+  })
+  const get = (path: string, extra?: Record<string, unknown>) => worker.fetch(new Request(`https://dofusforge.com${path}`), siteEnv(extra))
+
+  beforeEach(() => {
+    tags = {}
+    heads = new Map()
+    vi.mocked(getTranslation).mockResolvedValue({ stat_ap: 'PA', stat_mp: 'PM', stat_range: 'Alcance', elem_fire: 'Fuego', elem_air: 'Aire' })
+    vi.stubGlobal('HTMLRewriter', class {
+      private handlers: [string, { element(el: { setInnerContent(v: string): void; setAttribute(k: string, v: string): void }): void }][] = []
+      on(selector: string, handler: (typeof this.handlers)[number][1]) { this.handlers.push([selector, handler]); return this }
+      async transform(res: Response) {
+        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v } })
+        return res
+      }
+    })
+  })
+  afterEach(() => vi.mocked(getTranslation).mockResolvedValue({}))
+
+  it('keeps the summary the card drew beside it in the bucket', async () => {
+    vi.mocked(buildOgImageData).mockResolvedValueOnce({ summary: SUMMARY } as never)
+    const put = vi.fn(async () => undefined)
+    await worker.fetch(new Request(`https://dofusforge.com/og/en/${ID}.png`), env({ OG_BUCKET: { get: async () => null, put } }))
+    expect(put).toHaveBeenCalledWith(KEY('en'), expect.any(Uint8Array), expect.objectContaining({ customMetadata: { summary: JSON.stringify(SUMMARY) } }))
+  })
+
+  it('puts the real numbers in an unlisted build page description, in its language', async () => {
+    buildRow!.visibility = 'unlisted'
+    heads.set(KEY('es'), { summary: JSON.stringify(SUMMARY) })
+    await get(`/es/build/${ID}`)
+    const description = tags['meta[property="og:description"]']
+    expect(description).toContain('12 PA, 6 PM, 5 Alcance, 4250 HP')
+    expect(description).toContain('Fuego / Aire')
+    expect(description).toContain('Set de jalató')
+    expect(tags['meta[name="description"]']).toBe(description)
+    expect(tags['meta[name="twitter:description"]']).toBe(description)
+  })
+
+  it('gives a prerendered public page the numbers in its description only', async () => {
+    heads.set(KEY('es'), { summary: JSON.stringify(SUMMARY) })
+    const res = await get(`/es/build/${ID}`)
+    expect(await res.text()).toBe('<html>prerendered build</html>')
+    expect(tags['meta[property="og:description"]']).toContain('12 PA')
+    expect(tags['title']).toBeUndefined()
+    expect(tags['link[rel="canonical"]']).toBeUndefined()
+  })
+
+  it('keeps the generic text when the card was never rendered or its summary is not ours', async () => {
+    buildRow!.visibility = 'unlisted'
+    await get(`/es/build/${ID}`)
+    expect(tags['meta[property="og:description"]']).not.toContain('PA')
+    heads.set(KEY('es'), { summary: '{"ap":"<script>"}' })
+    await get(`/es/build/${ID}`)
+    expect(tags['meta[property="og:description"]']).not.toContain('script')
+  })
+
+  it('serves the page untouched when the bucket fails', async () => {
+    const res = await get(`/es/build/${ID}`, { OG_BUCKET: { head: async () => { throw new Error('R2 down') } } })
+    expect(res.status).toBe(200)
+    expect(await res.text()).toBe('<html>prerendered build</html>')
+    expect(tags).toEqual({})
+  })
+
+  it('never reads a summary for a private build', async () => {
+    buildRow!.visibility = 'private'
+    heads.set(KEY('es'), { summary: JSON.stringify(SUMMARY) })
+    const head = vi.fn(async () => ({ customMetadata: { summary: JSON.stringify(SUMMARY) } }))
+    const res = await get(`/es/build/${ID}`, { OG_BUCKET: { head } })
+    expect(res.status).toBe(404)
+    expect(head).not.toHaveBeenCalled()
+    expect(tags).toEqual({})
   })
 })
