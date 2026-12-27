@@ -2014,9 +2014,6 @@
   "fg_rules_title": "Con qué reglas buscar",
   "fg_level_chars": "Nivel y características",
   "fg_slots_title": "Ranuras que puede cambiar",
-  "fg_meets_all": "Cumple todos los mínimos",
-  "fg_meets_some_one": "Cumple {{met}} de {{count}} mínimo",
-  "fg_meets_some_other": "Cumple {{met}} de {{count}} mínimos",
   "fg_hide_pieces": "Ocultar piezas",
   "fg_show_pieces_one": "Ver la pieza",
   "fg_show_pieces_other": "Ver las {{count}} piezas",
@@ -3509,5 +3506,14 @@
   "admin_build_stats_unlimited": "Sin límite",
   "admin_build_stats_no_match": "Ningún jugador coincide con la búsqueda.",
   "admin_build_stats_more": "Cargar más",
-  "admin_build_stats_page_hint": "La lista carga de a {{count}} jugadores."
+  "admin_build_stats_page_hint": "La lista carga de a {{count}} jugadores.",
+  "forger_goals_met_one": "Objetivo cumplido · {{met}}/{{count}}",
+  "forger_goals_met_other": "Objetivos cumplidos · {{met}}/{{count}}",
+  "forger_goals_unmet_one": "{{met}}/{{count}} objetivo cumplido",
+  "forger_goals_unmet_other": "{{met}}/{{count}} objetivos cumplidos",
+  "forger_quality_exact": "Justo en el objetivo",
+  "forger_quality_explain_exact": "Calidad 0 no es un fallo: cumplís cada mínimo que pediste justo, sin nada de sobra. La calidad solo suma lo que pasa de los mínimos, multiplicado por la Ley que le diste a cada stat. Si querés que la Forjadora busque margen, subí los mínimos o dale Ley a más stats.",
+  "forger_quality_explain_empty": "La calidad suma las stats que pediste, multiplicadas por la Ley que le diste a cada una. Está en 0 porque ninguna stat con Ley aporta nada a esta pieza todavía.",
+  "forger_quality_explain_surplus": "Cumplís cada mínimo. La calidad suma lo que el build tiene de más sobre ellos, multiplicado por la Ley que le diste a cada stat: cuanto más alta, más stats que te importan te sobran.",
+  "forger_quality_explain_missing": "Calidad negativa: mide cuánto le falta al build para llegar a tus mínimos, multiplicado por la Ley de cada stat. Cuanto más cerca de 0, menos falta. Revisá en rojo qué stats no llegan."
 }

@@ -1552,6 +1552,22 @@ function ResultCard({
     numbers = result.stats as unknown as Record<string, number>,
     pointsLeft = result.stats.pointsBudget - result.stats.pointsSpent,
     passives = pieces.some((p) => forge.countedPassivesRef.current.has(p.item.ankama_id));
+  const goalsTotal = result.requirementsTotal || goals.length,
+    goalsMet = result.meetsRequired ? goalsTotal : result.requirementsMet,
+    // The engine scores a build meeting every minimum by its weighted surplus
+    // only, so 0 there means each minimum is hit exactly, not a failure.
+    exactFit = !damageOn && result.meetsRequired && Math.round(result.score) === 0,
+    qualityExplain = damageOn
+      ? "fg_damage_average_hint"
+      : result.score < 0
+        ? "forger_quality_explain_missing"
+        : exactFit
+          ? goals.length
+            ? "forger_quality_explain_exact"
+            : "forger_quality_explain_empty"
+          : "forger_quality_explain_surplus";
+  const [explainOpen, setExplainOpen] = useState(false);
+  const explainId = useId();
   return (
     <article
       className={"fg-result" + (goals.length && !result.meetsRequired ? " is-unmet" : "")}
@@ -1561,17 +1577,27 @@ function ResultCard({
         <b className="fg-rank">{rank}</b>
         <span>
           <strong>{ribbon ?? t("optimizer_rank", { n: rank })}</strong>
-          <small>
-            {goals.length > 0 &&
-              (result.meetsRequired
-                ? t("fg_meets_all")
-                : t("fg_meets_some", { met: result.requirementsMet, count: result.requirementsTotal }))}
-            {passives && ` · ${t("optimizer_with_passives")}`}
-          </small>
+          {goals.length > 0 && (
+            <span className={"fg-goal-status " + (result.meetsRequired ? "is-met" : "is-unmet")}>
+              {result.meetsRequired ? <Check size={13} aria-hidden="true" /> : <X size={13} aria-hidden="true" />}
+              {t(result.meetsRequired ? "forger_goals_met" : "forger_goals_unmet", { met: goalsMet, count: goalsTotal })}
+            </span>
+          )}
+          {passives && <small>{t("optimizer_with_passives")}</small>}
         </span>
-        <span className="fg-quality" title={t(damageOn ? "fg_damage_average_hint" : "optimizer_quality_hint")}>
-          {t(damageOn ? "fg_damage_average" : "optimizer_quality")}{" "}
-          <b className={result.score < 0 ? "is-negative" : ""}>{group(damageOn && result.score >= 0 ? gain.now : result.score, i18n.language)}</b>
+        <span className="fg-quality">
+          <button
+            type="button"
+            className="fg-quality-toggle"
+            aria-expanded={explainOpen}
+            aria-controls={explainId}
+            onClick={() => setExplainOpen((o) => !o)}
+          >
+            {t(damageOn ? "fg_damage_average" : "optimizer_quality")}
+            <b className={result.score < 0 ? "is-negative" : ""}>{group(damageOn && result.score >= 0 ? gain.now : result.score, i18n.language)}</b>
+            <ChevronDown size={13} aria-hidden="true" />
+          </button>
+          {exactFit && goals.length > 0 && <small className="fg-quality-exact">{t("forger_quality_exact")}</small>}
           {damageOn && gain.pct != null && result.score >= 0 && (
             <em className={gain.pct < 0 ? "is-negative" : ""} title={t("fg_damage_before_now")}>
               {t("fg_damage_gain", { pct: `${gain.pct > 0 ? "+" : ""}${gain.pct}` })}
@@ -1579,6 +1605,9 @@ function ResultCard({
           )}
         </span>
       </div>
+      <p id={explainId} className="fg-quality-explain" hidden={!explainOpen}>
+        {t(qualityExplain)}
+      </p>
       <div className="fg-pieces" {...(actions ? { role: "group", "aria-label": t("fg_worn_hint") } : { "aria-hidden": true })}>
         {pieces.map(({ slot, item }) => {
           const exo = real.exo[slot],
@@ -1707,7 +1736,7 @@ function ResultCard({
       )}
       <div className="fg-card-foot">
         {pointsLeft > 0 && <small>{t("optimizer_points_left", { n: pointsLeft })}</small>}
-        <button className="primary site-primary" onClick={() => forge.loadBuild(result)}>
+        <button type="button" className="primary site-primary fg-load" onClick={() => forge.loadBuild(result)}>
           {t("optimizer_load_build")} →
         </button>
       </div>
