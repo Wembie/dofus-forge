@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
 import { CLASS_AVATARS } from '@/features/account/classAvatars.ts'
@@ -257,6 +259,23 @@ describe('authStore password policy errors', () => {
     getSupabase.mockResolvedValue({ auth: { updateUser: vi.fn().mockResolvedValue({ error: { code: 'same_password', message: 'New password should be different' } }) } })
     useAuthStore.setState({ session: { user: { id: 'pw-user' } } as Session })
     await expect(useAuthStore.getState().updatePassword('Forge2026!')).resolves.toEqual({ error: 'same_password' })
+  })
+
+  it('maps a failed sign-in through the lazily loaded tables, and a success needs no mapping', async () => {
+    const signInWithPassword = vi.fn()
+      .mockResolvedValueOnce({ error: { message: 'Invalid login credentials', status: 400 } })
+      .mockResolvedValueOnce({ error: null })
+    getSupabase.mockResolvedValue({ auth: { signInWithPassword } })
+    await expect(useAuthStore.getState().signIn('a@b.co', 'wrong', 'token')).resolves.toEqual({ error: 'invalid_credentials' })
+    await expect(useAuthStore.getState().signIn('a@b.co', 'right', 'token')).resolves.toEqual({ error: null })
+  })
+})
+
+describe('authStore startup bundle', () => {
+  it('imports the Supabase error tables lazily, so every page does not download them', () => {
+    const source = readFileSync(resolve(__dirname, '../authStore.ts'), 'utf-8')
+    expect(source).not.toMatch(/^import [^\n]*authErrorCode/m)
+    expect(source).toContain("await import('@/features/auth/authErrorCode.ts')")
   })
 })
 

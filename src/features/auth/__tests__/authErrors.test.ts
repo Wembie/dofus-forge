@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { TFunction } from 'i18next'
-import { authErrorCode, authErrorText } from '../authErrors.ts'
+import { authErrorText } from '../authErrors.ts'
+import { authErrorCode } from '../authErrorCode.ts'
 
 const t = ((key: string) => key) as unknown as TFunction
 

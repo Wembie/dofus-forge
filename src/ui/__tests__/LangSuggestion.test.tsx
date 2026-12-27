@@ -4,7 +4,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import i18n from '@/test/i18n.ts'
 import { LangSuggestion } from '../LangSuggestion.tsx'
-import { DISMISS_KEY, browserLang, captureSavedLang, useLangSuggestionStore } from '@/i18n/langSuggestion.ts'
+import { DISMISS_KEY, browserLang, captureSavedLang } from '@/i18n/langSuggestion.ts'
+import { useLangSuggestionStore } from '@/i18n/langSuggestionStore.ts'
 
 function Where() {
   return <span data-testid="where">{useLocation().pathname}</span>

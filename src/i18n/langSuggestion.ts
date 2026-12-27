@@ -1,4 +1,3 @@
-import { create } from 'zustand'
 import type { PathLang } from './langPath.ts'
 
 const SUPPORTED: readonly PathLang[] = ['en', 'es', 'fr', 'pt']
@@ -35,6 +34,3 @@ export function suggestedLang(urlLang: PathLang, languages: readonly string[]): 
   const lang = browserLang(languages)
   return lang && lang !== urlLang ? lang : null
 }
-
-/** Lets other bottom notices (EventTeaser) stay out of the way while it is open. */
-export const useLangSuggestionStore = create<{ open: boolean }>(() => ({ open: false }))
