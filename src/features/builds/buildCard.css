@@ -183,9 +183,15 @@
   padding: 16px 16px 0;
   font: 600 26px/1.15 Alegreya;
   overflow-wrap: anywhere;
+  /* Always two lines tall so cards in a row line up whatever the name length. */
+  min-height: calc(2 * 1.15em + 16px);
 }
 .explore-card-title a {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   color: var(--text);
   text-decoration: none;
   scroll-margin-top: 180px;
