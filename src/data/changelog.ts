@@ -14,6 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "The Forger now puts the build that meets the most goals on top, even when its quality is lower, and the top build no longer disappears and comes back while the search runs. When a build that meets more goals takes the lead, the log says so and the chart shows it.",
     "In My builds, each of your builds now has Rename and Duplicate in its menu. A duplicate shows how many build slots you have left before you save it. Screen readers now read the numbers on each card with their meaning, like \"12 likes\".",
     "On a build page you can now delete your own comments; if a comment has replies, you are warned that they go too. A new Compare with my build button opens the planner comparing that build with the one you are working on.",
+    "On phones, the item details that open from your equipment slots in the planner now stay inside the screen, including the Dofus row and the sidekick. Item details in the sets catalog, on build pages and in The Forger no longer get cut off on narrow screens either.",
   ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",

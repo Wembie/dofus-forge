@@ -19,10 +19,10 @@ export function ItemHoverTooltip({ item, anchor, runes, forjamagoName, dracoAppl
   dracoTransformed?: AppEffect[]
   legendary?: { name: string; text: string } | null
 }) {
-  const TW     = 288
-  const left   = window.innerWidth - anchor.right - 12 >= TW
+  const TW     = Math.min(288, window.innerWidth - 16)
+  const left   = Math.max(8, Math.min(window.innerWidth - anchor.right - 12 >= TW
     ? anchor.right + 8
-    : anchor.left  - TW - 8
+    : anchor.left  - TW - 8, window.innerWidth - TW - 8))
   const top    = Math.max(8, Math.min(anchor.top, window.innerHeight - 560))
 
   return createPortal(
