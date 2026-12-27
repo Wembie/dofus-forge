@@ -94,11 +94,11 @@ jobs:
       # message for release events — no changelog content, regardless of
       # what's in the release body above. Posting our own embed instead
       # gives full control over what shows up.
-      # The embed carries the player-facing Spanish What's New notes
-      # (public/changelog/es.json, English src/data/changelog.ts as fallback),
+      # The embed carries the player-facing English What's New notes
+      # (src/data/changelog.ts),
       # not release_notes.txt, which is the developer history with file and
       # function names. Its links open the notes on the site
-      # (dofusforge.com/es/?novedades=<version>), never the GitHub release:
+      # (dofusforge.com/?novedades=<version>), never the GitHub release:
       # the community is sent to the product, not to the repository.
       # The script builds payload.json with JSON.stringify, so note text is
       # never spliced into this shell script, and it keeps the description

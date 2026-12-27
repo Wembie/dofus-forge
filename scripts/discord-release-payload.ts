@@ -1,7 +1,6 @@
-// Builds the Discord webhook payload for a release: the player-facing Spanish
-// What's New notes (public/changelog/es.json, falling back to the English
-// notes in src/data/changelog.ts) and a link to read them on the site, never
-// to the GitHub release. Runs on plain Node (24+ strips the types):
+// Builds the Discord webhook payload for a release: the player-facing English
+// What's New notes (src/data/changelog.ts) and a link to read them on the
+// site, never to the GitHub release. Runs on plain Node (24+ strips the types):
 //   RELEASE_VERSION=0.4.66 node scripts/discord-release-payload.ts payload.json
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -10,29 +9,19 @@ import type { ChangelogEntry } from '../src/data/changelog.ts'
 export const SITE = 'https://dofusforge.com'
 /** Discord's cap on an embed description. */
 export const DESCRIPTION_LIMIT = 4096
-export const LINK_TEXT = 'Ver todas las novedades en la web'
+export const LINK_TEXT = 'Read all the release notes on the site'
 const EMBED_COLOR = 13148498
 
-type Translations = Record<string, { title?: string; notes: string[] }>
-type Notes = { title?: string; notes: string[]; lang: 'es' | 'en' }
+type Notes = { title?: string; notes: string[] }
 
-/** The Spanish home with What's New open at this version (BuilderPage reads ?novedades). */
+/** The English home with What's New open at this version (BuilderPage reads ?novedades). */
 export function releaseNotesUrl(version: string): string {
-  return `${SITE}/es/?novedades=${encodeURIComponent(version)}`
+  return `${SITE}/?novedades=${encodeURIComponent(version)}`
 }
 
-/**
- * The notes players read in Spanish on the site. Same rule as the in-app
- * window (localizeEntry): a version missing from es.json, or whose note count
- * or headline no longer matches the English entry, stays in English as a whole.
- */
-export function releaseNotes(version: string, changelog: ChangelogEntry[], es: Translations | null): Notes | null {
+export function releaseNotes(version: string, changelog: ChangelogEntry[]): Notes | null {
   const entry = changelog.find(e => e.version === version)
-  const tr = es?.[version]
-  if (tr && (!entry || (tr.notes.length === entry.notes.length && Boolean(tr.title) === Boolean(entry.title)))) {
-    return { title: tr.title, notes: tr.notes, lang: 'es' }
-  }
-  return entry ? { title: entry.title, notes: entry.notes, lang: 'en' } : null
+  return entry ? { title: entry.title, notes: entry.notes } : null
 }
 
 /**
@@ -44,7 +33,7 @@ export function buildDescription(notes: Notes | null, url: string, limit = DESCR
   const lines: string[] = []
   if (notes?.title) lines.push(`**${oneLine(notes.title)}**`, '')
   for (const note of notes?.notes ?? []) lines.push(`- ${oneLine(note)}`)
-  if (lines.length === 0) lines.push('Ya está disponible una nueva versión de Dofus Forge.')
+  if (lines.length === 0) lines.push('A new version of Dofus Forge is out.')
 
   const full = lines.join('\n')
   if (full.length + suffix.length <= limit) return full + suffix
@@ -61,12 +50,12 @@ export function buildDescription(notes: Notes | null, url: string, limit = DESCR
   return body.trimEnd() + cut + suffix
 }
 
-export function buildPayload(version: string, changelog: ChangelogEntry[], es: Translations | null) {
+export function buildPayload(version: string, changelog: ChangelogEntry[]) {
   const url = releaseNotesUrl(version)
   return {
     embeds: [{
       title: `\u{1F528} Dofus Forge v${version}`,
-      description: buildDescription(releaseNotes(version, changelog, es), url),
+      description: buildDescription(releaseNotes(version, changelog), url),
       url,
       color: EMBED_COLOR,
     }],
@@ -81,11 +70,8 @@ async function main() {
   const version = (process.env.RELEASE_VERSION ?? await readFile('VERSION', 'utf8')).trim()
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Invalid version '${version}'`)
   const { CHANGELOG } = await import('../src/data/changelog.ts')
-  const es = await readFile('public/changelog/es.json', 'utf8')
-    .then(text => JSON.parse(text) as Translations)
-    .catch(() => null)
   const out = process.argv[2] ?? 'payload.json'
-  await writeFile(out, JSON.stringify(buildPayload(version, CHANGELOG, es)), 'utf8')
+  await writeFile(out, JSON.stringify(buildPayload(version, CHANGELOG)), 'utf8')
   console.log(`Wrote the Discord payload for ${version} to ${out}.`)
 }
 
