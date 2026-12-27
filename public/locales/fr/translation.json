@@ -3786,5 +3786,19 @@
   "publish_quota_full": "{{used}}/{{limit}} builds utilisés : plus aucune place pour un nouveau build.",
   "publish_quota_copy": "cette copie utilise 1 place",
   "fg_log_more_goals": "✦ Meilleure pièce · atteint {{met}} objectifs sur {{total}} · qualité {{q}}",
-  "fg_history_gain_goal": "+{{value}} depuis le dernier objectif atteint"
+  "fg_history_gain_goal": "+{{value}} depuis le dernier objectif atteint",
+  "lib_rename": "Renommer",
+  "lib_rename_title": "Renommer le build",
+  "lib_duplicate": "Dupliquer",
+  "lib_duplicate_title": "Dupliquer le build",
+  "lib_duplicate_hint": "Enregistre une copie comme nouveau build à vous, avec le même équipement et les mêmes étiquettes. L'original ne change pas.",
+  "lib_duplicate_name": "{{name}} (copie)",
+  "lib_duplicate_save": "Enregistrer la copie",
+  "lib_duplicated": "Copie enregistrée : « {{name}} ».",
+  "lib_likes_count_one": "{{formatted}} j'aime",
+  "lib_likes_count_other": "{{formatted}} j'aime",
+  "lib_views_count_one": "{{formatted}} vue",
+  "lib_views_count_other": "{{formatted}} vues",
+  "lib_comments_count_one": "{{formatted}} commentaire",
+  "lib_comments_count_other": "{{formatted}} commentaires"
 }

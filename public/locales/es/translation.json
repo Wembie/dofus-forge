@@ -3786,5 +3786,19 @@
   "publish_quota_full": "{{used}}/{{limit}} builds usadas: no te quedan plazas para una build nueva.",
   "publish_quota_copy": "esta copia usa 1 plaza",
   "fg_log_more_goals": "✦ Pieza mejor · cumple {{met}} de {{total}} objetivos · calidad {{q}}",
-  "fg_history_gain_goal": "+{{value}} desde el último objetivo cumplido"
+  "fg_history_gain_goal": "+{{value}} desde el último objetivo cumplido",
+  "lib_rename": "Renombrar",
+  "lib_rename_title": "Renombrar build",
+  "lib_duplicate": "Duplicar",
+  "lib_duplicate_title": "Duplicar build",
+  "lib_duplicate_hint": "Guarda una copia como build nueva tuya, con el mismo equipo y etiquetas. La original no cambia.",
+  "lib_duplicate_name": "{{name}} (copia)",
+  "lib_duplicate_save": "Guardar copia",
+  "lib_duplicated": "Copia guardada: «{{name}}».",
+  "lib_likes_count_one": "{{formatted}} me gusta",
+  "lib_likes_count_other": "{{formatted}} me gusta",
+  "lib_views_count_one": "{{formatted}} vista",
+  "lib_views_count_other": "{{formatted}} vistas",
+  "lib_comments_count_one": "{{formatted}} comentario",
+  "lib_comments_count_other": "{{formatted}} comentarios"
 }

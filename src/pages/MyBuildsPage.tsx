@@ -208,8 +208,9 @@ export function MyBuildsPage() {
                         <LibraryCard
                           build={b}
                           owner={tab === 'mine'}
-                          onChanged={next => setBuilds(prev => prev.map(x => (x.id === next.id ? { ...x, visibility: next.visibility } : x)))}
+                          onChanged={next => setBuilds(prev => prev.map(x => (x.id === next.id ? { ...x, name: next.name, visibility: next.visibility } : x)))}
                           onDeleted={id => setBuilds(prev => prev.filter(x => x.id !== id))}
+                          onDuplicated={copy => setBuilds(prev => [copy, ...prev])}
                           onUnbookmark={tab === 'bookmarked' ? () => void unbookmark(b.id) : undefined}
                         />
                       </div>

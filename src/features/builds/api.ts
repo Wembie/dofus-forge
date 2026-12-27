@@ -535,6 +535,15 @@ export const updateBuildVisibility = guard(async function updateBuildVisibility(
   return { error: error?.message ?? null }
 }, error => ({ error }))
 
+/** Renames a build without touching its snapshot, so no version is archived. */
+export const renameBuild = guard(async function renameBuild(buildId: string, name: string) {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase.from('builds').update({ name }).eq('id', buildId).select('id')
+  if (error) return { error: error.message }
+  // RLS turns someone else's (or a deleted) build into a silent 0-row update.
+  return { error: data && data.length > 0 ? null : 'not_updated' }
+}, error => ({ error }))
+
 export const fetchMyLike = guard(async function fetchMyLike(buildId: string, userId: string) {
   const supabase = await getSupabase()
   const { data } = await supabase.from('build_likes').select('user_id').eq('build_id', buildId).eq('user_id', userId).maybeSingle()

@@ -12,6 +12,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",
     "The Forger now puts the build that meets the most goals on top, even when its quality is lower, and the top build no longer disappears and comes back while the search runs. When a build that meets more goals takes the lead, the log says so and the chart shows it.",
+    "In My builds, each of your builds now has Rename and Duplicate in its menu. A duplicate shows how many build slots you have left before you save it. Screen readers now read the numbers on each card with their meaning, like \"12 likes\".",
   ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",

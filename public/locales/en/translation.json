@@ -3786,5 +3786,19 @@
   "publish_quota_full": "{{used}}/{{limit}} builds used: no slots left for a new build.",
   "publish_quota_copy": "this copy uses 1 slot",
   "fg_log_more_goals": "✦ Better piece · meets {{met}} of {{total}} goals · quality {{q}}",
-  "fg_history_gain_goal": "+{{value}} since the last goal met"
+  "fg_history_gain_goal": "+{{value}} since the last goal met",
+  "lib_rename": "Rename",
+  "lib_rename_title": "Rename build",
+  "lib_duplicate": "Duplicate",
+  "lib_duplicate_title": "Duplicate build",
+  "lib_duplicate_hint": "Saves a copy as a new build of yours, with the same equipment and tags. The original stays as it is.",
+  "lib_duplicate_name": "{{name}} (copy)",
+  "lib_duplicate_save": "Save copy",
+  "lib_duplicated": "Copy saved: “{{name}}”.",
+  "lib_likes_count_one": "{{formatted}} like",
+  "lib_likes_count_other": "{{formatted}} likes",
+  "lib_views_count_one": "{{formatted}} view",
+  "lib_views_count_other": "{{formatted}} views",
+  "lib_comments_count_one": "{{formatted}} comment",
+  "lib_comments_count_other": "{{formatted}} comments"
 }
