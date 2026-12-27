@@ -50,6 +50,16 @@ describe('fetchPublicBuilds tag filter', () => {
     expect(opArgs(mock.callsTo('builds')[1], 'select')?.[1]).toBeUndefined()
   })
 
+  it('filters by level range on the level column only when a bound is given', async () => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'recent', page: 0, minLevel: 150, maxLevel: 199 })
+    await fetchPublicBuilds({ sort: 'recent', page: 0, minLevel: null })
+    const [ranged, open] = mock.callsTo('builds')
+    expect(ranged.ops).toContainEqual(['gte', ['level', 150]])
+    expect(ranged.ops).toContainEqual(['lte', ['level', 199]])
+    expect(open.ops.some(([name]) => name === 'gte' || name === 'lte')).toBe(false)
+  })
+
   it('does not add the filter embed without a tag', async () => {
     mock.on('builds', { data: [], count: 0 })
     await fetchPublicBuilds({ sort: 'likes', page: 0 })
@@ -507,5 +517,50 @@ describe('moderation RPCs', () => {
     mock.client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'not_allowed' } } as never)
     await expect(setBuildFeatured('b1', true)).resolves.toEqual({ error: 'not_allowed' })
     expect(mock.client.rpc).toHaveBeenCalledWith('set_build_featured', { p_build: 'b1', p_featured: true })
+  })
+})
+
+describe('build language', () => {
+  const base = { name: 'N', visibility: 'public' as const, classSlug: 'iop', gender: 'male' as const, level: 200, gameVersion: '3.8.0.0', snapshot: snap() }
+
+  it('reads the language on list and detail rows', async () => {
+    mock.on('builds', { data: [] })
+    await fetchPublicBuilds({ sort: 'recent', page: 0 })
+    await fetchBuildById('b1')
+    for (const call of mock.callsTo('builds')) expect(opArgs(call, 'select')?.[0]).toContain('language')
+  })
+
+  it('filters Explore by language only when one is picked', async () => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'recent', page: 0, language: 'fr' })
+    await fetchPublicBuilds({ sort: 'recent', page: 0, language: null })
+    const [filtered, open] = mock.callsTo('builds')
+    expect(filtered.ops).toContainEqual(['eq', ['language', 'fr']])
+    expect(open.ops.some(([name, args]) => name === 'eq' && (args as unknown[])[0] === 'language')).toBe(false)
+  })
+
+  it('sends the language when publishing and updating, and leaves it out when not given', async () => {
+    mock.client.auth.getSession.mockResolvedValue({ data: { session: { user: { id: 'u1' } } } } as never)
+    mock.on('builds', { data: { id: 'b1', slug: 'build' } }, 'insert')
+    mock.on('builds', { data: [{ id: 'b1' }] }, 'update')
+    await publishBuild({ ...base, language: 'pt' })
+    await updateBuild('b1', { ...base, language: 'es' })
+    await updateBuild('b1', base)
+    const [insert, update, untouched] = mock.callsTo('builds')
+    expect(opArgs(insert, 'insert')?.[0]).toMatchObject({ language: 'pt' })
+    expect(opArgs(update, 'update')?.[0]).toMatchObject({ language: 'es' })
+    expect(opArgs(untouched, 'update')?.[0]).not.toHaveProperty('language')
+  })
+
+  it('still publishes and reads while the language column is missing', async () => {
+    const missing = { code: 'PGRST204', message: "Could not find the 'language' column of 'builds' in the schema cache" }
+    mock.client.auth.getSession.mockResolvedValue({ data: { session: { user: { id: 'u1' } } } } as never)
+    mock.on('builds', call => ('language' in (opArgs(call, 'insert')?.[0] as object) ? { error: missing } : { data: { id: 'b1', slug: 'build' } }), 'insert')
+    expect(await publishBuild({ ...base, language: 'fr' })).toEqual({ data: { id: 'b1', slug: 'build' }, error: null })
+    expect(opArgs(mock.callsTo('builds')[1], 'insert')?.[0]).not.toHaveProperty('language')
+    mock.on('builds', call => String(opArgs(call, 'select')?.[0]).includes('language')
+      ? { error: { code: '42703', message: 'column builds.language does not exist' } }
+      : { data: [{ id: 'b1', e: [] }], count: 1 })
+    expect((await fetchPublicBuilds({ sort: 'recent', page: 0 })).error).toBeNull()
   })
 })

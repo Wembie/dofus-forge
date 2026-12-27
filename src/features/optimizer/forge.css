@@ -1423,6 +1423,10 @@ html.light .fg-dialog {
   color: var(--muted);
 }
 .fg-quality {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
   font-size: 11px;
   color: var(--muted);
 }
@@ -1430,6 +1434,81 @@ html.light .fg-dialog {
   margin-left: 4px;
   font: 500 14px "IBM Plex Mono";
   color: var(--text);
+}
+.fg-goal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fg-goal-status.is-met {
+  color: var(--success);
+}
+.fg-goal-status.is-unmet {
+  color: var(--negative);
+}
+.fg-goal-status svg {
+  flex: none;
+}
+.fg-quality-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.fg-quality-toggle:hover,
+.fg-quality-toggle[aria-expanded="true"] {
+  border-color: var(--line);
+  color: var(--text);
+}
+.fg-quality-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fg-quality-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.fg-quality-exact {
+  font-size: 11px;
+  color: var(--success);
+}
+.fg-quality-explain {
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--stage);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.fg-quality-explain[hidden] {
+  display: none;
+}
+@media (max-width: 420px) {
+  .fg-result > .fg-result-head {
+    flex-wrap: wrap;
+  }
+  .fg-result > .fg-result-head > span:nth-child(2) {
+    min-width: 0;
+  }
+  .fg-quality {
+    flex-basis: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
 }
 .fg-pieces {
   display: flex;
@@ -1553,6 +1632,30 @@ button.fg-piece {
   margin-left: auto;
   min-height: 40px;
   padding: 0 16px;
+}
+.fg-result > .fg-card-foot .fg-load {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 700;
+}
+@media (max-width: 420px) {
+  .fg-result > .fg-card-foot {
+    flex-wrap: wrap;
+  }
+  .fg-result > .fg-card-foot .fg-load {
+    flex: 1 1 100%;
+  }
+}
+/* The account invite is the secondary step after loading: never as loud as "Load this build". */
+.fg-invite .site-primary {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  background: transparent;
+  color: var(--accent);
+  font-weight: 500;
+}
+.fg-invite .site-primary:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .fg-forged-head {
   display: flex;
@@ -1747,7 +1850,8 @@ button.fg-piece {
   .fg-results-list button,
   .fg-piece-list button,
   .fg-passive-head button,
-  .fg-disclosure {
+  .fg-disclosure,
+  .fg-quality-toggle {
     min-height: 44px;
   }
   .fg-num input,
@@ -2030,4 +2134,11 @@ button.fg-piece {
   .fg-damage-hits li {
     grid-template-columns: 24px minmax(0, 1fr) auto;
   }
+}
+
+/* A long press vetoes a piece on touch screens: no callout or text selection. */
+.fg-piece,
+.fg-worn button {
+  -webkit-touch-callout: none;
+  user-select: none;
 }

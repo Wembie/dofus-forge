@@ -82,6 +82,38 @@ function computeBuildStats(build: BuildMeta, equipment: WorkerAppItem[], sets: W
   return { stats, equippedItems }
 }
 
+/** What a build's link preview text says about it, kept with its stored card. */
+export type BuildSummary = {
+  ap: number
+  mp: number
+  range: number
+  hp: number
+  elements: Element[]
+  set?: string
+}
+
+type Element = 'earth' | 'fire' | 'water' | 'air'
+const ELEMENT_CHAR: [Element, 'strength' | 'intelligence' | 'chance' | 'agility'][] =
+  [['earth', 'strength'], ['fire', 'intelligence'], ['water', 'chance'], ['air', 'agility']]
+// An element counts as a main one when its characteristic is within this
+// share of the highest: a 900 Int / 850 Agi build reads as Fire and Air.
+const MAIN_ELEMENT_SHARE = 0.6
+
+export function summarizeBuild(stats: StatBlock | null, equippedItems: WorkerAppItem[], sets: WorkerAppSet[]): BuildSummary | null {
+  if (!stats) return null
+  const top = Math.max(...ELEMENT_CHAR.map(([, c]) => stats[c]))
+  const elements = top > 0 ? ELEMENT_CHAR.filter(([, c]) => stats[c] >= top * MAIN_ELEMENT_SHARE).map(([e]) => e) : []
+
+  const counts = new Map<number, number>()
+  for (const it of equippedItems) if (it.set_id != null) counts.set(it.set_id, (counts.get(it.set_id) ?? 0) + 1)
+  let setId: number | undefined
+  let best = 1
+  for (const [id, n] of counts) if (n > best) { best = n; setId = id }
+  const set = setId == null ? undefined : sets.find(s => s.ankama_id === setId)?.name
+
+  return { ap: stats.ap, mp: stats.mp, range: stats.range, hp: stats.maxHp, elements, ...(set ? { set: truncate(set, TITLE_MAX) } : {}) }
+}
+
 export async function buildOgImageData(
   assets: Fetcher,
   origin: string,
@@ -143,6 +175,7 @@ export async function buildOgImageData(
     badges,
     chars,
     footerText: 'dofusforge.com',
+    summary: summarizeBuild(stats, equippedItems, sets),
   }
 }
 

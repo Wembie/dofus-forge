@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/store/authStore.ts'
 import { LEGAL_DOCS, type LegalDoc } from './legal.ts'
 import { USERNAME_RE, PASSWORD_MIN_LENGTH, passwordGaps } from './authRules.ts'
+import { authErrorText } from './authErrors.ts'
 
 export type AuthMode = 'signin' | 'signup' | 'forgot'
 export type AuthServices = Pick<ReturnType<typeof useAuthStore.getState>, 'signIn' | 'signUp' | 'requestPasswordReset' | 'signInWithGoogle' | 'signInWithDiscord'>
@@ -49,7 +50,7 @@ export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
         : await api.signIn(email.trim(), password, captchaToken)
       if (mine !== request.current) return
       if (result.error) {
-        setError(result.error === 'invalid_username' ? t('auth_username_invalid') : result.error === 'username_taken' ? t('auth_username_taken') : result.error === 'weak_password' ? t('auth_password_weak') : result.error)
+        setError(authErrorText(t, result.error))
         refreshChallenge(); return
       }
       setPassword('')
@@ -70,7 +71,7 @@ export function useAuthFlow({ onClose, initialMode = 'signin', services }: {
     try {
       const { error: err } = await signInWith()
       if (mine !== request.current || !err) return
-      setError(err)
+      setError(authErrorText(t, err))
     } catch {
       if (mine !== request.current) return
       setError(t('auth_connection_error'))

@@ -1,5 +1,6 @@
 import { getSupabase } from '@/lib/supabase.ts'
-import { parseCosmeticAsset, parseLocalizedText, localizedText, type LocalizedText } from './assets.ts'
+import { parseCosmeticAsset, parseLocalizedText, localizedText, type CosmeticAsset, type LocalizedText } from './assets.ts'
+import { COSMETIC_CATALOG_FILE } from '@/data/cosmeticCatalogFile.ts'
 
 export type CosmeticKind = 'avatar' | 'banner' | 'frame'
 export type CosmeticChoices = Record<string, string | undefined>
@@ -109,10 +110,25 @@ export function eventAwardedItems(event: CosmeticEvent, choices: CosmeticChoices
   }
   return event.items.filter(item => item.selectionMode === 'included' || ids.has(item.id))
 }
+const parseCatalog = (raw: unknown): CosmeticAsset[] => Array.isArray(raw) ? raw.map(parseCosmeticAsset).filter((item): item is CosmeticAsset => item !== null) : []
+
+/** The catalog as of the last deploy, from the static file every build writes
+ * (no database, no Worker, no Supabase client). Null when it has none. */
+export async function fetchPublishedCatalog(fetcher: typeof fetch = fetch): Promise<CosmeticAsset[] | null> {
+  try {
+    const response = await fetcher(`${import.meta.env.BASE_URL}${COSMETIC_CATALOG_FILE}`)
+    if (!response.ok) return null
+    const items = parseCatalog(record(await response.json())?.items)
+    return items.length ? items : null
+  } catch {
+    return null
+  }
+}
+/** The catalog as it is in the database right now. */
 export async function fetchCosmeticCatalog() {
   const { data, error } = await (await getSupabase()).rpc('cosmetic_catalog_json')
   if (error) throw new Error('COSMETIC_CATALOG_UNAVAILABLE')
-  return Array.isArray(data) ? data.map(parseCosmeticAsset).filter((item): item is NonNullable<typeof item> => item !== null) : []
+  return parseCatalog(data)
 }
 
 export async function fetchCosmeticEvents(): Promise<CosmeticEvent[]> {

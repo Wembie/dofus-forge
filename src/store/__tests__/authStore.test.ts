@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
 import { CLASS_AVATARS } from '@/features/account/classAvatars.ts'
@@ -253,10 +255,27 @@ describe('authStore password policy errors', () => {
     await expect(useAuthStore.getState().signUp('a@b.co', 'Forge2026', 'brasa', 'token')).resolves.toEqual({ error: 'weak_password' })
   })
 
-  it('keeps any other server message as it was', async () => {
+  it('maps any other server rejection to a stable code, never its English text', async () => {
     getSupabase.mockResolvedValue({ auth: { updateUser: vi.fn().mockResolvedValue({ error: { code: 'same_password', message: 'New password should be different' } }) } })
     useAuthStore.setState({ session: { user: { id: 'pw-user' } } as Session })
-    await expect(useAuthStore.getState().updatePassword('Forge2026!')).resolves.toEqual({ error: 'New password should be different' })
+    await expect(useAuthStore.getState().updatePassword('Forge2026!')).resolves.toEqual({ error: 'same_password' })
+  })
+
+  it('maps a failed sign-in through the lazily loaded tables, and a success needs no mapping', async () => {
+    const signInWithPassword = vi.fn()
+      .mockResolvedValueOnce({ error: { message: 'Invalid login credentials', status: 400 } })
+      .mockResolvedValueOnce({ error: null })
+    getSupabase.mockResolvedValue({ auth: { signInWithPassword } })
+    await expect(useAuthStore.getState().signIn('a@b.co', 'wrong', 'token')).resolves.toEqual({ error: 'invalid_credentials' })
+    await expect(useAuthStore.getState().signIn('a@b.co', 'right', 'token')).resolves.toEqual({ error: null })
+  })
+})
+
+describe('authStore startup bundle', () => {
+  it('imports the Supabase error tables lazily, so every page does not download them', () => {
+    const source = readFileSync(resolve(__dirname, '../authStore.ts'), 'utf-8')
+    expect(source).not.toMatch(/^import [^\n]*authErrorCode/m)
+    expect(source).toContain("await import('@/features/auth/authErrorCode.ts')")
   })
 })
 
@@ -291,7 +310,7 @@ describe('authStore Google sign-in', () => {
   it('reports a provider error instead of leaving', async () => {
     getSupabase.mockResolvedValue({ auth: { signInWithOAuth: vi.fn().mockResolvedValue({ data: {}, error: { message: 'Unsupported provider' } }) } })
     vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com', pathname: '/', search: '' } })
-    await expect(useAuthStore.getState().signInWithGoogle()).resolves.toEqual({ error: 'Unsupported provider' })
+    await expect(useAuthStore.getState().signInWithGoogle()).resolves.toEqual({ error: 'provider_disabled' })
   })
 
   it('saves a chosen username on the profile and in the auth metadata', async () => {
@@ -362,5 +381,31 @@ describe('deferred auth start', () => {
     ready()
     expect(useAuthStore.getState().initialized).toBe(true)
     expect(getSupabase).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('authStore sign-in errors', () => {
+  const original = useAuthStore.getState()
+  beforeEach(() => getSupabase.mockReset())
+  afterEach(() => useAuthStore.setState(original))
+
+  it('returns stable codes instead of Supabase\'s English text', async () => {
+    const signInWithPassword = vi.fn()
+      .mockResolvedValueOnce({ error: { message: 'Invalid login credentials' } })
+      .mockResolvedValueOnce({ error: { code: 'email_not_confirmed', message: 'Email not confirmed' } })
+      .mockResolvedValueOnce({ error: { name: 'AuthRetryableFetchError', message: '{}', status: 0 } })
+      .mockResolvedValueOnce({ error: null })
+    getSupabase.mockResolvedValue({ auth: { signInWithPassword } })
+    const signIn = () => useAuthStore.getState().signIn('a@b.co', 'Forge2026!', 'token')
+    await expect(signIn()).resolves.toEqual({ error: 'invalid_credentials' })
+    await expect(signIn()).resolves.toEqual({ error: 'email_not_confirmed' })
+    await expect(signIn()).resolves.toEqual({ error: 'network_error' })
+    await expect(signIn()).resolves.toEqual({ error: null })
+  })
+
+  it('says not_signed_in when an account action runs without a session', async () => {
+    useAuthStore.setState({ session: null })
+    await expect(useAuthStore.getState().updateProfile({ bio: 'x' } as never)).resolves.toEqual({ error: 'not_signed_in' })
+    await expect(useAuthStore.getState().updateUsername('brasa')).resolves.toEqual({ error: 'not_signed_in' })
   })
 })

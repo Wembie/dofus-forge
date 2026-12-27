@@ -58,6 +58,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   const [selected, setSelected]   = useState<AppItem | null>(null)
   const [setModal, setSetModal]   = useState<AppSet | null>(null)
   const [continueDofus, setContinueDofus] = useState(true)
+  const [coarsePointer] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches)
   const [showFilters, setShowFilters]     = useState(false)
   const detailRef = useRef<HTMLHeadingElement>(null)
   const lastItem  = useRef<HTMLButtonElement | null>(null)
@@ -229,7 +230,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
         <section className="catalog-browse" aria-label={t('catalog_results')} ref={scroller}>
           <div className="catalog-results-heading">
             <span>{t('item_count', { count: list.length })}</span>
-            <span>{t('catalog_items_hint')}</span>
+            <span>{t(coarsePointer ? 'quickfix_catalog_items_hint_touch' : 'catalog_items_hint', { forge: t('optimizer_title') })}</span>
           </div>
           <div className="catalog-grid">
             {visible.map(it => {

@@ -12,6 +12,7 @@ import { AccountAvatar, FollowListModal } from '@/features/builds/FollowListModa
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { DiscordMark, GoogleMark } from '@/features/auth/AuthModal.tsx'
 import { PASSWORD_MIN_LENGTH, USERNAME_PATTERN, USERNAME_RE, passwordGaps } from '@/features/auth/authRules.ts'
+import { authErrorText } from '@/features/auth/authErrors.ts'
 import { PasswordChecklist, PasswordMatch } from '@/features/auth/PasswordChecklist.tsx'
 import { ProfileAppearancePicker, type ProfileAppearancePickerHandle } from '@/features/account/ProfileAppearancePicker.tsx'
 import { fetchMyExclusiveUnlocks, type ExclusiveUnlock } from '@/features/profile/exclusiveUnlocks.ts'
@@ -235,7 +236,7 @@ export function AccountPage() {
     setPasswordError(null)
     const { error: err } = await updatePassword(password)
     setPasswordBusy(false)
-    if (err) { setPasswordError(err === 'weak_password' ? t('auth_password_weak') : err); return }
+    if (err) { setPasswordError(authErrorText(t, err)); return }
     setPassword('')
     setConfirm('')
     setPasswordDone(true)

@@ -220,10 +220,26 @@ export function ComparePanel() {
     return (
       <div className="cmp">
         {top}
-        <div className="tool-empty">
-          <h3>{t("cmp_none_title")}</h3>
-          <p>{t("cmp_none_body")}</p>
-        </div>
+        {mine ? (
+          <div className="tool-empty">
+            <h3>{t("quickfix_cmp_need_ref_title")}</h3>
+            <p>
+              <strong>{b.buildName || t("cmp_draft")}</strong>{" "}
+              <small>
+                {t("cmp_name_level", {
+                  name: resolveClassName(b.selectedClass || "", lang, null),
+                  level: b.level,
+                })}
+              </small>
+            </p>
+            <p>{t("quickfix_cmp_need_ref_body")}</p>
+          </div>
+        ) : (
+          <div className="tool-empty">
+            <h3>{t("cmp_none_title")}</h3>
+            <p>{t("cmp_none_body")}</p>
+          </div>
+        )}
         {mine && (
           <div className="cmp-actions">
             <button onClick={() => load(buildSnapshotFromState(useBuildStore.getState()), t("cmp_pinned_name"))}>

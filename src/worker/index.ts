@@ -10,6 +10,8 @@ import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta, type BuildPageMet
 import { profileCardFor, profileCardKey, profileCardVersion, renderProfileSvg, type ProfileCardInput } from './ogProfile.ts'
 import { decodeWebp } from './webpCodec.ts'
 import { getClassNames, getTranslation, type Lang } from './data.ts'
+import { buildPreviewDescription, encodeSummary, parseSummary, SUMMARY_META_KEY } from './buildPreviewText.ts'
+import type { BuildSummary } from './buildImageData.ts'
 import { withSecurityHeaders } from './securityHeaders.ts'
 
 type Env = {
@@ -52,8 +54,9 @@ const FILE_EXTENSION = /\.[a-z0-9]+$/i
 // exist without a file of their own (builds and profiles are routed above).
 // Any other miss is a page that does not exist: a real 404 for crawlers,
 // instead of a copy of the home page, while the fallback body still renders
-// the app for people.
-const CLIENT_ONLY = /^(?:\/(?:en|es|fr|pt))?\/(?:events|c\/[^/]+|admin(?:\/(?:ranks|reports|cosmetics))?)$/
+// the app for people. Keep it in step with routes.ts: a page added there that
+// is neither prerendered nor listed here answers 404 (tested in __tests__/index.test.ts).
+const CLIENT_ONLY = /^(?:\/(?:en|es|fr|pt))?\/(?:events|community|c\/[^/]+|admin(?:\/(?:ranks|reports|cosmetics))?)$/
 
 async function serveFallback(env: Env, request: Request, status = 200): Promise<Response> {
   const fallback = await env.ASSETS.fetch(new Request(new URL(SPA_FALLBACK, request.url), { method: request.method }))
@@ -86,16 +89,17 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   const build = await fetchBuildPageMeta(env, id).catch(() => undefined)
   const isPublic = build?.visibility === 'public'
   if (isData) return isPublic ? env.ASSETS.fetch(request) : NOT_FOUND()
+  const summary = isPublic ? storedSummary(env, id, lang, build) : undefined
   if (isPublic) {
     const prerendered = await env.ASSETS.fetch(request)
-    if (prerendered.status !== 404) return prerendered
+    if (prerendered.status !== 404) return withBuildSummary(env, new URL(request.url).origin, lang, build, await summary!, prerendered)
   }
   // Published since the last deploy, unlisted, private or gone: the app
   // document, with the preview tags filled in for public/unlisted builds.
   const fallback = await serveFallback(env, request, build === null ? 404 : 200)
   if (!build) return fallback
   try {
-    return await rewriteBuildMeta(env, new URL(request.url).origin, lang, id, build, fallback)
+    return await rewriteBuildMeta(env, new URL(request.url).origin, lang, id, build, fallback, summary)
   } catch {
     return fallback
   }
@@ -168,7 +172,9 @@ async function serveCard(
   cacheUrl: string,
   key: string,
   cacheControl: string,
-  render: () => Promise<string | null>,
+  // A card may come with metadata kept beside it in the bucket (a build's
+  // summary, read back by its page's preview text).
+  render: () => Promise<string | null | { svg: string; metadata?: Record<string, string> }>,
 ): Promise<Response> {
   const headers = { 'Content-Type': 'image/png', 'Cache-Control': cacheControl }
   const cache = caches.default
@@ -198,12 +204,13 @@ async function serveCard(
     if (!success) return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60' } })
   }
 
-  const svg = await render()
-  if (svg === null) return new Response('Not found', { status: 404 })
+  const rendered = await render()
+  if (rendered === null) return new Response('Not found', { status: 404 })
+  const { svg, metadata } = typeof rendered === 'string' ? { svg: rendered, metadata: undefined } : rendered
   const png = await rasterize(svg)
   const response = new Response(png as BufferSource, { headers })
   keep(cache.put(cacheKey, response.clone()))
-  keep(env.OG_BUCKET?.put(key, png, { httpMetadata: { contentType: 'image/png' } }))
+  keep(env.OG_BUCKET?.put(key, png, { httpMetadata: { contentType: 'image/png' }, ...(metadata ? { customMetadata: metadata } : {}) }))
   await Promise.all(pending)
   return response
 }
@@ -234,10 +241,44 @@ async function servePageOg(request: Request, env: Env, ctx: ExecutionContext | u
   )
 }
 
-async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, assetResponse: Response): Promise<Response> {
-  const [classNames, translation] = await Promise.all([
+/**
+ * The numbers the build's share card drew (AP, MP, elements, set), read from
+ * the card stored in the bucket. Computing them here would mean parsing the
+ * 5 MB item catalog on a page view, far past the Free plan's 10 ms of CPU, so
+ * a build whose card was never rendered keeps the generic text.
+ */
+async function storedSummary(env: Env, id: string, lang: Lang, build: BuildPageMeta): Promise<BuildSummary | null> {
+  try {
+    const head = await env.OG_BUCKET?.head(buildCardKey(id, lang, build.updated_at))
+    return parseSummary(head?.customMetadata?.[SUMMARY_META_KEY])
+  } catch {
+    return null
+  }
+}
+
+/** A prerendered build page keeps its own tags; only the description gains the card's numbers. */
+async function withBuildSummary(env: Env, origin: string, lang: Lang, build: BuildPageMeta, summary: BuildSummary | null, page: Response): Promise<Response> {
+  if (!summary) return page
+  try {
+    const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
+    const description = buildPreviewDescription(lang, translation, classNames[build.class_slug]?.[lang] ?? build.class_slug, build.level, summary)
+    const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
+    return new HTMLRewriter()
+      .on('meta[name="description"]', setDescription)
+      .on('meta[property="og:description"]', setDescription)
+      .on('meta[name="twitter:description"]', setDescription)
+      .transform(page)
+  } catch {
+    return page
+  }
+}
+
+// `pending` reuses the summary lookup a public build already started.
+async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, assetResponse: Response, pending?: Promise<BuildSummary | null>): Promise<Response> {
+  const [classNames, translation, summary] = await Promise.all([
     getClassNames(env.ASSETS, origin),
     getTranslation(env.ASSETS, origin, lang),
+    pending ?? storedSummary(env, id, lang, build),
   ])
   const classLabel = classNames[build.class_slug]?.[lang] ?? build.class_slug
 
@@ -246,7 +287,9 @@ async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string
   const title = build.name
     ? `${build.name} | ${interpolate(titleTpl, { class: classLabel, level: build.level })}`
     : interpolate(titleTpl, { class: classLabel, level: build.level })
-  const description = interpolate(descTpl, { class: classLabel, level: build.level })
+  const description = summary
+    ? buildPreviewDescription(lang, translation, classLabel, build.level, summary)
+    : interpolate(descTpl, { class: classLabel, level: build.level })
 
   const langPrefix = lang === 'en' ? '' : `/${lang}`
   const canonicalUrl = `${origin}${langPrefix}/build/${id}`
@@ -361,7 +404,10 @@ async function serveOgImage(request: Request, env: Env, ctx: ExecutionContext | 
     `${url.origin}/og/${lang}/${id}.png?v=${Date.parse(build.updated_at) || 0}-${VISUAL_REVISION}`,
     buildCardKey(id, lang, build.updated_at),
     BUILD_CARD_CACHE,
-    () => renderBuildCard(sources(env, url.origin), lang, build),
+    async () => {
+      const { svg, summary } = await renderBuildCard(sources(env, url.origin), lang, build)
+      return { svg, metadata: summary ? { [SUMMARY_META_KEY]: encodeSummary(summary) } : undefined }
+    },
   )
 }
 

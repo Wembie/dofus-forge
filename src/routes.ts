@@ -12,6 +12,7 @@ const PAGES: [path: string, file: string][] = [
   ['forge-guide', 'pages/ForgeGuidePage.tsx'],
   ['damage-guide', 'pages/DamageGuidePage.tsx'],
   ['runes', 'pages/RuneWeightsPage.tsx'],
+  ['streaks', 'pages/StreaksGuidePage.tsx'],
   ['shortcuts', 'pages/ShortcutsPage.tsx'],
   ['privacy', 'pages/PrivacyPolicyPage.tsx'],
   ['terms', 'pages/TermsPage.tsx'],
@@ -35,15 +36,15 @@ function pages(lang: string) {
   ]
 }
 
+// Any path no page claims, inside the language layout so it gets the header,
+// footer and the visitor's language. The Worker answers these with HTTP 404.
+const notFound = (lang: string) => route('*', 'pages/NotFoundPage.tsx', { id: `${lang}/not-found` })
+
 export default [
   // / is canonical English, so it has no prefix. /en is kept reachable too
   // (direct links, hreflang); its pages canonicalize back to the bare URLs.
-  layout('LangRoute.tsx', { id: 'lang-root' }, pages('root')),
+  layout('LangRoute.tsx', { id: 'lang-root' }, [...pages('root'), notFound('root')]),
   ...['en', 'es', 'fr', 'pt'].map(lang =>
-    route(lang, 'LangRoute.tsx', { id: `lang-${lang}` }, [
-      ...pages(lang),
-      route('*', 'pages/BuilderPage.tsx', { id: `${lang}/fallback` }),
-    ]),
+    route(lang, 'LangRoute.tsx', { id: `lang-${lang}` }, [...pages(lang), notFound(lang)]),
   ),
-  route('*', 'CatchAllRoute.tsx'),
 ] satisfies RouteConfig

@@ -19,6 +19,8 @@ interface DataState {
   loading:     boolean
   error:       string | null
   load:        (lang: string) => Promise<void>
+  /** Loads the catalog again after a failure, in the language last asked for. The build is kept. */
+  retry:       () => Promise<void>
   loadSpells:  (lang: string, classSlug: string) => Promise<void>
 }
 
@@ -90,6 +92,12 @@ export const useDataStore = create<DataState>((set, get) => ({
     } catch (e) {
       if (seq === loadSeq) set({ loading: false, error: String(e) })
     }
+  },
+
+  retry: () => {
+    const { error, loading, lang } = get()
+    if (!error || loading) return Promise.resolve()
+    return get().load(lang)
   },
 
   // Effects stay English (STAT_MAP keys). Overlay translated spell names for display.

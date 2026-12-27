@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { loadEnv } from 'vite'
 import { SENTINEL_BUILD_ID, SENTINEL_USERNAME } from './src/data/prerenderSentinels.ts'
 import { setSlugs } from './src/data/setGuide.ts'
+import { COSMETIC_CATALOG_FILE, buildCosmeticCatalog } from './src/data/cosmeticCatalogFile.ts'
 
 const SITE = 'https://dofusforge.com'
 const LANG_PREFIXES = { en: '', es: '/es', fr: '/fr', pt: '/pt' } as const
@@ -20,7 +21,7 @@ const SET_SLUGS = [...setSlugs(
 // are noindex (their body is a sign-in prompt) but are still prerendered so a
 // direct load gets that noindex in the HTML itself.
 const STATIC_PAGES = [
-  '', 'explore', 'about', 'how-to-use', 'forge-guide', 'damage-guide', 'runes', 'shortcuts', 'privacy', 'terms', 'sets',
+  '', 'explore', 'community', 'about', 'how-to-use', 'forge-guide', 'damage-guide', 'runes', 'streaks', 'shortcuts', 'privacy', 'terms', 'sets',
   ...CLASS_IDS.map(id => `classes/${id}`),
   ...SET_SLUGS.map(slug => `sets/${slug}`),
 ]
@@ -50,13 +51,15 @@ function toPublicBuild(row: unknown): PublicBuild | null {
 const XML_ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }
 const xml = (value: string) => value.replace(/[&<>"']/g, c => XML_ENTITIES[c])
 
+const buildEnv = () => ({ ...loadEnv('production', process.cwd(), 'VITE_'), ...process.env })
+
 /**
  * Public builds and their authors, read at build time. Without Supabase
  * credentials (CI) or when the request fails, the site still builds with its
  * static pages only: those builds then load in the browser as before.
  */
 async function fetchPublicBuilds(): Promise<PublicBuild[]> {
-  const env = { ...loadEnv('production', process.cwd(), 'VITE_'), ...process.env }
+  const env = buildEnv()
   const url = env.VITE_SUPABASE_URL
   const key = env.VITE_SUPABASE_ANON_KEY
   if (!url || !key || url.endsWith('.invalid')) {
@@ -135,6 +138,11 @@ async function writeSitemap(clientDir: string) {
   writeFileSync(join(clientDir, 'sitemap.xml'), sitemap)
 }
 
+async function writeCosmeticCatalog(clientDir: string) {
+  const env = buildEnv()
+  writeFileSync(join(clientDir, COSMETIC_CATALOG_FILE), await buildCosmeticCatalog(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY))
+}
+
 export default {
   appDirectory: 'src',
   buildDirectory: 'dist',
@@ -151,7 +159,10 @@ export default {
     `build/${SENTINEL_BUILD_ID}`,
     `u/${SENTINEL_USERNAME}`,
   ]),
-  buildEnd: ({ reactRouterConfig }) => writeSitemap(join(reactRouterConfig.buildDirectory, 'client')),
+  buildEnd: async ({ reactRouterConfig }) => {
+    const clientDir = join(reactRouterConfig.buildDirectory, 'client')
+    await Promise.all([writeSitemap(clientDir), writeCosmeticCatalog(clientDir)])
+  },
   // React Router v8's defaults, adopted now so that upgrade is a version bump.
   future: {
     v8_middleware: true,

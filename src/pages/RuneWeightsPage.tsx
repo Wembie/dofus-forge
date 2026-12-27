@@ -8,6 +8,7 @@ import { JsonLd } from '@/seo/JsonLd.tsx'
 import { DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { Actions, GoLink, Reading, SectionHead } from '@/features/reading/Reading.tsx'
 import { GuideByline, GuideCrumbs } from '@/features/reading/GuideMeta.tsx'
+import { TableScroll } from '@/features/reading/TableScroll.tsx'
 import { RUNE_SECTIONS, RUNE_WEIGHT, EXOTIC_LIMIT, pointsInLimit } from '@/features/equipment/runeRules.ts'
 import { RANK_WEIGHT_LIMIT, TRANSCENDENCE } from '@/features/equipment/transcendence.ts'
 import { STAT_META, runeIconUrl, transcendenceIconUrl } from '@/features/equipment/statDisplay.ts'
@@ -85,7 +86,7 @@ export function RuneWeightsPage() {
         {RUNE_SECTIONS.map(group => (
           <div key={group.labelKey} className="rd-table-group">
             <h3 className="rd-sub">{t(group.labelKey)}</h3>
-            <div className="rd-table-scroll">
+            <TableScroll label={t(group.labelKey)}>
               <table className="rd-table">
                 <thead>
                   <tr>
@@ -107,7 +108,7 @@ export function RuneWeightsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </div>
         ))}
       </section>
@@ -128,7 +129,7 @@ export function RuneWeightsPage() {
       <section id="exo" className="rd-section">
         <SectionHead Icon={Sparkles}>{t('runesguide_exo_title')}</SectionHead>
         <p className="rd-lead">{t('runesguide_exo_intro', vars)}</p>
-        <div className="rd-table-scroll">
+        <TableScroll label={t('runesguide_exo_title')}>
           <table className="rd-table">
             <thead>
               <tr>
@@ -150,14 +151,14 @@ export function RuneWeightsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
         <p className="rd-example"><b>{t('forgeguide_example')}</b>{t('runesguide_exo_example', vars)}</p>
       </section>
 
       <section id="transcendence" className="rd-section">
         <SectionHead Icon={Gem}>{t('runesguide_transcendence_title')}</SectionHead>
         <p className="rd-lead">{t('runesguide_transcendence_intro', vars)}</p>
-        <div className="rd-table-scroll">
+        <TableScroll label={t('runesguide_transcendence_title')}>
           <table className="rd-table">
             <thead>
               <tr>
@@ -184,7 +185,7 @@ export function RuneWeightsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </section>
 
       <section id="dracorunes" className="rd-section">

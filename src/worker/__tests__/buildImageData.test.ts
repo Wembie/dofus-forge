@@ -5,7 +5,7 @@ vi.mock('../data.ts', () => ({
   statIconDataUri: async () => undefined,
 }))
 
-import { buildOgImageData } from '../buildImageData.ts'
+import { buildOgImageData, summarizeBuild } from '../buildImageData.ts'
 import type { BuildMeta } from '../supabase.ts'
 import type { BuildSnapshot } from '../../store/buildStore.ts'
 
@@ -41,5 +41,32 @@ describe('OG image data', () => {
     const converted = await chars({ cape: { i: 2, k: 'element', f: 'fire', t: 'water' } })
     expect(converted.intelligence).toBeUndefined()
     expect(converted).toMatchObject({ chance: 190 })
+  })
+})
+
+describe('build summary for the preview text', () => {
+  const item = (id: number, setId: number | null, effects: { stat: string; min: number; max: number }[] = []) =>
+    ({ ankama_id: id, name: `I${id}`, slot: 'hat', set_id: setId, image_url: null, effects })
+  const stats = (extra: Record<string, number>) => ({ ap: 11, mp: 6, range: 2, maxHp: 4000, strength: 0, intelligence: 0, chance: 0, agility: 0, ...extra }) as never
+
+  it('picks every element close to the strongest one', () => {
+    expect(summarizeBuild(stats({ intelligence: 900, agility: 850, chance: 100 }), [], [])?.elements).toEqual(['fire', 'air'])
+    expect(summarizeBuild(stats({}), [], [])?.elements).toEqual([])
+  })
+
+  it('names the set with the most equipped pieces, and none for single pieces', () => {
+    const sets = [{ ankama_id: 1, name: 'Ougah Set', items: [], bonuses: {} }, { ankama_id: 2, name: 'Other Set', items: [], bonuses: {} }]
+    expect(summarizeBuild(stats({}), [item(1, 1), item(2, 1), item(3, 2)], sets)?.set).toBe('Ougah Set')
+    expect(summarizeBuild(stats({}), [item(1, 1), item(3, 2)], sets)?.set).toBeUndefined()
+  })
+
+  it('comes with the card data, computed from the same stats', async () => {
+    const data = await run(meta())
+    expect(data.summary).toMatchObject({ elements: [] })
+    expect(data.summary?.ap).toBe(data.badges.find(b => b.label === 'AP')?.value)
+  })
+
+  it('is null without a class', () => {
+    expect(summarizeBuild(null, [], [])).toBeNull()
   })
 })

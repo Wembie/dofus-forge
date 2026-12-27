@@ -596,10 +596,10 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 #### P1 — Fricción del día a día
 
 - [ ] **Explorar: volver desde una build regresa a la página 1** — `page` vive solo en estado (`src/pages/ExplorePage.tsx:252`) y `clientLoader` devuelve null (`:37`); `<ScrollRestoration/>` (`src/root.tsx:210`) no alcanza tarjetas más allá de las primeras 24. Los filtros sí están en la URL (`:222-240`). Además, el enlace «Explorar» del detalle va a `/explore` sin la consulta (`BuildDetailPage.tsx:547`).
-- [ ] **Explorar: filtro por rango de nivel** — `fetchPublicBuilds` solo acepta clase, etiqueta, búsqueda y orden (`src/features/builds/api.ts:116`). Un jugador nivel 80 ve builds 200 mezcladas.
-- [ ] **Copiar link y compartir desde el detalle de build** — `BuildDetailPage.tsx` no tiene botón de copiar ni de compartir (copiar link solo existe en las tarjetas, `src/features/library/LibraryParts.tsx:143`). Usar `navigator.share` en móvil (no se usa en ninguna parte; hoy todo es portapapeles: `SharePanel.tsx:43`, `ComparePanel.tsx:126`, `UserProfilePage.tsx:218`, `OptimizerModal.tsx:1970`).
+- [x] **Explorar: filtro por rango de nivel** — `fetchPublicBuilds` solo acepta clase, etiqueta, búsqueda y orden (`src/features/builds/api.ts:116`). Un jugador nivel 80 ve builds 200 mezcladas. Hecho (0.4.67).
+- [x] **Copiar link y compartir desde el detalle de build** — `BuildDetailPage.tsx` no tiene botón de copiar ni de compartir (copiar link solo existe en las tarjetas, `src/features/library/LibraryParts.tsx:143`). Usar `navigator.share` en móvil (no se usa en ninguna parte; hoy todo es portapapeles: `SharePanel.tsx:43`, `ComparePanel.tsx:126`, `UserProfilePage.tsx:218`, `OptimizerModal.tsx:1970`). Hecho (0.4.67, M197).
 - [ ] **«Comparar con mi build» desde el detalle** — el comparador (`src/features/compare/ComparePanel.tsx:56`) solo se abre desde el taller (`WorkshopBar` `onCompare`, paleta `BuilderPage.tsx:312`, o `?b=A&c=B` vía `useCompareUrl.ts`). Añadir un botón en el detalle que abra el planificador con esa build como referencia.
-- [ ] **Guardar como copia al editar una build propia** — `PublishModal.tsx:138-148` siempre llama a `updateBuild` si hay `linkedBuildId`, así que no se puede sacar una variante (p. ej. PvP) sin sobrescribir la original.
+- [x] **Guardar como copia al editar una build propia** — `PublishModal.tsx:138-148` siempre llama a `updateBuild` si hay `linkedBuildId`, así que no se puede sacar una variante (p. ej. PvP) sin sobrescribir la original. Hecho (0.4.67): «Guardar como build nueva» en Publicar.
 - [ ] **Mis builds: duplicar y renombrar desde la tarjeta** — el menú solo tiene copiar link, visibilidad, borrar y quitar marcador (`LibraryParts.tsx:197-220`). Importa porque hay límite de builds (`BUILD_LIMIT_REACHED`, `PublishModal.tsx:154`). Búsqueda, visibilidad, orden y vista no están en la URL y se reinician al cambiar de pestaña (`MyBuildsPage.tsx:40-43,70`).
 - [ ] **Deshacer en acciones inmediatas** — quitar un marcador (`MyBuildsPage.tsx:72-78`) y quitar de una colección (`CollectionPage.tsx:55-63`) ocurren al instante sin toast de deshacer.
 - [ ] **Editar y borrar comentarios propios** — las acciones de comentario son solo like y reportar (`BuildDetailPage.tsx:744-757`); `api.ts` no tiene función para borrar comentarios.
@@ -613,13 +613,13 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 
 - [ ] **Borrar cuenta y descargar mis datos desde la app** — `AccountPage.tsx:300-420` solo tiene Perfil, Apariencia, Seguridad y Sesión; no existe ninguna función de borrado en `src`. La política de privacidad promete copia portable y eliminación gratuitas y la única vía es `mailto:contact@dofusforge.com` (`SiteFooter.tsx:99`). Relevante por RGPD (Francia es el mayor mercado). Ver también M158.
 - [ ] **Traducir los errores de autenticación** — `signIn` devuelve `error?.message` de Supabase sin mapear (`src/store/authStore.ts:335`; también `:327,396,436`) y `useAuthFlow.ts:52` / `AccountPage.tsx:238` lo muestran tal cual: un jugador francés ve «Invalid login credentials». `'Not signed in'` también está fijo en inglés (`authStore.ts:359,386,403`).
-- [ ] **Página 404 real** — una URL desconocida redirige a la portada sin explicar nada (`src/CatchAllRoute.tsx:4`) y las rutas desconocidas bajo `/es/...` muestran el planificador (`routes.ts:42`): soft 404 para buscadores. `public/404.html` está solo en inglés (`:50-52`). Mostrar una 404 traducida con enlaces útiles y responder con estado 404.
+- [x] **Página 404 real** — una URL desconocida redirige a la portada sin explicar nada (`src/CatchAllRoute.tsx:4`) y las rutas desconocidas bajo `/es/...` muestran el planificador (`routes.ts:42`): soft 404 para buscadores. `public/404.html` está solo en inglés (`:50-52`). Mostrar una 404 traducida con enlaces útiles y responder con estado 404. Hecho (0.4.67): `NotFoundPage.tsx`; de paso `/community` respondía 404 a los buscadores y ahora se prerenderiza.
 - [ ] **Canal de reportes y sugerencias dentro de la app** — solo hay Discord, X y correo en el footer (`SiteFooter.tsx:88-89,99`). La pantalla de error (`root.tsx:249-262`) solo ofrece ir al inicio: añadir «reintentar» y «reportar este error».
 - [ ] **Retorno tras confirmar correo o restablecer contraseña** — OAuth vuelve a la misma ruta (`authReturnUrl`, `authStore.ts:198-203`), pero la confirmación de registro y el restablecimiento van a la raíz (`authStore.ts:314,431`), perdiendo idioma y página.
 
 #### P2 — Detalles
 
-- [ ] **Sugerir el idioma del navegador en la primera visita** — `init({ lng })` fuerza el idioma de la URL y el detector nunca aplica `navigator` (`src/i18n/index.ts:15,23-26`); `root.tsx:62-68` solo redirige si ya hay idioma guardado. Un navegador en francés abre en inglés. Ofrecer el cambio una vez, sin redirigir a la fuerza (cuidar SEO).
+- [x] **Sugerir el idioma del navegador en la primera visita** — `init({ lng })` fuerza el idioma de la URL y el detector nunca aplica `navigator` (`src/i18n/index.ts:15,23-26`); `root.tsx:62-68` solo redirige si ya hay idioma guardado. Un navegador en francés abre en inglés. Ofrecer el cambio una vez, sin redirigir a la fuerza (cuidar SEO). Hecho (0.4.67): `src/ui/LangSuggestion.tsx`. Limitación: solo visitantes nuevos (i18next guarda el idioma en cada visita).
 - [ ] **Tema según el sistema** — el tema arranca oscuro y no usa `prefers-color-scheme` (`root.tsx:70-72`). Usar el del sistema mientras el usuario no haya elegido.
 - [ ] **Atajos: textos por plataforma e idioma** — `ShortcutsPage.tsx:9` muestra «Supr» en todos los idiomas y `:10` siempre «Ctrl», aunque ⌘ funciona (`useHistory.ts:16`). Añadir la tecla «?» para abrir los atajos.
 - [ ] **Pantalla en blanco mientras carga** — `HydrateFallback` no renderiza nada (`root.tsx:245-247`) en páginas no prerenderizadas (builds, perfiles). Mostrar un esqueleto básico.
@@ -653,7 +653,68 @@ Pedido del usuario (2026-12-25): una página de usuarios con podio semanal para 
 - [ ] **Aplicar `20261225040000_community_player_ranks.sql` en Supabase** — rangos en las tarjetas de jugadores; sin aplicarla las tarjetas salen sin rango.
 - [ ] **Aplicar `20261225050000_cosmetic_event_report.sql` en Supabase** — analítica de eventos para admins; sin aplicarla la vista «Analítica» muestra error.
 - [ ] **Aplicar `20261225060000_build_rating_score.sql` en Supabase** — orden «Mejor valoradas» ponderado por votos; sin aplicarla Explorar falla al ordenar por valoración (la columna no existe). Aplicar antes de publicar.
+- [ ] **Aplicar `20261227010000_admin_build_stats.sql` en Supabase** — analítica de builds del panel de admin; sin aplicarla esa sección muestra error.
 - [ ] **Ganadores de la semana pasada** (idea) — guardar el top 3 al cerrar cada semana (una fila por semana) y mostrarlo arriba del podio.
+
+### M197 — Atraer jugadores y que vuelvan (plan 2026-12-27)
+
+Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer jugadores y mejorar la experiencia. Orden por impacto y esfuerzo. Varios puntos ya estaban en M195 (con su `archivo:línea`); acá se indica cuál.
+
+#### 1. Atraer jugadores nuevos
+
+- [x] **Sugerir el idioma del navegador en la primera visita** — el público grande de Dofus es francófono y hoy nadie le ofrece el francés. Aviso en el idioma sugerido, sin redirigir solo (los buscadores y los links compartidos conservan su idioma); aceptar cambia de idioma y lo guarda, descartar no vuelve a mostrarlo. (M195 P2.) Hecho (0.4.67): `src/ui/LangSuggestion.tsx`. Limitación: solo visitantes nuevos (i18next guarda el idioma en cada visita).
+- [x] **Compartir desde el detalle de la build** — botón Compartir: menú nativo del celular (`navigator.share`) o copiar el link con aviso en escritorio. (M195 P1.) Hecho (0.4.67): `src/features/share/buildLink.ts`, compartido con las tarjetas.
+- [x] **Página 404 real** — página «no encontrado» traducida con enlaces útiles y respuesta HTTP 404 del Worker; hoy una URL desconocida va a la portada o muestra el planificador (soft 404). (M195 P1.) Hecho (0.4.67): `NotFoundPage.tsx`; de paso `/community` respondía 404 a los buscadores y ahora se prerenderiza.
+- [x] **Notas de versión de Discord hacia la web** — el bot enlaza a la sección de novedades de la web (versión exacta) en vez del release de GitHub, también cuando el texto pasa el límite de Discord, y publica las notas para jugadores en español en vez del historial técnico. El repo es público pero no se quiere facilitar que lo encuentren. Hecho (0.4.67): `scripts/discord-release-payload.ts` y `?changelog=<versión>` abre Novedades en esa versión.
+- [ ] **Importar builds de DofusBook** — pegar el link o el export de una build de DofusBook y abrirla en el planificador. Antes de implementar: investigar formato, cómo leerla y si es legal (términos de DofusBook, robots.txt, una build pedida por el jugador frente a scraping masivo; pedir permiso si hace falta). Solo DofusBook por ahora; registrar qué otras herramientas son las más usadas para después. La importación debe ser completa (pedido del usuario 2026-12-27): objetos, runas de cada línea, exos, runas de trascendencia, Dracorunas, pasivas, puntos de características y pergaminos, montura y todo lo demás que tenga la build; lo que DofusBook no guarde se avisa al importar. **Investigación (2026-12-27):** DofusBook no tiene export; los datos salen de su API `api/stuffs/dofus/public/{id}` (cada objeto trae su id oficial de Ankama, así que el mapeo es directo), pero su Cloudflare bloquea pedidos automáticos (403) y sus CGU (art. 10 y 11) prohíben extraer contenido sin permiso escrito. Decisión: **no implementar sin permiso de DofusBook**; escribirles para pedir acceso a esa API (un pedido por importación, User-Agent honesto, límite por IP) o un botón de export. Guardan las líneas de forjamagia como valor final; exos, trascendencia y Dracorunas se deducen comparando con el objeto, y no guardan pasivas. Mientras tanto, la vía limpia es el **código RoxxSolver** (formato abierto con licencia MIT que DofusBook ya sabe leer): importar esos códigos y **exportar a DofusBook** por su ruta de importación. Otras herramientas usadas: DofusDB (~0,5-0,6 M visitas/mes), DofusRoom, RoxxSolver, Dofus-Stuffer, Dofus Fashionista.
+- [ ] **Links cortos y «Copiar para foro/Reddit/Discord»** (idea, investigación 2026-12-27) — `dofusforge.com/b/<código>` resuelto en el Worker y botones que copian BBCode/Markdown con la imagen OG y el link. Las guías francesas citan builds con los links cortos de DofusBook (`d-bk.net`); un link corto pegado en una guía es un backlink. S, costo 0.
+- [x] **Título y descripción de cada build con números reales** — hoy todas dicen lo mismo; poner PA/PM/alcance, elemento, vitalidad y set principal en `<title>`, `og:description` y la meta descripción (lo que muestran Google y Discord). S. Hecho en parte (0.4.67): la descripción, `og:description` y `twitter:description` llevan PA/PM/alcance, vida, elementos y set principal (`src/worker/buildPreviewText.ts`); el `<title>` no cambió.
+- [ ] **Páginas de equipo por nivel y elemento** — unas 20 por idioma (p. ej. «stuff feu 101-150»), no una por objeto; `docs/seo/keyword-map.md` tiene 54 búsquedas en francés sin página. M.
+- [ ] **Tarjeta de build para insertar** (`/embed/build/:id`, iframe) para blogs, Notion y paneles de Twitch. M.
+- [ ] **«Mi build actual» para streamers** — `/u/<nombre>/stuff` redirige a la build fijada, para el comando `!stuff` (84 % de los streams de Dofus son en francés). S.
+- [ ] **Adelantar el bot de Discord que busca builds** (C3.3 de `docs/community-0.5/`). M.
+- [ ] **Almanax diario** — la API de dofusdude lo trae; panel chico y `/almanax`, razón para volver cada día. S-M.
+- [ ] **Pedir que nos listen en «Les bons liens» de JOL y listas de herramientas** — sin código; el dueño aprueba antes de enviar (regla de M183).
+- [ ] **Arreglos de SEO chicos** — `og:locale` de portugués es `pt_PT` (el público es brasileño: `pt_BR`); el `<title>` dentro del SVG del footer cuenta como segundo título (usar `aria-label`); BreadcrumbList y autor en las builds; las builds nuevas entran al sitemap recién en el siguiente deploy. S.
+- Descartado por ahora (decisión del usuario 2026-12-27): **una página por objeto** (serían demasiadas páginas).
+
+#### 2. Que vuelvan
+
+- [ ] **Campanita: evento abierto, evento por cerrar, rango nuevo, ganador de la semana** (M195 P1).
+- [x] **Novedades con punto de no leído** (M195 P1). Hecho (0.4.67): `changelogSeen.ts`.
+- [ ] **Aviso de build desactualizada por un parche** (M195 P1).
+- [ ] **Ganadores de la semana pasada arriba del podio** (M196, idea).
+- [x] **Recuperar la build al volver a entrar** (M195 P1). Hecho (0.4.67): `buildDraft.ts` y `ResumeDraft.tsx`; nunca pisa un link compartido.
+
+#### 3. Fricción del día a día
+
+- [x] **Explorar recuerda la página al volver de una build** (M195 P1). Hecho (0.4.67): `?page=N` y posición de scroll restaurada.
+- [ ] **Explorar: filtro por rango de nivel** (M195 P1).
+- [ ] **Guardar como copia al editar una build propia** (M195 P1).
+- [ ] **Mis builds: duplicar y renombrar desde la tarjeta** (M195 P1).
+- [ ] **Editar y borrar comentarios propios** (M195 P1).
+- [x] **Errores de inicio de sesión traducidos** (M195 P1). Hecho (0.4.67): `authErrors.ts`.
+- [ ] **Borrar cuenta y descargar mis datos** — la política de privacidad lo promete (M195 P1).
+- [x] **Solo las builds públicas suman puntos** — pedido del usuario (2026-12-27): las privadas y no listadas siguen ocupando espacio pero no suman en Comunidad; un remix suma solo si es público; la analítica de admin cuenta todo. Hecho (0.4.67): migración `20261227030000_public_builds_only_score.sql` (`builds.public_since`).
+- [x] **Página de rachas** (`/streaks`) — cómo cuenta un día, cuándo se corta, tabla de espacios (50 + 1 cada 5 días, sin tope), marcos y retratos. Hecho (0.4.67): `StreaksGuidePage.tsx`, `streakRules.ts`.
+- [x] **Idioma de cada build** — es/en/fr/pt, elegido por defecto según el idioma del sitio; insignia en tarjetas y en la build; filtro en Explorar. Hecho (0.4.67): migración `20261227040000_build_language.sql`.
+- [x] **Espacios usados en Publicar** (p. ej. «18/50») — una línea en el pie del diálogo, al publicar y al actualizar. Hecho (0.4.67).
+- [x] **Veto con pulsación larga en la Forjadora en pantallas táctiles**. Hecho (0.4.67): `pieceGestures.ts`.
+- [x] **Analítica del sitio para admins** (7/30/90 días: crecimiento, retención, embudo de creadores, uso de la Forjadora). Hecho (0.4.67): `admin_site_insights`, `SiteInsights.tsx`.
+
+#### 6. Pendientes encontrados al validar 0.4.67 (2026-12-27)
+
+- [ ] **Gráfico de la Forjadora vacío al fijar o vetar en plena búsqueda** — dice «Esperando la primera build» aunque el yunque ya tiene builds. Causa: el reinicio por fijar/vetar vacía el historial (`useForge.ts`, `setScoreHistory([])`) mientras conserva las builds que siguen sirviendo. Arreglo: al reiniciar por fijar/vetar, arrancar el historial con la mejor build que quedó, en el segundo 0. Test del reinicio con builds guardadas. S.
+- [ ] **Vista previa vieja de una build recién editada** — Publicar precalienta la imagen (`warmShareCard`), pero la imagen y su resumen quedan en caché del borde (`s-maxage=86400`) y en R2, y editar no los renueva. Arreglo: versionar la dirección de la imagen con el `updated_at` de la build, para que cada edición genere imagen y resumen nuevos. Worker + página de la build + test del Worker. S-M.
+- [ ] **Tooltip del planificador se sale de la pantalla en celular** — limitar el ancho a la pantalla (`max-width: calc(100vw - 16px)`) y correrlo hacia adentro en los bordes. Probar en 320 y 390 px. S.
+- [ ] **La 404 tarda unos segundos en aparecer** — hoy el Worker sirve la página de respaldo vacía y la 404 aparece solo cuando carga el código. Arreglo: prerenderizar una 404 por idioma y que el Worker la devuelva con estado 404; ojo con el presupuesto de peso. M.
+- [ ] **/sets lento en celular** — medir primero con el perfil de rendimiento en celular. Candidatos: dibujar solo lo visible (paginar o virtualizar), `loading="lazy"` en las imágenes y aligerar el JSON inicial. M-L.
+
+#### 4. Medir
+
+- [x] **Analítica de builds para admins** — en el panel de admin: total de builds y por visibilidad (públicas, no listadas, privadas), creadores, builds nuevas en 7 y 30 días, por clase, por día y una tabla de creadores con sus conteos y búsqueda. Solo métricas: nunca se muestra el nombre, contenido ni link de una build privada o no listada de otro jugador. Hecho (0.4.67): `admin_build_stats`, `BuildStats.tsx`.
+
+- [ ] **Analítica de visitas sin costo ni cookies** — por ejemplo Cloudflare Web Analytics: de dónde llega la gente y dónde se va, para saber si Comunidad y los eventos traen jugadores.
 
 ### UI / Polish
 

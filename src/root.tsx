@@ -11,6 +11,7 @@ import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, ogImageType, seria
 import { BRAND } from './data/brand.ts'
 const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticEvents })))
 const EventTeaser = lazy(() => import('./features/cosmetics/EventTeaser.tsx').then(m => ({ default: m.EventTeaser })))
+const LangSuggestion = lazy(() => import('./ui/LangSuggestion.tsx').then(m => ({ default: m.LangSuggestion })))
 
 export const links = () => [{ rel: 'stylesheet', href: stylesheet }]
 
@@ -238,6 +239,7 @@ export default function App() {
       <ConsentGate />
       <Suspense fallback={null}><CosmeticEvents /></Suspense>
       <Suspense fallback={null}><EventTeaser /></Suspense>
+      <Suspense fallback={null}><LangSuggestion /></Suspense>
     </>
   )
 }

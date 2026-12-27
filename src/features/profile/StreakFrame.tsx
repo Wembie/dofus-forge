@@ -7,8 +7,8 @@ import './streakFrame.css'
 
 export function StreakFrameOrnament({ tier, frameMode = 'auto', frameCosmeticId }: { tier: StreakFrameTier | null } & FrameSelection) {
   const assets = useCosmeticAssets(s => s.items)
-  const needsCatalog = frameMode === 'custom' && !assets.length
-  useEffect(() => { if (needsCatalog) ensureCosmeticCatalog() }, [needsCatalog])
+  const needsCatalog = frameMode === 'custom' && !cosmeticFrameOf(frameCosmeticId, assets)
+  useEffect(() => { if (needsCatalog) ensureCosmeticCatalog(frameCosmeticId) }, [needsCatalog, frameCosmeticId])
   if (frameMode === 'none') return null
   if (frameMode === 'custom') {
     const frame = cosmeticFrameOf(frameCosmeticId, assets)

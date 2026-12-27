@@ -7,6 +7,18 @@ import { isClassAvatarUrl } from '@/features/account/classAvatars.ts'
 import { isExclusiveAvatarUrl } from '@/features/profile/exclusiveAppearance.ts'
 import { cosmeticFrameOf, type FrameMode } from '@/features/cosmetics/frames.ts'
 
+// The error mapping loads with the first auth error, off the startup bundle.
+async function authErrorCode(error: Parameters<typeof import('@/features/auth/authErrorCode.ts').authErrorCode>[0]) {
+  if (!error) return null
+  try {
+    const { authErrorCode: map } = await import('@/features/auth/authErrorCode.ts')
+    return map(error)
+  } catch {
+    // The chunk itself didn't load: the connection is the problem.
+    return 'network_error' as const
+  }
+}
+
 export type Profile = {
   id:               string
   username:         string
@@ -127,12 +139,6 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
     return null
   }
   return data
-}
-
-// Supabase rejects a password that misses its policy with code weak_password and an English message;
-// return a code the forms translate instead
-function passwordError(error: { code?: string; message: string } | null): string | null {
-  return error ? (error.code === 'weak_password' ? 'weak_password' : error.message) : null
 }
 
 function streakBumpCacheKey(userId: string): string {
@@ -318,13 +324,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // kept with the account as the record of consent.
       options: { emailRedirectTo: redirectTo, data: { username, ...legalAcceptance(LEGAL_DOCS) }, captchaToken },
     })
-    return { error: passwordError(error) }
+    return { error: await authErrorCode(error) }
   },
 
   acceptLegal: async (docs) => {
     const supabase = await getSupabase()
     const { data, error } = await supabase.auth.updateUser({ data: legalAcceptance(docs) })
-    if (error) return { error: error.message }
+    if (error) return { error: await authErrorCode(error) }
     set(s => ({ session: s.session ? { ...s.session, user: data.user } : s.session }))
     return { error: null }
   },
@@ -332,7 +338,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signIn: async (email, password, captchaToken) => {
     const supabase = await getSupabase()
     const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
-    return { error: error?.message ?? null }
+    return { error: await authErrorCode(error) }
   },
 
   signInWithGoogle: async () => {
@@ -340,13 +346,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Back to the page the player started from. The URL must match the
     // Redirect URLs allow list in the Supabase dashboard (https://dofusforge.com/**).
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: authReturnUrl(window.location) } })
-    return { error: error?.message ?? null }
+    return { error: await authErrorCode(error) }
   },
 
   signInWithDiscord: async () => {
     const supabase = await getSupabase()
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: authReturnUrl(window.location) } })
-    return { error: error?.message ?? null }
+    return { error: await authErrorCode(error) }
   },
 
   signOut: async () => {
@@ -356,7 +362,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   updateUsername: async (username) => {
     const session = get().session
-    if (!session) return { error: 'Not signed in' }
+    if (!session) return { error: 'not_signed_in' }
     // Mirrors the DB CHECK constraint (profiles.username_format) so the
     // error shows up before round-tripping to Postgres.
     if (!USERNAME_RE.test(username)) return { error: 'invalid_username' }
@@ -376,14 +382,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (error) return { error }
     const supabase = await getSupabase()
     const { data, error: metaError } = await supabase.auth.updateUser({ data: { username } })
-    if (metaError) return { error: metaError.message }
+    if (metaError) return { error: await authErrorCode(metaError) }
     set(s => ({ session: s.session ? { ...s.session, user: data.user } : s.session }))
     return { error: null }
   },
 
   updateProfile: async (edits) => {
     const session = get().session
-    if (!session) return { error: 'Not signed in' }
+    if (!session) return { error: 'not_signed_in' }
     if (edits.avatar_url != null && !isClassAvatarUrl(edits.avatar_url)) return { error: 'invalid_avatar_url' }
     if (edits.cosmetic_frame_id != null && !cosmeticFrameOf(edits.cosmetic_frame_id)) return { error: 'invalid_cosmetic_frame' }
     if (edits.banner_url != null) {
@@ -400,7 +406,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   uploadAvatar: async (file) => {
     const session = get().session
-    if (!session) return { url: null, error: 'Not signed in' }
+    if (!session) return { url: null, error: 'not_signed_in' }
 
     const ext = AVATAR_TYPES[file.type]
     if (!ext) return { url: null, error: 'invalid_avatar_type' }
@@ -433,13 +439,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Supabase intentionally returns no error for "email not found" (so a
     // sign-in form can't be used to enumerate registered emails) — only
     // real failures (rate limit, captcha) surface here.
-    return { error: error?.message ?? null }
+    return { error: await authErrorCode(error) }
   },
 
   updatePassword: async (newPassword) => {
     const supabase = await getSupabase()
     const { error } = await supabase.auth.updateUser({ password: newPassword })
-    if (error) return { error: passwordError(error) }
+    if (error) return { error: await authErrorCode(error) }
     set({ passwordRecovery: false })
     return { error: null }
   },

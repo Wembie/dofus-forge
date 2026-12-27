@@ -20,7 +20,7 @@ export function GuideCrumbs({ slug }: { slug: GuideSlug }) {
 }
 
 /** Who wrote the guide, when it last changed and which game data it describes, plus its TechArticle. */
-export function GuideByline({ slug, headline, description }: { slug: GuideSlug; headline: string; description: string }) {
+export function GuideByline({ slug, headline, description, gameData = true }: { slug: GuideSlug; headline: string; description: string; gameData?: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language.slice(0, 2) as SeoLang
   const { modified } = GUIDES[slug]
@@ -31,8 +31,7 @@ export function GuideByline({ slug, headline, description }: { slug: GuideSlug; 
         {t('guide_by')} <Link to={`/${langPathPrefix(i18n.language)}u/${GUIDE_AUTHOR.username}`}>{GUIDE_AUTHOR.name}</Link>
         <span aria-hidden="true"> · </span>
         <time dateTime={modified}>{t('guide_updated', { date })}</time>
-        <span aria-hidden="true"> · </span>
-        {t('workshop_game_data', { version: DOFUS_GAME_VERSION })}
+        {gameData && <><span aria-hidden="true"> · </span>{t('workshop_game_data', { version: DOFUS_GAME_VERSION })}</>}
       </p>
       <JsonLd data={guideArticleLd(slug, lang, headline, description)} />
     </>

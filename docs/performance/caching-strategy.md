@@ -79,6 +79,14 @@ all are either public data or deduped per-session, not shared across users).
   only if `free-tier-capacity-analysis.md`'s higher-DAU projections become
   real and Supabase CPU/DB-size metrics show pressure.
 
+## Cosmetic catalog (0.4.67)
+
+`cosmetics-catalog.json` is written by every build and served as a static asset
+with the default `max-age=0, must-revalidate`: no Worker request, no database
+read, and a deploy reaches everyone. It is invalidated by deploying, not by
+time, because new cosmetics ship their art in the site anyway. See
+`src/data/cosmeticCatalogFile.ts` for the fallback to the database.
+
 ## What was deliberately NOT cached
 
 - `data/version.json` — must stay near-fresh; see above.

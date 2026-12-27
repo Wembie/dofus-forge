@@ -100,3 +100,14 @@
   letter-spacing: 0.01em;
   color: var(--accent);
 }
+
+/* The release a link pointed at (?novedades=<version>). */
+.notes ol > li.notes-focus {
+  margin: 0 -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  border-radius: 6px;
+  background: var(--hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+  scroll-margin-top: 12px;
+}

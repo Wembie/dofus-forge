@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Flame, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatStreakDayChange } from './streakDay.ts'
+import { daysToNextBuildSlot } from './streakRules.ts'
+import { langPathPrefix } from '@/i18n/langPath.ts'
 import { Modal } from '@/ui'
 import { EXCLUSIVE_CHAPTERS, EXCLUSIVE_REWARDS, nextExclusiveRewards, type ExclusiveChapter, type ExclusiveReward } from './exclusiveRewards.ts'
 import type { ExclusiveUnlock } from './exclusiveUnlocks.ts'
@@ -39,6 +41,7 @@ export function StreakPanel({ current, best, unlocks, unrestricted = false, buil
   const remaining = next ? Math.max(0, next.threshold - current) : 0
   const nextNames = nextRewards.map(r => t(r.nameKey)).join(t('streak_reward_separator'))
   const visibleRewards = EXCLUSIVE_REWARDS.filter(r => inSection(r, section))
+  const guidePath = `/${langPathPrefix(i18n.language)}streaks`
 
   function changeSection(index: number) {
     const selected = SECTIONS[(index + SECTIONS.length) % SECTIONS.length]
@@ -92,10 +95,10 @@ export function StreakPanel({ current, best, unlocks, unrestricted = false, buil
       </div>
       {progress}
       <p className="streak-panel-note">{t(best > current ? 'streak_keep_rewards' : 'streak_start_hint')}</p>
-      <p className="streak-panel-note streak-day-change">{t('streak_day_change', { time: dayChange })}</p>
+      <p className="streak-panel-note streak-day-change"><span>{t('streak_day_change', { time: dayChange })}</span> <Link to={guidePath} className="streak-guide-link">{t('streaks_guide_link')}</Link></p>
       {buildQuota && <div className="streak-build-quota">
         <div><span>{t('streak_build_capacity_label')}</span><strong>{t(buildQuota.limit === null ? 'streak_build_capacity_unlimited' : 'streak_build_capacity', { used: buildQuota.used, limit: buildQuota.limit })}</strong></div>
-        <div><span>{t('streak_build_bonus', { count: buildQuota.streak_bonus })}</span>{buildQuota.limit !== null && <small>{t('streak_build_next', { count: 5 - buildQuota.active_streak % 5 })}</small>}</div>
+        <div><span>{t('streak_build_bonus', { count: buildQuota.streak_bonus })}</span>{buildQuota.limit !== null && <small>{t('streak_build_next', { count: daysToNextBuildSlot(buildQuota.active_streak) })}</small>}</div>
       </div>}
 
       {open && <Modal open onClose={() => setOpen(false)} title={t('streak_popup_title')} size="2xl" className="streak-rewards-modal">
@@ -150,7 +153,7 @@ export function StreakPanel({ current, best, unlocks, unrestricted = false, buil
                   )
                 })}
               </div>
-              <details className="streak-how"><summary>{t('streak_how')}</summary><p>{t('streak_how_daily', { time: dayChange })}</p><p>{t('streak_how_reset')}</p><p>{t('streak_keep_rewards')}</p><p>{t('streak_build_rules')}</p></details>
+              <details className="streak-how"><summary>{t('streak_how')}</summary><p>{t('streak_how_daily', { time: dayChange })}</p><p>{t('streak_how_reset')}</p><p>{t('streak_keep_rewards')}</p><p>{t('streak_build_rules')}</p><p><Link to={guidePath} className="streak-guide-link" onClick={() => setOpen(false)}>{t('streaks_guide_link_full')}<ArrowUpRight size={14} aria-hidden="true" /></Link></p></details>
               <button type="button" className="account-button streak-customize" onClick={() => customize()}>{t('streak_gallery')}<ArrowUpRight size={16} aria-hidden="true" /></button>
             </>
           )}

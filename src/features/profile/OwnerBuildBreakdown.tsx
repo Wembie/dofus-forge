@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { ArrowRight, Lock } from 'lucide-react'
+import { ArrowRight, Lock, Sparkles } from 'lucide-react'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { fetchMyBuildBreakdown, type BuildBreakdown } from './buildQuota.ts'
 
@@ -46,11 +46,18 @@ export function OwnerBuildBreakdown({ userId, fetcher = fetchMyBuildBreakdown }:
           </div>
         ))}
       </dl>
+      {breakdown.unlisted + breakdown.private > 0 && (
+        <p className="profile-owner-points">
+          <Sparkles size={13} aria-hidden="true" />
+          {t('profile_owner_points_hint', { count: breakdown.unlisted + breakdown.private })}
+        </p>
+      )}
       <footer>
         {quota && (
           <div className="profile-owner-quota">
             <span>{t('streak_build_capacity_label')}</span>
             <strong>{t(quota.limit === null ? 'streak_build_capacity_unlimited' : 'streak_build_capacity', { used: quota.used, limit: quota.limit })}</strong>
+            <Link to={`/${langPathPrefix(i18n.language)}streaks#slots`} className="profile-owner-guide">{t('streaks_guide_slots_link')}</Link>
             {quota.limit !== null && (
               <div className="profile-owner-bar" data-full={quota.used >= quota.limit || undefined} aria-hidden="true">
                 <i style={{ width: `${fill}%` }} />

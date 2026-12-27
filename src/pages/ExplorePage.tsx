@@ -1,21 +1,28 @@
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Link, useLoaderData, useSearchParams } from 'react-router'
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Link, useLoaderData, useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight, ChevronDown, Compass, Search, SlidersHorizontal, Users, X } from 'lucide-react'
-import { Modal } from '@/ui'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
-import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { BuildCard } from '@/features/builds/BuildCard.tsx'
-import { fetchPublicBuilds, fetchCommunityStats, fetchTags, type BuildRow, type ExploreSort, type CommunityStats, type Tag } from '@/features/builds/api.ts'
+import { fetchPublicBuilds, fetchCommunityStats, fetchTags, type BuildRow, type ExploreSort, type CommunityStats } from '@/features/builds/publicBuilds.ts'
+import { ClassChoice } from '@/features/builds/ExploreClassChoice.tsx'
+import type { BuildLanguage } from '@/features/builds/buildLanguage.ts'
 import { useTags } from '@/features/builds/TagChips.tsx'
 import { useLoadGameData } from '@/data/useLoadGameData.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { catalogCounts } from '@/data/buildCatalog.server.ts'
+import {
+  normalizeLevelRange, parseLevel, rememberExploreScroll, rememberExploreSearch, savedExploreScroll,
+} from '@/features/builds/exploreReturn.ts'
 import './explore.css'
+import './explore-level.css'
+
+// Only opens on a click, so its form (level, language, tags) stays out of the page's startup code.
+const ExploreFilterDialog = lazy(() => import('@/features/builds/ExploreFilterDialog.tsx'))
 
 // Runs while prerendering: crawlers get the community builds (first page,
 // default order) and the stats in the HTML. The tag catalog and the catalog
@@ -40,7 +47,6 @@ export async function clientLoader() {
 
 const noSubscription = () => () => {}
 const SORTS: ExploreSort[] = ['rating', 'likes', 'recent', 'views']
-const TAG_CATEGORIES = ['playstyle', 'element', 'general'] as const
 const STAT_ROWS: [keyof CommunityStats, string][] = [
   ['usersCount', 'explore_stat_players'],
   ['publicBuildsCount', 'explore_stat_public'],
@@ -52,7 +58,33 @@ const STAT_ROWS: [keyof CommunityStats, string][] = [
   ['forgeRunsCount', 'explore_stat_forge_lit'],
 ]
 
-type Filters = { search: string; classId: string; tag: string; sort: ExploreSort }
+type Filters = { search: string; classId: string; tag: string; sort: ExploreSort; minLevel: string; maxLevel: string; buildLang: string }
+const EMPTY_FILTERS: Filters = { search: '', classId: '', tag: '', sort: 'recent', minLevel: '', maxLevel: '', buildLang: '' }
+// build_lang, not lang: the site language already lives in the path (/es, /fr...).
+const FILTER_PARAMS: [keyof Filters, string][] = [
+  ['search', 'q'], ['classId', 'class'], ['tag', 'tag'], ['sort', 'sort'], ['minLevel', 'level_min'], ['maxLevel', 'level_max'], ['buildLang', 'build_lang'],
+]
+const PAGE_SIZE = 24
+// Coming back to a deep "Load more" refetches it in one request. Capped at 120
+// builds: each card carries about 23 images, too heavy for phones beyond that.
+const MAX_RESTORED_PAGES = 5
+
+/** `?page=` counts the pages on screen (1 = the first); returns the last page index, 0-based. */
+function pageFromParam(value: string | null): number {
+  const n = Number(value)
+  return Number.isInteger(n) && n > 1 ? Math.min(n, MAX_RESTORED_PAGES) - 1 : 0
+}
+
+function levelRangeFromParams(params: URLSearchParams) {
+  return normalizeLevelRange(parseLevel(params.get('level_min')), parseLevel(params.get('level_max')))
+}
+
+function LevelLabel({ min, max }: { min: string; max: string }) {
+  const { t } = useTranslation()
+  if (min && max) return <>{t('explore_level_range', { min, max })}</>
+  if (min) return <>{t('explore_level_from', { min })}</>
+  return <>{t('explore_level_up_to', { max })}</>
+}
 
 function useHydrated() {
   return useSyncExternalStore(noSubscription, () => true, () => false)
@@ -120,74 +152,6 @@ function CommunitySummary({ initial, catalog }: { initial: CommunityStats | null
   )
 }
 
-function ClassOptions() {
-  return CLASS_DATA.map(c => <ClassOption key={c.id} id={c.id} />)
-}
-function ClassOption({ id }: { id: string }) {
-  return <option value={id}>{useClassName(id)}</option>
-}
-
-function ClassChoice({ id, value, onChange }: { id: string; value: string; onChange: (value: string) => void }) {
-  const { t } = useTranslation()
-  return (
-    <div className="explore-select">
-      <label htmlFor={id}>{t('class')}</label>
-      <select id={id} value={value} onChange={e => onChange(e.target.value)}>
-        <option value="">{t('explore_all_classes')}</option>
-        <ClassOptions />
-      </select>
-    </div>
-  )
-}
-
-/** Class and tag, chosen together and applied at once (phones read the list behind it). */
-function FilterDialog({ filters, tags, onApply, onClose }: { filters: Filters; tags: Tag[] | null; onApply: (next: Partial<Filters>) => void; onClose: () => void }) {
-  const { t } = useTranslation()
-  const id = useId()
-  const [classId, setClassId] = useState(filters.classId)
-  const [tag, setTag] = useState(filters.tag)
-  return (
-    <Modal open onClose={onClose} title={t('explore_filter_title')} size="lg" className="explore-filter-dialog">
-      <form onSubmit={e => { e.preventDefault(); onApply({ classId, tag }); onClose() }}>
-        <div className="explore-filter-scroll">
-          <ClassChoice id={`${id}-class`} value={classId} onChange={setClassId} />
-          <p className="explore-filter-hint">{t('explore_filter_hint')}</p>
-          {tags == null ? (
-            <p role="status">{t('explore_tags_loading')}</p>
-          ) : tags.length === 0 ? (
-            <p className="explore-inline-error">{t('explore_tags_error')}</p>
-          ) : (
-            <fieldset className="explore-tag-options">
-              <legend>{t('explore_tags_label')}</legend>
-              <label className={!tag ? 'is-selected' : ''}>
-                <input type="radio" name={`${id}-tag`} checked={!tag} onChange={() => setTag('')} />
-                <span>{t('explore_tag_all')}</span>
-              </label>
-              {TAG_CATEGORIES.map(category => (
-                <div key={category}>
-                  <p className="explore-tag-category">{t(`tag_category_${category}`)}</p>
-                  <div>
-                    {tags.filter(option => option.category === category).map(option => (
-                      <label key={option.id} className={tag === option.name ? 'is-selected' : ''}>
-                        <input type="radio" name={`${id}-tag`} checked={tag === option.name} onChange={() => setTag(option.name)} />
-                        <span>{t(`tag_${option.name}`)}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </fieldset>
-          )}
-        </div>
-        <div className="explore-filter-actions">
-          <button type="button" onClick={() => { setClassId(''); setTag('') }}>{t('explore_clear_selection')}</button>
-          <button type="submit" className="site-primary">{t('explore_apply')}<ArrowRight size={16} aria-hidden="true" /></button>
-        </div>
-      </form>
-    </Modal>
-  )
-}
-
 function ExploreEmpty({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
   return (
     <div className="explore-empty">
@@ -219,25 +183,62 @@ export function ExplorePage() {
   // apply right after hydration rather than during it.
   const hydrated = useHydrated()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const levelRange = levelRangeFromParams(params)
   const filters: Filters = hydrated ? {
     search: params.get('q') ?? '',
     classId: params.get('class') ?? '',
     tag: params.get('tag') ?? '',
     sort: SORTS.includes(params.get('sort') as ExploreSort) ? params.get('sort') as ExploreSort : 'recent',
-  } : { search: '', classId: '', tag: '', sort: 'recent' }
+    minLevel: levelRange.min == null ? '' : String(levelRange.min),
+    maxLevel: levelRange.max == null ? '' : String(levelRange.max),
+    buildLang: /^(es|en|fr|pt)$/.test(params.get('build_lang') ?? '') ? params.get('build_lang')! : '',
+  } : EMPTY_FILTERS
+  const urlPage = hydrated ? pageFromParam(params.get('page')) : 0
+  // Any filter change starts the list over, so it drops the page too.
   const setFilters = useCallback((next: Partial<Filters>) => {
     setParams(prev => {
       const out = new URLSearchParams(prev)
-      const keys: [keyof Filters, string][] = [['search', 'q'], ['classId', 'class'], ['tag', 'tag'], ['sort', 'sort']]
-      for (const [key, param] of keys) {
+      for (const [key, param] of FILTER_PARAMS) {
         if (!(key in next)) continue
         const value = next[key]
         if (value && !(key === 'sort' && value === 'recent')) out.set(param, value)
         else out.delete(param)
       }
+      out.delete('page')
       return out
     }, { replace: true, preventScrollReset: true })
   }, [setParams])
+
+  const searchKey = params.toString()
+  useEffect(() => { if (hydrated) rememberExploreSearch(searchKey) }, [hydrated, searchKey])
+
+  // Back from a build (or its "Explore" link): the list comes back from the
+  // network after the router has already tried to restore the scroll, so the
+  // offset is kept here and applied once the cards are on screen again.
+  const restoreScroll = useRef<{ key: string; y: number } | null | undefined>(undefined)
+  if (hydrated && restoreScroll.current === undefined) {
+    const returning = navigationType === 'POP' || (location.state as { exploreReturn?: boolean } | null)?.exploreReturn === true
+    const y = returning ? savedExploreScroll(searchKey) : null
+    restoreScroll.current = y == null ? null : { key: searchKey, y }
+  }
+  const searchKeyRef = useRef(searchKey)
+  searchKeyRef.current = searchKey
+  // A layout effect so it detaches inside the commit that leaves Explore:
+  // ScrollRestoration resets the next page to the top in that same commit, and
+  // a passive cleanup ran too late, after the scroll event had saved y = 0
+  // over the reader's place.
+  useLayoutEffect(() => {
+    if (!hydrated) return
+    let frame = 0
+    const onScroll = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => rememberExploreScroll(searchKeyRef.current, window.scrollY))
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll) }
+  }, [hydrated])
 
   const [search, setSearch] = useState('')
   useEffect(() => { if (hydrated) setSearch(params.get('q') ?? '') }, [hydrated]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -254,6 +255,11 @@ export function ExplorePage() {
   const [loading, setLoading] = useState(!seed)
   const [error, setError]   = useState<'initial' | 'more' | null>(null)
 
+  // Which filters the builds on screen belong to: after a failed load they can
+  // be the previous search's, and the page says so instead of mixing them up.
+  const filterKey = JSON.stringify(filters)
+  const [shownKey, setShownKey] = useState(seed?.builds.length ? JSON.stringify(EMPTY_FILTERS) : '')
+
   const tagId = tagList?.find(tag => tag.name === filters.tag)?.id ?? null
   const unknownTag = !!filters.tag && tagList != null && tagList.length > 0 && tagId == null
   // A ?tag= link waits for the tag catalog, so it doesn't first list everything.
@@ -263,30 +269,65 @@ export function ExplorePage() {
   // must not leave an older, slower result set on screen.
   const requestRef = useRef(0)
   const firstNew = useRef<string | null>(null)
-  const load = useCallback(async (nextPage: number) => {
+  const [scrollPending, setScrollPending] = useState(false)
+  // setParams changes identity with every URL change; "Load more" writing
+  // ?page= through it must not rebuild `load` and refetch the list.
+  const setParamsRef = useRef(setParams)
+  setParamsRef.current = setParams
+  // `restore` brings back every page up to `nextPage` at once (the `?page=` a
+  // returning reader left with); otherwise `nextPage` is appended or, at 0, replaces.
+  const load = useCallback(async (nextPage: number, restore = false) => {
     const request = ++requestRef.current
     setLoading(true)
     setError(null)
-    const { data, error: err, count } = await fetchPublicBuilds({
-      classSlug: filters.classId || null, tagId: unknownTag ? null : tagId, sort: filters.sort, search: filters.search, page: nextPage,
-    })
+    const minLevel = filters.minLevel ? Number(filters.minLevel) : null
+    const maxLevel = filters.maxLevel ? Number(filters.maxLevel) : null
+    const language = (filters.buildLang || null) as BuildLanguage | null
+    const base = { classSlug: filters.classId || null, tagId: unknownTag ? null : tagId, sort: filters.sort, search: filters.search, minLevel, maxLevel, language }
+    const { data, error: err, count } = await fetchPublicBuilds(restore
+      ? { ...base, page: 0, pageSize: PAGE_SIZE * (nextPage + 1) }
+      : { ...base, page: nextPage, pageSize: PAGE_SIZE })
     if (request !== requestRef.current) return
     setLoading(false)
-    if (err) { setError(nextPage === 0 ? 'initial' : 'more'); return }
+    if (err) {
+      if (restore) restoreScroll.current = null
+      setError(restore || nextPage === 0 ? 'initial' : 'more')
+      return
+    }
     if (count != null) setTotal(count)
     setPage(nextPage)
-    firstNew.current = nextPage > 0 ? data[0]?.id ?? null : null
-    setBuilds(prev => (nextPage === 0 ? data : [...prev, ...data]))
-  }, [filters.classId, filters.sort, filters.search, tagId, unknownTag])
+    firstNew.current = !restore && nextPage > 0 ? data[0]?.id ?? null : null
+    setBuilds(prev => (restore || nextPage === 0 ? data : [...prev, ...data]))
+    setShownKey(filterKey)
+    if (restore && restoreScroll.current != null) setScrollPending(true)
+    if (!restore && nextPage > 0) {
+      setParamsRef.current(prev => {
+        const out = new URLSearchParams(prev)
+        out.set('page', String(nextPage + 1))
+        return out
+      }, { replace: true, preventScrollReset: true })
+    }
+  }, [filters.classId, filters.sort, filters.search, filters.minLevel, filters.maxLevel, filters.buildLang, filterKey, tagId, unknownTag])
 
   // The prerendered first page is a build-time snapshot (it only reflects
   // builds that existed at the last deploy), so it always gets replaced with
   // a live fetch once mounted. `builds.length` already being set keeps the
-  // loading skeleton from flashing, so this swap is silent.
+  // loading skeleton from flashing, so this swap is silent. The page in the
+  // URL is read once per filter set: "Load more" writing it must not refetch.
+  const urlPageRef = useRef(urlPage)
+  urlPageRef.current = urlPage
   useEffect(() => {
     if (tagPending) return
-    load(0)
-  }, [load, tagPending]) // eslint-disable-line react-hooks/exhaustive-deps
+    load(urlPageRef.current, true)
+  }, [load, tagPending])
+
+  useEffect(() => {
+    if (!scrollPending) return
+    setScrollPending(false)
+    const saved = restoreScroll.current
+    restoreScroll.current = null
+    if (saved && saved.key === searchKeyRef.current) window.scrollTo({ top: saved.y, behavior: 'instant' })
+  }, [scrollPending])
 
   // After "load more", the first new card takes focus so the keyboard continues there.
   useEffect(() => {
@@ -297,11 +338,14 @@ export function ExplorePage() {
 
   function clear() {
     setSearch('')
-    setFilters({ search: '', classId: '', tag: '' })
+    setFilters({ search: '', classId: '', tag: '', minLevel: '', maxLevel: '', buildLang: '' })
   }
-  const active = !!filters.search || !!filters.classId || !!filters.tag
-  const filterCount = Number(!!filters.classId) + Number(!!filters.tag)
+  const hasLevel = !!filters.minLevel || !!filters.maxLevel
+  const active = !!filters.search || !!filters.classId || !!filters.tag || hasLevel || !!filters.buildLang
+  const filterCount = Number(!!filters.classId) + Number(!!filters.tag) + Number(hasLevel) + Number(!!filters.buildLang)
   const searchPending = search !== filters.search
+  // A failed refresh keeps the builds already on screen.
+  const stale = error === 'initial' && builds.length > 0
   const showing = t('explore_showing', { shown: nf.format(builds.length), total: nf.format(total) })
 
   return (
@@ -371,6 +415,16 @@ export function ExplorePage() {
                     <span>{unknownTag ? filters.tag : t(`tag_${filters.tag}`)}</span><X size={13} aria-hidden="true" />
                   </button>
                 )}
+                {hasLevel && (
+                  <button type="button" onClick={() => setFilters({ minLevel: '', maxLevel: '' })} aria-label={t('explore_level_remove')}>
+                    <span><LevelLabel min={filters.minLevel} max={filters.maxLevel} /></span><X size={13} aria-hidden="true" />
+                  </button>
+                )}
+                {filters.buildLang && (
+                  <button type="button" onClick={() => setFilters({ buildLang: '' })} aria-label={t('build_lang_remove')}>
+                    <span>{t(`build_lang_name_${filters.buildLang}`)}</span><X size={13} aria-hidden="true" />
+                  </button>
+                )}
                 <button type="button" className="explore-clear" onClick={clear}>{t('lib_reset')}</button>
               </div>
             )}
@@ -380,9 +434,15 @@ export function ExplorePage() {
             <h2>{t('explore_results')}</h2>
             <p role="status" aria-live="polite">
               {(loading && !builds.length) || searchPending ? t('explore_searching')
-                : error === 'initial' ? t('explore_load_error') : showing}
+                : error === 'initial' && !stale ? t('explore_load_error') : showing}
             </p>
           </div>
+          {stale && (
+            <div className="explore-inline-error" role="alert">
+              <p>{t(shownKey === filterKey ? 'explore_stale' : 'explore_stale_filters')}</p>
+              <button type="button" onClick={() => load(urlPageRef.current, true)}>{t('explore_retry')}</button>
+            </div>
+          )}
           <div className="explore-results" aria-busy={loading || searchPending}>
             {loading && !builds.length ? (
               <div className="explore-loading" role="status">
@@ -391,7 +451,7 @@ export function ExplorePage() {
                   {[0, 1, 2].map(i => <div key={i} className="explore-skeleton"><span /><span /><span /></div>)}
                 </div>
               </div>
-            ) : error === 'initial' ? (
+            ) : error === 'initial' && !stale ? (
               <ExploreEmpty title={t('explore_load_error')} body={t('explore_load_error_hint')}>
                 <button type="button" onClick={() => load(0)}>{t('explore_retry')}</button>
               </ExploreEmpty>
@@ -409,7 +469,7 @@ export function ExplorePage() {
               </div>
             )}
           </div>
-          {builds.length > 0 && builds.length < total && (
+          {!stale && builds.length > 0 && builds.length < total && (
             <div className="explore-pagination">
               {error === 'more' && <p role="alert">{t('explore_more_error')}</p>}
               <button type="button" className="explore-more" disabled={loading} onClick={() => load(page + 1)}>
@@ -419,10 +479,14 @@ export function ExplorePage() {
               <span>{showing}</span>
             </div>
           )}
-          {builds.length > 0 && builds.length >= total && !loading && <p className="explore-end">{t('explore_end')}</p>}
+          {!stale && builds.length > 0 && builds.length >= total && !loading && <p className="explore-end">{t('explore_end')}</p>}
         </div>
       </main>
-      {filtersOpen && <FilterDialog filters={filters} tags={tagList} onApply={setFilters} onClose={() => setFiltersOpen(false)} />}
+      {filtersOpen && (
+        <Suspense fallback={null}>
+          <ExploreFilterDialog filters={filters} tags={tagList} onApply={setFilters} onClose={() => setFiltersOpen(false)} />
+        </Suspense>
+      )}
       <SiteFooter />
     </div>
   )

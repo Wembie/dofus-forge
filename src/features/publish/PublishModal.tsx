@@ -1,7 +1,7 @@
-import { useState, useEffect, useId } from 'react'
+import { useState, useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
-import { AlertCircle, ArrowRight, GitFork, History, LogIn, Send, Check } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import { AlertCircle, ArrowRight, Copy, GitFork, History, LogIn, RefreshCw, Send, Check } from 'lucide-react'
 import { Modal } from '@/ui'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useAuthStore } from '@/store/authStore.ts'
@@ -13,16 +13,61 @@ import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { publishBuild, updateBuild, fetchBuildById, fetchBuildSummary, setBuildTags, buildTags, MAX_BUILD_TAGS, type BuildVisibility, type BuildSummary } from '@/features/builds/api.ts'
 import { useTags } from '@/features/builds/TagChips.tsx'
 import { PrivacyChoices } from '@/features/builds/PrivacyChoices.tsx'
-import { langPathPrefix } from '@/i18n/langPath.ts'
+import { langFromPath, langPathPrefix } from '@/i18n/langPath.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
+import { BUILD_LANGUAGES, buildLanguageFromLocale, parseBuildLanguage, type BuildLanguage } from '@/features/builds/buildLanguage.ts'
 import './publish.css'
 import { track } from '@/lib/analytics.ts'
 import { BUILD_NAME_MAX, useDefaultBuildName } from '@/features/builds/defaultName.ts'
 import { playUiClick } from '@/lib/sound.ts'
+import { fetchMyBuildQuota, type BuildQuota } from '@/features/profile/buildQuota.ts'
 
 const NAME_MAX = BUILD_NAME_MAX
 const CATEGORIES = ['playstyle', 'element', 'general'] as const
 const SLOTS_SHOWN = 16
+
+type SaveMode = 'update' | 'copy'
+const SAVE_MODES: { mode: SaveMode; icon: typeof Copy }[] = [{ mode: 'update', icon: RefreshCw }, { mode: 'copy', icon: Copy }]
+
+/**
+ * Renders the build's share card now, while its owner is here, so the first
+ * person who opens the link already gets the card and the stats in its
+ * preview text (the page reads them from the stored card). Fire and forget.
+ */
+function warmShareCard(buildId: string, pathname: string) {
+  if (typeof fetch !== 'function') return
+  fetch(`/og/${langFromPath(pathname)}/${buildId}.png`, { keepalive: true }).catch(() => {})
+}
+
+/** Build slots, next to the button that would use one: "18/50 builds used · 32 left"
+ * (plus what a copy costs), or why nothing new can be saved and where to go from
+ * here. Keeps its height while loading, on failure and for unlimited accounts. */
+function QuotaLine({ id, quota, copy, onLeave }: { id: string; quota: BuildQuota | null | undefined; copy: boolean; onLeave: () => void }) {
+  const { t, i18n } = useTranslation()
+  if (!quota || quota.limit == null) return <p className="publish-quota" id={id} data-testid="publish-quota" />
+  const nf = new Intl.NumberFormat(i18n.language)
+  const left = Math.max(0, quota.limit - quota.used)
+  const counts = { used: nf.format(quota.used), limit: nf.format(quota.limit), left: nf.format(left) }
+  if (left === 0) {
+    const prefix = langPathPrefix(i18n.language)
+    return (
+      <p className="publish-quota is-full" id={id} data-testid="publish-quota" role="status">
+        <AlertCircle size={15} aria-hidden="true" />
+        <span>
+          {t('publish_quota_full', counts)}{' '}
+          <Link to={`/${prefix}streaks#slots`} onClick={onLeave}>{t('streaks_guide_slots_link')}</Link>{' · '}
+          <Link to={`/${prefix}my-builds`} onClick={onLeave}>{t('publish_go_library')}</Link>
+        </span>
+      </p>
+    )
+  }
+  return (
+    <p className="publish-quota" id={id} data-testid="publish-quota" aria-live="polite">
+      {t('publish_quota_left', { count: left, ...counts })}
+      {copy && ` · ${t('publish_quota_copy')}`}
+    </p>
+  )
+}
 
 /** The build being published, read back before it goes out. */
 function Subject({ name }: { name: string }) {
@@ -82,6 +127,31 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
   const [savedTagIds, setSavedTagIds] = useState<number[] | null>(null)
   const [busy, setBusy]             = useState(false)
   const [error, setError]           = useState<'error' | 'limit' | null>(null)
+  const [pickedSaveMode, setSaveMode] = useState<SaveMode>('update')
+  // New builds and copies start in the language the site is shown in; an
+  // update keeps the stored one (or offers the site language for older builds).
+  const uiLanguage                  = buildLanguageFromLocale(i18n.language)
+  const [language, setLanguage]     = useState<BuildLanguage>(uiLanguage)
+  const [savedLanguage, setSavedLanguage] = useState<BuildLanguage | null>(null)
+  const uiLanguageRef = useRef(uiLanguage)
+  uiLanguageRef.current = uiLanguage
+
+  useEffect(() => {
+    if (open && !linkedBuildId) setLanguage(uiLanguage)
+  }, [open, linkedBuildId, uiLanguage])
+
+  // Slots in use, read once per opening: undefined while loading, null when
+  // it failed (the line just stays hidden; the server still enforces the limit).
+  const [quota, setQuota] = useState<BuildQuota | null | undefined>(undefined)
+  const userId = session?.user.id ?? null
+  useEffect(() => {
+    if (!open || !userId) return
+    let cancelled = false
+    setQuota(undefined)
+    fetchMyBuildQuota().then(q => { if (!cancelled) setQuota(q) })
+    return () => { cancelled = true }
+  }, [open, userId])
+  const slotsFull = quota != null && quota.limit != null && quota.used >= quota.limit
 
   // Editing an already-published build (loaded from My Builds, or your own
   // build's detail page) — prefill its real name/visibility/tags, since we're
@@ -89,6 +159,8 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
   useEffect(() => {
     if (!open || !linkedBuildId) return
     setSavedTagIds(null)
+    setSaveMode('update')
+    setSavedLanguage(null)
     fetchBuildById(linkedBuildId).then(({ data }) => {
       if (!data) return
       // A link carrying someone else's &edit=<id> (shared by its owner) must
@@ -100,6 +172,8 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
       }
       const ids = buildTags(data).map(tag => tag.id)
       setName(data.name); setVisibility(data.visibility); setTagIds(ids); setSavedTagIds(ids)
+      const stored = parseBuildLanguage(data.language)
+      setSavedLanguage(stored); setLanguage(stored ?? uiLanguageRef.current)
     })
   }, [open, linkedBuildId, session, setLinkedBuildId, setForkOf])
 
@@ -108,13 +182,23 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     fetchBuildSummary(forkOf, session?.user.id ?? null).then(setForkParent)
   }, [open, linkedBuildId, forkOf, session])
 
+  function chooseSaveMode(mode: SaveMode) {
+    setSaveMode(mode)
+    setLanguage(mode === 'copy' ? uiLanguage : savedLanguage ?? uiLanguage)
+  }
+
   function close() {
     setError(null)
     onClose()
   }
 
-  const isUpdate = linkedBuildId != null
-  const waiting  = isUpdate && savedTagIds == null
+  const isEditing = linkedBuildId != null
+  // No slot left: a copy cannot be saved, so Update stays the only choice.
+  const copyBlocked = isEditing && slotsFull
+  const saveMode: SaveMode = copyBlocked ? 'update' : pickedSaveMode
+  const newBlocked = !isEditing && slotsFull
+  const isUpdate  = isEditing && saveMode === 'update'
+  const waiting  = isEditing && savedTagIds == null
   const full     = tagIds.length >= MAX_BUILD_TAGS
   const langPath = langPathPrefix(i18n.language)
 
@@ -133,21 +217,26 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
       level:       store.level,
       gameVersion: DOFUS_GAME_VERSION,
       snapshot:    buildSnapshotFromState(store),
+      language,
     }
 
-    if (linkedBuildId) {
+    if (linkedBuildId && saveMode === 'update') {
       const { error: err } = await updateBuild(linkedBuildId, payload)
       const tagsChanged = savedTagIds != null && (savedTagIds.length !== tagIds.length || tagIds.some(tagId => !savedTagIds.includes(tagId)))
       if (!err && tagsChanged) await setBuildTags(linkedBuildId, tagIds)
       setBusy(false)
       if (err) { setError('error'); return }
       store.setBuildName(payload.name)
+      if (visibility !== 'private') warmShareCard(linkedBuildId, window.location.pathname)
       close()
       navigate(`/${langPath}build/${linkedBuildId}`)
       return
     }
 
-    const { data, error: err } = await publishBuild({ ...payload, forkOf })
+    // A copy of your own build is a new build of yours, not a remix: no
+    // fork link, so it neither notifies you nor counts as a remix.
+    const isCopy = linkedBuildId != null
+    const { data, error: err } = await publishBuild({ ...payload, forkOf: isCopy ? null : forkOf })
     if (data) await setBuildTags(data.id, tagIds)
     setBusy(false)
     if (err || !data) {
@@ -155,8 +244,9 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
       return
     }
 
-    track('publish_build', { visibility })
+    track('publish_build', isCopy ? { visibility, mode: 'copy' } : { visibility })
     playUiClick()
+    if (visibility !== 'private') warmShareCard(data.id, window.location.pathname)
     store.setBuildName(payload.name)
     setLinkedBuildId(data.id)
     setForkOf(null)
@@ -181,18 +271,36 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
   }
 
   return (
-    <Modal open={open} onClose={close} title={t(isUpdate ? 'publish_title_update' : 'publish_title')} size="lg" className="publish-dialog">
+    <Modal open={open} onClose={close} title={t(isEditing ? 'publish_title_update' : 'publish_title')} size="lg" className="publish-dialog">
       <form onSubmit={submit}>
         <Subject name={name} />
         <p className="publish-muted">
           {t('publish_game_version', { version: DOFUS_GAME_VERSION })}
           {isUpdate && <> {t('publish_game_origin_kept')}</>}
         </p>
-        {isUpdate ? (
-          <p className="publish-note">
-            <History size={16} aria-hidden="true" />
-            <span>{t('publish_already_published_hint')} {t('publish_history_hint')}</span>
-          </p>
+        {isEditing ? (
+          <>
+            <fieldset className="library-privacy-choices publish-save-mode" disabled={waiting}>
+              <legend>{t('growth_publish_save_mode_label')}</legend>
+              {SAVE_MODES.map(({ mode, icon: Icon }) => (
+                <label key={mode} className={saveMode === mode ? 'is-selected' : ''}>
+                  <input type="radio" name={`${id}-save-mode`} value={mode} checked={saveMode === mode} onChange={() => chooseSaveMode(mode)}
+                    disabled={mode === 'copy' && copyBlocked} aria-describedby={mode === 'copy' && copyBlocked ? `${id}-quota` : undefined} />
+                  <Icon size={19} aria-hidden="true" />
+                  <span>
+                    <b>{t(`growth_publish_save_${mode}`)}</b>
+                    <small>{t(`growth_publish_save_${mode}_hint`)}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {isUpdate && (
+              <p className="publish-note">
+                <History size={16} aria-hidden="true" />
+                <span>{t('publish_already_published_hint')} {t('publish_history_hint')}</span>
+              </p>
+            )}
+          </>
         ) : forkParent && (
           <p className="publish-note">
             <GitFork size={16} aria-hidden="true" />
@@ -207,6 +315,16 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
           </div>
           <input id={`${id}-name`} type="text" maxLength={NAME_MAX} value={name} disabled={waiting} autoFocus
             placeholder={defaultName || t('untitled_build')} aria-describedby={`${id}-count`} onChange={e => setName(e.target.value)} />
+        </div>
+        <div className="publish-field">
+          <div>
+            <label htmlFor={`${id}-language`}>{t('build_lang_label')}</label>
+          </div>
+          <select id={`${id}-language`} value={language} disabled={waiting} aria-describedby={`${id}-language-hint`}
+            onChange={e => setLanguage(parseBuildLanguage(e.target.value) ?? uiLanguage)}>
+            {BUILD_LANGUAGES.map(code => <option key={code} value={code} lang={code}>{t(`build_lang_name_${code}`)}</option>)}
+          </select>
+          <p id={`${id}-language-hint`} className="publish-muted">{t('build_lang_hint')}</p>
         </div>
         <PrivacyChoices value={visibility} onChange={setVisibility} disabled={waiting} />
         <fieldset className="publish-tags" disabled={waiting}>
@@ -256,10 +374,14 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
             </div>
           )}
           <div>
+            <QuotaLine id={`${id}-quota`} quota={quota} copy={isEditing && saveMode === 'copy'} onLeave={close} />
             <button type="button" onClick={close}>{t('report_cancel')}</button>
-            <button type="submit" className="site-primary" disabled={busy || waiting}>
+            <button type="submit" className="site-primary" disabled={busy || waiting || newBlocked}
+              aria-describedby={newBlocked ? `${id}-quota` : undefined}>
               <Send size={16} aria-hidden="true" />
-              {busy ? t(isUpdate ? 'publish_updating' : 'publish_publishing') : t(isUpdate ? 'publish_submit_update' : 'publish_submit')}
+              {busy
+                ? t(isUpdate ? 'publish_updating' : 'publish_publishing')
+                : t(isUpdate ? 'publish_submit_update' : isEditing ? 'growth_publish_submit_copy' : 'publish_submit')}
             </button>
           </div>
         </div>

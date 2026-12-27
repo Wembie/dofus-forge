@@ -7,7 +7,7 @@ import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { resolveClassName } from '@/features/class-picker/useClassName.ts'
 import { useDataStore } from '@/store/dataStore.ts'
-import { fetchTotalBuildsCount } from '@/features/builds/api.ts'
+import { fetchTotalBuildsCount } from '@/features/builds/publicBuilds.ts'
 import { Actions, GoLink, Reading, SectionHead } from '@/features/reading/Reading.tsx'
 
 const CARDS: [string, LucideIcon][] = [['why', Sparkles], ['data', Database], ['free', Heart], ['team', Users]]

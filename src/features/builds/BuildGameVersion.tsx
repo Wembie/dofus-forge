@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { BuildGameVersions } from './api.ts'
+import type { BuildGameVersions } from './publicBuilds.ts'
 import './buildGameVersion.css'
 
 export function BuildGameVersion({ build, compact = false }: { build: BuildGameVersions; compact?: boolean }) {
