@@ -104,6 +104,16 @@ describe('build stats section', () => {
     expect(fetcher).toHaveBeenLastCalledWith(0, 'Alb', 'private')
   })
 
+  it('does not repeat a creator who slid into the next page', async () => {
+    const first = Array.from({ length: 50 }, (_, i) => creator(`player${String(i).padStart(2, '0')}`))
+    const fetcher = vi.fn(async (page: number) => page === 0 ? stats(first, { rowTotal: 52 }) : stats([creator('player49'), creator('zeta')], { rowTotal: 52 }))
+    show(fetcher)
+    fireEvent.click(await screen.findByRole('button', { name: 'admin_build_stats_more' }))
+    await screen.findByRole('link', { name: 'zeta' })
+    expect(screen.getAllByRole('link', { name: 'player49' })).toHaveLength(1)
+    expect(screen.getAllByRole('row')).toHaveLength(52)
+  })
+
   it('ignores an answer that arrives after a newer request', async () => {
     let releaseSlow: (value: Stats) => void = () => {}
     const fetcher = vi.fn((_page: number, _query: string, sort: string) => {

@@ -575,11 +575,13 @@ export function BuildDetailPage() {
   // Actions that need an account ask for it instead of doing nothing.
   const gated = (action: () => void) => (session ? action() : requestSignIn())
 
-  // Phones open their own share sheet; elsewhere the link goes to the clipboard.
+  // Touch devices open their own share sheet; computers copy the link, even
+  // where the browser also offers a desktop share menu.
   async function handleShare() {
     if (!build) return
     const url = buildDetailUrl(build.id, i18n.language)
-    if (typeof navigator.share === 'function') {
+    const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+    if (touch && typeof navigator.share === 'function') {
       try {
         await navigator.share({
           title: `${build.name} · ${resolvedClassLabel} ${t('level_short', { level: build.level })}`,
@@ -677,10 +679,12 @@ export function BuildDetailPage() {
                 <Bookmark size={17} aria-hidden="true" />
                 <span>{t(bookmarked ? 'build_bookmarked_label' : 'build_detail_bookmark')}</span>
               </button>
-              <button type="button" onClick={() => void handleShare()}>
-                <Share2 size={17} aria-hidden="true" />
-                <span>{t('build_share')}</span>
-              </button>
+              {build.visibility !== 'private' && (
+                <button type="button" onClick={() => void handleShare()}>
+                  <Share2 size={17} aria-hidden="true" />
+                  <span>{t('build_share')}</span>
+                </button>
+              )}
               {(build.visibility !== 'private' || own) && (
                 <button type="button" onClick={() => gated(() => setCollectOpen(true))}>
                   <FolderPlus size={17} aria-hidden="true" />

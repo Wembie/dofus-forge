@@ -34,6 +34,10 @@ async function openShare() {
   fireEvent.click(await screen.findByRole('button', { name: 'build_share' }))
 }
 
+function setTouch(touch: boolean) {
+  window.matchMedia = ((query: string) => ({ matches: touch && query === '(pointer: coarse)', media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
+}
+
 function setNavigator(key: 'share' | 'clipboard', value: unknown) {
   Object.defineProperty(navigator, key, { value, configurable: true, writable: true })
 }
@@ -46,6 +50,7 @@ beforeEach(() => {
   api.fetchBuildHistory.mockResolvedValue({ data: [], error: null })
   useAuthStore.setState({ session: null, loading: false })
   useToastStore.setState({ toasts: [] })
+  setTouch(true)
 })
 afterEach(() => {
   cleanup()
@@ -54,7 +59,7 @@ afterEach(() => {
 })
 
 describe('sharing a build from its page', () => {
-  it('opens the native share sheet with the build link when the device has one', async () => {
+  it('opens the native share sheet with the build link on a touch device', async () => {
     const share = vi.fn().mockResolvedValue(undefined)
     const writeText = vi.fn()
     setNavigator('share', share)
@@ -85,6 +90,25 @@ describe('sharing a build from its page', () => {
     await openShare()
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expectedUrl))
     await waitFor(() => expect(useToastStore.getState().toasts.map(t => t.message)).toEqual(['build_share_copied']))
+  })
+
+  it('copies the link on a computer even when the browser has a share menu', async () => {
+    setTouch(false)
+    const share = vi.fn().mockResolvedValue(undefined)
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    setNavigator('share', share)
+    setNavigator('clipboard', { writeText })
+    await openShare()
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expectedUrl))
+    expect(share).not.toHaveBeenCalled()
+  })
+
+  it('offers no share button on a private build, whose link nobody else can open', async () => {
+    api.fetchBuildById.mockResolvedValue({ data: { ...build, visibility: 'private' }, error: null })
+    const Stub = createRoutesStub([{ path: '/build/:id', Component: BuildDetailPage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/build/b1']} />)
+    await screen.findByText('Fire Iop')
+    expect(screen.queryByRole('button', { name: 'build_share' })).toBeNull()
   })
 
   it('says so when the clipboard refuses', async () => {

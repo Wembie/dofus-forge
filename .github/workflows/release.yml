@@ -85,7 +85,7 @@ jobs:
       # Node 24 runs the payload script's TypeScript as is (type stripping),
       # with no dependency install.
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        if: steps.tag_check.outputs.exists == 'false'
+        if: steps.tag_check.outputs.exists == 'false' || github.run_attempt > 1
         with:
           node-version: 24
 
@@ -105,7 +105,7 @@ jobs:
       # under Discord's 4096-char cap by cutting on a line boundary before
       # the site link.
       - name: Post release notes to Discord
-        if: steps.tag_check.outputs.exists == 'false'
+        if: steps.tag_check.outputs.exists == 'false' || github.run_attempt > 1
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           RELEASE_VERSION: ${{ steps.ver.outputs.num }}

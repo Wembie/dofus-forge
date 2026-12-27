@@ -32,7 +32,11 @@ export function BuildStats({ fetcher = fetchBuildStats }: { fetcher?: typeof fet
     fetcher(page, query, sort).then(data => {
       if (current !== request.current) return
       setStats(data)
-      setRows(previous => page === 0 ? data.creators : [...previous, ...data.creators])
+      setRows(previous => {
+        if (page === 0) return data.creators
+        const seen = new Set(previous.map(r => r.username))
+        return [...previous, ...data.creators.filter(r => !seen.has(r.username))]
+      })
       setStatus('done')
     }, () => { if (current === request.current) setStatus('failed') })
   }, [page, query, sort, attempt, fetcher])
@@ -103,7 +107,7 @@ export function BuildStats({ fetcher = fetchBuildStats }: { fetcher?: typeof fet
             {stats.perDay.length ? <>
               <ol className="build-stats-days">
                 {stats.perDay.map(d => {
-                  const label = t('admin_build_stats_day', { day: day.format(new Date(`${d.day}T00:00:00Z`)), count: d.count })
+                  const label = t('admin_build_stats_day', { day: day.format(new Date(`${d.day}T00:00:00Z`)), count: d.count, n: nf.format(d.count) })
                   return (
                     <li key={d.day} title={label}>
                       <i style={{ height: d.count ? `max(3px, ${Math.round(d.count / maxDay * 100)}%)` : 0 }} aria-hidden="true" />
