@@ -3762,5 +3762,8 @@
   "admin_insights_col_build": "Build",
   "admin_insights_col_rating": "Nota",
   "admin_insights_rating_value_one": "{{value}} ({{n}} voto)",
-  "admin_insights_rating_value_other": "{{value}} ({{n}} votos)"
+  "admin_insights_rating_value_other": "{{value}} ({{n}} votos)",
+  "community_rule_public_only": "Só as builds públicas somam pontos. As privadas e as não listadas não contam, nem o que aconteceu numa build antes de você publicá-la. Publique suas builds para entrar na classificação.",
+  "profile_owner_points_hint_one": "Você tem {{count}} build privada ou não listada: ela ocupa um espaço, mas não soma pontos na Comunidade. Deixe-a pública para que conte.",
+  "profile_owner_points_hint_other": "Você tem {{count}} builds privadas ou não listadas: elas ocupam espaços, mas não somam pontos na Comunidade. Deixe-as públicas para que contem."
 }

@@ -162,14 +162,17 @@ export function CommunityPage() {
             <details className="community-rules">
               <summary>{t('community_rules_title')}<ChevronDown size={16} aria-hidden="true" /></summary>
               {board === 'creators' ? (
-                <ul>
-                  <li><Eye size={14} aria-hidden="true" />{t('community_rule_views', { count: CREATOR_POINTS.view })}</li>
-                  <li><MessageSquare size={14} aria-hidden="true" />{t('community_rule_comments', { count: CREATOR_POINTS.comment })}</li>
-                  <li><Heart size={14} aria-hidden="true" />{t('community_rule_likes', { count: CREATOR_POINTS.like })}</li>
-                  <li><GitFork size={14} aria-hidden="true" />{t('community_rule_remixes', { count: CREATOR_POINTS.remix })}</li>
-                  <li><Star size={14} aria-hidden="true" />{t('community_rule_ratings', { count: CREATOR_POINTS.rating })}</li>
-                  <li><CalendarCheck size={14} aria-hidden="true" />{t('community_rule_active_days', { count: CREATOR_POINTS.activeDay, max: CREATOR_POINTS.activeDaysMax })}</li>
-                </ul>
+                <>
+                  <p className="community-rule-public">{t('community_rule_public_only')}</p>
+                  <ul>
+                    <li><Eye size={14} aria-hidden="true" />{t('community_rule_views', { count: CREATOR_POINTS.view })}</li>
+                    <li><MessageSquare size={14} aria-hidden="true" />{t('community_rule_comments', { count: CREATOR_POINTS.comment })}</li>
+                    <li><Heart size={14} aria-hidden="true" />{t('community_rule_likes', { count: CREATOR_POINTS.like })}</li>
+                    <li><GitFork size={14} aria-hidden="true" />{t('community_rule_remixes', { count: CREATOR_POINTS.remix })}</li>
+                    <li><Star size={14} aria-hidden="true" />{t('community_rule_ratings', { count: CREATOR_POINTS.rating })}</li>
+                    <li><CalendarCheck size={14} aria-hidden="true" />{t('community_rule_active_days', { count: CREATOR_POINTS.activeDay, max: CREATOR_POINTS.activeDaysMax })}</li>
+                  </ul>
+                </>
               ) : <p>{t('community_rule_streaks')}</p>}
               <p>{t('community_rule_fair')}</p>
             </details>

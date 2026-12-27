@@ -3762,5 +3762,8 @@
   "admin_insights_col_build": "Build",
   "admin_insights_col_rating": "Rating",
   "admin_insights_rating_value_one": "{{value}} ({{n}} vote)",
-  "admin_insights_rating_value_other": "{{value}} ({{n}} votes)"
+  "admin_insights_rating_value_other": "{{value}} ({{n}} votes)",
+  "community_rule_public_only": "Only public builds earn points. Private and unlisted builds don't count, and neither does anything that happened on a build before you published it. Publish your builds to get on the board.",
+  "profile_owner_points_hint_one": "You have {{count}} private or unlisted build: it uses a slot but earns no points in Community. Make it public so it counts.",
+  "profile_owner_points_hint_other": "You have {{count}} private or unlisted builds: they use slots but earn no points in Community. Make them public so they count."
 }

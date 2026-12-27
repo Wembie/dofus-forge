@@ -154,6 +154,7 @@ a.podium-entry:focus-visible, .podium-activity summary:focus-visible { outline: 
 .community-rules ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; margin: 4px 0 10px; padding: 0; list-style: none; }
 .community-rules li { display: flex; align-items: center; gap: 8px; }
 .community-rules p { margin: 6px 0; line-height: 1.6; }
+.community-rules .community-rule-public { color: var(--text); font-weight: 500; }
 
 /* Players directory: every player as a card. */
 .community-directory { max-width: 1040px; margin: 0 auto 28px; }

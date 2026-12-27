@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { ArrowRight, Lock } from 'lucide-react'
+import { ArrowRight, Lock, Sparkles } from 'lucide-react'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { fetchMyBuildBreakdown, type BuildBreakdown } from './buildQuota.ts'
 
@@ -46,6 +46,12 @@ export function OwnerBuildBreakdown({ userId, fetcher = fetchMyBuildBreakdown }:
           </div>
         ))}
       </dl>
+      {breakdown.unlisted + breakdown.private > 0 && (
+        <p className="profile-owner-points">
+          <Sparkles size={13} aria-hidden="true" />
+          {t('profile_owner_points_hint', { count: breakdown.unlisted + breakdown.private })}
+        </p>
+      )}
       <footer>
         {quota && (
           <div className="profile-owner-quota">

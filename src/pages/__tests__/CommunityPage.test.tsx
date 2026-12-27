@@ -151,6 +151,15 @@ describe('CommunityPage', () => {
     expect(await screen.findByRole('link', { name: /back_again/ })).toBeTruthy()
   })
 
+  it('says only public builds earn points on the creators board, not on the streaks one', async () => {
+    api.fetchCommunityWeek.mockResolvedValue(week({ creators: [creator('first', 9)] }))
+    renderPage()
+    expect(await screen.findByText('community_rule_public_only')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /community_board_streaks/ }))
+    await screen.findByText('community_rule_streaks')
+    expect(screen.queryByText('community_rule_public_only')).toBeNull()
+  })
+
   it('links back to Explore', async () => {
     api.fetchCommunityWeek.mockResolvedValue(week())
     renderPage()
