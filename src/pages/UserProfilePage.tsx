@@ -337,7 +337,7 @@ export function UserProfilePage() {
                 <span>{t(key)}</span>
               </div>
             ))}
-            <StreakChip best={loginStreakBest} metric />
+            <StreakChip best={loginStreakBest} metric guideHref={`/${prefix}streaks`} />
           </section>
           {isOwnProfile && <OwnerBuildBreakdown userId={profile.id} />}
 

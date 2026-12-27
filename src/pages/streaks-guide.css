@@ -1,0 +1,64 @@
+/* /streaks only: frame and portrait thumbnails beside their names. */
+.rd-streaks .rd-table tbody th {
+  white-space: normal;
+}
+.rd-streaks-named {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.rd-streaks .rd-table tbody th .rd-streaks-named img {
+  flex-shrink: 0;
+  margin-right: 0;
+}
+.rd-streaks-portrait {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+.rd-streaks-frame {
+  object-fit: contain;
+}
+.rd-streaks .rd-table td.rd-streaks-text {
+  font-family: inherit;
+  font-variant-numeric: normal;
+  color: var(--muted);
+}
+.rd-streaks .rd-table td {
+  white-space: nowrap;
+}
+.rd-streaks .rd-table td.rd-streaks-text {
+  white-space: normal;
+}
+.rd-streaks-local {
+  margin-top: 8px;
+  color: var(--text);
+  font-weight: 500;
+}
+.rd-streaks-notes {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.rd-streaks-notes li::marker {
+  color: var(--accent);
+}
+.rd-streaks .rd-table thead th {
+  white-space: normal;
+}
+@media (max-width: 420px) {
+  .rd-streaks-named {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .rd-streaks .rd-table th,
+  .rd-streaks .rd-table td {
+    padding-inline: 6px;
+  }
+}

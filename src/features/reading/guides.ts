@@ -1,6 +1,6 @@
 import { SITE, seoTags, type SeoLang } from '@/seo/useSeoMeta.ts'
 
-export type GuideSlug = 'damage-guide' | 'forge-guide' | 'how-to-use' | 'runes'
+export type GuideSlug = 'damage-guide' | 'forge-guide' | 'how-to-use' | 'runes' | 'streaks'
 
 /** Publication dates from git history. Bump `modified` only when the guide's
  * own text changes (its page or its locale keys), never for unrelated edits. */
@@ -9,6 +9,7 @@ export const GUIDES: Record<GuideSlug, { published: string; modified: string; na
   'forge-guide':  { published: '2026-10-24', modified: '2026-12-13', nav: 'nav_forge_guide' },
   'how-to-use':   { published: '2026-10-02', modified: '2026-11-24', nav: 'nav_how_to_use' },
   'runes':        { published: '2026-12-18', modified: '2026-12-18', nav: 'nav_runes' },
+  'streaks':      { published: '2026-12-27', modified: '2026-12-27', nav: 'streaks_guide_nav' },
 }
 
 export const GUIDE_AUTHOR = { name: 'Wembie', username: 'wembie' }

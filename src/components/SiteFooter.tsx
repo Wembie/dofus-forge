@@ -74,6 +74,7 @@ export function SiteFooter() {
           {page('forge-guide', 'nav_forge_guide')}
           {page('damage-guide', 'nav_damage_guide')}
           {page('runes', 'nav_runes')}
+          {page('streaks', 'streaks_guide_nav')}
           {page('shortcuts', 'nav_shortcuts')}
           {page('about', 'nav_about')}
         </nav>

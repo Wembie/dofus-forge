@@ -23,6 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Links to your builds now show real numbers in their preview on Discord, WhatsApp and other apps: AP, MP, range, HP, the main elements and the main set, in the language of the link.",
     "When you edit one of your published builds, you can now choose between updating it or saving your changes as a new build, leaving the original as it was. The new build counts toward your build limit.",
     "Explore now remembers where you were: after opening a build, going back (or using its Explore link) brings you to the same filters, the same number of loaded builds and the same spot on the page. You can also filter builds by level, from 1 to 200, and every card now shows the build name first, then the author, class and level.",
+    "New streaks guide: it explains how each day counts (00:00 UTC, shown in your local time), when a streak breaks, how many build slots it adds (50 to start and 1 more every 5 days, no cap) in a table, which frames and portraits your record unlocks, and what you keep if the streak breaks. Find it in the footer, the menu, your account and your profile.",
   ] },
   { version: '0.4.66', date: '2026-12-25', notes: [
     "The Community podium highlights first place in copper. On a phone you see the leader first, and you can expand the activity behind the top three creators’ scores. Each visit shows the podium in front of a different Dofus location, picked at random from the 88 profile banners.",

@@ -97,3 +97,5 @@
   .streak-reward-detail .streak-frame > img { width: 100px; height: 100px; }
   .streak-reward-detail h3 { font-size: 25px; }
 }
+.streak-guide-link { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
+.streak-guide-link:hover { color: var(--text); }

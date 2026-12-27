@@ -51,6 +51,7 @@ export function OwnerBuildBreakdown({ userId, fetcher = fetchMyBuildBreakdown }:
           <div className="profile-owner-quota">
             <span>{t('streak_build_capacity_label')}</span>
             <strong>{t(quota.limit === null ? 'streak_build_capacity_unlimited' : 'streak_build_capacity', { used: quota.used, limit: quota.limit })}</strong>
+            <Link to={`/${langPathPrefix(i18n.language)}streaks#slots`} className="profile-owner-guide">{t('streaks_guide_slots_link')}</Link>
             {quota.limit !== null && (
               <div className="profile-owner-bar" data-full={quota.used >= quota.limit || undefined} aria-hidden="true">
                 <i style={{ width: `${fill}%` }} />
