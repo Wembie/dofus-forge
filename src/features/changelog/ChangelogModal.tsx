@@ -10,7 +10,7 @@ const MORE = 24
 
 /**
  * What's new: the game data version, then every release, newest first.
- * focusVersion (a link such as /es/?novedades=0.4.66) opens it scrolled to
+ * focusVersion (a link such as /?changelog=0.4.66) opens it scrolled to
  * that release, highlighted; a version not in the list is ignored.
  */
 export function ChangelogModal({ onClose, focusVersion }: { onClose: () => void; focusVersion?: string }) {

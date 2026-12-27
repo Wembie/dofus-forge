@@ -11,7 +11,7 @@ describe('discord release payload', () => {
   it('posts the English notes and links the English site at the version, never GitHub', () => {
     const payload = buildPayload('1.0.1', english)
     const [embed] = payload.embeds
-    expect(embed.url).toBe('https://dofusforge.com/?novedades=1.0.1')
+    expect(embed.url).toBe('https://dofusforge.com/?changelog=1.0.1')
     expect(embed.title).toContain('Dofus Forge v1.0.1')
     expect(embed.description).toBe(`- First note.\n- Second note.\n\n[${LINK_TEXT}](${releaseNotesUrl('1.0.1')})`)
     expect(JSON.stringify(payload)).not.toMatch(/github/i)

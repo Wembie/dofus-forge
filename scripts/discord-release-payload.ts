@@ -14,9 +14,9 @@ const EMBED_COLOR = 13148498
 
 type Notes = { title?: string; notes: string[] }
 
-/** The English home with What's New open at this version (BuilderPage reads ?novedades). */
+/** The English home with What's New open at this version (BuilderPage reads ?changelog). */
 export function releaseNotesUrl(version: string): string {
-  return `${SITE}/?novedades=${encodeURIComponent(version)}`
+  return `${SITE}/?changelog=${encodeURIComponent(version)}`
 }
 
 export function releaseNotes(version: string, changelog: ChangelogEntry[]): Notes | null {
