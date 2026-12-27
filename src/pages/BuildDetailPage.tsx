@@ -2,7 +2,7 @@ import { VISUAL_REVISION } from '../data/visual.ts'
 import { lazy, Suspense, useEffect, useState, useCallback, useId, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { ArrowLeft, ArrowUpRight, Award, Bookmark, Compass, Eye, Flag, FolderPlus, GitFork, Heart, History, MessageSquare, RotateCcw, Star, UploadCloud, WifiOff } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Award, Bookmark, Compass, Eye, Flag, FolderPlus, GitFork, Heart, History, MessageSquare, RotateCcw, Share2, Star, UploadCloud, WifiOff } from 'lucide-react'
 import { ReportModal } from '@/features/moderation/ReportModal.tsx'
 import type { ReportTarget } from '@/features/builds/api.ts'
 import { Modal } from '@/ui'
@@ -26,6 +26,8 @@ import { legendaryBonusOf } from '@/engine/petLegendary.ts'
 import { STAT_META, fmtValue, isIgnored, statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { computeActiveSets } from '@/features/equipment/SetBonusesPanel.tsx'
 import { encodeSnapshot } from '@/features/share/codec.ts'
+import { buildDetailUrl, copyText } from '@/features/share/buildLink.ts'
+import { track } from '@/lib/analytics.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
 import { BuildGameVersion } from '@/features/builds/BuildGameVersion.tsx'
@@ -573,6 +575,31 @@ export function BuildDetailPage() {
   // Actions that need an account ask for it instead of doing nothing.
   const gated = (action: () => void) => (session ? action() : requestSignIn())
 
+  // Phones open their own share sheet; elsewhere the link goes to the clipboard.
+  async function handleShare() {
+    if (!build) return
+    const url = buildDetailUrl(build.id, i18n.language)
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${build.name} · ${resolvedClassLabel} ${t('level_short', { level: build.level })}`,
+          text: t('build_share_text'),
+          url,
+        })
+        track('share_link', { from: 'build_detail' })
+        return
+      } catch (e) {
+        if ((e as { name?: string } | null)?.name === 'AbortError') return
+      }
+    }
+    if (await copyText(url)) {
+      useToastStore.getState().addToast(t('build_share_copied'))
+      track('share_link', { from: 'build_detail' })
+    } else {
+      useToastStore.getState().addToast(t('build_share_copy_error'), '!')
+    }
+  }
+
   return (
     <div className="min-h-screen bg-forge-bg text-forge-text">
       <SiteHeader />
@@ -649,6 +676,10 @@ export function BuildDetailPage() {
               <button type="button" onClick={() => gated(handleToggleBookmark)} aria-pressed={session ? bookmarked : undefined} className={bookmarked ? 'is-on' : ''}>
                 <Bookmark size={17} aria-hidden="true" />
                 <span>{t(bookmarked ? 'build_bookmarked_label' : 'build_detail_bookmark')}</span>
+              </button>
+              <button type="button" onClick={() => void handleShare()}>
+                <Share2 size={17} aria-hidden="true" />
+                <span>{t('build_share')}</span>
               </button>
               {(build.visibility !== 'private' || own) && (
                 <button type="button" onClick={() => gated(() => setCollectOpen(true))}>

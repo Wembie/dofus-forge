@@ -9,6 +9,7 @@ import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { encodeSnapshot } from '@/features/share/codec.ts'
+import { buildDetailUrl, copyText } from '@/features/share/buildLink.ts'
 import { BuildEquipmentPreview } from '@/features/builds/BuildEquipmentPreview.tsx'
 import { BuildGameVersion } from '@/features/builds/BuildGameVersion.tsx'
 import { snapshotStats } from '@/features/builds/snapshotStats.ts'
@@ -141,12 +142,7 @@ export function LibraryCard({ build, owner, onChanged, onDeleted, onUnbookmark, 
   }
 
   async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(`${location.origin}${import.meta.env.BASE_URL}${prefix}build/${build.id}`)
-      setCopy(t('lib_copied'))
-    } catch {
-      setCopy(t('share_copy_error'))
-    }
+    setCopy(t(await copyText(buildDetailUrl(build.id, i18n.language)) ? 'lib_copied' : 'share_copy_error'))
   }
 
   return (

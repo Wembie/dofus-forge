@@ -3468,5 +3468,9 @@
   "cosmetic_report_page_hint": "Las listas cargan de a {{count}} jugadores.",
   "lang_suggest_text": "Este sitio está disponible en español",
   "lang_suggest_accept": "Cambiar a español",
-  "lang_suggest_dismiss": "Cerrar"
+  "lang_suggest_dismiss": "Cerrar",
+  "build_share": "Compartir",
+  "build_share_text": "Mirá esta build en Dofus Forge",
+  "build_share_copied": "Enlace copiado",
+  "build_share_copy_error": "No se pudo copiar el enlace. Copialo desde la barra de direcciones."
 }
