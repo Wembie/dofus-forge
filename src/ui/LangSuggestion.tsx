@@ -1,14 +1,29 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
+import type { i18n as I18n, TFunction } from 'i18next'
 import { Languages, X } from 'lucide-react'
 import { langFromPath, type PathLang } from '@/i18n/langPath.ts'
 import { dismissLangSuggestion, suggestedLang, useLangSuggestionStore } from '@/i18n/langSuggestion.ts'
 import { useLanguageChange } from './LanguageSwitcher.tsx'
+import { fetchBackend } from '@/i18n/fetchBackend.ts'
 import './langSuggestion.css'
 
 interface Offer { lang: PathLang; from: PathLang; t: TFunction }
+
+// Not i18n.loadLanguages: it marks the language as preloaded before the file
+// arrives, so StrictMode's second effect run resolved at once with nothing
+// loaded while the first run had been cancelled, and the notice never showed.
+function loadBundle(i18n: I18n, lang: PathLang): Promise<void> {
+  if (i18n.hasResourceBundle(lang, 'translation')) return Promise.resolve()
+  return new Promise((resolve, reject) => {
+    fetchBackend.read(lang, 'translation', (err, data) => {
+      if (err || !data) return reject(err ?? new Error('empty'))
+      i18n.addResourceBundle(lang, 'translation', data, true, false)
+      resolve()
+    })
+  })
+}
 
 /**
  * Offers the browser's language when the page is in another one, once per
@@ -29,7 +44,7 @@ export function LangSuggestion() {
     const lang = suggestedLang(urlLang, languages)
     if (!lang) return
     let cancelled = false
-    i18n.loadLanguages(lang).then(() => {
+    loadBundle(i18n, lang).then(() => {
       if (cancelled || !i18n.hasResourceBundle(lang, 'translation')) return
       setOffer({ lang, from: urlLang, t: i18n.getFixedT(lang) })
     }).catch(() => { /* a suggestion is not worth an error message */ })

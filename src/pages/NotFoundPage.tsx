@@ -18,7 +18,7 @@ export function NotFoundPage() {
   usePageSeo(lang, params['*'] ?? '', { title: `${t('not_found_title')} · Dofus Forge`, noindex: true })
 
   return (
-    <Reading kicker={t('not_found_kicker')} title={t('not_found_title')} intro={<p>{t('not_found_body')}</p>}>
+    <Reading className="rd-not-found" kicker={t('not_found_kicker')} title={t('not_found_title')} intro={<p>{t('not_found_body')}</p>}>
       <Actions>
         <GoLink to={`/${langPathRootSegment(i18n.language)}`} primary>{t('not_found_planner')}</GoLink>
         <GoLink to={`/${prefix}explore`}>{t('explore_open')}</GoLink>

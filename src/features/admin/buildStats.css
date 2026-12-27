@@ -31,13 +31,14 @@
 .build-stats-days-axis { display: flex; justify-content: space-between; margin: 6px 0 0; color: var(--muted); font: 11px 'IBM Plex Mono', monospace; }
 .build-stats-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .build-stats-toolbar h3 { margin: 0; }
-.build-stats-controls { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
-.build-stats-search { position: relative; display: flex; align-items: center; width: min(240px, 100%); }
+.build-stats-controls { display: flex; flex: 0 0 auto; flex-wrap: nowrap; align-items: center; gap: 10px; }
+.build-stats-search { position: relative; display: flex; align-items: center; flex: 0 0 auto; width: 240px; }
 .build-stats-search > svg { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
 .build-stats-search input, .build-stats-sort select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--text); font-size: 14px; }
 .build-stats-search input { padding-left: 32px; }
 .build-stats-sort { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .build-stats-sort select { width: auto; }
+.build-stats-sort > span { white-space: nowrap; }
 .build-stats-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
 .build-stats-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .build-stats-table th { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; }
@@ -56,6 +57,7 @@
 @media (max-width: 760px) {
   .build-stats-panels { grid-template-columns: minmax(0, 1fr); }
   .build-stats-controls, .build-stats-search { width: 100%; }
+  .build-stats-controls { flex-wrap: wrap; }
   .build-stats-sort { width: 100%; }
   .build-stats-sort select { flex: 1; }
 }
