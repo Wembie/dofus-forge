@@ -3515,5 +3515,11 @@
   "forger_quality_explain_exact": "Calidad 0 no es un fallo: cumplís cada mínimo que pediste justo, sin nada de sobra. La calidad solo suma lo que pasa de los mínimos, multiplicado por la Ley que le diste a cada stat. Si querés que la Forjadora busque margen, subí los mínimos o dale Ley a más stats.",
   "forger_quality_explain_empty": "La calidad suma las stats que pediste, multiplicadas por la Ley que le diste a cada una. Está en 0 porque ninguna stat con Ley aporta nada a esta pieza todavía.",
   "forger_quality_explain_surplus": "Cumplís cada mínimo. La calidad suma lo que el build tiene de más sobre ellos, multiplicado por la Ley que le diste a cada stat: cuanto más alta, más stats que te importan te sobran.",
-  "forger_quality_explain_missing": "Calidad negativa: mide cuánto le falta al build para llegar a tus mínimos, multiplicado por la Ley de cada stat. Cuanto más cerca de 0, menos falta. Revisá en rojo qué stats no llegan."
+  "forger_quality_explain_missing": "Calidad negativa: mide cuánto le falta al build para llegar a tus mínimos, multiplicado por la Ley de cada stat. Cuanto más cerca de 0, menos falta. Revisá en rojo qué stats no llegan.",
+  "workshop_resume_title": "Retomá tu último build",
+  "workshop_resume_summary": "{{name}}, nivel {{level}}, guardado en este dispositivo",
+  "workshop_resume_action": "Retomar",
+  "workshop_resume_dismiss": "Descartar el último build",
+  "workshop_retry": "Reintentar",
+  "workshop_changelog_unread": "Hay novedades sin leer"
 }

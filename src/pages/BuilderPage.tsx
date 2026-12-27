@@ -16,6 +16,8 @@ import { EquipmentGrid } from '@/features/equipment/EquipmentGrid.tsx'
 import { StatsPanel } from '@/features/stats-panel/StatsPanel.tsx'
 import { CombatViewBar } from '@/features/passives/CombatViewBar.tsx'
 import { useBuildUrl } from '@/features/share/useBuildUrl.ts'
+import { useBuildDraft } from '@/features/share/buildDraft.ts'
+import { ResumeDraft } from '@/features/workshop/ResumeDraft.tsx'
 import { useCompareUrl } from '@/features/share/useCompareUrl.ts'
 import { encodeBuild } from '@/features/share/codec.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
@@ -123,6 +125,8 @@ function BuilderContent() {
   const canRedo   = useHistoryStore(s => s.canRedo)
   const undo      = useHistoryStore(s => s.undo)
   const redo      = useHistoryStore(s => s.redo)
+  // Before the ?set=/?forge= readers below, which strip them from the address.
+  const draft = useBuildDraft()
   const [showChangelog,  setShowChangelog]  = useState(false)
   const [changelogFocus, setChangelogFocus] = useState<string | undefined>()
   // ?changelog=<version> opens What's New at that version, once, read after
@@ -349,6 +353,7 @@ function BuilderContent() {
         onIdentity={() => setShowIdentity(true)}
         onShare={() => setShowShare(true)}
       />
+      {draft.offer && <ResumeDraft offer={draft.offer} onResume={draft.resume} onDismiss={draft.dismiss} />}
       <WorkshopIdentity open={showIdentity} onClose={() => setShowIdentity(false)} />
       <Modal open={showCharacteristics} onClose={() => setShowCharacteristics(false)} title={t('tool_characteristics')} size="2xl">
         <div className="p-4 space-y-4"><CombatViewBar /><CharacteristicsPanel focus={charFocus} /></div>

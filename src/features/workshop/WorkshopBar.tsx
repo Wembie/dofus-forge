@@ -12,6 +12,8 @@ import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
 import { Modal } from '@/ui'
 import { langPathPrefix } from '@/i18n/langPath.ts'
+import { useChangelogUnread } from '@/features/changelog/changelogSeen.ts'
+import './workshop-continuity.css'
 
 export type WorkshopTool = 'characteristics' | 'passives' | 'spells' | 'pvp' | 'sets' | 'bonuses' | 'compare' | 'share'
 
@@ -45,6 +47,7 @@ export function WorkshopBar({ onForge, onCompare, compareActive, onPublish, publ
   const redo    = useHistoryStore(s => s.redo)
   const loading = useDataStore(s => s.loading)
   const error   = useDataStore(s => s.error)
+  const retry   = useDataStore(s => s.retry)
 
   return (
     <div className="workshop-bar">
@@ -52,7 +55,12 @@ export function WorkshopBar({ onForge, onCompare, compareActive, onPublish, publ
         <span className="workshop-breadcrumb">
           {t('workshop_my_workshop')} <span aria-hidden="true">/</span> {t(linked ? 'workshop_linked' : 'workshop_local')}
           {loading && <span className="workshop-loading" role="status" aria-live="polite">{t('loading_data')}</span>}
-          {error && <span className="workshop-error" role="alert">{t('error_loading')}</span>}
+          {error && (
+            <>
+              <span className="workshop-error" role="alert">{t('error_loading')}</span>
+              <button type="button" className="workshop-retry" onClick={() => void retry()}>{t('workshop_retry')}</button>
+            </>
+          )}
         </span>
         <div className="workshop-title">
           {selectedClass ? (
@@ -118,12 +126,14 @@ export function WorkshopTools({ onSelect, compareActive }: { onSelect: (tool: Wo
  * version, news and help. */
 export function WorkshopStatus({ onChangelog }: { onChangelog: () => void }) {
   const { t, i18n } = useTranslation()
+  const unread = useChangelogUnread(__APP_VERSION__)
   return (
     <div className="workshop-status">
       <span className="workshop-saved"><i aria-hidden="true" />{t('workshop_saved_device')}</span>
       <span>{t('workshop_game_data', { version: DOFUS_GAME_VERSION })}</span>
       <span className="workshop-status-end">
         <button type="button" onClick={onChangelog} title={t('open_changelog')}>
+          {unread && <><span className="workshop-unread" aria-hidden="true" /><span className="sr-only">{t('workshop_changelog_unread')}</span></>}
           {t('changelog_title')} <span className="workshop-version">v{__APP_VERSION__}</span>
         </button>
         <Link to={`/${langPathPrefix(i18n.language)}shortcuts`}>

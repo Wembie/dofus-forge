@@ -3515,5 +3515,11 @@
   "forger_quality_explain_exact": "Quality 0 is not a failure: every minimum you asked for is met exactly, with nothing left over. Quality only adds up what goes beyond the minimums, multiplied by the purity you gave each stat. To have The Forger look for extra margin, raise the minimums or give purity to more stats.",
   "forger_quality_explain_empty": "Quality adds up the stats you asked for, multiplied by the purity you gave each one. It is 0 because no stat with purity adds anything to this build yet.",
   "forger_quality_explain_surplus": "Every minimum is met. Quality adds up what the build has beyond them, multiplied by the purity you gave each stat: the higher it is, the more spare stats that matter to you.",
-  "forger_quality_explain_missing": "Negative quality: it measures how far the build is from your minimums, multiplied by each stat's purity. The closer to 0, the less is missing. Check the stats in red to see which ones fall short."
+  "forger_quality_explain_missing": "Negative quality: it measures how far the build is from your minimums, multiplied by each stat's purity. The closer to 0, the less is missing. Check the stats in red to see which ones fall short.",
+  "workshop_resume_title": "Resume your last build",
+  "workshop_resume_summary": "{{name}}, level {{level}}, kept on this device",
+  "workshop_resume_action": "Resume",
+  "workshop_resume_dismiss": "Discard the last build",
+  "workshop_retry": "Retry",
+  "workshop_changelog_unread": "Unread news"
 }

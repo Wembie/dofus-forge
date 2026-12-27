@@ -16,6 +16,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Discord update posts now show the notes in plain words and take you straight to What's New on the site, open at that version.",
     "Admins can see how many builds exist (public, unlisted and private), who creates them, and how many come in each day and per class. Figures only: nobody can open a private build through it.",
     "The Forger's result cards now open with how many of your goals are met, like \"Goals met · 3/3\". Tap Quality to read what the score means. A Quality of 0 with every goal met is now marked \"Right on target\": it means each minimum is hit exactly, not that something failed. \"Load this build\" is now the most visible button on the card, ahead of the account invite.",
+    "The planner now remembers your last build on this device. If you close the tab without publishing, the next time you open the planner a small notice offers to resume it, with its class and level. It never loads on its own and never replaces a build link someone shared with you. Emptying the planner or dismissing the notice forgets it.",
+    "A small dot next to What's New now tells you when there is a release you have not read yet; opening the window clears it. If the item catalog fails to load, a Retry button appears next to the error and reloads it without touching your build.",
   ] },
   { version: '0.4.66', date: '2026-12-25', notes: [
     "The Community podium highlights first place in copper. On a phone you see the leader first, and you can expand the activity behind the top three creators’ scores. Each visit shows the podium in front of a different Dofus location, picked at random from the 88 profile banners.",

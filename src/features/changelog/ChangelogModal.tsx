@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@/ui'
 import { CHANGELOG, DOFUS_GAME_VERSION } from '@/data/changelog.ts'
+import { markChangelogSeen } from './changelogSeen.ts'
 import { changelogLang, loadChangelogTranslations, localizeEntry, type ChangelogTranslations } from './changelogI18n.ts'
 import './changelog.css'
 
@@ -18,6 +19,12 @@ export function ChangelogModal({ onClose, focusVersion }: { onClose: () => void;
   const focusIndex = focusVersion ? CHANGELOG.findIndex(entry => entry.version === focusVersion) : -1
   const [shown, setShown] = useState(() => Math.max(FIRST, focusIndex + 1))
   const focusRef = useRef<HTMLLIElement>(null)
+  // The workshop's unread dot compares against the build's own version, which
+  // can run ahead of the newest entry while a release is being written.
+  useEffect(() => {
+    markChangelogSeen(CHANGELOG[0].version)
+    markChangelogSeen(__APP_VERSION__)
+  }, [])
   useEffect(() => {
     if (focusIndex < 0) return
     // After the modal's own focus handling, which runs in the same commit.
