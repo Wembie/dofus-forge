@@ -109,6 +109,31 @@ describe('OG image route', () => {
     expect(render).not.toHaveBeenCalled()
   })
 
+  it('reads the row again, uncached, when asked for a version newer than the cached row', async () => {
+    const fresh = { ...buildRow!, updated_at: '2026-10-02T00:00:00Z' }
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => new Response(JSON.stringify([init?.cache === 'no-store' ? fresh : buildRow])))
+    vi.stubGlobal('fetch', fetchMock)
+    const put = vi.fn(async () => undefined)
+    const res = await worker.fetch(new Request(`https://dofusforge.com/og/en/${ID}.png?v=${Date.parse(fresh.updated_at)}-x`), env({ OG_BUCKET: { get: async () => null, put } }))
+    expect(res.status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(put).toHaveBeenCalledWith(buildCardKey(ID, 'en', fresh.updated_at), expect.any(Uint8Array), expect.anything())
+  })
+
+  it('keeps the cached row for the version it already knows, or an older one', async () => {
+    const fetchMock = vi.mocked(fetch)
+    await og(`?v=${Date.parse('2026-10-01T00:00:00Z')}-x`)
+    await og(`?v=${Date.parse('2026-09-01T00:00:00Z')}-x`)
+    await og('?v=nonsense')
+    expect(fetchMock.mock.calls.every(([, init]) => (init as RequestInit | undefined)?.cache !== 'no-store')).toBe(true)
+  })
+
+  it('answers 404 when the uncached row says the build is no longer visible', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => new Response(JSON.stringify(init?.cache === 'no-store' ? [] : [buildRow]))))
+    expect((await og(`?v=${Date.parse('2026-10-02T00:00:00Z')}-x`)).status).toBe(404)
+    expect(render).not.toHaveBeenCalled()
+  })
+
   it('sends security headers on cache hits too', async () => {
     await og()
     const hit = await og()
@@ -370,17 +395,61 @@ describe('prerendered build and profile pages', () => {
 
 describe('pages that are all prerendered', () => {
   const FALLBACK = '<html><body>app</body></html>'
+  const NOT_FOUND_PAGES: Record<string, string> = Object.fromEntries(['', '/en', '/es', '/fr', '/pt'].map(prefix => [`${prefix}/not-found`, `<html>not found ${prefix || '/'}</html>`]))
+  let notFoundBuilt: boolean
   const siteEnv = () => env({
     ASSETS: {
       fetch: async (req: Request) => {
         const path = new URL(req.url).pathname
         if (path === '/__spa-fallback') return new Response(FALLBACK, { headers: { 'Content-Type': 'text/html' } })
         if (path === '/es/sets/gobball-set') return new Response('<html>set</html>', { headers: { 'Content-Type': 'text/html' } })
+        if (notFoundBuilt && NOT_FOUND_PAGES[path]) return new Response(NOT_FOUND_PAGES[path], { headers: { 'Content-Type': 'text/html' } })
         return new Response('Not found', { status: 404 })
       },
     },
   })
   const get = (path: string) => worker.fetch(new Request(`https://dofusforge.com${path}`), siteEnv())
+  beforeEach(() => { notFoundBuilt = false })
+
+  it.each([
+    ['/this-page-does-not-exist', '/'],
+    ['/en/nope', '/en'],
+    ['/es/sets/nope/deeper', '/es'],
+    ['/fr/admin/nope', '/fr'],
+    ['/pt/a/b/c', '/pt'],
+    ['/esx/nope', '/'],
+  ])('answers the unknown path %s with the prerendered not-found page of its language (%s) and 404', async (path, prefix) => {
+    notFoundBuilt = true
+    const res = await get(path)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Content-Type')).toContain('text/html')
+    expect(await res.text()).toBe(`<html>not found ${prefix}</html>`)
+  })
+
+  it('keeps app routes without their own page on the app document, with 200', async () => {
+    notFoundBuilt = true
+    for (const path of ['/events', '/es/c/some-collection', '/admin/ranks', '/fr/community']) {
+      const res = await get(path)
+      expect(res.status, path).toBe(200)
+      expect(await res.text(), path).toBe(FALLBACK)
+    }
+  })
+
+  it('keeps a missing set, class or malformed build id on the app document, which routes it to that page', async () => {
+    notFoundBuilt = true
+    for (const path of ['/sets/nope', '/fr/classes/nope', '/es/build/not-a-uuid']) {
+      const res = await get(path)
+      expect(res.status, path).toBe(404)
+      expect(await res.text(), path).toBe(FALLBACK)
+    }
+  })
+
+  it('answers a missing file with a plain 404, never a page', async () => {
+    notFoundBuilt = true
+    const res = await get('/assets/missing-chunk.js')
+    expect(res.status).toBe(404)
+    expect(await res.text()).toBe('Not found')
+  })
 
   it('serves an existing set page as is', async () => {
     const res = await get('/es/sets/gobball-set')
@@ -432,7 +501,7 @@ describe('pages that are all prerendered', () => {
     }
   })
 
-  it('answers 404 with the app document for any other unknown path, never a copy of the home page', async () => {
+  it('answers 404 with the app document for any other unknown path, never a copy of the home page (build without the not-found pages)', async () => {
     for (const path of ['/this-page-does-not-exist', '/Explore', '/classes', '/fr/nope', '/es/xyz', '/en/nope/deeper', '/community/nope', '/admin/nope', '/events/nope', '/es/admin/cosmetics/nope', '/c', '/.well-known/agent']) {
       const res = await get(path)
       expect(res.status, path).toBe(404)
@@ -621,13 +690,35 @@ describe('build preview text from the stored card', () => {
     expect(tags['meta[name="twitter:description"]']).toBe(description)
   })
 
-  it('gives a prerendered public page the numbers in its description only', async () => {
+  it('gives a prerendered public page the numbers in its description and the current card only', async () => {
     heads.set(KEY('es'), { summary: JSON.stringify(SUMMARY) })
     const res = await get(`/es/build/${ID}`)
     expect(await res.text()).toBe('<html>prerendered build</html>')
     expect(tags['meta[property="og:description"]']).toContain('12 PA')
     expect(tags['title']).toBeUndefined()
     expect(tags['link[rel="canonical"]']).toBeUndefined()
+  })
+
+  it('points a prerendered page at the card of the build as it is now, not as it was at deploy time', async () => {
+    buildRow!.updated_at = '2026-10-05T00:00:00Z'
+    await get(`/es/build/${ID}`)
+    const image = tags['meta[property="og:image"]']
+    expect(image).toMatch(new RegExp(`^https://dofusforge\\.com/og/es/${ID}\\.png\\?v=${Date.parse('2026-10-05T00:00:00Z')}-`))
+    expect(tags['meta[name="twitter:image"]']).toBe(image)
+    expect(tags['meta[property="og:description"]']).toBeUndefined()
+  })
+
+  it('names the same card version on the page and on the image route', async () => {
+    buildRow!.visibility = 'unlisted'
+    await get(`/es/build/${ID}`)
+    const image = new URL(tags['meta[property="og:image"]'])
+    const put = vi.fn(async () => undefined)
+    const fetchMock = vi.mocked(fetch)
+    fetchMock.mockClear()
+    await worker.fetch(new Request(image), env({ OG_BUCKET: { get: async () => null, put } }))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(put).toHaveBeenCalledWith(KEY('es'), expect.any(Uint8Array), expect.anything())
+    expect(store.has(image.toString())).toBe(true)
   })
 
   it('keeps the generic text when the card was never rendered or its summary is not ours', async () => {
@@ -643,7 +734,7 @@ describe('build preview text from the stored card', () => {
     const res = await get(`/es/build/${ID}`, { OG_BUCKET: { head: async () => { throw new Error('R2 down') } } })
     expect(res.status).toBe(200)
     expect(await res.text()).toBe('<html>prerendered build</html>')
-    expect(tags).toEqual({})
+    expect(Object.keys(tags).sort()).toEqual(['meta[name="twitter:image"]', 'meta[property="og:image"]'])
   })
 
   it('reads the bucket while the page file is fetched, not after it', async () => {

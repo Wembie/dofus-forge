@@ -27,8 +27,10 @@ const IMAGE_FIELDS = 'name,class_slug,level,gender,visibility,snapshot,updated_a
 // The page's meta tags only need these; the snapshot and owner are for the image.
 const PAGE_FIELDS = 'name,class_slug,level,visibility,updated_at'
 
-export function fetchBuildMeta(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string): Promise<BuildMeta | null> {
-  return fetchBuildRow<BuildMeta>(env, id, IMAGE_FIELDS)
+/** `fresh` skips the minute of edge cache below: a share card requested for a
+ * version newer than the cached row must not be answered from the old row. */
+export function fetchBuildMeta(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string, { fresh = false } = {}): Promise<BuildMeta | null> {
+  return fetchBuildRow<BuildMeta>(env, id, IMAGE_FIELDS, fresh)
 }
 
 export function fetchBuildPageMeta(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string): Promise<BuildPageMeta | null> {
@@ -40,14 +42,14 @@ export function fetchBuildPageMeta(env: { SUPABASE_URL: string; SUPABASE_ANON_KE
  * read-only query isn't worth the size). Same anon key the client ships,
  * same RLS: a private build simply won't come back, which callers treat as
  * "no enrichment, serve the page/image unchanged". */
-async function fetchBuildRow<T extends { visibility: BuildMeta['visibility'] }>(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string, fields: string): Promise<T | null> {
+async function fetchBuildRow<T extends { visibility: BuildMeta['visibility'] }>(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string, fields: string, fresh = false): Promise<T | null> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null
 
   const url = `${env.SUPABASE_URL}/rest/v1/builds?id=eq.${id}&select=${fields}`
   const res = await fetch(url, {
     // Crawlers and link previews hit the same build in bursts; a minute of
     // edge cache spares Supabase the repeats (edits show up within it).
-    cf: { cacheTtl: 60 },
+    ...(fresh ? { cache: 'no-store' as const } : { cf: { cacheTtl: 60 } }),
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
       Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,

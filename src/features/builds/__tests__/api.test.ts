@@ -440,6 +440,11 @@ describe('updateBuild result', () => {
     mock.on('builds', { data: [{ id: 'b1' }] }, 'update')
     await expect(updateBuild('b1', opts)).resolves.toEqual({ error: null })
   })
+
+  it('returns the new edit time, which versions the share card', async () => {
+    mock.on('builds', { data: [{ id: 'b1', updated_at: '2026-12-27T10:00:00Z' }] }, 'update')
+    await expect(updateBuild('b1', opts)).resolves.toEqual({ error: null, updatedAt: '2026-12-27T10:00:00Z' })
+  })
 })
 
 describe('fetchPublicBuilds ordering', () => {

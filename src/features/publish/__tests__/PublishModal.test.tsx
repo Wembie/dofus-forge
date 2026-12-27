@@ -18,6 +18,7 @@ const quotaApi = vi.hoisted(() => ({ fetchMyBuildQuota: vi.fn() }))
 vi.mock('@/features/profile/buildQuota.ts', async importOriginal => ({ ...(await importOriginal<object>()), ...quotaApi }))
 
 import { PublishModal } from '../PublishModal.tsx'
+import { VISUAL_REVISION } from '@/data/visual.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 
@@ -120,6 +121,14 @@ describe('PublishModal (editing your own build)', () => {
     expect(await screen.findByText('publish_limit_reached')).toBeTruthy()
     expect(api.updateBuild).not.toHaveBeenCalled()
     expect(useBuildStore.getState().linkedBuildId).toBe('b1')
+  })
+
+  it('warms the card of the version it just saved, the one the page will name', async () => {
+    api.updateBuild.mockResolvedValueOnce({ error: null, updatedAt: '2026-12-27T10:00:00.123Z' } as never)
+    await ready()
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit_update' }))
+    await waitFor(() => expect(warm).toHaveBeenCalled())
+    expect(warm).toHaveBeenCalledWith(`/og/en/b1.png?v=${Date.parse('2026-12-27T10:00:00.123Z')}-${VISUAL_REVISION}`, expect.anything())
   })
 
   it('does not warm the share card of a private build', async () => {

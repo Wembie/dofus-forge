@@ -15,6 +15,18 @@ describe('fetchBuildMeta', () => {
     expect((init.headers as Record<string, string>)['x-build-id']).toBe(ID)
   })
 
+  it('skips the edge cache when asked for a fresh row', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify([{ name: 'B', visibility: 'public' }]), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    await fetchBuildMeta(env, ID, { fresh: true })
+    await fetchBuildMeta(env, ID)
+    const [fresh, cached] = (fetchMock.mock.calls as unknown as [string, RequestInit & { cf?: { cacheTtl?: number } }][]).map(([, init]) => init)
+    expect(fresh.cache).toBe('no-store')
+    expect(fresh.cf).toBeUndefined()
+    expect(cached.cache).toBeUndefined()
+    expect(cached.cf?.cacheTtl).toBe(60)
+  })
+
   it('never queries for something that is not a build id', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)

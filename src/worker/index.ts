@@ -63,13 +63,32 @@ async function serveFallback(env: Env, request: Request, status = 200): Promise<
   return new Response(fallback.body, { status, headers: fallback.headers })
 }
 
+// The prerendered not-found page of each language (NOT_FOUND_PAGE in
+// react-router.config.ts): readable before the app code loads, which the
+// blank fallback is not. Its own route (`*`) takes over once the app boots.
+const NOT_FOUND_LANG = /^\/(en|es|fr|pt)(?:\/|$)/
+// A missing set, class or malformed build id still matches its page's route
+// in the app, which then shows its own answer: the not-found HTML would be
+// replaced by that page once the app boots, so these keep the app document.
+const PARAM_ROUTE = /^(?:\/(?:en|es|fr|pt))?\/(?:build|sets|classes)\/[^/]+$/
+
+async function serveNotFound(env: Env, request: Request): Promise<Response> {
+  const { pathname } = new URL(request.url)
+  if (PARAM_ROUTE.test(pathname)) return serveFallback(env, request, 404)
+  const lang = NOT_FOUND_LANG.exec(pathname)?.[1]
+  const page = await env.ASSETS.fetch(new Request(new URL(lang ? `/${lang}/not-found` : '/not-found', request.url), { method: request.method }))
+  // Missing from a build that predates it: the fallback still renders the page.
+  if (!page.ok) return serveFallback(env, request, 404)
+  return new Response(page.body, { status: 404, headers: page.headers })
+}
+
 async function serveAsset(env: Env, request: Request): Promise<Response> {
   const response = await env.ASSETS.fetch(request)
   const url = new URL(request.url)
   if (response.status !== 404 || (request.method !== 'GET' && request.method !== 'HEAD') || FILE_EXTENSION.test(url.pathname)) {
     return response
   }
-  return serveFallback(env, request, CLIENT_ONLY.test(url.pathname) ? 200 : 404)
+  return CLIENT_ONLY.test(url.pathname) ? serveFallback(env, request) : serveNotFound(env, request)
 }
 
 const NOT_FOUND = () => new Response('Not found', { status: 404 })
@@ -92,7 +111,7 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   const summary = isPublic ? storedSummary(env, id, lang, build) : undefined
   if (isPublic) {
     const prerendered = await env.ASSETS.fetch(request)
-    if (prerendered.status !== 404) return withBuildSummary(env, new URL(request.url).origin, lang, build, await summary!, prerendered)
+    if (prerendered.status !== 404) return withBuildSummary(env, new URL(request.url).origin, lang, id, build, await summary!, prerendered)
   }
   // Published since the last deploy, unlisted, private or gone: the app
   // document, with the preview tags filled in for public/unlisted builds.
@@ -256,18 +275,38 @@ async function storedSummary(env: Env, id: string, lang: Lang, build: BuildPageM
   }
 }
 
-/** A prerendered build page keeps its own tags; only the description gains the card's numbers. */
-async function withBuildSummary(env: Env, origin: string, lang: Lang, build: BuildPageMeta, summary: BuildSummary | null, page: Response): Promise<Response> {
-  if (!summary) return page
+/**
+ * The share card's URL for this version of the build. It changes with every
+ * edit: link-preview services (Discord, WhatsApp, ...) cache images by exact
+ * URL, so an unchanged URL would keep showing the old card after an edit. The
+ * owner's client warms this same URL right after saving (PublishModal).
+ */
+function buildCardUrl(origin: string, lang: Lang, id: string, updatedAt: string): string {
+  return `${origin}/og/${lang}/${id}.png?v=${Date.parse(updatedAt) || 0}-${VISUAL_REVISION}`
+}
+
+/**
+ * A prerendered build page keeps its own tags, except the share card (the
+ * prerendered one names the version of the deploy, not the current one) and
+ * the description, which gains the card's numbers.
+ */
+async function withBuildSummary(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, summary: BuildSummary | null, page: Response): Promise<Response> {
   try {
-    const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
-    const description = buildPreviewDescription(lang, translation, classNames[build.class_slug]?.[lang] ?? build.class_slug, build.level, summary)
-    const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
-    return new HTMLRewriter()
-      .on('meta[name="description"]', setDescription)
-      .on('meta[property="og:description"]', setDescription)
-      .on('meta[name="twitter:description"]', setDescription)
-      .transform(page)
+    const imageUrl = buildCardUrl(origin, lang, id, build.updated_at)
+    const setImage = { element(el: Element) { el.setAttribute('content', imageUrl) } }
+    const rewriter = new HTMLRewriter()
+      .on('meta[property="og:image"]', setImage)
+      .on('meta[name="twitter:image"]', setImage)
+    if (summary) {
+      const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
+      const description = buildPreviewDescription(lang, translation, classNames[build.class_slug]?.[lang] ?? build.class_slug, build.level, summary)
+      const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
+      rewriter
+        .on('meta[name="description"]', setDescription)
+        .on('meta[property="og:description"]', setDescription)
+        .on('meta[name="twitter:description"]', setDescription)
+    }
+    return rewriter.transform(page)
   } catch {
     return page
   }
@@ -293,12 +332,7 @@ async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string
 
   const langPrefix = lang === 'en' ? '' : `/${lang}`
   const canonicalUrl = `${origin}${langPrefix}/build/${id}`
-  // ?v=<updated_at> busts both our own edge cache and link-preview caches
-  // (Discord, WhatsApp, ...) whenever the build changes — those services
-  // cache by exact image URL, so without this a stale image can stick
-  // around well past our own Cache-Control window after an edit.
-  const imageVersion = Date.parse(build.updated_at) || Date.now()
-  const imageUrl = `${origin}/og/${lang}/${id}.png?v=${imageVersion}-${VISUAL_REVISION}`
+  const imageUrl = buildCardUrl(origin, lang, id, build.updated_at)
 
   return rewriteMeta(assetResponse, lang, { title, description, canonicalUrl, imageUrl })
 }
@@ -385,6 +419,13 @@ async function serveItemAsset(key: string, bucket: R2Bucket | undefined): Promis
   return new Response('Not found', { status })
 }
 
+// The edit time a card URL names (?v=<ms>-<revision>), or 0. A made-up
+// version costs one uncached row read at most, never a render: the card's
+// key still comes from the row.
+function requestedVersion(url: URL): number {
+  return Number(/^\d{1,15}/.exec(url.searchParams.get('v') ?? '')?.[0] ?? 0)
+}
+
 async function serveOgImage(request: Request, env: Env, ctx: ExecutionContext | undefined, url: URL, lang: Lang, id: string): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
@@ -396,12 +437,20 @@ async function serveOgImage(request: Request, env: Env, ctx: ExecutionContext | 
   // edge-cached for 60s, so that's the staleness window). The keys come from
   // the build, never from the request: an arbitrary ?query can't force a
   // fresh render, and an edit (new updated_at) naturally gets a new card.
-  const build = await fetchBuildMeta(env, id)
+  let build = await fetchBuildMeta(env, id)
   if (!build) return new Response('Not found', { status: 404 })
+  // Asked for a newer version than the row's minute of edge cache knows (the
+  // owner's warm-up right after an edit, or a page that already saw the edit):
+  // read the row again, uncached, rather than answer with the old card and
+  // leave the new one unrendered (its page would keep the generic text).
+  if (requestedVersion(url) > (Date.parse(build.updated_at) || 0)) {
+    build = await fetchBuildMeta(env, id, { fresh: true })
+    if (!build) return new Response('Not found', { status: 404 })
+  }
 
   return serveCard(
     request, env, ctx,
-    `${url.origin}/og/${lang}/${id}.png?v=${Date.parse(build.updated_at) || 0}-${VISUAL_REVISION}`,
+    buildCardUrl(url.origin, lang, id, build.updated_at),
     buildCardKey(id, lang, build.updated_at),
     BUILD_CARD_CACHE,
     async () => {

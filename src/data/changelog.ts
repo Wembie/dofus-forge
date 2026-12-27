@@ -16,6 +16,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "On a build page you can now delete your own comments; if a comment has replies, you are warned that they go too. A new Compare with my build button opens the planner comparing that build with the one you are working on.",
     "On phones, the item details that open from your equipment slots in the planner now stay inside the screen, including the Dofus row and the sidekick. Item details in the sets catalog, on build pages and in The Forger no longer get cut off on narrow screens either.",
     "The sets page opens and responds faster on phones: it is ready about 3 seconds sooner on a slow phone, and searching for a set is now almost instant instead of taking over 2 seconds.",
+    "When you edit a build and share it right away, the link preview now shows the new numbers and image instead of a generic text. Pages that don't exist now show the \"not found\" message right away in your language, instead of a blank screen for a few seconds.",
   ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",

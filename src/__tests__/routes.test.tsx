@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter, matchRoutes, type RouteObject } from 'react-router'
 import type { RouteConfigEntry } from '@react-router/dev/routes'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import '@/test/i18n.ts'
 
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
@@ -73,6 +75,16 @@ describe('route table', () => {
     '%s is the 404 page, never the planner',
     path => expect(fileFor(path)).toBe(NOT_FOUND),
   )
+
+  // The Worker serves these prerendered files for unknown paths (serveNotFound).
+  it('prerenders the 404 page under every language prefix, outside the sitemap', () => {
+    for (const prefix of ['', '/en', '/es', '/fr', '/pt']) expect(fileFor(`${prefix}/not-found`)).toBe(NOT_FOUND)
+    const config = readFileSync(join(__dirname, '..', '..', 'react-router.config.ts'), 'utf8')
+    expect(config).toMatch(/const NOT_FOUND_PAGE = 'not-found'/)
+    expect(config.slice(config.indexOf('prerender: async')).split('buildEnd')[0]).toContain('NOT_FOUND_PAGE')
+    expect(config.slice(config.indexOf('async function writeSitemap'), config.indexOf('async function writeCosmeticCatalog'))).not.toContain('NOT_FOUND_PAGE')
+    expect(config.slice(config.indexOf('const STATIC_PAGES'), config.indexOf('const NOT_FOUND_PAGE'))).not.toContain("'not-found'")
+  })
 })
 
 describe('NotFoundPage', () => {

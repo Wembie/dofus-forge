@@ -77,9 +77,9 @@ export const publishBuild = guard(async function publishBuild(opts: {
     snapshot:     opts.snapshot,
     fork_of:      opts.forkOf ?? null,
     ...(opts.language !== undefined ? { language: opts.language } : {}),
-  }, row => supabase.from('builds').insert(row).select('id, slug').single())
+  }, row => supabase.from('builds').insert(row).select('id, slug, updated_at').single())
   if (error) return { data: null, error: error.message }
-  return { data: data as { id: string; slug: string | null }, error: null }
+  return { data: data as { id: string; slug: string | null; updated_at?: string }, error: null }
 }, error => ({ data: null, error }))
 
 
@@ -451,14 +451,16 @@ export const updateBuild = guard(async function updateBuild(buildId: string, opt
     visibility:   opts.visibility,
     snapshot:     opts.snapshot,
     ...(opts.language !== undefined ? { language: opts.language } : {}),
-  }, row => supabase.from('builds').update(row).eq('id', buildId).select('id'))
+  }, row => supabase.from('builds').update(row).eq('id', buildId).select('id, updated_at'))
   if (error) return { error: error.message }
   // RLS turns an update of someone else's (or a deleted) build into a silent
   // 0-row success; report it so the caller doesn't claim it saved.
   if (!data || data.length === 0) return { error: 'not_updated' }
   // The replaced version is archived (and old ones pruned) by the
-  // archive_build_version trigger, in the same statement.
-  return { error: null }
+  // archive_build_version trigger, in the same statement. updatedAt names
+  // the new version of the share card (the Worker's ?v=).
+  const updatedAt = (data[0] as { updated_at?: string }).updated_at
+  return updatedAt ? { error: null, updatedAt } : { error: null }
 }, error => ({ error }))
 
 // record_view counts one view per visitor per build per hour; a refresh or
