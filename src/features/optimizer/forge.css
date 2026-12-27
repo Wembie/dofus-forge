@@ -2135,3 +2135,10 @@ button.fg-piece {
     grid-template-columns: 24px minmax(0, 1fr) auto;
   }
 }
+
+/* A long press vetoes a piece on touch screens: no callout or text selection. */
+.fg-piece,
+.fg-worn button {
+  -webkit-touch-callout: none;
+  user-select: none;
+}

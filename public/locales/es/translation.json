@@ -3765,5 +3765,7 @@
   "admin_insights_rating_value_other": "{{value}} ({{n}} votos)",
   "community_rule_public_only": "Solo suman puntos las builds públicas. Las privadas y las no listadas no cuentan, y lo que pasa en una build antes de publicarla tampoco. Publicá tus builds para entrar en la clasificación.",
   "profile_owner_points_hint_one": "Tenés {{count}} build privada o no listada: ocupa un espacio, pero no suma puntos en Comunidad. Hacela pública para que cuente.",
-  "profile_owner_points_hint_other": "Tenés {{count}} builds privadas o no listadas: ocupan espacios, pero no suman puntos en Comunidad. Hacelas públicas para que cuenten."
+  "profile_owner_points_hint_other": "Tenés {{count}} builds privadas o no listadas: ocupan espacios, pero no suman puntos en Comunidad. Hacelas públicas para que cuenten.",
+  "fg_worn_hint_touch": "Tocá: fijar · mantené presionado: vetar",
+  "fg_anvil_picks_hint_touch": "Tocá: fijar · mantené presionado: vetar · la Forjadora reacomoda las piezas"
 }

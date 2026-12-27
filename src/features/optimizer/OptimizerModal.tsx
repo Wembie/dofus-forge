@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
@@ -98,6 +98,7 @@ import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind
 import { useFocusTrap } from "@/ui/useFocusTrap.ts";
 import { useBodyScrollLock } from "@/ui/useBodyScrollLock.ts";
 import { useToastStore } from "@/store/toastStore.ts";
+import { isTouchScreen, pieceGestures } from "@/features/optimizer/pieceGestures.ts";
 import { buildSnapshotFromState } from "@/features/share/codec.ts";
 import { decodeOrder, encodeOrder } from "@/features/optimizer/forgeShare.ts";
 import {
@@ -795,14 +796,11 @@ function Picks({ forge }: { forge: ForgeState }) {
                 aria-pressed={on}
                 aria-label={on ? t("fg_unpin_item", { name: item.name }) : t("fg_pin_item", { name: item.name })}
                 aria-description={off ? t("fg_worn_banned") : undefined}
-                title={`${item.name}\n${t("fg_worn_hint")}`}
-                onClick={() => toggleRequired(item.ankama_id)}
-                // Right click vetoes the piece (or lifts the veto), left click pins it.
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  if (off) release(item.ankama_id);
-                  else ban(item.ankama_id);
-                }}
+                title={`${item.name}\n${t(isTouchScreen() ? "fg_worn_hint_touch" : "fg_worn_hint")}`}
+                {...pieceGestures(
+                  () => toggleRequired(item.ankama_id),
+                  () => (off ? release(item.ankama_id) : ban(item.ankama_id)),
+                )}
               >
                 <ItemArt item={item} size={30} />
                 {on && <Pin size={11} className="fg-pin-mark" />}
@@ -1608,7 +1606,7 @@ function ResultCard({
       <p id={explainId} className="fg-quality-explain" hidden={!explainOpen}>
         {t(qualityExplain)}
       </p>
-      <div className="fg-pieces" {...(actions ? { role: "group", "aria-label": t("fg_worn_hint") } : { "aria-hidden": true })}>
+      <div className="fg-pieces" {...(actions ? { role: "group", "aria-label": t(isTouchScreen() ? "fg_worn_hint_touch" : "fg_worn_hint") } : { "aria-hidden": true })}>
         {pieces.map(({ slot, item }) => {
           const exo = real.exo[slot],
             rune = real.runes[slot],
@@ -1626,12 +1624,10 @@ function ResultCard({
                   "aria-pressed": pinned,
                   "aria-label": pinned ? t("fg_unpin_item", { name: item.name }) : t("fg_pin_item", { name: item.name }),
                   "aria-description": banned ? t("fg_worn_banned") : undefined,
-                  onClick: () => (pinned ? forge.releaseItem(item.ankama_id) : forge.pinItem(item.ankama_id)),
-                  onContextMenu: (e: ReactMouseEvent) => {
-                    e.preventDefault();
-                    if (banned) forge.releaseItem(item.ankama_id);
-                    else forge.banItem(item.ankama_id);
-                  },
+                  ...pieceGestures(
+                    () => (pinned ? forge.releaseItem(item.ankama_id) : forge.pinItem(item.ankama_id)),
+                    () => (banned ? forge.releaseItem(item.ankama_id) : forge.banItem(item.ankama_id)),
+                  ),
                 }
               : {};
           return (
@@ -1881,7 +1877,7 @@ function Forging({ forge }: { forge: ForgeState }) {
           <>
             <h4 className="fg-subtitle">
               {t("optimizer_on_the_anvil")}
-              <small>{t("fg_anvil_picks_hint")}</small>
+              <small>{t(isTouchScreen() ? "fg_anvil_picks_hint_touch" : "fg_anvil_picks_hint")}</small>
             </h4>
             <ResultCard forge={forge} result={best} rank={1} />
           </>
