@@ -665,7 +665,7 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [ ] **Compartir desde el detalle de la build** — botón Compartir: menú nativo del celular (`navigator.share`) o copiar el link con aviso en escritorio. (M195 P1.)
 - [ ] **Página 404 real** — página «no encontrado» traducida con enlaces útiles y respuesta HTTP 404 del Worker; hoy una URL desconocida va a la portada o muestra el planificador (soft 404). (M195 P1.)
 - [ ] **Notas de versión de Discord hacia la web** — el bot enlaza a la sección de novedades de la web (versión exacta) en vez del release de GitHub, también cuando el texto pasa el límite de Discord, y publica las notas para jugadores en español en vez del historial técnico. El repo es público pero no se quiere facilitar que lo encuentren.
-- [ ] **Importar builds de DofusBook** — pegar el link o el export de una build de DofusBook y abrirla en el planificador. Antes de implementar: investigar formato, cómo leerla y si es legal (términos de DofusBook, robots.txt, una build pedida por el jugador frente a scraping masivo; pedir permiso si hace falta). Solo DofusBook por ahora; registrar qué otras herramientas son las más usadas para después.
+- [ ] **Importar builds de DofusBook** — pegar el link o el export de una build de DofusBook y abrirla en el planificador. Antes de implementar: investigar formato, cómo leerla y si es legal (términos de DofusBook, robots.txt, una build pedida por el jugador frente a scraping masivo; pedir permiso si hace falta). Solo DofusBook por ahora; registrar qué otras herramientas son las más usadas para después. La importación debe ser completa (pedido del usuario 2026-12-27): objetos, runas de cada línea, exos, runas de trascendencia, Dracorunas, pasivas, puntos de características y pergaminos, montura y todo lo demás que tenga la build; lo que DofusBook no guarde se avisa al importar.
 - Descartado por ahora (decisión del usuario 2026-12-27): **una página por objeto** (serían demasiadas páginas).
 
 #### 2. Que vuelvan
@@ -687,6 +687,8 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [ ] **Borrar cuenta y descargar mis datos** — la política de privacidad lo promete (M195 P1).
 
 #### 4. Medir
+
+- [ ] **Analítica de builds para admins** (en curso para 0.4.67) — en el panel de admin: total de builds y por visibilidad (públicas, no listadas, privadas), creadores, builds nuevas en 7 y 30 días, por clase, por día y una tabla de creadores con sus conteos y búsqueda. Solo métricas: nunca se muestra el nombre, contenido ni link de una build privada o no listada de otro jugador.
 
 - [ ] **Analítica de visitas sin costo ni cookies** — por ejemplo Cloudflare Web Analytics: de dónde llega la gente y dónde se va, para saber si Comunidad y los eventos traen jugadores.
 
