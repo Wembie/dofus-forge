@@ -3800,5 +3800,16 @@
   "lib_views_count_one": "{{formatted}} vista",
   "lib_views_count_other": "{{formatted}} vistas",
   "lib_comments_count_one": "{{formatted}} comentario",
-  "lib_comments_count_other": "{{formatted}} comentarios"
+  "lib_comments_count_other": "{{formatted}} comentarios",
+  "comment_delete": "Eliminar",
+  "comment_delete_yours": "Eliminar tu comentario",
+  "comment_delete_title": "¿Eliminar tu comentario?",
+  "comment_delete_confirm": "Se borra para todos y no se puede deshacer.",
+  "comment_delete_replies_one": "También se borra la respuesta que tiene.",
+  "comment_delete_replies_other": "También se borran sus {{count}} respuestas.",
+  "comment_deleting": "Eliminando...",
+  "comment_deleted": "Comentario eliminado",
+  "comment_delete_error": "No se pudo eliminar tu comentario. Reintentá en un momento.",
+  "build_compare_mine": "Comparar con mi build",
+  "build_compare_mine_hint": "Abre el taller con tu build actual al lado de esta"
 }

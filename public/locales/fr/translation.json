@@ -3800,5 +3800,16 @@
   "lib_views_count_one": "{{formatted}} vue",
   "lib_views_count_other": "{{formatted}} vues",
   "lib_comments_count_one": "{{formatted}} commentaire",
-  "lib_comments_count_other": "{{formatted}} commentaires"
+  "lib_comments_count_other": "{{formatted}} commentaires",
+  "comment_delete": "Supprimer",
+  "comment_delete_yours": "Supprimer votre commentaire",
+  "comment_delete_title": "Supprimer votre commentaire ?",
+  "comment_delete_confirm": "Il sera retiré pour tout le monde, sans retour possible.",
+  "comment_delete_replies_one": "Sa réponse sera aussi supprimée.",
+  "comment_delete_replies_other": "Ses {{count}} réponses seront aussi supprimées.",
+  "comment_deleting": "Suppression...",
+  "comment_deleted": "Commentaire supprimé",
+  "comment_delete_error": "Impossible de supprimer votre commentaire. Réessayez dans un instant.",
+  "build_compare_mine": "Comparer avec mon build",
+  "build_compare_mine_hint": "Ouvre l’atelier avec votre build actuel à côté de celui-ci"
 }

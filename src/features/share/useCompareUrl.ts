@@ -21,7 +21,7 @@ export function useCompareUrl() {
     if (!pendingRef.current || !equipment?.length || !sets?.length) return
     const snap = decodeBuild(pendingRef.current)
     if (snap) {
-      loadBuild(snap, 'Build B', equipment, sets)
+      loadBuild(snap, snap.n || 'Build B', equipment, sets)
       pendingRef.current = null
     }
   }, [equipment, sets, loadBuild])

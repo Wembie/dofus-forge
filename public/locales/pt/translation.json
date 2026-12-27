@@ -3800,5 +3800,16 @@
   "lib_views_count_one": "{{formatted}} visualização",
   "lib_views_count_other": "{{formatted}} visualizações",
   "lib_comments_count_one": "{{formatted}} comentário",
-  "lib_comments_count_other": "{{formatted}} comentários"
+  "lib_comments_count_other": "{{formatted}} comentários",
+  "comment_delete": "Excluir",
+  "comment_delete_yours": "Excluir seu comentário",
+  "comment_delete_title": "Excluir seu comentário?",
+  "comment_delete_confirm": "Ele some para todos e não dá para desfazer.",
+  "comment_delete_replies_one": "A resposta dele também será excluída.",
+  "comment_delete_replies_other": "As {{count}} respostas dele também serão excluídas.",
+  "comment_deleting": "Excluindo...",
+  "comment_deleted": "Comentário excluído",
+  "comment_delete_error": "Não foi possível excluir seu comentário. Tente de novo daqui a pouco.",
+  "build_compare_mine": "Comparar com meu build",
+  "build_compare_mine_hint": "Abre a oficina com seu build atual ao lado deste"
 }

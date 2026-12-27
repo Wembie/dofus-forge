@@ -621,6 +621,8 @@ export type CommentRow = {
   content:    string
   created_at: string
   user_id:    string
+  /** The comment this one answers; deleting a comment deletes its replies (FK cascade). */
+  parent_id?: string | null
   profiles:   BuildOwner | null
 }
 
@@ -630,7 +632,7 @@ export const fetchComments = guard(async function fetchComments(buildId: string)
     .from('build_comments')
     // Explicit FK name — same PGRST201 ambiguity risk as LIST_COLUMNS above
     // (comment_likes joins build_comments to profiles as a second path).
-    .select('id, content, like_count, created_at, user_id, profiles!build_comments_user_id_fkey(username, display_name, avatar_url, exclusive_avatar_slug)')
+    .select('id, content, like_count, created_at, user_id, parent_id, profiles!build_comments_user_id_fkey(username, display_name, avatar_url, exclusive_avatar_slug)')
     .eq('build_id', buildId)
     .is('deleted_at', null)
     .setHeader(BUILD_LINK_HEADER, buildId)
@@ -656,6 +658,16 @@ export const toggleCommentLike = guard(async function toggleCommentLike(commentI
     ? await supabase.from('comment_likes').delete().eq('comment_id', commentId).eq('user_id', userId)
     : await supabase.from('comment_likes').insert({ comment_id: commentId, user_id: userId })
   return { error: error?.message ?? null }
+}, error => ({ error }))
+
+/** Deletes the user's own comment (RLS "comments write" only matches the
+ * author's rows, so a delete of anyone else's matches nothing). Replies go
+ * with it through the parent_id cascade; the count trigger updates the build. */
+export const deleteComment = guard(async function deleteComment(commentId: string, userId: string) {
+  const supabase = await getSupabase()
+  const { error, count } = await supabase.from('build_comments').delete({ count: 'exact' }).eq('id', commentId).eq('user_id', userId)
+  if (error) return { error: error.message }
+  return { error: count === 0 ? 'not_deleted' : null }
 }, error => ({ error }))
 
 export const postComment = guard(async function postComment(buildId: string, userId: string, content: string) {
