@@ -646,6 +646,19 @@ describe('build preview text from the stored card', () => {
     expect(tags).toEqual({})
   })
 
+  it('reads the bucket while the page file is fetched, not after it', async () => {
+    // head() only answers once the page file was asked for: run one after the other, this never finishes.
+    let assetsAsked!: () => void
+    const asked = new Promise<void>(resolve => { assetsAsked = resolve })
+    const base = siteEnv() as unknown as { ASSETS: { fetch(req: Request): Promise<Response> } }
+    const ASSETS = { fetch: (req: Request) => { assetsAsked(); return base.ASSETS.fetch(req) } }
+    const head = vi.fn(async () => { await asked; return { customMetadata: { summary: JSON.stringify(SUMMARY) } } })
+    const res = await get(`/es/build/${ID}`, { OG_BUCKET: { head }, ASSETS })
+    expect(await res.text()).toBe('<html>prerendered build</html>')
+    expect(head).toHaveBeenCalledTimes(1)
+    expect(tags['meta[property="og:description"]']).toContain('12 PA')
+  })
+
   it('never reads a summary for a private build', async () => {
     buildRow!.visibility = 'private'
     heads.set(KEY('es'), { summary: JSON.stringify(SUMMARY) })

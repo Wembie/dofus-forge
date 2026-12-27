@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useLayoutEffect } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Link, Outlet, createRoutesStub, useLocation } from 'react-router'
 import '@/test/i18n.ts'
@@ -71,7 +72,7 @@ describe('Explore keeps your place', () => {
 
   it('caps how many pages a link can ask for and ignores junk', async () => {
     renderExplore('/explore?page=999')
-    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenCalledWith(expect.objectContaining({ page: 0, pageSize: 240 })))
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenCalledWith(expect.objectContaining({ page: 0, pageSize: 120 })))
     cleanup()
     api.fetchPublicBuilds.mockClear()
     renderExplore('/explore?page=abc')
@@ -111,6 +112,43 @@ describe('Explore keeps your place', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'go' }))
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
     expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ top: 1800 }))
+  })
+})
+
+describe('Explore remembers the place it was left at', () => {
+  it('keeps the saved offset when the next page resets the scroll to the top', async () => {
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(0); return 1 })
+    // Stands in for ScrollRestoration: the build page scrolls to the top in its commit.
+    function BuildPage() {
+      useLayoutEffect(() => {
+        Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+        window.dispatchEvent(new Event('scroll'))
+      }, [])
+      return <p>build page</p>
+    }
+    function ExploreWithCardLink() {
+      return <><ExplorePage /><Link to="/build/b1">open build</Link></>
+    }
+    const Stub = createRoutesStub([{
+      Component: Probe,
+      children: [
+        { path: '/explore', Component: ExploreWithCardLink, HydrateFallback: () => null, loader: () => null },
+        { path: '/build/:id', Component: BuildPage },
+      ],
+    }])
+    try {
+      render(<Stub initialEntries={['/explore']} />)
+      await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+      Object.defineProperty(window, 'scrollY', { value: 2500, configurable: true })
+      window.dispatchEvent(new Event('scroll'))
+      expect(JSON.parse(sessionStorage.getItem('df:explore-scroll') ?? '{}').y).toBe(2500)
+      fireEvent.click(screen.getByRole('link', { name: 'open build' }))
+      await screen.findByText('build page')
+      expect(JSON.parse(sessionStorage.getItem('df:explore-scroll') ?? '{}').y).toBe(2500)
+    } finally {
+      raf.mockRestore()
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+    }
   })
 })
 

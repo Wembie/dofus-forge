@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useLoaderData, useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight, ChevronDown, Compass, Search, SlidersHorizontal, Users, X } from 'lucide-react'
@@ -65,9 +65,9 @@ const FILTER_PARAMS: [keyof Filters, string][] = [
   ['search', 'q'], ['classId', 'class'], ['tag', 'tag'], ['sort', 'sort'], ['minLevel', 'level_min'], ['maxLevel', 'level_max'], ['buildLang', 'build_lang'],
 ]
 const PAGE_SIZE = 24
-// Coming back to a deep "Load more" refetches it in one request; past this
-// many pages the list restarts shorter instead of asking for hundreds of rows.
-const MAX_RESTORED_PAGES = 10
+// Coming back to a deep "Load more" refetches it in one request. Capped at 120
+// builds: each card carries about 23 images, too heavy for phones beyond that.
+const MAX_RESTORED_PAGES = 5
 
 /** `?page=` counts the pages on screen (1 = the first); returns the last page index, 0-based. */
 function pageFromParam(value: string | null): number {
@@ -225,7 +225,11 @@ export function ExplorePage() {
   }
   const searchKeyRef = useRef(searchKey)
   searchKeyRef.current = searchKey
-  useEffect(() => {
+  // A layout effect so it detaches inside the commit that leaves Explore:
+  // ScrollRestoration resets the next page to the top in that same commit, and
+  // a passive cleanup ran too late, after the scroll event had saved y = 0
+  // over the reader's place.
+  useLayoutEffect(() => {
     if (!hydrated) return
     let frame = 0
     const onScroll = () => {
