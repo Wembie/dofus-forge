@@ -43,6 +43,8 @@ import type { Characteristic } from '@/engine/types.ts'
 const SpellsPanel     = lazy(() => import('@/features/spells/SpellsPanel.tsx').then(m => ({ default: m.SpellsPanel })))
 const PvpArena        = lazy(() => import('@/features/pvp/PvpArena.tsx').then(m => ({ default: m.PvpArena })))
 const ComparePanel    = lazy(() => import('@/features/compare/ComparePanel.tsx').then(m => ({ default: m.ComparePanel })))
+/** Opens What's New at one version, e.g. /es/?novedades=0.4.66 (the Discord release post). */
+const CHANGELOG_PARAM = 'novedades'
 const ChangelogModal  = lazy(() => import('@/features/changelog/ChangelogModal.tsx').then(m => ({ default: m.ChangelogModal })))
 const OptimizerModal  = lazy(() => import('@/features/optimizer/OptimizerModal.tsx').then(m => ({ default: m.OptimizerModal })))
 const SetsCatalog     = lazy(() => import('@/features/equipment/SetsCatalog.tsx').then(m => ({ default: m.SetsCatalog })))
@@ -122,6 +124,17 @@ function BuilderContent() {
   const undo      = useHistoryStore(s => s.undo)
   const redo      = useHistoryStore(s => s.redo)
   const [showChangelog,  setShowChangelog]  = useState(false)
+  const [changelogFocus, setChangelogFocus] = useState<string | undefined>()
+  // ?novedades=<version> opens What's New at that version, once, read after
+  // mount like ?forge below. An unknown version just opens it at the top.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has(CHANGELOG_PARAM)) return
+    setChangelogFocus(url.searchParams.get(CHANGELOG_PARAM) || undefined)
+    setShowChangelog(true)
+    url.searchParams.delete(CHANGELOG_PARAM)
+    window.history.replaceState(window.history.state, '', url)
+  }, [])
   const [showOptimizer,  setShowOptimizer]  = useState(false)
   const [sharedOrder,    setSharedOrder]    = useState<string | null>(null)
   // ?forge=1 (the guide's "Open The Forger") opens it on arrival, once: a
@@ -355,7 +368,7 @@ function BuilderContent() {
       {/* Changelog modal */}
       {showChangelog && (
         <Suspense fallback={null}>
-          <ChangelogModal onClose={() => setShowChangelog(false)} />
+          <ChangelogModal focusVersion={changelogFocus} onClose={() => { setShowChangelog(false); setChangelogFocus(undefined) }} />
         </Suspense>
       )}
 

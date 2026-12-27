@@ -82,36 +82,37 @@ jobs:
           TAG: ${{ steps.ver.outputs.tag }}
         run: gh release create "$TAG" --target "$GITHUB_SHA" --title "Dofus Forge $TAG" --notes-file release_notes.txt
 
+      # Node 24 runs the payload script's TypeScript as is (type stripping),
+      # with no dependency install.
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        if: steps.tag_check.outputs.exists == 'false'
+        with:
+          node-version: 24
+
       # Discord's own GitHub webhook integration (the one using the /github
       # URL suffix) only shows a bare one-line "new release published"
       # message for release events — no changelog content, regardless of
       # what's in the release body above. Posting our own embed instead
       # gives full control over what shows up.
+      # The embed carries the player-facing Spanish What's New notes
+      # (public/changelog/es.json, English src/data/changelog.ts as fallback),
+      # not release_notes.txt, which is the developer history with file and
+      # function names. Its links open the notes on the site
+      # (dofusforge.com/es/?novedades=<version>), never the GitHub release:
+      # the community is sent to the product, not to the repository.
+      # The script builds payload.json with JSON.stringify, so note text is
+      # never spliced into this shell script, and it keeps the description
+      # under Discord's 4096-char cap by cutting on a line boundary before
+      # the site link.
       - name: Post release notes to Discord
         if: steps.tag_check.outputs.exists == 'false'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          RELEASE_TITLE: "🔨 Dofus Forge ${{ steps.ver.outputs.tag }}"
-          RELEASE_URL: "https://github.com/${{ github.repository }}/releases/tag/${{ steps.ver.outputs.tag }}"
+          RELEASE_VERSION: ${{ steps.ver.outputs.num }}
         run: |
           if [ -z "$DISCORD_WEBHOOK_URL" ]; then
             echo "No DISCORD_WEBHOOK_URL secret set — skipping Discord notification."
             exit 0
           fi
-          # release_notes.txt (from the previous step) is read via --rawfile,
-          # never interpolated into this script as text — the changelog body
-          # is arbitrary markdown and can contain backticks, quotes, etc.;
-          # splicing it into a shell string via a workflow template expression
-          # let bash interpret those as command substitution and broke the
-          # whole script (e.g. a backtick-wrapped path ran as a command).
-          # Discord embed descriptions cap at 4096 chars; the changelog section
-          # for a version with several merged entries can exceed that (e.g.
-          # 0.4.39 at 4927 chars caused a 400 here). Truncate with a link back
-          # to the full notes instead of failing the whole release job.
-          jq -n \
-            --arg title "$RELEASE_TITLE" \
-            --rawfile desc release_notes.txt \
-            --arg url "$RELEASE_URL" \
-            '{embeds: [{title: $title, description: (if ($desc | length) > 4000 then ($desc[0:4000] + "…\n\n[Ver notas completas](" + $url + ")") else $desc end), url: $url, color: 13148498}]}' \
-            > payload.json
+          node scripts/discord-release-payload.ts payload.json
           curl -sf -H "Content-Type: application/json" -d @payload.json "$DISCORD_WEBHOOK_URL"

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@/ui'
 import { CHANGELOG, DOFUS_GAME_VERSION } from '@/data/changelog.ts'
@@ -8,10 +8,22 @@ import './changelog.css'
 const FIRST = 12
 const MORE = 24
 
-/** What's new: the game data version, then every release, newest first. */
-export function ChangelogModal({ onClose }: { onClose: () => void }) {
+/**
+ * What's new: the game data version, then every release, newest first.
+ * focusVersion (a link such as /es/?novedades=0.4.66) opens it scrolled to
+ * that release, highlighted; a version not in the list is ignored.
+ */
+export function ChangelogModal({ onClose, focusVersion }: { onClose: () => void; focusVersion?: string }) {
   const { t, i18n } = useTranslation()
-  const [shown, setShown] = useState(FIRST)
+  const focusIndex = focusVersion ? CHANGELOG.findIndex(entry => entry.version === focusVersion) : -1
+  const [shown, setShown] = useState(() => Math.max(FIRST, focusIndex + 1))
+  const focusRef = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (focusIndex < 0) return
+    // After the modal's own focus handling, which runs in the same commit.
+    const frame = requestAnimationFrame(() => focusRef.current?.scrollIntoView?.({ block: 'start' }))
+    return () => cancelAnimationFrame(frame)
+  }, [focusIndex])
   const lang = changelogLang(i18n.language)
   const [translations, setTranslations] = useState<{ lang: string; data: ChangelogTranslations | null } | null>(null)
   useEffect(() => {
@@ -34,7 +46,7 @@ export function ChangelogModal({ onClose }: { onClose: () => void }) {
           {CHANGELOG.slice(0, shown).map((entry, i) => {
             const text = localizeEntry(entry, current)
             return (
-            <li key={entry.version}>
+            <li key={entry.version} ref={i === focusIndex ? focusRef : undefined} className={i === focusIndex ? 'notes-focus' : undefined} aria-current={i === focusIndex ? 'true' : undefined}>
               <div>
                 <strong>{entry.version}</strong>
                 <time dateTime={entry.date}>{day.format(new Date(`${entry.date}T00:00:00Z`))}</time>
