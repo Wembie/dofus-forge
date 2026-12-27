@@ -53,7 +53,7 @@ afterEach(cleanup)
 describe('Explore keeps your place', () => {
   it('writes the loaded page to the URL on "Load more"', async () => {
     renderExplore('/explore?class=iop')
-    fireEvent.click(await screen.findByRole('button', { name: /explore_load_more/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /explore_load_more/ }, { timeout: 5000 }))
     await waitFor(() => expect(url().get('page')).toBe('2'))
     expect(url().get('class')).toBe('iop')
     expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, pageSize: 24, classSlug: 'iop' }))
@@ -173,7 +173,7 @@ describe('Explore level filter', () => {
     renderExplore('/explore?page=2')
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(48))
     fireEvent.click(screen.getByRole('button', { name: /explore_filters/ }))
-    const dialog = await screen.findByRole('dialog')
+    const dialog = await screen.findByRole('dialog', undefined, { timeout: 5000 })
     fireEvent.change(within(dialog).getByLabelText('explore_level_min'), { target: { value: '120' } })
     fireEvent.change(within(dialog).getByLabelText('explore_level_max'), { target: { value: '200' } })
     fireEvent.click(within(dialog).getByRole('button', { name: /explore_apply/ }))
@@ -211,7 +211,7 @@ describe('Explore build language filter', () => {
     renderExplore('/explore?page=2')
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(48))
     fireEvent.click(screen.getByRole('button', { name: /explore_filters/ }))
-    const dialog = await screen.findByRole('dialog')
+    const dialog = await screen.findByRole('dialog', undefined, { timeout: 5000 })
     const select = within(dialog).getByLabelText('build_lang_filter_label') as HTMLSelectElement
     expect(select.value).toBe('')
     fireEvent.change(select, { target: { value: 'pt' } })

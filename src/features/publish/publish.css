@@ -332,11 +332,10 @@
   cursor: default;
 }
 
-/* The form scrolls inside the window so its footer can stick to the bottom. */
+/* The window body scrolls, so the footer sticks to its bottom. The form must
+   not be a scroll container itself: sticky would bind to it and never stick. */
 .publish-dialog form {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  overflow: visible;
 }
 .publish-actions > div {
   display: flex;

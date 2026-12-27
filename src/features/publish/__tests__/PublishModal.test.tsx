@@ -274,3 +274,18 @@ describe('PublishModal build slots', () => {
     expect(copyRadio().disabled).toBe(false)
   })
 })
+
+describe('PublishModal sticky footer', () => {
+  // The window body is the scroll container. If the form scrolls too, the
+  // sticky footer binds to the form and ends up below the fold, hiding the
+  // slot line and the buttons until you scroll to the end.
+  it('keeps the form from becoming its own scroll container', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const css = readFileSync(join(__dirname, '..', 'publish.css'), 'utf8')
+    const formRules = [...css.matchAll(/\.publish-dialog form\s*\{([^}]*)\}/g)].map(m => m[1])
+    expect(formRules.length).toBeGreaterThan(0)
+    for (const rule of formRules) expect(rule).not.toMatch(/overflow(-y)?:\s*(auto|scroll|hidden)/)
+    expect(css).toMatch(/\.publish-actions\s*\{[^}]*position:\s*sticky/)
+  })
+})
