@@ -31,8 +31,13 @@ const CLIENT = 'dist/client'
 // official overview, the element-by-level table, the spell pairs, author
 // notes and an FAQ, ~4.6 kB for the page chunk) at 181.8 kB actual — raised
 // with the same headroom.
+//
+// / re-measured 2026-12-27 (0.4.67: the route manifest gained a not-found
+// route per language tree, the browser-language suggestion's boot check and
+// store load on every page, and the share icon became a shared chunk) at
+// 215.0 kB actual — raised with the same headroom.
 const BUDGETS = {
-  '/':                 { js: 214, css: 16 },
+  '/':                 { js: 217, css: 16 },
   '/explore':          { js: 190, css: 17 },
   '/about':            { js: 180, css: 16 },
   '/classes/iop':      { js: 185, css: 19 },
