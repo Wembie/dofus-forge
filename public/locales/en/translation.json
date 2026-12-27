@@ -3767,5 +3767,22 @@
   "profile_owner_points_hint_one": "You have {{count}} private or unlisted build: it uses a slot but earns no points in Community. Make it public so it counts.",
   "profile_owner_points_hint_other": "You have {{count}} private or unlisted builds: they use slots but earn no points in Community. Make them public so they count.",
   "fg_worn_hint_touch": "Tap: pin · long press: veto",
-  "fg_anvil_picks_hint_touch": "Tap: pin · long press: veto · the Forger rearranges the pieces"
+  "fg_anvil_picks_hint_touch": "Tap: pin · long press: veto · the Forger rearranges the pieces",
+  "build_lang_label": "Build language",
+  "build_lang_hint": "It starts with the language you use the site in. It helps other players find builds in their language.",
+  "build_lang_name_es": "Español",
+  "build_lang_name_en": "English",
+  "build_lang_name_fr": "Français",
+  "build_lang_name_pt": "Português",
+  "build_lang_badge_es": "Build in Spanish",
+  "build_lang_badge_en": "Build in English",
+  "build_lang_badge_fr": "Build in French",
+  "build_lang_badge_pt": "Build in Portuguese",
+  "build_lang_filter_label": "Build language",
+  "build_lang_any": "Any language",
+  "build_lang_remove": "Remove the language filter",
+  "publish_quota_left_one": "{{used}}/{{limit}} builds used · {{left}} left",
+  "publish_quota_left_other": "{{used}}/{{limit}} builds used · {{left}} left",
+  "publish_quota_full": "{{used}}/{{limit}} builds used: no slots left for a new build.",
+  "publish_quota_copy": "this copy uses 1 slot"
 }

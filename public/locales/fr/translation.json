@@ -3767,5 +3767,22 @@
   "profile_owner_points_hint_one": "Vous avez {{count}} build privée ou non répertoriée : elle occupe un emplacement mais ne rapporte aucun point dans Communauté. Rendez-la publique pour qu'elle compte.",
   "profile_owner_points_hint_other": "Vous avez {{count}} builds privées ou non répertoriées : elles occupent des emplacements mais ne rapportent aucun point dans Communauté. Rendez-les publiques pour qu'elles comptent.",
   "fg_worn_hint_touch": "Touchez : fixer · appui long : exclure",
-  "fg_anvil_picks_hint_touch": "Touchez : fixer · appui long : interdire · la Forgeuse réarrange les pièces"
+  "fg_anvil_picks_hint_touch": "Touchez : fixer · appui long : interdire · la Forgeuse réarrange les pièces",
+  "build_lang_label": "Langue du build",
+  "build_lang_hint": "Il reprend la langue dans laquelle vous utilisez le site. Cela aide les autres joueurs à trouver des builds dans leur langue.",
+  "build_lang_name_es": "Español",
+  "build_lang_name_en": "English",
+  "build_lang_name_fr": "Français",
+  "build_lang_name_pt": "Português",
+  "build_lang_badge_es": "Build en espagnol",
+  "build_lang_badge_en": "Build en anglais",
+  "build_lang_badge_fr": "Build en français",
+  "build_lang_badge_pt": "Build en portugais",
+  "build_lang_filter_label": "Langue du build",
+  "build_lang_any": "Toutes les langues",
+  "build_lang_remove": "Retirer le filtre de langue",
+  "publish_quota_left_one": "{{used}}/{{limit}} builds utilisés · il vous reste {{left}} place",
+  "publish_quota_left_other": "{{used}}/{{limit}} builds utilisés · il vous reste {{left}} places",
+  "publish_quota_full": "{{used}}/{{limit}} builds utilisés : plus aucune place pour un nouveau build.",
+  "publish_quota_copy": "cette copie utilise 1 place"
 }

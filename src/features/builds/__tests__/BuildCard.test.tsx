@@ -71,3 +71,16 @@ describe('BuildCard reading order', () => {
     expect(screen.getAllByRole('link').filter(a => a.getAttribute('href')?.endsWith('/build/b1'))).toHaveLength(1)
   })
 })
+
+describe('BuildCard language badge', () => {
+  it('shows the build language with a spoken label', () => {
+    const { container } = render(<MemoryRouter><BuildCard build={{ ...build(), language: 'pt' }} /></MemoryRouter>)
+    expect(container.querySelector('.build-language')?.textContent).toBe('PTbuild_lang_badge_pt')
+    expect(screen.getByText('build_lang_badge_pt').className).toBe('sr-only')
+  })
+
+  it('shows no badge when the language is unknown', () => {
+    const { container } = render(<MemoryRouter><BuildCard build={{ ...build(), language: null }} /></MemoryRouter>)
+    expect(container.querySelector('.build-language')).toBeNull()
+  })
+})

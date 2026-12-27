@@ -7,7 +7,7 @@ import type { BuildRow } from '@/features/builds/api.ts'
 import { rememberExploreScroll } from '@/features/builds/exploreReturn.ts'
 
 const api = vi.hoisted(() => ({ fetchPublicBuilds: vi.fn(), fetchCommunityStats: vi.fn(), fetchTags: vi.fn() }))
-vi.mock('@/features/builds/api.ts', async original => ({ ...await original<typeof import('@/features/builds/api.ts')>(), ...api }))
+vi.mock('@/features/builds/publicBuilds.ts', async original => ({ ...await original<typeof import('@/features/builds/publicBuilds.ts')>(), ...api }))
 vi.mock('@/features/builds/BuildCard.tsx', () => ({ BuildCard: ({ build }: { build: BuildRow }) => <article>{build.name}</article> }))
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
@@ -151,6 +151,45 @@ describe('Explore level filter', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'explore_level_remove' }))
     await waitFor(() => expect(url().get('level_max')).toBeNull())
     await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ maxLevel: null })))
+  })
+})
+
+describe('Explore build language filter', () => {
+  it('reads build_lang from the URL, sends it to the query and counts it as a filter', async () => {
+    renderExplore('/explore?build_lang=fr')
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenCalledWith(expect.objectContaining({ language: 'fr' })))
+    const active = screen.getByRole('group', { name: 'explore_active' })
+    expect(within(active).getByRole('button', { name: 'build_lang_remove' }).textContent).toContain('build_lang_name_fr')
+    expect(screen.getByRole('button', { name: /explore_filters/ }).textContent).toContain('1')
+  })
+
+  it('ignores a language the site does not have', async () => {
+    renderExplore('/explore?build_lang=de')
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenCalledWith(expect.objectContaining({ language: null })))
+    expect(screen.queryByRole('button', { name: 'build_lang_remove' })).toBeNull()
+  })
+
+  it('applies a language from the filters dialog and resets the page', async () => {
+    renderExplore('/explore?page=2')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(48))
+    fireEvent.click(screen.getByRole('button', { name: /explore_filters/ }))
+    const dialog = await screen.findByRole('dialog')
+    const select = within(dialog).getByLabelText('build_lang_filter_label') as HTMLSelectElement
+    expect(select.value).toBe('')
+    fireEvent.change(select, { target: { value: 'pt' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /explore_apply/ }))
+    await waitFor(() => expect(url().get('build_lang')).toBe('pt'))
+    expect(url().get('lang')).toBeNull()
+    expect(url().get('page')).toBeNull()
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'pt', page: 0 })))
+  })
+
+  it('removes the language from its chip', async () => {
+    renderExplore('/explore?build_lang=es&class=iop')
+    fireEvent.click(await screen.findByRole('button', { name: 'build_lang_remove' }))
+    await waitFor(() => expect(url().get('build_lang')).toBeNull())
+    expect(url().get('class')).toBe('iop')
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ language: null })))
   })
 })
 

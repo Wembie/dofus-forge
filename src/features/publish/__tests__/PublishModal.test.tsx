@@ -13,6 +13,9 @@ const api = vi.hoisted(() => ({
   fetchTags:         vi.fn(async () => []),
 }))
 vi.mock('@/features/builds/api.ts', async importOriginal => ({ ...(await importOriginal<object>()), ...api }))
+vi.mock('@/features/builds/publicBuilds.ts', async importOriginal => ({ ...(await importOriginal<object>()), fetchTags: api.fetchTags }))
+const quotaApi = vi.hoisted(() => ({ fetchMyBuildQuota: vi.fn() }))
+vi.mock('@/features/profile/buildQuota.ts', async importOriginal => ({ ...(await importOriginal<object>()), ...quotaApi }))
 
 import { PublishModal } from '../PublishModal.tsx'
 import { useBuildStore } from '@/store/buildStore.ts'
@@ -29,6 +32,8 @@ function renderModal() {
 
 beforeEach(() => {
   Object.values(api).forEach(fn => fn.mockClear())
+  quotaApi.fetchMyBuildQuota.mockReset()
+  quotaApi.fetchMyBuildQuota.mockResolvedValue(null)
   useAuthStore.setState({ session: { user: { id: ME } } as never, loading: false })
   useBuildStore.getState().reset()
   useBuildStore.getState().setClass('iop')
@@ -150,5 +155,122 @@ describe('PublishModal (new build)', () => {
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(screen.getByText('publish_limit_reached')).toBeTruthy()
     expect(screen.getByRole('button', { name: /publish_go_library/ })).toBeTruthy()
+  })
+})
+
+describe('PublishModal build language', () => {
+  const select = () => screen.getByLabelText('build_lang_label') as HTMLSelectElement
+  beforeEach(() => {
+    api.publishBuild.mockReset()
+    api.publishBuild.mockResolvedValue({ data: { id: 'b2', slug: null }, error: null } as never)
+    vi.stubGlobal('fetch', vi.fn(async () => new Response()))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('starts a new build in the site language and sends the one picked', async () => {
+    useBuildStore.getState().setLinkedBuildId(null)
+    renderModal()
+    expect(select().value).toBe('es')
+    expect([...select().options].map(o => o.value)).toEqual(['es', 'en', 'fr', 'pt'])
+    fireEvent.change(select(), { target: { value: 'fr' } })
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit' }))
+    await waitFor(() => expect(api.publishBuild).toHaveBeenCalledWith(expect.objectContaining({ language: 'fr' })))
+  })
+
+  it('keeps the stored language on Update and uses the site language for a copy', async () => {
+    api.fetchBuildById.mockResolvedValue({ data: row(ME, { language: 'pt' }), error: null })
+    renderModal()
+    await waitFor(() => expect(select().value).toBe('pt'))
+    fireEvent.click(screen.getByRole('radio', { name: /growth_publish_save_copy/ }))
+    expect(select().value).toBe('es')
+    fireEvent.click(screen.getByRole('radio', { name: /growth_publish_save_update/ }))
+    expect(select().value).toBe('pt')
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit_update' }))
+    await waitFor(() => expect(api.updateBuild).toHaveBeenCalledWith('b1', expect.objectContaining({ language: 'pt' })))
+  })
+
+  it('offers the site language when an older build has none', async () => {
+    api.fetchBuildById.mockResolvedValue({ data: row(ME, { language: null }), error: null })
+    renderModal()
+    await waitFor(() => expect((screen.getByRole('button', { name: 'publish_submit_update' }) as HTMLButtonElement).disabled).toBe(false))
+    expect(select().value).toBe('es')
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit_update' }))
+    await waitFor(() => expect(api.updateBuild).toHaveBeenCalledWith('b1', expect.objectContaining({ language: 'es' })))
+  })
+})
+
+describe('PublishModal build slots', () => {
+  const quota = (used: number, limit: number | null) => ({ used, limit, base_limit: limit, active_streak: 0, streak_bonus: 0 })
+  beforeEach(() => {
+    api.fetchBuildById.mockResolvedValue({ data: row(ME), error: null })
+    vi.stubGlobal('fetch', vi.fn(async () => new Response()))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+  const copyRadio = () => screen.getByRole('radio', { name: /growth_publish_save_copy/ }) as HTMLInputElement
+  const line = () => screen.getByTestId('publish-quota')
+  const editReady = () => waitFor(() => expect((screen.getByRole('button', { name: 'publish_submit_update' }) as HTMLButtonElement).disabled).toBe(false))
+
+  it('keeps the line in the footer, empty while loading', () => {
+    quotaApi.fetchMyBuildQuota.mockReturnValue(new Promise(() => {}))
+    renderModal()
+    expect(line().closest('.publish-actions')).toBeTruthy()
+    expect(line().textContent).toBe('')
+  })
+
+  it('shows the slots used and left next to Update, and what a copy costs', async () => {
+    quotaApi.fetchMyBuildQuota.mockResolvedValue(quota(18, 50))
+    renderModal()
+    await waitFor(() => expect(line().textContent).toBe('publish_quota_left'))
+    expect(quotaApi.fetchMyBuildQuota).toHaveBeenCalledTimes(1)
+    await editReady()
+    fireEvent.click(copyRadio())
+    expect(line().textContent).toBe('publish_quota_left · publish_quota_copy')
+    expect(copyRadio().disabled).toBe(false)
+  })
+
+  it('shows the same line when publishing a new build', async () => {
+    useBuildStore.getState().setLinkedBuildId(null)
+    quotaApi.fetchMyBuildQuota.mockResolvedValue(quota(3, 56))
+    renderModal()
+    await waitFor(() => expect(line().textContent).toBe('publish_quota_left'))
+    expect((screen.getByRole('button', { name: 'publish_submit' }) as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('blocks a copy when no slot is left, says why and links to more slots and the library', async () => {
+    quotaApi.fetchMyBuildQuota.mockResolvedValue(quota(50, 50))
+    renderModal()
+    await waitFor(() => expect(copyRadio().disabled).toBe(true))
+    expect(copyRadio().getAttribute('aria-describedby')).toBe(line().id)
+    expect(line().textContent).toContain('publish_quota_full')
+    expect(screen.getByRole('link', { name: 'streaks_guide_slots_link' }).getAttribute('href')).toBe('/es/streaks#slots')
+    expect(screen.getByRole('link', { name: 'publish_go_library' }).getAttribute('href')).toBe('/es/my-builds')
+    await editReady()
+  })
+
+  it('disables Publish on a new build when no slot is left, with the reason attached', async () => {
+    useBuildStore.getState().setLinkedBuildId(null)
+    quotaApi.fetchMyBuildQuota.mockResolvedValue(quota(52, 52))
+    renderModal()
+    const submit = screen.getByRole('button', { name: 'publish_submit' }) as HTMLButtonElement
+    await waitFor(() => expect(submit.disabled).toBe(true))
+    expect(submit.getAttribute('aria-describedby')).toBe(line().id)
+    expect(line().textContent).toContain('publish_quota_full')
+  })
+
+  it('shows nothing for unlimited accounts', async () => {
+    quotaApi.fetchMyBuildQuota.mockResolvedValue(quota(400, null))
+    renderModal()
+    await waitFor(() => expect(quotaApi.fetchMyBuildQuota).toHaveBeenCalled())
+    await editReady()
+    expect(line().textContent).toBe('')
+    expect(copyRadio().disabled).toBe(false)
+  })
+
+  it('stays empty when the slots cannot be read', async () => {
+    quotaApi.fetchMyBuildQuota.mockResolvedValue(null)
+    renderModal()
+    await editReady()
+    expect(line().textContent).toBe('')
+    expect(copyRadio().disabled).toBe(false)
   })
 })

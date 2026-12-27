@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchTags, type Tag } from './api.ts'
+import { fetchTags, type Tag } from './publicBuilds.ts'
 
 const ELEMENT_COLOR: Record<string, string> = {
   air: 'var(--air)', fire: 'var(--fire)', earth: 'var(--earth)', water: 'var(--water)', neutral: 'var(--neutral)', omni: 'var(--gold)',

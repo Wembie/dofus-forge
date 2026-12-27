@@ -31,6 +31,7 @@ import { track } from '@/lib/analytics.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
 import { BuildGameVersion } from '@/features/builds/BuildGameVersion.tsx'
+import { BuildLanguageBadge } from '@/features/builds/BuildLanguageBadge.tsx'
 import { ExploreReturnLink } from '@/features/builds/ExploreReturnLink.tsx'
 import { CHARACTERISTICS, type DofusClass, type AllocatedCharacteristics, type ScrolledCharacteristics } from '@/engine/types.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
@@ -622,6 +623,7 @@ export function BuildDetailPage() {
               <p className="detail-kicker">
                 {resolvedClassLabel}
                 <span>{t('level_short', { level: build.level })}</span>
+                <BuildLanguageBadge language={build.language} />
                 {build.is_featured && (
                   <span className="detail-featured"><Award size={14} aria-hidden="true" />{t('build_featured')}</span>
                 )}

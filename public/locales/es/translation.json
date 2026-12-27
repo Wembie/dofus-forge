@@ -3767,5 +3767,22 @@
   "profile_owner_points_hint_one": "Tenés {{count}} build privada o no listada: ocupa un espacio, pero no suma puntos en Comunidad. Hacela pública para que cuente.",
   "profile_owner_points_hint_other": "Tenés {{count}} builds privadas o no listadas: ocupan espacios, pero no suman puntos en Comunidad. Hacelas públicas para que cuenten.",
   "fg_worn_hint_touch": "Tocá: fijar · mantené presionado: vetar",
-  "fg_anvil_picks_hint_touch": "Tocá: fijar · mantené presionado: vetar · la Forjadora reacomoda las piezas"
+  "fg_anvil_picks_hint_touch": "Tocá: fijar · mantené presionado: vetar · la Forjadora reacomoda las piezas",
+  "build_lang_label": "Idioma de la build",
+  "build_lang_hint": "Viene marcado con el idioma en que usás el sitio. Ayuda a que otros jugadores encuentren builds en su idioma.",
+  "build_lang_name_es": "Español",
+  "build_lang_name_en": "English",
+  "build_lang_name_fr": "Français",
+  "build_lang_name_pt": "Português",
+  "build_lang_badge_es": "Build en español",
+  "build_lang_badge_en": "Build en inglés",
+  "build_lang_badge_fr": "Build en francés",
+  "build_lang_badge_pt": "Build en portugués",
+  "build_lang_filter_label": "Idioma de la build",
+  "build_lang_any": "Cualquier idioma",
+  "build_lang_remove": "Quitar el filtro de idioma",
+  "publish_quota_left_one": "{{used}}/{{limit}} builds usadas · te queda {{left}}",
+  "publish_quota_left_other": "{{used}}/{{limit}} builds usadas · te quedan {{left}}",
+  "publish_quota_full": "{{used}}/{{limit}} builds usadas: no te quedan plazas para una build nueva.",
+  "publish_quota_copy": "esta copia usa 1 plaza"
 }

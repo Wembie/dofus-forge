@@ -10,7 +10,7 @@ import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { BuildEquipmentPreview } from './BuildEquipmentPreview.tsx'
 import { BuildActivity } from './BuildActivity.tsx'
 import { snapshotStats } from './snapshotStats.ts'
-import { buildTags, MAX_BUILD_TAGS, type BuildRow } from './api.ts'
+import { buildTags, MAX_BUILD_TAGS, type BuildRow } from './publicBuilds.ts'
 import './buildCard.css'
 
 const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
@@ -57,6 +57,13 @@ export function BuildCard({ build, onTag, activeTag }: { build: BuildRow; onTag?
           <span className="build-card-head">
             <span>{classLabel}</span>
             <span className="build-level">{t('level_short', { level: build.level })}</span>
+            {/* Inline rather than BuildLanguageBadge: a shared module would be one more chunk on Explore's startup path. */}
+            {build.language && (
+              <span className="build-language" title={t(`build_lang_badge_${build.language}`)}>
+                <span aria-hidden="true">{build.language.toUpperCase()}</span>
+                <span className="sr-only">{t(`build_lang_badge_${build.language}`)}</span>
+              </span>
+            )}
           </span>
         </span>
         {build.is_featured && (

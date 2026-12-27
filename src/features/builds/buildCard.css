@@ -349,3 +349,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.build-language {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+  font: 500 10px/1.4 "IBM Plex Mono";
+  letter-spacing: 0.04em;
+}

@@ -1375,3 +1375,14 @@ span.detail-tile[tabindex]:focus-visible {
 .detail-passives-panel {
   margin-bottom: 40px;
 }
+/* Same rule as in buildCard.css: importing that file here would add a chunk to Explore's startup. */
+.build-language {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+  font: 500 10px/1.4 "IBM Plex Mono";
+  letter-spacing: 0.04em;
+}

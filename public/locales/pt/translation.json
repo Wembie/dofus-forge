@@ -3767,5 +3767,22 @@
   "profile_owner_points_hint_one": "Você tem {{count}} build privada ou não listada: ela ocupa um espaço, mas não soma pontos na Comunidade. Deixe-a pública para que conte.",
   "profile_owner_points_hint_other": "Você tem {{count}} builds privadas ou não listadas: elas ocupam espaços, mas não somam pontos na Comunidade. Deixe-as públicas para que contem.",
   "fg_worn_hint_touch": "Toque: fixar · toque longo: vetar",
-  "fg_anvil_picks_hint_touch": "Toque: fixar · toque longo: vetar · a Forjadora reorganiza as peças"
+  "fg_anvil_picks_hint_touch": "Toque: fixar · toque longo: vetar · a Forjadora reorganiza as peças",
+  "build_lang_label": "Idioma da build",
+  "build_lang_hint": "Já vem com o idioma em que você usa o site. Ajuda outros jogadores a encontrar builds no idioma deles.",
+  "build_lang_name_es": "Español",
+  "build_lang_name_en": "English",
+  "build_lang_name_fr": "Français",
+  "build_lang_name_pt": "Português",
+  "build_lang_badge_es": "Build em espanhol",
+  "build_lang_badge_en": "Build em inglês",
+  "build_lang_badge_fr": "Build em francês",
+  "build_lang_badge_pt": "Build em português",
+  "build_lang_filter_label": "Idioma da build",
+  "build_lang_any": "Qualquer idioma",
+  "build_lang_remove": "Remover o filtro de idioma",
+  "publish_quota_left_one": "{{used}}/{{limit}} builds usadas · resta {{left}}",
+  "publish_quota_left_other": "{{used}}/{{limit}} builds usadas · restam {{left}}",
+  "publish_quota_full": "{{used}}/{{limit}} builds usadas: nenhuma vaga para uma build nova.",
+  "publish_quota_copy": "esta cópia usa 1 vaga"
 }
