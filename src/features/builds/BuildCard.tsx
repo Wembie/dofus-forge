@@ -40,27 +40,32 @@ export function BuildCard({ build, onTag, activeTag }: { build: BuildRow; onTag?
 
   return (
     <article className="product-build explore-card" aria-label={build.name}>
+      <h2 className="explore-card-title">
+        <Link id={`card-${build.id}`} to={`/${prefix}build/${build.id}`}>{build.name}</Link>
+      </h2>
       <div className="explore-card-author">
-        {owner ? (
-          <Link to={`/${prefix}u/${owner}`} aria-label={t('lib_open_author', { name: owner })}>
-            {isSafeImageUrl(avatar)
-              ? <img src={avatar} alt="" width={20} height={20} loading="lazy" decoding="async" />
-              : <span aria-hidden="true">{owner.slice(0, 1).toUpperCase()}</span>}
-            {owner}
-            <ArrowUpRight size={12} aria-hidden="true" />
-          </Link>
-        ) : <span />}
+        <span className="explore-card-byline">
+          {owner && (
+            <Link to={`/${prefix}u/${owner}`} aria-label={t('lib_open_author', { name: owner })}>
+              {isSafeImageUrl(avatar)
+                ? <img src={avatar} alt="" width={20} height={20} loading="lazy" decoding="async" />
+                : <span aria-hidden="true">{owner.slice(0, 1).toUpperCase()}</span>}
+              {owner}
+              <ArrowUpRight size={12} aria-hidden="true" />
+            </Link>
+          )}
+          <span className="build-card-head">
+            <span>{classLabel}</span>
+            <span className="build-level">{t('level_short', { level: build.level })}</span>
+          </span>
+        </span>
         {build.is_featured && (
           <span className="explore-featured"><Award size={14} aria-hidden="true" />{t('build_featured')}</span>
         )}
       </div>
-      <Link id={`card-${build.id}`} className="build-card-open explore-card-open" to={`/${prefix}build/${build.id}`}>
-        <span className="build-card-head">
-          <span>{classLabel}</span>
-          <span className="build-level">{t('level_short', { level: build.level })}</span>
-        </span>
+      {/* The title link above is the one keyboards and screen readers use; the preview is a larger mouse target. */}
+      <Link className="build-card-open explore-card-open" to={`/${prefix}build/${build.id}`} tabIndex={-1} aria-hidden="true">
         <BuildEquipmentPreview snapshot={build.snapshot} equipment={equipment} classSlug={build.class_slug} gender={build.gender} />
-        <h2>{build.name}</h2>
       </Link>
       {tags.length > 0 && (
         <div className="explore-card-tags" role="group" aria-label={t('publish_tags_label')}>

@@ -177,15 +177,45 @@
   flex-direction: column;
   overflow: clip;
 }
+/* Name first, then who made it, the class and the level. */
+.explore-card-title {
+  margin: 0;
+  padding: 16px 16px 0;
+  font: 600 26px/1.15 Alegreya;
+  overflow-wrap: anywhere;
+}
+.explore-card-title a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  scroll-margin-top: 180px;
+}
+.explore-card-title a:hover {
+  color: var(--accent);
+}
 .explore-card-author {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 9px 16px 0;
-  min-height: 48px;
+  padding: 2px 16px 0;
+  min-height: 44px;
 }
-.explore-card-author > a {
+.explore-card-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-width: 0;
+}
+.explore-card-byline .build-card-head {
+  gap: 8px;
+  font-size: 12px;
+}
+.explore-card-byline .build-level {
+  margin-left: 0;
+}
+.explore-card-byline > a {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -197,11 +227,11 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.explore-card-author > a:hover {
+.explore-card-byline > a:hover {
   color: var(--accent);
   text-decoration: underline;
 }
-.explore-card-author > a > span {
+.explore-card-byline > a > span {
   display: grid;
   place-items: center;
   width: 21px;
@@ -223,13 +253,7 @@
 .explore-card-open {
   color: var(--text);
   text-decoration: none;
-  scroll-margin-top: 180px;
   display: block;
-}
-.explore-card-open h2 {
-  font: 600 28px/1.15 Alegreya;
-  overflow-wrap: anywhere;
-  margin: 8px 0 0;
 }
 .explore-card-tags {
   display: flex;
@@ -262,7 +286,7 @@
   width: 44px;
   min-height: 44px;
 }
-.explore-card-author > a > img {
+.explore-card-byline > a > img {
   width: 21px;
   height: 21px;
   border-radius: 50%;
@@ -289,6 +313,17 @@
   .build-grid {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .explore-card-title {
+    font-size: 27px;
+  }
+  .explore-card-title a {
+    scroll-margin-top: 240px;
+  }
+  .explore-card-byline > a {
+    min-height: 44px;
   }
 }
 /* Six main stats on the card: two rows of three. */

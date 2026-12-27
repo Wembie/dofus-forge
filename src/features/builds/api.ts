@@ -114,7 +114,7 @@ const SORT_COLUMN: Record<ExploreSort, string> = {
   views:  'view_count',
 }
 
-export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { classSlug?: string | null; userId?: string | null; tagId?: number | null; search?: string | null; sort: ExploreSort; page: number; pageSize?: number }) {
+export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { classSlug?: string | null; userId?: string | null; tagId?: number | null; search?: string | null; minLevel?: number | null; maxLevel?: number | null; sort: ExploreSort; page: number; pageSize?: number }) {
   const supabase  = await getSupabase()
   const pageSize  = opts.pageSize ?? 24
   const from      = opts.page * pageSize
@@ -137,6 +137,8 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
     if (opts.tagId) query = query.eq('filter_tag.tag_id', opts.tagId)
     if (opts.classSlug) query = query.eq('class_slug', opts.classSlug)
     if (opts.userId) query = query.eq('user_id', opts.userId)
+    if (opts.minLevel != null) query = query.gte('level', opts.minLevel)
+    if (opts.maxLevel != null) query = query.lte('level', opts.maxLevel)
     // `builds.search_vector` is a generated+indexed tsvector column (idx_builds_search,
     // a GIN index — see docs/DATABASE.md) — no schema change needed for this. 'simple'
     // config matches exactly how the column itself was generated (no language stemming,

@@ -50,6 +50,16 @@ describe('fetchPublicBuilds tag filter', () => {
     expect(opArgs(mock.callsTo('builds')[1], 'select')?.[1]).toBeUndefined()
   })
 
+  it('filters by level range on the level column only when a bound is given', async () => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'recent', page: 0, minLevel: 150, maxLevel: 199 })
+    await fetchPublicBuilds({ sort: 'recent', page: 0, minLevel: null })
+    const [ranged, open] = mock.callsTo('builds')
+    expect(ranged.ops).toContainEqual(['gte', ['level', 150]])
+    expect(ranged.ops).toContainEqual(['lte', ['level', 199]])
+    expect(open.ops.some(([name]) => name === 'gte' || name === 'lte')).toBe(false)
+  })
+
   it('does not add the filter embed without a tag', async () => {
     mock.on('builds', { data: [], count: 0 })
     await fetchPublicBuilds({ sort: 'likes', page: 0 })

@@ -3545,5 +3545,13 @@
   "growth_build_seo_summary": "{{class}} build, level {{level}}: {{stats}}.",
   "growth_build_seo_hp": "HP",
   "growth_build_seo_elements": "Elements: {{elements}}.",
-  "growth_build_seo_set": "With {{set}}."
+  "growth_build_seo_set": "With {{set}}.",
+  "explore_level_label": "Level",
+  "explore_level_hint": "Leave a field empty for no limit ({{min}} to {{max}}).",
+  "explore_level_min": "Minimum level",
+  "explore_level_max": "Maximum level",
+  "explore_level_range": "Level {{min}} to {{max}}",
+  "explore_level_from": "Level {{min}} and up",
+  "explore_level_up_to": "Up to level {{max}}",
+  "explore_level_remove": "Remove the level filter"
 }

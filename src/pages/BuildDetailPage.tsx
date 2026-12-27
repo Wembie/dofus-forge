@@ -31,6 +31,7 @@ import { track } from '@/lib/analytics.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
 import { BuildGameVersion } from '@/features/builds/BuildGameVersion.tsx'
+import { ExploreReturnLink } from '@/features/builds/ExploreReturnLink.tsx'
 import { CHARACTERISTICS, type DofusClass, type AllocatedCharacteristics, type ScrolledCharacteristics } from '@/engine/types.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import {
@@ -547,10 +548,10 @@ export function BuildDetailPage() {
               <Compass size={32} aria-hidden="true" />
               <h1>{t('build_missing_title')}</h1>
               <p>{t('build_detail_not_found')}</p>
-              <Link className="site-primary" to={`/${prefix}explore`}>
+              <ExploreReturnLink className="site-primary" prefix={prefix}>
                 <ArrowLeft size={16} aria-hidden="true" />
                 {t('explore_title')}
-              </Link>
+              </ExploreReturnLink>
             </div>
           </div>
         </main>
@@ -609,10 +610,10 @@ export function BuildDetailPage() {
       <main id="main-content" className="detail-page">
         <div className="detail-study">
           <nav className="detail-crumbs" aria-label={t('build_breadcrumb')}>
-            <Link to={`/${prefix}explore`}>
+            <ExploreReturnLink prefix={prefix}>
               <ArrowLeft size={16} aria-hidden="true" />
               {t('explore_title')}
-            </Link>
+            </ExploreReturnLink>
           </nav>
 
           <div className="detail-hero">

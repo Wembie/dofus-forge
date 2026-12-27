@@ -3545,5 +3545,13 @@
   "growth_build_seo_summary": "Build de {{class}} nivel {{level}}: {{stats}}.",
   "growth_build_seo_hp": "PV",
   "growth_build_seo_elements": "Elementos: {{elements}}.",
-  "growth_build_seo_set": "Con {{set}}."
+  "growth_build_seo_set": "Con {{set}}.",
+  "explore_level_label": "Nivel",
+  "explore_level_hint": "Dejá un campo vacío para no poner límite ({{min}} a {{max}}).",
+  "explore_level_min": "Nivel mínimo",
+  "explore_level_max": "Nivel máximo",
+  "explore_level_range": "Nivel {{min}} a {{max}}",
+  "explore_level_from": "Nivel {{min}} o más",
+  "explore_level_up_to": "Hasta nivel {{max}}",
+  "explore_level_remove": "Quitar el filtro de nivel"
 }

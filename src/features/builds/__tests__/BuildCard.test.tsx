@@ -41,3 +41,33 @@ describe('BuildCard tags', () => {
     expect(screen.queryByRole('group', { name: 'publish_tags_label' })).toBeNull()
   })
 })
+
+describe('BuildCard reading order', () => {
+  const owned = () => ({ ...build(), profiles: { username: 'Wembie', display_name: null, avatar_url: null } }) as unknown as BuildRow
+
+  it('puts the build name first, then the author, class and level', () => {
+    const { container } = render(<MemoryRouter><BuildCard build={owned()} /></MemoryRouter>)
+    const card = container.querySelector('article')!
+    const heading = within(card).getByRole('heading', { level: 2, name: 'Uginak 3.8' })
+    const text = card.textContent ?? ''
+    expect(text.indexOf('Uginak 3.8')).toBe(0)
+    expect(text.indexOf('Wembie')).toBeGreaterThan(0)
+    expect(text.indexOf('level_short')).toBeGreaterThan(text.indexOf('Wembie'))
+    expect(heading.compareDocumentPosition(within(card).getByRole('link', { name: 'lib_open_author' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('opens the build from the title link, which keeps the focus target id', () => {
+    render(<MemoryRouter><BuildCard build={build()} /></MemoryRouter>)
+    const link = screen.getByRole('link', { name: 'Uginak 3.8' })
+    expect(link.id).toBe('card-b1')
+    expect(link.getAttribute('href')).toMatch(/\/build\/b1$/)
+  })
+
+  it('keeps the preview link out of the tab order and the accessibility tree', () => {
+    const { container } = render(<MemoryRouter><BuildCard build={build()} /></MemoryRouter>)
+    const preview = container.querySelector('.explore-card-open')!
+    expect(preview.getAttribute('tabindex')).toBe('-1')
+    expect(preview.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.getAllByRole('link').filter(a => a.getAttribute('href')?.endsWith('/build/b1'))).toHaveLength(1)
+  })
+})

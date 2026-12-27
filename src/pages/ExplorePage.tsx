@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Link, useLoaderData, useSearchParams } from 'react-router'
+import { Link, useLoaderData, useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight, ChevronDown, Compass, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { Modal } from '@/ui'
@@ -15,7 +15,11 @@ import { useDataStore } from '@/store/dataStore.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { catalogCounts } from '@/data/buildCatalog.server.ts'
+import {
+  MAX_LEVEL, MIN_LEVEL, normalizeLevelRange, parseLevel, rememberExploreScroll, rememberExploreSearch, savedExploreScroll,
+} from '@/features/builds/exploreReturn.ts'
 import './explore.css'
+import './explore-level.css'
 
 // Runs while prerendering: crawlers get the community builds (first page,
 // default order) and the stats in the HTML. The tag catalog and the catalog
@@ -52,7 +56,39 @@ const STAT_ROWS: [keyof CommunityStats, string][] = [
   ['forgeRunsCount', 'explore_stat_forge_lit'],
 ]
 
-type Filters = { search: string; classId: string; tag: string; sort: ExploreSort }
+type Filters = { search: string; classId: string; tag: string; sort: ExploreSort; minLevel: string; maxLevel: string }
+const EMPTY_FILTERS: Filters = { search: '', classId: '', tag: '', sort: 'recent', minLevel: '', maxLevel: '' }
+const FILTER_PARAMS: [keyof Filters, string][] = [
+  ['search', 'q'], ['classId', 'class'], ['tag', 'tag'], ['sort', 'sort'], ['minLevel', 'level_min'], ['maxLevel', 'level_max'],
+]
+const PAGE_SIZE = 24
+// Coming back to a deep "Load more" refetches it in one request; past this
+// many pages the list restarts shorter instead of asking for hundreds of rows.
+const MAX_RESTORED_PAGES = 10
+
+/** `?page=` counts the pages on screen (1 = the first); returns the last page index, 0-based. */
+function pageFromParam(value: string | null): number {
+  const n = Number(value)
+  return Number.isInteger(n) && n > 1 ? Math.min(n, MAX_RESTORED_PAGES) - 1 : 0
+}
+
+function clampLevelInput(value: string): number | null {
+  if (value.trim() === '') return null
+  const n = Math.round(Number(value))
+  if (!Number.isFinite(n)) return null
+  return Math.min(MAX_LEVEL, Math.max(MIN_LEVEL, n))
+}
+
+function levelRangeFromParams(params: URLSearchParams) {
+  return normalizeLevelRange(parseLevel(params.get('level_min')), parseLevel(params.get('level_max')))
+}
+
+function LevelLabel({ min, max }: { min: string; max: string }) {
+  const { t } = useTranslation()
+  if (min && max) return <>{t('explore_level_range', { min, max })}</>
+  if (min) return <>{t('explore_level_from', { min })}</>
+  return <>{t('explore_level_up_to', { max })}</>
+}
 
 function useHydrated() {
   return useSyncExternalStore(noSubscription, () => true, () => false)
@@ -146,11 +182,38 @@ function FilterDialog({ filters, tags, onApply, onClose }: { filters: Filters; t
   const id = useId()
   const [classId, setClassId] = useState(filters.classId)
   const [tag, setTag] = useState(filters.tag)
+  const [minLevel, setMinLevel] = useState(filters.minLevel)
+  const [maxLevel, setMaxLevel] = useState(filters.maxLevel)
+  function apply() {
+    const range = normalizeLevelRange(clampLevelInput(minLevel), clampLevelInput(maxLevel))
+    onApply({ classId, tag, minLevel: range.min == null ? '' : String(range.min), maxLevel: range.max == null ? '' : String(range.max) })
+    onClose()
+  }
   return (
     <Modal open onClose={onClose} title={t('explore_filter_title')} size="lg" className="explore-filter-dialog">
-      <form onSubmit={e => { e.preventDefault(); onApply({ classId, tag }); onClose() }}>
+      <form onSubmit={e => { e.preventDefault(); apply() }}>
         <div className="explore-filter-scroll">
           <ClassChoice id={`${id}-class`} value={classId} onChange={setClassId} />
+          <fieldset className="explore-level">
+            <legend>{t('explore_level_label')}</legend>
+            <p id={`${id}-level-hint`} className="explore-level-hint">{t('explore_level_hint', { min: MIN_LEVEL, max: MAX_LEVEL })}</p>
+            <div className="explore-level-inputs">
+              <div className="explore-select">
+                <label htmlFor={`${id}-level-min`}>{t('explore_level_min')}</label>
+                <input
+                  id={`${id}-level-min`} type="number" inputMode="numeric" min={MIN_LEVEL} max={MAX_LEVEL} step={1}
+                  placeholder={String(MIN_LEVEL)} value={minLevel} onChange={e => setMinLevel(e.target.value)} aria-describedby={`${id}-level-hint`}
+                />
+              </div>
+              <div className="explore-select">
+                <label htmlFor={`${id}-level-max`}>{t('explore_level_max')}</label>
+                <input
+                  id={`${id}-level-max`} type="number" inputMode="numeric" min={MIN_LEVEL} max={MAX_LEVEL} step={1}
+                  placeholder={String(MAX_LEVEL)} value={maxLevel} onChange={e => setMaxLevel(e.target.value)} aria-describedby={`${id}-level-hint`}
+                />
+              </div>
+            </div>
+          </fieldset>
           <p className="explore-filter-hint">{t('explore_filter_hint')}</p>
           {tags == null ? (
             <p role="status">{t('explore_tags_loading')}</p>
@@ -180,7 +243,7 @@ function FilterDialog({ filters, tags, onApply, onClose }: { filters: Filters; t
           )}
         </div>
         <div className="explore-filter-actions">
-          <button type="button" onClick={() => { setClassId(''); setTag('') }}>{t('explore_clear_selection')}</button>
+          <button type="button" onClick={() => { setClassId(''); setTag(''); setMinLevel(''); setMaxLevel('') }}>{t('explore_clear_selection')}</button>
           <button type="submit" className="site-primary">{t('explore_apply')}<ArrowRight size={16} aria-hidden="true" /></button>
         </div>
       </form>
@@ -219,25 +282,57 @@ export function ExplorePage() {
   // apply right after hydration rather than during it.
   const hydrated = useHydrated()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const levelRange = levelRangeFromParams(params)
   const filters: Filters = hydrated ? {
     search: params.get('q') ?? '',
     classId: params.get('class') ?? '',
     tag: params.get('tag') ?? '',
     sort: SORTS.includes(params.get('sort') as ExploreSort) ? params.get('sort') as ExploreSort : 'recent',
-  } : { search: '', classId: '', tag: '', sort: 'recent' }
+    minLevel: levelRange.min == null ? '' : String(levelRange.min),
+    maxLevel: levelRange.max == null ? '' : String(levelRange.max),
+  } : EMPTY_FILTERS
+  const urlPage = hydrated ? pageFromParam(params.get('page')) : 0
+  // Any filter change starts the list over, so it drops the page too.
   const setFilters = useCallback((next: Partial<Filters>) => {
     setParams(prev => {
       const out = new URLSearchParams(prev)
-      const keys: [keyof Filters, string][] = [['search', 'q'], ['classId', 'class'], ['tag', 'tag'], ['sort', 'sort']]
-      for (const [key, param] of keys) {
+      for (const [key, param] of FILTER_PARAMS) {
         if (!(key in next)) continue
         const value = next[key]
         if (value && !(key === 'sort' && value === 'recent')) out.set(param, value)
         else out.delete(param)
       }
+      out.delete('page')
       return out
     }, { replace: true, preventScrollReset: true })
   }, [setParams])
+
+  const searchKey = params.toString()
+  useEffect(() => { if (hydrated) rememberExploreSearch(searchKey) }, [hydrated, searchKey])
+
+  // Back from a build (or its "Explore" link): the list comes back from the
+  // network after the router has already tried to restore the scroll, so the
+  // offset is kept here and applied once the cards are on screen again.
+  const restoreScroll = useRef<{ key: string; y: number } | null | undefined>(undefined)
+  if (hydrated && restoreScroll.current === undefined) {
+    const returning = navigationType === 'POP' || (location.state as { exploreReturn?: boolean } | null)?.exploreReturn === true
+    const y = returning ? savedExploreScroll(searchKey) : null
+    restoreScroll.current = y == null ? null : { key: searchKey, y }
+  }
+  const searchKeyRef = useRef(searchKey)
+  searchKeyRef.current = searchKey
+  useEffect(() => {
+    if (!hydrated) return
+    let frame = 0
+    const onScroll = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => rememberExploreScroll(searchKeyRef.current, window.scrollY))
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll) }
+  }, [hydrated])
 
   const [search, setSearch] = useState('')
   useEffect(() => { if (hydrated) setSearch(params.get('q') ?? '') }, [hydrated]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -263,30 +358,63 @@ export function ExplorePage() {
   // must not leave an older, slower result set on screen.
   const requestRef = useRef(0)
   const firstNew = useRef<string | null>(null)
-  const load = useCallback(async (nextPage: number) => {
+  const [scrollPending, setScrollPending] = useState(false)
+  // setParams changes identity with every URL change; "Load more" writing
+  // ?page= through it must not rebuild `load` and refetch the list.
+  const setParamsRef = useRef(setParams)
+  setParamsRef.current = setParams
+  // `restore` brings back every page up to `nextPage` at once (the `?page=` a
+  // returning reader left with); otherwise `nextPage` is appended or, at 0, replaces.
+  const load = useCallback(async (nextPage: number, restore = false) => {
     const request = ++requestRef.current
     setLoading(true)
     setError(null)
-    const { data, error: err, count } = await fetchPublicBuilds({
-      classSlug: filters.classId || null, tagId: unknownTag ? null : tagId, sort: filters.sort, search: filters.search, page: nextPage,
-    })
+    const minLevel = filters.minLevel ? Number(filters.minLevel) : null
+    const maxLevel = filters.maxLevel ? Number(filters.maxLevel) : null
+    const base = { classSlug: filters.classId || null, tagId: unknownTag ? null : tagId, sort: filters.sort, search: filters.search, minLevel, maxLevel }
+    const { data, error: err, count } = await fetchPublicBuilds(restore
+      ? { ...base, page: 0, pageSize: PAGE_SIZE * (nextPage + 1) }
+      : { ...base, page: nextPage, pageSize: PAGE_SIZE })
     if (request !== requestRef.current) return
     setLoading(false)
-    if (err) { setError(nextPage === 0 ? 'initial' : 'more'); return }
+    if (err) {
+      if (restore) restoreScroll.current = null
+      setError(restore || nextPage === 0 ? 'initial' : 'more')
+      return
+    }
     if (count != null) setTotal(count)
     setPage(nextPage)
-    firstNew.current = nextPage > 0 ? data[0]?.id ?? null : null
-    setBuilds(prev => (nextPage === 0 ? data : [...prev, ...data]))
-  }, [filters.classId, filters.sort, filters.search, tagId, unknownTag])
+    firstNew.current = !restore && nextPage > 0 ? data[0]?.id ?? null : null
+    setBuilds(prev => (restore || nextPage === 0 ? data : [...prev, ...data]))
+    if (restore && restoreScroll.current != null) setScrollPending(true)
+    if (!restore && nextPage > 0) {
+      setParamsRef.current(prev => {
+        const out = new URLSearchParams(prev)
+        out.set('page', String(nextPage + 1))
+        return out
+      }, { replace: true, preventScrollReset: true })
+    }
+  }, [filters.classId, filters.sort, filters.search, filters.minLevel, filters.maxLevel, tagId, unknownTag])
 
   // The prerendered first page is a build-time snapshot (it only reflects
   // builds that existed at the last deploy), so it always gets replaced with
   // a live fetch once mounted. `builds.length` already being set keeps the
-  // loading skeleton from flashing, so this swap is silent.
+  // loading skeleton from flashing, so this swap is silent. The page in the
+  // URL is read once per filter set: "Load more" writing it must not refetch.
+  const urlPageRef = useRef(urlPage)
+  urlPageRef.current = urlPage
   useEffect(() => {
     if (tagPending) return
-    load(0)
-  }, [load, tagPending]) // eslint-disable-line react-hooks/exhaustive-deps
+    load(urlPageRef.current, true)
+  }, [load, tagPending])
+
+  useEffect(() => {
+    if (!scrollPending) return
+    setScrollPending(false)
+    const saved = restoreScroll.current
+    restoreScroll.current = null
+    if (saved && saved.key === searchKeyRef.current) window.scrollTo({ top: saved.y, behavior: 'instant' })
+  }, [scrollPending])
 
   // After "load more", the first new card takes focus so the keyboard continues there.
   useEffect(() => {
@@ -297,10 +425,11 @@ export function ExplorePage() {
 
   function clear() {
     setSearch('')
-    setFilters({ search: '', classId: '', tag: '' })
+    setFilters({ search: '', classId: '', tag: '', minLevel: '', maxLevel: '' })
   }
-  const active = !!filters.search || !!filters.classId || !!filters.tag
-  const filterCount = Number(!!filters.classId) + Number(!!filters.tag)
+  const hasLevel = !!filters.minLevel || !!filters.maxLevel
+  const active = !!filters.search || !!filters.classId || !!filters.tag || hasLevel
+  const filterCount = Number(!!filters.classId) + Number(!!filters.tag) + Number(hasLevel)
   const searchPending = search !== filters.search
   const showing = t('explore_showing', { shown: nf.format(builds.length), total: nf.format(total) })
 
@@ -369,6 +498,11 @@ export function ExplorePage() {
                 {filters.tag && (
                   <button type="button" onClick={() => setFilters({ tag: '' })} aria-label={t('explore_remove_tag')}>
                     <span>{unknownTag ? filters.tag : t(`tag_${filters.tag}`)}</span><X size={13} aria-hidden="true" />
+                  </button>
+                )}
+                {hasLevel && (
+                  <button type="button" onClick={() => setFilters({ minLevel: '', maxLevel: '' })} aria-label={t('explore_level_remove')}>
+                    <span><LevelLabel min={filters.minLevel} max={filters.maxLevel} /></span><X size={13} aria-hidden="true" />
                   </button>
                 )}
                 <button type="button" className="explore-clear" onClick={clear}>{t('lib_reset')}</button>

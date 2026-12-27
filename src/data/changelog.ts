@@ -22,6 +22,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Small fixes: the item catalog names The Forger instead of showing a placeholder and explains the pin button on touch screens; the comparison panel tells you exactly what is missing; wide tables on the runes page and class guides can be scrolled with the keyboard; the footer's Discord and X links are easier to tap.",
     "Links to your builds now show real numbers in their preview on Discord, WhatsApp and other apps: AP, MP, range, HP, the main elements and the main set, in the language of the link.",
     "When you edit one of your published builds, you can now choose between updating it or saving your changes as a new build, leaving the original as it was. The new build counts toward your build limit.",
+    "Explore now remembers where you were: after opening a build, going back (or using its Explore link) brings you to the same filters, the same number of loaded builds and the same spot on the page. You can also filter builds by level, from 1 to 200, and every card now shows the build name first, then the author, class and level.",
   ] },
   { version: '0.4.66', date: '2026-12-25', notes: [
     "The Community podium highlights first place in copper. On a phone you see the leader first, and you can expand the activity behind the top three creators’ scores. Each visit shows the podium in front of a different Dofus location, picked at random from the 88 profile banners.",
