@@ -655,6 +655,41 @@ Pedido del usuario (2026-12-25): una página de usuarios con podio semanal para 
 - [ ] **Aplicar `20261225060000_build_rating_score.sql` en Supabase** — orden «Mejor valoradas» ponderado por votos; sin aplicarla Explorar falla al ordenar por valoración (la columna no existe). Aplicar antes de publicar.
 - [ ] **Ganadores de la semana pasada** (idea) — guardar el top 3 al cerrar cada semana (una fila por semana) y mostrarlo arriba del podio.
 
+### M197 — Atraer jugadores y que vuelvan (plan 2026-12-27)
+
+Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer jugadores y mejorar la experiencia. Orden por impacto y esfuerzo. Varios puntos ya estaban en M195 (con su `archivo:línea`); acá se indica cuál.
+
+#### 1. Atraer jugadores nuevos (en curso para 0.4.67)
+
+- [ ] **Sugerir el idioma del navegador en la primera visita** — el público grande de Dofus es francófono y hoy nadie le ofrece el francés. Aviso en el idioma sugerido, sin redirigir solo (los buscadores y los links compartidos conservan su idioma); aceptar cambia de idioma y lo guarda, descartar no vuelve a mostrarlo. (M195 P2.)
+- [ ] **Compartir desde el detalle de la build** — botón Compartir: menú nativo del celular (`navigator.share`) o copiar el link con aviso en escritorio. (M195 P1.)
+- [ ] **Página 404 real** — página «no encontrado» traducida con enlaces útiles y respuesta HTTP 404 del Worker; hoy una URL desconocida va a la portada o muestra el planificador (soft 404). (M195 P1.)
+- [ ] **Notas de versión de Discord hacia la web** — el bot enlaza a la sección de novedades de la web (versión exacta) en vez del release de GitHub, también cuando el texto pasa el límite de Discord, y publica las notas para jugadores en español en vez del historial técnico. El repo es público pero no se quiere facilitar que lo encuentren.
+- [ ] **Importar builds de DofusBook** — pegar el link o el export de una build de DofusBook y abrirla en el planificador. Antes de implementar: investigar formato, cómo leerla y si es legal (términos de DofusBook, robots.txt, una build pedida por el jugador frente a scraping masivo; pedir permiso si hace falta). Solo DofusBook por ahora; registrar qué otras herramientas son las más usadas para después.
+- Descartado por ahora (decisión del usuario 2026-12-27): **una página por objeto** (serían demasiadas páginas).
+
+#### 2. Que vuelvan
+
+- [ ] **Campanita: evento abierto, evento por cerrar, rango nuevo, ganador de la semana** (M195 P1).
+- [ ] **Novedades con punto de no leído** (M195 P1).
+- [ ] **Aviso de build desactualizada por un parche** (M195 P1).
+- [ ] **Ganadores de la semana pasada arriba del podio** (M196, idea).
+- [ ] **Recuperar la build al volver a entrar** (M195 P1).
+
+#### 3. Fricción del día a día
+
+- [ ] **Explorar recuerda la página al volver de una build** (M195 P1).
+- [ ] **Explorar: filtro por rango de nivel** (M195 P1).
+- [ ] **Guardar como copia al editar una build propia** (M195 P1).
+- [ ] **Mis builds: duplicar y renombrar desde la tarjeta** (M195 P1).
+- [ ] **Editar y borrar comentarios propios** (M195 P1).
+- [ ] **Errores de inicio de sesión traducidos** (M195 P1).
+- [ ] **Borrar cuenta y descargar mis datos** — la política de privacidad lo promete (M195 P1).
+
+#### 4. Medir
+
+- [ ] **Analítica de visitas sin costo ni cookies** — por ejemplo Cloudflare Web Analytics: de dónde llega la gente y dónde se va, para saber si Comunidad y los eventos traen jugadores.
+
 ### UI / Polish
 
 - [ ] **Admin de eventos — creación guiada y revisión antes de publicar** — pendiente por decisión del usuario (2026-12-04), sin implementar por ahora. Prioridad alta: organizar contenido, recompensas y publicación en secciones claras; mostrar un resumen de audiencia, fechas y regalos antes de publicar; avisar al salir o cambiar de pestaña con cambios sin guardar. Conservar el diseño 0.4.0 y el editor genérico.
