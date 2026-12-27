@@ -360,9 +360,10 @@
 .publish-quota {
   display: flex;
   gap: 6px;
-  flex: 1 1 220px;
+  /* Its own row above the buttons, so Cancel and the main button never split up. */
+  flex: 1 1 100%;
   min-height: 1.6em;
-  margin: 0 auto 0 0;
+  margin: 0;
   font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
