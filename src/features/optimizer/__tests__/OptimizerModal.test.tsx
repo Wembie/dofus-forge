@@ -872,6 +872,69 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('30')
   })
 
+  /** A build wearing one Dofus, meeting `met` of 3 goals. */
+  const piece = (id: number, score: number, met: number) => ({
+    equipped: { dofus2: id }, stats: {}, score, meetsRequired: met === 3, conditionsOk: true,
+    allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: met, requirementsTotal: 3,
+  })
+  const reportBuilds = (w: number, ...results: ReturnType<typeof piece>[]) =>
+    send(w, { type: 'report', report: { generation: 1, evaluations: 1, bestScore: results[0]?.score ?? 0, results } })
+  const shownScores = () => [...document.querySelectorAll('.fg-result .fg-quality b')].map(b => b.textContent)
+  // The anvil shows only the top while forging; tempering lists every kept build.
+  const temper = (...live: number[]) => {
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_temper_now/ }))
+    live.forEach(w => send(w, { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 0, results: [] } }))
+  }
+  const chartPoints = () => Number(document.querySelector('.fg-history-chart')?.getAttribute('aria-valuemax') ?? -1) + 1
+
+  it('puts the build meeting more goals on top, and keeps it when a report leaves it out', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 2 })
+    send(0, { type: 'ready' })
+    send(1, { type: 'ready' })
+    reportBuilds(0, piece(21, -20, 1))
+    expect(shownScore()).toBe('-20')
+    expect(chartPoints()).toBe(1)
+    act(() => { vi.advanceTimersByTime(300) })
+    reportBuilds(1, piece(22, -200, 2))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('-200')
+    expect(screen.getByText(/fg_log_more_goals/)).toBeTruthy()
+    expect(chartPoints()).toBe(2)
+    // The Worker that found it reports other builds now: the top does not flicker.
+    reportBuilds(1, piece(23, -10, 1))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('-200')
+    // Nor does a build with fewer goals and more quality count as progress on the chart.
+    expect(chartPoints()).toBe(2)
+    reportBuilds(0, piece(24, 5, 3))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('5')
+    expect(chartPoints()).toBe(3)
+    temper(0, 1)
+    expect(shownScores()).toEqual(['5', '-200', '-10', '-20'])
+  })
+
+  it('drops the kept builds with a piece vetoed during the search, for good', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 1 })
+    send(0, { type: 'ready' })
+    reportBuilds(0, piece(21, -20, 2), piece(22, -50, 1))
+    expect(shownScore()).toBe('-20')
+    act(() => { useForgePicks.getState().ban(21) })
+    act(() => { vi.advanceTimersByTime(700) })
+    expect(workers).toHaveLength(2)
+    expect(shownScore()).toBe('-50')
+    expect(chartPoints()).toBe(1) // the chart starts from the kept build
+    send(1, { type: 'ready' })
+    reportBuilds(1, piece(23, -80, 1))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('-50')
+    expect(chartPoints()).toBe(1)
+    temper(1)
+    expect(shownScores()).toEqual(['-50', '-80'])
+  })
+
   it('counts the time limit from the search, not from the Dracorune preparation', () => {
     vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
     light({ threads: 2, capSec: 30, dracorunes: true })

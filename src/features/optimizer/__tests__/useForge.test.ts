@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { BuildResult, ForgeRequirement } from '../types.ts'
-import { fingerprint, formatCount, mergeResults, requirementChecks, surplusRows, targetValue, withPolished } from '../useForge.ts'
+import { compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, surplusRows, targetValue, type KeptResult } from '../useForge.ts'
 
 const req = (stat: string, over: Partial<ForgeRequirement> = {}) =>
   ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false, ...over }) as ForgeRequirement
@@ -37,21 +37,50 @@ describe('useForge helpers', () => {
     expect(merged[0].result.score).toBe(12)
   })
 
-  it('lets the turbo polisher add only builds meeting as many minimums as the search', () => {
-    const build = (id: number, score: number, met: number, meetsRequired = false) =>
-      ({ ...result({}, { hat: id }, score), requirementsMet: met, meetsRequired }) as BuildResult
-    const report = (...results: BuildResult[]) => ({ generation: 1, evaluations: 1, bestScore: results[0]?.score ?? 0, results })
+  const build = (id: number, score: number, met: number, meetsRequired = false) =>
+    ({ ...result({}, { hat: id }, score), requirementsMet: met, meetsRequired }) as BuildResult
+  const report = (...results: BuildResult[]) => ({ generation: 1, evaluations: 1, bestScore: results[0]?.score ?? 0, results })
+  const hats = (ranked: { result: BuildResult }[]) => ranked.map(r => r.result.equipped.hat)
+
+  it('ranks the build meeting more goals above one with more quality', () => {
+    // The owner's report: quality -20 meeting 1 goal sat above -200 meeting 2.
+    expect(hats(mergeResults([report(build(1, -20, 1)), report(build(2, -200, 2))]))).toEqual([2, 1])
+    // Every goal met outranks any count, and quality decides between equals.
+    expect(hats(mergeResults([report(build(1, -5, 3), build(2, 10, 3, true), build(3, 40, 3, true), build(4, -1, 2))]))).toEqual([3, 2, 1, 4])
+    expect(compareResults(build(1, -200, 2), build(2, -20, 1))).toBeLessThan(0)
+    expect(compareResults(build(1, 5, 2), build(2, 5, 2))).toBe(0)
+    expect(goalTier(build(1, 0, 4, true))).toBe(Infinity)
+  })
+
+  it('lets the turbo polisher\'s build in but never above one meeting more goals', () => {
     const search = report(build(1, -900, 9))
-    // Less shortfall but fewer minimums met: left out; as many and better: kept.
-    const top = (polished: BuildResult[]) => mergeResults(withPolished([search, report(...polished)], 1))[0].result.equipped.hat
-    expect(top([build(2, -800, 7)])).toBe(1)
-    expect(top([build(2, -800, 9)])).toBe(2)
-    expect(top([build(2, 300, 11, true)])).toBe(2)
-    // Once the search meets every minimum, only builds that do as well count.
-    const met = report(build(1, 200, 11, true))
-    expect(mergeResults(withPolished([met, report(build(2, 250, 11, true), build(3, -10, 10))], 1)).map(r => r.result.equipped.hat)).toEqual([2, 1])
-    // Without a polisher nothing changes.
-    expect(withPolished([search], -1)).toEqual([search])
+    expect(hats(mergeResults([search, report(build(2, -800, 7))]))).toEqual([1, 2])
+    expect(hats(mergeResults([search, report(build(2, -800, 9))]))).toEqual([2, 1])
+    expect(hats(mergeResults([search, report(build(2, 300, 11, true))]))).toEqual([2, 1])
+  })
+
+  it('keeps the best builds of a run when a later report leaves them out', () => {
+    const kept = new Map<string, KeptResult>()
+    keepBest(kept, [report(build(1, -200, 2)), report(build(2, -20, 1))])
+    // Next round each Worker reports something else: the top stays.
+    const ranked = rankKept(keepBest(kept, [report(build(3, -300, 1)), report(build(2, -10, 1))]))
+    expect(hats(ranked)).toEqual([1, 2, 3])
+    expect(ranked[1].result.score).toBe(-10)
+    // A worse copy of a kept build does not replace it.
+    expect(rankKept(keepBest(kept, [report(build(1, -900, 2))]))[0].result.score).toBe(-200)
+  })
+
+  it('keeps at most forty builds of a run', () => {
+    const kept = keepBest(new Map(), [report(...Array.from({ length: 60 }, (_, i) => build(i + 1, i, 0)))])
+    expect(rankKept(kept)).toHaveLength(40)
+    expect(kept.size).toBe(40)
+    expect(kept.has(fingerprint(build(1, 0, 0)))).toBe(false)
+  })
+
+  it('tells which build ranks above, any build above none', () => {
+    expect(ranksAbove(build(1, -200, 2), build(2, -20, 1))).toBe(true)
+    expect(ranksAbove(build(1, -20, 1), build(2, -200, 2))).toBe(false)
+    expect(ranksAbove(build(1, -20, 1), null)).toBe(true)
   })
 
   it('shortens large counts', () => {

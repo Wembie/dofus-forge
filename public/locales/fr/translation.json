@@ -3784,5 +3784,7 @@
   "publish_quota_left_one": "{{used}}/{{limit}} builds utilisés · il vous reste {{left}} place",
   "publish_quota_left_other": "{{used}}/{{limit}} builds utilisés · il vous reste {{left}} places",
   "publish_quota_full": "{{used}}/{{limit}} builds utilisés : plus aucune place pour un nouveau build.",
-  "publish_quota_copy": "cette copie utilise 1 place"
+  "publish_quota_copy": "cette copie utilise 1 place",
+  "fg_log_more_goals": "✦ Meilleure pièce · atteint {{met}} objectifs sur {{total}} · qualité {{q}}",
+  "fg_history_gain_goal": "+{{value}} depuis le dernier objectif atteint"
 }

@@ -175,7 +175,12 @@ export function ForgeLog({ entries }: { entries: LogEntry[] }) {
   )
 }
 
-type ScorePoint = { t: number; score: number; milestone: string | null }
+/**
+ * The top build's quality each time the top improves. `goals`: how many
+ * minimums it meets (Infinity: all). A build meeting more goals takes the top
+ * even with less quality, so the line can step down there.
+ */
+export type ScorePoint = { t: number; score: number; milestone: string | null; goals?: number }
 
 export function ScoreHistory({ history, elapsed = 0 }: { history: ScorePoint[]; elapsed?: number }) {
   const { t, i18n } = useTranslation()
@@ -195,8 +200,9 @@ export function ScoreHistory({ history, elapsed = 0 }: { history: ScorePoint[]; 
   const point = selectedIndex == null ? last : history[selectedIndex]
   const format = (value: number) => Math.round(value).toLocaleString(i18n.language)
   const formatTime = (value: number) => t('optimizer_history_seconds', { value: Number(value.toFixed(1)).toLocaleString(i18n.language) })
-  const min = first?.score ?? 0
-  const max = last?.score ?? 1
+  const scores = history.map(h => h.score)
+  const min = history.length ? Math.min(...scores) : 0
+  const max = history.length ? Math.max(...scores) : 1
   const padding = Math.max(1, max - min) * 0.16
   const low = min - padding
   const high = max + padding
@@ -206,7 +212,11 @@ export function ScoreHistory({ history, elapsed = 0 }: { history: ScorePoint[]; 
   const y = (score: number) => BOTTOM - ((score - low) / (high - low)) * (BOTTOM - TOP)
   // A best score holds until the next improvement; sloped interpolation would invent gains.
   const line = first ? `M ${x(first.t)} ${y(first.score)} ${history.slice(1).map(h => `H ${x(h.t)} V ${y(h.score)}`).join(' ')} H ${x(tMax)}` : ''
-  const gain = point && first ? point.score - first.score : 0
+  // Quality only rises among builds meeting as many goals: the gain counts
+  // from the point the top last met one more.
+  let since = selectedIndex ?? history.length - 1
+  while (since > 0 && history[since - 1].goals === history[since].goals) since--
+  const gain = point && first ? point.score - history[since].score : 0
   const milestone = (selectedIndex == null ? history.filter(h => h.milestone).at(-1) : point)?.milestone
   const yTicks = [max, (min + max) / 2, min].filter((value, index, all) => all.indexOf(value) === index)
   const summary = point ? t('optimizer_history_point', { score: format(point.score), time: formatTime(point.t) }) : t('optimizer_history_waiting')
@@ -215,7 +225,7 @@ export function ScoreHistory({ history, elapsed = 0 }: { history: ScorePoint[]; 
     <section className="fg-history" aria-labelledby={`${id}-title`}>
       <div className="fg-history-head">
         <h4 id={`${id}-title`}>{t('optimizer_history_title')}</h4>
-        {first && <span className="fg-history-gain">{t('optimizer_history_gain', { value: format(gain) })}</span>}
+        {first && <span className="fg-history-gain">{t(since > 0 ? 'fg_history_gain_goal' : 'optimizer_history_gain', { value: format(gain) })}</span>}
       </div>
         <div className="fg-history-plot" ref={plotRef}>
           <svg

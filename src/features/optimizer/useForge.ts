@@ -8,7 +8,7 @@ import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, Forge
 import { damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
 import { useCombatStats } from '@/store/useCombatStats.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
-import type { LogEntry } from './ForgeParts.tsx'
+import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
 import { isActive, loadSavedConfig, persistConfig, toWireConfig, loadForgeResult, withLegendaryBans } from './forgeConfig.ts'
 import { flattenRunes } from '@/engine/runes.ts'
@@ -143,31 +143,50 @@ export function fingerprint(r: BuildResult): string {
   return [...rest, ...rings, ...dofus].join(',')
 }
 
-export function mergeResults(reports: (ForgeReport | null)[]): { result: BuildResult; worker: number }[] {
-  const merged = new Map<string, { result: BuildResult; worker: number }>()
-  reports.forEach((r, w) => r?.results.forEach(result => {
-    const fp = fingerprint(result)
-    const existing = merged.get(fp)
-    if (!existing || existing.result.score < result.score) merged.set(fp, { result, worker: w })
-  }))
-  // Equal quality = only filler items differ, not a real alternative.
-  const ranked = [...merged.values()].sort((a, b) => b.result.score - a.result.score)
-  return ranked.filter((r, i) => i === 0 || Math.abs(r.result.score - ranked[i - 1].result.score) > 1e-6)
-}
+type Ranked = Pick<BuildResult, 'meetsRequired' | 'requirementsMet' | 'score'>
+/** How many of the order's goals a build meets; one meeting them all outranks every other. */
+export const goalTier = (r: Pick<BuildResult, 'meetsRequired' | 'requirementsMet'>) => (r.meetsRequired ? Infinity : r.requirementsMet)
 
 /**
- * Turbo: the polisher's builds count only where they meet at least as many
- * minimums as the search's best one (all of them, once it meets them all).
- * Ranked by quality alone, a build with less total shortfall but fewer
- * minimums met would take the top on an order nothing fully meets.
+ * The order results show in: goals first (every minimum met, then the most
+ * minimums met), quality only between builds that meet as many. Quality is
+ * a shortfall penalty, so ranked by it alone a build missing a minimum by a
+ * little outranked one that meets more of them.
  */
-export function withPolished(reports: (ForgeReport | null)[], polish: number): (ForgeReport | null)[] {
-  const own = polish >= 0 ? reports[polish] : null
-  if (!own) return reports
-  const top = mergeResults(reports.filter((_, i) => i !== polish))[0]?.result
-  const floor = !top ? -Infinity : top.meetsRequired ? Infinity : top.requirementsMet
-  const results = own.results.filter(r => r.meetsRequired || r.requirementsMet >= floor)
-  return reports.map((r, i) => (i === polish ? { ...own, results } : r))
+export function compareResults(a: Ranked, b: Ranked): number {
+  const ta = goalTier(a), tb = goalTier(b)
+  if (ta !== tb) return ta > tb ? -1 : 1
+  return Math.abs(a.score - b.score) <= 1e-9 ? 0 : b.score - a.score
+}
+
+export const ranksAbove = (a: Ranked, b: Ranked | null | undefined) => !b || compareResults(a, b) < 0
+
+export type KeptResult = { result: BuildResult; worker: number }
+// Builds a run keeps across reports: a Worker's next report can leave out a
+// build it reported before, which made the top flicker.
+const KEPT_SIZE = 40
+
+/** Merges builds into `into` by fingerprint, keeping the better of each. */
+export function keepBest(into: Map<string, KeptResult>, reports: (ForgeReport | null)[]): Map<string, KeptResult> {
+  reports.forEach((r, w) => r?.results.forEach(result => {
+    const fp = fingerprint(result)
+    const existing = into.get(fp)
+    if (!existing || ranksAbove(result, existing.result)) into.set(fp, { result, worker: w })
+  }))
+  return into
+}
+
+/** Ranks kept builds and drops all but the best `KEPT_SIZE`, in place. */
+export function rankKept(kept: Map<string, KeptResult>): KeptResult[] {
+  const ranked = [...kept.entries()].sort((a, b) => compareResults(a[1].result, b[1].result))
+  ranked.slice(KEPT_SIZE).forEach(([fp]) => kept.delete(fp))
+  const top = ranked.slice(0, KEPT_SIZE).map(([, k]) => k)
+  // Equal goals and quality = only filler items differ, not a real alternative.
+  return top.filter((r, i) => i === 0 || goalTier(r.result) !== goalTier(top[i - 1].result) || Math.abs(r.result.score - top[i - 1].result.score) > 1e-6)
+}
+
+export function mergeResults(reports: (ForgeReport | null)[]): KeptResult[] {
+  return rankKept(keepBest(new Map(), reports))
 }
 
 export function targetValue(result: BuildResult, stat: OptimizerStatKey): number {
@@ -229,7 +248,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const [log,            setLog]            = useState<LogEntry[]>([])
   const [bellowsReady,   setBellowsReady]   = useState(true)
   const [settled,        setSettled]        = useState(false)
-  const [scoreHistory,   setScoreHistory]   = useState<{ t: number; score: number; milestone: string | null }[]>([])
+  const [scoreHistory,   setScoreHistory]   = useState<ScorePoint[]>([])
   const [error,          setError]          = useState<string | null>(null)
   // Share of the Dracorune catalog prepared (0-1) before the search starts; null otherwise.
   const [prep,           setPrep]           = useState<number | null>(null)
@@ -250,6 +269,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const fedRef       = useRef<Set<string>>(new Set())
   const polishReadyRef = useRef(false)
   const reportsRef   = useRef<(ForgeReport | null)[]>([])
+  // The best builds this run found, kept across reports (see keepBest).
+  const keptRef      = useRef<Map<string, KeptResult>>(new Map())
   const temperedRef  = useRef<Set<number>>(new Set())
   // Workers that crashed or failed: the forge goes on with the others.
   const deadRef      = useRef<Set<number>>(new Set())
@@ -260,7 +281,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const catalogPendingRef = useRef(false)
   const flushRef     = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastFlushRef = useRef(-Infinity)
-  const bestRef      = useRef({ score: -Infinity, generation: 0 })
+  const bestRef      = useRef<{ top: BuildResult | null; generation: number }>({ top: null, generation: 0 })
   const plateauRef   = useRef({ score: -Infinity, at: 0 })
   const prevBestRef  = useRef<BuildResult | null>(null)
   const generationRef = useRef(0)
@@ -434,7 +455,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString() }), 'gold')
       return null
     }
-    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(), d: Math.round(next.score - prev.score).toLocaleString() }), 'gold')
+    if (next.score < prev.score) addLog(t('fg_log_more_goals', { met: next.requirementsMet, total: next.requirementsTotal, q: Math.round(next.score).toLocaleString() }), 'gold')
+    else addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(), d: Math.round(next.score - prev.score).toLocaleString() }), 'gold')
     let milestone: string | null = null
     for (const r of config.stats.filter(x => x.minimum > 0)) {
       const before = targetValue(prev, r.stat) >= r.minimum
@@ -480,12 +502,13 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     else flushRef.current = setTimeout(flushReports, wait)
   }
 
-  // Redraws the search from the latest report of every Worker.
+  // Redraws the search from the latest report of every Worker, on top of
+  // the best builds the run already found.
   function flushReports() {
     flushRef.current = null
     if (finishingRef.current) return
     lastFlushRef.current = performance.now()
-    const ranked = mergeResults(withPolished(reportsRef.current, polishRef.current))
+    const ranked = rankKept(keepBest(keptRef.current, reportsRef.current))
     setResults(ranked.map(r => r.result))
     feedPolisher()
     const generation = Math.max(...reportsRef.current.map(r => r?.generation ?? 0))
@@ -496,17 +519,20 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // pulled every island into the first good basin found. They only trade
     // pieces through the slow ring migration below.
     const top = ranked[0]
-    if (top && top.result.score > bestRef.current.score + 1e-9) {
-      bestRef.current = { score: top.result.score, generation }
+    const prevTop = bestRef.current.top
+    if (top && ranksAbove(top.result, prevTop)) {
+      bestRef.current = { top: top.result, generation }
       setBurst(b => b + 1)
       const milestone = narrate(top.result)
       setScoreHistory(h => [...(h.length >= SCORE_HISTORY_SIZE ? [h[0], ...h.slice(-(SCORE_HISTORY_SIZE - 2))] : h), {
         t: (performance.now() - startRef.current) / 1000,
         score: top.result.score,
         milestone,
+        goals: goalTier(top.result),
       }])
       const last = plateauRef.current.score
       const significant = !Number.isFinite(last)
+        || (prevTop != null && goalTier(top.result) > goalTier(prevTop))
         || (last < 0 && top.result.score >= 0)
         || top.result.score - last >= Math.max(1, Math.abs(last) * PLATEAU_GAIN)
       if (significant) plateauRef.current = { score: top.result.score, at: performance.now() }
@@ -567,7 +593,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   function completeForging() {
-    const forged = mergeResults(withPolished(reportsRef.current, polishRef.current)).map(r => r.result)
+    const forged = rankKept(keepBest(keptRef.current, reportsRef.current)).map(r => r.result)
     terminateWorkers()
     setTempering(false)
 
@@ -685,10 +711,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     readyRef.current = 0
     lastFlushRef.current = -Infinity
     catalogPendingRef.current = Boolean(draco && !cached)
-    bestRef.current = { score: -Infinity, generation: 0 }
-    plateauRef.current = { score: -Infinity, at: performance.now() }
     setSettled(false)
-    prevBestRef.current = null
     generationRef.current = 0
     finishingRef.current = false
     startRef.current = performance.now()
@@ -706,15 +729,21 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       return picks.required.every(id => ids.has(id)) && ![...ids].some(id => bannedIds.has(id))
     }) : []
     setResults(stillFit)
+    keptRef.current = new Map(stillFit.map(r => [fingerprint(r), { result: r, worker: -1 }]))
+    // The search goes on from the best build the anvil kept: only a better
+    // one counts as progress, and the chart starts from it, so it never says
+    // it is waiting for a first build while one is on screen.
+    const keptTop = stillFit[0] ?? null
+    bestRef.current = { top: keptTop, generation: 0 }
+    prevBestRef.current = keptTop
+    plateauRef.current = { score: keptTop?.score ?? -Infinity, at: performance.now() }
     setHeat(1)
     setElapsed(0)
     setStrikes(0)
     setBurst(0)
     setTempering(false)
     setLog([])
-    // The chart starts from the best build the anvil kept, so it never says it
-    // is waiting for a first build while one is on screen.
-    setScoreHistory(stillFit.length ? [{ t: 0, score: Math.max(...stillFit.map(r => r.score)), milestone: null }] : [])
+    setScoreHistory(keptTop ? [{ t: 0, score: keptTop.score, milestone: null, goals: goalTier(keptTop) }] : [])
     addLog(t(repick ? 'fg_log_repicked' : seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')

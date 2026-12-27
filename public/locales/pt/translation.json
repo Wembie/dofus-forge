@@ -3784,5 +3784,7 @@
   "publish_quota_left_one": "{{used}}/{{limit}} builds usadas · resta {{left}}",
   "publish_quota_left_other": "{{used}}/{{limit}} builds usadas · restam {{left}}",
   "publish_quota_full": "{{used}}/{{limit}} builds usadas: nenhuma vaga para uma build nova.",
-  "publish_quota_copy": "esta cópia usa 1 vaga"
+  "publish_quota_copy": "esta cópia usa 1 vaga",
+  "fg_log_more_goals": "✦ Peça melhor · cumpre {{met}} de {{total}} objetivos · qualidade {{q}}",
+  "fg_history_gain_goal": "+{{value}} desde o último objetivo cumprido"
 }

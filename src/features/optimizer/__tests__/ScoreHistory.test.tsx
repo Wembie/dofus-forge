@@ -62,4 +62,25 @@ describe('ScoreHistory', () => {
     expect(container.querySelectorAll('.fg-history-mark')).toHaveLength(2)
     expect(container.querySelector('.fg-history-zero')).toBeTruthy()
   })
+
+  it('steps down where a build meeting one more goal takes the top, and counts the gain from there', () => {
+    const goals = [
+      { t: 1, score: -20, milestone: null, goals: 1 },
+      { t: 2, score: -10, milestone: null, goals: 1 },
+      { t: 4, score: -200, milestone: 'AP 12', goals: 2 },
+      { t: 6, score: -150, milestone: null, goals: 2 },
+    ]
+    const { container } = render(<ScoreHistory history={goals} elapsed={10} />)
+    const path = container.querySelector('.fg-history-line')!.getAttribute('d')!
+    expect(path).not.toMatch(/NaN|Infinity/)
+    const ys = [...path.matchAll(/V (-?[\d.]+)/g)].map(m => Number(m[1]))
+    expect(ys[1]).toBeGreaterThan(ys[0]) // lower on screen: quality went down
+    expect(Math.max(...ys)).toBeLessThanOrEqual(158) // still inside the plot
+    expect(container.querySelector('.fg-history-gain')?.textContent).toBe('fg_history_gain_goal')
+    const slider = screen.getByRole('slider')
+    fireEvent.focus(slider)
+    fireEvent.keyDown(slider, { key: 'Home' })
+    fireEvent.keyDown(slider, { key: 'ArrowRight' })
+    expect(container.querySelector('.fg-history-gain')?.textContent).toBe('optimizer_history_gain')
+  })
 })
