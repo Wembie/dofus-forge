@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
@@ -32,6 +32,11 @@ import type { AppItem } from "@/data/loaders.ts";
 import { CHARACTERISTICS } from "@/engine/types.ts";
 import { ClassPicker } from "@/features/class-picker/ClassPicker.tsx";
 import { ForgeScene, ScoreHistory } from "@/features/optimizer/ForgeParts.tsx";
+
+// The furnace and the chart redraw only when their own values change, not on
+// a pin, a veto or a log line (the scene's SVG is costly to reconcile on phones).
+const FurnaceScene = memo(ForgeScene);
+const ScoreChart = memo(ScoreHistory);
 import { ForgeAccountInvite } from "@/features/optimizer/ForgeAccountInvite.tsx";
 import type { BuildResult, ForgeCustom, ForgeIntensity, ForgeRequirement } from "@/features/optimizer/types.ts";
 import {
@@ -1812,7 +1817,7 @@ function Forging({ forge }: { forge: ForgeState }) {
   return (
     <div className="fg-forging">
       <section className="fg-furnace" aria-label={t("fg_furnace")}>
-        <ForgeScene heat={forge.tempering ? 0.2 : Math.max(0.1, forge.heat)} burst={forge.burst} tempering={forge.tempering} />
+        <FurnaceScene heat={forge.tempering ? 0.2 : Math.max(0.1, forge.heat)} burst={forge.burst} tempering={forge.tempering} />
         <div className="fg-heat">
           <p aria-live="polite">
             <Flame size={16} />
@@ -1858,7 +1863,7 @@ function Forging({ forge }: { forge: ForgeState }) {
           </button>
           <button onClick={forge.extinguish}>{t("optimizer_extinguish")}</button>
         </div>
-        <ScoreHistory history={forge.scoreHistory} elapsed={forge.elapsed} />
+        <ScoreChart history={forge.scoreHistory} elapsed={forge.elapsed} />
       </section>
       <section className="fg-progress" aria-label={t("fg_progress")}>
         {best && <Checklist forge={forge} result={best} />}

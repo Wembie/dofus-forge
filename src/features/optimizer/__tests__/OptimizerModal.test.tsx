@@ -17,6 +17,12 @@ import { prepareDracoCatalog } from '../dracoCatalog.ts'
 import type { DracoruneMap } from '@/engine/dracorunes.ts'
 import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
 
+const sceneRenders = vi.hoisted(() => ({ count: 0 }))
+vi.mock('../ForgeParts.tsx', async importOriginal => {
+  const parts = await importOriginal<typeof import('../ForgeParts.tsx')>()
+  return { ...parts, ForgeScene: (props: Parameters<typeof parts.ForgeScene>[0]) => { sceneRenders.count++; return parts.ForgeScene(props) } }
+})
+
 vi.mock('@/features/builds/api.ts', () => ({
   startForgeRun: vi.fn().mockResolvedValue(null),
   finishForgeRun: vi.fn().mockResolvedValue(undefined),
@@ -494,6 +500,15 @@ describe('OptimizerModal result pieces', () => {
     await act(() => new Promise(r => setTimeout(r, 700)))
     expect(screen.getByText(/fg_log_repicked_fresh/)).toBeTruthy()
     expect(screen.queryByText(/fg_log_repicked$/)).toBeNull()
+  })
+
+  it('leaves the furnace scene alone when a piece on the anvil is pinned', () => {
+    forgeResult(false)
+    const before = sceneRenders.count
+    expect(before).toBeGreaterThan(0)
+    fireEvent.click(piece('Forged Amulet'))
+    expect(piece('Forged Amulet').getAttribute('aria-pressed')).toBe('true')
+    expect(sceneRenders.count).toBe(before)
   })
 
   it('pins and vetoes a piece on the anvil while the search runs', () => {
