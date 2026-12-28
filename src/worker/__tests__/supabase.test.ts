@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta } from '../supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta } from '../supabase.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -68,6 +68,45 @@ describe('fetchProfileMeta', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     await expect(fetchProfileMeta(env, 'a,b)or(x')).resolves.toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('fetchPinnedBuildId', () => {
+  const respond = (profile: unknown, build: unknown, profileStatus = 200) => vi.fn(async (url: string) => {
+    if (url.includes('/profiles?')) return new Response(JSON.stringify(profile), { status: profileStatus })
+    return new Response(JSON.stringify(build))
+  })
+
+  it('reads the pin, then the build through its link header, both cached at the edge', async () => {
+    const fetchMock = respond([{ id: 'u1', pinned_build_id: ID }], [{ id: ID, user_id: 'u1', visibility: 'unlisted', moderation_hidden: false }])
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchPinnedBuildId(env, 'someone')).resolves.toBe(ID)
+    const [profileCall, buildCall] = fetchMock.mock.calls as unknown as [string, RequestInit & { cf?: { cacheTtl?: number } }][]
+    expect(profileCall[0]).toContain('profiles?username=eq.someone&select=id,pinned_build_id')
+    expect(buildCall[0]).toContain(`builds?id=eq.${ID}`)
+    expect((buildCall[1].headers as Record<string, string>)['x-build-id']).toBe(ID)
+    expect(profileCall[1].cf?.cacheTtl).toBe(60)
+    expect(buildCall[1].cf?.cacheTtl).toBe(60)
+  })
+
+  it('is null when nothing visible is pinned, undefined for an unknown player', async () => {
+    vi.stubGlobal('fetch', respond([{ id: 'u1', pinned_build_id: null }], []))
+    await expect(fetchPinnedBuildId(env, 'someone')).resolves.toBeNull()
+    vi.stubGlobal('fetch', respond([{ id: 'u1', pinned_build_id: ID }], [{ id: ID, user_id: 'u1', visibility: 'private' }]))
+    await expect(fetchPinnedBuildId(env, 'someone')).resolves.toBeNull()
+    vi.stubGlobal('fetch', respond([{ id: 'u1', pinned_build_id: ID }], [{ id: ID, user_id: 'u1', visibility: 'public', moderation_hidden: true }]))
+    await expect(fetchPinnedBuildId(env, 'someone')).resolves.toBeNull()
+    vi.stubGlobal('fetch', respond([], []))
+    await expect(fetchPinnedBuildId(env, 'nobody')).resolves.toBeUndefined()
+  })
+
+  it('throws when the profile lookup fails, and never queries an impossible username', async () => {
+    vi.stubGlobal('fetch', respond([], [], 500))
+    await expect(fetchPinnedBuildId(env, 'someone')).rejects.toThrow('profiles lookup failed')
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchPinnedBuildId(env, 'a&select=*')).resolves.toBeUndefined()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })

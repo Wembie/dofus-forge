@@ -6,7 +6,7 @@ import interRegular from './fonts/SourceSans3-Regular.ttf'
 import jetBrainsMonoBold from './fonts/IBMPlexMono-Medium.ttf'
 import type { OgFont } from './ogImage.ts'
 import { buildCardKey, interpolate, pageCardKey, renderBuildCard, renderClassCard, renderSetCard, type OgSources } from './ogRender.ts'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
 import { profileCardFor, profileCardKey, profileCardVersion, renderProfileSvg, type ProfileCardInput } from './ogProfile.ts'
 import { decodeWebp } from './webpCodec.ts'
 import { getClassNames, getTranslation, type Lang } from './data.ts'
@@ -36,6 +36,10 @@ const LANGS: Lang[] = ['en', 'es', 'fr', 'pt']
 // Also matches the page's .data file (client-side navigation data).
 const BUILD_ROUTE = /^\/(?:(en|es|fr|pt)\/)?build\/([0-9a-f-]{36})(\.data)?\/?$/i
 const PROFILE_ROUTE = /^\/(?:(en|es|fr|pt)\/)?u\/([^/]+?)(\.data)?\/?$/
+// /u/<name>/stuff: anything after "stuff" is ignored.
+const STUFF_ROUTE = /^\/(?:(en|es|fr|pt)\/)?u\/([^/]+)\/stuff(?:\/.*)?$/
+const STUFF_USERNAME = /^[a-z0-9_-]{3,30}$/
+const STUFF_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const PROFILE_OG_ROUTE = /^\/og\/(en|es|fr|pt)\/u\/([a-z0-9_-]{3,30})\.png$/
 const OG_IMAGE_ROUTE = /^\/og\/(en|es|fr|pt)\/([0-9a-f-]{36})\.png$/i
 const PAGE_OG_ROUTE = /^\/og\/(en|es|fr|pt)\/(set|class)\/([a-z0-9-]{1,80})\.png$/
@@ -122,6 +126,51 @@ async function serveProfilePage(env: Env, request: Request, lang: Lang, username
   } catch {
     return page
   }
+}
+
+/**
+ * Where a profile's streamer link (/u/<name>/stuff, for a !stuff chat
+ * command) leads: the pinned build while visitors may open it, else the
+ * profile. Every player has one; a future per-player gate (a custom-rank
+ * benefit) belongs here and nowhere else. The returned path is always one
+ * of two fixed shapes built from validated values, so the link can never
+ * point off the site.
+ */
+async function stuffTarget(env: Env, username: string): Promise<{ path: string; cacheable: boolean }> {
+  const profilePath = `/u/${username}`
+  let pinned: string | null | undefined
+  try {
+    pinned = await fetchPinnedBuildId(env, username)
+  } catch {
+    return { path: profilePath, cacheable: false }
+  }
+  return { path: pinned && STUFF_UUID.test(pinned) ? `/build/${pinned.toLowerCase()}` : profilePath, cacheable: true }
+}
+
+async function serveStuffRedirect(env: Env, request: Request, url: URL, langSeg: string | undefined, rawUsername: string): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
+  let username: string
+  try {
+    username = decodeURIComponent(rawUsername)
+  } catch {
+    username = ''
+  }
+  // A name no account can have has no profile to fall back to: the 404 page.
+  if (!STUFF_USERNAME.test(username)) return serveFallback(env, request, 404)
+  const { path, cacheable } = await stuffTarget(env, username)
+  const prefix = langSeg && LANGS.includes(langSeg as Lang) ? `/${langSeg}` : ''
+  // Absolute on our own origin: the request's query, headers and the rest of the path never reach it.
+  const location = new URL(`${prefix}${path}`, url.origin)
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: location.toString(),
+      'Cache-Control': cacheable ? 'public, max-age=60' : 'no-store',
+      'X-Robots-Tag': 'noindex',
+    },
+  })
 }
 
 async function rewriteProfileMeta(env: Env, origin: string, lang: Lang, profile: ProfileMeta, page: Response): Promise<Response> {
@@ -514,6 +563,9 @@ export default {
       const lang = (LANGS.includes(langSeg as Lang) ? langSeg : 'en') as Lang
       return withSecurityHeaders(await serveBuildPage(env, request, lang, id, !!data))
     }
+
+    const stuffMatch = url.pathname.match(STUFF_ROUTE)
+    if (stuffMatch) return withSecurityHeaders(await serveStuffRedirect(env, request, url, stuffMatch[1], stuffMatch[2]))
 
     const profileMatch = url.pathname.match(PROFILE_ROUTE)
     if (profileMatch) {
