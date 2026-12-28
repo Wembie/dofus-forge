@@ -61,6 +61,7 @@ select throws_ok($$ select public.new_build_short_code() $$, '42501', null, 'cli
 reset role;
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('request.jwt.claim.sub', '', true); -- auth.uid() reads this first
 select is(public.resolve_build_short_code((select short_code from codes where id = '00000000-0000-4000-8000-0000000005b1')),
   '00000000-0000-4000-8000-0000000005b1'::uuid, 'a public build resolves');
 select is(public.resolve_build_short_code((select short_code from codes where id = '00000000-0000-4000-8000-0000000005b2')),

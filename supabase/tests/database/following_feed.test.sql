@@ -20,6 +20,9 @@ insert into builds (id,user_id,name,game_version,class_slug,visibility,snapshot,
  ('00000000-0000-4000-8000-0000000002b1','00000000-0000-4000-8000-0000000002f2','Stranger public','3.7.0.0','cra','public','{"v":1}',now()),
  ('00000000-0000-4000-8000-0000000002c1','00000000-0000-4000-8000-0000000002f3','Quiet private','3.7.0.0','cra','private','{"v":1}',now()),
  ('00000000-0000-4000-8000-0000000002d1','00000000-0000-4000-8000-0000000002f0','My own public','3.7.0.0','cra','public','{"v":1}',now());
+-- reset_build_counters() stamps created_at with now() on insert: date them after.
+update builds set created_at = now() - interval '2 days' where id = '00000000-0000-4000-8000-0000000002a1';
+update builds set created_at = now() - interval '1 day' where id = '00000000-0000-4000-8000-0000000002a2';
 update builds set moderation_hidden = true where id = '00000000-0000-4000-8000-0000000002a5';
 
 -- ff_reader follows ff_followed and ff_quiet (no public builds); ff_stranger follows ff_reader.
