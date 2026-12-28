@@ -6,6 +6,7 @@ import { loadAnimation, loadBone, loadLooks, loadSkin, type BoneDef } from '@/li
 import { companionProps, loadCompanionLook, loadWorn, type CompanionLook, type Worn } from '@/lib/character/dress.ts'
 import type { Animation } from '@/lib/character/anim.ts'
 import { hiddenParts } from '@/lib/character/slots.ts'
+import { coveredByDialog } from '@/lib/character/stageCover.ts'
 
 type Motion = 'idle' | 'walk' | 'run' | 'combat' | 'enter'
 type Box = [number, number, number, number]
@@ -144,7 +145,7 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
     const tick = (now: number) => {
       const look = lookRef.current
       const player = playerRef.current
-      if (look && player) {
+      if (look && player && !coveredByDialog(canvas)) {
         // rAF timestamps can predate `start`; clamp so the index never goes negative.
         // Reduced motion: hold the idle pose on its first frame.
       const elapsed = still.matches ? 0 : Math.max(0, now - start)

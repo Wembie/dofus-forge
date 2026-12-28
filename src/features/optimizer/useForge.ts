@@ -59,7 +59,7 @@ type DracoVariants = ReturnType<typeof prepareDracoCatalog>['variants']
 // The last Dracorune catalog a Worker expanded, kept so that forging the same
 // order again (a relight, another try) skips the expansion. Valid only for the
 // same data arrays and the same key (wire config, base and staged runes).
-type PreparedCatalog = { key: string; equipment: unknown; sets: unknown; catalog: string; variants: DracoVariants }
+type PreparedCatalog = { key: string; equipment: unknown; sets: unknown; catalog: Blob | string; variants: DracoVariants }
 const ISLANDS_PER_WORKER = 24
 // A pin or veto on the anvil while the search runs relights it this long
 // after the last click, so several picks in a row cost one restart.
@@ -755,7 +755,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     for (let i = 0; i < total; i++) {
       const worker = new Worker(new URL('../../workers/optimizer.worker.ts', import.meta.url), { type: 'module' })
       worker.onmessage = (e: MessageEvent) => {
-        const msg = e.data as { type: string; report?: ForgeReport; emigrants?: Equipped[]; variants?: DracoVariants; catalog?: string; done?: number; total?: number }
+        const msg = e.data as { type: string; report?: ForgeReport; emigrants?: Equipped[]; variants?: DracoVariants; catalog?: Blob | string; done?: number; total?: number }
         if (msg.type === 'progress' && msg.total) {
           setPrep(msg.done! / msg.total)
         } else if (msg.type === 'prepared' && msg.catalog != null && msg.variants) {
