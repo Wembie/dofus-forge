@@ -26,7 +26,7 @@ import { legendaryBonusOf } from '@/engine/petLegendary.ts'
 import { STAT_META, fmtValue, isIgnored, statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { computeActiveSets } from '@/features/equipment/SetBonusesPanel.tsx'
 import { encodeSnapshot } from '@/features/share/codec.ts'
-import { buildDetailUrl, copyText } from '@/features/share/buildLink.ts'
+import { buildDetailUrl } from '@/features/share/buildLink.ts'
 import { track } from '@/lib/analytics.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
@@ -50,6 +50,7 @@ import './build-detail.css'
 import { useToastStore } from '@/store/toastStore.ts'
 
 const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
+const BuildShareOptions = lazy(() => import('@/features/share/BuildShareOptions.tsx').then(m => ({ default: m.BuildShareOptions })))
 const SetDetailModal = lazy(() => import('@/features/equipment/SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
 
 const COMMENT_MAX = 2000
@@ -235,6 +236,7 @@ export function BuildDetailPage() {
   const [likedComments, setLikedComments] = useState<Set<string>>(new Set())
   const [history, setHistory]           = useState<BuildVersion[]>([])
   const [collectOpen, setCollectOpen]   = useState(false)
+  const [shareOpen, setShareOpen]       = useState(false)
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
   const [restoring, setRestoring]       = useState<string | null>(null)
   const [restoreTarget, setRestoreTarget] = useState<BuildVersion | null>(null)
@@ -577,30 +579,20 @@ export function BuildDetailPage() {
   // Actions that need an account ask for it instead of doing nothing.
   const gated = (action: () => void) => (session ? action() : requestSignIn())
 
-  // Touch devices open their own share sheet; computers copy the link, even
-  // where the browser also offers a desktop share menu.
-  async function handleShare() {
+  // The device's own share sheet, offered inside the share menu where the
+  // browser has one (phones, tablets, some desktops).
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  async function handleNativeShare() {
     if (!build) return
-    const url = buildDetailUrl(build.id, i18n.language)
-    const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
-    if (touch && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({
-          title: `${build.name} · ${resolvedClassLabel} ${t('level_short', { level: build.level })}`,
-          text: t('build_share_text'),
-          url,
-        })
-        track('share_link', { from: 'build_detail' })
-        return
-      } catch (e) {
-        if ((e as { name?: string } | null)?.name === 'AbortError') return
-      }
-    }
-    if (await copyText(url)) {
-      useToastStore.getState().addToast(t('build_share_copied'))
-      track('share_link', { from: 'build_detail' })
-    } else {
-      useToastStore.getState().addToast(t('build_share_copy_error'), '!')
+    try {
+      await navigator.share({
+        title: `${build.name} · ${resolvedClassLabel} ${t('level_short', { level: build.level })}`,
+        text: t('build_share_text'),
+        url: buildDetailUrl(build.id, i18n.language),
+      })
+      track('share_link', { from: 'build_detail', format: 'native' })
+    } catch (e) {
+      if ((e as { name?: string } | null)?.name !== 'AbortError') useToastStore.getState().addToast(t('build_share_copy_error'), '!')
     }
   }
 
@@ -682,8 +674,8 @@ export function BuildDetailPage() {
                 <Bookmark size={17} aria-hidden="true" />
                 <span>{t(bookmarked ? 'build_bookmarked_label' : 'build_detail_bookmark')}</span>
               </button>
-              {build.visibility !== 'private' && (
-                <button type="button" onClick={() => void handleShare()}>
+              {(build.visibility !== 'private' || own) && (
+                <button type="button" onClick={() => setShareOpen(true)} aria-haspopup="dialog">
                   <Share2 size={17} aria-hidden="true" />
                   <span>{t('build_share')}</span>
                 </button>
@@ -904,6 +896,17 @@ export function BuildDetailPage() {
             <ReportModal target={reportTarget} reporterId={session.user.id} onClose={() => setReportTarget(null)} />
           </>
         )}
+        <Modal open={shareOpen} onClose={() => setShareOpen(false)} title={t('build_share')} size="lg">
+          {shareOpen && (
+            <div className="share-options-dialog">
+              <Suspense fallback={<p className="text-forge-muted">{t('share_links_loading')}</p>}>
+                <BuildShareOptions buildId={build.id} from="build_detail"
+                  initial={{ id: build.id, name: build.name, class_slug: build.class_slug, level: build.level, visibility: build.visibility, updated_at: build.updated_at }}
+                  onNativeShare={canNativeShare ? () => void handleNativeShare() : undefined} />
+              </Suspense>
+            </div>
+          )}
+        </Modal>
         {restoreTarget && (
           <RestoreDialog version={restoreTarget} name={build.name} busy={restoring != null}
             onClose={() => setRestoreTarget(null)}
