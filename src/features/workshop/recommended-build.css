@@ -76,8 +76,8 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* No opacity while loading: it would drop the labels below AA contrast. */
 .recbuild-elements:disabled .recbuild-element {
-  opacity: 0.55;
   cursor: progress;
 }
 .recbuild-level select {
@@ -100,7 +100,9 @@
   font-weight: 600;
 }
 .recbuild-load:disabled {
-  opacity: 0.55;
+  border-color: var(--metal-edge);
+  background: var(--subtle);
+  color: var(--muted);
   cursor: progress;
 }
 .recbuild-dismiss {
