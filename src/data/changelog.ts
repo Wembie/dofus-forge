@@ -15,7 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Portuguese: builds are no longer called \"conjunto\", the word the site uses for sets, so it is always clear which is which.",
     "On phones, the planner no longer opens wider than the screen for a few seconds while the page loads, and the Dofus row fits small 320px screens.",
     "The Forger: pinning or vetoing a piece during a search no longer freezes the page for half a second on phones, and the animated character behind the window rests while The Forger is open.",
-    "Every page loads less code at startup (5 to 14 kB less depending on the page), so the site opens a bit faster, especially on phones.",
+    "Every page loads less code at startup (13 to 26 kB less depending on the page), so the site opens a bit faster, especially on phones.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

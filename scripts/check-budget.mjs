@@ -56,13 +56,19 @@ const CLIENT = 'dist/client'
 // panels the visitor turned off in Settings, and the header links the
 // Almanax; the Settings window itself moved off the page into a chunk loaded
 // on first open) at 218.3 kB actual — raised by 1 kB.
+//
+// All JS budgets lowered 2026-12-28 (0.4.69) after the startup trim: the
+// planner store and its stats engine, the consent window, tailwind-merge,
+// the browser language detector and (on /about) the build module left the
+// shared critical path. Measured 204.3 / 175.2 / 149.8 / 161.9 / 155.2 /
+// 168.8 kB, budgets set ~1.5 kB above so a regression shows up here.
 const BUDGETS = {
-  '/':                 { js: 219, css: 16 },
-  '/explore':          { js: 190, css: 17 },
-  '/about':            { js: 180, css: 16 },
-  '/classes/iop':      { js: 187, css: 19 },
-  '/sets':             { js: 180, css: 16 },
-  '/sets/gobball-set': { js: 184, css: 16 },
+  '/':                 { js: 206, css: 16 },
+  '/explore':          { js: 177, css: 17 },
+  '/about':            { js: 151, css: 16 },
+  '/classes/iop':      { js: 163, css: 19 },
+  '/sets':             { js: 157, css: 16 },
+  '/sets/gobball-set': { js: 170, css: 16 },
 }
 
 const sizeCache = new Map()
