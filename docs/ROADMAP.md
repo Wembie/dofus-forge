@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Temple de la Forjadora en agua** (0.4.69, 2026-12-28). Las tenazas levantan la pieza del yunque, la sumergen y la sacan ya fría. El contacto con el agua marca el inicio de la onda, las gotas y el vapor. Con movimiento reducido se ve directamente la pieza templada.
+
 - [x] **Revisión solicitada de tres gestos del rostro 14** (0.4.63, 2026-12-22) — el usuario rechazó el brazo de Ocra y las manos de Anutrof/Uginak anteriores. Nuevas propuestas: Ocra señala hacia delante, Anutrof apoya la mano y Uginak usa una palma relajada. Hipermaga aprobada intacta. Se conservan todos los intentos y prompts; 549 retratos y 88 banners intactos. [Comparativa](brand/profile-avatars/look-14-natural-retry-preview.webp).
 
 - [x] **Primera revisión de cuatro retratos del rostro 14** (0.4.63, 2026-12-22) — brazo derecho de Ocra hombre, pulgar de Anutrof mujer y cuarto dedo largo de Hipermaga y Uginak mujer. Inspección individual nativa, detalle ampliado y círculos de 150/48 px; originales, prompts y primer retoque fallido de Uginak archivados. Hipermaga aprobada; los otros tres resultados fueron rechazados por el usuario y se revisan en la entrada anterior. Se conservan las rutas, 552 retratos y 88 banners. [Comparativa y observaciones](brand/profile-avatars/README.md).

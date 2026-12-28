@@ -5,6 +5,9 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.69] · 2026-12-28
+- When tempering, the Forger lifts the hot metal from the anvil with tongs, dips it in a water trough and lifts it out as cooled steel. Droplets, a ripple and steam follow the dip. Reduced motion shows the cooled piece immediately.
+
 ## [0.4.68] · 2026-12-27
 - The Forger's progress chart no longer says "Waiting for the first build" after a pin or veto during a search (useForge lightForge): the relight emptied the score history while the anvil kept the builds that still fit the picks; the history now starts from the best kept build at t=0, and stays empty only when nothing was kept. Tests in OptimizerModal.test.tsx for both cases.
 - The Forger ranks results by quality, with a build meeting every minimum always first (useForge compareResults: meetsRequired, then score, then requirementsMet as a tie-break). A goals-first order was tried in this same release and reverted at the owner's request: they prefer quality -20 missing a goal by a little over -200 meeting one more. The top no longer flickers: the run keeps its best 40 builds across Worker reports (keepBest/rankKept, reset on every light, seeded on a relight only with builds that still fit the pins and vetoes), and withPolished, whose floor moved between reports, is gone. Score history, best and plateau follow the same order, so the chart only climbs and its gain badge counts from the first build. Engine untouched.

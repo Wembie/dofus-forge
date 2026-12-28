@@ -9,6 +9,9 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.69', date: '2026-12-28', notes: [
+    "When tempering, the Forger lifts the hot metal from the anvil with tongs, dips it in water and lifts it out as cooled steel. Droplets, a ripple and steam follow the dip. With reduced motion, you see the cooled piece right away.",
+  ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",
     "The Forger keeps the build with the best quality on top (one that meets every goal always wins), and the top build no longer disappears and comes back while the search runs.",

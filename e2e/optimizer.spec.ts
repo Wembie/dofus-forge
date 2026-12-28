@@ -72,6 +72,9 @@ test('turbo forges with one more Worker that polishes the best builds', async ({
   await expect(dialog.getByText(/Build #1/)).toBeVisible({ timeout: 60_000 })
   // Quick searches with 4 Workers; the polisher is the fifth.
   expect(page.workers()).toHaveLength(5)
+  await dialog.getByRole('button', { name: 'Temper now' }).click()
+  await expect(dialog.locator('.forge-scene')).toHaveClass(/is-tempering/)
+  await expect(dialog.getByRole('heading', { name: 'Forged pieces' })).toBeVisible()
   expect(pageErrors).toEqual([])
 })
 
@@ -146,40 +149,51 @@ test('the forge hammer contacts the piece without penetration and emits sparks o
   expect(discovery.every(opacity => opacity > 0)).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(() => scene.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
+})
+
+test('the tongs dip the hot billet before the splash and lift it out cold', async ({ page }) => {
+  await page.goto('en/forge-guide', { waitUntil: 'domcontentloaded' })
+  await hydrated(page)
+  const scene = page.locator('.forge-scene')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const quench = await scene.evaluate(element => {
     element.classList.add('is-tempering')
-    const piece = element.querySelector('.forge-piece')!
-    const steam = [...element.querySelectorAll('.forge-steam')]
-    const animations = element.getAnimations({ subtree: true })
-    const finite = animations.filter(animation => {
-      const target = (animation.effect as KeyframeEffect).target as Element
-      return target.matches('.forge-piece, .forge-steam')
-    })
-    const timings = finite.map(animation => animation.effect!.getTiming().iterations)
-    for (const animation of finite) { animation.pause(); animation.currentTime = 250 }
-    const warmFill = getComputedStyle(piece).fill
-    const visibleSteam = steam.some(path => Number(getComputedStyle(path).opacity) > 0)
-    for (const animation of finite) animation.currentTime = 1200
+    const piece = element.querySelector<SVGRectElement>('.forge-piece')!
+    const water = element.querySelector('.forge-water')!.getBoundingClientRect()
+    const finite = element.getAnimations({ subtree: true }).filter(a => a.effect!.getTiming().iterations === 1)
+    for (const animation of finite) animation.pause()
+    function frame(ms: number) {
+      for (const animation of finite) animation.currentTime = ms
+      const tip = new DOMPoint(piece.x.baseVal.value, piece.y.baseVal.value + piece.height.baseVal.value / 2)
+        .matrixTransform(piece.getScreenCTM()!)
+      const visible = (selector: string) => [...element.querySelectorAll(selector)].some(node => Number(getComputedStyle(node).opacity) > 0)
+      return {
+        x: tip.x, y: tip.y, fill: getComputedStyle(piece).fill,
+        steam: visible('.forge-steam'), drops: visible('.forge-drop'), ripple: visible('.forge-ripple'),
+      }
+    }
     return {
-      finiteCount: finite.length,
-      timings,
-      visibleSteam,
-      warmFill,
-      coldFill: getComputedStyle(piece).fill,
+      held: frame(0), carried: frame(330), dipped: frame(555), lifted: frame(1050),
+      water: { left: water.left, right: water.right, top: water.top, bottom: water.bottom },
       steelFill: getComputedStyle(element.querySelector('.forge-hammer rect:nth-child(2)')!).fill,
-      steamFinished: steam.every(path => Number(getComputedStyle(path).opacity) === 0),
-      hammerStopped: element.querySelector('.forge-hammer')!.getAnimations().length === 0,
+      hammerStopped: element.querySelector('.forge-hammer')!.getAnimations().every(a => a.playState === 'paused'),
       chipsStopped: [...element.querySelectorAll('.forge-spark')].every(path => path.getAnimations().length === 0),
     }
   })
-  expect(quench.finiteCount).toBe(4)
-  expect(quench.timings.every(iterations => iterations === 1)).toBe(true)
-  expect(quench.visibleSteam).toBe(true)
-  expect(quench.warmFill).not.toBe(quench.coldFill)
-  expect(quench.coldFill).toBe(quench.steelFill)
-  expect(quench.steamFinished).toBe(true)
+  const { held, carried, dipped, lifted, water } = quench
+  expect(carried.x).toBeGreaterThan(held.x)
+  expect(carried.y).toBeLessThan(held.y)
+  expect(carried).toMatchObject({ fill: held.fill, steam: false, drops: false, ripple: false })
+  expect(dipped.x).toBeGreaterThan(water.left)
+  expect(dipped.x).toBeLessThan(water.right)
+  expect(dipped.y).toBeGreaterThan(water.bottom)
+  expect(dipped).toMatchObject({ steam: true, drops: true, ripple: true })
+  expect(lifted.y).toBeLessThan(water.top)
+  expect(lifted).toMatchObject({ fill: quench.steelFill, steam: false, drops: false, ripple: false })
+  expect(lifted.fill).not.toBe(held.fill)
   expect(quench.hammerStopped && quench.chipsStopped).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(() => scene.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
+  await expect(scene.locator('.forge-piece')).toHaveCSS('fill', quench.steelFill)
+  await expect(scene.locator('.forge-tongs')).toHaveCSS('opacity', '1')
 })
