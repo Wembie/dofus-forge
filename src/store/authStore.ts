@@ -37,6 +37,8 @@ export type Profile = {
   exclusive_banner_slug: string | null
   frame_mode?: FrameMode
   cosmetic_frame_id?: string | null
+  /** The build shown at the top of the public profile and opened by /u/<name>/stuff. */
+  pinned_build_id?: string | null
 }
 
 export type ProfileEdits = {
@@ -48,6 +50,7 @@ export type ProfileEdits = {
   exclusive_banner_slug?: string | null
   frame_mode?: FrameMode
   cosmetic_frame_id?: string | null
+  pinned_build_id?: string | null
 }
 
 type AuthState = {
@@ -128,7 +131,7 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
   const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, role, display_name, bio, avatar_url, banner_url, followers_count, following_count, builds_count, login_streak_current, login_streak_best, exclusive_avatar_slug, exclusive_banner_slug, frame_mode, cosmetic_frame_id')
+    .select('id, username, role, display_name, bio, avatar_url, banner_url, followers_count, following_count, builds_count, login_streak_current, login_streak_best, exclusive_avatar_slug, exclusive_banner_slug, frame_mode, cosmetic_frame_id, pinned_build_id')
     .eq('id', userId)
     .single()
   if (error) {

@@ -20,6 +20,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Pages that take a moment to open now show a loading message instead of a blank screen, and so do the Spells, PvP and Share windows. If a page fails to load, you can now retry it or report the problem on Discord. Confirming your email or resetting your password now brings you back to the page and language you were on.",
     "New players get a head start: after you pick a class in an empty planner, you can load a full build forged by The Forger in one tap, choosing its element and level. You can undo it right away if you prefer to start from scratch.",
     "Links to a section of a page, like the slots on the streaks page, now open with that section in view instead of hidden under the top bar. When you pin or veto a piece and none of the builds found so far fit anymore, the Forger now says it starts over with your picks. Shared links to builds and profiles tell other sites which language the page is in.",
+    "You can now pin one of your public or unlisted builds to your profile, where visitors see it first. You also get a fixed link, dofusforge.com/u/your-name/stuff, that always opens your pinned build: handy for a !stuff command in your stream chat. Private builds can't be pinned.",
   ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",

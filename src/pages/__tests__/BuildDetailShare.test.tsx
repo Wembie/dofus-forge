@@ -117,3 +117,25 @@ describe('sharing a build from its page', () => {
     await waitFor(() => expect(useToastStore.getState().toasts).toMatchObject([{ message: 'build_share_copy_error', icon: '!' }]))
   })
 })
+
+describe('pin to profile on the build page', () => {
+  const open = () => {
+    const Stub = createRoutesStub([{ path: '/build/:id', Component: BuildDetailPage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/build/b1']} />)
+  }
+
+  it('offers the owner to pin the build and copy the streamer link', async () => {
+    useAuthStore.setState({ session: { user: { id: 'author' } } as never, profile: { id: 'author', username: 'author', pinned_build_id: null } as never, loading: false })
+    open()
+    // The panel is a lazy chunk: give its first import time under a busy suite.
+    expect(await screen.findByRole('button', { name: 'pin_pin' }, { timeout: 5000 })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'pin_stream_copy' })).toBeTruthy()
+  })
+
+  it('shows visitors no pin controls', async () => {
+    useAuthStore.setState({ session: { user: { id: 'visitor' } } as never, profile: { id: 'visitor', username: 'visitor' } as never, loading: false })
+    open()
+    await screen.findByRole('button', { name: 'build_share' })
+    expect(screen.queryByRole('button', { name: 'pin_pin' })).toBeNull()
+  })
+})

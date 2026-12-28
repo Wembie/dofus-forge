@@ -774,3 +774,123 @@ describe('build preview text from the stored card', () => {
     expect(tags).toEqual({})
   })
 })
+
+describe('streamer link (/u/<name>/stuff)', () => {
+  const PIN = '7c0d1f2e-3a4b-4c5d-8e6f-0123456789ab'
+  let profileRow: Record<string, unknown> | null
+  let pinnedRow: Record<string, unknown> | null
+  let profileStatus: number
+  const calls: string[] = []
+
+  const siteEnv = () => env({
+    ASSETS: {
+      fetch: async (req: Request) => new URL(req.url).pathname === '/__spa-fallback'
+        ? new Response('<html>app</html>', { headers: { 'Content-Type': 'text/html' } })
+        : new Response('Not found', { status: 404 }),
+    },
+  })
+  const get = (path: string, init?: RequestInit) => worker.fetch(new Request(`https://dofusforge.com${path}`, init), siteEnv())
+  const target = async (path: string) => {
+    const res = await get(path)
+    return { status: res.status, location: res.headers.get('Location'), cache: res.headers.get('Cache-Control') }
+  }
+
+  beforeEach(() => {
+    calls.length = 0
+    profileStatus = 200
+    profileRow = { id: 'u1', pinned_build_id: PIN }
+    pinnedRow = { id: PIN, user_id: 'u1', visibility: 'public', moderation_hidden: false }
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      calls.push(url)
+      const u = new URL(url)
+      if (u.pathname.endsWith('/profiles')) return new Response(JSON.stringify(profileRow ? [profileRow] : []), { status: profileStatus })
+      if (u.pathname.endsWith('/builds')) return new Response(JSON.stringify(pinnedRow ? [pinnedRow] : []))
+      return upstream
+    }))
+  })
+
+  it('sends a visitor to the pinned build, in the language of the link, with a short cache', async () => {
+    expect(await target('/es/u/someone/stuff')).toEqual({ status: 302, location: `https://dofusforge.com/es/build/${PIN}`, cache: 'public, max-age=60' })
+    expect((await target('/u/someone/stuff')).location).toBe(`https://dofusforge.com/build/${PIN}`)
+    expect((await target('/pt/u/someone/stuff/')).location).toBe(`https://dofusforge.com/pt/build/${PIN}`)
+  })
+
+  it('opens an unlisted pinned build: pinning it is how the owner shares it', async () => {
+    pinnedRow!.visibility = 'unlisted'
+    expect((await target('/fr/u/someone/stuff')).location).toBe(`https://dofusforge.com/fr/build/${PIN}`)
+  })
+
+  it('falls back to the profile when nothing is pinned', async () => {
+    profileRow!.pinned_build_id = null
+    expect(await target('/es/u/someone/stuff')).toEqual({ status: 302, location: 'https://dofusforge.com/es/u/someone', cache: 'public, max-age=60' })
+  })
+
+  it.each([
+    ['private', { visibility: 'private' }],
+    ['hidden by moderation', { visibility: 'public', moderation_hidden: true }],
+    ['owned by someone else', { user_id: 'u2' }],
+  ])('ignores a pinned build that is %s', async (_label, change) => {
+    Object.assign(pinnedRow!, change)
+    expect((await target('/u/someone/stuff')).location).toBe('https://dofusforge.com/u/someone')
+  })
+
+  it('ignores a pinned build that was deleted or that RLS no longer returns', async () => {
+    pinnedRow = null
+    expect((await target('/u/someone/stuff')).location).toBe('https://dofusforge.com/u/someone')
+  })
+
+  it('ignores a stored pin that is not a build id, without querying it', async () => {
+    profileRow!.pinned_build_id = 'https://evil.example'
+    expect((await target('/u/someone/stuff')).location).toBe('https://dofusforge.com/u/someone')
+    expect(calls.some(c => new URL(c).pathname.endsWith('/builds'))).toBe(false)
+  })
+
+  it('sends an unknown player to their profile path, which answers 404 as today', async () => {
+    profileRow = null
+    expect((await target('/es/u/nobody/stuff')).location).toBe('https://dofusforge.com/es/u/nobody')
+  })
+
+  it('falls back to the profile, uncached, when the lookup fails', async () => {
+    profileStatus = 503
+    expect(await target('/u/someone/stuff')).toEqual({ status: 302, location: 'https://dofusforge.com/u/someone', cache: 'no-store' })
+  })
+
+  it.each([
+    '/u/someone/stuff?to=https://evil.example',
+    '/u/someone/stuff?next=//evil.example&redirect=%2F%2Fevil.example',
+    '/u/someone/stuff//evil.example',
+    '/u/someone/stuff/https:%2F%2Fevil.example',
+    '/u/someone/stuff/%2F%2Fevil.example/..',
+  ])('never leaves the site, whatever the query or extra path says: %s', async path => {
+    const { status, location } = await target(path)
+    expect(status).toBe(302)
+    expect(location).toBe(`https://dofusforge.com/build/${PIN}`)
+  })
+
+  it('ignores the Host-like headers a request carries', async () => {
+    const res = await worker.fetch(new Request('https://dofusforge.com/u/someone/stuff', { headers: { 'X-Forwarded-Host': 'evil.example', Referer: 'https://evil.example' } }), siteEnv())
+    expect(new URL(res.headers.get('Location')!).origin).toBe('https://dofusforge.com')
+  })
+
+  it.each([
+    '/u/%2F%2Fevil.example/stuff',
+    '/u/..%2F..%2Fevil/stuff',
+    '/u/a%2Fb/stuff',
+    '/u/%E0%A4%A/stuff',
+    '/u/EVIL.example/stuff',
+    '/u/x/stuff',
+  ])('answers 404 without a redirect for a name no account can have: %s', async path => {
+    const res = await get(path)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Location')).toBeNull()
+    expect(calls).toHaveLength(0)
+  })
+
+  it('rejects methods other than GET/HEAD', async () => {
+    expect((await get('/u/someone/stuff', { method: 'POST' })).status).toBe(405)
+  })
+
+  it('keeps the link out of search results', async () => {
+    expect((await get('/u/someone/stuff')).headers.get('X-Robots-Tag')).toBe('noindex')
+  })
+})

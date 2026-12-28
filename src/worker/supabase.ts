@@ -128,3 +128,33 @@ export async function fetchProfileMeta(env: Env, username: string): Promise<Prof
     rank: summary.ranks?.[0]?.rank_name ? { name: summary.ranks[0].rank_name, color: summary.ranks[0].rank_color ?? '' } : null,
   }
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * The build a profile pins, as long as visitors may still open it: the
+ * player's own, public or unlisted, not hidden by moderation. `undefined`
+ * for an unknown (or impossible) username, `null` when nothing visible is
+ * pinned. Throws when the profile lookup itself fails. The database already
+ * clears a pin that breaks these rules; this re-checks on read so a stale
+ * edge cache never sends anyone to a build that turned private.
+ */
+export async function fetchPinnedBuildId(env: Env, username: string): Promise<string | null | undefined> {
+  if (!USERNAME.test(username)) return undefined
+  const res = await anonGet(env, `profiles?username=eq.${username}&select=id,pinned_build_id`)
+  if (!res.ok) throw new Error(`Supabase profiles lookup failed (${res.status})`)
+  const row = ((await res.json()) as { id: string; pinned_build_id: string | null }[])[0]
+  if (!row) return undefined
+  const id = row.pinned_build_id
+  if (!id || !UUID.test(id)) return null
+  const bres = await fetch(`${env.SUPABASE_URL}/rest/v1/builds?id=eq.${id}&select=id,user_id,visibility,moderation_hidden`, {
+    cf: { cacheTtl: 60 },
+    // The pin is how the owner shares the build, unlisted included.
+    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`, 'x-build-id': id },
+  })
+  if (!bres.ok) return null
+  const build = ((await bres.json()) as { id: string; user_id: string; visibility: BuildMeta['visibility']; moderation_hidden?: boolean }[])[0]
+  const visible = build && build.id === id && build.user_id === row.id
+    && (build.visibility === 'public' || build.visibility === 'unlisted') && !build.moderation_hidden
+  return visible ? id : null
+}
