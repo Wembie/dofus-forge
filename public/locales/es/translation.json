@@ -3845,5 +3845,17 @@
   "pin_stream_copied_short": "Copiado",
   "pin_stream_copied": "Enlace de streamer copiado.",
   "profile_pinned_title": "Build fijada",
-  "profile_pinned_empty_owner": "Tip: fijá una de tus builds desde su página para que aparezca acá primero y tener un enlace para el chat de tu stream."
+  "profile_pinned_empty_owner": "Tip: fijá una de tus builds desde su página para que aparezca acá primero y tener un enlace para el chat de tu stream.",
+  "explore_feed": "Qué builds mostrar",
+  "explore_feed_all": "Todas las builds",
+  "explore_feed_following": "Gente que sigo",
+  "explore_following_results": "De la gente que seguís",
+  "explore_following_signin_title": "Iniciá sesión para ver a quién seguís",
+  "explore_following_signin_body": "Seguí a jugadores desde su perfil y sus nuevas builds públicas van a aparecer acá.",
+  "explore_following_signin": "Iniciar sesión",
+  "explore_following_none_title": "Todavía no seguís a nadie",
+  "explore_following_none_body": "Abrí el perfil de un jugador y tocá Seguir. Sus nuevas builds públicas van a aparecer acá, las más recientes primero.",
+  "explore_following_empty_title": "Todavía no hay builds de la gente que seguís",
+  "explore_following_empty_body": "Los jugadores que seguís todavía no publicaron una build pública. Las próximas van a aparecer acá.",
+  "explore_following_find": "Buscar jugadores para seguir"
 }
