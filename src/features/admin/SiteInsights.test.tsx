@@ -42,7 +42,7 @@ const raw = (days: InsightsRange = 30) => ({
     genders: [{ key: 'female', all: 150, range: 10 }, { key: 'male', all: 250, range: 15 }],
     providers: [{ key: 'google', all: 600, range: 30 }, { key: 'email', all: 400, range: 10 }],
   },
-  forge: { runs: 500, signed_in: 300, players: 120, finished: 400, all_met: 300, transcendence: 100, median_seconds: 42.5,
+  forge: { all_time_runs: 12345, all_time_finished: 9000, runs: 500, signed_in: 300, players: 120, finished: 400, all_met: 300, transcendence: 100, median_seconds: 42.5,
     intensities: { quick: 250, standard: 200, master: 40, eternal: 10 } },
   moderation: { open_builds: 2, open_comments: 0, new: 2, reviewed: 1, median_review_hours: 5.25,
     reasons: { spam: 1, other: 1 }, hidden_builds: 3 },
@@ -162,6 +162,8 @@ describe('site insights panel', () => {
 
     const forge = screen.getByRole('region', { name: 'admin_insights_forge' })
     expect(within(forge).getByText('optimizer_intensity_eternal')).toBeTruthy()
+    expect(within(forge).getByText('admin_insights_forge_all_time', { selector: 'dt' }).nextElementSibling?.textContent).toBe(new Intl.NumberFormat('es').format(12345))
+    expect(within(forge).getByText('admin_insights_forge_all_time_finished', { selector: 'dt' }).nextElementSibling?.textContent).toBe(new Intl.NumberFormat('es').format(9000))
     expect(within(forge).getByText('admin_insights_forge_finished', { selector: 'dt' }).nextElementSibling?.textContent).toBe(pct(0.8))
 
     const mod = screen.getByRole('region', { name: 'admin_insights_moderation' })

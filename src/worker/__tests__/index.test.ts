@@ -109,6 +109,31 @@ describe('OG image route', () => {
     expect(render).not.toHaveBeenCalled()
   })
 
+  it('reads the row again, uncached, when asked for a version newer than the cached row', async () => {
+    const fresh = { ...buildRow!, updated_at: '2026-10-02T00:00:00Z' }
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => new Response(JSON.stringify([init?.cache === 'no-store' ? fresh : buildRow])))
+    vi.stubGlobal('fetch', fetchMock)
+    const put = vi.fn(async () => undefined)
+    const res = await worker.fetch(new Request(`https://dofusforge.com/og/en/${ID}.png?v=${Date.parse(fresh.updated_at)}-x`), env({ OG_BUCKET: { get: async () => null, put } }))
+    expect(res.status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(put).toHaveBeenCalledWith(buildCardKey(ID, 'en', fresh.updated_at), expect.any(Uint8Array), expect.anything())
+  })
+
+  it('keeps the cached row for the version it already knows, or an older one', async () => {
+    const fetchMock = vi.mocked(fetch)
+    await og(`?v=${Date.parse('2026-10-01T00:00:00Z')}-x`)
+    await og(`?v=${Date.parse('2026-09-01T00:00:00Z')}-x`)
+    await og('?v=nonsense')
+    expect(fetchMock.mock.calls.every(([, init]) => (init as RequestInit | undefined)?.cache !== 'no-store')).toBe(true)
+  })
+
+  it('answers 404 when the uncached row says the build is no longer visible', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => new Response(JSON.stringify(init?.cache === 'no-store' ? [] : [buildRow]))))
+    expect((await og(`?v=${Date.parse('2026-10-02T00:00:00Z')}-x`)).status).toBe(404)
+    expect(render).not.toHaveBeenCalled()
+  })
+
   it('sends security headers on cache hits too', async () => {
     await og()
     const hit = await og()
@@ -261,7 +286,7 @@ describe('item image size fallback', () => {
 
 describe('prerendered build and profile pages', () => {
   const PRERENDERED = '<html>prerendered build</html>'
-  const FALLBACK = '<html><head><title>Dofus Forge</title><meta property="og:title" content="Dofus Forge" /></head><body>app</body></html>'
+  const FALLBACK = '<html><head><title>Dofus Forge</title><meta property="og:title" content="Dofus Forge" /><meta property="og:locale" content="en_US" /></head><body>app</body></html>'
   let profileRows: unknown[]
 
   // dist/client as the ASSETS binding sees it: one prerendered build page
@@ -290,6 +315,11 @@ describe('prerendered build and profile pages', () => {
         let html = await res.text()
         for (const [selector, h] of this.handlers) {
           if (selector === 'meta[property="og:title"]') h.element({ setInnerContent() {}, setAttribute: (_k, v) => { html = html.replace('content="Dofus Forge"', `content="${v}"`) } })
+          if (selector === 'meta[property="og:locale"]') {
+            let tag = ''
+            h.element({ setInnerContent() {}, setAttribute: (_k, v) => { tag = `<meta property="og:locale" content="${v}" />` }, after: (extra: string) => { tag += extra } } as never)
+            html = html.replace('<meta property="og:locale" content="en_US" />', tag)
+          }
         }
         return new Response(html, res)
       }
@@ -322,6 +352,15 @@ describe('prerendered build and profile pages', () => {
     const html = await (await get(`/es/build/${ID}`)).text()
     expect(html).not.toContain('prerendered')
     expect(html).toContain('content="B | ')
+  })
+
+  it('gives the app document of a build the og:locale of its language', async () => {
+    buildRow!.visibility = 'unlisted'
+    expect(await (await get(`/es/build/${ID}`)).text()).toContain('property="og:locale" content="es_ES"')
+    expect(await (await get(`/pt/build/${ID}`)).text()).toContain('property="og:locale" content="pt_BR"')
+    const es = await (await get(`/es/build/${ID}`)).text()
+    expect(es).toContain('property="og:locale:alternate" content="en_US"')
+    expect(es).not.toContain('property="og:locale:alternate" content="es_ES"')
   })
 
   it('treats a failed lookup as not public', async () => {
@@ -370,17 +409,61 @@ describe('prerendered build and profile pages', () => {
 
 describe('pages that are all prerendered', () => {
   const FALLBACK = '<html><body>app</body></html>'
+  const NOT_FOUND_PAGES: Record<string, string> = Object.fromEntries(['', '/en', '/es', '/fr', '/pt'].map(prefix => [`${prefix}/not-found`, `<html>not found ${prefix || '/'}</html>`]))
+  let notFoundBuilt: boolean
   const siteEnv = () => env({
     ASSETS: {
       fetch: async (req: Request) => {
         const path = new URL(req.url).pathname
         if (path === '/__spa-fallback') return new Response(FALLBACK, { headers: { 'Content-Type': 'text/html' } })
         if (path === '/es/sets/gobball-set') return new Response('<html>set</html>', { headers: { 'Content-Type': 'text/html' } })
+        if (notFoundBuilt && NOT_FOUND_PAGES[path]) return new Response(NOT_FOUND_PAGES[path], { headers: { 'Content-Type': 'text/html' } })
         return new Response('Not found', { status: 404 })
       },
     },
   })
   const get = (path: string) => worker.fetch(new Request(`https://dofusforge.com${path}`), siteEnv())
+  beforeEach(() => { notFoundBuilt = false })
+
+  it.each([
+    ['/this-page-does-not-exist', '/'],
+    ['/en/nope', '/en'],
+    ['/es/sets/nope/deeper', '/es'],
+    ['/fr/admin/nope', '/fr'],
+    ['/pt/a/b/c', '/pt'],
+    ['/esx/nope', '/'],
+  ])('answers the unknown path %s with the prerendered not-found page of its language (%s) and 404', async (path, prefix) => {
+    notFoundBuilt = true
+    const res = await get(path)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Content-Type')).toContain('text/html')
+    expect(await res.text()).toBe(`<html>not found ${prefix}</html>`)
+  })
+
+  it('keeps app routes without their own page on the app document, with 200', async () => {
+    notFoundBuilt = true
+    for (const path of ['/events', '/es/c/some-collection', '/admin/ranks', '/fr/community']) {
+      const res = await get(path)
+      expect(res.status, path).toBe(200)
+      expect(await res.text(), path).toBe(FALLBACK)
+    }
+  })
+
+  it('keeps a missing set, class or malformed build id on the app document, which routes it to that page', async () => {
+    notFoundBuilt = true
+    for (const path of ['/sets/nope', '/fr/classes/nope', '/es/build/not-a-uuid']) {
+      const res = await get(path)
+      expect(res.status, path).toBe(404)
+      expect(await res.text(), path).toBe(FALLBACK)
+    }
+  })
+
+  it('answers a missing file with a plain 404, never a page', async () => {
+    notFoundBuilt = true
+    const res = await get('/assets/missing-chunk.js')
+    expect(res.status).toBe(404)
+    expect(await res.text()).toBe('Not found')
+  })
 
   it('serves an existing set page as is', async () => {
     const res = await get('/es/sets/gobball-set')
@@ -432,7 +515,7 @@ describe('pages that are all prerendered', () => {
     }
   })
 
-  it('answers 404 with the app document for any other unknown path, never a copy of the home page', async () => {
+  it('answers 404 with the app document for any other unknown path, never a copy of the home page (build without the not-found pages)', async () => {
     for (const path of ['/this-page-does-not-exist', '/Explore', '/classes', '/fr/nope', '/es/xyz', '/en/nope/deeper', '/community/nope', '/admin/nope', '/events/nope', '/es/admin/cosmetics/nope', '/c', '/.well-known/agent']) {
       const res = await get(path)
       expect(res.status, path).toBe(404)
@@ -472,7 +555,7 @@ describe('public profile previews', () => {
       private handlers: [string, { element(el: { setInnerContent(v: string): void; setAttribute(k: string, v: string): void }): void }][] = []
       on(selector: string, handler: (typeof this.handlers)[number][1]) { this.handlers.push([selector, handler]); return this }
       async transform(res: Response) {
-        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v } })
+        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v }, after() {}, remove() {} } as never)
         return res
       }
     })
@@ -563,6 +646,19 @@ describe('community week route', () => {
   })
 })
 
+describe('almanax route', () => {
+  it('routes /api/almanax to the Almanax proxy, with the security headers', async () => {
+    const fetchMock = vi.fn(async () => new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    vi.stubGlobal('fetch', fetchMock)
+    const res = await worker.fetch(new Request('https://dofusforge.com/api/almanax?lang=xx'), env())
+    expect(res.status).toBe(400)
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    const down = await worker.fetch(new Request('https://dofusforge.com/api/almanax?lang=fr'), env())
+    expect(down.status).toBe(503)
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain('https://api.dofusdu.de/dofus3/v1/fr/almanax?')
+  })
+})
+
 describe('build preview text from the stored card', () => {
   const SUMMARY = { ap: 12, mp: 6, range: 5, hp: 4250, elements: ['fire', 'air'], set: 'Set de jalató' }
   const KEY = (lang: 'en' | 'es') => buildCardKey(ID, lang, '2026-10-01T00:00:00Z')
@@ -595,7 +691,7 @@ describe('build preview text from the stored card', () => {
       private handlers: [string, { element(el: { setInnerContent(v: string): void; setAttribute(k: string, v: string): void }): void }][] = []
       on(selector: string, handler: (typeof this.handlers)[number][1]) { this.handlers.push([selector, handler]); return this }
       async transform(res: Response) {
-        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v } })
+        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v }, after() {}, remove() {} } as never)
         return res
       }
     })
@@ -621,13 +717,35 @@ describe('build preview text from the stored card', () => {
     expect(tags['meta[name="twitter:description"]']).toBe(description)
   })
 
-  it('gives a prerendered public page the numbers in its description only', async () => {
+  it('gives a prerendered public page the numbers in its description and the current card only', async () => {
     heads.set(KEY('es'), { summary: JSON.stringify(SUMMARY) })
     const res = await get(`/es/build/${ID}`)
     expect(await res.text()).toBe('<html>prerendered build</html>')
     expect(tags['meta[property="og:description"]']).toContain('12 PA')
     expect(tags['title']).toBeUndefined()
     expect(tags['link[rel="canonical"]']).toBeUndefined()
+  })
+
+  it('points a prerendered page at the card of the build as it is now, not as it was at deploy time', async () => {
+    buildRow!.updated_at = '2026-10-05T00:00:00Z'
+    await get(`/es/build/${ID}`)
+    const image = tags['meta[property="og:image"]']
+    expect(image).toMatch(new RegExp(`^https://dofusforge\\.com/og/es/${ID}\\.png\\?v=${Date.parse('2026-10-05T00:00:00Z')}-`))
+    expect(tags['meta[name="twitter:image"]']).toBe(image)
+    expect(tags['meta[property="og:description"]']).toBeUndefined()
+  })
+
+  it('names the same card version on the page and on the image route', async () => {
+    buildRow!.visibility = 'unlisted'
+    await get(`/es/build/${ID}`)
+    const image = new URL(tags['meta[property="og:image"]'])
+    const put = vi.fn(async () => undefined)
+    const fetchMock = vi.mocked(fetch)
+    fetchMock.mockClear()
+    await worker.fetch(new Request(image), env({ OG_BUCKET: { get: async () => null, put } }))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(put).toHaveBeenCalledWith(KEY('es'), expect.any(Uint8Array), expect.anything())
+    expect(store.has(image.toString())).toBe(true)
   })
 
   it('keeps the generic text when the card was never rendered or its summary is not ours', async () => {
@@ -643,7 +761,7 @@ describe('build preview text from the stored card', () => {
     const res = await get(`/es/build/${ID}`, { OG_BUCKET: { head: async () => { throw new Error('R2 down') } } })
     expect(res.status).toBe(200)
     expect(await res.text()).toBe('<html>prerendered build</html>')
-    expect(tags).toEqual({})
+    expect(Object.keys(tags).sort()).toEqual(['meta[name="twitter:image"]', 'meta[property="og:image"]'])
   })
 
   it('reads the bucket while the page file is fetched, not after it', async () => {
@@ -667,5 +785,237 @@ describe('build preview text from the stored card', () => {
     expect(res.status).toBe(404)
     expect(head).not.toHaveBeenCalled()
     expect(tags).toEqual({})
+  })
+})
+
+describe('streamer link (/u/<name>/stuff)', () => {
+  const PIN = '7c0d1f2e-3a4b-4c5d-8e6f-0123456789ab'
+  let profileRow: Record<string, unknown> | null
+  let pinnedRow: Record<string, unknown> | null
+  let profileStatus: number
+  const calls: string[] = []
+
+  const siteEnv = () => env({
+    ASSETS: {
+      fetch: async (req: Request) => new URL(req.url).pathname === '/__spa-fallback'
+        ? new Response('<html>app</html>', { headers: { 'Content-Type': 'text/html' } })
+        : new Response('Not found', { status: 404 }),
+    },
+  })
+  const get = (path: string, init?: RequestInit) => worker.fetch(new Request(`https://dofusforge.com${path}`, init), siteEnv())
+  const target = async (path: string) => {
+    const res = await get(path)
+    return { status: res.status, location: res.headers.get('Location'), cache: res.headers.get('Cache-Control') }
+  }
+
+  beforeEach(() => {
+    calls.length = 0
+    profileStatus = 200
+    profileRow = { id: 'u1', pinned_build_id: PIN }
+    pinnedRow = { id: PIN, user_id: 'u1', visibility: 'public', moderation_hidden: false }
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      calls.push(url)
+      const u = new URL(url)
+      if (u.pathname.endsWith('/profiles')) return new Response(JSON.stringify(profileRow ? [profileRow] : []), { status: profileStatus })
+      if (u.pathname.endsWith('/builds')) return new Response(JSON.stringify(pinnedRow ? [pinnedRow] : []))
+      return upstream
+    }))
+  })
+
+  it('sends a visitor to the pinned build, in the language of the link, with a short cache', async () => {
+    expect(await target('/es/u/someone/stuff')).toEqual({ status: 302, location: `https://dofusforge.com/es/build/${PIN}`, cache: 'public, max-age=60' })
+    expect((await target('/u/someone/stuff')).location).toBe(`https://dofusforge.com/build/${PIN}`)
+    expect((await target('/pt/u/someone/stuff/')).location).toBe(`https://dofusforge.com/pt/build/${PIN}`)
+  })
+
+  it('opens an unlisted pinned build: pinning it is how the owner shares it', async () => {
+    pinnedRow!.visibility = 'unlisted'
+    expect((await target('/fr/u/someone/stuff')).location).toBe(`https://dofusforge.com/fr/build/${PIN}`)
+  })
+
+  it('falls back to the profile when nothing is pinned', async () => {
+    profileRow!.pinned_build_id = null
+    expect(await target('/es/u/someone/stuff')).toEqual({ status: 302, location: 'https://dofusforge.com/es/u/someone', cache: 'public, max-age=60' })
+  })
+
+  it.each([
+    ['private', { visibility: 'private' }],
+    ['hidden by moderation', { visibility: 'public', moderation_hidden: true }],
+    ['owned by someone else', { user_id: 'u2' }],
+  ])('ignores a pinned build that is %s', async (_label, change) => {
+    Object.assign(pinnedRow!, change)
+    expect((await target('/u/someone/stuff')).location).toBe('https://dofusforge.com/u/someone')
+  })
+
+  it('ignores a pinned build that was deleted or that RLS no longer returns', async () => {
+    pinnedRow = null
+    expect((await target('/u/someone/stuff')).location).toBe('https://dofusforge.com/u/someone')
+  })
+
+  it('ignores a stored pin that is not a build id, without querying it', async () => {
+    profileRow!.pinned_build_id = 'https://evil.example'
+    expect((await target('/u/someone/stuff')).location).toBe('https://dofusforge.com/u/someone')
+    expect(calls.some(c => new URL(c).pathname.endsWith('/builds'))).toBe(false)
+  })
+
+  it('sends an unknown player to their profile path, which answers 404 as today', async () => {
+    profileRow = null
+    expect((await target('/es/u/nobody/stuff')).location).toBe('https://dofusforge.com/es/u/nobody')
+  })
+
+  it('falls back to the profile, uncached, when the lookup fails', async () => {
+    profileStatus = 503
+    expect(await target('/u/someone/stuff')).toEqual({ status: 302, location: 'https://dofusforge.com/u/someone', cache: 'no-store' })
+  })
+
+  it.each([
+    '/u/someone/stuff?to=https://evil.example',
+    '/u/someone/stuff?next=//evil.example&redirect=%2F%2Fevil.example',
+    '/u/someone/stuff//evil.example',
+    '/u/someone/stuff/https:%2F%2Fevil.example',
+    '/u/someone/stuff/%2F%2Fevil.example/..',
+  ])('never leaves the site, whatever the query or extra path says: %s', async path => {
+    const { status, location } = await target(path)
+    expect(status).toBe(302)
+    expect(location).toBe(`https://dofusforge.com/build/${PIN}`)
+  })
+
+  it('ignores the Host-like headers a request carries', async () => {
+    const res = await worker.fetch(new Request('https://dofusforge.com/u/someone/stuff', { headers: { 'X-Forwarded-Host': 'evil.example', Referer: 'https://evil.example' } }), siteEnv())
+    expect(new URL(res.headers.get('Location')!).origin).toBe('https://dofusforge.com')
+  })
+
+  it.each([
+    '/u/%2F%2Fevil.example/stuff',
+    '/u/..%2F..%2Fevil/stuff',
+    '/u/a%2Fb/stuff',
+    '/u/%E0%A4%A/stuff',
+    '/u/EVIL.example/stuff',
+    '/u/x/stuff',
+  ])('answers 404 without a redirect for a name no account can have: %s', async path => {
+    const res = await get(path)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Location')).toBeNull()
+    expect(calls).toHaveLength(0)
+  })
+
+  it('rejects methods other than GET/HEAD', async () => {
+    expect((await get('/u/someone/stuff', { method: 'POST' })).status).toBe(405)
+  })
+
+  it('keeps the link out of search results', async () => {
+    expect((await get('/u/someone/stuff')).headers.get('X-Robots-Tag')).toBe('noindex')
+  })
+})
+
+describe('short build links (/b/<code>)', () => {
+  const CODE = 'aB3dE9xQ'
+  // What the database holds: code -> the build it names, with its state.
+  let builds: Record<string, { id: string; visibility: 'public' | 'unlisted' | 'private'; hidden?: boolean } | undefined>
+  let rpcStatus: number
+  const asked: string[] = []
+
+  beforeEach(() => {
+    builds = { [CODE]: { id: ID, visibility: 'public' } }
+    rpcStatus = 200
+    asked.length = 0
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const u = new URL(url)
+      asked.push(u.pathname + u.search)
+      if (rpcStatus !== 200) return new Response('{}', { status: rpcStatus })
+      // Mirrors resolve_build_short_code(): nothing for private or hidden builds.
+      const b = builds[u.searchParams.get('p_code') ?? '']
+      const id = b && b.visibility !== 'private' && !b.hidden ? b.id : null
+      return new Response(JSON.stringify(id), { status: 200 })
+    }))
+  })
+
+  const shortEnv = () => env({
+    ASSETS: { fetch: async (req: Request) => new URL(req.url).pathname === '/__spa-fallback'
+      ? new Response('<html>app</html>', { headers: { 'Content-Type': 'text/html' } })
+      : new Response('Not found', { status: 404 }) },
+  })
+  const get = (path: string, headers: Record<string, string> = {}, method = 'GET') =>
+    worker.fetch(new Request(`https://dofusforge.com${path}`, { headers, method, redirect: 'manual' }), shortEnv())
+
+  it('redirects a public build to its page, in English by default', async () => {
+    const res = await get(`/b/${CODE}`)
+    expect(res.status).toBe(302)
+    expect(res.headers.get('Location')).toBe(`/build/${ID}`)
+    expect(res.headers.get('Vary')).toBe('Accept-Language')
+    expect(res.headers.get('Cache-Control')).toBe('private, max-age=300')
+    expect(asked).toEqual([`/rest/v1/rpc/resolve_build_short_code?p_code=${CODE}`])
+  })
+
+  it('follows the browser language when the link has no prefix', async () => {
+    expect((await get(`/b/${CODE}`, { 'Accept-Language': 'fr-CA,fr;q=0.9,en;q=0.8' })).headers.get('Location')).toBe(`/fr/build/${ID}`)
+    expect((await get(`/b/${CODE}`, { 'Accept-Language': 'de-DE,de;q=0.9,pt-BR;q=0.7,es;q=0.8' })).headers.get('Location')).toBe(`/es/build/${ID}`)
+    expect((await get(`/b/${CODE}`, { 'Accept-Language': 'de,ja' })).headers.get('Location')).toBe(`/build/${ID}`)
+  })
+
+  it('keeps an explicit language prefix over the browser language', async () => {
+    const res = await get(`/pt/b/${CODE}`, { 'Accept-Language': 'fr' })
+    expect(res.headers.get('Location')).toBe(`/pt/build/${ID}`)
+    expect(res.headers.get('Vary')).toBeNull()
+  })
+
+  it('lets an unlisted build through, like its own link', async () => {
+    builds[CODE] = { id: ID, visibility: 'unlisted' }
+    expect((await get(`/es/b/${CODE}`)).headers.get('Location')).toBe(`/es/build/${ID}`)
+  })
+
+  it.each([
+    ['private', { id: ID, visibility: 'private' as const }],
+    ['hidden by moderation', { id: ID, visibility: 'public' as const, hidden: true }],
+    ['deleted', undefined],
+  ])('never redirects to a %s build: the not-found page with 404', async (_label, row) => {
+    builds[CODE] = row
+    const res = await get(`/b/${CODE}`)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Location')).toBeNull()
+    expect(await res.text()).toBe('<html>app</html>')
+  })
+
+  it('ignores the query string and anything after the code', async () => {
+    for (const path of [`/b/${CODE}?to=https://evil.example`, `/b/${CODE}/https://evil.example`, `/b/${CODE}/..%2F..%2Fevil`, `/b/${CODE}?next=//evil.example`]) {
+      const res = await get(path)
+      expect(res.status, path).toBe(302)
+      expect(res.headers.get('Location'), path).toBe(`/build/${ID}`)
+    }
+  })
+
+  it.each([
+    '/b/', '/b/abc', `/b/${CODE}x`, '/b/%2F%2Fevil.example', '/b/..', '/b/%5C%5Cevil.ex', '/b/evil.exa',
+    `/b/${'a'.repeat(500)}`, '/b/aB3d%20E9x', '/b/aB3dE9x%00',
+  ])('rejects a malformed code without asking the database: %s', async path => {
+    builds[path.slice(3)] = { id: ID, visibility: 'public' }
+    const res = await get(path)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Location')).toBeNull()
+    expect(asked).toEqual([])
+  })
+
+  it('never builds a Location from anything but a uuid the database returned', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify('//evil.example'), { status: 200 })))
+    const res = await get(`/b/${CODE}`)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Location')).toBeNull()
+  })
+
+  it('does not read a failed lookup as a missing build', async () => {
+    rpcStatus = 500
+    const res = await get(`/b/${CODE}`)
+    expect(res.status).toBe(503)
+    expect(res.headers.get('Location')).toBeNull()
+  })
+
+  it('answers only GET and HEAD', async () => {
+    expect((await get(`/b/${CODE}`, {}, 'HEAD')).status).toBe(302)
+    expect((await get(`/b/${CODE}`, {}, 'POST')).status).toBe(405)
+  })
+
+  it('runs the Worker first for short links (wrangler.jsonc)', () => {
+    const config = readFileSync(join(__dirname, '..', '..', '..', 'wrangler.jsonc'), 'utf8')
+    expect(config).toContain('"/b/*", "/*/b/*"')
   })
 })

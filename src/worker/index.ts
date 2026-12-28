@@ -6,13 +6,14 @@ import interRegular from './fonts/SourceSans3-Regular.ttf'
 import jetBrainsMonoBold from './fonts/IBMPlexMono-Medium.ttf'
 import type { OgFont } from './ogImage.ts'
 import { buildCardKey, interpolate, pageCardKey, renderBuildCard, renderClassCard, renderSetCard, type OgSources } from './ogRender.ts'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
 import { profileCardFor, profileCardKey, profileCardVersion, renderProfileSvg, type ProfileCardInput } from './ogProfile.ts'
 import { decodeWebp } from './webpCodec.ts'
 import { getClassNames, getTranslation, type Lang } from './data.ts'
 import { buildPreviewDescription, encodeSummary, parseSummary, SUMMARY_META_KEY } from './buildPreviewText.ts'
 import type { BuildSummary } from './buildImageData.ts'
 import { withSecurityHeaders } from './securityHeaders.ts'
+import { serveAlmanax } from './almanax.ts'
 
 type Env = {
   ASSETS: Fetcher
@@ -33,9 +34,18 @@ type Env = {
 const SAFE_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
 const LANGS: Lang[] = ['en', 'es', 'fr', 'pt']
+// Same values as useSeoMeta's OG_LOCALE: the app document carries en_US.
+const OG_LOCALE: Record<Lang, string> = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', pt: 'pt_BR' }
 // Also matches the page's .data file (client-side navigation data).
 const BUILD_ROUTE = /^\/(?:(en|es|fr|pt)\/)?build\/([0-9a-f-]{36})(\.data)?\/?$/i
+// Short build links: /b/<code>, optionally under a language prefix. Anything
+// after the code is ignored; the code itself is validated by resolveShortCode.
+const SHORT_LINK_ROUTE = /^\/(?:(en|es|fr|pt)\/)?b\/([^/]*)(?:\/.*)?$/
 const PROFILE_ROUTE = /^\/(?:(en|es|fr|pt)\/)?u\/([^/]+?)(\.data)?\/?$/
+// /u/<name>/stuff: anything after "stuff" is ignored.
+const STUFF_ROUTE = /^\/(?:(en|es|fr|pt)\/)?u\/([^/]+)\/stuff(?:\/.*)?$/
+const STUFF_USERNAME = /^[a-z0-9_-]{3,30}$/
+const STUFF_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const PROFILE_OG_ROUTE = /^\/og\/(en|es|fr|pt)\/u\/([a-z0-9_-]{3,30})\.png$/
 const OG_IMAGE_ROUTE = /^\/og\/(en|es|fr|pt)\/([0-9a-f-]{36})\.png$/i
 const PAGE_OG_ROUTE = /^\/og\/(en|es|fr|pt)\/(set|class)\/([a-z0-9-]{1,80})\.png$/
@@ -63,13 +73,32 @@ async function serveFallback(env: Env, request: Request, status = 200): Promise<
   return new Response(fallback.body, { status, headers: fallback.headers })
 }
 
+// The prerendered not-found page of each language (NOT_FOUND_PAGE in
+// react-router.config.ts): readable before the app code loads, which the
+// blank fallback is not. Its own route (`*`) takes over once the app boots.
+const NOT_FOUND_LANG = /^\/(en|es|fr|pt)(?:\/|$)/
+// A missing set, class or malformed build id still matches its page's route
+// in the app, which then shows its own answer: the not-found HTML would be
+// replaced by that page once the app boots, so these keep the app document.
+const PARAM_ROUTE = /^(?:\/(?:en|es|fr|pt))?\/(?:build|sets|classes)\/[^/]+$/
+
+async function serveNotFound(env: Env, request: Request): Promise<Response> {
+  const { pathname } = new URL(request.url)
+  if (PARAM_ROUTE.test(pathname)) return serveFallback(env, request, 404)
+  const lang = NOT_FOUND_LANG.exec(pathname)?.[1]
+  const page = await env.ASSETS.fetch(new Request(new URL(lang ? `/${lang}/not-found` : '/not-found', request.url), { method: request.method }))
+  // Missing from a build that predates it: the fallback still renders the page.
+  if (!page.ok) return serveFallback(env, request, 404)
+  return new Response(page.body, { status: 404, headers: page.headers })
+}
+
 async function serveAsset(env: Env, request: Request): Promise<Response> {
   const response = await env.ASSETS.fetch(request)
   const url = new URL(request.url)
   if (response.status !== 404 || (request.method !== 'GET' && request.method !== 'HEAD') || FILE_EXTENSION.test(url.pathname)) {
     return response
   }
-  return serveFallback(env, request, CLIENT_ONLY.test(url.pathname) ? 200 : 404)
+  return CLIENT_ONLY.test(url.pathname) ? serveFallback(env, request) : serveNotFound(env, request)
 }
 
 const NOT_FOUND = () => new Response('Not found', { status: 404 })
@@ -92,7 +121,7 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   const summary = isPublic ? storedSummary(env, id, lang, build) : undefined
   if (isPublic) {
     const prerendered = await env.ASSETS.fetch(request)
-    if (prerendered.status !== 404) return withBuildSummary(env, new URL(request.url).origin, lang, build, await summary!, prerendered)
+    if (prerendered.status !== 404) return withBuildSummary(env, new URL(request.url).origin, lang, id, build, await summary!, prerendered)
   }
   // Published since the last deploy, unlisted, private or gone: the app
   // document, with the preview tags filled in for public/unlisted builds.
@@ -103,6 +132,47 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   } catch {
     return fallback
   }
+}
+
+/** The first language in an Accept-Language header the site speaks, by weight; English otherwise. */
+function preferredLang(header: string | null): Lang {
+  const ranked = (header ?? '').split(',')
+    .map((part, i) => {
+      const [tag, ...params] = part.trim().split(';')
+      const q = params.map(p => p.trim()).find(p => p.startsWith('q='))
+      return { code: tag.trim().slice(0, 2).toLowerCase(), q: q ? Number(q.slice(2)) : 1, i }
+    })
+    .filter(l => l.q > 0 && LANGS.includes(l.code as Lang))
+    .sort((a, b) => b.q - a.q || a.i - b.i)
+  return (ranked[0]?.code as Lang | undefined) ?? 'en'
+}
+
+/**
+ * A short link answers a 302 to the build's page in the visitor's language:
+ * the URL's prefix if it has one, else their browser's. The Location is
+ * always a path on this site built from the resolved build id, never from
+ * the request (no open redirect). 302, not 301: a build can turn private
+ * later, and then its short link must stop leading anywhere. Private,
+ * hidden, deleted and malformed codes get the app's not-found page.
+ */
+async function serveShortLink(env: Env, request: Request, langSeg: string | undefined, code: string): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
+  let id: string | null
+  try {
+    id = await resolveShortCode(env, code)
+  } catch {
+    return new Response('Temporarily unavailable', { status: 503, headers: { 'Retry-After': '30', 'Cache-Control': 'no-store' } })
+  }
+  if (!id) return serveFallback(env, request, 404)
+  const lang = langSeg ? (langSeg as Lang) : preferredLang(request.headers.get('Accept-Language'))
+  const headers: Record<string, string> = {
+    Location: `/${lang === 'en' ? '' : `${lang}/`}build/${id}`,
+    'Cache-Control': 'private, max-age=300',
+  }
+  if (!langSeg) headers.Vary = 'Accept-Language'
+  return new Response(null, { status: 302, headers })
 }
 
 async function serveProfilePage(env: Env, request: Request, lang: Lang, username: string, isData: boolean): Promise<Response> {
@@ -122,6 +192,51 @@ async function serveProfilePage(env: Env, request: Request, lang: Lang, username
   } catch {
     return page
   }
+}
+
+/**
+ * Where a profile's streamer link (/u/<name>/stuff, for a !stuff chat
+ * command) leads: the pinned build while visitors may open it, else the
+ * profile. Every player has one; a future per-player gate (a custom-rank
+ * benefit) belongs here and nowhere else. The returned path is always one
+ * of two fixed shapes built from validated values, so the link can never
+ * point off the site.
+ */
+async function stuffTarget(env: Env, username: string): Promise<{ path: string; cacheable: boolean }> {
+  const profilePath = `/u/${username}`
+  let pinned: string | null | undefined
+  try {
+    pinned = await fetchPinnedBuildId(env, username)
+  } catch {
+    return { path: profilePath, cacheable: false }
+  }
+  return { path: pinned && STUFF_UUID.test(pinned) ? `/build/${pinned.toLowerCase()}` : profilePath, cacheable: true }
+}
+
+async function serveStuffRedirect(env: Env, request: Request, url: URL, langSeg: string | undefined, rawUsername: string): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
+  let username: string
+  try {
+    username = decodeURIComponent(rawUsername)
+  } catch {
+    username = ''
+  }
+  // A name no account can have has no profile to fall back to: the 404 page.
+  if (!STUFF_USERNAME.test(username)) return serveFallback(env, request, 404)
+  const { path, cacheable } = await stuffTarget(env, username)
+  const prefix = langSeg && LANGS.includes(langSeg as Lang) ? `/${langSeg}` : ''
+  // Absolute on our own origin: the request's query, headers and the rest of the path never reach it.
+  const location = new URL(`${prefix}${path}`, url.origin)
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: location.toString(),
+      'Cache-Control': cacheable ? 'public, max-age=60' : 'no-store',
+      'X-Robots-Tag': 'noindex',
+    },
+  })
 }
 
 async function rewriteProfileMeta(env: Env, origin: string, lang: Lang, profile: ProfileMeta, page: Response): Promise<Response> {
@@ -256,18 +371,38 @@ async function storedSummary(env: Env, id: string, lang: Lang, build: BuildPageM
   }
 }
 
-/** A prerendered build page keeps its own tags; only the description gains the card's numbers. */
-async function withBuildSummary(env: Env, origin: string, lang: Lang, build: BuildPageMeta, summary: BuildSummary | null, page: Response): Promise<Response> {
-  if (!summary) return page
+/**
+ * The share card's URL for this version of the build. It changes with every
+ * edit: link-preview services (Discord, WhatsApp, ...) cache images by exact
+ * URL, so an unchanged URL would keep showing the old card after an edit. The
+ * owner's client warms this same URL right after saving (PublishModal).
+ */
+function buildCardUrl(origin: string, lang: Lang, id: string, updatedAt: string): string {
+  return `${origin}/og/${lang}/${id}.png?v=${Date.parse(updatedAt) || 0}-${VISUAL_REVISION}`
+}
+
+/**
+ * A prerendered build page keeps its own tags, except the share card (the
+ * prerendered one names the version of the deploy, not the current one) and
+ * the description, which gains the card's numbers.
+ */
+async function withBuildSummary(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, summary: BuildSummary | null, page: Response): Promise<Response> {
   try {
-    const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
-    const description = buildPreviewDescription(lang, translation, classNames[build.class_slug]?.[lang] ?? build.class_slug, build.level, summary)
-    const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
-    return new HTMLRewriter()
-      .on('meta[name="description"]', setDescription)
-      .on('meta[property="og:description"]', setDescription)
-      .on('meta[name="twitter:description"]', setDescription)
-      .transform(page)
+    const imageUrl = buildCardUrl(origin, lang, id, build.updated_at)
+    const setImage = { element(el: Element) { el.setAttribute('content', imageUrl) } }
+    const rewriter = new HTMLRewriter()
+      .on('meta[property="og:image"]', setImage)
+      .on('meta[name="twitter:image"]', setImage)
+    if (summary) {
+      const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
+      const description = buildPreviewDescription(lang, translation, classNames[build.class_slug]?.[lang] ?? build.class_slug, build.level, summary)
+      const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
+      rewriter
+        .on('meta[name="description"]', setDescription)
+        .on('meta[property="og:description"]', setDescription)
+        .on('meta[name="twitter:description"]', setDescription)
+    }
+    return rewriter.transform(page)
   } catch {
     return page
   }
@@ -293,12 +428,7 @@ async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string
 
   const langPrefix = lang === 'en' ? '' : `/${lang}`
   const canonicalUrl = `${origin}${langPrefix}/build/${id}`
-  // ?v=<updated_at> busts both our own edge cache and link-preview caches
-  // (Discord, WhatsApp, ...) whenever the build changes — those services
-  // cache by exact image URL, so without this a stale image can stick
-  // around well past our own Cache-Control window after an edit.
-  const imageVersion = Date.parse(build.updated_at) || Date.now()
-  const imageUrl = `${origin}/og/${lang}/${id}.png?v=${imageVersion}-${VISUAL_REVISION}`
+  const imageUrl = buildCardUrl(origin, lang, id, build.updated_at)
 
   return rewriteMeta(assetResponse, lang, { title, description, canonicalUrl, imageUrl })
 }
@@ -308,6 +438,11 @@ function rewriteMeta(page: Response, lang: Lang, m: { title: string; description
   return new HTMLRewriter()
     .on('html', { element(el) { el.setAttribute('lang', lang) } })
     .on('title', { element(el) { el.setInnerContent(m.title) } })
+    .on('meta[property="og:locale"]', { element(el) {
+      el.setAttribute('content', OG_LOCALE[lang])
+      el.after(LANGS.filter(l => l !== lang).map(l => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`).join(''), { html: true })
+    } })
+    .on('meta[property="og:locale:alternate"]', { element(el) { el.remove() } })
     .on('meta[name="description"]', { element(el) { el.setAttribute('content', m.description) } })
     .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', m.title) } })
     .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', m.description) } })
@@ -385,6 +520,13 @@ async function serveItemAsset(key: string, bucket: R2Bucket | undefined): Promis
   return new Response('Not found', { status })
 }
 
+// The edit time a card URL names (?v=<ms>-<revision>), or 0. A made-up
+// version costs one uncached row read at most, never a render: the card's
+// key still comes from the row.
+function requestedVersion(url: URL): number {
+  return Number(/^\d{1,15}/.exec(url.searchParams.get('v') ?? '')?.[0] ?? 0)
+}
+
 async function serveOgImage(request: Request, env: Env, ctx: ExecutionContext | undefined, url: URL, lang: Lang, id: string): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
@@ -396,12 +538,20 @@ async function serveOgImage(request: Request, env: Env, ctx: ExecutionContext | 
   // edge-cached for 60s, so that's the staleness window). The keys come from
   // the build, never from the request: an arbitrary ?query can't force a
   // fresh render, and an edit (new updated_at) naturally gets a new card.
-  const build = await fetchBuildMeta(env, id)
+  let build = await fetchBuildMeta(env, id)
   if (!build) return new Response('Not found', { status: 404 })
+  // Asked for a newer version than the row's minute of edge cache knows (the
+  // owner's warm-up right after an edit, or a page that already saw the edit):
+  // read the row again, uncached, rather than answer with the old card and
+  // leave the new one unrendered (its page would keep the generic text).
+  if (requestedVersion(url) > (Date.parse(build.updated_at) || 0)) {
+    build = await fetchBuildMeta(env, id, { fresh: true })
+    if (!build) return new Response('Not found', { status: 404 })
+  }
 
   return serveCard(
     request, env, ctx,
-    `${url.origin}/og/${lang}/${id}.png?v=${Date.parse(build.updated_at) || 0}-${VISUAL_REVISION}`,
+    buildCardUrl(url.origin, lang, id, build.updated_at),
     buildCardKey(id, lang, build.updated_at),
     BUILD_CARD_CACHE,
     async () => {
@@ -507,6 +657,7 @@ export default {
     }
 
     if (url.pathname === '/api/community-week') return withSecurityHeaders(await serveCommunityWeek(request, env, ctx))
+    if (url.pathname === '/api/almanax') return withSecurityHeaders(await serveAlmanax(request, env, ctx))
 
     const buildMatch = url.pathname.match(BUILD_ROUTE)
     if (buildMatch) {
@@ -514,6 +665,11 @@ export default {
       const lang = (LANGS.includes(langSeg as Lang) ? langSeg : 'en') as Lang
       return withSecurityHeaders(await serveBuildPage(env, request, lang, id, !!data))
     }
+
+    const stuffMatch = url.pathname.match(STUFF_ROUTE)
+    if (stuffMatch) return withSecurityHeaders(await serveStuffRedirect(env, request, url, stuffMatch[1], stuffMatch[2]))
+    const shortMatch = url.pathname.match(SHORT_LINK_ROUTE)
+    if (shortMatch) return withSecurityHeaders(await serveShortLink(env, request, shortMatch[1], shortMatch[2]))
 
     const profileMatch = url.pathname.match(PROFILE_ROUTE)
     if (profileMatch) {

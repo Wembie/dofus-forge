@@ -34,3 +34,12 @@ describe('site JSON-LD', () => {
     expect(serialize({ name: '</script><b>' })).not.toContain('<')
   })
 })
+
+describe('og:locale', () => {
+  it('names each page language, Brazilian Portuguese for /pt', () => {
+    expect(seoTags('en').ogLocale).toBe('en_US')
+    expect(seoTags('es').ogLocale).toBe('es_ES')
+    expect(seoTags('fr').ogLocale).toBe('fr_FR')
+    expect(seoTags('pt').ogLocale).toBe('pt_BR')
+  })
+})

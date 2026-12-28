@@ -175,7 +175,7 @@ export function ForgeLog({ entries }: { entries: LogEntry[] }) {
   )
 }
 
-type ScorePoint = { t: number; score: number; milestone: string | null }
+export type ScorePoint = { t: number; score: number; milestone: string | null }
 
 export function ScoreHistory({ history, elapsed = 0 }: { history: ScorePoint[]; elapsed?: number }) {
   const { t, i18n } = useTranslation()
@@ -195,8 +195,9 @@ export function ScoreHistory({ history, elapsed = 0 }: { history: ScorePoint[]; 
   const point = selectedIndex == null ? last : history[selectedIndex]
   const format = (value: number) => Math.round(value).toLocaleString(i18n.language)
   const formatTime = (value: number) => t('optimizer_history_seconds', { value: Number(value.toFixed(1)).toLocaleString(i18n.language) })
-  const min = first?.score ?? 0
-  const max = last?.score ?? 1
+  const scores = history.map(h => h.score)
+  const min = history.length ? Math.min(...scores) : 0
+  const max = history.length ? Math.max(...scores) : 1
   const padding = Math.max(1, max - min) * 0.16
   const low = min - padding
   const high = max + padding

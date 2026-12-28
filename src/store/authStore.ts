@@ -37,6 +37,8 @@ export type Profile = {
   exclusive_banner_slug: string | null
   frame_mode?: FrameMode
   cosmetic_frame_id?: string | null
+  /** The build shown at the top of the public profile and opened by /u/<name>/stuff. */
+  pinned_build_id?: string | null
 }
 
 export type ProfileEdits = {
@@ -48,6 +50,7 @@ export type ProfileEdits = {
   exclusive_banner_slug?: string | null
   frame_mode?: FrameMode
   cosmetic_frame_id?: string | null
+  pinned_build_id?: string | null
 }
 
 type AuthState = {
@@ -128,7 +131,7 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
   const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, role, display_name, bio, avatar_url, banner_url, followers_count, following_count, builds_count, login_streak_current, login_streak_best, exclusive_avatar_slug, exclusive_banner_slug, frame_mode, cosmetic_frame_id')
+    .select('id, username, role, display_name, bio, avatar_url, banner_url, followers_count, following_count, builds_count, login_streak_current, login_streak_best, exclusive_avatar_slug, exclusive_banner_slug, frame_mode, cosmetic_frame_id, pinned_build_id')
     .eq('id', userId)
     .single()
   if (error) {
@@ -200,7 +203,8 @@ export function mayHaveSession(storageKeys: string[], { search, hash }: Pick<Loc
   return query.has('code') || AUTH_ERROR_PARAMS.some(key => query.has(key) || fragment.has(key)) || fragment.has('access_token')
 }
 
-/** Where Google sends the player back: this page, without a previous attempt's error or the hash. */
+/** Where Google, Discord and the confirmation and reset emails send the player back:
+ * this page (language prefix included), without a previous attempt's error or the hash. */
 export function authReturnUrl({ origin, pathname, search }: Pick<Location, 'origin' | 'pathname' | 'search'>): string {
   const params = new URLSearchParams(search)
   for (const key of AUTH_ERROR_PARAMS) params.delete(key)
@@ -317,7 +321,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Without emailRedirectTo, Supabase falls back to the dashboard's "Site URL"
     // (defaults to http://localhost:3000 on a fresh project) for the confirmation
     // email's link — always explicit here so it works regardless of that setting.
-    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}`
+    // The link returns to the page (and language) the player signed up from.
+    const redirectTo = authReturnUrl(window.location)
     const { error } = await supabase.auth.signUp({
       email, password,
       // The form only submits with both legal boxes ticked; the acceptance is
@@ -429,12 +434,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   requestPasswordReset: async (email, captchaToken) => {
     const supabase = await getSupabase()
-    // Lands back on the app root — onAuthStateChange there picks up the
-    // PASSWORD_RECOVERY event from the link's token and flips
-    // passwordRecovery, which is what actually opens the "set a new
-    // password" modal; this redirect just needs to be a page that mounts
-    // the auth store at all (every page does).
-    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}`
+    // Lands back on the page (and language) the request came from —
+    // onAuthStateChange there picks up the PASSWORD_RECOVERY event from the
+    // link's token and flips passwordRecovery, which is what actually opens
+    // the "set a new password" modal; every page mounts the auth store.
+    const redirectTo = authReturnUrl(window.location)
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo, captchaToken })
     // Supabase intentionally returns no error for "email not found" (so a
     // sign-in form can't be used to enumerate registered emails) — only

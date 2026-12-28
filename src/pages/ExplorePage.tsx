@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useLoaderData, useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ArrowUpRight, ChevronDown, Compass, Search, SlidersHorizontal, Users, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, Compass, LogIn, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
@@ -12,6 +12,8 @@ import type { BuildLanguage } from '@/features/builds/buildLanguage.ts'
 import { useTags } from '@/features/builds/TagChips.tsx'
 import { useLoadGameData } from '@/data/useLoadGameData.ts'
 import { useDataStore } from '@/store/dataStore.ts'
+import { useAuthStore } from '@/store/authStore.ts'
+import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { catalogCounts } from '@/data/buildCatalog.server.ts'
@@ -58,11 +60,12 @@ const STAT_ROWS: [keyof CommunityStats, string][] = [
   ['forgeRunsCount', 'explore_stat_forge_lit'],
 ]
 
-type Filters = { search: string; classId: string; tag: string; sort: ExploreSort; minLevel: string; maxLevel: string; buildLang: string }
-const EMPTY_FILTERS: Filters = { search: '', classId: '', tag: '', sort: 'recent', minLevel: '', maxLevel: '', buildLang: '' }
+// feed: '' lists every public build, 'following' only those of the creators the reader follows.
+type Filters = { search: string; classId: string; tag: string; sort: ExploreSort; minLevel: string; maxLevel: string; buildLang: string; feed: string }
+const EMPTY_FILTERS: Filters = { search: '', classId: '', tag: '', sort: 'recent', minLevel: '', maxLevel: '', buildLang: '', feed: '' }
 // build_lang, not lang: the site language already lives in the path (/es, /fr...).
 const FILTER_PARAMS: [keyof Filters, string][] = [
-  ['search', 'q'], ['classId', 'class'], ['tag', 'tag'], ['sort', 'sort'], ['minLevel', 'level_min'], ['maxLevel', 'level_max'], ['buildLang', 'build_lang'],
+  ['search', 'q'], ['classId', 'class'], ['tag', 'tag'], ['sort', 'sort'], ['minLevel', 'level_min'], ['maxLevel', 'level_max'], ['buildLang', 'build_lang'], ['feed', 'feed'],
 ]
 const PAGE_SIZE = 24
 // Coming back to a deep "Load more" refetches it in one request. Capped at 120
@@ -194,7 +197,12 @@ export function ExplorePage() {
     minLevel: levelRange.min == null ? '' : String(levelRange.min),
     maxLevel: levelRange.max == null ? '' : String(levelRange.max),
     buildLang: /^(es|en|fr|pt)$/.test(params.get('build_lang') ?? '') ? params.get('build_lang')! : '',
+    feed: params.get('feed') === 'following' ? 'following' : '',
   } : EMPTY_FILTERS
+  const following = filters.feed === 'following'
+  const userId = useAuthStore(s => s.session?.user.id ?? null)
+  const authLoading = useAuthStore(s => s.loading)
+  const followingCount = useAuthStore(s => s.profile?.following_count ?? null)
   const urlPage = hydrated ? pageFromParam(params.get('page')) : 0
   // Any filter change starts the list over, so it drops the page too.
   const setFilters = useCallback((next: Partial<Filters>) => {
@@ -278,12 +286,20 @@ export function ExplorePage() {
   // returning reader left with); otherwise `nextPage` is appended or, at 0, replaces.
   const load = useCallback(async (nextPage: number, restore = false) => {
     const request = ++requestRef.current
-    setLoading(true)
     setError(null)
+    if (following && !userId) {
+      setLoading(false)
+      setBuilds([])
+      setTotal(0)
+      setShownKey(filterKey)
+      restoreScroll.current = null
+      return
+    }
+    setLoading(true)
     const minLevel = filters.minLevel ? Number(filters.minLevel) : null
     const maxLevel = filters.maxLevel ? Number(filters.maxLevel) : null
     const language = (filters.buildLang || null) as BuildLanguage | null
-    const base = { classSlug: filters.classId || null, tagId: unknownTag ? null : tagId, sort: filters.sort, search: filters.search, minLevel, maxLevel, language }
+    const base = { classSlug: filters.classId || null, tagId: unknownTag ? null : tagId, sort: filters.sort, search: filters.search, minLevel, maxLevel, language, following }
     const { data, error: err, count } = await fetchPublicBuilds(restore
       ? { ...base, page: 0, pageSize: PAGE_SIZE * (nextPage + 1) }
       : { ...base, page: nextPage, pageSize: PAGE_SIZE })
@@ -307,7 +323,7 @@ export function ExplorePage() {
         return out
       }, { replace: true, preventScrollReset: true })
     }
-  }, [filters.classId, filters.sort, filters.search, filters.minLevel, filters.maxLevel, filters.buildLang, filterKey, tagId, unknownTag])
+  }, [filters.classId, filters.sort, filters.search, filters.minLevel, filters.maxLevel, filters.buildLang, filterKey, tagId, unknownTag, following, userId])
 
   // The prerendered first page is a build-time snapshot (it only reflects
   // builds that existed at the last deploy), so it always gets replaced with
@@ -316,10 +332,12 @@ export function ExplorePage() {
   // URL is read once per filter set: "Load more" writing it must not refetch.
   const urlPageRef = useRef(urlPage)
   urlPageRef.current = urlPage
+  // The people-I-follow feed waits for the session check to know who is reading.
+  const feedPending = following && authLoading
   useEffect(() => {
-    if (tagPending) return
+    if (tagPending || feedPending) return
     load(urlPageRef.current, true)
-  }, [load, tagPending])
+  }, [load, tagPending, feedPending])
 
   useEffect(() => {
     if (!scrollPending) return
@@ -347,6 +365,14 @@ export function ExplorePage() {
   // A failed refresh keeps the builds already on screen.
   const stale = error === 'initial' && builds.length > 0
   const showing = t('explore_showing', { shown: nf.format(builds.length), total: nf.format(total) })
+  // Switching between all builds and the followed feed never shows one list under the other's tab.
+  const feedSwitching = !error && (feedPending || following !== shownKey.includes('"feed":"following"'))
+  const waiting = (loading && !builds.length) || feedSwitching
+  const signedOutFeed = following && !userId && !authLoading
+  function chooseFeed(feed: string) {
+    if (feed && !userId && !authLoading) requestSignIn()
+    setFilters({ feed })
+  }
 
   return (
     <div className="min-h-screen bg-forge-bg text-forge-text">
@@ -371,6 +397,13 @@ export function ExplorePage() {
             </div>
           </div>
           <CommunitySummary initial={seed?.stats ?? null} catalog={seed?.catalog ?? null} />
+          <div className="explore-feed" role="group" aria-label={t('explore_feed')}>
+            {['', 'following'].map(feed => (
+              <button key={feed} type="button" aria-pressed={filters.feed === feed} onClick={() => chooseFeed(feed)}>
+                {t(feed ? 'explore_feed_following' : 'explore_feed_all')}
+              </button>
+            ))}
+          </div>
           <section className="explore-controls" aria-label={t('explore_controls')}>
             <div className="explore-toolbar">
               <form className="explore-search" role="search" onSubmit={e => { e.preventDefault(); setFilters({ search }) }}>
@@ -431,9 +464,9 @@ export function ExplorePage() {
           </section>
           {unknownTag && <p className="explore-inline-notice" role="status">{t('explore_unknown_tag', { tag: filters.tag })}</p>}
           <div className="explore-results-heading">
-            <h2>{t('explore_results')}</h2>
+            <h2>{t(following ? 'explore_following_results' : 'explore_results')}</h2>
             <p role="status" aria-live="polite">
-              {(loading && !builds.length) || searchPending ? t('explore_searching')
+              {signedOutFeed ? null : waiting || searchPending ? t('explore_searching')
                 : error === 'initial' && !stale ? t('explore_load_error') : showing}
             </p>
           </div>
@@ -444,7 +477,11 @@ export function ExplorePage() {
             </div>
           )}
           <div className="explore-results" aria-busy={loading || searchPending}>
-            {loading && !builds.length ? (
+            {signedOutFeed ? (
+              <ExploreEmpty title={t('explore_following_signin_title')} body={t('explore_following_signin_body')}>
+                <button type="button" className="site-primary" onClick={requestSignIn}><LogIn size={16} aria-hidden="true" />{t('explore_following_signin')}</button>
+              </ExploreEmpty>
+            ) : waiting ? (
               <div className="explore-loading" role="status">
                 <span>{t('auth_loading')}</span>
                 <div className="build-grid" aria-hidden="true">
@@ -454,6 +491,14 @@ export function ExplorePage() {
             ) : error === 'initial' && !stale ? (
               <ExploreEmpty title={t('explore_load_error')} body={t('explore_load_error_hint')}>
                 <button type="button" onClick={() => load(0)}>{t('explore_retry')}</button>
+              </ExploreEmpty>
+            ) : !builds.length && following && !active ? (
+              <ExploreEmpty
+                title={t(followingCount === 0 ? 'explore_following_none_title' : 'explore_following_empty_title')}
+                body={t(followingCount === 0 ? 'explore_following_none_body' : 'explore_following_empty_body')}
+              >
+                <Link className="site-primary" to={`/${prefix}community`}><Users size={16} aria-hidden="true" />{t('explore_following_find')}</Link>
+                <button type="button" onClick={() => setFilters({ feed: '' })}>{t('explore_feed_all')}</button>
               </ExploreEmpty>
             ) : !builds.length ? (
               <ExploreEmpty title={t(active ? 'explore_no_results' : 'explore_no_builds')} body={t(active ? 'explore_no_results_hint' : 'explore_no_builds_hint')}>
@@ -469,7 +514,7 @@ export function ExplorePage() {
               </div>
             )}
           </div>
-          {!stale && builds.length > 0 && builds.length < total && (
+          {!stale && !waiting && !signedOutFeed && builds.length > 0 && builds.length < total && (
             <div className="explore-pagination">
               {error === 'more' && <p role="alert">{t('explore_more_error')}</p>}
               <button type="button" className="explore-more" disabled={loading} onClick={() => load(page + 1)}>
@@ -479,7 +524,7 @@ export function ExplorePage() {
               <span>{showing}</span>
             </div>
           )}
-          {!stale && builds.length > 0 && builds.length >= total && !loading && <p className="explore-end">{t('explore_end')}</p>}
+          {!stale && !waiting && !signedOutFeed && builds.length > 0 && builds.length >= total && !loading && <p className="explore-end">{t('explore_end')}</p>}
         </div>
       </main>
       {filtersOpen && (

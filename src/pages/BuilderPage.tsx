@@ -18,6 +18,7 @@ import { CombatViewBar } from '@/features/passives/CombatViewBar.tsx'
 import { useBuildUrl } from '@/features/share/useBuildUrl.ts'
 import { useBuildDraft } from '@/features/share/buildDraft.ts'
 import { ResumeDraft } from '@/features/workshop/ResumeDraft.tsx'
+import { RecommendedBuild } from '@/features/workshop/RecommendedBuild.tsx'
 import { useCompareUrl } from '@/features/share/useCompareUrl.ts'
 import { encodeBuild } from '@/features/share/codec.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
@@ -27,6 +28,7 @@ import { useHistoryStore } from '@/store/historyStore.ts'
 import { resetBuildWithUndo } from '@/features/workshop/resetBuild.ts'
 import { useHistory } from '@/store/useHistory.ts'
 import { BrandMark, Frame, Modal } from '@/ui'
+import { LoadingStatus } from '@/ui/LoadingStatus.tsx'
 import { useCompareStore } from '@/store/compareStore.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
@@ -37,6 +39,7 @@ import { langPathRootSegment } from '@/i18n/langPath.ts'
 import { OPEN_CHARACTERISTICS_EVENT, openCharacteristics } from '@/features/characteristics/openCharacteristics.ts'
 import { keysBusy, openSlot } from '@/features/equipment/openSlot.ts'
 import type { SlotId } from '@/store/buildStore.ts'
+import { useNoticeOn } from '@/lib/noticeSettings.ts'
 import type { Characteristic } from '@/engine/types.ts'
 
 // Lazy: none of these are needed for the initial paint (spells/compare
@@ -52,6 +55,24 @@ const OptimizerModal  = lazy(() => import('@/features/optimizer/OptimizerModal.t
 const SetsCatalog     = lazy(() => import('@/features/equipment/SetsCatalog.tsx').then(m => ({ default: m.SetsCatalog })))
 const SharePanel      = lazy(() => import('@/features/share/SharePanel.tsx').then(m => ({ default: m.SharePanel })))
 const PublishModal    = lazy(() => import('@/features/publish/PublishModal.tsx').then(m => ({ default: m.PublishModal })))
+const AlmanaxPanel    = lazy(() => import('@/features/almanax/AlmanaxPanel.tsx'))
+
+/** Today's Almanax under the equipment grid: its chunk and its request wait
+ *  until the browser is idle after the first paint, so the planner loads as before. */
+function AlmanaxSlot() {
+  const on = useNoticeOn('almanax')
+  const [idle, setIdle] = useState(false)
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => setIdle(true), { timeout: 4000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(() => setIdle(true), 1500)
+    return () => window.clearTimeout(id)
+  }, [])
+  if (!on) return null
+  return <div className="almanax-slot">{idle && <Suspense fallback={null}><AlmanaxPanel /></Suspense>}</div>
+}
 
 const DESKTOP_QUERY = '(min-width: 1024px)' // Tailwind lg
 
@@ -127,6 +148,7 @@ function BuilderContent() {
   const redo      = useHistoryStore(s => s.redo)
   // Before the ?set=/?forge= readers below, which strip them from the address.
   const draft = useBuildDraft()
+  const resumeOn = useNoticeOn('resume')
   const [showChangelog,  setShowChangelog]  = useState(false)
   const [changelogFocus, setChangelogFocus] = useState<string | undefined>()
   // ?changelog=<version> opens What's New at that version, once, read after
@@ -353,19 +375,20 @@ function BuilderContent() {
         onIdentity={() => setShowIdentity(true)}
         onShare={() => setShowShare(true)}
       />
-      {draft.offer && <ResumeDraft offer={draft.offer} onResume={draft.resume} onDismiss={draft.dismiss} />}
+      {draft.offer && resumeOn && <ResumeDraft offer={draft.offer} onResume={draft.resume} onDismiss={draft.dismiss} />}
+      {!(draft.offer && resumeOn) && <RecommendedBuild />}
       <WorkshopIdentity open={showIdentity} onClose={() => setShowIdentity(false)} />
       <Modal open={showCharacteristics} onClose={() => setShowCharacteristics(false)} title={t('tool_characteristics')} size="2xl">
         <div className="p-4 space-y-4"><CombatViewBar /><CharacteristicsPanel focus={charFocus} /></div>
       </Modal>
       <Modal open={showSpells} onClose={() => setShowSpells(false)} title={t('tool_spells')} size="4xl" className="tool-modal">
-        {showSpells && <div className="tool-modal-body"><Suspense fallback={null}><SpellsPanel heading={false} /></Suspense></div>}
+        {showSpells && <div className="tool-modal-body"><Suspense fallback={<LoadingStatus label={t('loading_panel')} />}><SpellsPanel heading={false} /></Suspense></div>}
       </Modal>
       <Modal open={showPvp} onClose={() => setShowPvp(false)} title={t('tool_pvp')} size="4xl" className="tool-modal">
-        {showPvp && <div className="tool-modal-body"><Suspense fallback={null}><PvpArena heading={false} /></Suspense></div>}
+        {showPvp && <div className="tool-modal-body"><Suspense fallback={<LoadingStatus label={t('loading_panel')} />}><PvpArena heading={false} /></Suspense></div>}
       </Modal>
       <Modal open={showShare} onClose={() => setShowShare(false)} title={t('tool_share')} size="xl">
-        {showShare && <Suspense fallback={null}><SharePanel /></Suspense>}
+        {showShare && <Suspense fallback={<LoadingStatus label={t('loading_panel')} />}><SharePanel /></Suspense>}
       </Modal>
       <WorkshopTools onSelect={selectTool} compareActive={compareActive} />
       {hasClass && <div className="lg:hidden"><StatsQuick /></div>}
@@ -408,6 +431,7 @@ function BuilderContent() {
               <section aria-label={t('equipment')} className="rounded-frame" style={{ border: '1px solid var(--metal-edge)' }}>
                 <EquipmentGrid />
               </section>
+              <AlmanaxSlot />
             </>
           )}
           {activeTab === 'stats' && (
@@ -428,6 +452,7 @@ function BuilderContent() {
             >
               <EquipmentGrid />
             </section>
+            <AlmanaxSlot />
           </div>
 
           <aside

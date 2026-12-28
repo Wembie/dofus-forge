@@ -240,6 +240,8 @@ export function SiteInsights({ fetcher = fetchSiteInsights }: { fetcher?: typeof
         <div className="build-stats-panels site-insights-even">
           <Panel id={`${id}-forge`} title={t('admin_insights_forge')}>
             <dl className="site-insights-facts">
+              <Fact label={t('admin_insights_forge_all_time')} value={nf.format(data.forge.allTimeRuns)} />
+              <Fact label={t('admin_insights_forge_all_time_finished')} value={nf.format(data.forge.allTimeFinished)} />
               <Fact label={t('admin_insights_forge_runs')} value={nf.format(data.forge.runs)} />
               <Fact label={t('admin_insights_forge_players')} value={nf.format(data.forge.players)} />
               <Fact label={t('admin_insights_forge_signed_in')} value={pf.format(ratio(data.forge.signedIn, data.forge.runs))} />

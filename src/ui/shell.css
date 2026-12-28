@@ -647,6 +647,16 @@
   font: 11px 'IBM Plex Mono', ui-monospace, monospace;
 }
 
+/* Mid-size screens: tighter links, and the last ones (Almanax, Events,
+   Admin) move to the menu so the header never overlaps its actions. */
+@media (max-width: 1279px) {
+  .site-nav { gap: 2px; }
+  .site-nav a { padding: 8px 10px; }
+}
+@media (max-width: 1180px) {
+  .site-nav-extra { display: none !important; }
+  .site-menu { display: inline-grid; }
+}
 @media (max-width: 1000px) {
   .site-footer-top {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -8,6 +8,7 @@ import { dismissLangSuggestion, suggestedLang } from '@/i18n/langSuggestion.ts'
 import { useLangSuggestionStore } from '@/i18n/langSuggestionStore.ts'
 import { useLanguageChange } from './LanguageSwitcher.tsx'
 import { fetchBackend } from '@/i18n/fetchBackend.ts'
+import { useNoticeOn } from '@/lib/noticeSettings.ts'
 import './langSuggestion.css'
 
 interface Offer { lang: PathLang; from: PathLang; t: TFunction }
@@ -59,7 +60,8 @@ export function LangSuggestion() {
     if (offer && urlLang !== offer.from) setOffer(null)
   }, [offer, urlLang])
 
-  const visible = !!offer && urlLang === offer.from && !/\/admin(\/|$)/.test(pathname)
+  const on = useNoticeOn('language')
+  const visible = on && !!offer && urlLang === offer.from && !/\/admin(\/|$)/.test(pathname)
   useEffect(() => {
     useLangSuggestionStore.setState({ open: visible })
   }, [visible])

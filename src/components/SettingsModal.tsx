@@ -1,12 +1,32 @@
 import { useEffect, useState, type ElementType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Languages, Moon, SunMedium, Volume2, VolumeX, PanelLeft, PanelRight, PersonStanding } from 'lucide-react'
+import { Languages, Moon, SunMedium, Volume2, VolumeX, PanelLeft, PanelRight, PersonStanding, Hammer, History, CalendarDays, Gift } from 'lucide-react'
 import { Modal } from '@/ui'
 import { LANGUAGES, useLanguageChange } from '@/ui/LanguageSwitcher.tsx'
 import { getCurrentTheme, toggleTheme, THEME_EVENT_NAME } from '@/ui/ThemeToggle.tsx'
 import { isSoundEnabled, toggleSound, SOUND_EVENT_NAME } from '@/lib/sound.ts'
 import { getCharacterMode, setCharacterMode, type CharacterMode, MOTION_SETTINGS_EVENT } from '@/lib/motionSettings.ts'
 import { getSidebarSide, setSidebarSide, LAYOUT_SETTINGS_EVENT, type SidebarSide } from '@/lib/layoutSettings.ts'
+import { NOTICES, useNoticeOn, setNoticeOn, type Notice } from '@/lib/noticeSettings.ts'
+
+const NOTICE_ICON: Record<Notice, ElementType> = {
+  recommended: Hammer,
+  resume: History,
+  almanax: CalendarDays,
+  language: Languages,
+  events: Gift,
+}
+
+function NoticeRow({ notice }: { notice: Notice }) {
+  const { t } = useTranslation()
+  const on = useNoticeOn(notice)
+  const title = t(`settings_notice_${notice}`)
+  return (
+    <Row Icon={NOTICE_ICON[notice]} title={title} hint={t(`settings_notice_${notice}_hint`)}>
+      <Switch on={on} onToggle={() => setNoticeOn(notice, !on)} label={title} />
+    </Row>
+  )
+}
 
 function Row({ Icon, title, hint, children }: { Icon: ElementType; title: string; hint?: string; children: ReactNode }) {
   return (
@@ -48,7 +68,7 @@ function Segmented<T extends string>({ value, options, onChange, label }: {
 }
 
 /** Preferences, saved on this device: language, theme, sound, 2D/3D
- * character and the side of the stats sheet. */
+ * character, the side of the stats sheet and which offers and panels show. */
 export function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const [lang, changeLanguage] = useLanguageChange()
@@ -120,6 +140,10 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
             ]}
           />
         </Row>
+
+        <h3>{t('settings_group_notices')}</h3>
+        <p className="site-muted">{t('settings_notices_hint')}</p>
+        {NOTICES.map(notice => <NoticeRow key={notice} notice={notice} />)}
         <p className="site-muted">{t('settings_saved_hint')}</p>
       </div>
     </Modal>

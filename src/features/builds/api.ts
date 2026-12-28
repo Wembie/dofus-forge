@@ -77,9 +77,9 @@ export const publishBuild = guard(async function publishBuild(opts: {
     snapshot:     opts.snapshot,
     fork_of:      opts.forkOf ?? null,
     ...(opts.language !== undefined ? { language: opts.language } : {}),
-  }, row => supabase.from('builds').insert(row).select('id, slug').single())
+  }, row => supabase.from('builds').insert(row).select('id, slug, updated_at').single())
   if (error) return { data: null, error: error.message }
-  return { data: data as { id: string; slug: string | null }, error: null }
+  return { data: data as { id: string; slug: string | null; updated_at?: string }, error: null }
 }, error => ({ data: null, error }))
 
 
@@ -451,14 +451,16 @@ export const updateBuild = guard(async function updateBuild(buildId: string, opt
     visibility:   opts.visibility,
     snapshot:     opts.snapshot,
     ...(opts.language !== undefined ? { language: opts.language } : {}),
-  }, row => supabase.from('builds').update(row).eq('id', buildId).select('id'))
+  }, row => supabase.from('builds').update(row).eq('id', buildId).select('id, updated_at'))
   if (error) return { error: error.message }
   // RLS turns an update of someone else's (or a deleted) build into a silent
   // 0-row success; report it so the caller doesn't claim it saved.
   if (!data || data.length === 0) return { error: 'not_updated' }
   // The replaced version is archived (and old ones pruned) by the
-  // archive_build_version trigger, in the same statement.
-  return { error: null }
+  // archive_build_version trigger, in the same statement. updatedAt names
+  // the new version of the share card (the Worker's ?v=).
+  const updatedAt = (data[0] as { updated_at?: string }).updated_at
+  return updatedAt ? { error: null, updatedAt } : { error: null }
 }, error => ({ error }))
 
 // record_view counts one view per visitor per build per hour; a refresh or
@@ -533,6 +535,15 @@ export const updateBuildVisibility = guard(async function updateBuildVisibility(
   const supabase = await getSupabase()
   const { error } = await supabase.from('builds').update({ visibility }).eq('id', buildId)
   return { error: error?.message ?? null }
+}, error => ({ error }))
+
+/** Renames a build without touching its snapshot, so no version is archived. */
+export const renameBuild = guard(async function renameBuild(buildId: string, name: string) {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase.from('builds').update({ name }).eq('id', buildId).select('id')
+  if (error) return { error: error.message }
+  // RLS turns someone else's (or a deleted) build into a silent 0-row update.
+  return { error: data && data.length > 0 ? null : 'not_updated' }
 }, error => ({ error }))
 
 export const fetchMyLike = guard(async function fetchMyLike(buildId: string, userId: string) {
@@ -612,6 +623,8 @@ export type CommentRow = {
   content:    string
   created_at: string
   user_id:    string
+  /** The comment this one answers; deleting a comment deletes its replies (FK cascade). */
+  parent_id?: string | null
   profiles:   BuildOwner | null
 }
 
@@ -621,7 +634,7 @@ export const fetchComments = guard(async function fetchComments(buildId: string)
     .from('build_comments')
     // Explicit FK name — same PGRST201 ambiguity risk as LIST_COLUMNS above
     // (comment_likes joins build_comments to profiles as a second path).
-    .select('id, content, like_count, created_at, user_id, profiles!build_comments_user_id_fkey(username, display_name, avatar_url, exclusive_avatar_slug)')
+    .select('id, content, like_count, created_at, user_id, parent_id, profiles!build_comments_user_id_fkey(username, display_name, avatar_url, exclusive_avatar_slug)')
     .eq('build_id', buildId)
     .is('deleted_at', null)
     .setHeader(BUILD_LINK_HEADER, buildId)
@@ -649,6 +662,16 @@ export const toggleCommentLike = guard(async function toggleCommentLike(commentI
   return { error: error?.message ?? null }
 }, error => ({ error }))
 
+/** Deletes the user's own comment (RLS "comments write" only matches the
+ * author's rows, so a delete of anyone else's matches nothing). Replies go
+ * with it through the parent_id cascade; the count trigger updates the build. */
+export const deleteComment = guard(async function deleteComment(commentId: string, userId: string) {
+  const supabase = await getSupabase()
+  const { error, count } = await supabase.from('build_comments').delete({ count: 'exact' }).eq('id', commentId).eq('user_id', userId)
+  if (error) return { error: error.message }
+  return { error: count === 0 ? 'not_deleted' : null }
+}, error => ({ error }))
+
 export const postComment = guard(async function postComment(buildId: string, userId: string, content: string) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('build_comments').insert({ build_id: buildId, user_id: userId, content })
@@ -665,6 +688,7 @@ export type PublicProfile = {
   created_at:       string
   followers_count:  number
   following_count:  number
+  pinned_build_id?: string | null
 }
 
 /**
@@ -680,12 +704,33 @@ export const fetchProfileByUsername = guard(async function fetchProfileByUsernam
   const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, display_name, bio, avatar_url, banner_url, created_at, followers_count, following_count')
+    .select('id, username, display_name, bio, avatar_url, banner_url, created_at, followers_count, following_count, pinned_build_id')
     .eq('username', username)
     .maybeSingle()
   if (error || !data) return { data: null, error: error?.message ?? null }
   return { data: data as PublicProfile, error: null }
 }, error => ({ data: null, error }))
+
+/**
+ * The build a profile pins, as a card, while visitors may open it: public or
+ * unlisted (the link header makes an unlisted build readable; pinning it is
+ * how its owner shares it). The owner reading their own profile can also see
+ * a private row through RLS, so the visibility filter keeps them seeing what
+ * visitors see. Null when nothing visible is pinned or the read fails.
+ */
+export const fetchPinnedBuild = guard(async function fetchPinnedBuild(id: string, ownerId: string) {
+  const supabase = await getSupabase()
+  const { data, error } = await withBuildOrigin(LIST_COLUMNS, columns => supabase
+    .from('builds')
+    .select(columns)
+    .eq('id', id)
+    .eq('user_id', ownerId)
+    .in('visibility', ['public', 'unlisted'])
+    .setHeader(BUILD_LINK_HEADER, id)
+    .maybeSingle())
+  if (error || !data) return null
+  return cardRow(data as unknown as CardRow)
+}, () => null)
 
 /**
  * Lightweight aggregate stats for a profile's public builds — count + total

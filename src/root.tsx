@@ -7,8 +7,9 @@ import { UpdateBanner } from './components/UpdateBanner.tsx'
 import { ConsentGate } from './features/auth/ConsentGate.tsx'
 import { useAuthStore, mayHaveSession } from './store/authStore.ts'
 import { langFromPath, langPathRootSegment } from './i18n/langPath.ts'
-import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
+import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, OG_LOCALE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
 import { BRAND } from './data/brand.ts'
+import { LoadingStatus } from './ui/LoadingStatus.tsx'
 const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticEvents })))
 const EventTeaser = lazy(() => import('./features/cosmetics/EventTeaser.tsx').then(m => ({ default: m.EventTeaser })))
 const LangSuggestion = lazy(() => import('./ui/LangSuggestion.tsx').then(m => ({ default: m.LangSuggestion })))
@@ -174,9 +175,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="keywords" content="dofus forge, dofus planner, dofus build planner, dofus builder, dofus build creator, dofus stuff builder, dofus 3, dofus optimizer, dofus sets, dofus equipment, dofus stats, dofus runes, dofus classes, dofus calculator, planificador de builds dofus, creador de builds dofus, simulador de stuff dofus, panoplias dofus, equipo dofus, optimizador dofus, runas de forjamagia, estadisticas dofus, clases dofus, planificateur de builds dofus, panoplies dofus, equipement dofus, optimiseur dofus, forgemagie, statistiques dofus, classes dofus, créateur de stuff dofus, simulateur de stuff dofus, planejador de builds dofus, criador de builds dofus, conjuntos dofus, equipamento dofus, otimizador dofus, forjamagia, estatisticas dofus, classes de dofus" />
         <meta name="author" content="Wembie" />
         <meta property="og:type" content="website" />
-        <meta property="og:locale:alternate" content="es_ES" />
-        <meta property="og:locale:alternate" content="fr_FR" />
-        <meta property="og:locale:alternate" content="pt_PT" />
+        {/* The other languages this page exists in (its own is og:locale). */}
+        {(Object.keys(OG_LOCALE) as (keyof typeof OG_LOCALE)[]).filter(l => l !== lang).map(l => <meta key={l} property="og:locale:alternate" content={OG_LOCALE[l]} />)}
         <meta property="og:site_name" content="Dofus Forge" />
         <meta name="twitter:card" content="summary_large_image" />
 
@@ -246,9 +246,23 @@ export default function App() {
 
 // Every route that is not prerendered (build pages, profiles, admin) starts
 // from __spa-fallback.html, which renders this and nothing else.
+// The fallback HTML is prerendered once, in English, so the label only
+// appears after hydration (in the page's language) and the server markup
+// still matches. The empty header bar keeps the page from jumping.
 export function HydrateFallback() {
-  return null
+  const { t } = useTranslation()
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
+  return (
+    <div className="min-h-screen bg-forge-bg flex flex-col">
+      <div className="site-header" aria-hidden="true" />
+      <LoadingStatus label={hydrated ? t('loading_page') : ''} className="flex-1" />
+    </div>
+  )
 }
+
+// The community Discord, also linked from the site footer.
+const REPORT_URL = 'https://discord.gg/Rv8q4C8C5j'
 
 export function ErrorBoundary() {
   const error = useRouteError()
@@ -261,7 +275,11 @@ export function ErrorBoundary() {
     <main id="main-content" className="min-h-screen bg-forge-bg flex flex-col items-center justify-center gap-3 px-4 text-sm" style={{ color: 'var(--ink-faint)' }}>
       <h1 className="font-display text-lg font-bold" style={{ color: 'var(--gold)' }}>{t('error_page_title')}</h1>
       <p>{t('error_page_body')}</p>
-      <Link to={home} className="text-xs font-semibold" style={{ color: 'var(--gold)' }}>{t('error_page_home')}</Link>
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <button type="button" onClick={() => window.location.reload()} className="rounded px-3 py-1.5 text-xs font-semibold" style={{ background: 'var(--gold)', color: 'var(--ink-invert)' }}>{t('error_page_retry')}</button>
+        <Link to={home} className="text-xs font-semibold" style={{ color: 'var(--gold)' }}>{t('error_page_home')}</Link>
+        <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold underline" style={{ color: 'var(--ink-muted)' }}>{t('error_page_report')}</a>
+      </div>
     </main>
   )
 }

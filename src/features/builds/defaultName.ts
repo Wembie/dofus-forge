@@ -6,6 +6,13 @@ import { useClassName } from '@/features/class-picker/useClassName.ts'
 /** Same limit as the name fields that write it. */
 export const BUILD_NAME_MAX = 60
 
+/** "Mi Yopuka (copia)": a copy's name, shortening the original so the suffix always fits. */
+export function duplicateName(name: string, format: (name: string) => string): string {
+  const full = format(name)
+  const over = full.length - BUILD_NAME_MAX
+  return over > 0 ? format(name.slice(0, Math.max(0, name.length - over)).trimEnd()) : full
+}
+
 const ELEMENTAL = ['strength', 'intelligence', 'chance', 'agility'] as const
 type Elemental = (typeof ELEMENTAL)[number]
 // Within 15 % of the highest, a characteristic counts as a main one too.

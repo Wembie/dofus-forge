@@ -1,0 +1,619 @@
+/* Almanax: the home panel and the /almanax page. */
+
+/* An inventory slot: dark well, thin edge, the real item icon centred. */
+.alx-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--stage);
+}
+.alx-icon img {
+  object-fit: contain;
+  image-rendering: auto;
+}
+.alx-qty {
+  font: 500 13px/1 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.alx-label {
+  margin: 0;
+  font: 500 10px/1.6 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.alx-offering {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+  min-width: 0;
+}
+.alx-item-name {
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.alx-bonus {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.alx-bonus-name {
+  color: var(--text);
+  font-weight: 600;
+}
+.alx-bonus-name::after {
+  content: " · ";
+  color: var(--muted);
+  font-weight: 400;
+}
+.alx-countdown p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 500 12px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.alx-countdown svg {
+  color: var(--accent);
+}
+.alx-countdown .alx-countdown-local {
+  display: block;
+  margin-top: 4px;
+  font: 400 12px/1.5 "Source Sans 3", sans-serif;
+  color: var(--muted);
+}
+.alx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font: 600 13px "Source Sans 3", sans-serif;
+  cursor: pointer;
+}
+.alx-button:hover {
+  background: var(--hover);
+  border-color: var(--muted);
+}
+.alx-button.is-quiet {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--muted);
+}
+.alx-button.is-quiet:hover {
+  color: var(--text);
+}
+.alx-skeleton {
+  display: block;
+  border-color: transparent;
+  background: var(--subtle);
+  animation: alx-pulse 1.4s ease-in-out infinite;
+}
+.alx-skeleton-line {
+  height: 12px;
+  border-radius: 3px;
+}
+@keyframes alx-pulse {
+  50% { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alx-skeleton { animation: none; }
+}
+
+/* Home panel: one quiet row under the equipment grid. */
+.alx-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 12px 14px 14px;
+}
+.alx-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+.alx-panel-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+}
+.alx-panel-date {
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0.4px;
+}
+.alx-panel-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 14px;
+}
+.alx-panel-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.alx-panel .alx-item-name {
+  font: 600 18px/1.2 Alegreya, Georgia, serif;
+}
+.alx-panel .alx-bonus {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.alx-panel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px 6px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.alx-panel-link:hover {
+  background: var(--hover);
+  border-color: var(--muted);
+}
+.alx-panel-link svg {
+  color: var(--accent);
+}
+.alx-panel-error {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.alx-panel-error p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .alx-panel-body {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .alx-panel-link {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+/* Page: today and the shopping list side by side, the days below. */
+.alx-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+/* Until today shows, the board holds the screen: otherwise the FAQ shows
+   right under the skeleton and the cards and 30 days push it down in view
+   (or, on an error, the shorter board pulls it up). */
+.alx-board[aria-busy='true'],
+.alx-board:has(> .alx-unavailable) {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.alx-stale {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+  font-size: 13px;
+  color: var(--text);
+}
+.alx-today {
+  display: grid;
+  gap: 18px;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.alx-today-loading,
+.alx-unavailable {
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 160px;
+}
+.alx-unavailable {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.alx-unavailable p {
+  margin: 0;
+  color: var(--muted);
+}
+.alx-today-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 16px;
+}
+.alx-today-top .account-eyebrow {
+  text-transform: uppercase;
+}
+.alx-today-date {
+  grid-row: 2;
+  margin: 0;
+  font: 500 15px/1.4 "Source Sans 3", sans-serif;
+  color: var(--muted);
+}
+.alx-today-date::first-letter {
+  text-transform: uppercase;
+}
+.alx-today-top .alx-countdown {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  text-align: right;
+}
+.alx-today-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 0;
+  border-block: 1px solid var(--subtle);
+}
+.alx-today-offering {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.alx-today-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  font: 500 30px/1.15 Alegreya, Georgia, serif;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.alx-today-item .alx-qty {
+  font-size: 18px;
+}
+.alx-today-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  margin: 0;
+}
+.alx-today-facts dd {
+  margin: 4px 0 0;
+}
+.alx-today-bonus dd {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.alx-today-bonus b {
+  color: var(--text);
+  font-weight: 600;
+}
+.alx-kamas {
+  font: 500 15px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.alx-shopping {
+  display: grid;
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.alx-shopping-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font: 500 21px/1.25 Alegreya, Georgia, serif;
+}
+.alx-shopping-head h2 svg {
+  color: var(--accent);
+}
+.alx-shopping-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.alx-segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--stage);
+}
+.alx-segmented button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 13px "Source Sans 3", sans-serif;
+  cursor: pointer;
+}
+.alx-segmented button:hover {
+  color: var(--text);
+}
+.alx-segmented button[aria-pressed="true"] {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--metal-edge-strong);
+}
+.alx-shopping-list {
+  display: grid;
+  gap: 2px;
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.alx-shopping-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 4px 0;
+  border-bottom: 1px solid var(--subtle);
+}
+.alx-shopping-list li:last-child {
+  border-bottom: 0;
+}
+.alx-shopping-name {
+  font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.alx-shopping-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+.alx-shopping-foot p {
+  margin: 0;
+  font: 400 12px "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--muted);
+}
+.alx-shopping-foot .site-primary {
+  min-height: 44px;
+}
+
+/* Upcoming days */
+.alx-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 240px) auto;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.alx-search {
+  position: relative;
+  display: block;
+}
+.alx-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.alx-search input,
+.alx-select select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--stage);
+  color: var(--text);
+  font: 400 14px "Source Sans 3", sans-serif;
+}
+.alx-search input {
+  padding-left: 36px;
+}
+.alx-search input:focus-visible,
+.alx-select select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.alx-results {
+  margin: 0;
+  font: 400 12px "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.alx-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+}
+.alx-empty p {
+  margin: 0;
+  color: var(--muted);
+}
+.alx-week + .alx-week {
+  margin-top: 26px;
+}
+.alx-week-title {
+  margin: 0 0 8px;
+  font: 500 11px/1.6 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.alx-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.alx-days li {
+  display: grid;
+  grid-template-columns: 52px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 12px;
+}
+.alx-days li + li {
+  border-top: 1px solid var(--subtle);
+}
+.alx-days li.is-today {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.alx-day-date {
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+  text-align: center;
+}
+.alx-day-weekday,
+.alx-day-month {
+  font: 500 10px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.alx-day-num {
+  font: 500 22px/1.1 Alegreya, Georgia, serif;
+  color: var(--text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.alx-day-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.alx-days .alx-item-name {
+  font-size: 15px;
+}
+.alx-badge {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 500 10px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.alx-badge.is-today {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+}
+.alx-faq {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+.alx-faq dt {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.alx-faq dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.alx-source {
+  margin-top: 22px;
+}
+
+@media (max-width: 900px) {
+  .alx-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .alx-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alx-today {
+    padding: 16px;
+  }
+  .alx-today-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alx-today-top .alx-countdown {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: 8px;
+    text-align: left;
+  }
+  .alx-today-main {
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .alx-today-main .alx-icon {
+    width: 64px !important;
+    height: 64px !important;
+  }
+  .alx-today-main .alx-icon img {
+    width: 56px;
+    height: 56px;
+  }
+  .alx-today-item {
+    font-size: 24px;
+  }
+  .alx-today-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alx-days li {
+    grid-template-columns: 40px auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 12px 10px 8px;
+  }
+  .alx-days .alx-icon {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .alx-days .alx-icon img {
+    width: 34px;
+    height: 34px;
+  }
+}

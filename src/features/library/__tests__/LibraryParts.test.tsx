@@ -11,10 +11,24 @@ const api = vi.hoisted(() => ({
   fetchCollectionsWithBuild: vi.fn(async () => new Set<string>()),
   setBuildInCollection:      vi.fn(async () => ({ error: null })),
   createCollection:          vi.fn(async () => ({ data: { id: 'c2', user_id: 'me', name: 'Nueva', description: null, is_public: false, updated_at: '', build_count: 0 }, error: null })),
+  renameBuild:               vi.fn(async (_id: string, _name: string) => ({ error: null as string | null })),
+  fetchBuildById:            vi.fn(async (_id: string) => ({ data: storedBuild() as never, error: null })),
+  publishBuild:              vi.fn(async (_opts: Record<string, unknown>) => ({ data: { id: 'b2', slug: null } as { id: string; slug: string | null } | null, error: null as string | null })),
+  setBuildTags:              vi.fn(async () => ({ error: null })),
 }))
 vi.mock('@/features/builds/api.ts', async importOriginal => ({ ...(await importOriginal<object>()), ...api }))
+const quota = vi.hoisted(() => ({ fetchMyBuildQuota: vi.fn(async () => ({ used: 18, limit: 50, base_limit: 50, active_streak: 0, streak_bonus: 0 }) as { used: number; limit: number | null } | null) }))
+vi.mock('@/features/profile/buildQuota.ts', () => quota)
+
+function storedBuild() {
+  return {
+    id: 'b1', name: 'Mi Yopuka', class_slug: 'iop', gender: 'male', level: 200, visibility: 'private', game_version: '3.4.1',
+    language: 'es', snapshot: { full: true }, build_tags: [{ tags: { id: 7, name: 'pvp', category: 'playstyle' } }],
+  }
+}
 
 import { LibraryCard, type LibraryItem } from '../LibraryParts.tsx'
+import { duplicateName } from '@/features/builds/defaultName.ts'
 import { CollectionPicker } from '@/features/collections/Collections.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
 import { ALL_SLOTS } from '@/store/buildStore.ts'
@@ -28,6 +42,7 @@ const build: LibraryItem = {
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} unobserve() {} })
   Object.values(api).forEach(fn => fn.mockClear())
+  quota.fetchMyBuildQuota.mockClear()
   useAuthStore.setState({ session: { user: { id: 'me' } } as never, loading: false })
 })
 afterEach(cleanup)
@@ -68,6 +83,106 @@ describe('LibraryCard', () => {
     expect(screen.queryByRole('button', { name: 'my_builds_delete' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'lib_unbookmark' }))
     expect(onUnbookmark).toHaveBeenCalled()
+  })
+})
+
+describe('LibraryCard rename', () => {
+  it('renames with a trimmed name, only once it changes, and shows it at once', async () => {
+    const { onChanged } = card()
+    fireEvent.click(screen.getByRole('button', { name: 'lib_rename' }))
+    const dialog = screen.getByRole('dialog')
+    const input = within(dialog).getByLabelText('build_name_label') as HTMLInputElement
+    expect(input.maxLength).toBe(60)
+    const save = within(dialog).getByRole('button', { name: /collection_save/ }) as HTMLButtonElement
+    expect(save.disabled).toBe(true)
+    fireEvent.change(input, { target: { value: '   ' } })
+    expect(save.disabled).toBe(true)
+    fireEvent.change(input, { target: { value: '  Iop Tierra  ' } })
+    fireEvent.click(save)
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(expect.objectContaining({ id: 'b1', name: 'Iop Tierra' })))
+    expect(api.renameBuild).toHaveBeenCalledWith('b1', 'Iop Tierra')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Iop Tierra' })).toBeTruthy()
+  })
+
+  it('keeps the dialog open with an error when the rename fails', async () => {
+    api.renameBuild.mockResolvedValueOnce({ error: 'not_updated' })
+    const { onChanged } = card()
+    fireEvent.click(screen.getByRole('button', { name: 'lib_rename' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('build_name_label'), { target: { value: 'Otro' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /collection_save/ }))
+    expect(await within(dialog).findByRole('alert')).toBeTruthy()
+    expect(onChanged).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Mi Yopuka' })).toBeTruthy()
+  })
+
+  it('offers neither rename nor duplicate on someone else\'s build', () => {
+    card({ owner: false })
+    expect(screen.queryByRole('button', { name: 'lib_rename' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'lib_duplicate' })).toBeNull()
+  })
+})
+
+describe('LibraryCard duplicate', () => {
+  it('saves a copy of the stored build as a new build of yours, without a remix link', async () => {
+    const onDuplicated = vi.fn()
+    card({ onDuplicated })
+    fireEvent.click(screen.getByRole('button', { name: 'lib_duplicate' }))
+    const dialog = screen.getByRole('dialog')
+    expect((within(dialog).getByLabelText('build_name_label') as HTMLInputElement).value).toBe('lib_duplicate_name')
+    expect((await within(dialog).findByTestId('library-quota')).textContent).toContain('publish_quota_left')
+    fireEvent.change(within(dialog).getByLabelText('build_name_label'), { target: { value: ' Mi Yopuka 2 ' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /lib_duplicate_save/ }))
+    await waitFor(() => expect(onDuplicated).toHaveBeenCalled())
+    expect(api.fetchBuildById).toHaveBeenCalledWith('b1')
+    expect(api.publishBuild).toHaveBeenCalledWith(expect.objectContaining({
+      name: 'Mi Yopuka 2', visibility: 'private', classSlug: 'iop', level: 200, gameVersion: '3.4.1',
+      snapshot: { full: true }, forkOf: null, language: 'es',
+    }))
+    expect(api.setBuildTags).toHaveBeenCalledWith('b2', [7])
+    expect(onDuplicated).toHaveBeenCalledWith(expect.objectContaining({ id: 'b2', name: 'Mi Yopuka 2', like_count: 0, view_count: 0 }))
+    expect(await screen.findByText('lib_duplicated')).toBeTruthy()
+  })
+
+  it('blocks a duplicate when no build slot is left, pointing to how to earn more', async () => {
+    quota.fetchMyBuildQuota.mockResolvedValueOnce({ used: 50, limit: 50 })
+    card()
+    fireEvent.click(screen.getByRole('button', { name: 'lib_duplicate' }))
+    const dialog = screen.getByRole('dialog')
+    const line = await within(dialog).findByText(/publish_quota_full/)
+    expect(line.closest('[data-testid="library-quota"]')?.querySelector('a')?.getAttribute('href')).toMatch(/\/streaks#slots$/)
+    expect((within(dialog).getByRole('button', { name: /lib_duplicate_save/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect(api.publishBuild).not.toHaveBeenCalled()
+  })
+
+  it('explains the full account when the server refuses the copy', async () => {
+    api.publishBuild.mockResolvedValueOnce({ data: null, error: 'BUILD_LIMIT_REACHED' })
+    const onDuplicated = vi.fn()
+    card({ onDuplicated })
+    fireEvent.click(screen.getByRole('button', { name: 'lib_duplicate' }))
+    const dialog = screen.getByRole('dialog')
+    await within(dialog).findByText(/publish_quota_left/)
+    fireEvent.click(within(dialog).getByRole('button', { name: /lib_duplicate_save/ }))
+    expect(await within(dialog).findByText('publish_limit_reached')).toBeTruthy()
+    expect(within(dialog).getByText(/publish_quota_full/)).toBeTruthy()
+    expect(onDuplicated).not.toHaveBeenCalled()
+  })
+
+  it('shortens a long name so the copy suffix still fits in 60 characters', () => {
+    const long = 'x'.repeat(58)
+    expect(duplicateName(long, n => `${n} (copy)`)).toBe(`${'x'.repeat(53)} (copy)`)
+    expect(duplicateName('Iop', n => `${n} (copy)`)).toBe('Iop (copy)')
+  })
+})
+
+describe('LibraryCard activity numbers', () => {
+  it('gives each number a spoken label and hides the bare number from screen readers', () => {
+    render(<MemoryRouter><LibraryCard build={build} owner /></MemoryRouter>)
+    const social = document.querySelector('.library-social') as HTMLElement
+    const spoken = [...social.querySelectorAll('.sr-only')].map(n => n.textContent)
+    expect(spoken).toEqual(['build_activity_rating', 'lib_likes_count', 'lib_views_count', 'lib_comments_count'])
+    social.querySelectorAll(':scope > span > span:not(.sr-only)').forEach(n => expect(n.getAttribute('aria-hidden')).toBe('true'))
   })
 })
 

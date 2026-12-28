@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef, useEffect, useSyncExternalStore, lazy, Suspense, type CSSProperties } from 'react'
+import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect, useSyncExternalStore, lazy, Suspense, type CSSProperties } from 'react'
 import { ArrowLeftRight, Pin, X } from 'lucide-react'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { createPortal } from 'react-dom'
@@ -16,6 +16,7 @@ import { legendaryBonusOf, legendaryEligible } from '@/engine/petLegendary.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { FORGEABLE_SLOTS } from './transcendence.ts'
+import { slotTooltipShift } from './tooltipPlacement.ts'
 
 // Lazy: these only mount once the user opens them (catalog, runes, set
 // detail), so they don't need to be in the eager bundle — combined
@@ -128,6 +129,23 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   const [transition, setTransition] = useState<SlotTransition>({ item, sequence: 0 })
   const leaveRef                = useRef<ReturnType<typeof setTimeout>>(undefined)
   const enter = () => { clearTimeout(leaveRef.current); setHovered(true) }
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const tipRef  = useRef<HTMLDivElement>(null)
+  const [tipShift, setTipShift] = useState({ x: 0, y: 0 })
+  useLayoutEffect(() => {
+    if (!hovered) return
+    const place = () => {
+      const wrap = wrapRef.current, tip = tipRef.current
+      if (!wrap || !tip) return
+      const next = slotTooltipShift(wrap.getBoundingClientRect(),
+        { width: tip.offsetWidth, height: tip.offsetHeight }, tooltipSide,
+        { width: document.documentElement.clientWidth, height: window.innerHeight })
+      setTipShift(prev => prev.x === next.x && prev.y === next.y ? prev : next)
+    }
+    place()
+    window.addEventListener('scroll', place, { capture: true, passive: true })
+    return () => window.removeEventListener('scroll', place, { capture: true })
+  }, [hovered, tooltipSide])
 
   // Capture both images before the next paint; data reloads of the same item stay still.
   if (transition.item?.ankama_id !== item?.ankama_id) {
@@ -194,6 +212,7 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
 
   return (
     <div
+      ref={wrapRef}
       className="relative flex flex-col items-center gap-0.5"
       onMouseEnter={enter} onMouseLeave={leave}
       draggable={!!item && !!onDragStart}
@@ -272,19 +291,23 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
         </div>
       )}
 
-      {/* Tooltip — game-faithful style, side chosen per column */}
+      {/* Tooltip — game-faithful style, side chosen per column, shifted to stay on screen */}
       {item && (
         <div
+          ref={tipRef}
+          data-testid="slot-tooltip"
           className="absolute z-30 pointer-events-none"
           style={{
             width: 288,
+            maxWidth: 'calc(100vw - 16px)',
+            translate: `${tipShift.x}px ${tipShift.y}px`,
             visibility: hovered ? 'visible' : 'hidden',
             animation: hovered ? 'tooltip-in 140ms var(--ease-out) forwards' : 'none',
             ...(tooltipSide === 'right'
               ? { left: '100%', marginLeft: 8, top: 0 }
               : tooltipSide === 'left'
               ? { right: '100%', marginRight: 8, top: 0 }
-              : { left: '50%', transform: 'translateX(-50%)', bottom: '100%', marginBottom: 8 })
+              : { left: '50%', bottom: '100%', marginBottom: 8 })
           }}
         >
           <ItemCard item={cardItem!} runes={slotRunes} forjamagoName={forjamagoName} weaponTransform={weaponTransform}

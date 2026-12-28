@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta } from '../supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode } from '../supabase.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -13,6 +13,18 @@ describe('fetchBuildMeta', () => {
     await expect(fetchBuildMeta(env, ID)).resolves.toMatchObject({ name: 'B' })
     const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
     expect((init.headers as Record<string, string>)['x-build-id']).toBe(ID)
+  })
+
+  it('skips the edge cache when asked for a fresh row', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify([{ name: 'B', visibility: 'public' }]), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    await fetchBuildMeta(env, ID, { fresh: true })
+    await fetchBuildMeta(env, ID)
+    const [fresh, cached] = (fetchMock.mock.calls as unknown as [string, RequestInit & { cf?: { cacheTtl?: number } }][]).map(([, init]) => init)
+    expect(fresh.cache).toBe('no-store')
+    expect(fresh.cf).toBeUndefined()
+    expect(cached.cache).toBeUndefined()
+    expect(cached.cf?.cacheTtl).toBe(60)
   })
 
   it('never queries for something that is not a build id', async () => {
@@ -69,5 +81,74 @@ describe('fetchProfileMeta', () => {
     vi.stubGlobal('fetch', fetchMock)
     await expect(fetchProfileMeta(env, 'a,b)or(x')).resolves.toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('fetchPinnedBuildId', () => {
+  const respond = (profile: unknown, build: unknown, profileStatus = 200) => vi.fn(async (url: string) => {
+    if (url.includes('/profiles?')) return new Response(JSON.stringify(profile), { status: profileStatus })
+    return new Response(JSON.stringify(build))
+  })
+
+  it('reads the pin, then the build through its link header, both cached at the edge', async () => {
+    const fetchMock = respond([{ id: 'u1', pinned_build_id: ID }], [{ id: ID, user_id: 'u1', visibility: 'unlisted', moderation_hidden: false }])
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchPinnedBuildId(env, 'someone')).resolves.toBe(ID)
+    const [profileCall, buildCall] = fetchMock.mock.calls as unknown as [string, RequestInit & { cf?: { cacheTtl?: number } }][]
+    expect(profileCall[0]).toContain('profiles?username=eq.someone&select=id,pinned_build_id')
+    expect(buildCall[0]).toContain(`builds?id=eq.${ID}`)
+    expect((buildCall[1].headers as Record<string, string>)['x-build-id']).toBe(ID)
+    expect(profileCall[1].cf?.cacheTtl).toBe(60)
+    expect(buildCall[1].cf?.cacheTtl).toBe(60)
+  })
+
+  it('is null when nothing visible is pinned, undefined for an unknown player', async () => {
+    vi.stubGlobal('fetch', respond([{ id: 'u1', pinned_build_id: null }], []))
+    await expect(fetchPinnedBuildId(env, 'someone')).resolves.toBeNull()
+    vi.stubGlobal('fetch', respond([{ id: 'u1', pinned_build_id: ID }], [{ id: ID, user_id: 'u1', visibility: 'private' }]))
+    await expect(fetchPinnedBuildId(env, 'someone')).resolves.toBeNull()
+    vi.stubGlobal('fetch', respond([{ id: 'u1', pinned_build_id: ID }], [{ id: ID, user_id: 'u1', visibility: 'public', moderation_hidden: true }]))
+    await expect(fetchPinnedBuildId(env, 'someone')).resolves.toBeNull()
+    vi.stubGlobal('fetch', respond([], []))
+    await expect(fetchPinnedBuildId(env, 'nobody')).resolves.toBeUndefined()
+  })
+
+  it('throws when the profile lookup fails, and never queries an impossible username', async () => {
+    vi.stubGlobal('fetch', respond([], [], 500))
+    await expect(fetchPinnedBuildId(env, 'someone')).rejects.toThrow('profiles lookup failed')
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchPinnedBuildId(env, 'a&select=*')).resolves.toBeUndefined()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('resolveShortCode', () => {
+  it('asks the resolver RPC, cached at the edge for a minute, and lowercases the id', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(ID.toUpperCase()), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(resolveShortCode(env, 'aB3dE9xQ')).resolves.toBe(ID)
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit & { cf?: { cacheTtl?: number } }]
+    expect(url).toBe('https://x.supabase.co/rest/v1/rpc/resolve_build_short_code?p_code=aB3dE9xQ')
+    expect(init.cf?.cacheTtl).toBe(60)
+  })
+
+  it.each(['', 'aB3dE9x', 'aB3dE9xQZ', 'aB3dE9x-', 'aB3dE9x&', '../evil', 'aB3dE9x%'])('never queries for a malformed code: %s', async code => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(resolveShortCode(env, code)).resolves.toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('answers null for no build, and for anything that is not a uuid', async () => {
+    for (const body of ['null', '"https://evil.example"', '42', '{"id":"x"}']) {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status: 200 })))
+      await expect(resolveShortCode(env, 'aB3dE9xQ')).resolves.toBeNull()
+    }
+  })
+
+  it('throws on a failed lookup instead of answering "no build"', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })))
+    await expect(resolveShortCode(env, 'aB3dE9xQ')).rejects.toThrow()
   })
 })

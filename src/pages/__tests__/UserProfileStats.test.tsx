@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
   fetchProfileSummary: vi.fn(),
   fetchPublicBuilds: vi.fn(),
   fetchUserCollections: vi.fn(),
+  fetchPinnedBuild: vi.fn(),
 }))
 const quota = vi.hoisted(() => ({ fetchMyBuildBreakdown: vi.fn() }))
 vi.mock('@/features/builds/api.ts', async original => ({ ...await original<typeof import('@/features/builds/api.ts')>(), ...api }))
@@ -19,6 +20,7 @@ vi.mock('@/features/builds/BuildCard.tsx', () => ({ BuildCard: ({ build }: { bui
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
 vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
+vi.mock('@/features/builds/BuildEquipmentPreview.tsx', () => ({ BuildEquipmentPreview: () => null }))
 vi.mock('@/data/useLoadGameData.ts', () => ({ useLoadGameData: () => {} }))
 
 const UserProfilePage = (await import('../UserProfilePage.tsx')).default
@@ -133,5 +135,68 @@ describe('profile stats', () => {
     await metrics()
     await waitFor(() => expect(quota.fetchMyBuildBreakdown).toHaveBeenCalled())
     expect(screen.queryByText('profile_owner_title')).toBeNull()
+  })
+})
+
+describe('pinned build', () => {
+  const pinnedCard = { id: 'b9', name: 'Stream Cra', class_slug: 'cra', visibility: 'unlisted', level: 200, created_at: '2026-12-01T00:00:00Z', avg_rating: 0, build_tags: [] }
+
+  it('shows the pinned build above the tabs for every visitor', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    api.fetchProfileByUsername.mockResolvedValue({ data: { ...profile, pinned_build_id: 'b9' }, error: null })
+    api.fetchPinnedBuild.mockResolvedValue(pinnedCard)
+    renderProfile()
+    const section = await screen.findByRole('region', { name: 'Stream Cra' })
+    expect(within(section).getByText('profile_pinned_title')).toBeTruthy()
+    expect(within(section).getByRole('link', { name: /pinned_open/ }).getAttribute('href')).toBe('/es/build/b9')
+    // Visitors can copy the stuff link, but only the owner can unpin.
+    expect(within(section).getByRole('button', { name: 'pinned_copy_link' })).toBeTruthy()
+    expect(within(section).queryByRole('button', { name: 'pin_unpin' })).toBeNull()
+    expect(api.fetchPinnedBuild).toHaveBeenCalledWith('b9', 'owner')
+    expect(section.compareDocumentPosition(screen.getByRole('navigation', { name: 'account_public_identity' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows nothing when the pin is no longer visible', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    api.fetchProfileByUsername.mockResolvedValue({ data: { ...profile, pinned_build_id: 'b9' }, error: null })
+    api.fetchPinnedBuild.mockResolvedValue(null)
+    renderProfile()
+    await waitFor(() => expect(api.fetchPinnedBuild).toHaveBeenCalled())
+    await waitFor(() => expect(document.querySelector('.pinned-feature')).toBeNull())
+    expect(screen.queryByText('profile_pinned_empty_owner')).toBeNull()
+  })
+
+  it('holds the pinned build\'s place while it loads, so the tabs do not move', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    let resolve: (card: typeof pinnedCard) => void = () => {}
+    api.fetchProfileByUsername.mockResolvedValue({ data: { ...profile, pinned_build_id: 'b9' }, error: null })
+    api.fetchPinnedBuild.mockReturnValue(new Promise(r => { resolve = r }))
+    renderProfile()
+    await waitFor(() => expect(document.querySelector('.pinned-feature.is-loading')).toBeTruthy())
+    resolve(pinnedCard)
+    expect(await screen.findByRole('region', { name: 'Stream Cra' })).toBeTruthy()
+    expect(document.querySelector('.pinned-feature.is-loading')).toBeNull()
+  })
+
+  it('lets the owner copy the streamer link and unpin it from the profile', async () => {
+    const updateProfile = vi.fn(async () => ({ error: null }))
+    useAuthStore.setState({ session: { user: { id: 'owner' } } as never, loading: false, updateProfile })
+    api.fetchProfileByUsername.mockResolvedValue({ data: { ...profile, pinned_build_id: 'b9' }, error: null })
+    api.fetchPinnedBuild.mockResolvedValue(pinnedCard)
+    renderProfile()
+    const section = await screen.findByRole('region', { name: 'Stream Cra' })
+    expect(within(section).getByRole('button', { name: 'pin_stream_copy' })).toBeTruthy()
+    expect(within(section).getByText('pin_stream_hint')).toBeTruthy()
+    fireEvent.click(within(section).getByRole('button', { name: 'pin_unpin' }))
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Stream Cra' })).toBeNull())
+    expect(updateProfile).toHaveBeenCalledWith({ pinned_build_id: null })
+    expect(screen.getByText('profile_pinned_empty_owner')).toBeTruthy()
+  })
+
+  it('never asks for a pinned build when none is set, and tips the owner', async () => {
+    useAuthStore.setState({ session: { user: { id: 'owner' } } as never, loading: false })
+    renderProfile()
+    expect(await screen.findByText('profile_pinned_empty_owner')).toBeTruthy()
+    expect(api.fetchPinnedBuild).not.toHaveBeenCalled()
   })
 })

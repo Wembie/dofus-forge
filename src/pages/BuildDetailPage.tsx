@@ -2,7 +2,7 @@ import { VISUAL_REVISION } from '../data/visual.ts'
 import { lazy, Suspense, useEffect, useState, useCallback, useId, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { ArrowLeft, ArrowUpRight, Award, Bookmark, Compass, Eye, Flag, FolderPlus, GitFork, Heart, History, MessageSquare, RotateCcw, Share2, Star, UploadCloud, WifiOff } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Award, BarChart2, Bookmark, Compass, Eye, Flag, FolderPlus, GitFork, Heart, History, MessageSquare, RotateCcw, Share2, Star, Trash2, UploadCloud, WifiOff } from 'lucide-react'
 import { ReportModal } from '@/features/moderation/ReportModal.tsx'
 import type { ReportTarget } from '@/features/builds/api.ts'
 import { Modal } from '@/ui'
@@ -26,7 +26,8 @@ import { legendaryBonusOf } from '@/engine/petLegendary.ts'
 import { STAT_META, fmtValue, isIgnored, statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { computeActiveSets } from '@/features/equipment/SetBonusesPanel.tsx'
 import { encodeSnapshot } from '@/features/share/codec.ts'
-import { buildDetailUrl, copyText } from '@/features/share/buildLink.ts'
+import { buildDetailUrl } from '@/features/share/buildLink.ts'
+import { compareWithMyBuildPath } from '@/features/compare/compareLink.ts'
 import { track } from '@/lib/analytics.ts'
 import { requestSignIn } from '@/features/auth/requestSignIn.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
@@ -39,7 +40,7 @@ import {
   fetchBuildById, recordBuildView, fetchViewerState, toggleBuildLike,
   toggleBuildBookmark,
   rateBuild, fetchRatingSummary, fetchComments, postComment,
-  fetchBuildSummary, fetchForks, toggleCommentLike,
+  fetchBuildSummary, fetchForks, toggleCommentLike, deleteComment,
   fetchBuildHistory, fetchVersionSnapshot, updateBuild, setBuildFeatured, type BuildVersion,
   buildTags,
   type BuildDetailRow, type CommentRow, type BuildSummary, type BuildRow,
@@ -50,6 +51,9 @@ import './build-detail.css'
 import { useToastStore } from '@/store/toastStore.ts'
 
 const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
+// Owners only, so visitors never download it.
+const PinnedBuildControls = lazy(() => import('@/features/profile/PinnedBuildControls.tsx'))
+const BuildShareOptions = lazy(() => import('@/features/share/BuildShareOptions.tsx').then(m => ({ default: m.BuildShareOptions })))
 const SetDetailModal = lazy(() => import('@/features/equipment/SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
 
 const COMMENT_MAX = 2000
@@ -87,7 +91,7 @@ function Section({ id, title, aside, children, className = '' }: { id: string; t
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={className}>
       <div className="detail-section-head">
-        <h2 id={`${id}-title`}>{title}</h2>
+        <h2 id={`${id}-title`} tabIndex={-1}>{title}</h2>
         {aside != null && <span>{aside}</span>}
       </div>
       {children}
@@ -190,6 +194,37 @@ function RestoreDialog({ version, name, busy, onConfirm, onClose }: { version: B
   )
 }
 
+/** The comment and every reply under it: the parent_id cascade deletes them together. */
+function commentWithReplies(all: CommentRow[], rootId: string): Set<string> {
+  const ids = new Set([rootId])
+  for (let grew = true; grew;) {
+    grew = false
+    for (const c of all) if (c.parent_id && ids.has(c.parent_id) && !ids.has(c.id)) { ids.add(c.id); grew = true }
+  }
+  return ids
+}
+
+/** Deleting a comment asks first, and says when its replies go with it. */
+function DeleteCommentDialog({ comment, replies, busy, onConfirm, onClose }: { comment: CommentRow; replies: number; busy: boolean; onConfirm: () => void; onClose: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Modal open onClose={onClose} size="sm" title={t('comment_delete_title')} className="detail-dialog">
+      <div className="detail-restore">
+        <blockquote className="detail-delete-quote">{comment.content}</blockquote>
+        <p>{t('comment_delete_confirm')}</p>
+        {replies > 0 && <p><strong>{t('comment_delete_replies', { count: replies })}</strong></p>}
+        <div className="detail-dialog-actions">
+          <button type="button" onClick={onClose}>{t('report_cancel')}</button>
+          <button type="button" className="site-primary is-danger" disabled={busy} onClick={onConfirm}>
+            <Trash2 size={15} aria-hidden="true" />
+            {busy ? t('comment_deleting') : t('comment_delete')}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
 export function BuildDetailPage() {
   const { id }       = useParams<{ id: string }>()
   const { t, i18n }  = useTranslation()
@@ -235,9 +270,12 @@ export function BuildDetailPage() {
   const [likedComments, setLikedComments] = useState<Set<string>>(new Set())
   const [history, setHistory]           = useState<BuildVersion[]>([])
   const [collectOpen, setCollectOpen]   = useState(false)
+  const [shareOpen, setShareOpen]       = useState(false)
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
   const [restoring, setRestoring]       = useState<string | null>(null)
   const [restoreTarget, setRestoreTarget] = useState<BuildVersion | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<CommentRow | null>(null)
+  const [deletingComment, setDeletingComment] = useState(false)
   const commentId = useId()
   const when = useWhen()
   const prefix = langPathPrefix(i18n.language)
@@ -277,6 +315,7 @@ export function BuildDetailPage() {
       setHistory([])
       setForkParent(undefined)
       setReportTarget(null)
+      setDeleteTarget(null)
       setCollectOpen(false)
     }
     fetchBuildById(id).then(({ data, error }) => {
@@ -449,6 +488,30 @@ export function BuildDetailPage() {
     setComments(data)
   }
 
+  // Removed from the page only once the server confirms, so a failure never
+  // shows a comment as gone that is still there for everyone else.
+  async function handleDeleteComment(target: CommentRow) {
+    if (!session || session.user.id !== target.user_id || deletingComment) return
+    setDeletingComment(true)
+    const { error } = await deleteComment(target.id, session.user.id)
+    setDeletingComment(false)
+    if (error) { useToastStore.getState().addToast(t('comment_delete_error'), '!'); return }
+    const gone = commentWithReplies(comments, target.id)
+    setComments(prev => prev.filter(c => !gone.has(c.id)))
+    setLikedComments(prev => new Set([...prev].filter(cid => !gone.has(cid))))
+    setBuild(prev => prev && prev.id === id ? { ...prev, comment_count: Math.max(0, prev.comment_count - gone.size) } : prev)
+    setDeleteTarget(null)
+    useToastStore.getState().addToast(t('comment_deleted'))
+    // The delete button is gone with its comment: focus lands on the section.
+    setTimeout(() => document.getElementById('comments-title')?.focus(), 0)
+  }
+
+  function handleCompareWithMine() {
+    if (!build) return
+    const { path } = compareWithMyBuildPath({ ...build.snapshot, n: build.name || undefined }, i18n.language)
+    navigate(path)
+  }
+
   // Separate from computedStats below: this only needs the snapshot's bitmask
   // (not equipment/sets data), so the scroll badges can render before game
   // data finishes loading, and so the read-only characteristics grid can show
@@ -577,30 +640,20 @@ export function BuildDetailPage() {
   // Actions that need an account ask for it instead of doing nothing.
   const gated = (action: () => void) => (session ? action() : requestSignIn())
 
-  // Touch devices open their own share sheet; computers copy the link, even
-  // where the browser also offers a desktop share menu.
-  async function handleShare() {
+  // The device's own share sheet, offered inside the share menu where the
+  // browser has one (phones, tablets, some desktops).
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  async function handleNativeShare() {
     if (!build) return
-    const url = buildDetailUrl(build.id, i18n.language)
-    const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
-    if (touch && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({
-          title: `${build.name} · ${resolvedClassLabel} ${t('level_short', { level: build.level })}`,
-          text: t('build_share_text'),
-          url,
-        })
-        track('share_link', { from: 'build_detail' })
-        return
-      } catch (e) {
-        if ((e as { name?: string } | null)?.name === 'AbortError') return
-      }
-    }
-    if (await copyText(url)) {
-      useToastStore.getState().addToast(t('build_share_copied'))
-      track('share_link', { from: 'build_detail' })
-    } else {
-      useToastStore.getState().addToast(t('build_share_copy_error'), '!')
+    try {
+      await navigator.share({
+        title: `${build.name} · ${resolvedClassLabel} ${t('level_short', { level: build.level })}`,
+        text: t('build_share_text'),
+        url: buildDetailUrl(build.id, i18n.language),
+      })
+      track('share_link', { from: 'build_detail', format: 'native' })
+    } catch (e) {
+      if ((e as { name?: string } | null)?.name !== 'AbortError') useToastStore.getState().addToast(t('build_share_copy_error'), '!')
     }
   }
 
@@ -682,12 +735,16 @@ export function BuildDetailPage() {
                 <Bookmark size={17} aria-hidden="true" />
                 <span>{t(bookmarked ? 'build_bookmarked_label' : 'build_detail_bookmark')}</span>
               </button>
-              {build.visibility !== 'private' && (
-                <button type="button" onClick={() => void handleShare()}>
+              {(build.visibility !== 'private' || own) && (
+                <button type="button" onClick={() => setShareOpen(true)} aria-haspopup="dialog">
                   <Share2 size={17} aria-hidden="true" />
                   <span>{t('build_share')}</span>
                 </button>
               )}
+              <button type="button" onClick={handleCompareWithMine} title={t('build_compare_mine_hint')}>
+                <BarChart2 size={17} aria-hidden="true" />
+                <span>{t('build_compare_mine')}</span>
+              </button>
               {(build.visibility !== 'private' || own) && (
                 <button type="button" onClick={() => gated(() => setCollectOpen(true))}>
                   <FolderPlus size={17} aria-hidden="true" />
@@ -746,6 +803,12 @@ export function BuildDetailPage() {
               </p>
             )}
           </div>
+
+          {own && (
+            <Suspense fallback={null}>
+              <PinnedBuildControls buildId={build.id} visibility={build.visibility} />
+            </Suspense>
+          )}
 
           <div className="detail-body">
             <div className="detail-column">
@@ -829,6 +892,13 @@ export function BuildDetailPage() {
                                 {t('comment_report')}
                               </button>
                             )}
+                            {mine && (
+                              <button type="button" onClick={() => setDeleteTarget(c)} aria-haspopup="dialog"
+                                aria-label={t('comment_delete_yours')}>
+                                <Trash2 size={13} aria-hidden="true" />
+                                {t('comment_delete')}
+                              </button>
+                            )}
                           </div>
                         </div>
                       </li>
@@ -904,6 +974,23 @@ export function BuildDetailPage() {
             <ReportModal target={reportTarget} reporterId={session.user.id} onClose={() => setReportTarget(null)} />
           </>
         )}
+        {deleteTarget && (
+          <DeleteCommentDialog comment={deleteTarget} busy={deletingComment}
+            replies={commentWithReplies(comments, deleteTarget.id).size - 1}
+            onClose={() => { if (!deletingComment) setDeleteTarget(null) }}
+            onConfirm={() => void handleDeleteComment(deleteTarget)} />
+        )}
+        <Modal open={shareOpen} onClose={() => setShareOpen(false)} title={t('build_share')} size="lg">
+          {shareOpen && (
+            <div className="share-options-dialog">
+              <Suspense fallback={<p className="text-forge-muted">{t('share_links_loading')}</p>}>
+                <BuildShareOptions buildId={build.id} from="build_detail"
+                  initial={{ id: build.id, name: build.name, class_slug: build.class_slug, level: build.level, visibility: build.visibility, updated_at: build.updated_at }}
+                  onNativeShare={canNativeShare ? () => void handleNativeShare() : undefined} />
+              </Suspense>
+            </div>
+          )}
+        </Modal>
         {restoreTarget && (
           <RestoreDialog version={restoreTarget} name={build.name} busy={restoring != null}
             onClose={() => setRestoreTarget(null)}

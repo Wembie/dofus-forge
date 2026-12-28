@@ -10,6 +10,7 @@ import './share.css'
 import { track } from '@/lib/analytics.ts'
 import { playUiClick } from '@/lib/sound.ts'
 import { useDefaultBuildName } from '@/features/builds/defaultName.ts'
+import { BuildShareOptions } from './BuildShareOptions.tsx'
 
 /** The build link in the page's language (English has no prefix). */
 function shareUrl(lang: string) {
@@ -66,6 +67,13 @@ export function SharePanel() {
 
   return (
     <div className="share-panel">
+      {b.linkedBuildId && (
+        <section className="share-options-section" aria-labelledby="share-saved-heading">
+          <h3 id="share-saved-heading">{t('share_links_title')}</h3>
+          <p className="share-options-hint">{t('share_links_saved_note')}</p>
+          <BuildShareOptions buildId={b.linkedBuildId} from="workshop" />
+        </section>
+      )}
       <p>{t('share_intro')}</p>
       <label>
         {t('share_link_label')}

@@ -27,8 +27,10 @@ const IMAGE_FIELDS = 'name,class_slug,level,gender,visibility,snapshot,updated_a
 // The page's meta tags only need these; the snapshot and owner are for the image.
 const PAGE_FIELDS = 'name,class_slug,level,visibility,updated_at'
 
-export function fetchBuildMeta(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string): Promise<BuildMeta | null> {
-  return fetchBuildRow<BuildMeta>(env, id, IMAGE_FIELDS)
+/** `fresh` skips the minute of edge cache below: a share card requested for a
+ * version newer than the cached row must not be answered from the old row. */
+export function fetchBuildMeta(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string, { fresh = false } = {}): Promise<BuildMeta | null> {
+  return fetchBuildRow<BuildMeta>(env, id, IMAGE_FIELDS, fresh)
 }
 
 export function fetchBuildPageMeta(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string): Promise<BuildPageMeta | null> {
@@ -40,14 +42,14 @@ export function fetchBuildPageMeta(env: { SUPABASE_URL: string; SUPABASE_ANON_KE
  * read-only query isn't worth the size). Same anon key the client ships,
  * same RLS: a private build simply won't come back, which callers treat as
  * "no enrichment, serve the page/image unchanged". */
-async function fetchBuildRow<T extends { visibility: BuildMeta['visibility'] }>(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string, fields: string): Promise<T | null> {
+async function fetchBuildRow<T extends { visibility: BuildMeta['visibility'] }>(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }, id: string, fields: string, fresh = false): Promise<T | null> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null
 
   const url = `${env.SUPABASE_URL}/rest/v1/builds?id=eq.${id}&select=${fields}`
   const res = await fetch(url, {
     // Crawlers and link previews hit the same build in bursts; a minute of
     // edge cache spares Supabase the repeats (edits show up within it).
-    cf: { cacheTtl: 60 },
+    ...(fresh ? { cache: 'no-store' as const } : { cf: { cacheTtl: 60 } }),
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
       Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
@@ -125,4 +127,51 @@ export async function fetchProfileMeta(env: Env, username: string): Promise<Prof
     like_count: Number(summary.like_count) || 0,
     rank: summary.ranks?.[0]?.rank_name ? { name: summary.ranks[0].rank_name, color: summary.ranks[0].rank_color ?? '' } : null,
   }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * The build a profile pins, as long as visitors may still open it: the
+ * player's own, public or unlisted, not hidden by moderation. `undefined`
+ * for an unknown (or impossible) username, `null` when nothing visible is
+ * pinned. Throws when the profile lookup itself fails. The database already
+ * clears a pin that breaks these rules; this re-checks on read so a stale
+ * edge cache never sends anyone to a build that turned private.
+ */
+export async function fetchPinnedBuildId(env: Env, username: string): Promise<string | null | undefined> {
+  if (!USERNAME.test(username)) return undefined
+  const res = await anonGet(env, `profiles?username=eq.${username}&select=id,pinned_build_id`)
+  if (!res.ok) throw new Error(`Supabase profiles lookup failed (${res.status})`)
+  const row = ((await res.json()) as { id: string; pinned_build_id: string | null }[])[0]
+  if (!row) return undefined
+  const id = row.pinned_build_id
+  if (!id || !UUID.test(id)) return null
+  const bres = await fetch(`${env.SUPABASE_URL}/rest/v1/builds?id=eq.${id}&select=id,user_id,visibility,moderation_hidden`, {
+    cf: { cacheTtl: 60 },
+    // The pin is how the owner shares the build, unlisted included.
+    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`, 'x-build-id': id },
+  })
+  if (!bres.ok) return null
+  const build = ((await bres.json()) as { id: string; user_id: string; visibility: BuildMeta['visibility']; moderation_hidden?: boolean }[])[0]
+  const visible = build && build.id === id && build.user_id === row.id
+    && (build.visibility === 'public' || build.visibility === 'unlisted') && !build.moderation_hidden
+  return visible ? id : null
+}
+
+/** A short link's code (supabase/migrations/20261228030000_short_links.sql). */
+export const SHORT_CODE = /^[0-9A-Za-z]{8}$/
+
+/**
+ * The id of the public or unlisted build behind a short code, or null when
+ * the code is malformed, unknown, private or hidden by moderation (the RPC
+ * answers nothing for those). Throws when the lookup itself fails. Only a
+ * well-formed uuid is returned: the caller builds a redirect from it.
+ */
+export async function resolveShortCode(env: Env, code: string): Promise<string | null> {
+  if (!SHORT_CODE.test(code)) return null
+  const res = await anonGet(env, `rpc/resolve_build_short_code?p_code=${code}`)
+  if (!res.ok) throw new Error(`Supabase short link lookup failed (${res.status})`)
+  const id: unknown = await res.json()
+  return typeof id === 'string' && UUID.test(id) ? id.toLowerCase() : null
 }

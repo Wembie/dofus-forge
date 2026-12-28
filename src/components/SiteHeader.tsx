@@ -1,16 +1,17 @@
 import { Suspense, lazy, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { BookOpen, Compass, FolderOpen, Gift, Hammer, Home, Info, Keyboard, Library, Menu, Search, Settings, ShieldCheck, SunMoon, Volume2, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, Compass, FolderOpen, Gift, Hammer, Home, Info, Keyboard, Library, Menu, Search, Settings, ShieldCheck, SunMoon, Volume2, Users } from 'lucide-react'
 import { toggleTheme } from '@/ui/ThemeToggle.tsx'
 import { BrandMark } from '@/ui'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { CommandPalette, openCommandPalette, type Command } from '@/components/CommandPalette.tsx'
-import { SettingsModal } from '@/components/SettingsModal.tsx'
 import { SiteNavSheet } from '@/components/SiteNavSheet.tsx'
 import { toggleSound } from '@/lib/sound.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 
+// Loaded on first open, then kept mounted so closing still animates.
+const SettingsModal = lazy(() => import('@/components/SettingsModal.tsx').then(m => ({ default: m.SettingsModal })))
 const AuthButton = lazy(() => import('@/features/auth/AuthButton.tsx').then(m => ({ default: m.AuthButton })))
 const NotificationBell = lazy(() => import('@/features/notifications/NotificationBell.tsx').then(m => ({ default: m.NotificationBell })))
 const CosmeticDropEntry = lazy(() => import('@/features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticDropEntry })))
@@ -32,15 +33,19 @@ export function SiteHeader({ brand, commands, workshop = false }: {
   const isAdmin = useAuthStore(s => s.profile?.role === 'admin')
   const at = (segment: string) => new RegExp(`(?:^|/)${segment}(?:/|$)`).test(pathname)
   const [showSettings, setShowSettings] = useState(false)
+  const [settingsLoaded, setSettingsLoaded] = useState(false)
+  if (showSettings && !settingsLoaded) setSettingsLoaded(true)
   const [showNav, setShowNav] = useState(false)
 
-  const links: [string, string, typeof Compass][] = [
+  // The last field marks links that move to the menu on mid-size screens.
+  const links: [string, string, typeof Compass, boolean?][] = [
     ['explore', 'explore_open', Compass],
     ['community', 'nav_community', Users],
     ['my-builds', 'my_builds', FolderOpen],
     ['sets', 'nav_sets', Library],
-    ['events', 'events_page_title', Gift],
-    ...(isAdmin ? [['admin', 'admin_nav', ShieldCheck] as [string, string, typeof Compass]] : []),
+    ['almanax', 'almanax_nav', CalendarDays, true],
+    ['events', 'events_page_title', Gift, true],
+    ...(isAdmin ? [['admin', 'admin_nav', ShieldCheck, true] as [string, string, typeof Compass, boolean]] : []),
   ]
 
   return (
@@ -59,8 +64,8 @@ export function SiteHeader({ brand, commands, workshop = false }: {
           <Hammer size={15} aria-hidden="true" />
           {t('nav_workshop')}
         </Link>
-        {links.map(([segment, label]) => (
-          <Link key={segment} to={`/${prefix}${segment}`} aria-current={at(segment) ? 'page' : undefined}>
+        {links.map(([segment, label, , extra]) => (
+          <Link key={segment} to={`/${prefix}${segment}`} aria-current={at(segment) ? 'page' : undefined} className={extra ? 'site-nav-extra' : undefined}>
             {t(label)}
           </Link>
         ))}
@@ -89,6 +94,7 @@ export function SiteHeader({ brand, commands, workshop = false }: {
           { key: 'community', label: t('nav_community'), Icon: Users, onRun: () => navigate(`/${prefix}community`) },
           { key: 'my-builds',  label: t('my_builds'),      Icon: FolderOpen, onRun: () => navigate(`/${prefix}my-builds`) },
           { key: 'sets',       label: t('nav_sets'),       Icon: Library,    onRun: () => navigate(`/${prefix}sets`) },
+          { key: 'almanax',    label: t('almanax_nav'),    Icon: CalendarDays, onRun: () => navigate(`/${prefix}almanax`) },
           { key: 'events', label: t('events_page_title'), Icon: Gift, onRun: () => navigate(`/${prefix}events`) },
           { key: 'how-to-use', label: t('nav_how_to_use'), Icon: BookOpen,   onRun: () => navigate(`/${prefix}how-to-use`) },
           { key: 'shortcuts',  label: t('nav_shortcuts'),  Icon: Keyboard,   onRun: () => navigate(`/${prefix}shortcuts`) },
@@ -99,7 +105,7 @@ export function SiteHeader({ brand, commands, workshop = false }: {
           { key: 'sound',     label: t('sound_mute') + ' / ' + t('sound_unmute'), Icon: Volume2, onRun: toggleSound },
         ]}
       />
-      <SettingsModal open={showSettings} onClose={() => setShowSettings(false)} />
+      {settingsLoaded && <Suspense fallback={null}><SettingsModal open={showSettings} onClose={() => setShowSettings(false)} /></Suspense>}
       <SiteNavSheet open={showNav} onClose={() => setShowNav(false)} isAdmin={isAdmin} onSettings={() => setShowSettings(true)} />
     </header>
   )

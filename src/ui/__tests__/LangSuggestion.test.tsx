@@ -6,6 +6,7 @@ import i18n from '@/test/i18n.ts'
 import { LangSuggestion } from '../LangSuggestion.tsx'
 import { DISMISS_KEY, browserLang, captureSavedLang } from '@/i18n/langSuggestion.ts'
 import { useLangSuggestionStore } from '@/i18n/langSuggestionStore.ts'
+import { setNoticeOn } from '@/lib/noticeSettings.ts'
 
 function Where() {
   return <span data-testid="where">{useLocation().pathname}</span>
@@ -51,6 +52,13 @@ describe('LangSuggestion', () => {
     expect(screen.getByRole('button', { name: 'Passer en français' })).toBeTruthy()
     expect(document.activeElement).toBe(document.body)
     expect(useLangSuggestionStore.getState().open).toBe(true)
+  })
+
+  it('stays hidden while turned off in Settings', async () => {
+    setNoticeOn('language', false)
+    await show('/es/sets/x', ['fr-CA', 'es'])
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(useLangSuggestionStore.getState().open).toBe(false)
   })
 
   it('stays hidden when the page is already in the browser language', async () => {

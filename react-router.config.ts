@@ -21,11 +21,16 @@ const SET_SLUGS = [...setSlugs(
 // are noindex (their body is a sign-in prompt) but are still prerendered so a
 // direct load gets that noindex in the HTML itself.
 const STATIC_PAGES = [
-  '', 'explore', 'community', 'about', 'how-to-use', 'forge-guide', 'damage-guide', 'runes', 'streaks', 'shortcuts', 'privacy', 'terms', 'sets',
+  '', 'explore', 'community', 'about', 'how-to-use', 'forge-guide', 'damage-guide', 'runes', 'streaks', 'almanax', 'shortcuts', 'privacy', 'terms', 'sets',
   ...CLASS_IDS.map(id => `classes/${id}`),
   ...SET_SLUGS.map(slug => `sets/${slug}`),
 ]
 const NOINDEX_PAGES = ['my-builds', 'account']
+// The not-found page (the `*` route) as HTML, one per language: the Worker
+// answers unknown paths with it and HTTP 404 instead of the blank app shell,
+// so the message shows before the app code loads. noindex, not in the sitemap.
+// Not "404": public/404.html (the static branded page) already answers /404.
+const NOT_FOUND_PAGE = 'not-found'
 
 type PublicBuild = { id: string; username: string | null; lastmod: string | null }
 
@@ -155,6 +160,7 @@ export default {
   prerender: async () => withPrefixes([
     ...STATIC_PAGES,
     ...NOINDEX_PAGES,
+    NOT_FOUND_PAGE,
     ...await dynamicPages(),
     `build/${SENTINEL_BUILD_ID}`,
     `u/${SENTINEL_USERNAME}`,

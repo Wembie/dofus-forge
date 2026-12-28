@@ -68,7 +68,8 @@ export const DETAIL_COLUMNS = `${ROW_COLUMNS}, snapshot, updated_at`
 // Cards draw the equipment icons (snapshot.e) and the build's main stats, which
 // need the points, scrolls and magesmithy too (a, s, r). Names and passives are
 // left out, and cardRows() rebuilds a minimal snapshot from those paths.
-export const LIST_COLUMNS = `${ROW_COLUMNS}, e:snapshot->e, a:snapshot->a, s:snapshot->s, r:snapshot->r`
+// dr: a card's stats count the build's Dracorunes, like its page does.
+export const LIST_COLUMNS = `${ROW_COLUMNS}, e:snapshot->e, a:snapshot->a, s:snapshot->s, r:snapshot->r, dr:snapshot->dr`
 
 // Keep reads working while the additive migrations reach the hosted database.
 // Only a missing optional column permits a retry; network/RLS errors stay errors.
@@ -104,9 +105,9 @@ export function safeRow<T extends { snapshot: BuildSnapshot; profiles?: BuildOwn
   return { ...row, snapshot: sanitizeSnapshot(row.snapshot) ?? EMPTY_SNAPSHOT, ...(row.profiles ? { profiles: resolveProfileAvatar(row.profiles) } : {}) }
 }
 export const safeRows = <T extends { snapshot: BuildSnapshot }>(rows: T[]): T[] => rows.map(safeRow)
-export type CardRow = Omit<BuildRow, 'snapshot'> & { e?: unknown; a?: unknown; s?: unknown; r?: unknown }
-export function cardRow({ e, a, s, r, ...row }: CardRow): BuildRow {
-  const snapshot = sanitizeSnapshot({ v: 1, c: row.class_slug, l: row.level, g: row.gender === 'female' ? 'f' : 'm', e, a, s, r }) ?? EMPTY_SNAPSHOT
+export type CardRow = Omit<BuildRow, 'snapshot'> & { e?: unknown; a?: unknown; s?: unknown; r?: unknown; dr?: unknown }
+export function cardRow({ e, a, s, r, dr, ...row }: CardRow): BuildRow {
+  const snapshot = sanitizeSnapshot({ v: 1, c: row.class_slug, l: row.level, g: row.gender === 'female' ? 'f' : 'm', e, a, s, r, dr }) ?? EMPTY_SNAPSHOT
   return { ...row, snapshot, profiles: row.profiles ? resolveProfileAvatar(row.profiles) : row.profiles }
 }
 export const cardRows = (rows: unknown[]): BuildRow[] => (rows as CardRow[]).map(cardRow)
@@ -119,19 +120,23 @@ const SORT_COLUMN: Record<ExploreSort, string> = {
   views:  'view_count',
 }
 
-export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { classSlug?: string | null; userId?: string | null; tagId?: number | null; search?: string | null; minLevel?: number | null; maxLevel?: number | null; language?: BuildLanguage | null; sort: ExploreSort; page: number; pageSize?: number }) {
+export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { classSlug?: string | null; userId?: string | null; tagId?: number | null; search?: string | null; minLevel?: number | null; maxLevel?: number | null; language?: BuildLanguage | null; following?: boolean; sort: ExploreSort; page: number; pageSize?: number }) {
   const supabase  = await getSupabase()
   const pageSize  = opts.pageSize ?? 24
   const from      = opts.page * pageSize
   const to        = from + pageSize - 1
   const { data, error, count } = await withBuildOrigin(LIST_COLUMNS, columns => {
-    let query = supabase
-      .from('builds')
-      // A second, aliased !inner embed filters by tag without trimming the
-      // build_tags list each card displays.
-      // The total only matters for the first page ("Load more" keeps it), and
-      // an exact count re-runs the whole filtered query on top of the page.
-      .select(opts.tagId ? `${columns}, filter_tag:build_tags!inner(tag_id)` : columns, opts.page === 0 ? { count: 'exact' } : undefined)
+    // A second, aliased !inner embed filters by tag without trimming the
+    // build_tags list each card displays.
+    const select = opts.tagId ? `${columns}, filter_tag:build_tags!inner(tag_id)` : columns
+    // The total only matters for the first page ("Load more" keeps it), and
+    // an exact count re-runs the whole filtered query on top of the page.
+    const count = opts.page === 0 ? { count: 'exact' as const } : undefined
+    // following_builds() returns builds rows (signed-in only), so the same
+    // embeds, filters and order apply to the people-I-follow feed.
+    let query = (opts.following
+      ? supabase.rpc('following_builds', {}, { get: true, ...count }).select(select)
+      : supabase.from('builds').select(select, count))
       .eq('visibility', 'public')
       .order(SORT_COLUMN[opts.sort], { ascending: false })
     // Equal rating scores: the build more players rated comes first.
@@ -167,7 +172,7 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
     }
     return query
   })
-  return { data: cardRows(data ?? []), error: error?.message ?? null, count: opts.page === 0 ? count ?? 0 : null }
+  return { data: cardRows((data ?? []) as unknown[]), error: error?.message ?? null, count: opts.page === 0 ? count ?? 0 : null }
 }, error => ({ data: [] as BuildRow[], error, count: null as number | null }))
 
 let tagsPromise: Promise<Tag[]> | null = null

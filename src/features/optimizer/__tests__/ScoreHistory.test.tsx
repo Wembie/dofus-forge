@@ -62,4 +62,20 @@ describe('ScoreHistory', () => {
     expect(container.querySelectorAll('.fg-history-mark')).toHaveLength(2)
     expect(container.querySelector('.fg-history-zero')).toBeTruthy()
   })
+
+  it('counts the gain from the first build, up to the selected point', () => {
+    const history = [
+      { t: 1, score: -200, milestone: null },
+      { t: 2, score: -20, milestone: 'AP 12' },
+      { t: 6, score: 15, milestone: null },
+    ]
+    const { container } = render(<ScoreHistory history={history} elapsed={10} />)
+    expect(container.querySelector('.fg-history-line')!.getAttribute('d')).not.toMatch(/NaN|Infinity/)
+    expect(container.querySelector('.fg-history-gain')?.textContent).toBe('optimizer_history_gain')
+    const slider = screen.getByRole('slider')
+    fireEvent.focus(slider)
+    fireEvent.keyDown(slider, { key: 'Home' })
+    fireEvent.keyDown(slider, { key: 'ArrowRight' })
+    expect(container.querySelector('.fg-history-gain')?.textContent).toBe('optimizer_history_gain')
+  })
 })

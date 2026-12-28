@@ -473,8 +473,27 @@ describe('OptimizerModal result pieces', () => {
     const init = workers[first].sent.find(m => m.type === 'init') as unknown as { config: { requiredItems: number[] }; seedBuilds: unknown[] }
     expect(init.config.requiredItems).toEqual([AMULET.ankama_id])
     expect(init.seedBuilds).toEqual([{ amulet: AMULET.ankama_id, hat: HAT.ankama_id }]) // from what it had found
-    expect(screen.getByText(/fg_log_repicked/)).toBeTruthy()
+    expect(screen.getByText(/fg_log_repicked$/)).toBeTruthy()
     expect(document.querySelector('.fg-result')).not.toBeNull() // the anvil keeps the build meanwhile
+    expect(screen.queryByText('optimizer_history_waiting')).toBeNull() // the chart starts from the kept build
+  })
+
+  it('shows the waiting chart after a relight that keeps no build', async () => {
+    const workers = forgeResult(false)
+    const first = workers.length
+    fireEvent.contextMenu(piece('Forged Amulet'))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(workers.length).toBe(first * 2)
+    expect(document.querySelector('.fg-result')).toBeNull()
+    expect(screen.getAllByText('optimizer_history_waiting').length).toBeGreaterThan(0)
+  })
+
+  it('says it starts over when a veto leaves none of the found builds', async () => {
+    forgeResult(false)
+    fireEvent.contextMenu(piece('Forged Amulet'))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(screen.getByText(/fg_log_repicked_fresh/)).toBeTruthy()
+    expect(screen.queryByText(/fg_log_repicked$/)).toBeNull()
   })
 
   it('pins and vetoes a piece on the anvil while the search runs', () => {
@@ -859,6 +878,72 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('10')
     act(() => { vi.advanceTimersByTime(200) })
     expect(shownScore()).toBe('30')
+  })
+
+  /** A build wearing one Dofus, meeting `met` of 3 goals. */
+  const piece = (id: number, score: number, met: number) => ({
+    equipped: { dofus2: id }, stats: {}, score, meetsRequired: met === 3, conditionsOk: true,
+    allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: met, requirementsTotal: 3,
+  })
+  const reportBuilds = (w: number, ...results: ReturnType<typeof piece>[]) =>
+    send(w, { type: 'report', report: { generation: 1, evaluations: 1, bestScore: results[0]?.score ?? 0, results } })
+  const shownScores = () => [...document.querySelectorAll('.fg-result .fg-quality b')].map(b => b.textContent)
+  // The anvil shows only the top while forging; tempering lists every kept build.
+  const temper = (...live: number[]) => {
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_temper_now/ }))
+    live.forEach(w => send(w, { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 0, results: [] } }))
+  }
+  const chartPoints = () => Number(document.querySelector('.fg-history-chart')?.getAttribute('aria-valuemax') ?? -1) + 1
+
+  it('keeps the best quality on top, also when a report leaves it out', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 2 })
+    send(0, { type: 'ready' })
+    send(1, { type: 'ready' })
+    reportBuilds(0, piece(21, -20, 1))
+    expect(shownScore()).toBe('-20')
+    expect(chartPoints()).toBe(1)
+    act(() => { vi.advanceTimersByTime(300) })
+    // More goals but less quality: the -20 build stays on top.
+    reportBuilds(1, piece(22, -200, 2))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('-20')
+    expect(chartPoints()).toBe(1)
+    reportBuilds(1, piece(23, -10, 1))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('-10')
+    expect(chartPoints()).toBe(2)
+    // The Worker that found it reports other builds now: the top does not flicker.
+    reportBuilds(1, piece(25, -300, 2))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('-10')
+    expect(chartPoints()).toBe(2)
+    reportBuilds(0, piece(24, 5, 3))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('5')
+    expect(chartPoints()).toBe(3)
+    temper(0, 1)
+    expect(shownScores()).toEqual(['5', '-10', '-20', '-200', '-300'])
+  })
+
+  it('drops the kept builds with a piece vetoed during the search, for good', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 1 })
+    send(0, { type: 'ready' })
+    reportBuilds(0, piece(21, -20, 2), piece(22, -50, 1))
+    expect(shownScore()).toBe('-20')
+    act(() => { useForgePicks.getState().ban(21) })
+    act(() => { vi.advanceTimersByTime(700) })
+    expect(workers).toHaveLength(2)
+    expect(shownScore()).toBe('-50')
+    expect(chartPoints()).toBe(1) // the chart starts from the kept build
+    send(1, { type: 'ready' })
+    reportBuilds(1, piece(23, -80, 1))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('-50')
+    expect(chartPoints()).toBe(1)
+    temper(1)
+    expect(shownScores()).toEqual(['-50', '-80'])
   })
 
   it('counts the time limit from the search, not from the Dracorune preparation', () => {

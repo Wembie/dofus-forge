@@ -249,7 +249,7 @@ describe('authStore password policy errors', () => {
     const maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null })
     const from = vi.fn(() => ({ select: () => ({ eq: () => ({ maybeSingle }) }) }))
     getSupabase.mockResolvedValue({ auth: { updateUser, signUp }, from, rpc: vi.fn().mockResolvedValue({ data: false, error: null }) })
-    vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com' } })
+    vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com', pathname: '/', search: '' } })
     useAuthStore.setState({ session: { user: { id: 'pw-user' } } as Session })
     await expect(useAuthStore.getState().updatePassword('Forge2026')).resolves.toEqual({ error: 'weak_password' })
     await expect(useAuthStore.getState().signUp('a@b.co', 'Forge2026', 'brasa', 'token')).resolves.toEqual({ error: 'weak_password' })
@@ -407,5 +407,29 @@ describe('authStore sign-in errors', () => {
     useAuthStore.setState({ session: null })
     await expect(useAuthStore.getState().updateProfile({ bio: 'x' } as never)).resolves.toEqual({ error: 'not_signed_in' })
     await expect(useAuthStore.getState().updateUsername('brasa')).resolves.toEqual({ error: 'not_signed_in' })
+  })
+})
+
+describe('authStore email links return to the page and language', () => {
+  const original = useAuthStore.getState()
+  beforeEach(() => getSupabase.mockReset())
+  afterEach(() => { useAuthStore.setState(original); vi.unstubAllGlobals() })
+
+  it('sends the confirmation email back to the page the player signed up from', async () => {
+    const signUp = vi.fn().mockResolvedValue({ error: null })
+    const maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null })
+    const from = vi.fn(() => ({ select: () => ({ eq: () => ({ maybeSingle }) }) }))
+    getSupabase.mockResolvedValue({ auth: { signUp }, from })
+    vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com', pathname: '/pt/builds', search: '?error=access_denied&class=cra', hash: '#x' } })
+    await expect(useAuthStore.getState().signUp('a@b.co', 'Forge2026!', 'brasa', 'token')).resolves.toEqual({ error: null })
+    expect(signUp.mock.calls[0][0].options.emailRedirectTo).toBe('https://dofusforge.com/pt/builds?class=cra')
+  })
+
+  it('sends the password reset email back to the same page, where the reset window opens', async () => {
+    const resetPasswordForEmail = vi.fn().mockResolvedValue({ error: null })
+    getSupabase.mockResolvedValue({ auth: { resetPasswordForEmail } })
+    vi.stubGlobal('window', { location: { origin: 'https://dofusforge.com', pathname: '/es/b/abc', search: '', hash: '' } })
+    await expect(useAuthStore.getState().requestPasswordReset('a@b.co', 'token')).resolves.toEqual({ error: null })
+    expect(resetPasswordForEmail).toHaveBeenCalledWith('a@b.co', { redirectTo: 'https://dofusforge.com/es/b/abc', captchaToken: 'token' })
   })
 })

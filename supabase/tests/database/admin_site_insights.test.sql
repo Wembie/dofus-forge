@@ -2,7 +2,7 @@
 -- engagement, composition, Forge and moderation, never a private build.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(43);
 
 insert into auth.users(id,email,raw_user_meta_data) values
  ('00000000-0000-4000-8000-0000000005a0','si-admin@test.invalid','{"username":"si_admin"}'),
@@ -135,6 +135,7 @@ select ok((select (x->>'all')::int >= 1 from si, jsonb_array_elements(r->'compos
 
 select is((select (r->'forge'->>'runs')::bigint from si),(select (r->'totals'->'forge_runs'->>'current')::bigint from si),'Forge runs match the totals');
 select ok((select (r->'forge'->'intensities'->>'quick')::int >= 2 from si),'Forge runs by intensity');
+select is((select (r->'forge'->>'all_time_runs')::bigint from si),(select coalesce(sum(runs),0) from forge_run_days),'all-time Forge runs come from the daily counters');
 select is((select (r->'moderation'->>'open_builds')::bigint from si),(select count(*) from build_reports where status='pending'),'open build reports');
 
 -- The privacy boundary: nothing that identifies a private or unlisted build, and no email.

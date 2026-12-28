@@ -156,6 +156,27 @@
   font-size: 12px;
   margin-left: 12px;
 }
+.explore-feed {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.explore-feed button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: -1px;
+}
+.explore-feed button[aria-pressed="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
 .explore-controls {
   position: sticky;
   top: 0;

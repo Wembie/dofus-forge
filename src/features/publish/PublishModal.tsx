@@ -15,6 +15,7 @@ import { useTags } from '@/features/builds/TagChips.tsx'
 import { PrivacyChoices } from '@/features/builds/PrivacyChoices.tsx'
 import { langFromPath, langPathPrefix } from '@/i18n/langPath.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
+import { VISUAL_REVISION } from '@/data/visual.ts'
 import { BUILD_LANGUAGES, buildLanguageFromLocale, parseBuildLanguage, type BuildLanguage } from '@/features/builds/buildLanguage.ts'
 import './publish.css'
 import { track } from '@/lib/analytics.ts'
@@ -33,10 +34,14 @@ const SAVE_MODES: { mode: SaveMode; icon: typeof Copy }[] = [{ mode: 'update', i
  * Renders the build's share card now, while its owner is here, so the first
  * person who opens the link already gets the card and the stats in its
  * preview text (the page reads them from the stored card). Fire and forget.
+ * The ?v= is the one the build page's og:image carries for this version
+ * (src/worker/index.ts buildCardUrl): it tells the Worker this version is
+ * new, so it renders it instead of the card it had for the previous one.
  */
-function warmShareCard(buildId: string, pathname: string) {
+function warmShareCard(buildId: string, pathname: string, updatedAt: string | undefined) {
   if (typeof fetch !== 'function') return
-  fetch(`/og/${langFromPath(pathname)}/${buildId}.png`, { keepalive: true }).catch(() => {})
+  const version = updatedAt ? `?v=${Date.parse(updatedAt) || 0}-${VISUAL_REVISION}` : ''
+  fetch(`/og/${langFromPath(pathname)}/${buildId}.png${version}`, { keepalive: true }).catch(() => {})
 }
 
 /** Build slots, next to the button that would use one: "18/50 builds used · 32 left"
@@ -221,13 +226,14 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     }
 
     if (linkedBuildId && saveMode === 'update') {
-      const { error: err } = await updateBuild(linkedBuildId, payload)
+      const updated = await updateBuild(linkedBuildId, payload)
+      const err = updated.error
       const tagsChanged = savedTagIds != null && (savedTagIds.length !== tagIds.length || tagIds.some(tagId => !savedTagIds.includes(tagId)))
       if (!err && tagsChanged) await setBuildTags(linkedBuildId, tagIds)
       setBusy(false)
       if (err) { setError('error'); return }
       store.setBuildName(payload.name)
-      if (visibility !== 'private') warmShareCard(linkedBuildId, window.location.pathname)
+      if (visibility !== 'private') warmShareCard(linkedBuildId, window.location.pathname, 'updatedAt' in updated ? updated.updatedAt : undefined)
       close()
       navigate(`/${langPath}build/${linkedBuildId}`)
       return
@@ -246,7 +252,7 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
 
     track('publish_build', isCopy ? { visibility, mode: 'copy' } : { visibility })
     playUiClick()
-    if (visibility !== 'private') warmShareCard(data.id, window.location.pathname)
+    if (visibility !== 'private') warmShareCard(data.id, window.location.pathname, data.updated_at)
     store.setBuildName(payload.name)
     setLinkedBuildId(data.id)
     setForkOf(null)

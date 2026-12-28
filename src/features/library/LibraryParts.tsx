@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { ArrowUpRight, Bookmark, Check, Copy, Eye, FolderOpen, Globe, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, Star, Trash2 } from 'lucide-react'
+import { AlertCircle, ArrowUpRight, Bookmark, Check, Copy, CopyPlus, Eye, FolderOpen, Globe, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, PenLine, Star, Trash2 } from 'lucide-react'
 import { Modal } from '@/ui'
 import { useAuthStore } from '@/store/authStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
@@ -15,9 +15,15 @@ import { BuildGameVersion } from '@/features/builds/BuildGameVersion.tsx'
 import { snapshotStats } from '@/features/builds/snapshotStats.ts'
 import { PrivacyChoices } from '@/features/builds/PrivacyChoices.tsx'
 import {
-  createCollection, deleteBuild, deleteCollection, fetchBuildById, updateBuildVisibility, updateCollection,
+  buildTags, createCollection, deleteBuild, deleteCollection, fetchBuildById, publishBuild, renameBuild, setBuildTags,
+  updateBuildVisibility, updateCollection,
   type BuildVisibility, type CollectionRow, type BuildGameVersions,
 } from '@/features/builds/api.ts'
+import { BUILD_NAME_MAX, duplicateName } from '@/features/builds/defaultName.ts'
+import { buildLanguageFromLocale, parseBuildLanguage } from '@/features/builds/buildLanguage.ts'
+import { fetchMyBuildQuota, type BuildQuota } from '@/features/profile/buildQuota.ts'
+import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
+import { track } from '@/lib/analytics.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
 import './library.css'
 
@@ -105,16 +111,21 @@ function CardMenu({ name, children }: { name: string; children: (close: () => vo
 /** A build in your library: what it is, the workshop in miniature, its main stats and
  * activity, and what you can do with it (open in the workshop, collections, link,
  * visibility, delete when it is yours, unbookmark when it is a bookmark). */
-export function LibraryCard({ build, owner, onChanged, onDeleted, onUnbookmark, privacyNote }: {
+export function LibraryCard({ build: given, owner, onChanged, onDeleted, onDuplicated, onUnbookmark, privacyNote }: {
   build: LibraryItem
   owner: boolean
   onChanged?: (next: LibraryItem) => void
   onDeleted?: (id: string) => void
+  /** A copy of your own build was saved (it uses a build slot). */
+  onDuplicated?: (copy: LibraryItem) => void
   onUnbookmark?: () => void
   privacyNote?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  // A rename shows at once, even where the parent keeps no list (a collection page).
+  const [renamed, setRenamed] = useState<string | null>(null)
+  const build = renamed == null ? given : { ...given, name: renamed }
   const session = useAuthStore(s => s.session)
   const equipment = useDataStore(s => s.equipment)
   const sets = useDataStore(s => s.sets)
@@ -122,7 +133,7 @@ export function LibraryCard({ build, owner, onChanged, onDeleted, onUnbookmark, 
   const prefix = langPathPrefix(i18n.language)
   const stats = useMemo(() => snapshotStats(build.snapshot, equipment, sets), [build.snapshot, equipment, sets])
   const nf = new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language)
-  const [dialog, setDialog] = useState<'visibility' | 'delete' | 'collections' | null>(null)
+  const [dialog, setDialog] = useState<'visibility' | 'delete' | 'collections' | 'rename' | 'duplicate' | null>(null)
   const [copy, setCopy] = useState('')
   const detail = `/${prefix}build/${build.id}`
   const ownerName = build.profiles?.username ?? ''
@@ -169,10 +180,18 @@ export function LibraryCard({ build, owner, onChanged, onDeleted, onUnbookmark, 
       )}
       <BuildGameVersion build={build} compact />
       <div className="library-social">
-        <span title={t('build_rating')}><Star size={13} aria-hidden="true" />{build.avg_rating.toFixed(1)}</span>
-        <span title={t('build_like')}><Heart size={13} aria-hidden="true" />{build.like_count}</span>
-        <span title={t('build_views')}><Eye size={13} aria-hidden="true" />{build.view_count}</span>
-        <span title={t('lib_comments', { count: build.comment_count })}><MessageSquare size={13} aria-hidden="true" />{build.comment_count}</span>
+        {([
+          [Star, build.avg_rating.toFixed(1), t('build_activity_rating', { rating: build.avg_rating.toFixed(1) })],
+          [Heart, nf.format(build.like_count), t('lib_likes_count', { count: build.like_count, formatted: nf.format(build.like_count) })],
+          [Eye, nf.format(build.view_count), t('lib_views_count', { count: build.view_count, formatted: nf.format(build.view_count) })],
+          [MessageSquare, nf.format(build.comment_count), t('lib_comments_count', { count: build.comment_count, formatted: nf.format(build.comment_count) })],
+        ] as const).map(([Icon, shown, label]) => (
+          <span key={label} title={label}>
+            <Icon size={13} aria-hidden="true" />
+            <span aria-hidden="true">{shown}</span>
+            <span className="sr-only">{label}</span>
+          </span>
+        ))}
       </div>
       {privacyNote && (
         <p className="library-private-note">
@@ -198,6 +217,12 @@ export function LibraryCard({ build, owner, onChanged, onDeleted, onUnbookmark, 
               </button>
               {owner && (
                 <>
+                  <button type="button" onClick={() => { close(); setDialog('rename') }}>
+                    <PenLine size={15} aria-hidden="true" />{t('lib_rename')}
+                  </button>
+                  <button type="button" onClick={() => { close(); setDialog('duplicate') }}>
+                    <CopyPlus size={15} aria-hidden="true" />{t('lib_duplicate')}
+                  </button>
                   <button type="button" onClick={() => { close(); setDialog('visibility') }}>
                     <Globe size={15} aria-hidden="true" />{t('publish_visibility_label')}
                   </button>
@@ -217,6 +242,12 @@ export function LibraryCard({ build, owner, onChanged, onDeleted, onUnbookmark, 
       </footer>
       {copy && <p className="library-copy" role="status">{copy}</p>}
       {dialog === 'visibility' && <VisibilityDialog build={build} onClose={() => setDialog(null)} onSaved={v => onChanged?.({ ...build, visibility: v })} />}
+      {dialog === 'rename' && (
+        <RenameBuildDialog build={build} onClose={() => setDialog(null)} onRenamed={next => { setRenamed(next); onChanged?.({ ...build, name: next }) }} />
+      )}
+      {dialog === 'duplicate' && (
+        <DuplicateBuildDialog build={build} onClose={() => setDialog(null)} onDuplicated={copy => { setCopy(t('lib_duplicated', { name: copy.name })); onDuplicated?.(copy) }} />
+      )}
       {dialog === 'delete' && <DeleteBuildDialog build={build} onClose={() => setDialog(null)} onDeleted={() => onDeleted?.(build.id)} />}
       {dialog === 'collections' && session && (
         <Suspense fallback={null}>
@@ -274,6 +305,139 @@ function VisibilityDialog({ build, onClose, onSaved }: { build: LibraryItem; onC
         <PrivacyChoices value={value} onChange={setValue} disabled={busy} />
         {error && <Notice error>{t('lib_action_error')}</Notice>}
         <DialogActions busy={busy} disabled={value === build.visibility} label={t('collection_save')} onCancel={onClose} />
+      </form>
+    </Modal>
+  )
+}
+
+function RenameBuildDialog({ build, onClose, onRenamed }: { build: LibraryItem; onClose: () => void; onRenamed: (name: string) => void }) {
+  const { t } = useTranslation()
+  const id = useId()
+  const [name, setName] = useState(build.name)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  const next = name.trim()
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!next || next === build.name) return
+    setBusy(true)
+    setError(false)
+    const { error: err } = await renameBuild(build.id, next)
+    setBusy(false)
+    if (err) { setError(true); return }
+    onRenamed(next)
+    onClose()
+  }
+  return (
+    <Modal open onClose={() => !busy && onClose()} title={t('lib_rename_title')} size="md">
+      <form className="library-dialog-body" onSubmit={submit} aria-busy={busy}>
+        <Subject icon={<PenLine size={25} aria-hidden="true" />} kicker={t('lib_build')} name={build.name} />
+        <NameField id={id} value={name} disabled={busy} onChange={setName} />
+        {error && <Notice error>{t('lib_action_error')}</Notice>}
+        <DialogActions busy={busy} disabled={!next || next === build.name} label={t('collection_save')} onCancel={onClose} />
+      </form>
+    </Modal>
+  )
+}
+
+function NameField({ id, value, disabled, onChange }: { id: string; value: string; disabled: boolean; onChange: (v: string) => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className="library-field">
+      <label htmlFor={`${id}-name`}>{t('build_name_label')}</label>
+      <input id={`${id}-name`} type="text" required maxLength={BUILD_NAME_MAX} value={value} disabled={disabled} autoFocus
+        aria-describedby={`${id}-count`} onChange={e => onChange(e.target.value)} />
+      <small id={`${id}-count`}>{value.length} / {BUILD_NAME_MAX}</small>
+    </div>
+  )
+}
+
+/** Build slots, as in the publish dialog: "18/50 builds used · 32 left · this copy
+ * uses 1 slot", or that none is left and where to earn more. */
+function SlotsLine({ id, quota, onLeave }: { id: string; quota: BuildQuota | null | undefined; onLeave: () => void }) {
+  const { t, i18n } = useTranslation()
+  if (!quota || quota.limit == null) return <p className="library-quota" id={id} data-testid="library-quota" />
+  const nf = new Intl.NumberFormat(i18n.language)
+  const left = Math.max(0, quota.limit - quota.used)
+  const counts = { used: nf.format(quota.used), limit: nf.format(quota.limit), left: nf.format(left) }
+  if (left === 0) {
+    return (
+      <p className="library-quota is-full" id={id} data-testid="library-quota" role="status">
+        <AlertCircle size={15} aria-hidden="true" />
+        <span>
+          {t('publish_quota_full', counts)}{' '}
+          <Link to={`/${langPathPrefix(i18n.language)}streaks#slots`} onClick={onLeave}>{t('streaks_guide_slots_link')}</Link>
+        </span>
+      </p>
+    )
+  }
+  return (
+    <p className="library-quota" id={id} data-testid="library-quota" aria-live="polite">
+      {t('publish_quota_left', { count: left, ...counts })} · {t('publish_quota_copy')}
+    </p>
+  )
+}
+
+/** Saves a copy of your own build as a new build of yours: same equipment, tags,
+ * language and game version, no remix link (like "Save as a new build" in the
+ * publish dialog). It uses a build slot, so it is blocked when none is left. */
+function DuplicateBuildDialog({ build, onClose, onDuplicated }: { build: LibraryItem; onClose: () => void; onDuplicated: (copy: LibraryItem) => void }) {
+  const { t, i18n } = useTranslation()
+  const id = useId()
+  const [name, setName] = useState(() => duplicateName(build.name, n => t('lib_duplicate_name', { name: n })))
+  const [visibility, setVisibility] = useState(build.visibility)
+  const [quota, setQuota] = useState<BuildQuota | null | undefined>(undefined)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<'error' | 'limit' | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    fetchMyBuildQuota().then(q => { if (!cancelled) setQuota(q) })
+    return () => { cancelled = true }
+  }, [])
+  const full = quota != null && quota.limit != null && quota.used >= quota.limit
+  const next = name.trim()
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!next || full || busy) return
+    setBusy(true)
+    setError(null)
+    // The card may carry a light snapshot: copy the stored build itself.
+    const { data: source } = await fetchBuildById(build.id)
+    if (!source) { setBusy(false); setError('error'); return }
+    const gameVersion = source.game_version || DOFUS_GAME_VERSION
+    const { data, error: err } = await publishBuild({
+      name: next, visibility, classSlug: source.class_slug, gender: source.gender, level: source.level,
+      gameVersion, snapshot: source.snapshot, forkOf: null,
+      language: parseBuildLanguage(source.language) ?? buildLanguageFromLocale(i18n.language),
+    })
+    if (err || !data) {
+      setBusy(false)
+      if (err?.includes('BUILD_LIMIT_REACHED')) {
+        setError('limit')
+        setQuota(q => (q && q.limit != null ? { ...q, used: q.limit } : q))
+      } else setError('error')
+      return
+    }
+    const tagIds = buildTags(source).map(tag => tag.id)
+    if (tagIds.length) await setBuildTags(data.id, tagIds)
+    setBusy(false)
+    track('publish_build', { visibility, mode: 'copy' })
+    onDuplicated({
+      ...build, id: data.id, name: next, visibility, like_count: 0, view_count: 0, avg_rating: 0, comment_count: 0,
+      created_at: new Date().toISOString(), snapshot: source.snapshot, game_version: gameVersion, created_game_version: gameVersion,
+    })
+    onClose()
+  }
+  return (
+    <Modal open onClose={() => !busy && onClose()} title={t('lib_duplicate_title')} size="md">
+      <form className="library-dialog-body" onSubmit={submit} aria-busy={busy}>
+        <Subject icon={<CopyPlus size={25} aria-hidden="true" />} kicker={t('lib_build')} name={build.name} />
+        <p>{t('lib_duplicate_hint')}</p>
+        <NameField id={id} value={name} disabled={busy} onChange={setName} />
+        <PrivacyChoices value={visibility} onChange={setVisibility} disabled={busy} />
+        {error && <Notice error>{t(error === 'limit' ? 'publish_limit_reached' : 'lib_action_error')}</Notice>}
+        <SlotsLine id={`${id}-quota`} quota={quota} onLeave={onClose} />
+        <DialogActions busy={busy} disabled={!next || full} label={t('lib_duplicate_save')} onCancel={onClose} />
       </form>
     </Modal>
   )

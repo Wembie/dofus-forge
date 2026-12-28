@@ -9,6 +9,27 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.68', date: '2026-12-27', notes: [
+    "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",
+    "The Forger keeps the build with the best quality on top (one that meets every goal always wins), and the top build no longer disappears and comes back while the search runs.",
+    "In My builds, each of your builds now has Rename and Duplicate in its menu. A duplicate shows how many build slots you have left before you save it. Screen readers now read the numbers on each card with their meaning, like \"12 likes\".",
+    "On a build page you can now delete your own comments; if a comment has replies, you are warned that they go too. A new Compare with my build button opens the planner comparing that build with the one you are working on.",
+    "On phones, the item details that open from your equipment slots in the planner now stay inside the screen, including the Dofus row and the sidekick. Item details in the sets catalog, on build pages and in The Forger no longer get cut off on narrow screens either.",
+    "The sets page opens and responds faster on phones: it is ready about 3 seconds sooner on a slow phone, and searching for a set is now almost instant instead of taking over 2 seconds.",
+    "When you edit a build and share it right away, the link preview now shows the new numbers and image instead of a generic text. Pages that don't exist now show the \"not found\" message right away in your language, instead of a blank screen for a few seconds.",
+    "Pages that take a moment to open now show a loading message instead of a blank screen, and so do the Spells, PvP and Share windows. If a page fails to load, you can now retry it or report the problem on Discord. Confirming your email or resetting your password now brings you back to the page and language you were on.",
+    "New players get a head start: after you pick a class in an empty planner, you can load a full build forged by The Forger in one tap, choosing its element and level. You can undo it right away if you prefer to start from scratch.",
+    "Links to a section of a page, like the slots on the streaks page, now open with that section in view instead of hidden under the top bar. When you pin or veto a piece and none of the builds found so far fit anymore, the Forger now says it starts over with your picks. Shared links to builds and profiles tell other sites which language the page is in.",
+    "You can now pin one of your public or unlisted builds to your profile, where visitors see it first. You also get a fixed link, dofusforge.com/u/your-name/stuff, that always opens your pinned build: handy for a !stuff command in your stream chat. Private builds can't be pinned.",
+    "Explore has a new \"People I follow\" tab: the latest public builds from the creators you follow, newest first. You need to be signed in to see it.",
+    "The daily Almanax is now on Dofus Forge. The planner shows today's offering under your equipment: the item, how many to bring, the bonus and how long until it changes. The new Almanax page lists the next 30 days by week. You can search an item or a bonus type, copy an item's name for the marketplace, and copy a shopping list of everything you need for the next 7, 14 or 30 days. The offering changes every day at midnight Paris time, and the page shows when that is in your own time.",
+    "Every public or unlisted build now has a short link like dofusforge.com/b/aB3dE9xQ that opens it in the reader's language. The Share menu lets you copy it as a plain link, as a forum post with the build card as a picture, or as a Reddit or Discord message, and shows exactly what will be pasted before you copy. Private builds have no short link, and the menu tells you why.",
+    "Settings has a new \"Offers and panels\" section: you can turn off the recommended build, \"Resume your last build\", today's Almanax in the planner, the language suggestion and event announcements. Everything stays on until you turn it off, and your choice is saved on this device.",
+    "The Almanax is now in the top menu, next to Events.",
+    "Your pinned build now stands out on your profile: its equipment next to its main stats, characteristics and resistances, with \"Open build\", \"Open in my workshop\" and the streamer link. Its place is kept while it loads, so the page no longer jumps.",
+    "Build cards in Explore, profiles and collections now count Dracorunes in their stats, so they match the build page.",
+    "The site now keeps a daily count of Forger runs instead of storing every run forever: totals since launch stay exact, and old run details and notifications you already read are cleaned up automatically (unread ones after 30 days).",
+  ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",
     "Build pages have a Share button. On your phone it opens the share menu so you can send the build to WhatsApp, Discord or anywhere else; on a computer it copies the link.",

@@ -10,7 +10,7 @@ import {
   fetchBuildById, fetchComments, fetchBuildHistory, fetchNotifications, setBuildFeatured, moderateContent,
   BUILD_LINK_HEADER, fetchVersionSnapshot, recordBuildView, fetchViewerState, fetchProfileSummary, fetchCommunityStats,
   rateBuild, fetchMyRating, fetchRatingSummary,
-  publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks,
+  publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks, fetchPinnedBuild, fetchProfileByUsername,
 } from '../api.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
 
@@ -67,6 +67,44 @@ describe('fetchPublicBuilds tag filter', () => {
   })
 })
 
+describe('fetchPublicBuilds people-I-follow feed', () => {
+  // following_builds() is chained like a table: route it through the same recording builder.
+  const useRpcBuilder = () => {
+    const rpcCalls: unknown[][] = []
+    mock.client.rpc = vi.fn((...args: unknown[]) => { rpcCalls.push(args); return mock.client.from('rpc:following_builds') }) as never
+    return rpcCalls
+  }
+
+  it('reads following_builds() with the card columns, public only, newest first', async () => {
+    const rpcCalls = useRpcBuilder()
+    mock.on('rpc:following_builds', { data: [], count: 3 })
+    await expect(fetchPublicBuilds({ sort: 'recent', page: 0, following: true, classSlug: 'cra' })).resolves.toMatchObject({ count: 3 })
+    expect(rpcCalls[0]).toEqual(['following_builds', {}, { get: true, count: 'exact' }])
+    expect(mock.callsTo('builds')).toHaveLength(0)
+    const call = mock.callsTo('rpc:following_builds')[0]
+    expect(String(opArgs(call, 'select')?.[0])).toContain('profiles!builds_user_id_fkey')
+    expect(call.ops).toContainEqual(['eq', ['visibility', 'public']])
+    expect(call.ops).toContainEqual(['eq', ['class_slug', 'cra']])
+    expect(call.ops).toContainEqual(['order', ['created_at', { ascending: false }]])
+  })
+
+  it('pages with range and skips the count after the first page', async () => {
+    const rpcCalls = useRpcBuilder()
+    mock.on('rpc:following_builds', { data: [], count: null })
+    await fetchPublicBuilds({ sort: 'recent', page: 2, following: true })
+    expect(rpcCalls[0]).toEqual(['following_builds', {}, { get: true }])
+    expect(opArgs(mock.callsTo('rpc:following_builds')[0], 'range')).toEqual([48, 71])
+  })
+
+  it('keeps the regular feed on the builds table', async () => {
+    const rpcCalls = useRpcBuilder()
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'recent', page: 0, following: false })
+    expect(rpcCalls).toHaveLength(0)
+    expect(mock.callsTo('builds')).toHaveLength(1)
+  })
+})
+
 describe('half-star ratings', () => {
   it.each([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5])('sends %s unchanged, including all legacy integer scores', async rating => {
     await expect(rateBuild('b1', 'u1', rating)).resolves.toEqual({ error: null })
@@ -110,6 +148,16 @@ describe('card lists fetch only the equipment of each snapshot', () => {
     expect(data[0].snapshot).toMatchObject({ v: 1, c: 'cra', l: 180, g: 'f' })
     expect(data[0].snapshot.e.slice(0, 3)).toEqual([5, null, null])
     expect(data[0]).not.toHaveProperty('e')
+  })
+
+  it('keeps the Dracorunes, so a card counts them in its stats like the build page', async () => {
+    mock.on('builds', { data: [{ id: 'b1', class_slug: 'sram', level: 200, gender: 'male', e: [5], r: { hat: { strength: 10 } }, dr: { hat: { i: 5, k: 'ebony' } } }], count: 1 })
+    const { data } = await fetchPublicBuilds({ sort: 'likes', page: 0 })
+    const select = String(opArgs(mock.callsTo('builds')[0], 'select')?.[0])
+    expect(select).toContain('dr:snapshot->dr')
+    expect(data[0].snapshot.dr).toEqual({ hat: { i: 5, k: 'ebony', f: undefined, t: undefined } })
+    expect(data[0].snapshot.r).toEqual({ hat: { strength: 10 } })
+    expect(data[0]).not.toHaveProperty('dr')
   })
 
   it('still fetches the full snapshot for one build', async () => {
@@ -440,6 +488,11 @@ describe('updateBuild result', () => {
     mock.on('builds', { data: [{ id: 'b1' }] }, 'update')
     await expect(updateBuild('b1', opts)).resolves.toEqual({ error: null })
   })
+
+  it('returns the new edit time, which versions the share card', async () => {
+    mock.on('builds', { data: [{ id: 'b1', updated_at: '2026-12-27T10:00:00Z' }] }, 'update')
+    await expect(updateBuild('b1', opts)).resolves.toEqual({ error: null, updatedAt: '2026-12-27T10:00:00Z' })
+  })
 })
 
 describe('fetchPublicBuilds ordering', () => {
@@ -562,5 +615,34 @@ describe('build language', () => {
       ? { error: { code: '42703', message: 'column builds.language does not exist' } }
       : { data: [{ id: 'b1', e: [] }], count: 1 })
     expect((await fetchPublicBuilds({ sort: 'recent', page: 0 })).error).toBeNull()
+  })
+})
+
+describe('pinned build', () => {
+  it('reads the pin with the public profile', async () => {
+    mock.on('profiles', { data: { id: 'u1', username: 'tinta', pinned_build_id: 'b1' } })
+    await expect(fetchProfileByUsername('tinta')).resolves.toMatchObject({ data: { pinned_build_id: 'b1' } })
+    expect(String(opArgs(mock.callsTo('profiles')[0], 'select')?.[0])).toContain('pinned_build_id')
+  })
+
+  it('reads the card through the link header, only for the owner\'s public or unlisted build', async () => {
+    mock.on('builds', { data: { id: 'b1', class_slug: 'iop', level: 200, gender: 'male', visibility: 'unlisted', e: [1], profiles: null } })
+    const card = await fetchPinnedBuild('b1', 'u1')
+    expect(card).toMatchObject({ id: 'b1', visibility: 'unlisted' })
+    expect(card?.snapshot.e[0]).toBe(1)
+    const call = mock.callsTo('builds')[0]
+    expect(opArgs(call, 'setHeader')).toEqual([BUILD_LINK_HEADER, 'b1'])
+    expect(call.ops).toContainEqual(['eq', ['id', 'b1']])
+    expect(call.ops).toContainEqual(['eq', ['user_id', 'u1']])
+    expect(call.ops).toContainEqual(['in', ['visibility', ['public', 'unlisted']]])
+  })
+
+  it('is null when the build is gone, private or the read fails', async () => {
+    mock.on('builds', { data: null })
+    await expect(fetchPinnedBuild('b1', 'u1')).resolves.toBeNull()
+    mock.on('builds', { error: { message: 'offline' } })
+    await expect(fetchPinnedBuild('b1', 'u1')).resolves.toBeNull()
+    supabaseState.get = () => Promise.reject(new Error('chunk failed'))
+    await expect(fetchPinnedBuild('b1', 'u1')).resolves.toBeNull()
   })
 })
