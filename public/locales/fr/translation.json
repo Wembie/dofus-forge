@@ -3811,5 +3811,9 @@
   "comment_deleted": "Commentaire supprimé",
   "comment_delete_error": "Impossible de supprimer votre commentaire. Réessayez dans un instant.",
   "build_compare_mine": "Comparer avec mon build",
-  "build_compare_mine_hint": "Ouvre l’atelier avec votre build actuel à côté de celui-ci"
+  "build_compare_mine_hint": "Ouvre l’atelier avec votre build actuel à côté de celui-ci",
+  "loading_page": "Chargement de la page…",
+  "loading_panel": "Chargement…",
+  "error_page_retry": "Réessayer",
+  "error_page_report": "Signalez-le sur Discord"
 }

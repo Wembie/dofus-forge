@@ -1523,7 +1523,7 @@
   "optimizer_passive_section_configure": "Elegir cuáles cuentan: {{section}}",
   "optimizer_passive_not_set": "sin configurar",
   "error_page_title": "Algo salió mal",
-  "error_page_body": "No se pudo cargar esta página. Inténtalo de nuevo en un momento.",
+  "error_page_body": "No se pudo cargar esta página. Intentá de nuevo en un momento.",
   "error_page_home": "Volver al planificador",
   "a11y_breadcrumbs": "Ruta de navegación",
   "nav_sets": "Sets",
@@ -3811,5 +3811,9 @@
   "comment_deleted": "Comentario eliminado",
   "comment_delete_error": "No se pudo eliminar tu comentario. Reintentá en un momento.",
   "build_compare_mine": "Comparar con mi build",
-  "build_compare_mine_hint": "Abre el taller con tu build actual al lado de esta"
+  "build_compare_mine_hint": "Abre el taller con tu build actual al lado de esta",
+  "loading_page": "Cargando la página…",
+  "loading_panel": "Cargando…",
+  "error_page_retry": "Reintentar",
+  "error_page_report": "Avisanos en Discord"
 }

@@ -16,6 +16,8 @@ export const pageOgImage = (lang: SeoLang, kind: 'set' | 'class', slug: string, 
 export const ogImageType = (url: string) => (/\.png(\?|$)/.test(url) ? 'image/png' : 'image/jpeg')
 
 const PATH: Record<SeoLang, string> = { en: '', es: '/es', fr: '/fr', pt: '/pt' }
+// The Portuguese pages are written in Brazilian Portuguese.
+const OG_LOCALE: Record<SeoLang, string> = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', pt: 'pt_BR' }
 
 const META: Record<SeoLang, { title: string; description: string }> = {
   // Players search the tool by several names (planner, builder, stuff
@@ -98,7 +100,7 @@ export function seoTags(lang: SeoLang, path = '', opts: SeoOptions = {}): SeoTag
       { hreflang: 'x-default', href: `${SITE}${normalized}` },
     ],
     robots:      opts.noindex ? 'noindex, follow' : 'index, follow',
-    ogLocale:    `${lang}_${lang === 'en' ? 'US' : lang.toUpperCase()}`,
+    ogLocale:    OG_LOCALE[lang],
     image:       opts.image ?? defaultImage(lang),
   }
 }

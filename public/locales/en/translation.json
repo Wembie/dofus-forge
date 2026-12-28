@@ -3811,5 +3811,9 @@
   "comment_deleted": "Comment deleted",
   "comment_delete_error": "Your comment couldn't be deleted. Try again in a moment.",
   "build_compare_mine": "Compare with my build",
-  "build_compare_mine_hint": "Opens the workshop with your current build next to this one"
+  "build_compare_mine_hint": "Opens the workshop with your current build next to this one",
+  "loading_page": "Loading the page…",
+  "loading_panel": "Loading…",
+  "error_page_retry": "Try again",
+  "error_page_report": "Report it on Discord"
 }

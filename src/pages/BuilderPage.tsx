@@ -27,6 +27,7 @@ import { useHistoryStore } from '@/store/historyStore.ts'
 import { resetBuildWithUndo } from '@/features/workshop/resetBuild.ts'
 import { useHistory } from '@/store/useHistory.ts'
 import { BrandMark, Frame, Modal } from '@/ui'
+import { LoadingStatus } from '@/ui/LoadingStatus.tsx'
 import { useCompareStore } from '@/store/compareStore.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
@@ -359,13 +360,13 @@ function BuilderContent() {
         <div className="p-4 space-y-4"><CombatViewBar /><CharacteristicsPanel focus={charFocus} /></div>
       </Modal>
       <Modal open={showSpells} onClose={() => setShowSpells(false)} title={t('tool_spells')} size="4xl" className="tool-modal">
-        {showSpells && <div className="tool-modal-body"><Suspense fallback={null}><SpellsPanel heading={false} /></Suspense></div>}
+        {showSpells && <div className="tool-modal-body"><Suspense fallback={<LoadingStatus label={t('loading_panel')} />}><SpellsPanel heading={false} /></Suspense></div>}
       </Modal>
       <Modal open={showPvp} onClose={() => setShowPvp(false)} title={t('tool_pvp')} size="4xl" className="tool-modal">
-        {showPvp && <div className="tool-modal-body"><Suspense fallback={null}><PvpArena heading={false} /></Suspense></div>}
+        {showPvp && <div className="tool-modal-body"><Suspense fallback={<LoadingStatus label={t('loading_panel')} />}><PvpArena heading={false} /></Suspense></div>}
       </Modal>
       <Modal open={showShare} onClose={() => setShowShare(false)} title={t('tool_share')} size="xl">
-        {showShare && <Suspense fallback={null}><SharePanel /></Suspense>}
+        {showShare && <Suspense fallback={<LoadingStatus label={t('loading_panel')} />}><SharePanel /></Suspense>}
       </Modal>
       <WorkshopTools onSelect={selectTool} compareActive={compareActive} />
       {hasClass && <div className="lg:hidden"><StatsQuick /></div>}

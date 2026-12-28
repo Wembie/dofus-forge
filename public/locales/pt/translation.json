@@ -3811,5 +3811,9 @@
   "comment_deleted": "Comentário excluído",
   "comment_delete_error": "Não foi possível excluir seu comentário. Tente de novo daqui a pouco.",
   "build_compare_mine": "Comparar com meu build",
-  "build_compare_mine_hint": "Abre a oficina com seu build atual ao lado deste"
+  "build_compare_mine_hint": "Abre a oficina com seu build atual ao lado deste",
+  "loading_page": "Carregando a página…",
+  "loading_panel": "Carregando…",
+  "error_page_retry": "Tentar de novo",
+  "error_page_report": "Avise a gente no Discord"
 }
