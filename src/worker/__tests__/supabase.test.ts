@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta } from '../supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchProfileMeta, resolveShortCode } from '../supabase.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -69,5 +69,35 @@ describe('fetchProfileMeta', () => {
     vi.stubGlobal('fetch', fetchMock)
     await expect(fetchProfileMeta(env, 'a,b)or(x')).resolves.toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('resolveShortCode', () => {
+  it('asks the resolver RPC, cached at the edge for a minute, and lowercases the id', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(ID.toUpperCase()), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(resolveShortCode(env, 'aB3dE9xQ')).resolves.toBe(ID)
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit & { cf?: { cacheTtl?: number } }]
+    expect(url).toBe('https://x.supabase.co/rest/v1/rpc/resolve_build_short_code?p_code=aB3dE9xQ')
+    expect(init.cf?.cacheTtl).toBe(60)
+  })
+
+  it.each(['', 'aB3dE9x', 'aB3dE9xQZ', 'aB3dE9x-', 'aB3dE9x&', '../evil', 'aB3dE9x%'])('never queries for a malformed code: %s', async code => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(resolveShortCode(env, code)).resolves.toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('answers null for no build, and for anything that is not a uuid', async () => {
+    for (const body of ['null', '"https://evil.example"', '42', '{"id":"x"}']) {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status: 200 })))
+      await expect(resolveShortCode(env, 'aB3dE9xQ')).resolves.toBeNull()
+    }
+  })
+
+  it('throws on a failed lookup instead of answering "no build"', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })))
+    await expect(resolveShortCode(env, 'aB3dE9xQ')).rejects.toThrow()
   })
 })

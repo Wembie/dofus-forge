@@ -126,3 +126,21 @@ export async function fetchProfileMeta(env: Env, username: string): Promise<Prof
     rank: summary.ranks?.[0]?.rank_name ? { name: summary.ranks[0].rank_name, color: summary.ranks[0].rank_color ?? '' } : null,
   }
 }
+
+/** A short link's code (supabase/migrations/20261228030000_short_links.sql). */
+export const SHORT_CODE = /^[0-9A-Za-z]{8}$/
+const BUILD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * The id of the public or unlisted build behind a short code, or null when
+ * the code is malformed, unknown, private or hidden by moderation (the RPC
+ * answers nothing for those). Throws when the lookup itself fails. Only a
+ * well-formed uuid is returned: the caller builds a redirect from it.
+ */
+export async function resolveShortCode(env: Env, code: string): Promise<string | null> {
+  if (!SHORT_CODE.test(code)) return null
+  const res = await anonGet(env, `rpc/resolve_build_short_code?p_code=${code}`)
+  if (!res.ok) throw new Error(`Supabase short link lookup failed (${res.status})`)
+  const id: unknown = await res.json()
+  return typeof id === 'string' && BUILD_ID.test(id) ? id.toLowerCase() : null
+}
