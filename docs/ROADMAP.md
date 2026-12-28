@@ -725,6 +725,31 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [ ] **Clave sin uso `lib_comments`** (reemplazada por plurales) — borrar de los 4 idiomas.
 - [ ] **Aviso al salir hacia links externos** (pedido del usuario 2026-12-27) — solo para links que salen de dofusforge.com (los links propios como `/b/<código>` y `/u/<nombre>/stuff` nunca salen del sitio y no lo necesitan). Hoy los textos de jugadores (comentarios, bio, builds) son texto plano y no generan links; aplica cuando existan links externos clicables, p. ej. redes de streamers en el perfil: lista de dominios permitidos al guardar (twitch.tv, youtube.com, kick.com, x.com, discord.gg), pantalla «Vas a salir de Dofus Forge hacia <dominio>» con Continuar / Volver (sin espera forzada), `rel="nofollow noopener noreferrer"`, reportable y moderable. Puede ir junto con un extra exclusivo para el rango YT.
 
+#### 8. Ideas nuevas (2026-12-27, segunda ronda)
+
+Ideas propuestas después de 0.4.67 que no estaban en el roadmap. Top 4 por impacto: lista de crafteo, desafío semanal de la Forjadora, ruta de subida de nivel y build del día.
+
+- [ ] **Lista de crafteo de una build** (M, sin migración) — todos los recursos para fabricar los objetos de la build, sumados.
+  - Datos: hoy `public/data/<lang>/equipment.json` no trae recetas (el normalizador de `scripts/lib/normalize.ts` las descarta). Agregar al script de datos las recetas por objeto y un `resources` con nombre, icono y nivel en los 4 idiomas, desde la API de dofusdude. Archivo estático cargado solo al abrir la lista (no suma peso a ninguna página).
+  - Planificador (lugar principal): herramienta nueva «Lista de crafteo» junto a Características, Hechizos, Sets, Comparar y Compartir; abre una ventana como Hechizos/Compartir.
+  - Vista «Por recurso» (todo sumado: tres objetos que piden el mismo recurso dan una sola línea con el total) y «Por objeto» (cada pieza con su receta).
+  - Casillas para tachar recursos juntados u objetos que ya tenés (un objeto tachado deja de sumar sus recursos); guardado en el dispositivo por build.
+  - «Desglosar intermedios»: reemplaza los objetos crafteables que piden las recetas por sus recursos base.
+  - «Copiar lista» y «Copiar solo lo que falta» (texto para Discord, el chat del juego o una nota). Iconos reales y nivel de cada recurso.
+  - Página pública de la build: botón «Lista de crafteo» junto a Compartir y «Comparar con mi build».
+  - Después: sección «Receta» en la ficha de cada objeto, reusando los mismos datos. Encaja con el precio en kamas si algún día hay fuente de precios.
+- [ ] **Daño contra un monstruo o jefe** (M-L) — elegir un jefe de mazmorra y ver el daño real contra sus resistencias, por elemento. Datos de monstruos de dofusdude.
+- [ ] **Ruta de subida de nivel** (S-M) — con `class-gear.json` (builds de la Forjadora de 20 a 200), un plan de qué equipo usar en cada tramo para un elemento. Reusa datos existentes; sirve a jugadores nuevos.
+- [ ] **Comparar la misma build en dos niveles o con/sin un objeto** (S) — diferencia de cada estadística.
+- [ ] **Desafío semanal de la Forjadora** (M) — un reto por semana (p. ej. «mejor build agilidad sin legendarios», «12 PA / 6 PM al menor nivel»); los jugadores publican su intento y gana la mejor calidad. Usa la Forjadora, Comunidad y los puntos.
+- [ ] **Build del día en la portada** (S) — una build pública destacada por día, elegida entre las mejor valoradas de la semana.
+- [ ] **Logros de creador** (M, migración) — primer remix recibido, 100 me gusta, 10 builds públicas, racha de 30 días; visibles en el perfil junto a retratos y marcos.
+- [ ] **Etiquetas por mazmorra y filtro en Explorar** (S-M) — «builds para la mazmorra X», una búsqueda muy común.
+- [ ] **Buscador rápido Ctrl+K** (S-M) — objetos, sets, builds, clases y páginas desde cualquier lugar.
+- [ ] **Qué cambió entre versiones de una build** (S-M) — con el historial de versiones existente: «se cambió el anillo X por Y, +2 PA».
+- [ ] **Notas por pieza** (S-M, migración) — el creador explica por qué eligió cada objeto.
+- [ ] **Importar y exportar código de RoxxSolver** (M) — vía limpia para traer builds de otras herramientas sin el problema legal de DofusBook.
+
 #### 4. Medir
 
 - [x] **Analítica de builds para admins** — en el panel de admin: total de builds y por visibilidad (públicas, no listadas, privadas), creadores, builds nuevas en 7 y 30 días, por clase, por día y una tabla de creadores con sus conteos y búsqueda. Solo métricas: nunca se muestra el nombre, contenido ni link de una build privada o no listada de otro jugador. Hecho (0.4.67): `admin_build_stats`, `BuildStats.tsx`.
