@@ -10,9 +10,13 @@ import { langFromPath, langPathRootSegment } from './i18n/langPath.ts'
 import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, OG_LOCALE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
 import { BRAND } from './data/brand.ts'
 import { LoadingStatus } from './ui/LoadingStatus.tsx'
-const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticEvents })))
-const EventTeaser = lazy(() => import('./features/cosmetics/EventTeaser.tsx').then(m => ({ default: m.EventTeaser })))
-const LangSuggestion = lazy(() => import('./ui/LangSuggestion.tsx').then(m => ({ default: m.LangSuggestion })))
+// Extras mounted on every page: a chunk that cannot load (a deploy still
+// reaching this edge, or a 404 a browser kept) leaves them out instead of
+// taking the whole page down.
+const Nothing = () => null
+const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m?.CosmeticEvents ?? Nothing })).catch(() => ({ default: Nothing })))
+const EventTeaser = lazy(() => import('./features/cosmetics/EventTeaser.tsx').then(m => ({ default: m?.EventTeaser ?? Nothing })).catch(() => ({ default: Nothing })))
+const LangSuggestion = lazy(() => import('./ui/LangSuggestion.tsx').then(m => ({ default: m?.LangSuggestion ?? Nothing })).catch(() => ({ default: Nothing })))
 
 export const links = () => [{ rel: 'stylesheet', href: stylesheet }]
 

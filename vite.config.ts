@@ -92,6 +92,11 @@ export default defineConfig({
     sourcemap: process.env.SOURCEMAP === '1',
     rollupOptions: {
       output: {
+        // base36 hashes (Rollup's default is base64) renamed every file once
+        // after the 0.4.68 deploy, at the same length: browsers that cached a
+        // 404 for an old name under the year-long immutable header never ask
+        // for that name again.
+        hashCharacters: 'base36',
         // Change far less often than app code, so they stay cached across
         // deploys; also keeps the entry chunk under the 500 kB warning.
         manualChunks: id =>
