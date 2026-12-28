@@ -12,9 +12,12 @@ import { useAuthStore } from '@/store/authStore.ts'
 
 // Loaded on first open, then kept mounted so closing still animates.
 const SettingsModal = lazy(() => import('@/components/SettingsModal.tsx').then(m => ({ default: m.SettingsModal })))
-const AuthButton = lazy(() => import('@/features/auth/AuthButton.tsx').then(m => ({ default: m.AuthButton })))
-const NotificationBell = lazy(() => import('@/features/notifications/NotificationBell.tsx').then(m => ({ default: m.NotificationBell })))
-const CosmeticDropEntry = lazy(() => import('@/features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticDropEntry })))
+// Header extras: if one of their chunks cannot load, that button is left out
+// instead of taking the whole page down with it.
+const Nothing = () => null
+const AuthButton = lazy(() => import('@/features/auth/AuthButton.tsx').then(m => ({ default: m?.AuthButton ?? Nothing })).catch(() => ({ default: Nothing })))
+const NotificationBell = lazy(() => import('@/features/notifications/NotificationBell.tsx').then(m => ({ default: m?.NotificationBell ?? Nothing })).catch(() => ({ default: Nothing })))
+const CosmeticDropEntry = lazy(() => import('@/features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m?.CosmeticDropEntry ?? Nothing })).catch(() => ({ default: Nothing })))
 
 /** The site header shared by every page: brand, main destinations as real
  * links (crawlable), all-actions palette, preferences, notifications,
