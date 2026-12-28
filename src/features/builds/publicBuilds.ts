@@ -68,7 +68,8 @@ export const DETAIL_COLUMNS = `${ROW_COLUMNS}, snapshot, updated_at`
 // Cards draw the equipment icons (snapshot.e) and the build's main stats, which
 // need the points, scrolls and magesmithy too (a, s, r). Names and passives are
 // left out, and cardRows() rebuilds a minimal snapshot from those paths.
-export const LIST_COLUMNS = `${ROW_COLUMNS}, e:snapshot->e, a:snapshot->a, s:snapshot->s, r:snapshot->r`
+// dr: a card's stats count the build's Dracorunes, like its page does.
+export const LIST_COLUMNS = `${ROW_COLUMNS}, e:snapshot->e, a:snapshot->a, s:snapshot->s, r:snapshot->r, dr:snapshot->dr`
 
 // Keep reads working while the additive migrations reach the hosted database.
 // Only a missing optional column permits a retry; network/RLS errors stay errors.
@@ -104,9 +105,9 @@ export function safeRow<T extends { snapshot: BuildSnapshot; profiles?: BuildOwn
   return { ...row, snapshot: sanitizeSnapshot(row.snapshot) ?? EMPTY_SNAPSHOT, ...(row.profiles ? { profiles: resolveProfileAvatar(row.profiles) } : {}) }
 }
 export const safeRows = <T extends { snapshot: BuildSnapshot }>(rows: T[]): T[] => rows.map(safeRow)
-export type CardRow = Omit<BuildRow, 'snapshot'> & { e?: unknown; a?: unknown; s?: unknown; r?: unknown }
-export function cardRow({ e, a, s, r, ...row }: CardRow): BuildRow {
-  const snapshot = sanitizeSnapshot({ v: 1, c: row.class_slug, l: row.level, g: row.gender === 'female' ? 'f' : 'm', e, a, s, r }) ?? EMPTY_SNAPSHOT
+export type CardRow = Omit<BuildRow, 'snapshot'> & { e?: unknown; a?: unknown; s?: unknown; r?: unknown; dr?: unknown }
+export function cardRow({ e, a, s, r, dr, ...row }: CardRow): BuildRow {
+  const snapshot = sanitizeSnapshot({ v: 1, c: row.class_slug, l: row.level, g: row.gender === 'female' ? 'f' : 'm', e, a, s, r, dr }) ?? EMPTY_SNAPSHOT
   return { ...row, snapshot, profiles: row.profiles ? resolveProfileAvatar(row.profiles) : row.profiles }
 }
 export const cardRows = (rows: unknown[]): BuildRow[] => (rows as CardRow[]).map(cardRow)

@@ -3950,5 +3950,10 @@
   "settings_notice_language": "Sugerencia de idioma",
   "settings_notice_language_hint": "Cuando tu navegador usa otro idioma",
   "settings_notice_events": "Anuncios de eventos",
-  "settings_notice_events_hint": "Eventos limitados, sin sesión iniciada"
+  "settings_notice_events_hint": "Eventos limitados, sin sesión iniciada",
+  "pinned_open": "Abrir build",
+  "pinned_copy_link": "Copiar enlace",
+  "pinned_stats_main": "Principales",
+  "pinned_stats_characteristics": "Características",
+  "pinned_stats_resistances": "Resistencias"
 }

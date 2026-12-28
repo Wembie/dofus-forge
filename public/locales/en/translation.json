@@ -3950,5 +3950,10 @@
   "settings_notice_language": "Language suggestion",
   "settings_notice_language_hint": "When your browser uses another language",
   "settings_notice_events": "Event announcements",
-  "settings_notice_events_hint": "Limited events, while you're signed out"
+  "settings_notice_events_hint": "Limited events, while you're signed out",
+  "pinned_open": "Open build",
+  "pinned_copy_link": "Copy link",
+  "pinned_stats_main": "Main",
+  "pinned_stats_characteristics": "Characteristics",
+  "pinned_stats_resistances": "Resistances"
 }

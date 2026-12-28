@@ -3950,5 +3950,10 @@
   "settings_notice_language": "Suggestion de langue",
   "settings_notice_language_hint": "Quand votre navigateur utilise une autre langue",
   "settings_notice_events": "Annonces d'événements",
-  "settings_notice_events_hint": "Événements limités, hors connexion"
+  "settings_notice_events_hint": "Événements limités, hors connexion",
+  "pinned_open": "Ouvrir le build",
+  "pinned_copy_link": "Copier le lien",
+  "pinned_stats_main": "Principales",
+  "pinned_stats_characteristics": "Caractéristiques",
+  "pinned_stats_resistances": "Résistances"
 }

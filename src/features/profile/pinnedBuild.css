@@ -104,3 +104,240 @@
     display: none;
   }
 }
+
+/* A profile's pinned build: the equipment beside its stats and actions. */
+.pinned-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 14px 28px;
+  align-items: start;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 8px;
+  background: var(--surface);
+}
+.pinned-feature.is-loading {
+  min-height: 530px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-color: var(--line);
+}
+.pinned-feature-side {
+  display: grid;
+  grid-row: 1 / 3;
+  /* The details column is usually taller: center the equipment beside it. */
+  align-self: center;
+  gap: 16px;
+  min-width: 0;
+}
+.pinned-feature-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.pinned-feature-preview {
+  display: block;
+  border-radius: 6px;
+}
+.pinned-feature-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.pinned-feature-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-muted);
+}
+.pinned-feature-kicker svg {
+  fill: currentColor;
+}
+.pinned-feature-title {
+  margin: -6px 0 0;
+  font: 600 30px/1.15 Alegreya;
+  overflow-wrap: anywhere;
+}
+.pinned-feature-title a {
+  color: var(--text);
+  text-decoration: none;
+}
+.pinned-feature-title a:hover {
+  color: var(--accent);
+}
+.pinned-feature-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pinned-feature-meta .build-level {
+  margin-left: 0;
+}
+.pinned-feature .build-activity {
+  margin: 0;
+  padding: 14px 4px 0;
+}
+.pinned-feature-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pinned-feature-tags li {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.pinned-feature-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.pinned-feature-group h3 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pinned-feature-group dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.pinned-feature-group dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.pinned-feature-group dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+}
+.pinned-feature-group dd {
+  margin: 0;
+  font: 500 13px "IBM Plex Mono", monospace;
+  color: var(--text);
+  white-space: nowrap;
+}
+.pinned-feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pinned-feature-actions .site-primary {
+  text-decoration: none;
+}
+.pinned-feature-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pinned-feature-btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+.pinned-feature-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: -4px;
+}
+.pinned-feature-more button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pinned-feature-more button:hover:not(:disabled) {
+  color: var(--text);
+}
+.pinned-feature-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+@media (max-width: 1100px) {
+  .pinned-feature-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .pinned-feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 16px;
+  }
+  .pinned-feature.is-loading {
+    min-height: 1150px;
+  }
+  /* Phones: name first, then the equipment, the stats and the activity. */
+  .pinned-feature-side {
+    display: contents;
+  }
+  .pinned-feature-preview {
+    order: 1;
+    max-width: 400px;
+    width: 100%;
+    justify-self: center;
+  }
+  .pinned-feature-body {
+    order: 2;
+  }
+  .pinned-feature .build-activity {
+    order: 3;
+  }
+  .pinned-feature-title {
+    font-size: 24px;
+  }
+}
+@media (max-width: 480px) {
+  .pinned-feature.is-loading {
+    min-height: 1380px;
+  }
+  .pinned-feature-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pinned-feature-actions > * {
+    flex: 1 1 100%;
+  }
+}

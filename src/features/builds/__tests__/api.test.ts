@@ -150,6 +150,16 @@ describe('card lists fetch only the equipment of each snapshot', () => {
     expect(data[0]).not.toHaveProperty('e')
   })
 
+  it('keeps the Dracorunes, so a card counts them in its stats like the build page', async () => {
+    mock.on('builds', { data: [{ id: 'b1', class_slug: 'sram', level: 200, gender: 'male', e: [5], r: { hat: { strength: 10 } }, dr: { hat: { i: 5, k: 'ebony' } } }], count: 1 })
+    const { data } = await fetchPublicBuilds({ sort: 'likes', page: 0 })
+    const select = String(opArgs(mock.callsTo('builds')[0], 'select')?.[0])
+    expect(select).toContain('dr:snapshot->dr')
+    expect(data[0].snapshot.dr).toEqual({ hat: { i: 5, k: 'ebony', f: undefined, t: undefined } })
+    expect(data[0].snapshot.r).toEqual({ hat: { strength: 10 } })
+    expect(data[0]).not.toHaveProperty('dr')
+  })
+
   it('still fetches the full snapshot for one build', async () => {
     mock.on('builds', { data: { id: 'b1', snapshot: { v: 1, c: 'iop', l: 200, a: [1, 0, 0, 0, 0, 0], s: 0, e: [] } } })
     const { data } = await fetchBuildById('b1')

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { ArrowRight, Pin, User, UserPlus, UserCheck, WifiOff } from 'lucide-react'
+import { ArrowRight, User, UserPlus, UserCheck, WifiOff } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langPathPrefix } from '@/i18n/langPath.ts'
@@ -22,6 +22,7 @@ import type { PublicCustomRank } from '@/features/ranks/catalog.tsx'
 import { streakFrameTier } from '@/features/profile/milestones.ts'
 import { StreakChip } from '@/features/profile/StreakChip.tsx'
 import { OwnerBuildBreakdown } from '@/features/profile/OwnerBuildBreakdown.tsx'
+import { PinnedBuildFeature, PinnedBuildPlaceholder } from '@/features/profile/PinnedBuildFeature.tsx'
 import { effectiveAvatarUrl, effectiveBannerUrl } from '@/features/profile/exclusiveRewards.ts'
 import {
   type ExploreSort, fetchProfileByUsername, fetchPinnedBuild, fetchPublicBuilds, fetchProfileSummary, fetchUserCollections, type CollectionRow,
@@ -108,6 +109,7 @@ export function UserProfilePage() {
   const [builds, setBuilds]         = useState<BuildRow[]>(seed?.builds ?? [])
   const [collections, setCollections] = useState<CollectionRow[]>(seed?.collections ?? [])
   const [pinned, setPinned] = useState<BuildRow | null>(seed?.pinned ?? null)
+  const [pinnedPending, setPinnedPending] = useState(false)
   const [page, setPage]             = useState(0)
   const [total, setTotal]           = useState(seed?.total ?? 0)
   const [buildsLoading, setBuildsLoading] = useState(false)
@@ -133,6 +135,7 @@ export function UserProfilePage() {
       setExclusiveAvatarSlug(null)
       setExclusiveBannerSlug(null)
       setPinned(null)
+      setPinnedPending(false)
     }
     fetchProfileByUsername(username).then(({ data, error }) => {
       if (cancelled) return
@@ -146,8 +149,12 @@ export function UserProfilePage() {
       setProfile(data)
       setFollowerCount(data.followers_count)
       setLoading(false)
-      if (data.pinned_build_id) fetchPinnedBuild(data.pinned_build_id, data.id).then(build => { if (!cancelled) setPinned(build) })
-      else setPinned(null)
+      if (data.pinned_build_id) {
+        setPinnedPending(true)
+        fetchPinnedBuild(data.pinned_build_id, data.id).then(build => {
+          if (!cancelled) { setPinned(build); setPinnedPending(false) }
+        })
+      } else setPinned(null)
       fetchProfileSummary(data.id).then(s => {
         if (cancelled) return
         setStats(s.stats)
@@ -347,14 +354,8 @@ export function UserProfilePage() {
           {isOwnProfile && <OwnerBuildBreakdown userId={profile.id} />}
 
           {pinned ? (
-            <section className="public-pinned" aria-labelledby="public-pinned-title">
-              <h2 id="public-pinned-title" className="public-pinned-head">
-                <Pin size={14} aria-hidden="true" />
-                {t('profile_pinned_title')}
-              </h2>
-              <div className="build-grid"><BuildCard build={pinned} /></div>
-            </section>
-          ) : isOwnProfile && stats.buildCount > 0 && (
+            <PinnedBuildFeature build={pinned} username={profile.username} isOwner={isOwnProfile} onUnpinned={() => setPinned(null)} />
+          ) : pinnedPending ? <PinnedBuildPlaceholder /> : isOwnProfile && stats.buildCount > 0 && (
             <p className="public-pinned-empty">{t('profile_pinned_empty_owner')}</p>
           )}
 
