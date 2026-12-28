@@ -13,6 +13,7 @@ import { getClassNames, getTranslation, type Lang } from './data.ts'
 import { buildPreviewDescription, encodeSummary, parseSummary, SUMMARY_META_KEY } from './buildPreviewText.ts'
 import type { BuildSummary } from './buildImageData.ts'
 import { withSecurityHeaders } from './securityHeaders.ts'
+import { serveAlmanax } from './almanax.ts'
 
 type Env = {
   ASSETS: Fetcher
@@ -507,6 +508,7 @@ export default {
     }
 
     if (url.pathname === '/api/community-week') return withSecurityHeaders(await serveCommunityWeek(request, env, ctx))
+    if (url.pathname === '/api/almanax') return withSecurityHeaders(await serveAlmanax(request, env, ctx))
 
     const buildMatch = url.pathname.match(BUILD_ROUTE)
     if (buildMatch) {

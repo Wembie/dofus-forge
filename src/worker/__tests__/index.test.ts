@@ -563,6 +563,19 @@ describe('community week route', () => {
   })
 })
 
+describe('almanax route', () => {
+  it('routes /api/almanax to the Almanax proxy, with the security headers', async () => {
+    const fetchMock = vi.fn(async () => new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    vi.stubGlobal('fetch', fetchMock)
+    const res = await worker.fetch(new Request('https://dofusforge.com/api/almanax?lang=xx'), env())
+    expect(res.status).toBe(400)
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    const down = await worker.fetch(new Request('https://dofusforge.com/api/almanax?lang=fr'), env())
+    expect(down.status).toBe(503)
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain('https://api.dofusdu.de/dofus3/v1/fr/almanax?')
+  })
+})
+
 describe('build preview text from the stored card', () => {
   const SUMMARY = { ap: 12, mp: 6, range: 5, hp: 4250, elements: ['fire', 'air'], set: 'Set de jalató' }
   const KEY = (lang: 'en' | 'es') => buildCardKey(ID, lang, '2026-10-01T00:00:00Z')
