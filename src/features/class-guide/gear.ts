@@ -1,5 +1,10 @@
 // The Forge-computed gear the class guides show: public/data/class-gear.json,
 // written by bench/forge/guide.ts (pnpm forge:guides).
+import { ALL_SLOTS, type BuildSnapshot } from '@/store/buildStore.ts'
+import { CHARACTERISTICS } from '@/engine/types.ts'
+import { forgeSlotRunes } from '@/engine/runes.ts'
+import type { Dracorune } from '@/engine/dracorunes.ts'
+
 export { GUIDE_LEVELS } from './analysis.ts'
 
 export type GearElement = 'earth' | 'fire' | 'water' | 'air'
@@ -35,4 +40,44 @@ export type GearData = {
   /** YYYY-MM-DD. */
   generated: string
   builds: GearBuild[]
+}
+
+/**
+ * The planner snapshot of one Forge build for a class: its pieces, points,
+ * scrolls, exos and transcendence runes as rune maps, and its Dracorunes.
+ * Shared by the class guide's "Load in the planner" links and the planner's
+ * own "Start from a recommended build" offer.
+ */
+export function gearSnapshot(b: GearBuild, classId: string): BuildSnapshot {
+  const snapshot: BuildSnapshot = {
+    v: 1,
+    c: classId,
+    l: b.level,
+    a: CHARACTERISTICS.map(c => b.allocated[c] ?? 0),
+    s: CHARACTERISTICS.reduce((mask, c, i) => mask | (b.scrolled[c] ? 1 << i : 0), 0),
+    e: ALL_SLOTS.map(slot => b.equipped[slot] ?? null),
+  }
+  const runes = Object.fromEntries(ALL_SLOTS.flatMap(slot => {
+    const map = forgeSlotRunes(b.exo[slot] as Parameters<typeof forgeSlotRunes>[0], b.runes[slot])
+    return Object.keys(map).length > 0 ? [[slot, map]] : []
+  }))
+  if (Object.keys(runes).length > 0) snapshot.r = runes
+  if (b.dracorunes) snapshot.dr = b.dracorunes as Record<string, { i: number; k: Dracorune['kind']; f?: string; t?: string }>
+  return snapshot
+}
+
+/** The elements the data has builds for, in its own order. */
+export function gearElements(builds: readonly GearBuild[]): GearElement[] {
+  return [...new Set(builds.map(b => b.element))]
+}
+
+/** Levels the data has (non-PvP) builds for in this element, lowest first. */
+export function gearLevels(builds: readonly GearBuild[], element: GearElement): number[] {
+  return [...new Set(builds.filter(b => b.element === element && !b.pvp).map(b => b.level))].sort((a, b) => a - b)
+}
+
+/** The bracket a character of this level can wear: the highest one at or
+ * below it, or the lowest when the character is below every bracket. */
+export function gearBracket(levels: readonly number[], level: number): number | undefined {
+  return levels.filter(l => l <= level).at(-1) ?? levels[0]
 }

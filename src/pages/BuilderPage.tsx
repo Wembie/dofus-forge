@@ -18,6 +18,7 @@ import { CombatViewBar } from '@/features/passives/CombatViewBar.tsx'
 import { useBuildUrl } from '@/features/share/useBuildUrl.ts'
 import { useBuildDraft } from '@/features/share/buildDraft.ts'
 import { ResumeDraft } from '@/features/workshop/ResumeDraft.tsx'
+import { RecommendedBuild } from '@/features/workshop/RecommendedBuild.tsx'
 import { useCompareUrl } from '@/features/share/useCompareUrl.ts'
 import { encodeBuild } from '@/features/share/codec.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
@@ -355,6 +356,7 @@ function BuilderContent() {
         onShare={() => setShowShare(true)}
       />
       {draft.offer && <ResumeDraft offer={draft.offer} onResume={draft.resume} onDismiss={draft.dismiss} />}
+      {!draft.offer && <RecommendedBuild />}
       <WorkshopIdentity open={showIdentity} onClose={() => setShowIdentity(false)} />
       <Modal open={showCharacteristics} onClose={() => setShowCharacteristics(false)} title={t('tool_characteristics')} size="2xl">
         <div className="p-4 space-y-4"><CombatViewBar /><CharacteristicsPanel focus={charFocus} /></div>

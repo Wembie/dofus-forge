@@ -3815,5 +3815,11 @@
   "loading_page": "Chargement de la page…",
   "loading_panel": "Chargement…",
   "error_page_retry": "Réessayer",
-  "error_page_report": "Signalez-le sur Discord"
+  "error_page_report": "Signalez-le sur Discord",
+  "recbuild_title": "Partez d'un build recommandé",
+  "recbuild_source": "Forgé par la Forgeuse avec les données de Dofus {{version}}",
+  "recbuild_source_short": "Forgé par la Forgeuse",
+  "recbuild_load": "Charger le build",
+  "recbuild_loaded": "Build recommandé chargé : {{stat}}, niveau {{level}}",
+  "recbuild_dismiss": "Masquer le build recommandé"
 }

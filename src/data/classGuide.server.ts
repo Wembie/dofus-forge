@@ -6,18 +6,15 @@ import type { PathLang } from '@/i18n/langPath.ts'
 import { elementsByLevel, spellPairs, summarize, type DamageElement } from '@/features/class-guide/analysis.ts'
 import type { ClassGuideData } from '@/features/class-guide/data.ts'
 import type { ClassNotes } from '@/features/class-guide/notes.ts'
-import type { GearBuild, GearData, GearElement } from '@/features/class-guide/gear.ts'
+import { gearSnapshot, type GearBuild, type GearData, type GearElement } from '@/features/class-guide/gear.ts'
 import type { ClassPatch, SpellSig } from '@/features/class-guide/patch.ts'
 import type { AppSpell } from './spellLoaders.ts'
 import { catalog } from './buildCatalog.server.ts'
 import { setSlugs } from './setGuide.ts'
 import { encodeSnapshot } from '@/features/share/codec.ts'
-import { ALL_SLOTS, type BuildSnapshot } from '@/store/buildStore.ts'
-import { CHARACTERISTICS } from '@/engine/types.ts'
-import { forgeSlotRunes } from '@/engine/runes.ts'
+import { ALL_SLOTS } from '@/store/buildStore.ts'
 import { OPTIMIZER_STATS } from '@/features/optimizer/statList.ts'
 import { snapshotStats } from '@/features/builds/snapshotStats.ts'
-import type { Dracorune } from '@/engine/dracorunes.ts'
 
 // Runs while prerendering (react-router.config.ts), reading the same files
 // the browser fetches from /data.
@@ -89,20 +86,7 @@ async function loadGear(lang: PathLang, classId: string, elements: GearElement[]
     })
     const { stat: main, damage } = GEAR_STAT[b.element]
     const keys = ['ap', 'mp', 'range', main, damage, 'maxHp', ...(b.pvp ? GEAR_RES : [])]
-    const snapshot: BuildSnapshot = {
-      v: 1,
-      c: classId,
-      l: b.level,
-      a: CHARACTERISTICS.map(c => b.allocated[c] ?? 0),
-      s: CHARACTERISTICS.reduce((mask, c, i) => mask | (b.scrolled[c] ? 1 << i : 0), 0),
-      e: ALL_SLOTS.map(slot => b.equipped[slot] ?? null),
-    }
-    const runes = Object.fromEntries(ALL_SLOTS.flatMap(slot => {
-      const map = forgeSlotRunes(b.exo[slot] as Parameters<typeof forgeSlotRunes>[0], b.runes[slot])
-      return Object.keys(map).length > 0 ? [[slot, map]] : []
-    }))
-    if (Object.keys(runes).length > 0) snapshot.r = runes
-    if (b.dracorunes) snapshot.dr = b.dracorunes as Record<string, { i: number; k: Dracorune['kind']; f?: string; t?: string }>
+    const snapshot = gearSnapshot(b, classId)
     // The numbers the planner shows once the build is loaded, so the page and
     // the planner never disagree (the Forger's own sheet can differ slightly).
     const planner = (snapshotStats(snapshot, enItems, enSets) ?? {}) as unknown as Record<string, number>

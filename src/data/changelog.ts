@@ -18,6 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "The sets page opens and responds faster on phones: it is ready about 3 seconds sooner on a slow phone, and searching for a set is now almost instant instead of taking over 2 seconds.",
     "When you edit a build and share it right away, the link preview now shows the new numbers and image instead of a generic text. Pages that don't exist now show the \"not found\" message right away in your language, instead of a blank screen for a few seconds.",
     "Pages that take a moment to open now show a loading message instead of a blank screen, and so do the Spells, PvP and Share windows. If a page fails to load, you can now retry it or report the problem on Discord. Confirming your email or resetting your password now brings you back to the page and language you were on.",
+    "New players get a head start: after you pick a class in an empty planner, you can load a full build forged by The Forger in one tap, choosing its element and level. You can undo it right away if you prefer to start from scratch.",
   ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",
