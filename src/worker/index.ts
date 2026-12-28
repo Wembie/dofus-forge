@@ -680,7 +680,14 @@ export default {
 
     const assetResponse = await serveAsset(env, request)
     if (url.pathname.startsWith('/assets/') && assetResponse.headers.get('Content-Type')?.startsWith('text/html')) {
-      return withSecurityHeaders(new Response('Not found', { status: 404 }))
+      return withSecurityHeaders(new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } }))
+    }
+    // A missing hashed asset (a deploy still reaching this edge) must not keep
+    // the year-long immutable header of /assets/*, or browsers keep the 404.
+    if (url.pathname.startsWith('/assets/') && assetResponse.status === 404) {
+      const headers = new Headers(assetResponse.headers)
+      headers.set('Cache-Control', 'no-store')
+      return withSecurityHeaders(new Response(assetResponse.body, { status: 404, headers }))
     }
     return withSecurityHeaders(assetResponse)
   },

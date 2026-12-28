@@ -418,6 +418,8 @@ describe('pages that are all prerendered', () => {
         if (path === '/__spa-fallback') return new Response(FALLBACK, { headers: { 'Content-Type': 'text/html' } })
         if (path === '/es/sets/gobball-set') return new Response('<html>set</html>', { headers: { 'Content-Type': 'text/html' } })
         if (notFoundBuilt && NOT_FOUND_PAGES[path]) return new Response(NOT_FOUND_PAGES[path], { headers: { 'Content-Type': 'text/html' } })
+        // The asset layer applies _headers to its 404s too.
+        if (path.startsWith('/assets/')) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } })
         return new Response('Not found', { status: 404 })
       },
     },
@@ -463,6 +465,12 @@ describe('pages that are all prerendered', () => {
     const res = await get('/assets/missing-chunk.js')
     expect(res.status).toBe(404)
     expect(await res.text()).toBe('Not found')
+  })
+
+  it('never lets a browser keep a missing asset: its 404 is no-store, not immutable', async () => {
+    const res = await get('/assets/StreakFrame-CBj3L0Vq.js')
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
   })
 
   it('serves an existing set page as is', async () => {
