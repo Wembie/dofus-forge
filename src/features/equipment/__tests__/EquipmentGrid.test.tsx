@@ -46,6 +46,16 @@ describe('EquipmentGrid', () => {
     useBuildStore.setState({ selectedClass: 'iop', equipped: { hat: HAT.ankama_id } })
   })
 
+  it('sizes each copy by the container it is rendered in, whatever the screen width', () => {
+    // matchMedia says "not desktop" here; the desktop copy must still use desktop sizes, and the
+    // mobile copy mobile sizes, so prerendered HTML (both copies) fits a phone before hydration.
+    const { container: mobile } = render(<EquipmentGrid layout="mobile" />)
+    expect((mobile.querySelector('.workshop-character') as HTMLElement).style.width).toBe('150px')
+    cleanup()
+    const { container: desktop } = render(<EquipmentGrid layout="desktop" />)
+    expect((desktop.querySelector('.workshop-character') as HTMLElement).style.width).toBe('220px')
+  })
+
   it('toggles an equipped item pin on right-click without opening the browser context menu', () => {
     render(<EquipmentGrid />)
     const slot = screen.getAllByRole('button', { name: /Test Hat/ })[0]

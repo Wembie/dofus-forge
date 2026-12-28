@@ -13,6 +13,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "When tempering, the Forger lifts the hot metal from the anvil with tongs, dips it in water and lifts it out as cooled steel. Droplets, a ripple and steam follow the dip. With reduced motion, you see the cooled piece right away.",
     "Settings now opens right away the first time, the header no longer squeezes Sets into the buttons on mid-size screens, and a profile with a pinned build shows up faster: the dressed character is drawn once the rest of the page has loaded.",
     "Portuguese: builds are no longer called \"conjunto\", the word the site uses for sets, so it is always clear which is which.",
+    "On phones, the planner no longer opens wider than the screen for a few seconds while the page loads, and the Dofus row fits small 320px screens.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

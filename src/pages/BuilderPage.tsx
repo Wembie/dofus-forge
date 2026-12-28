@@ -429,7 +429,7 @@ function BuilderContent() {
             <>
               {!hasClass && <Frame><ClassPicker /></Frame>}
               <section aria-label={t('equipment')} className="rounded-frame" style={{ border: '1px solid var(--metal-edge)' }}>
-                <EquipmentGrid />
+                <EquipmentGrid layout="mobile" />
               </section>
               <AlmanaxSlot />
             </>
@@ -450,7 +450,7 @@ function BuilderContent() {
               className="rounded-xl"
               style={{ border: '1px solid var(--metal-edge)', animation: 'page-rise 520ms var(--ease-out) 0ms both' }}
             >
-              <EquipmentGrid />
+              <EquipmentGrid layout="desktop" />
             </section>
             <AlmanaxSlot />
           </div>

@@ -388,10 +388,15 @@ function CharacterCenter({ compact }: { compact: boolean }) {
   )
 }
 
-export function EquipmentGrid() {
+/** `layout` pins the slot sizes for the copy a page renders inside a mobile- or
+ * desktop-only container. Prerendered HTML carries both copies before the
+ * width is known; without it both used the desktop sizes, so the mobile copy
+ * overflowed a phone screen by ~190 px until hydration. */
+export function EquipmentGrid({ layout }: { layout?: 'desktop' | 'mobile' } = {}) {
   const { t }       = useTranslation()
   const stageOn     = useCharacterStage().show
-  const isDesktop   = useIsDesktop()
+  const mediaDesktop = useIsDesktop()
+  const isDesktop   = layout ? layout === 'desktop' : mediaDesktop
   const equipped    = useBuildStore(s => s.equipped)
   const legendaryBonus = useBuildStore(s => s.legendaryBonus)
   const _sets       = useBuildStore(s => s._sets)
