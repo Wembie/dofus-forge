@@ -39,6 +39,7 @@ import { langPathRootSegment } from '@/i18n/langPath.ts'
 import { OPEN_CHARACTERISTICS_EVENT, openCharacteristics } from '@/features/characteristics/openCharacteristics.ts'
 import { keysBusy, openSlot } from '@/features/equipment/openSlot.ts'
 import type { SlotId } from '@/store/buildStore.ts'
+import { useNoticeOn } from '@/lib/noticeSettings.ts'
 import type { Characteristic } from '@/engine/types.ts'
 
 // Lazy: none of these are needed for the initial paint (spells/compare
@@ -59,6 +60,7 @@ const AlmanaxPanel    = lazy(() => import('@/features/almanax/AlmanaxPanel.tsx')
 /** Today's Almanax under the equipment grid: its chunk and its request wait
  *  until the browser is idle after the first paint, so the planner loads as before. */
 function AlmanaxSlot() {
+  const on = useNoticeOn('almanax')
   const [idle, setIdle] = useState(false)
   useEffect(() => {
     if (typeof window.requestIdleCallback === 'function') {
@@ -68,6 +70,7 @@ function AlmanaxSlot() {
     const id = window.setTimeout(() => setIdle(true), 1500)
     return () => window.clearTimeout(id)
   }, [])
+  if (!on) return null
   return <div className="almanax-slot">{idle && <Suspense fallback={null}><AlmanaxPanel /></Suspense>}</div>
 }
 
@@ -145,6 +148,7 @@ function BuilderContent() {
   const redo      = useHistoryStore(s => s.redo)
   // Before the ?set=/?forge= readers below, which strip them from the address.
   const draft = useBuildDraft()
+  const resumeOn = useNoticeOn('resume')
   const [showChangelog,  setShowChangelog]  = useState(false)
   const [changelogFocus, setChangelogFocus] = useState<string | undefined>()
   // ?changelog=<version> opens What's New at that version, once, read after
@@ -371,8 +375,8 @@ function BuilderContent() {
         onIdentity={() => setShowIdentity(true)}
         onShare={() => setShowShare(true)}
       />
-      {draft.offer && <ResumeDraft offer={draft.offer} onResume={draft.resume} onDismiss={draft.dismiss} />}
-      {!draft.offer && <RecommendedBuild />}
+      {draft.offer && resumeOn && <ResumeDraft offer={draft.offer} onResume={draft.resume} onDismiss={draft.dismiss} />}
+      {!(draft.offer && resumeOn) && <RecommendedBuild />}
       <WorkshopIdentity open={showIdentity} onClose={() => setShowIdentity(false)} />
       <Modal open={showCharacteristics} onClose={() => setShowCharacteristics(false)} title={t('tool_characteristics')} size="2xl">
         <div className="p-4 space-y-4"><CombatViewBar /><CharacteristicsPanel focus={charFocus} /></div>

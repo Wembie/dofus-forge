@@ -3938,5 +3938,17 @@
   "share_links_private_body": "Vous seul pouvez ouvrir un build privé : un lien montrerait une page vide aux autres. Publiez-le en public ou non répertorié pour le partager.",
   "share_links_loading": "Préparation du lien court…",
   "share_links_error": "Impossible de charger les liens de ce build. Réessayez dans un instant.",
-  "share_links_native": "Plus d'options"
+  "share_links_native": "Plus d'options",
+  "settings_group_notices": "Suggestions et panneaux",
+  "settings_notices_hint": "Désactivez ce que vous ne voulez plus voir. Le fermer avec × ne le masque que pour cette visite.",
+  "settings_notice_recommended": "Build recommandé",
+  "settings_notice_recommended_hint": "Dans le planificateur vide, une fois la classe choisie",
+  "settings_notice_resume": "Reprendre votre dernier build",
+  "settings_notice_resume_hint": "Quand vous revenez au planificateur",
+  "settings_notice_almanax": "Almanax du jour",
+  "settings_notice_almanax_hint": "Sous l'équipement dans le planificateur",
+  "settings_notice_language": "Suggestion de langue",
+  "settings_notice_language_hint": "Quand votre navigateur utilise une autre langue",
+  "settings_notice_events": "Annonces d'événements",
+  "settings_notice_events_hint": "Événements limités, hors connexion"
 }

@@ -12,6 +12,7 @@ import type { GearData } from '@/features/class-guide/gear.ts'
 import { gearBracket, gearLevels } from '@/features/class-guide/gear.ts'
 import { RecommendedBuild } from '../RecommendedBuild.tsx'
 import { resetClassGear } from '../recommendedBuild.ts'
+import { setNoticeOn } from '@/lib/noticeSettings.ts'
 
 const GEAR = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', '..', 'public', 'data', 'class-gear.json'), 'utf8')) as GearData
 const build = () => useBuildStore.getState()
@@ -32,7 +33,7 @@ beforeEach(() => {
   useHistoryStore.getState().clear()
   useBuildStore.setState({ _equipment: [{ ankama_id: 1, name: 'x', level: 1, type: 'Hat', slot: 'hat', effects: [], set_id: null, image_url: null }] as AppItem[] })
 })
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear() })
 
 const offer = () => screen.queryByRole('region', { name: 'recbuild_title' })
 
@@ -62,6 +63,17 @@ describe('recommended build offer', () => {
     await act(async () => {})
     expect(offer()).toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('stays hidden while turned off in Settings, and fetches nothing', async () => {
+    setNoticeOn('recommended', false)
+    build().setClass('iop')
+    render(<Harness />)
+    await act(async () => {})
+    expect(offer()).toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+    act(() => setNoticeOn('recommended', true))
+    expect(await screen.findByRole('region', { name: 'recbuild_title' }, { timeout: 5000 })).toBeTruthy()
   })
 
   it('defaults to the class element and the planner level bracket', async () => {

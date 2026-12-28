@@ -51,8 +51,13 @@ const CLIENT = 'dist/client'
 // every page; / also loads the phone-safe slot tooltip placement and the
 // recommended-build gate, /sets the sliced set grid) at 217.5 / 179.4 /
 // 183.2 / 185.9 kB actual — raised by 1 kB each.
+//
+// / re-measured 2026-12-28 (0.4.68: the planner reads which offers and
+// panels the visitor turned off in Settings, and the header links the
+// Almanax; the Settings window itself moved off the page into a chunk loaded
+// on first open) at 218.3 kB actual — raised by 1 kB.
 const BUDGETS = {
-  '/':                 { js: 218, css: 16 },
+  '/':                 { js: 219, css: 16 },
   '/explore':          { js: 190, css: 17 },
   '/about':            { js: 180, css: 16 },
   '/classes/iop':      { js: 187, css: 19 },

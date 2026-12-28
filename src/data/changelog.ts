@@ -24,6 +24,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Explore has a new \"People I follow\" tab: the latest public builds from the creators you follow, newest first. You need to be signed in to see it.",
     "The daily Almanax is now on Dofus Forge. The planner shows today's offering under your equipment: the item, how many to bring, the bonus and how long until it changes. The new Almanax page lists the next 30 days by week. You can search an item or a bonus type, copy an item's name for the marketplace, and copy a shopping list of everything you need for the next 7, 14 or 30 days. The offering changes every day at midnight Paris time, and the page shows when that is in your own time.",
     "Every public or unlisted build now has a short link like dofusforge.com/b/aB3dE9xQ that opens it in the reader's language. The Share menu lets you copy it as a plain link, as a forum post with the build card as a picture, or as a Reddit or Discord message, and shows exactly what will be pasted before you copy. Private builds have no short link, and the menu tells you why.",
+    "Settings has a new \"Offers and panels\" section: you can turn off the recommended build, \"Resume your last build\", today's Almanax in the planner, the language suggestion and event announcements. Everything stays on until you turn it off, and your choice is saved on this device.",
+    "The Almanax is now in the top menu, next to Events.",
   ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",

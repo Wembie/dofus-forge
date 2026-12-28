@@ -3938,5 +3938,17 @@
   "share_links_private_body": "Only you can open a private build, so a link would show others an empty page. Publish it as public or unlisted to share it.",
   "share_links_loading": "Preparing the short link…",
   "share_links_error": "Couldn't load this build's links. Try again in a moment.",
-  "share_links_native": "More options"
+  "share_links_native": "More options",
+  "settings_group_notices": "Offers and panels",
+  "settings_notices_hint": "Turn off what you don't want to see again. Closing one with × only hides it for this visit.",
+  "settings_notice_recommended": "Recommended build",
+  "settings_notice_recommended_hint": "In the empty planner, once you pick a class",
+  "settings_notice_resume": "Resume your last build",
+  "settings_notice_resume_hint": "When you come back to the planner",
+  "settings_notice_almanax": "Today's Almanax",
+  "settings_notice_almanax_hint": "Under the equipment in the planner",
+  "settings_notice_language": "Language suggestion",
+  "settings_notice_language_hint": "When your browser uses another language",
+  "settings_notice_events": "Event announcements",
+  "settings_notice_events_hint": "Limited events, while you're signed out"
 }

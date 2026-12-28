@@ -10,6 +10,7 @@ import { eventTitle, fetchPublicCosmeticEvents, type CosmeticEvent } from './api
 import { dismissTeaser, dismissedTeasers, readCache, teaserEvent, writeCache } from './eventTeaserState.ts'
 import { EventCountdown } from './EventCountdown.tsx'
 import { useCosmeticsStore } from './store.ts'
+import { useNoticeOn } from '@/lib/noticeSettings.ts'
 import './eventTeaser.css'
 
 const START_DELAY_MS = 2500
@@ -26,7 +27,8 @@ export function EventTeaser() {
   const [event, setEvent] = useState<CosmeticEvent | null>(null)
   const prefix = langPathPrefix(i18n.language)
   const langOffered = useLangSuggestionStore(s => s.open)
-  const hidden = langOffered || /\/(events|admin)(\/|$)/.test(pathname)
+  const on = useNoticeOn('events')
+  const hidden = !on || langOffered || /\/(events|admin)(\/|$)/.test(pathname)
 
   useEffect(() => {
     if (!signedOut) { setEvent(null); return }
