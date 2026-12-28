@@ -620,7 +620,7 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 #### P2 — Detalles
 
 - [x] **Sugerir el idioma del navegador en la primera visita** — `init({ lng })` fuerza el idioma de la URL y el detector nunca aplica `navigator` (`src/i18n/index.ts:15,23-26`); `root.tsx:62-68` solo redirige si ya hay idioma guardado. Un navegador en francés abre en inglés. Ofrecer el cambio una vez, sin redirigir a la fuerza (cuidar SEO). Hecho (0.4.67): `src/ui/LangSuggestion.tsx`. Limitación: solo visitantes nuevos (i18next guarda el idioma en cada visita).
-- [ ] **Tema según el sistema** — el tema arranca oscuro y no usa `prefers-color-scheme` (`root.tsx:70-72`). Usar el del sistema mientras el usuario no haya elegido.
+- [x] **Tema según el sistema** — descartado (decisión del usuario 2026-12-27): el tema oscuro queda siempre por defecto; el claro solo si el jugador lo elige en Ajustes. No usar `prefers-color-scheme`.
 - [ ] **Atajos: textos por plataforma e idioma** — `ShortcutsPage.tsx:9` muestra «Supr» en todos los idiomas y `:10` siempre «Ctrl», aunque ⌘ funciona (`useHistory.ts:16`). Añadir la tecla «?» para abrir los atajos.
 - [x] **Pantalla en blanco mientras carga** — `HydrateFallback` no renderiza nada (`root.tsx:245-247`) en páginas no prerenderizadas (builds, perfiles). Mostrar un esqueleto básico. Hecho (0.4.68): `LoadingStatus.tsx`.
 - [x] **Accesibilidad de las cifras de tarjetas** — estrellas, likes, vistas y comentarios solo tienen `title` (`LibraryParts.tsx:176-179`); un lector de pantalla oye números sueltos. Usar etiquetas `sr-only` como `BuildActivity.tsx`. Hecho (0.4.68).
@@ -716,7 +716,7 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [x] **Borrar comentarios propios** (sin editar: editar necesita migración). Hecho (0.4.68).
 - [x] **Empezar desde una build recomendada en el planificador vacío** — usa `class-gear.json`. Hecho (0.4.68).
 - [x] **Pantalla de error con Reintentar y Reportar** y `og:locale` `pt_BR`. Hecho (0.4.68).
-- [ ] **Tema según el sistema** — implementado y apartado (`prefers-color-scheme` cuando no hay elección); espera la decisión del usuario porque el tema claro todavía tiene cosas por mejorar.
+- [x] **Tema según el sistema** — descartado (decisión del usuario 2026-12-27): el tema oscuro queda siempre por defecto; el claro solo si el jugador lo elige en Ajustes. No usar `prefers-color-scheme`.
 - [ ] **Motor: ordenar el «hall» de cada Worker por objetivos y luego calidad** — `rust-optimizer/src/forge.rs` (~2964, ~3059) ordena solo por calidad, así que una build que cumple más objetivos puede descartarse antes de llegar a la página. Va en `forge-next` con el banco de órdenes.
 - [ ] **`/fr/sets/<inexistente>` y `/classes/<inexistente>` terminan en la pantalla de error** — el cliente pide un `.data` que nunca se prerenderizó; deberían mostrar la 404.
 - [ ] **Restaurar una versión desde el detalle no precalienta la tarjeta** — `updateBuild` ya devuelve `updatedAt`; falta llamar a `warmShareCard` ahí.
