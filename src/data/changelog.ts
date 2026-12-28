@@ -28,6 +28,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "The Almanax is now in the top menu, next to Events.",
     "Your pinned build now stands out on your profile: its equipment next to its main stats, characteristics and resistances, with \"Open build\", \"Open in my workshop\" and the streamer link. Its place is kept while it loads, so the page no longer jumps.",
     "Build cards in Explore, profiles and collections now count Dracorunes in their stats, so they match the build page.",
+    "The site now keeps a daily count of Forger runs instead of storing every run forever: totals since launch stay exact, and old run details and notifications you already read are cleaned up automatically (unread ones after 30 days).",
   ] },
   { version: '0.4.67', date: '2026-12-27', notes: [
     "Visiting in a language other than your browser's? The first time you come, a small notice in your own language offers to switch, and it stays on the same page. Close it and it won't come back.",

@@ -3955,5 +3955,7 @@
   "pinned_copy_link": "Copiar link",
   "pinned_stats_main": "Principais",
   "pinned_stats_characteristics": "Características",
-  "pinned_stats_resistances": "Resistências"
+  "pinned_stats_resistances": "Resistências",
+  "admin_insights_forge_all_time": "Encomendas desde o início",
+  "admin_insights_forge_all_time_finished": "Concluídas desde o início"
 }

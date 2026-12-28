@@ -31,7 +31,7 @@ export type SiteInsights = {
   topViewed: TopBuild[]
   topCreators: TopCreator[]
   composition: { classes: Share[]; levels: Share[]; gameVersions: Share[]; genders: Share[]; providers: Share[] }
-  forge: { runs: number; signedIn: number; players: number; finished: number; allMet: number; transcendence: number; medianSeconds: number | null; intensities: Record<string, number> }
+  forge: { allTimeRuns: number; allTimeFinished: number; runs: number; signedIn: number; players: number; finished: number; allMet: number; transcendence: number; medianSeconds: number | null; intensities: Record<string, number> }
   moderation: { openBuilds: number; openComments: number; created: number; reviewed: number; medianReviewHours: number | null; reasons: Record<string, number>; hiddenBuilds: number }
 }
 
@@ -90,6 +90,7 @@ export function parseSiteInsights(data: unknown): SiteInsights {
       genders: shares(comp.genders), providers: shares(comp.providers),
     },
     forge: {
+      allTimeRuns: count(forge.all_time_runs), allTimeFinished: count(forge.all_time_finished),
       runs: count(forge.runs), signedIn: count(forge.signed_in), players: count(forge.players), finished: count(forge.finished),
       allMet: count(forge.all_met), transcendence: count(forge.transcendence), medianSeconds: num(forge.median_seconds),
       intensities: counts(forge.intensities),
