@@ -44,13 +44,20 @@ const CLIENT = 'dist/client'
 // code off every page (the auth error tables load with the first error, the
 // language-suggestion store no longer splits zustand into its own chunk) —
 // raised by 1 kB.
+//
+// /, /sets, /sets/gobball-set and /classes/iop re-measured 2026-12-27 (0.4.68:
+// the root route now renders a loading screen for pages that are not
+// prerendered and an error screen with Retry and Report, about 0.45 kB on
+// every page; / also loads the phone-safe slot tooltip placement and the
+// recommended-build gate, /sets the sliced set grid) at 217.5 / 179.4 /
+// 183.2 / 185.9 kB actual — raised by 1 kB each.
 const BUDGETS = {
-  '/':                 { js: 217, css: 16 },
+  '/':                 { js: 218, css: 16 },
   '/explore':          { js: 190, css: 17 },
   '/about':            { js: 180, css: 16 },
-  '/classes/iop':      { js: 186, css: 19 },
-  '/sets':             { js: 179, css: 16 },
-  '/sets/gobball-set': { js: 183, css: 16 },
+  '/classes/iop':      { js: 187, css: 19 },
+  '/sets':             { js: 180, css: 16 },
+  '/sets/gobball-set': { js: 184, css: 16 },
 }
 
 const sizeCache = new Map()
