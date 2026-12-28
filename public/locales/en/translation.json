@@ -3821,5 +3821,6 @@
   "recbuild_source_short": "Forged by The Forger",
   "recbuild_load": "Load build",
   "recbuild_loaded": "Recommended build loaded: {{stat}}, level {{level}}",
-  "recbuild_dismiss": "Hide the recommended build"
+  "recbuild_dismiss": "Hide the recommended build",
+  "fg_log_repicked_fresh": "🔥 Pieces pinned or vetoed: no build found so far fits them, so the Forger starts over with them"
 }

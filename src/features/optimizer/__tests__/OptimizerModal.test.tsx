@@ -473,7 +473,7 @@ describe('OptimizerModal result pieces', () => {
     const init = workers[first].sent.find(m => m.type === 'init') as unknown as { config: { requiredItems: number[] }; seedBuilds: unknown[] }
     expect(init.config.requiredItems).toEqual([AMULET.ankama_id])
     expect(init.seedBuilds).toEqual([{ amulet: AMULET.ankama_id, hat: HAT.ankama_id }]) // from what it had found
-    expect(screen.getByText(/fg_log_repicked/)).toBeTruthy()
+    expect(screen.getByText(/fg_log_repicked$/)).toBeTruthy()
     expect(document.querySelector('.fg-result')).not.toBeNull() // the anvil keeps the build meanwhile
     expect(screen.queryByText('optimizer_history_waiting')).toBeNull() // the chart starts from the kept build
   })
@@ -486,6 +486,14 @@ describe('OptimizerModal result pieces', () => {
     expect(workers.length).toBe(first * 2)
     expect(document.querySelector('.fg-result')).toBeNull()
     expect(screen.getAllByText('optimizer_history_waiting').length).toBeGreaterThan(0)
+  })
+
+  it('says it starts over when a veto leaves none of the found builds', async () => {
+    forgeResult(false)
+    fireEvent.contextMenu(piece('Forged Amulet'))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(screen.getByText(/fg_log_repicked_fresh/)).toBeTruthy()
+    expect(screen.queryByText(/fg_log_repicked$/)).toBeNull()
   })
 
   it('pins and vetoes a piece on the anvil while the search runs', () => {

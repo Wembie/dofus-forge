@@ -744,7 +744,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setTempering(false)
     setLog([])
     setScoreHistory(keptTop ? [{ t: 0, score: keptTop.score, milestone: null, goals: goalTier(keptTop) }] : [])
-    addLog(t(repick ? 'fg_log_repicked' : seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
+    addLog(t(repick ? (keptTop ? 'fg_log_repicked' : 'fg_log_repicked_fresh') : seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')
     if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')

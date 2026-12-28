@@ -33,6 +33,8 @@ type Env = {
 const SAFE_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
 const LANGS: Lang[] = ['en', 'es', 'fr', 'pt']
+// Same values as useSeoMeta's OG_LOCALE: the app document carries en_US.
+const OG_LOCALE: Record<Lang, string> = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', pt: 'pt_BR' }
 // Also matches the page's .data file (client-side navigation data).
 const BUILD_ROUTE = /^\/(?:(en|es|fr|pt)\/)?build\/([0-9a-f-]{36})(\.data)?\/?$/i
 const PROFILE_ROUTE = /^\/(?:(en|es|fr|pt)\/)?u\/([^/]+?)(\.data)?\/?$/
@@ -342,6 +344,11 @@ function rewriteMeta(page: Response, lang: Lang, m: { title: string; description
   return new HTMLRewriter()
     .on('html', { element(el) { el.setAttribute('lang', lang) } })
     .on('title', { element(el) { el.setInnerContent(m.title) } })
+    .on('meta[property="og:locale"]', { element(el) {
+      el.setAttribute('content', OG_LOCALE[lang])
+      el.after(LANGS.filter(l => l !== lang).map(l => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`).join(''), { html: true })
+    } })
+    .on('meta[property="og:locale:alternate"]', { element(el) { el.remove() } })
     .on('meta[name="description"]', { element(el) { el.setAttribute('content', m.description) } })
     .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', m.title) } })
     .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', m.description) } })

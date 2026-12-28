@@ -197,7 +197,7 @@
 
 /* Sections. */
 .rd-section {
-  scroll-margin-top: 20px;
+  scroll-margin-top: 80px;
   padding-bottom: 34px;
   margin-bottom: 34px;
   border-bottom: 1px solid var(--subtle);
@@ -290,7 +290,7 @@
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   gap: 18px;
-  scroll-margin-top: 20px;
+  scroll-margin-top: 80px;
   padding-bottom: 28px;
   position: relative;
 }
@@ -821,7 +821,7 @@ kbd {
   max-width: 720px;
 }
 .rd-legal-section {
-  scroll-margin-top: 20px;
+  scroll-margin-top: 80px;
   margin-bottom: 30px;
 }
 .rd-legal-section h2 {

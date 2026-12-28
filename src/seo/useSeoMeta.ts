@@ -17,7 +17,7 @@ export const ogImageType = (url: string) => (/\.png(\?|$)/.test(url) ? 'image/pn
 
 const PATH: Record<SeoLang, string> = { en: '', es: '/es', fr: '/fr', pt: '/pt' }
 // The Portuguese pages are written in Brazilian Portuguese.
-const OG_LOCALE: Record<SeoLang, string> = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', pt: 'pt_BR' }
+export const OG_LOCALE: Record<SeoLang, string> = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', pt: 'pt_BR' }
 
 const META: Record<SeoLang, { title: string; description: string }> = {
   // Players search the tool by several names (planner, builder, stuff

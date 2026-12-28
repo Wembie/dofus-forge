@@ -286,7 +286,7 @@ describe('item image size fallback', () => {
 
 describe('prerendered build and profile pages', () => {
   const PRERENDERED = '<html>prerendered build</html>'
-  const FALLBACK = '<html><head><title>Dofus Forge</title><meta property="og:title" content="Dofus Forge" /></head><body>app</body></html>'
+  const FALLBACK = '<html><head><title>Dofus Forge</title><meta property="og:title" content="Dofus Forge" /><meta property="og:locale" content="en_US" /></head><body>app</body></html>'
   let profileRows: unknown[]
 
   // dist/client as the ASSETS binding sees it: one prerendered build page
@@ -315,6 +315,11 @@ describe('prerendered build and profile pages', () => {
         let html = await res.text()
         for (const [selector, h] of this.handlers) {
           if (selector === 'meta[property="og:title"]') h.element({ setInnerContent() {}, setAttribute: (_k, v) => { html = html.replace('content="Dofus Forge"', `content="${v}"`) } })
+          if (selector === 'meta[property="og:locale"]') {
+            let tag = ''
+            h.element({ setInnerContent() {}, setAttribute: (_k, v) => { tag = `<meta property="og:locale" content="${v}" />` }, after: (extra: string) => { tag += extra } } as never)
+            html = html.replace('<meta property="og:locale" content="en_US" />', tag)
+          }
         }
         return new Response(html, res)
       }
@@ -347,6 +352,15 @@ describe('prerendered build and profile pages', () => {
     const html = await (await get(`/es/build/${ID}`)).text()
     expect(html).not.toContain('prerendered')
     expect(html).toContain('content="B | ')
+  })
+
+  it('gives the app document of a build the og:locale of its language', async () => {
+    buildRow!.visibility = 'unlisted'
+    expect(await (await get(`/es/build/${ID}`)).text()).toContain('property="og:locale" content="es_ES"')
+    expect(await (await get(`/pt/build/${ID}`)).text()).toContain('property="og:locale" content="pt_BR"')
+    const es = await (await get(`/es/build/${ID}`)).text()
+    expect(es).toContain('property="og:locale:alternate" content="en_US"')
+    expect(es).not.toContain('property="og:locale:alternate" content="es_ES"')
   })
 
   it('treats a failed lookup as not public', async () => {
@@ -541,7 +555,7 @@ describe('public profile previews', () => {
       private handlers: [string, { element(el: { setInnerContent(v: string): void; setAttribute(k: string, v: string): void }): void }][] = []
       on(selector: string, handler: (typeof this.handlers)[number][1]) { this.handlers.push([selector, handler]); return this }
       async transform(res: Response) {
-        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v } })
+        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v }, after() {}, remove() {} } as never)
         return res
       }
     })
@@ -664,7 +678,7 @@ describe('build preview text from the stored card', () => {
       private handlers: [string, { element(el: { setInnerContent(v: string): void; setAttribute(k: string, v: string): void }): void }][] = []
       on(selector: string, handler: (typeof this.handlers)[number][1]) { this.handlers.push([selector, handler]); return this }
       async transform(res: Response) {
-        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v } })
+        for (const [selector, h] of this.handlers) h.element({ setInnerContent: v => { tags[selector] = v }, setAttribute: (_k, v) => { tags[selector] = v }, after() {}, remove() {} } as never)
         return res
       }
     })

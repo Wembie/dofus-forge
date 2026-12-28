@@ -3821,5 +3821,6 @@
   "recbuild_source_short": "Forgé par la Forgeuse",
   "recbuild_load": "Charger le build",
   "recbuild_loaded": "Build recommandé chargé : {{stat}}, niveau {{level}}",
-  "recbuild_dismiss": "Masquer le build recommandé"
+  "recbuild_dismiss": "Masquer le build recommandé",
+  "fg_log_repicked_fresh": "🔥 Pièces fixées ou interdites : aucun build trouvé ne les respecte, la Forgeuse repart de zéro avec elles"
 }

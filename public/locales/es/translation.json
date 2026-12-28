@@ -3821,5 +3821,6 @@
   "recbuild_source_short": "Lo forjó la Forjadora",
   "recbuild_load": "Cargar build",
   "recbuild_loaded": "Build recomendado cargado: {{stat}}, nivel {{level}}",
-  "recbuild_dismiss": "Ocultar el build recomendado"
+  "recbuild_dismiss": "Ocultar el build recomendado",
+  "fg_log_repicked_fresh": "🔥 Piezas fijadas o vetadas: ninguna build encontrada las cumple, la Forjadora empieza de cero con ellas"
 }

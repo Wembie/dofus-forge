@@ -7,7 +7,7 @@ import { UpdateBanner } from './components/UpdateBanner.tsx'
 import { ConsentGate } from './features/auth/ConsentGate.tsx'
 import { useAuthStore, mayHaveSession } from './store/authStore.ts'
 import { langFromPath, langPathRootSegment } from './i18n/langPath.ts'
-import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
+import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, OG_LOCALE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
 import { BRAND } from './data/brand.ts'
 import { LoadingStatus } from './ui/LoadingStatus.tsx'
 const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m.CosmeticEvents })))
@@ -175,9 +175,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="keywords" content="dofus forge, dofus planner, dofus build planner, dofus builder, dofus build creator, dofus stuff builder, dofus 3, dofus optimizer, dofus sets, dofus equipment, dofus stats, dofus runes, dofus classes, dofus calculator, planificador de builds dofus, creador de builds dofus, simulador de stuff dofus, panoplias dofus, equipo dofus, optimizador dofus, runas de forjamagia, estadisticas dofus, clases dofus, planificateur de builds dofus, panoplies dofus, equipement dofus, optimiseur dofus, forgemagie, statistiques dofus, classes dofus, créateur de stuff dofus, simulateur de stuff dofus, planejador de builds dofus, criador de builds dofus, conjuntos dofus, equipamento dofus, otimizador dofus, forjamagia, estatisticas dofus, classes de dofus" />
         <meta name="author" content="Wembie" />
         <meta property="og:type" content="website" />
-        <meta property="og:locale:alternate" content="es_ES" />
-        <meta property="og:locale:alternate" content="fr_FR" />
-        <meta property="og:locale:alternate" content="pt_BR" />
+        {/* The other languages this page exists in (its own is og:locale). */}
+        {(Object.keys(OG_LOCALE) as (keyof typeof OG_LOCALE)[]).filter(l => l !== lang).map(l => <meta key={l} property="og:locale:alternate" content={OG_LOCALE[l]} />)}
         <meta property="og:site_name" content="Dofus Forge" />
         <meta name="twitter:card" content="summary_large_image" />
 
