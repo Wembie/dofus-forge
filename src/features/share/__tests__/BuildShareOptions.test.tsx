@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@/test/i18n.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 
@@ -56,7 +56,9 @@ describe('share options of a saved build (workshop)', () => {
   })
 
   it('copies the Markdown post and resets the button after a moment', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+    // Real timers: the 2 s reset is taken from setTimeout and run by the test,
+    // so a busy run can neither pass it early nor wait for it.
+    const timeouts = vi.spyOn(globalThis, 'setTimeout')
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true, writable: true })
     shareTarget.fetchShareTarget.mockResolvedValue(row)
@@ -67,8 +69,10 @@ describe('share options of a saved build (workshop)', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^\[Sacri · .*\]\(http.*\/b\/Zz09Ab12\)\n\[share\\_links\\_image\\_label\]\(http.*\/og\/.*\.png\?v=/)))
     expect(await screen.findByRole('button', { name: 'share_links_copied' })).toBeTruthy()
     expect(useToastStore.getState().toasts.map(t => t.message)).toEqual(['share_links_copied_toast_markdown'])
-    vi.advanceTimersByTime(2100)
+    const reset = timeouts.mock.calls.find(([, ms]) => ms === 2000)?.[0] as (() => void) | undefined
+    expect(reset).toBeTypeOf('function')
+    act(() => reset!())
     expect(await screen.findByRole('button', { name: 'share_links_copy_markdown' })).toBeTruthy()
-    vi.useRealTimers()
+    timeouts.mockRestore()
   })
 })
