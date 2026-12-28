@@ -7,6 +7,10 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Arranque más liviano en todas las páginas** (0.4.69, 2026-12-28). La ventana de consentimiento carga solo para cuentas con algo pendiente, el dataStore ya no importa el buildStore, los slugs de sets salen del módulo de stats y el header/footer no pasan por el barrel `@/ui`. JS de arranque: / 218,0 → 213,3 kB, /about 176,1 → 166,7, /classes/iop 185,0 → 170,9, /sets 178,6 → 164,2.
+- [x] **Forjadora: fijar/vetar sin congelar en móvil** (0.4.69, 2026-12-28). El catálogo Dracoruna preparado (~20 MB) viaja como Blob y no como string copiado por Worker: relight 519 ms → ~8 ms en el hilo principal (móvil, CPU 4x). El personaje animado detrás de un modal deja de dibujarse.
+- [x] **Planificador móvil sin desborde antes de hidratar** (0.4.69, 2026-12-28). La copia móvil del EquipmentGrid fija su layout y no usa el snapshot de escritorio del servidor.
+- [x] **Portugués: "build" en vez de "conjunto"** (0.4.69, 2026-12-28). 48 textos pt donde el inglés dice build.
 - [x] **Temple de la Forjadora en agua** (0.4.69, 2026-12-28). Las tenazas levantan la pieza del yunque, la sumergen y la sacan ya fría. El contacto con el agua marca el inicio de la onda, las gotas y el vapor. Con movimiento reducido se ve directamente la pieza templada.
 
 - [x] **Revisión solicitada de tres gestos del rostro 14** (0.4.63, 2026-12-22) — el usuario rechazó el brazo de Ocra y las manos de Anutrof/Uginak anteriores. Nuevas propuestas: Ocra señala hacia delante, Anutrof apoya la mano y Uginak usa una palma relajada. Hipermaga aprobada intacta. Se conservan todos los intentos y prompts; 549 retratos y 88 banners intactos. [Comparativa](brand/profile-avatars/look-14-natural-retry-preview.webp).
