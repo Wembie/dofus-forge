@@ -723,6 +723,7 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [ ] **Comentarios: borrado lógico para conservar reportes** — hoy borrar un comentario borra sus reportes (cascade), igual que al borrar una build. Si se quiere conservar evidencia de moderación, pasar a `deleted_at` (migración).
 - [ ] **/sets: los anuncios ocupan mucho del hilo principal en celular** (`show_ads_impl`, 217 kB) y la página sigue con ~14,5k nodos (534 tarjetas).
 - [ ] **Clave sin uso `lib_comments`** (reemplazada por plurales) — borrar de los 4 idiomas.
+- [ ] **Aviso al salir hacia links externos** (pedido del usuario 2026-12-27) — solo para links que salen de dofusforge.com (los links propios como `/b/<código>` y `/u/<nombre>/stuff` nunca salen del sitio y no lo necesitan). Hoy los textos de jugadores (comentarios, bio, builds) son texto plano y no generan links; aplica cuando existan links externos clicables, p. ej. redes de streamers en el perfil: lista de dominios permitidos al guardar (twitch.tv, youtube.com, kick.com, x.com, discord.gg), pantalla «Vas a salir de Dofus Forge hacia <dominio>» con Continuar / Volver (sin espera forzada), `rel="nofollow noopener noreferrer"`, reportable y moderable. Puede ir junto con un extra exclusivo para el rango YT.
 
 #### 4. Medir
 
