@@ -598,9 +598,9 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 - [x] **Explorar: volver desde una build regresa a la página 1** — `page` vive solo en estado (`src/pages/ExplorePage.tsx:252`) y `clientLoader` devuelve null (`:37`); `<ScrollRestoration/>` (`src/root.tsx:210`) no alcanza tarjetas más allá de las primeras 24. Los filtros sí están en la URL (`:222-240`). Además, el enlace «Explorar» del detalle va a `/explore` sin la consulta (`BuildDetailPage.tsx:547`). Hecho (0.4.67): `?page=N` y scroll restaurado.
 - [x] **Explorar: filtro por rango de nivel** — `fetchPublicBuilds` solo acepta clase, etiqueta, búsqueda y orden (`src/features/builds/api.ts:116`). Un jugador nivel 80 ve builds 200 mezcladas. Hecho (0.4.67).
 - [x] **Copiar link y compartir desde el detalle de build** — `BuildDetailPage.tsx` no tiene botón de copiar ni de compartir (copiar link solo existe en las tarjetas, `src/features/library/LibraryParts.tsx:143`). Usar `navigator.share` en móvil (no se usa en ninguna parte; hoy todo es portapapeles: `SharePanel.tsx:43`, `ComparePanel.tsx:126`, `UserProfilePage.tsx:218`, `OptimizerModal.tsx:1970`). Hecho (0.4.67, M197).
-- [ ] **«Comparar con mi build» desde el detalle** — el comparador (`src/features/compare/ComparePanel.tsx:56`) solo se abre desde el taller (`WorkshopBar` `onCompare`, paleta `BuilderPage.tsx:312`, o `?b=A&c=B` vía `useCompareUrl.ts`). Añadir un botón en el detalle que abra el planificador con esa build como referencia.
+- [x] **«Comparar con mi build» desde el detalle** — el comparador (`src/features/compare/ComparePanel.tsx:56`) solo se abre desde el taller (`WorkshopBar` `onCompare`, paleta `BuilderPage.tsx:312`, o `?b=A&c=B` vía `useCompareUrl.ts`). Añadir un botón en el detalle que abra el planificador con esa build como referencia. Hecho (0.4.68).
 - [x] **Guardar como copia al editar una build propia** — `PublishModal.tsx:138-148` siempre llama a `updateBuild` si hay `linkedBuildId`, así que no se puede sacar una variante (p. ej. PvP) sin sobrescribir la original. Hecho (0.4.67): «Guardar como build nueva» en Publicar.
-- [ ] **Mis builds: duplicar y renombrar desde la tarjeta** — el menú solo tiene copiar link, visibilidad, borrar y quitar marcador (`LibraryParts.tsx:197-220`). Importa porque hay límite de builds (`BUILD_LIMIT_REACHED`, `PublishModal.tsx:154`). Búsqueda, visibilidad, orden y vista no están en la URL y se reinician al cambiar de pestaña (`MyBuildsPage.tsx:40-43,70`).
+- [x] **Mis builds: duplicar y renombrar desde la tarjeta** — el menú solo tiene copiar link, visibilidad, borrar y quitar marcador (`LibraryParts.tsx:197-220`). Importa porque hay límite de builds (`BUILD_LIMIT_REACHED`, `PublishModal.tsx:154`). Búsqueda, visibilidad, orden y vista no están en la URL y se reinician al cambiar de pestaña (`MyBuildsPage.tsx:40-43,70`). Hecho (0.4.68).
 - [ ] **Deshacer en acciones inmediatas** — quitar un marcador (`MyBuildsPage.tsx:72-78`) y quitar de una colección (`CollectionPage.tsx:55-63`) ocurren al instante sin toast de deshacer.
 - [ ] **Editar y borrar comentarios propios** — las acciones de comentario son solo like y reportar (`BuildDetailPage.tsx:744-757`); `api.ts` no tiene función para borrar comentarios.
 - [ ] **Owner: borrar, cambiar visibilidad y renombrar desde el detalle** — la barra de acciones (`BuildDetailPage.tsx:606-635`) no ofrece nada de eso al dueño.
@@ -615,15 +615,15 @@ Pedido del usuario (2026-12-25), tras el evento de Navidad: revisar la web como 
 - [x] **Traducir los errores de autenticación** — `signIn` devuelve `error?.message` de Supabase sin mapear (`src/store/authStore.ts:335`; también `:327,396,436`) y `useAuthFlow.ts:52` / `AccountPage.tsx:238` lo muestran tal cual: un jugador francés ve «Invalid login credentials». `'Not signed in'` también está fijo en inglés (`authStore.ts:359,386,403`). Hecho (0.4.67): `authErrors.ts`.
 - [x] **Página 404 real** — una URL desconocida redirige a la portada sin explicar nada (`src/CatchAllRoute.tsx:4`) y las rutas desconocidas bajo `/es/...` muestran el planificador (`routes.ts:42`): soft 404 para buscadores. `public/404.html` está solo en inglés (`:50-52`). Mostrar una 404 traducida con enlaces útiles y responder con estado 404. Hecho (0.4.67): `NotFoundPage.tsx`; de paso `/community` respondía 404 a los buscadores y ahora se prerenderiza.
 - [ ] **Canal de reportes y sugerencias dentro de la app** — solo hay Discord, X y correo en el footer (`SiteFooter.tsx:88-89,99`). La pantalla de error (`root.tsx:249-262`) solo ofrece ir al inicio: añadir «reintentar» y «reportar este error».
-- [ ] **Retorno tras confirmar correo o restablecer contraseña** — OAuth vuelve a la misma ruta (`authReturnUrl`, `authStore.ts:198-203`), pero la confirmación de registro y el restablecimiento van a la raíz (`authStore.ts:314,431`), perdiendo idioma y página.
+- [x] **Retorno tras confirmar correo o restablecer contraseña** — OAuth vuelve a la misma ruta (`authReturnUrl`, `authStore.ts:198-203`), pero la confirmación de registro y el restablecimiento van a la raíz (`authStore.ts:314,431`), perdiendo idioma y página. Hecho (0.4.68).
 
 #### P2 — Detalles
 
 - [x] **Sugerir el idioma del navegador en la primera visita** — `init({ lng })` fuerza el idioma de la URL y el detector nunca aplica `navigator` (`src/i18n/index.ts:15,23-26`); `root.tsx:62-68` solo redirige si ya hay idioma guardado. Un navegador en francés abre en inglés. Ofrecer el cambio una vez, sin redirigir a la fuerza (cuidar SEO). Hecho (0.4.67): `src/ui/LangSuggestion.tsx`. Limitación: solo visitantes nuevos (i18next guarda el idioma en cada visita).
 - [ ] **Tema según el sistema** — el tema arranca oscuro y no usa `prefers-color-scheme` (`root.tsx:70-72`). Usar el del sistema mientras el usuario no haya elegido.
 - [ ] **Atajos: textos por plataforma e idioma** — `ShortcutsPage.tsx:9` muestra «Supr» en todos los idiomas y `:10` siempre «Ctrl», aunque ⌘ funciona (`useHistory.ts:16`). Añadir la tecla «?» para abrir los atajos.
-- [ ] **Pantalla en blanco mientras carga** — `HydrateFallback` no renderiza nada (`root.tsx:245-247`) en páginas no prerenderizadas (builds, perfiles). Mostrar un esqueleto básico.
-- [ ] **Accesibilidad de las cifras de tarjetas** — estrellas, likes, vistas y comentarios solo tienen `title` (`LibraryParts.tsx:176-179`); un lector de pantalla oye números sueltos. Usar etiquetas `sr-only` como `BuildActivity.tsx`.
+- [x] **Pantalla en blanco mientras carga** — `HydrateFallback` no renderiza nada (`root.tsx:245-247`) en páginas no prerenderizadas (builds, perfiles). Mostrar un esqueleto básico. Hecho (0.4.68): `LoadingStatus.tsx`.
+- [x] **Accesibilidad de las cifras de tarjetas** — estrellas, likes, vistas y comentarios solo tienen `title` (`LibraryParts.tsx:176-179`); un lector de pantalla oye números sueltos. Usar etiquetas `sr-only` como `BuildActivity.tsx`. Hecho (0.4.68).
 - [ ] **Manifest en un solo idioma** — nombre y accesos directos de `public/manifest.webmanifest` solo en inglés (`"lang": "en"`).
 - [ ] **Precio aproximado en kamas de una build** — idea de producto, sin nada en el código. Requiere una fuente de precios (aportes de usuarios o externa); evaluar antes de diseñar.
 
@@ -691,7 +691,7 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [x] **Explorar recuerda la página al volver de una build** (M195 P1). Hecho (0.4.67): `?page=N` y posición de scroll restaurada.
 - [x] **Explorar: filtro por rango de nivel** (M195 P1). Hecho (0.4.67).
 - [x] **Guardar como copia al editar una build propia** (M195 P1). Hecho (0.4.67).
-- [ ] **Mis builds: duplicar y renombrar desde la tarjeta** (M195 P1).
+- [x] **Mis builds: duplicar y renombrar desde la tarjeta** (M195 P1). Hecho (0.4.68).
 - [ ] **Editar y borrar comentarios propios** (M195 P1).
 - [x] **Errores de inicio de sesión traducidos** (M195 P1). Hecho (0.4.67): `authErrors.ts`.
 - [ ] **Borrar cuenta y descargar mis datos** — la política de privacidad lo promete (M195 P1).
@@ -705,10 +705,24 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 #### 6. Pendientes encontrados al validar 0.4.67 (2026-12-27)
 
 - [x] **Gráfico de la Forjadora vacío al fijar o vetar en plena búsqueda** — dice «Esperando la primera build» aunque el yunque ya tiene builds. Causa: el reinicio por fijar/vetar vacía el historial (`useForge.ts`, `setScoreHistory([])`) mientras conserva las builds que siguen sirviendo. Arreglo: al reiniciar por fijar/vetar, arrancar el historial con la mejor build que quedó, en el segundo 0. Test del reinicio con builds guardadas. S. Hecho (0.4.68).
-- [ ] **Vista previa vieja de una build recién editada** — Publicar precalienta la imagen (`warmShareCard`), pero la imagen y su resumen quedan en caché del borde (`s-maxage=86400`) y en R2, y editar no los renueva. Arreglo: versionar la dirección de la imagen con el `updated_at` de la build, para que cada edición genere imagen y resumen nuevos. Worker + página de la build + test del Worker. S-M.
-- [ ] **Tooltip del planificador se sale de la pantalla en celular** — limitar el ancho a la pantalla (`max-width: calc(100vw - 16px)`) y correrlo hacia adentro en los bordes. Probar en 320 y 390 px. S.
-- [ ] **La 404 tarda unos segundos en aparecer** — hoy el Worker sirve la página de respaldo vacía y la 404 aparece solo cuando carga el código. Arreglo: prerenderizar una 404 por idioma y que el Worker la devuelva con estado 404; ojo con el presupuesto de peso. M.
-- [ ] **/sets lento en celular** — medir primero con el perfil de rendimiento en celular. Candidatos: dibujar solo lo visible (paginar o virtualizar), `loading="lazy"` en las imágenes y aligerar el JSON inicial. M-L.
+- [x] **Vista previa vieja de una build recién editada** — Publicar precalienta la imagen (`warmShareCard`), pero la imagen y su resumen quedan en caché del borde (`s-maxage=86400`) y en R2, y editar no los renueva. Arreglo: versionar la dirección de la imagen con el `updated_at` de la build, para que cada edición genere imagen y resumen nuevos. Worker + página de la build + test del Worker. S-M. Hecho (0.4.68): la causa real era la caché de 60 s de la fila de la build en el Worker.
+- [x] **Tooltip del planificador se sale de la pantalla en celular** — limitar el ancho a la pantalla (`max-width: calc(100vw - 16px)`) y correrlo hacia adentro en los bordes. Probar en 320 y 390 px. S. Hecho (0.4.68): `tooltipPlacement.ts`.
+- [x] **La 404 tarda unos segundos en aparecer** — hoy el Worker sirve la página de respaldo vacía y la 404 aparece solo cuando carga el código. Arreglo: prerenderizar una 404 por idioma y que el Worker la devuelva con estado 404; ojo con el presupuesto de peso. M. Hecho (0.4.68): página `not-found` prerenderizada por idioma.
+- [x] **/sets lento en celular** — medir primero con el perfil de rendimiento en celular. Candidatos: dibujar solo lo visible (paginar o virtualizar), `loading="lazy"` en las imágenes y aligerar el JSON inicial. M-L. Hecho (0.4.68): tarjetas memo e hidratación por tramos; bloqueo total 2,1 → 0,9 s, búsqueda 2,6 → 0,4 s.
+
+#### 7. Hecho en 0.4.68 y pendientes que salieron (2026-12-27)
+
+- [x] **Ranking de la Forjadora por objetivos cumplidos** — reporte del usuario: la calidad saltaba de −20 a −200 y volvía; la de −20 cumplía menos objetivos. Ahora ordena por objetivos y luego calidad, y guarda las mejores 40 builds de la búsqueda (sin parpadeo). Hecho (0.4.68).
+- [x] **Borrar comentarios propios** (sin editar: editar necesita migración). Hecho (0.4.68).
+- [x] **Empezar desde una build recomendada en el planificador vacío** — usa `class-gear.json`. Hecho (0.4.68).
+- [x] **Pantalla de error con Reintentar y Reportar** y `og:locale` `pt_BR`. Hecho (0.4.68).
+- [ ] **Tema según el sistema** — implementado y apartado (`prefers-color-scheme` cuando no hay elección); espera la decisión del usuario porque el tema claro todavía tiene cosas por mejorar.
+- [ ] **Motor: ordenar el «hall» de cada Worker por objetivos y luego calidad** — `rust-optimizer/src/forge.rs` (~2964, ~3059) ordena solo por calidad, así que una build que cumple más objetivos puede descartarse antes de llegar a la página. Va en `forge-next` con el banco de órdenes.
+- [ ] **`/fr/sets/<inexistente>` y `/classes/<inexistente>` terminan en la pantalla de error** — el cliente pide un `.data` que nunca se prerenderizó; deberían mostrar la 404.
+- [ ] **Restaurar una versión desde el detalle no precalienta la tarjeta** — `updateBuild` ya devuelve `updatedAt`; falta llamar a `warmShareCard` ahí.
+- [ ] **Comentarios: borrado lógico para conservar reportes** — hoy borrar un comentario borra sus reportes (cascade), igual que al borrar una build. Si se quiere conservar evidencia de moderación, pasar a `deleted_at` (migración).
+- [ ] **/sets: los anuncios ocupan mucho del hilo principal en celular** (`show_ads_impl`, 217 kB) y la página sigue con ~14,5k nodos (534 tarjetas).
+- [ ] **Clave sin uso `lib_comments`** (reemplazada por plurales) — borrar de los 4 idiomas.
 
 #### 4. Medir
 
