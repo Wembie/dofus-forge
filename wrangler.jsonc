@@ -25,7 +25,7 @@
     // Prerendered builds and profiles can turn private or be deleted after a
     // deploy: these paths go through the Worker, which checks before serving
     // the file (src/worker/index.ts serveBuildPage / serveProfilePage).
-    "run_worker_first": ["/build/*", "/*/build/*", "/u/*", "/*/u/*"],
+    "run_worker_first": ["/build/*", "/*/build/*", "/u/*", "/*/u/*", "/b/*", "/*/b/*"],
     "binding": "ASSETS"
   },
   "rules": [

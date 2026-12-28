@@ -17,30 +17,34 @@ vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
 vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
 vi.mock('@/data/useLoadGameData.ts', () => ({ useLoadGameData: () => {} }))
+const shareTarget = vi.hoisted(() => ({ fetchShareTarget: vi.fn() }))
+vi.mock('@/features/share/shareTarget.ts', () => shareTarget)
 
 const BuildDetailPage = (await import('../BuildDetailPage.tsx')).default
 
 const build = {
-  id: 'b1', name: 'Fire Iop', slug: null, class_slug: 'iop', gender: 'male', level: 200, visibility: 'unlisted',
+  id: '26ba3a5b-43a7-4e5d-ae86-4abb11865e4e', name: 'Fire [Iop] | 12 AP', slug: null, class_slug: 'iop', gender: 'male', level: 200, visibility: 'unlisted',
   like_count: 0, avg_rating: 0, rating_count: 0, view_count: 0, comment_count: 0, created_at: '2026-12-01T00:00:00Z',
   updated_at: '2026-12-01T00:00:00Z', user_id: 'author', fork_of: null, profiles: { username: 'author', display_name: null, avatar_url: null },
   snapshot: { v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e: [] }, game_version: '3.8.0.0',
 }
-const expectedUrl = `${location.origin}/es/build/b1`
+const CODE = 'aB3dE9xQ'
+const shortUrl = `${location.origin}/b/${CODE}`
+const fullUrl = `${location.origin}/es/build/${build.id}`
+const cardUrl = `${location.origin}/og/es/${build.id}.png`
 
 async function openShare() {
   const Stub = createRoutesStub([{ path: '/build/:id', Component: BuildDetailPage, HydrateFallback: () => null, loader: () => null }])
-  render(<Stub initialEntries={['/build/b1']} />)
+  render(<Stub initialEntries={[`/build/${build.id}`]} />)
   fireEvent.click(await screen.findByRole('button', { name: 'build_share' }))
-}
-
-function setTouch(touch: boolean) {
-  window.matchMedia = ((query: string) => ({ matches: touch && query === '(pointer: coarse)', media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
+  return screen.findByRole('dialog')
 }
 
 function setNavigator(key: 'share' | 'clipboard', value: unknown) {
   Object.defineProperty(navigator, key, { value, configurable: true, writable: true })
 }
+
+const preview = () => screen.getByLabelText('share_links_preview').textContent
 
 beforeEach(() => {
   for (const fn of Object.values(api)) fn.mockReset()
@@ -48,9 +52,10 @@ beforeEach(() => {
   api.fetchComments.mockResolvedValue({ data: [], error: null })
   api.fetchForks.mockResolvedValue({ data: [], count: 0 })
   api.fetchBuildHistory.mockResolvedValue({ data: [], error: null })
+  shareTarget.fetchShareTarget.mockReset()
+  shareTarget.fetchShareTarget.mockImplementation(async () => ({ ...build, short_code: CODE }))
   useAuthStore.setState({ session: null, loading: false })
   useToastStore.setState({ toasts: [] })
-  setTouch(true)
 })
 afterEach(() => {
   cleanup()
@@ -59,62 +64,89 @@ afterEach(() => {
 })
 
 describe('sharing a build from its page', () => {
-  it('opens the native share sheet with the build link on a touch device', async () => {
+  it('opens the share menu on the short link, and copies it with a toast and a button confirmation', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    setNavigator('clipboard', { writeText })
+    await openShare()
+    await waitFor(() => expect(preview()).toBe(shortUrl))
+    expect(screen.getByRole('tab', { name: 'share_links_tab_link' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'share_links_copy_link' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(shortUrl))
+    expect(await screen.findByRole('button', { name: 'share_links_copied' })).toBeTruthy()
+    expect(useToastStore.getState().toasts.map(t => t.message)).toEqual(['share_links_copied_toast_link'])
+    expect(screen.getByRole('status').textContent).toBe('share_links_copied_toast_link')
+  })
+
+  it('previews and copies exactly the forum BBCode, with the current card and an escaped name', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    setNavigator('clipboard', { writeText })
+    await openShare()
+    await waitFor(() => expect(preview()).toBe(shortUrl))
+    fireEvent.click(screen.getByRole('tab', { name: 'share_links_tab_bbcode' }))
+    const text = preview()!
+    expect(text).toContain('[b]Fire (Iop) | 12 AP · ')
+    expect(text).toContain(`[url=${shortUrl}][img]${cardUrl}?v=${Date.parse(build.updated_at)}-`)
+    fireEvent.click(screen.getByRole('button', { name: 'share_links_copy_bbcode' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(text))
+    expect(screen.getByRole('img', { name: 'share_links_card_alt' }).getAttribute('src')).toContain(cardUrl)
+  })
+
+  it('moves between formats with the arrow keys', async () => {
+    await openShare()
+    await waitFor(() => expect(preview()).toBe(shortUrl))
+    const link = screen.getByRole('tab', { name: 'share_links_tab_link' })
+    link.focus()
+    fireEvent.keyDown(link, { key: 'ArrowLeft' })
+    const markdown = screen.getByRole('tab', { name: 'share_links_tab_markdown' })
+    expect(markdown.getAttribute('aria-selected')).toBe('true')
+    expect(document.activeElement).toBe(markdown)
+    expect(preview()).toMatch(/^\[Fire \\\[Iop\\\] \\\| 12 AP · .*\]\(http/)
+    fireEvent.keyDown(markdown, { key: 'Home' })
+    expect(link.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('falls back to the full link when the build has no short code', async () => {
+    shareTarget.fetchShareTarget.mockImplementation(async () => ({ ...build, short_code: null }))
+    await openShare()
+    await waitFor(() => expect(preview()).toBe(fullUrl))
+  })
+
+  it('offers the device share sheet inside the menu when there is one', async () => {
     const share = vi.fn().mockResolvedValue(undefined)
-    const writeText = vi.fn()
     setNavigator('share', share)
-    setNavigator('clipboard', { writeText })
     await openShare()
+    fireEvent.click(await screen.findByRole('button', { name: 'share_links_native' }))
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1))
-    expect(share.mock.calls[0][0]).toMatchObject({ url: expectedUrl, text: 'build_share_text' })
-    expect(share.mock.calls[0][0].title).toContain('Fire Iop')
-    expect(writeText).not.toHaveBeenCalled()
-    expect(useToastStore.getState().toasts).toHaveLength(0)
+    expect(share.mock.calls[0][0]).toMatchObject({ url: fullUrl, text: 'build_share_text' })
+    expect(share.mock.calls[0][0].title).toContain('Fire [Iop]')
   })
 
-  it('does nothing more when the player cancels the share sheet', async () => {
-    const share = vi.fn().mockRejectedValue(Object.assign(new Error('cancelled'), { name: 'AbortError' }))
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    setNavigator('share', share)
-    setNavigator('clipboard', { writeText })
-    await openShare()
-    await waitFor(() => expect(share).toHaveBeenCalledTimes(1))
-    await new Promise(r => setTimeout(r, 0))
-    expect(writeText).not.toHaveBeenCalled()
-    expect(useToastStore.getState().toasts).toHaveLength(0)
-  })
-
-  it('copies the link and confirms it with a toast when there is no share sheet', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    setNavigator('clipboard', { writeText })
-    await openShare()
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expectedUrl))
-    await waitFor(() => expect(useToastStore.getState().toasts.map(t => t.message)).toEqual(['build_share_copied']))
-  })
-
-  it('copies the link on a computer even when the browser has a share menu', async () => {
-    setTouch(false)
-    const share = vi.fn().mockResolvedValue(undefined)
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    setNavigator('share', share)
-    setNavigator('clipboard', { writeText })
-    await openShare()
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expectedUrl))
-    expect(share).not.toHaveBeenCalled()
-  })
-
-  it('offers no share button on a private build, whose link nobody else can open', async () => {
+  it('offers no share button to visitors of a private build', async () => {
     api.fetchBuildById.mockResolvedValue({ data: { ...build, visibility: 'private' }, error: null })
     const Stub = createRoutesStub([{ path: '/build/:id', Component: BuildDetailPage, HydrateFallback: () => null, loader: () => null }])
-    render(<Stub initialEntries={['/build/b1']} />)
-    await screen.findByText('Fire Iop')
+    render(<Stub initialEntries={[`/build/${build.id}`]} />)
+    await screen.findByText('Fire [Iop] | 12 AP')
     expect(screen.queryByRole('button', { name: 'build_share' })).toBeNull()
   })
 
-  it('says so when the clipboard refuses', async () => {
+  it('tells the owner of a private build why it has no short link', async () => {
+    const privateBuild = { ...build, visibility: 'private' }
+    api.fetchBuildById.mockResolvedValue({ data: privateBuild, error: null })
+    shareTarget.fetchShareTarget.mockImplementation(async () => ({ ...privateBuild, short_code: CODE }))
+    useAuthStore.setState({ session: { user: { id: 'author' } } as never, loading: false })
+    const dialog = await openShare()
+    expect(await screen.findByText('share_links_private_title')).toBeTruthy()
+    expect(dialog.textContent).not.toContain(CODE)
+    expect(screen.queryByRole('button', { name: 'share_links_copy_link' })).toBeNull()
+  })
+
+  it('selects the text and says so when the clipboard refuses', async () => {
     setNavigator('clipboard', { writeText: vi.fn().mockRejectedValue(new Error('denied')) })
     await openShare()
-    await waitFor(() => expect(useToastStore.getState().toasts).toMatchObject([{ message: 'build_share_copy_error', icon: '!' }]))
+    await waitFor(() => expect(preview()).toBe(shortUrl))
+    fireEvent.click(screen.getByRole('button', { name: 'share_links_copy_link' }))
+    await waitFor(() => expect(useToastStore.getState().toasts).toMatchObject([{ message: 'share_links_copy_error', icon: '!' }]))
+    expect(window.getSelection()?.toString()).toBe(shortUrl)
   })
 })
 

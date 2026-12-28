@@ -907,3 +907,115 @@ describe('streamer link (/u/<name>/stuff)', () => {
     expect((await get('/u/someone/stuff')).headers.get('X-Robots-Tag')).toBe('noindex')
   })
 })
+
+describe('short build links (/b/<code>)', () => {
+  const CODE = 'aB3dE9xQ'
+  // What the database holds: code -> the build it names, with its state.
+  let builds: Record<string, { id: string; visibility: 'public' | 'unlisted' | 'private'; hidden?: boolean } | undefined>
+  let rpcStatus: number
+  const asked: string[] = []
+
+  beforeEach(() => {
+    builds = { [CODE]: { id: ID, visibility: 'public' } }
+    rpcStatus = 200
+    asked.length = 0
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const u = new URL(url)
+      asked.push(u.pathname + u.search)
+      if (rpcStatus !== 200) return new Response('{}', { status: rpcStatus })
+      // Mirrors resolve_build_short_code(): nothing for private or hidden builds.
+      const b = builds[u.searchParams.get('p_code') ?? '']
+      const id = b && b.visibility !== 'private' && !b.hidden ? b.id : null
+      return new Response(JSON.stringify(id), { status: 200 })
+    }))
+  })
+
+  const shortEnv = () => env({
+    ASSETS: { fetch: async (req: Request) => new URL(req.url).pathname === '/__spa-fallback'
+      ? new Response('<html>app</html>', { headers: { 'Content-Type': 'text/html' } })
+      : new Response('Not found', { status: 404 }) },
+  })
+  const get = (path: string, headers: Record<string, string> = {}, method = 'GET') =>
+    worker.fetch(new Request(`https://dofusforge.com${path}`, { headers, method, redirect: 'manual' }), shortEnv())
+
+  it('redirects a public build to its page, in English by default', async () => {
+    const res = await get(`/b/${CODE}`)
+    expect(res.status).toBe(302)
+    expect(res.headers.get('Location')).toBe(`/build/${ID}`)
+    expect(res.headers.get('Vary')).toBe('Accept-Language')
+    expect(res.headers.get('Cache-Control')).toBe('private, max-age=300')
+    expect(asked).toEqual([`/rest/v1/rpc/resolve_build_short_code?p_code=${CODE}`])
+  })
+
+  it('follows the browser language when the link has no prefix', async () => {
+    expect((await get(`/b/${CODE}`, { 'Accept-Language': 'fr-CA,fr;q=0.9,en;q=0.8' })).headers.get('Location')).toBe(`/fr/build/${ID}`)
+    expect((await get(`/b/${CODE}`, { 'Accept-Language': 'de-DE,de;q=0.9,pt-BR;q=0.7,es;q=0.8' })).headers.get('Location')).toBe(`/es/build/${ID}`)
+    expect((await get(`/b/${CODE}`, { 'Accept-Language': 'de,ja' })).headers.get('Location')).toBe(`/build/${ID}`)
+  })
+
+  it('keeps an explicit language prefix over the browser language', async () => {
+    const res = await get(`/pt/b/${CODE}`, { 'Accept-Language': 'fr' })
+    expect(res.headers.get('Location')).toBe(`/pt/build/${ID}`)
+    expect(res.headers.get('Vary')).toBeNull()
+  })
+
+  it('lets an unlisted build through, like its own link', async () => {
+    builds[CODE] = { id: ID, visibility: 'unlisted' }
+    expect((await get(`/es/b/${CODE}`)).headers.get('Location')).toBe(`/es/build/${ID}`)
+  })
+
+  it.each([
+    ['private', { id: ID, visibility: 'private' as const }],
+    ['hidden by moderation', { id: ID, visibility: 'public' as const, hidden: true }],
+    ['deleted', undefined],
+  ])('never redirects to a %s build: the not-found page with 404', async (_label, row) => {
+    builds[CODE] = row
+    const res = await get(`/b/${CODE}`)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Location')).toBeNull()
+    expect(await res.text()).toBe('<html>app</html>')
+  })
+
+  it('ignores the query string and anything after the code', async () => {
+    for (const path of [`/b/${CODE}?to=https://evil.example`, `/b/${CODE}/https://evil.example`, `/b/${CODE}/..%2F..%2Fevil`, `/b/${CODE}?next=//evil.example`]) {
+      const res = await get(path)
+      expect(res.status, path).toBe(302)
+      expect(res.headers.get('Location'), path).toBe(`/build/${ID}`)
+    }
+  })
+
+  it.each([
+    '/b/', '/b/abc', `/b/${CODE}x`, '/b/%2F%2Fevil.example', '/b/..', '/b/%5C%5Cevil.ex', '/b/evil.exa',
+    `/b/${'a'.repeat(500)}`, '/b/aB3d%20E9x', '/b/aB3dE9x%00',
+  ])('rejects a malformed code without asking the database: %s', async path => {
+    builds[path.slice(3)] = { id: ID, visibility: 'public' }
+    const res = await get(path)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Location')).toBeNull()
+    expect(asked).toEqual([])
+  })
+
+  it('never builds a Location from anything but a uuid the database returned', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify('//evil.example'), { status: 200 })))
+    const res = await get(`/b/${CODE}`)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Location')).toBeNull()
+  })
+
+  it('does not read a failed lookup as a missing build', async () => {
+    rpcStatus = 500
+    const res = await get(`/b/${CODE}`)
+    expect(res.status).toBe(503)
+    expect(res.headers.get('Location')).toBeNull()
+  })
+
+  it('answers only GET and HEAD', async () => {
+    expect((await get(`/b/${CODE}`, {}, 'HEAD')).status).toBe(302)
+    expect((await get(`/b/${CODE}`, {}, 'POST')).status).toBe(405)
+  })
+
+  it('runs the Worker first for short links (wrangler.jsonc)', () => {
+    const config = readFileSync(join(__dirname, '..', '..', '..', 'wrangler.jsonc'), 'utf8')
+    expect(config).toContain('"/b/*", "/*/b/*"')
+  })
+})

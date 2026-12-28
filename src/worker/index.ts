@@ -6,7 +6,7 @@ import interRegular from './fonts/SourceSans3-Regular.ttf'
 import jetBrainsMonoBold from './fonts/IBMPlexMono-Medium.ttf'
 import type { OgFont } from './ogImage.ts'
 import { buildCardKey, interpolate, pageCardKey, renderBuildCard, renderClassCard, renderSetCard, type OgSources } from './ogRender.ts'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
 import { profileCardFor, profileCardKey, profileCardVersion, renderProfileSvg, type ProfileCardInput } from './ogProfile.ts'
 import { decodeWebp } from './webpCodec.ts'
 import { getClassNames, getTranslation, type Lang } from './data.ts'
@@ -38,6 +38,9 @@ const LANGS: Lang[] = ['en', 'es', 'fr', 'pt']
 const OG_LOCALE: Record<Lang, string> = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', pt: 'pt_BR' }
 // Also matches the page's .data file (client-side navigation data).
 const BUILD_ROUTE = /^\/(?:(en|es|fr|pt)\/)?build\/([0-9a-f-]{36})(\.data)?\/?$/i
+// Short build links: /b/<code>, optionally under a language prefix. Anything
+// after the code is ignored; the code itself is validated by resolveShortCode.
+const SHORT_LINK_ROUTE = /^\/(?:(en|es|fr|pt)\/)?b\/([^/]*)(?:\/.*)?$/
 const PROFILE_ROUTE = /^\/(?:(en|es|fr|pt)\/)?u\/([^/]+?)(\.data)?\/?$/
 // /u/<name>/stuff: anything after "stuff" is ignored.
 const STUFF_ROUTE = /^\/(?:(en|es|fr|pt)\/)?u\/([^/]+)\/stuff(?:\/.*)?$/
@@ -129,6 +132,47 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   } catch {
     return fallback
   }
+}
+
+/** The first language in an Accept-Language header the site speaks, by weight; English otherwise. */
+function preferredLang(header: string | null): Lang {
+  const ranked = (header ?? '').split(',')
+    .map((part, i) => {
+      const [tag, ...params] = part.trim().split(';')
+      const q = params.map(p => p.trim()).find(p => p.startsWith('q='))
+      return { code: tag.trim().slice(0, 2).toLowerCase(), q: q ? Number(q.slice(2)) : 1, i }
+    })
+    .filter(l => l.q > 0 && LANGS.includes(l.code as Lang))
+    .sort((a, b) => b.q - a.q || a.i - b.i)
+  return (ranked[0]?.code as Lang | undefined) ?? 'en'
+}
+
+/**
+ * A short link answers a 302 to the build's page in the visitor's language:
+ * the URL's prefix if it has one, else their browser's. The Location is
+ * always a path on this site built from the resolved build id, never from
+ * the request (no open redirect). 302, not 301: a build can turn private
+ * later, and then its short link must stop leading anywhere. Private,
+ * hidden, deleted and malformed codes get the app's not-found page.
+ */
+async function serveShortLink(env: Env, request: Request, langSeg: string | undefined, code: string): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
+  let id: string | null
+  try {
+    id = await resolveShortCode(env, code)
+  } catch {
+    return new Response('Temporarily unavailable', { status: 503, headers: { 'Retry-After': '30', 'Cache-Control': 'no-store' } })
+  }
+  if (!id) return serveFallback(env, request, 404)
+  const lang = langSeg ? (langSeg as Lang) : preferredLang(request.headers.get('Accept-Language'))
+  const headers: Record<string, string> = {
+    Location: `/${lang === 'en' ? '' : `${lang}/`}build/${id}`,
+    'Cache-Control': 'private, max-age=300',
+  }
+  if (!langSeg) headers.Vary = 'Accept-Language'
+  return new Response(null, { status: 302, headers })
 }
 
 async function serveProfilePage(env: Env, request: Request, lang: Lang, username: string, isData: boolean): Promise<Response> {
@@ -624,6 +668,8 @@ export default {
 
     const stuffMatch = url.pathname.match(STUFF_ROUTE)
     if (stuffMatch) return withSecurityHeaders(await serveStuffRedirect(env, request, url, stuffMatch[1], stuffMatch[2]))
+    const shortMatch = url.pathname.match(SHORT_LINK_ROUTE)
+    if (shortMatch) return withSecurityHeaders(await serveShortLink(env, request, shortMatch[1], shortMatch[2]))
 
     const profileMatch = url.pathname.match(PROFILE_ROUTE)
     if (profileMatch) {
