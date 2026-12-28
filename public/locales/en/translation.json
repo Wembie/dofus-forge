@@ -3784,5 +3784,17 @@
   "publish_quota_left_one": "{{used}}/{{limit}} builds used · {{left}} left",
   "publish_quota_left_other": "{{used}}/{{limit}} builds used · {{left}} left",
   "publish_quota_full": "{{used}}/{{limit}} builds used: no slots left for a new build.",
-  "publish_quota_copy": "this copy uses 1 slot"
+  "publish_quota_copy": "this copy uses 1 slot",
+  "explore_feed": "Which builds to show",
+  "explore_feed_all": "All builds",
+  "explore_feed_following": "People I follow",
+  "explore_following_results": "From people you follow",
+  "explore_following_signin_title": "Sign in to see who you follow",
+  "explore_following_signin_body": "Follow players from their profile and their new public builds will show up here.",
+  "explore_following_signin": "Sign in",
+  "explore_following_none_title": "You are not following anyone yet",
+  "explore_following_none_body": "Open a player's profile and press Follow. Their new public builds will show up here, newest first.",
+  "explore_following_empty_title": "No builds from people you follow yet",
+  "explore_following_empty_body": "The players you follow have not published a public build yet. Their next ones will show up here.",
+  "explore_following_find": "Find players to follow"
 }

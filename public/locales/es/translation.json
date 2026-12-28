@@ -3784,5 +3784,17 @@
   "publish_quota_left_one": "{{used}}/{{limit}} builds usadas · te queda {{left}}",
   "publish_quota_left_other": "{{used}}/{{limit}} builds usadas · te quedan {{left}}",
   "publish_quota_full": "{{used}}/{{limit}} builds usadas: no te quedan plazas para una build nueva.",
-  "publish_quota_copy": "esta copia usa 1 plaza"
+  "publish_quota_copy": "esta copia usa 1 plaza",
+  "explore_feed": "Qué builds mostrar",
+  "explore_feed_all": "Todas las builds",
+  "explore_feed_following": "Gente que sigo",
+  "explore_following_results": "De la gente que seguís",
+  "explore_following_signin_title": "Iniciá sesión para ver a quién seguís",
+  "explore_following_signin_body": "Seguí a jugadores desde su perfil y sus nuevas builds públicas van a aparecer acá.",
+  "explore_following_signin": "Iniciar sesión",
+  "explore_following_none_title": "Todavía no seguís a nadie",
+  "explore_following_none_body": "Abrí el perfil de un jugador y tocá Seguir. Sus nuevas builds públicas van a aparecer acá, las más recientes primero.",
+  "explore_following_empty_title": "Todavía no hay builds de la gente que seguís",
+  "explore_following_empty_body": "Los jugadores que seguís todavía no publicaron una build pública. Las próximas van a aparecer acá.",
+  "explore_following_find": "Buscar jugadores para seguir"
 }

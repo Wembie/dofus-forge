@@ -67,6 +67,44 @@ describe('fetchPublicBuilds tag filter', () => {
   })
 })
 
+describe('fetchPublicBuilds people-I-follow feed', () => {
+  // following_builds() is chained like a table: route it through the same recording builder.
+  const useRpcBuilder = () => {
+    const rpcCalls: unknown[][] = []
+    mock.client.rpc = vi.fn((...args: unknown[]) => { rpcCalls.push(args); return mock.client.from('rpc:following_builds') }) as never
+    return rpcCalls
+  }
+
+  it('reads following_builds() with the card columns, public only, newest first', async () => {
+    const rpcCalls = useRpcBuilder()
+    mock.on('rpc:following_builds', { data: [], count: 3 })
+    await expect(fetchPublicBuilds({ sort: 'recent', page: 0, following: true, classSlug: 'cra' })).resolves.toMatchObject({ count: 3 })
+    expect(rpcCalls[0]).toEqual(['following_builds', {}, { get: true, count: 'exact' }])
+    expect(mock.callsTo('builds')).toHaveLength(0)
+    const call = mock.callsTo('rpc:following_builds')[0]
+    expect(String(opArgs(call, 'select')?.[0])).toContain('profiles!builds_user_id_fkey')
+    expect(call.ops).toContainEqual(['eq', ['visibility', 'public']])
+    expect(call.ops).toContainEqual(['eq', ['class_slug', 'cra']])
+    expect(call.ops).toContainEqual(['order', ['created_at', { ascending: false }]])
+  })
+
+  it('pages with range and skips the count after the first page', async () => {
+    const rpcCalls = useRpcBuilder()
+    mock.on('rpc:following_builds', { data: [], count: null })
+    await fetchPublicBuilds({ sort: 'recent', page: 2, following: true })
+    expect(rpcCalls[0]).toEqual(['following_builds', {}, { get: true }])
+    expect(opArgs(mock.callsTo('rpc:following_builds')[0], 'range')).toEqual([48, 71])
+  })
+
+  it('keeps the regular feed on the builds table', async () => {
+    const rpcCalls = useRpcBuilder()
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'recent', page: 0, following: false })
+    expect(rpcCalls).toHaveLength(0)
+    expect(mock.callsTo('builds')).toHaveLength(1)
+  })
+})
+
 describe('half-star ratings', () => {
   it.each([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5])('sends %s unchanged, including all legacy integer scores', async rating => {
     await expect(rateBuild('b1', 'u1', rating)).resolves.toEqual({ error: null })

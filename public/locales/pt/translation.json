@@ -3784,5 +3784,17 @@
   "publish_quota_left_one": "{{used}}/{{limit}} builds usadas · resta {{left}}",
   "publish_quota_left_other": "{{used}}/{{limit}} builds usadas · restam {{left}}",
   "publish_quota_full": "{{used}}/{{limit}} builds usadas: nenhuma vaga para uma build nova.",
-  "publish_quota_copy": "esta cópia usa 1 vaga"
+  "publish_quota_copy": "esta cópia usa 1 vaga",
+  "explore_feed": "Quais conjuntos mostrar",
+  "explore_feed_all": "Todos os conjuntos",
+  "explore_feed_following": "Quem eu sigo",
+  "explore_following_results": "De quem você segue",
+  "explore_following_signin_title": "Entre para ver quem você segue",
+  "explore_following_signin_body": "Siga jogadores pelo perfil deles e os novos conjuntos públicos deles vão aparecer aqui.",
+  "explore_following_signin": "Entrar",
+  "explore_following_none_title": "Você ainda não segue ninguém",
+  "explore_following_none_body": "Abra o perfil de um jogador e toque em Seguir. Os novos conjuntos públicos dele vão aparecer aqui, os mais recentes primeiro.",
+  "explore_following_empty_title": "Ainda não há conjuntos de quem você segue",
+  "explore_following_empty_body": "Os jogadores que você segue ainda não publicaram um conjunto público. Os próximos vão aparecer aqui.",
+  "explore_following_find": "Encontrar jogadores para seguir"
 }

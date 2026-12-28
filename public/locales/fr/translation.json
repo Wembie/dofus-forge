@@ -3784,5 +3784,17 @@
   "publish_quota_left_one": "{{used}}/{{limit}} builds utilisés · il vous reste {{left}} place",
   "publish_quota_left_other": "{{used}}/{{limit}} builds utilisés · il vous reste {{left}} places",
   "publish_quota_full": "{{used}}/{{limit}} builds utilisés : plus aucune place pour un nouveau build.",
-  "publish_quota_copy": "cette copie utilise 1 place"
+  "publish_quota_copy": "cette copie utilise 1 place",
+  "explore_feed": "Équipements à afficher",
+  "explore_feed_all": "Tous les équipements",
+  "explore_feed_following": "Mes abonnements",
+  "explore_following_results": "Des joueurs que vous suivez",
+  "explore_following_signin_title": "Connectez-vous pour voir vos abonnements",
+  "explore_following_signin_body": "Suivez des joueurs depuis leur profil : leurs nouveaux équipements publics apparaîtront ici.",
+  "explore_following_signin": "Se connecter",
+  "explore_following_none_title": "Vous ne suivez encore personne",
+  "explore_following_none_body": "Ouvrez le profil d’un joueur et appuyez sur Suivre. Ses nouveaux équipements publics apparaîtront ici, les plus récents en premier.",
+  "explore_following_empty_title": "Aucun équipement des joueurs que vous suivez pour le moment",
+  "explore_following_empty_body": "Les joueurs que vous suivez n’ont pas encore publié d’équipement public. Les prochains apparaîtront ici.",
+  "explore_following_find": "Trouver des joueurs à suivre"
 }
