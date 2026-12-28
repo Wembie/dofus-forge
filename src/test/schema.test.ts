@@ -294,4 +294,16 @@ describe('security audit guards (0.3.135)', () => {
     expect(schema).toMatch(/revoke all on function public\.purge_visitor_identifiers\(\) from public, anon, authenticated;/)
     expect(migrations).toContain('20261109000000_privacy_retention_purge.sql')
   })
+
+  it('a profile can pin only its own public or unlisted build, and loses the pin when that changes', () => {
+    const migration = readFileSync(join(ROOT, 'supabase', 'migrations', '20261228010000_pinned_build.sql'), 'utf8').replace(/\r\n/g, '\n')
+    const body = migration.replace(/^begin;\n|\ncommit;\n?$/gm, '').trim()
+    expect(schema).toContain(body.slice(body.indexOf('do $$')))
+    expect(migration).toMatch(/b\.user_id = NEW\.id\s+and b\.visibility in \('public', 'unlisted'\)\s+and not b\.moderation_hidden/)
+    expect(migration).toContain('before insert or update of pinned_build_id on public.profiles')
+    expect(migration).toContain('after update of visibility, moderation_hidden on public.builds')
+    expect(migration).toContain('on delete set null')
+    expect(migration).toContain('revoke all on function public.check_pinned_build() from public, anon, authenticated;')
+    expect(migration).toContain('revoke all on function public.clear_unpinnable_build() from public, anon, authenticated;')
+  })
 })
