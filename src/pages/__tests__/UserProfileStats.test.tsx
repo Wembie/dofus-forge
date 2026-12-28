@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
   fetchProfileSummary: vi.fn(),
   fetchPublicBuilds: vi.fn(),
   fetchUserCollections: vi.fn(),
+  fetchPinnedBuild: vi.fn(),
 }))
 const quota = vi.hoisted(() => ({ fetchMyBuildBreakdown: vi.fn() }))
 vi.mock('@/features/builds/api.ts', async original => ({ ...await original<typeof import('@/features/builds/api.ts')>(), ...api }))
@@ -133,5 +134,37 @@ describe('profile stats', () => {
     await metrics()
     await waitFor(() => expect(quota.fetchMyBuildBreakdown).toHaveBeenCalled())
     expect(screen.queryByText('profile_owner_title')).toBeNull()
+  })
+})
+
+describe('pinned build', () => {
+  const pinnedCard = { id: 'b9', name: 'Stream Cra', class_slug: 'cra', visibility: 'unlisted' }
+
+  it('shows the pinned build above the tabs for every visitor', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    api.fetchProfileByUsername.mockResolvedValue({ data: { ...profile, pinned_build_id: 'b9' }, error: null })
+    api.fetchPinnedBuild.mockResolvedValue(pinnedCard)
+    renderProfile()
+    const section = await screen.findByRole('region', { name: 'profile_pinned_title' })
+    expect(within(section).getByText('Stream Cra')).toBeTruthy()
+    expect(api.fetchPinnedBuild).toHaveBeenCalledWith('b9', 'owner')
+    expect(section.compareDocumentPosition(screen.getByRole('navigation', { name: 'account_public_identity' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows nothing when the pin is no longer visible', async () => {
+    useAuthStore.setState({ session: null, loading: false })
+    api.fetchProfileByUsername.mockResolvedValue({ data: { ...profile, pinned_build_id: 'b9' }, error: null })
+    api.fetchPinnedBuild.mockResolvedValue(null)
+    renderProfile()
+    await waitFor(() => expect(api.fetchPinnedBuild).toHaveBeenCalled())
+    expect(screen.queryByRole('region', { name: 'profile_pinned_title' })).toBeNull()
+    expect(screen.queryByText('profile_pinned_empty_owner')).toBeNull()
+  })
+
+  it('never asks for a pinned build when none is set, and tips the owner', async () => {
+    useAuthStore.setState({ session: { user: { id: 'owner' } } as never, loading: false })
+    renderProfile()
+    expect(await screen.findByText('profile_pinned_empty_owner')).toBeTruthy()
+    expect(api.fetchPinnedBuild).not.toHaveBeenCalled()
   })
 })

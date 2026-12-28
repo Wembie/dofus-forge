@@ -665,6 +665,7 @@ export type PublicProfile = {
   created_at:       string
   followers_count:  number
   following_count:  number
+  pinned_build_id?: string | null
 }
 
 /**
@@ -680,12 +681,33 @@ export const fetchProfileByUsername = guard(async function fetchProfileByUsernam
   const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, display_name, bio, avatar_url, banner_url, created_at, followers_count, following_count')
+    .select('id, username, display_name, bio, avatar_url, banner_url, created_at, followers_count, following_count, pinned_build_id')
     .eq('username', username)
     .maybeSingle()
   if (error || !data) return { data: null, error: error?.message ?? null }
   return { data: data as PublicProfile, error: null }
 }, error => ({ data: null, error }))
+
+/**
+ * The build a profile pins, as a card, while visitors may open it: public or
+ * unlisted (the link header makes an unlisted build readable; pinning it is
+ * how its owner shares it). The owner reading their own profile can also see
+ * a private row through RLS, so the visibility filter keeps them seeing what
+ * visitors see. Null when nothing visible is pinned or the read fails.
+ */
+export const fetchPinnedBuild = guard(async function fetchPinnedBuild(id: string, ownerId: string) {
+  const supabase = await getSupabase()
+  const { data, error } = await withBuildOrigin(LIST_COLUMNS, columns => supabase
+    .from('builds')
+    .select(columns)
+    .eq('id', id)
+    .eq('user_id', ownerId)
+    .in('visibility', ['public', 'unlisted'])
+    .setHeader(BUILD_LINK_HEADER, id)
+    .maybeSingle())
+  if (error || !data) return null
+  return cardRow(data as unknown as CardRow)
+}, () => null)
 
 /**
  * Lightweight aggregate stats for a profile's public builds — count + total

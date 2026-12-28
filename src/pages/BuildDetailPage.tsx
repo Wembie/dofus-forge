@@ -50,6 +50,8 @@ import './build-detail.css'
 import { useToastStore } from '@/store/toastStore.ts'
 
 const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
+// Owners only, so visitors never download it.
+const PinnedBuildControls = lazy(() => import('@/features/profile/PinnedBuildControls.tsx'))
 const SetDetailModal = lazy(() => import('@/features/equipment/SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
 
 const COMMENT_MAX = 2000
@@ -746,6 +748,12 @@ export function BuildDetailPage() {
               </p>
             )}
           </div>
+
+          {own && (
+            <Suspense fallback={null}>
+              <PinnedBuildControls buildId={build.id} visibility={build.visibility} />
+            </Suspense>
+          )}
 
           <div className="detail-body">
             <div className="detail-column">

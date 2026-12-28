@@ -10,7 +10,7 @@ import {
   fetchBuildById, fetchComments, fetchBuildHistory, fetchNotifications, setBuildFeatured, moderateContent,
   BUILD_LINK_HEADER, fetchVersionSnapshot, recordBuildView, fetchViewerState, fetchProfileSummary, fetchCommunityStats,
   rateBuild, fetchMyRating, fetchRatingSummary,
-  publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks,
+  publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks, fetchPinnedBuild, fetchProfileByUsername,
 } from '../api.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
 
@@ -562,5 +562,34 @@ describe('build language', () => {
       ? { error: { code: '42703', message: 'column builds.language does not exist' } }
       : { data: [{ id: 'b1', e: [] }], count: 1 })
     expect((await fetchPublicBuilds({ sort: 'recent', page: 0 })).error).toBeNull()
+  })
+})
+
+describe('pinned build', () => {
+  it('reads the pin with the public profile', async () => {
+    mock.on('profiles', { data: { id: 'u1', username: 'tinta', pinned_build_id: 'b1' } })
+    await expect(fetchProfileByUsername('tinta')).resolves.toMatchObject({ data: { pinned_build_id: 'b1' } })
+    expect(String(opArgs(mock.callsTo('profiles')[0], 'select')?.[0])).toContain('pinned_build_id')
+  })
+
+  it('reads the card through the link header, only for the owner\'s public or unlisted build', async () => {
+    mock.on('builds', { data: { id: 'b1', class_slug: 'iop', level: 200, gender: 'male', visibility: 'unlisted', e: [1], profiles: null } })
+    const card = await fetchPinnedBuild('b1', 'u1')
+    expect(card).toMatchObject({ id: 'b1', visibility: 'unlisted' })
+    expect(card?.snapshot.e[0]).toBe(1)
+    const call = mock.callsTo('builds')[0]
+    expect(opArgs(call, 'setHeader')).toEqual([BUILD_LINK_HEADER, 'b1'])
+    expect(call.ops).toContainEqual(['eq', ['id', 'b1']])
+    expect(call.ops).toContainEqual(['eq', ['user_id', 'u1']])
+    expect(call.ops).toContainEqual(['in', ['visibility', ['public', 'unlisted']]])
+  })
+
+  it('is null when the build is gone, private or the read fails', async () => {
+    mock.on('builds', { data: null })
+    await expect(fetchPinnedBuild('b1', 'u1')).resolves.toBeNull()
+    mock.on('builds', { error: { message: 'offline' } })
+    await expect(fetchPinnedBuild('b1', 'u1')).resolves.toBeNull()
+    supabaseState.get = () => Promise.reject(new Error('chunk failed'))
+    await expect(fetchPinnedBuild('b1', 'u1')).resolves.toBeNull()
   })
 })

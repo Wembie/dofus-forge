@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { ArrowRight, User, UserPlus, UserCheck, WifiOff } from 'lucide-react'
+import { ArrowRight, Pin, User, UserPlus, UserCheck, WifiOff } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { langPathPrefix } from '@/i18n/langPath.ts'
@@ -24,7 +24,7 @@ import { StreakChip } from '@/features/profile/StreakChip.tsx'
 import { OwnerBuildBreakdown } from '@/features/profile/OwnerBuildBreakdown.tsx'
 import { effectiveAvatarUrl, effectiveBannerUrl } from '@/features/profile/exclusiveRewards.ts'
 import {
-  type ExploreSort, fetchProfileByUsername, fetchPublicBuilds, fetchProfileSummary, fetchUserCollections, type CollectionRow,
+  type ExploreSort, fetchProfileByUsername, fetchPinnedBuild, fetchPublicBuilds, fetchProfileSummary, fetchUserCollections, type CollectionRow,
   followUser, unfollowUser,
   type PublicProfile, type BuildRow,
 } from '@/features/builds/api.ts'
@@ -37,19 +37,20 @@ import { useDateFormatter } from '@/ui/useDateFormatter.ts'
 // Newest first by default: a visitor sees what the player is working on now.
 const PROFILE_BUILD_SORT = 'recent' as const
 const PROFILE_BUILD_SORTS: ExploreSort[] = ['recent', 'likes', 'rating', 'views']
-const NO_PROFILE = { profile: null, summary: null, builds: [] as BuildRow[], total: 0, collections: [] as CollectionRow[] }
+const NO_PROFILE = { profile: null, summary: null, builds: [] as BuildRow[], total: 0, collections: [] as CollectionRow[], pinned: null as BuildRow | null }
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const username = params.username ?? ''
   if (username === SENTINEL_USERNAME) return NO_PROFILE
   const { data: profile } = await fetchProfileByUsername(username)
   if (!profile) return NO_PROFILE
-  const [summary, builds, collections] = await Promise.all([
+  const [summary, builds, collections, pinned] = await Promise.all([
     fetchProfileSummary(profile.id),
     fetchPublicBuilds({ userId: profile.id, sort: PROFILE_BUILD_SORT, page: 0 }),
     fetchUserCollections(profile.id, true, null),
+    profile.pinned_build_id ? fetchPinnedBuild(profile.pinned_build_id, profile.id) : null,
   ])
-  return { profile, summary, builds: builds.data, total: builds.count ?? 0, collections: collections.data }
+  return { profile, summary, builds: builds.data, total: builds.count ?? 0, collections: collections.data, pinned }
 }
 
 // In the browser the page loads its own data, as it always has.
@@ -106,6 +107,7 @@ export function UserProfilePage() {
 
   const [builds, setBuilds]         = useState<BuildRow[]>(seed?.builds ?? [])
   const [collections, setCollections] = useState<CollectionRow[]>(seed?.collections ?? [])
+  const [pinned, setPinned] = useState<BuildRow | null>(seed?.pinned ?? null)
   const [page, setPage]             = useState(0)
   const [total, setTotal]           = useState(seed?.total ?? 0)
   const [buildsLoading, setBuildsLoading] = useState(false)
@@ -130,6 +132,7 @@ export function UserProfilePage() {
       setLoginStreakBest(0)
       setExclusiveAvatarSlug(null)
       setExclusiveBannerSlug(null)
+      setPinned(null)
     }
     fetchProfileByUsername(username).then(({ data, error }) => {
       if (cancelled) return
@@ -143,6 +146,8 @@ export function UserProfilePage() {
       setProfile(data)
       setFollowerCount(data.followers_count)
       setLoading(false)
+      if (data.pinned_build_id) fetchPinnedBuild(data.pinned_build_id, data.id).then(build => { if (!cancelled) setPinned(build) })
+      else setPinned(null)
       fetchProfileSummary(data.id).then(s => {
         if (cancelled) return
         setStats(s.stats)
@@ -340,6 +345,18 @@ export function UserProfilePage() {
             <StreakChip best={loginStreakBest} metric guideHref={`/${prefix}streaks`} />
           </section>
           {isOwnProfile && <OwnerBuildBreakdown userId={profile.id} />}
+
+          {pinned ? (
+            <section className="public-pinned" aria-labelledby="public-pinned-title">
+              <h2 id="public-pinned-title" className="public-pinned-head">
+                <Pin size={14} aria-hidden="true" />
+                {t('profile_pinned_title')}
+              </h2>
+              <div className="build-grid"><BuildCard build={pinned} /></div>
+            </section>
+          ) : isOwnProfile && stats.buildCount > 0 && (
+            <p className="public-pinned-empty">{t('profile_pinned_empty_owner')}</p>
+          )}
 
           <nav className="account-tabs" aria-label={t('account_public_identity')}>
             <button type="button" aria-current={tab === 'builds' ? 'page' : undefined} onClick={() => setTab('builds')}>
