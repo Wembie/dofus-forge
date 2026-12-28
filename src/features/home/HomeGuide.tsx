@@ -26,6 +26,7 @@ export function HomeGuide() {
     ['forge-guide', 'nav_forge_guide'],
     ['damage-guide', 'nav_damage_guide'],
     ['runes', 'nav_runes'],
+    ['almanax', 'almanax_nav'],
     ['how-to-use', 'nav_how_to_use'],
     ['explore', 'explore_open'],
     ['about', 'nav_about'],

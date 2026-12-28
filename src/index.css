@@ -395,3 +395,7 @@ input[type=number] { -moz-appearance: textfield; }
   from { transform: translateY(100%); }
   to   { transform: translateY(0); }
 }
+
+/* Reserved for the lazy Almanax panel (features/almanax), so it appears without moving anything. */
+.almanax-slot { min-height: 130px; }
+@media (max-width: 560px) { .almanax-slot { min-height: 214px; } }

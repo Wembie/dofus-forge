@@ -54,6 +54,22 @@ const OptimizerModal  = lazy(() => import('@/features/optimizer/OptimizerModal.t
 const SetsCatalog     = lazy(() => import('@/features/equipment/SetsCatalog.tsx').then(m => ({ default: m.SetsCatalog })))
 const SharePanel      = lazy(() => import('@/features/share/SharePanel.tsx').then(m => ({ default: m.SharePanel })))
 const PublishModal    = lazy(() => import('@/features/publish/PublishModal.tsx').then(m => ({ default: m.PublishModal })))
+const AlmanaxPanel    = lazy(() => import('@/features/almanax/AlmanaxPanel.tsx'))
+
+/** Today's Almanax under the equipment grid: its chunk and its request wait
+ *  until the browser is idle after the first paint, so the planner loads as before. */
+function AlmanaxSlot() {
+  const [idle, setIdle] = useState(false)
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => setIdle(true), { timeout: 4000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(() => setIdle(true), 1500)
+    return () => window.clearTimeout(id)
+  }, [])
+  return <div className="almanax-slot">{idle && <Suspense fallback={null}><AlmanaxPanel /></Suspense>}</div>
+}
 
 const DESKTOP_QUERY = '(min-width: 1024px)' // Tailwind lg
 
@@ -411,6 +427,7 @@ function BuilderContent() {
               <section aria-label={t('equipment')} className="rounded-frame" style={{ border: '1px solid var(--metal-edge)' }}>
                 <EquipmentGrid />
               </section>
+              <AlmanaxSlot />
             </>
           )}
           {activeTab === 'stats' && (
@@ -431,6 +448,7 @@ function BuilderContent() {
             >
               <EquipmentGrid />
             </section>
+            <AlmanaxSlot />
           </div>
 
           <aside

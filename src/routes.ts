@@ -13,6 +13,7 @@ const PAGES: [path: string, file: string][] = [
   ['damage-guide', 'pages/DamageGuidePage.tsx'],
   ['runes', 'pages/RuneWeightsPage.tsx'],
   ['streaks', 'pages/StreaksGuidePage.tsx'],
+  ['almanax', 'pages/AlmanaxPage.tsx'],
   ['shortcuts', 'pages/ShortcutsPage.tsx'],
   ['privacy', 'pages/PrivacyPolicyPage.tsx'],
   ['terms', 'pages/TermsPage.tsx'],
