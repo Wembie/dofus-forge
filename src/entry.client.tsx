@@ -8,10 +8,12 @@ import { installItemImageFallback } from './data/loaders.ts'
 
 const preloadRecoveryKey = 'vite-preload-recovery'
 
+// A chunk that fails to load (usually a deploy swapping the assets) reloads
+// the page once. Only that case is silenced: a second failure must reject the
+// import, or the module resolves to undefined and the page crashes on it.
 window.addEventListener('vite:preloadError', event => {
-  event.preventDefault()
-
   if (sessionStorage.getItem(preloadRecoveryKey)) return
+  event.preventDefault()
   sessionStorage.setItem(preloadRecoveryKey, '1')
   window.location.reload()
 })
