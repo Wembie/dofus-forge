@@ -1,7 +1,7 @@
 import type { ElementType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
-import { BookOpen, ChevronRight, Compass, Flame, FolderOpen, Gem, Gift, Hammer, Info, Keyboard, Library, Settings, ShieldCheck, Wand2, Zap, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, ChevronRight, Compass, Flame, FolderOpen, Gem, Gift, Hammer, Info, Keyboard, Library, Settings, ShieldCheck, Wand2, Zap, Users } from 'lucide-react'
 import { Modal } from '@/ui'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 
@@ -27,6 +27,7 @@ export function SiteNavSheet({ open, onClose, isAdmin, onSettings }: {
       { to: home, label: t('nav_workshop'), Icon: Hammer, current: pathname.replace(/\/+$/, '') === home.replace(/\/+$/, '') },
       item('my-builds', 'my_builds', FolderOpen),
       item('sets', 'nav_sets', Library),
+      item('almanax', 'almanax_nav', CalendarDays),
     ]],
     ['nav_group_community', [
       item('explore', 'explore_open', Compass),
