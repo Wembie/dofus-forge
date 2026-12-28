@@ -3785,8 +3785,6 @@
   "publish_quota_left_other": "{{used}}/{{limit}} builds usadas · te quedan {{left}}",
   "publish_quota_full": "{{used}}/{{limit}} builds usadas: no te quedan plazas para una build nueva.",
   "publish_quota_copy": "esta copia usa 1 plaza",
-  "fg_log_more_goals": "✦ Pieza mejor · cumple {{met}} de {{total}} objetivos · calidad {{q}}",
-  "fg_history_gain_goal": "+{{value}} desde el último objetivo cumplido",
   "lib_rename": "Renombrar",
   "lib_rename_title": "Renombrar build",
   "lib_duplicate": "Duplicar",

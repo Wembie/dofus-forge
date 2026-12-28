@@ -148,15 +148,14 @@ type Ranked = Pick<BuildResult, 'meetsRequired' | 'requirementsMet' | 'score'>
 export const goalTier = (r: Pick<BuildResult, 'meetsRequired' | 'requirementsMet'>) => (r.meetsRequired ? Infinity : r.requirementsMet)
 
 /**
- * The order results show in: goals first (every minimum met, then the most
- * minimums met), quality only between builds that meet as many. Quality is
- * a shortfall penalty, so ranked by it alone a build missing a minimum by a
- * little outranked one that meets more of them.
+ * The order results show in: a build meeting every minimum first, then
+ * quality (the owner prefers -20 missing a goal by a little over -200
+ * meeting one more), then the most minimums met between equal qualities.
  */
 export function compareResults(a: Ranked, b: Ranked): number {
-  const ta = goalTier(a), tb = goalTier(b)
-  if (ta !== tb) return ta > tb ? -1 : 1
-  return Math.abs(a.score - b.score) <= 1e-9 ? 0 : b.score - a.score
+  if (a.meetsRequired !== b.meetsRequired) return a.meetsRequired ? -1 : 1
+  if (Math.abs(a.score - b.score) > 1e-9) return b.score - a.score
+  return b.requirementsMet - a.requirementsMet
 }
 
 export const ranksAbove = (a: Ranked, b: Ranked | null | undefined) => !b || compareResults(a, b) < 0
@@ -455,8 +454,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString() }), 'gold')
       return null
     }
-    if (next.score < prev.score) addLog(t('fg_log_more_goals', { met: next.requirementsMet, total: next.requirementsTotal, q: Math.round(next.score).toLocaleString() }), 'gold')
-    else addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(), d: Math.round(next.score - prev.score).toLocaleString() }), 'gold')
+    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(), d: Math.round(next.score - prev.score).toLocaleString() }), 'gold')
     let milestone: string | null = null
     for (const r of config.stats.filter(x => x.minimum > 0)) {
       const before = targetValue(prev, r.stat) >= r.minimum
@@ -528,7 +526,6 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
         t: (performance.now() - startRef.current) / 1000,
         score: top.result.score,
         milestone,
-        goals: goalTier(top.result),
       }])
       const last = plateauRef.current.score
       const significant = !Number.isFinite(last)
@@ -743,7 +740,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setBurst(0)
     setTempering(false)
     setLog([])
-    setScoreHistory(keptTop ? [{ t: 0, score: keptTop.score, milestone: null, goals: goalTier(keptTop) }] : [])
+    setScoreHistory(keptTop ? [{ t: 0, score: keptTop.score, milestone: null }] : [])
     addLog(t(repick ? (keptTop ? 'fg_log_repicked' : 'fg_log_repicked_fresh') : seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')

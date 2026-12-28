@@ -42,32 +42,35 @@ describe('useForge helpers', () => {
   const report = (...results: BuildResult[]) => ({ generation: 1, evaluations: 1, bestScore: results[0]?.score ?? 0, results })
   const hats = (ranked: { result: BuildResult }[]) => ranked.map(r => r.result.equipped.hat)
 
-  it('ranks the build meeting more goals above one with more quality', () => {
-    // The owner's report: quality -20 meeting 1 goal sat above -200 meeting 2.
-    expect(hats(mergeResults([report(build(1, -20, 1)), report(build(2, -200, 2))]))).toEqual([2, 1])
-    // Every goal met outranks any count, and quality decides between equals.
-    expect(hats(mergeResults([report(build(1, -5, 3), build(2, 10, 3, true), build(3, 40, 3, true), build(4, -1, 2))]))).toEqual([3, 2, 1, 4])
-    expect(compareResults(build(1, -200, 2), build(2, -20, 1))).toBeLessThan(0)
+  it('ranks by quality, a build meeting every goal first', () => {
+    // The owner prefers quality -20 missing a goal by a little over -200 meeting one more.
+    expect(hats(mergeResults([report(build(1, -20, 1)), report(build(2, -200, 2))]))).toEqual([1, 2])
+    // Every goal met outranks any other build; quality decides between the rest.
+    expect(hats(mergeResults([report(build(1, -5, 3), build(2, 10, 3, true), build(3, 40, 3, true), build(4, -1, 2))]))).toEqual([3, 2, 4, 1])
+    expect(compareResults(build(1, -20, 1), build(2, -200, 2))).toBeLessThan(0)
+    expect(compareResults(build(1, 0, 1, true), build(2, 0, 4))).toBeLessThan(0)
+    // Same quality: the build meeting more goals goes first.
+    expect(compareResults(build(1, -5, 3), build(2, -5, 2))).toBeLessThan(0)
     expect(compareResults(build(1, 5, 2), build(2, 5, 2))).toBe(0)
     expect(goalTier(build(1, 0, 4, true))).toBe(Infinity)
   })
 
-  it('lets the turbo polisher\'s build in but never above one meeting more goals', () => {
+  it('puts the turbo polisher\'s build on top when its quality is higher', () => {
     const search = report(build(1, -900, 9))
-    expect(hats(mergeResults([search, report(build(2, -800, 7))]))).toEqual([1, 2])
-    expect(hats(mergeResults([search, report(build(2, -800, 9))]))).toEqual([2, 1])
+    expect(hats(mergeResults([search, report(build(2, -800, 7))]))).toEqual([2, 1])
+    expect(hats(mergeResults([search, report(build(2, -950, 10))]))).toEqual([1, 2])
     expect(hats(mergeResults([search, report(build(2, 300, 11, true))]))).toEqual([2, 1])
   })
 
   it('keeps the best builds of a run when a later report leaves them out', () => {
     const kept = new Map<string, KeptResult>()
-    keepBest(kept, [report(build(1, -200, 2)), report(build(2, -20, 1))])
+    keepBest(kept, [report(build(1, -20, 1)), report(build(2, -200, 2))])
     // Next round each Worker reports something else: the top stays.
-    const ranked = rankKept(keepBest(kept, [report(build(3, -300, 1)), report(build(2, -10, 1))]))
+    const ranked = rankKept(keepBest(kept, [report(build(3, -300, 1)), report(build(2, -100, 2))]))
     expect(hats(ranked)).toEqual([1, 2, 3])
-    expect(ranked[1].result.score).toBe(-10)
+    expect(ranked[1].result.score).toBe(-100)
     // A worse copy of a kept build does not replace it.
-    expect(rankKept(keepBest(kept, [report(build(1, -900, 2))]))[0].result.score).toBe(-200)
+    expect(rankKept(keepBest(kept, [report(build(1, -900, 1))]))[0].result.score).toBe(-20)
   })
 
   it('keeps at most forty builds of a run', () => {
@@ -78,8 +81,8 @@ describe('useForge helpers', () => {
   })
 
   it('tells which build ranks above, any build above none', () => {
-    expect(ranksAbove(build(1, -200, 2), build(2, -20, 1))).toBe(true)
-    expect(ranksAbove(build(1, -20, 1), build(2, -200, 2))).toBe(false)
+    expect(ranksAbove(build(1, -20, 1), build(2, -200, 2))).toBe(true)
+    expect(ranksAbove(build(1, -200, 2), build(2, -20, 1))).toBe(false)
     expect(ranksAbove(build(1, -20, 1), null)).toBe(true)
   })
 

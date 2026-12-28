@@ -3785,8 +3785,6 @@
   "publish_quota_left_other": "{{used}}/{{limit}} builds used · {{left}} left",
   "publish_quota_full": "{{used}}/{{limit}} builds used: no slots left for a new build.",
   "publish_quota_copy": "this copy uses 1 slot",
-  "fg_log_more_goals": "✦ Better piece · meets {{met}} of {{total}} goals · quality {{q}}",
-  "fg_history_gain_goal": "+{{value}} since the last goal met",
   "lib_rename": "Rename",
   "lib_rename_title": "Rename build",
   "lib_duplicate": "Duplicate",

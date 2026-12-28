@@ -895,7 +895,7 @@ describe('OptimizerModal workers that stop', () => {
   }
   const chartPoints = () => Number(document.querySelector('.fg-history-chart')?.getAttribute('aria-valuemax') ?? -1) + 1
 
-  it('puts the build meeting more goals on top, and keeps it when a report leaves it out', () => {
+  it('keeps the best quality on top, also when a report leaves it out', () => {
     vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
     light({ threads: 2 })
     send(0, { type: 'ready' })
@@ -904,23 +904,26 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('-20')
     expect(chartPoints()).toBe(1)
     act(() => { vi.advanceTimersByTime(300) })
+    // More goals but less quality: the -20 build stays on top.
     reportBuilds(1, piece(22, -200, 2))
     act(() => { vi.advanceTimersByTime(300) })
-    expect(shownScore()).toBe('-200')
-    expect(screen.getByText(/fg_log_more_goals/)).toBeTruthy()
-    expect(chartPoints()).toBe(2)
-    // The Worker that found it reports other builds now: the top does not flicker.
+    expect(shownScore()).toBe('-20')
+    expect(chartPoints()).toBe(1)
     reportBuilds(1, piece(23, -10, 1))
     act(() => { vi.advanceTimersByTime(300) })
-    expect(shownScore()).toBe('-200')
-    // Nor does a build with fewer goals and more quality count as progress on the chart.
+    expect(shownScore()).toBe('-10')
+    expect(chartPoints()).toBe(2)
+    // The Worker that found it reports other builds now: the top does not flicker.
+    reportBuilds(1, piece(25, -300, 2))
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(shownScore()).toBe('-10')
     expect(chartPoints()).toBe(2)
     reportBuilds(0, piece(24, 5, 3))
     act(() => { vi.advanceTimersByTime(300) })
     expect(shownScore()).toBe('5')
     expect(chartPoints()).toBe(3)
     temper(0, 1)
-    expect(shownScores()).toEqual(['5', '-200', '-10', '-20'])
+    expect(shownScores()).toEqual(['5', '-10', '-20', '-200', '-300'])
   })
 
   it('drops the kept builds with a piece vetoed during the search, for good', () => {
