@@ -62,6 +62,19 @@ describe('AlmanaxPage', () => {
     expect(container.querySelector('script[type="application/ld+json"]')).toBeTruthy()
   })
 
+  it('keeps the FAQ below the fold while loading and on an error, so it never moves in view', async () => {
+    const rule = read('src/features/almanax/almanax.css').match(/\.alx-board\[aria-busy='true'\],\s*\.alx-board:has\(> \.alx-unavailable\)\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toMatch(/min-height:\s*100vh/)
+    fetchAlmanax.mockReturnValue(new Promise(() => {}))
+    const loading = renderPage().container
+    expect(loading.querySelector('.alx-board')?.getAttribute('aria-busy')).toBe('true')
+    cleanup()
+    fetchAlmanax.mockRejectedValue(new Error('ALMANAX_UNAVAILABLE'))
+    const failed = renderPage().container
+    await screen.findByRole('alert')
+    expect(failed.querySelector('.alx-board > .alx-unavailable')).toBeTruthy()
+  })
+
   it('shows today prominently, then every day grouped by week', async () => {
     fetchAlmanax.mockResolvedValue(payload())
     const { container } = renderPage()

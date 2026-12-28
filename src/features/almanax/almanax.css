@@ -209,6 +209,14 @@
   gap: 16px;
   margin-bottom: 40px;
 }
+/* Until today shows, the board holds the screen: otherwise the FAQ shows
+   right under the skeleton and the cards and 30 days push it down in view
+   (or, on an error, the shorter board pulls it up). */
+.alx-board[aria-busy='true'],
+.alx-board:has(> .alx-unavailable) {
+  min-height: 100vh;
+  min-height: 100svh;
+}
 .alx-stale {
   grid-column: 1 / -1;
   margin: 0;
