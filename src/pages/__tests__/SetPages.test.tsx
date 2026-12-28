@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
+import { createElement } from 'react'
 import { MemoryRouter } from 'react-router'
 import { renderToString } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
@@ -13,6 +15,20 @@ vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
 vi.mock('@/data/setPages.server.ts', () => ({ loadSetPage: vi.fn(), loadSetsIndex: vi.fn() }))
 
 const loaderData = vi.hoisted(() => ({ current: null as unknown }))
+// Cards that never finish hydrating: their slices stay waiting, like the
+// slices a phone has not reached yet when the player starts typing.
+const stalled = vi.hoisted(() => ({ hydrating: false, renders: 0 }))
+vi.mock('@/features/set-guide/SetGuideUI.tsx', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/features/set-guide/SetGuideUI.tsx')>()
+  return {
+    ...actual,
+    SetCard: (props: Parameters<typeof actual.SetCard>[0]) => {
+      if (stalled.hydrating) throw new Promise(() => {})
+      stalled.renders++
+      return createElement(actual.SetCard, props)
+    },
+  }
+})
 vi.mock('react-router', async importOriginal => ({
   ...await importOriginal<typeof import('react-router')>(),
   useLoaderData: () => loaderData.current,
@@ -115,6 +131,22 @@ describe('SetsPage on a phone', () => {
     expect(container.querySelectorAll('.sp-card')).toHaveLength(60)
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Set 5' } })
     expect([...container.querySelectorAll('.sp-card h3')].map(h => h.textContent)).toEqual(['Set 5', ...Array.from({ length: 10 }, (_, i) => `Set ${50 + i}`)])
+  })
+
+  it('a search typed while slices are still hydrating renders only its results, never the waiting slices', async () => {
+    loaderData.current = { sets: many }
+    const container = document.body.appendChild(document.createElement('div'))
+    container.innerHTML = renderToString(<MemoryRouter><SetsPage /></MemoryRouter>)
+    stalled.hydrating = true
+    const root = await act(async () => hydrateRoot(container, <MemoryRouter><SetsPage /></MemoryRouter>))
+    stalled.hydrating = false
+    stalled.renders = 0
+    await act(async () => { fireEvent.change(container.querySelector('input[type="search"]')!, { target: { value: 'Set 5' } }) })
+    expect([...container.querySelectorAll('.sp-card h3')].map(h => h.textContent)).toEqual(['Set 5', ...Array.from({ length: 10 }, (_, i) => `Set ${50 + i}`)])
+    // Hydrating the waiting slices first would render all 60 cards.
+    expect(stalled.renders).toBe(11)
+    act(() => root.unmount())
+    container.remove()
   })
 
   it('a card renders the same chips and stat lines as the standalone components', () => {

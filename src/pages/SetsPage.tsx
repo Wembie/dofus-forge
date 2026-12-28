@@ -27,6 +27,9 @@ const noSubscription = () => () => {}
 // list slice by slice in the background instead of 500+ cards in one long
 // task. Memoized so the re-render right after hydration (URL filters) never
 // reaches a slice still waiting: React would hydrate them all at once then.
+// A filtered list mounts a new grid (see `filtered` below): React drops the
+// slices still waiting instead of hydrating them first, which held a search
+// typed during hydration back for seconds on a phone.
 const SetGrid = memo(function SetGrid({ sets }: { sets: readonly SetLink[] }) {
   const slices = []
   for (let i = 0; i < sets.length; i += 24) {
@@ -91,6 +94,7 @@ export function SetsPage() {
   }, [sets, deferredQuery, element, bracket])
 
   const shown = groups.reduce((n, g) => n + g.sets.length, 0)
+  const filtered = !!(deferredQuery.trim() || element || bracket)
   const active = !!(query || element || bracket)
   const bracketLabel = (min: number, max: number) => (min === max ? t('sets_bracket_single', { level: min }) : t('sets_bracket_range', { min, max }))
   function clear() {
@@ -159,7 +163,7 @@ export function SetsPage() {
                   <h2 id={`${id}-b${g.min}`}>{bracketLabel(g.min, g.max)}</h2>
                   <span>{t('sets_shown', { count: g.sets.length })}</span>
                 </div>
-                <SetGrid sets={g.sets} />
+                <SetGrid key={filtered ? 'filtered' : 'all'} sets={g.sets} />
               </section>
             ))
           )}
