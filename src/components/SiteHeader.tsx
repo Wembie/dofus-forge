@@ -10,8 +10,12 @@ import { SiteNavSheet } from '@/components/SiteNavSheet.tsx'
 import { toggleSound } from '@/lib/sound.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 
-// Loaded on first open, then kept mounted so closing still animates.
-const SettingsModal = lazy(() => import('@/components/SettingsModal.tsx').then(m => ({ default: m.SettingsModal })))
+// Loaded on first open, then kept mounted so closing still animates. The
+// chunk is fetched early when the pointer or focus reaches the button (or the
+// menu opens), so the first open no longer waits for the download.
+const loadSettings = () => import('@/components/SettingsModal.tsx')
+const SettingsModal = lazy(() => loadSettings().then(m => ({ default: m.SettingsModal })))
+const preloadSettings = () => { void loadSettings().catch(() => {}) }
 // Header extras: if one of their chunks cannot load, that button is left out
 // instead of taking the whole page down with it.
 const Nothing = () => null
@@ -40,15 +44,17 @@ export function SiteHeader({ brand, commands, workshop = false }: {
   if (showSettings && !settingsLoaded) setSettingsLoaded(true)
   const [showNav, setShowNav] = useState(false)
 
-  // The last field marks links that move to the menu on mid-size screens.
-  const links: [string, string, typeof Compass, boolean?][] = [
+  // The last field marks links that move to the menu on mid-size screens:
+  // 'extra' at 1180px and below, 'late' (Sets) at 940px and below.
+  type Tier = 'extra' | 'late'
+  const links: [string, string, typeof Compass, Tier?][] = [
     ['explore', 'explore_open', Compass],
     ['community', 'nav_community', Users],
     ['my-builds', 'my_builds', FolderOpen],
-    ['sets', 'nav_sets', Library],
-    ['almanax', 'almanax_nav', CalendarDays, true],
-    ['events', 'events_page_title', Gift, true],
-    ...(isAdmin ? [['admin', 'admin_nav', ShieldCheck, true] as [string, string, typeof Compass, boolean]] : []),
+    ['sets', 'nav_sets', Library, 'late'],
+    ['almanax', 'almanax_nav', CalendarDays, 'extra'],
+    ['events', 'events_page_title', Gift, 'extra'],
+    ...(isAdmin ? [['admin', 'admin_nav', ShieldCheck, 'extra'] as [string, string, typeof Compass, Tier]] : []),
   ]
 
   return (
@@ -67,8 +73,8 @@ export function SiteHeader({ brand, commands, workshop = false }: {
           <Hammer size={15} aria-hidden="true" />
           {t('nav_workshop')}
         </Link>
-        {links.map(([segment, label, , extra]) => (
-          <Link key={segment} to={`/${prefix}${segment}`} aria-current={at(segment) ? 'page' : undefined} className={extra ? 'site-nav-extra' : undefined}>
+        {links.map(([segment, label, , tier]) => (
+          <Link key={segment} to={`/${prefix}${segment}`} aria-current={at(segment) ? 'page' : undefined} className={tier ? `site-nav-${tier}` : undefined}>
             {t(label)}
           </Link>
         ))}
@@ -80,12 +86,13 @@ export function SiteHeader({ brand, commands, workshop = false }: {
           aria-label={`${t('palette_open')} (Ctrl K)`} title={`${t('palette_open')} · Ctrl K`}>
           <Search size={18} />
         </button>
-        <button type="button" className="site-icon site-wide" onClick={() => setShowSettings(true)} aria-label={t('settings_title')} title={t('settings_title')}>
+        <button type="button" className="site-icon site-wide" onClick={() => setShowSettings(true)} onPointerEnter={preloadSettings} onFocus={preloadSettings}
+          aria-label={t('settings_title')} title={t('settings_title')}>
           <Settings size={18} />
         </button>
         <Suspense fallback={null}><NotificationBell /></Suspense>
         <Suspense fallback={null}><AuthButton /></Suspense>
-        <button type="button" className="site-icon site-menu" onClick={() => setShowNav(true)} aria-label={t('open_menu')}>
+        <button type="button" className="site-icon site-menu" onClick={() => { preloadSettings(); setShowNav(true) }} aria-label={t('open_menu')}>
           <Menu size={22} />
         </button>
       </div>

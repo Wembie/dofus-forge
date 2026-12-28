@@ -657,6 +657,10 @@
   .site-nav-extra { display: none !important; }
   .site-menu { display: inline-grid; }
 }
+/* Sets follows them below 940px, where it started to overlap the actions. */
+@media (max-width: 940px) {
+  .site-nav-late { display: none !important; }
+}
 @media (max-width: 1000px) {
   .site-footer-top {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -114,7 +114,7 @@ export function PinnedBuildFeature({ build, username, isOwner, onUnpinned }: {
     <section className="pinned-feature" aria-labelledby={titleId}>
       <div className="pinned-feature-side">
         <Link className="pinned-feature-preview" to={href} tabIndex={-1} aria-hidden="true">
-          <BuildEquipmentPreview snapshot={build.snapshot} equipment={equipment} classSlug={build.class_slug} gender={build.gender} />
+          <BuildEquipmentPreview snapshot={build.snapshot} equipment={equipment} classSlug={build.class_slug} gender={build.gender} deferStill />
         </Link>
         <BuildActivity activity={build} />
       </div>
