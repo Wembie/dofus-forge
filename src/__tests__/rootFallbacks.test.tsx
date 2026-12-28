@@ -1,11 +1,20 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import type { Session } from '@supabase/supabase-js'
 import { renderToString } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import '@/test/i18n.ts'
 
-const { HydrateFallback, ErrorBoundary } = await import('../root.tsx')
+const gate = vi.hoisted(() => ({ loaded: 0 }))
+vi.mock('../features/auth/ConsentGate.tsx', () => {
+  gate.loaded++
+  return { ConsentGate: () => <p>consent window</p> }
+})
+
+const { HydrateFallback, ErrorBoundary, ConsentGateWhenDue } = await import('../root.tsx')
+const { useAuthStore } = await import('../store/authStore.ts')
+const { LEGAL_DOCS, legalAcceptance } = await import('../features/auth/legal.ts')
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
@@ -37,5 +46,26 @@ describe('ErrorBoundary', () => {
     expect(report.getAttribute('href')).toBe('https://discord.gg/Rv8q4C8C5j')
     expect(report.getAttribute('rel')).toContain('noopener')
   })
+})
 
+describe('ConsentGateWhenDue', () => {
+  const signIn = (meta: Record<string, unknown>) => useAuthStore.setState({
+    session: { user: { id: 'u1', user_metadata: meta, app_metadata: { provider: 'email' } } } as unknown as Session,
+  })
+  afterEach(() => useAuthStore.setState({ session: null }))
+
+  it('loads nothing for a visitor or an account that has accepted everything', () => {
+    render(<ConsentGateWhenDue />)
+    signIn({ username: 'brasa', ...legalAcceptance(LEGAL_DOCS) })
+    render(<ConsentGateWhenDue />)
+    expect(gate.loaded).toBe(0)
+    expect(screen.queryByText('consent window')).toBeNull()
+  })
+
+  it('loads the consent window for an account with documents to accept', async () => {
+    signIn({ username: 'brasa' })
+    render(<ConsentGateWhenDue />)
+    await waitFor(() => expect(screen.getByText('consent window')).toBeTruthy())
+    expect(gate.loaded).toBe(1)
+  })
 })

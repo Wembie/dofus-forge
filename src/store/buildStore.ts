@@ -9,6 +9,7 @@ import { runeEffectsForSlots, withoutExotic, exoticKey, forgeSlotRunes } from '@
 import { sanitizeLegendaryShape, sanitizeSnapshot } from '@/engine/snapshot.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
+import { useDataStore } from './dataStore.ts'
 import { isDracoruneForbidden, transformDracorune, validDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
 
 export type RuneMap = Record<string, number>
@@ -74,7 +75,7 @@ export interface BuildState {
 
   stats: StatBlock | null
 
-  // data refs — injected by dataStore after load
+  // data refs — taken from dataStore as each load lands (end of this file)
   _equipment: AppItem[]
   _sets:      AppSet[]
 
@@ -596,4 +597,17 @@ useBuildStore.subscribe((state, previous) => {
   const { applied } = useDracorunes.getState()
   const matching = matchingDracorunes(applied, state.equipped, state._equipment)
   if (matching !== applied) useDracorunes.setState({ applied: matching })
+})
+
+// The catalog the data store loads. The store does not import this one, so
+// pages that never open the planner (every page loads the data store for the
+// class names) skip the planner and its stats engine; a catalog loaded before
+// this module is taken on creation.
+function takeCatalog(equipment: AppItem[] | null, sets: AppSet[] | null) {
+  if (equipment) useBuildStore.getState().setEquipment(equipment)
+  if (sets) useBuildStore.getState().setSetsData(sets)
+}
+takeCatalog(useDataStore.getState().equipment, useDataStore.getState().sets)
+useDataStore.subscribe((state, previous) => {
+  takeCatalog(state.equipment !== previous.equipment ? state.equipment : null, state.sets !== previous.sets ? state.sets : null)
 })
