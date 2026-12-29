@@ -13,15 +13,20 @@ export async function fetchWithTimeout(url: string, ms = DATA_TIMEOUT_MS): Promi
   try {
     const res = await fetch(url, { signal: controller.signal })
     const reader = res.body?.getReader()
-    const chunks: BlobPart[] = []
+    const chunks: Uint8Array[] = []
+    let size = 0
     while (reader) {
       clearTimeout(timer)
       timer = setTimeout(() => controller.abort(), ms)
       const { done, value } = await reader.read()
       if (done) break
       chunks.push(value)
+      size += value.length
     }
-    return new Response(new Blob(chunks), { status: res.status, statusText: res.statusText, headers: res.headers })
+    const body = new Uint8Array(size)
+    let at = 0
+    for (const chunk of chunks) { body.set(chunk, at); at += chunk.length }
+    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers })
   } finally {
     clearTimeout(timer)
   }
