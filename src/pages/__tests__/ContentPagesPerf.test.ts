@@ -44,7 +44,7 @@ describe('prerendered content pages: loading budget', () => {
 
   it('skips layout of off-screen reading sections but keeps anchor offsets', () => {
     const css = read('src/features/reading/reading.css')
-    expect(css).toMatch(/\.rd-section:not\(:first-child\) \{\s*content-visibility: auto;\s*contain-intrinsic-size: auto 800px;/)
+    expect(css).toMatch(/\.rd-study:not\(\.rd-class\) \.rd-section:not\(:first-child\) \{\s*content-visibility: auto;\s*contain-intrinsic-size: auto 800px;/)
     expect(css).toMatch(/\.rd-section \{\s*scroll-margin-top: 80px;/)
   })
 })

@@ -69,11 +69,11 @@ const CLIENT = 'dist/client'
 // every page. Measured 205.2 / 176.0 / 150.6 / 162.7 / 156.0 / 169.6 kB.
 const BUDGETS = {
   '/':                 { js: 207, css: 16 },
-  '/explore':          { js: 178, css: 17 },
-  '/about':            { js: 152, css: 16 },
-  '/classes/iop':      { js: 164, css: 19 },
-  '/sets':             { js: 158, css: 16 },
-  '/sets/gobball-set': { js: 171, css: 16 },
+  '/explore':          { js: 176, css: 17 },
+  '/about':            { js: 148, css: 16 },
+  '/classes/iop':      { js: 160, css: 20 },
+  '/sets':             { js: 156, css: 16 },
+  '/sets/gobball-set': { js: 157, css: 16 },
 }
 
 const sizeCache = new Map()

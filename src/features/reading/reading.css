@@ -203,8 +203,11 @@
   border-bottom: 1px solid var(--subtle);
 }
 /* Long guides: skip layout/paint of off-screen sections. `auto` remembers the
-   real height once rendered, and TOC/hash jumps still land (scroll-margin kept). */
-.rd-section:not(:first-child) {
+   real height once rendered, and TOC/hash jumps still land (scroll-margin kept).
+   Not on class guides: their sections' estimated and real heights differ so
+   much that the footer shifts under the sticky header while it is scanned
+   (axe target-size failed on the footer links). */
+.rd-study:not(.rd-class) .rd-section:not(:first-child) {
   content-visibility: auto;
   contain-intrinsic-size: auto 800px;
   /* content-visibility implies paint containment; leave room for focus rings. */
