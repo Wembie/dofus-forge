@@ -18,7 +18,7 @@ describe('timeoutFetch', () => {
   })
 
   it('leaves auth, storage and calls with their own signal alone', async () => {
-    const ok = vi.fn(async () => new Response('{}'))
+    const ok = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}'))
     await timeoutFetch('https://x.supabase.co/auth/v1/token', undefined, ok as typeof fetch)
     await timeoutFetch('https://x.supabase.co/storage/v1/object/avatars/a.png', { method: 'POST' }, ok as typeof fetch)
     const own = new AbortController()

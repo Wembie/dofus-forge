@@ -1,4 +1,4 @@
-import { lazy, type ComponentType } from 'react'
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
 /**
  * React.lazy that never takes the page down. A chunk that cannot load (a
@@ -7,15 +7,18 @@ import { lazy, type ComponentType } from 'react'
  * as undefined (entry.client's preloadError handler cancels the error while
  * it reloads the page).
  */
-export function safeLazy<M, P extends object>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any component: the fallback takes whatever props it is given
+type AnyComponent = ComponentType<any>
+
+export function safeLazy<M, C extends AnyComponent>(
   load: () => Promise<M>,
-  pick: (module: M) => ComponentType<P> | undefined,
-  fallback: ComponentType<P>,
-) {
+  pick: (module: M) => C | undefined,
+  fallback: AnyComponent,
+): LazyExoticComponent<C> {
   return lazy(() =>
     load()
-      .then(module => ({ default: (module ? pick(module) : undefined) ?? fallback }))
-      .catch(() => ({ default: fallback })),
+      .then(module => ({ default: ((module ? pick(module) : undefined) ?? fallback) as C }))
+      .catch(() => ({ default: fallback as C })),
   )
 }
 
