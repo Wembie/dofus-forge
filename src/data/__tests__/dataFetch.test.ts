@@ -18,6 +18,38 @@ describe('game data fetches', () => {
     expect(await caught).toBeInstanceOf(Error)
   })
 
+  /** A response whose body arrives in pieces, `every` ms apart; `stallAfter` pieces in, it stops. */
+  const slowFetch = (parts: string[], every: number, stallAfter = Infinity) => vi.fn(async (_url: string, init?: RequestInit) => {
+    let sent = 0
+    return new Response(new ReadableStream({
+      start(controller) { init?.signal?.addEventListener('abort', () => controller.error(new DOMException('aborted', 'AbortError'))) },
+      async pull(controller) {
+        if (sent === stallAfter) return new Promise<void>(() => {})
+        await new Promise(r => setTimeout(r, every))
+        if (sent < parts.length) controller.enqueue(new TextEncoder().encode(parts[sent++]))
+        else controller.close()
+      },
+    }))
+  })
+
+  it('lets a slow download finish as long as data keeps arriving', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', slowFetch(['[{"id"', ':1}', ',{"id":2}]'], 20_000))
+    const { loadIndex } = await import('../loaders.ts')
+    const pending = loadIndex('en', 'v1')
+    await vi.advanceTimersByTimeAsync(90_000)
+    expect(await pending).toEqual([{ id: 1 }, { id: 2 }])
+  })
+
+  it('gives up on a download that stops half-way', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', slowFetch(['[{"id"', ':1}]'], 1_000, 1))
+    const { loadIndex, DATA_TIMEOUT_MS } = await import('../loaders.ts')
+    const caught = loadIndex('en', 'v1').catch(e => e)
+    await vi.advanceTimersByTimeAsync(DATA_TIMEOUT_MS + 2_000)
+    expect(await caught).toMatchObject({ name: 'AbortError' })
+  })
+
   it('keeps English and the current language, drops other languages and old versions', async () => {
     const urls: string[] = []
     vi.stubGlobal('fetch', vi.fn(async (url: string) => { urls.push(url); return json([]) }))

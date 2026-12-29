@@ -2,18 +2,26 @@ const BASE = import.meta.env.BASE_URL  // '/dofus-forge/'
 
 const cache = new Map<string, unknown>()
 
-/** A stalled download (a phone losing signal mid-way through 5 MB) must end as
- * an error the page can retry, not as a load that never finishes. */
+/** How long a download may go without receiving anything. One that stalls (a
+ * phone losing signal mid-way through 5 MB) must end as an error the page can
+ * retry; one that is only slow keeps going however long it takes. */
 export const DATA_TIMEOUT_MS = 30_000
 
 export async function fetchWithTimeout(url: string, ms = DATA_TIMEOUT_MS): Promise<Response> {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), ms)
+  let timer = setTimeout(() => controller.abort(), ms)
   try {
     const res = await fetch(url, { signal: controller.signal })
-    // The body still streams after the headers: keep the deadline over it.
-    const body = await res.arrayBuffer()
-    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers })
+    const reader = res.body?.getReader()
+    const chunks: BlobPart[] = []
+    while (reader) {
+      clearTimeout(timer)
+      timer = setTimeout(() => controller.abort(), ms)
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+    }
+    return new Response(new Blob(chunks), { status: res.status, statusText: res.statusText, headers: res.headers })
   } finally {
     clearTimeout(timer)
   }
