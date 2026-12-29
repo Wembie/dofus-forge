@@ -12,7 +12,7 @@ vi.mock('../features/auth/ConsentGate.tsx', () => {
   return { ConsentGate: () => <p>consent window</p> }
 })
 
-const { HydrateFallback, ErrorBoundary, ConsentGateWhenDue } = await import('../root.tsx')
+const { HydrateFallback, ErrorBoundary, ConsentGateWhenDue, BOOT_SCRIPT } = await import('../root.tsx')
 const { useAuthStore } = await import('../store/authStore.ts')
 const { LEGAL_DOCS, legalAcceptance } = await import('../features/auth/legal.ts')
 
@@ -69,3 +69,25 @@ describe('ConsentGateWhenDue', () => {
     expect(gate.loaded).toBe(1)
   })
 })
+
+describe('boot script: an asset that fails again after its reload', () => {
+  afterEach(() => { sessionStorage.clear(); document.getElementById('df-stuck')?.remove() })
+
+  it('says the page could not finish loading and offers a reload, in the page language', () => {
+    document.documentElement.lang = 'es'
+    sessionStorage.setItem('df-stale-asset-reload', String(Date.now()))
+    new Function(BOOT_SCRIPT)()
+    const script = document.createElement('script')
+    script.src = '/assets/entry.client-zz.js'
+    document.head.appendChild(script)
+    script.dispatchEvent(new Event('error'))
+    const box = document.getElementById('df-stuck')!
+    expect(box.getAttribute('role')).toBe('alert')
+    expect(box.textContent).toContain('La página no terminó de cargar.')
+    expect(box.querySelector('button')!.textContent).toBe('Recargar')
+    script.dispatchEvent(new Event('error'))
+    expect(document.querySelectorAll('#df-stuck')).toHaveLength(1)
+    document.documentElement.lang = 'en'
+  })
+})
+

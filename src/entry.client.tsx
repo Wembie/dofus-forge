@@ -5,22 +5,19 @@ import { initI18n } from './i18n/index.ts'
 import { langFromPath } from './i18n/langPath.ts'
 import { initTheme } from './ui/ThemeToggle.tsx'
 import { installItemImageFallback } from './data/loaders.ts'
-
-const preloadRecoveryKey = 'vite-preload-recovery'
+import { shouldRecoverChunk } from './ui/chunkRecovery.ts'
 
 // A chunk that fails to load (usually a deploy swapping the assets) reloads
-// the page once. Only that case is silenced: a second failure must reject the
-// import, or the module resolves to undefined and the page crashes on it.
+// the page, at most once every few minutes and never while offline (a reload
+// then lands on the browser's offline page). Only a reload silences the
+// error: otherwise the import rejects and safeLazy shows its fallback.
 window.addEventListener('vite:preloadError', event => {
-  if (sessionStorage.getItem(preloadRecoveryKey)) return
+  let storage: Storage
+  try { storage = sessionStorage } catch { return }
+  if (!shouldRecoverChunk(navigator.onLine, storage)) return
   event.preventDefault()
-  sessionStorage.setItem(preloadRecoveryKey, '1')
   window.location.reload()
 })
-
-window.addEventListener('load', () => {
-  window.setTimeout(() => sessionStorage.removeItem(preloadRecoveryKey), 30_000)
-}, { once: true })
 
 initTheme()
 installItemImageFallback()

@@ -1,5 +1,5 @@
 import { VISUAL_REVISION } from '../data/visual.ts'
-import { lazy, Suspense, useEffect, useState, useCallback, useId, useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, useEffect, useState, useCallback, useId, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { ArrowLeft, ArrowUpRight, Award, BarChart2, Bookmark, Compass, Eye, Flag, FolderPlus, GitFork, Heart, History, MessageSquare, RotateCcw, Share2, Star, Trash2, UploadCloud, WifiOff } from 'lucide-react'
@@ -49,12 +49,15 @@ import { SENTINEL_BUILD_ID } from '@/data/prerenderSentinels.ts'
 import { equippedCatalog } from '@/data/buildCatalog.server.ts'
 import './build-detail.css'
 import { useToastStore } from '@/store/toastStore.ts'
+import { safeLazy } from '@/ui/safeLazy.ts'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 
-const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
+const CollectionPicker = safeLazy(() => import('@/features/collections/Collections.tsx'), m => m.CollectionPicker, ChunkError)
 // Owners only, so visitors never download it.
-const PinnedBuildControls = lazy(() => import('@/features/profile/PinnedBuildControls.tsx'))
-const BuildShareOptions = lazy(() => import('@/features/share/BuildShareOptions.tsx').then(m => ({ default: m.BuildShareOptions })))
-const SetDetailModal = lazy(() => import('@/features/equipment/SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
+const PinnedBuildControls = safeLazy(() => import('@/features/profile/PinnedBuildControls.tsx'), m => m.default, ChunkError)
+const BuildShareOptions = safeLazy(() => import('@/features/share/BuildShareOptions.tsx'), m => m.BuildShareOptions, ChunkError)
+const SetDetailModal = safeLazy(() => import('@/features/equipment/SetDetailModal.tsx'), m => m.SetDetailModal, ChunkError)
 
 const COMMENT_MAX = 2000
 
@@ -162,7 +165,7 @@ function ActiveSets({ active, items, worn }: { active: { set: AppSet; count: num
           </article>
         )
       })}
-      {open && <Suspense fallback={null}><SetDetailModal set={open} onClose={() => setOpen(null)} /></Suspense>}
+      {open && <Suspense fallback={<WindowLoading />}><SetDetailModal set={open} onClose={() => setOpen(null)} /></Suspense>}
     </section>
   )
 }
@@ -970,7 +973,7 @@ export function BuildDetailPage() {
 
         {session && (
           <>
-            {collectOpen && <Suspense fallback={null}><CollectionPicker open onClose={() => setCollectOpen(false)} userId={session.user.id} buildId={build.id} /></Suspense>}
+            {collectOpen && <Suspense fallback={<WindowLoading />}><CollectionPicker open onClose={() => setCollectOpen(false)} userId={session.user.id} buildId={build.id} /></Suspense>}
             <ReportModal target={reportTarget} reporterId={session.user.id} onClose={() => setReportTarget(null)} />
           </>
         )}

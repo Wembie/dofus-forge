@@ -3957,5 +3957,8 @@
   "pinned_stats_characteristics": "Characteristics",
   "pinned_stats_resistances": "Resistances",
   "admin_insights_forge_all_time": "Runs since launch",
-  "admin_insights_forge_all_time_finished": "Finished since launch"
+  "admin_insights_forge_all_time_finished": "Finished since launch",
+  "chunk_error_title": "This part couldn't load",
+  "chunk_error_hint": "Check your connection, then reload the page.",
+  "fg_data_missing": "The game data hasn't loaded. Wait a moment, or press Retry where it failed, then light the forge again."
 }

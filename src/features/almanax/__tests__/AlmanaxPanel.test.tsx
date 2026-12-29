@@ -73,8 +73,8 @@ describe('AlmanaxPanel', () => {
 describe('home placement', () => {
   const builder = readFileSync(join(__dirname, '..', '..', '..', 'pages', 'BuilderPage.tsx'), 'utf8')
 
-  it('is a lazy chunk, never a static import of the home page', () => {
-    expect(builder).toContain("lazy(() => import('@/features/almanax/AlmanaxPanel.tsx'))")
+  it('is a lazy chunk, never a static import of the home page, and a chunk that cannot load leaves it out', () => {
+    expect(builder).toContain("safeLazy(() => import('@/features/almanax/AlmanaxPanel.tsx'), m => m.default, Nothing)")
     expect(builder).not.toMatch(/^import .*almanax/m)
   })
 

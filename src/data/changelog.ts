@@ -10,12 +10,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.69', date: '2026-12-28', notes: [
-    "When tempering, the Forger lifts the hot metal from the anvil with tongs, dips it in water and lifts it out as cooled steel. Droplets, a ripple and steam follow the dip. With reduced motion, you see the cooled piece right away.",
+    "Watch the tongs close on the hot metal and dip it into water. The glow recedes from the submerged tip as water and steam rise. One last drop falls from the cooled steel and leaves a small ripple. With reduced motion, you see the finished piece right away.",
     "Settings now opens right away the first time, the header no longer squeezes Sets into the buttons on mid-size screens, and a profile with a pinned build shows up faster: the dressed character is drawn once the rest of the page has loaded.",
     "Portuguese: builds are no longer called \"conjunto\", the word the site uses for sets, so it is always clear which is which.",
     "On phones, the planner no longer opens wider than the screen for a few seconds while the page loads, and the Dofus row fits small 320px screens.",
     "The Forger: pinning or vetoing a piece during a search no longer freezes the page for half a second on phones, and the animated character behind the window rests while The Forger is open.",
     "Every page loads less code at startup (13 to 26 kB less depending on the page), so the site opens a bit faster, especially on phones.",
+    "The site copes better with a bad connection: a part that fails to load shows a Reload notice instead of breaking the page, going offline no longer drops you on the browser's error page, missing translations retry by themselves, pages stop waiting forever on a stuck server, and The Forger tells you why it can't start.",
+    "Explore on phones: the build list no longer jumps up while the page finishes loading.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

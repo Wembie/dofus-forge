@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { timeoutFetch } from './timeoutFetch.ts'
 
 // Lazy singleton: keeps @supabase/supabase-js (~230KB) out of the eager
 // main bundle for visitors who never touch auth/cloud builds. Loaded as
@@ -30,7 +31,7 @@ export function getSupabase(): Promise<SupabaseClient> {
       // no token-refresh timer to hold the build process open.
       client = createClient(url ?? '', anonKey ?? '', typeof window === 'undefined'
         ? { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
-        : undefined)
+        : { global: { fetch: (input, init) => timeoutFetch(input, init) } })
       const listeners = readyListeners
       readyListeners = []
       for (const listener of listeners) listener(client)

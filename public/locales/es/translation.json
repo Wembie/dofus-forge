@@ -3957,5 +3957,8 @@
   "pinned_stats_characteristics": "Características",
   "pinned_stats_resistances": "Resistencias",
   "admin_insights_forge_all_time": "Encargos desde el inicio",
-  "admin_insights_forge_all_time_finished": "Terminados desde el inicio"
+  "admin_insights_forge_all_time_finished": "Terminados desde el inicio",
+  "chunk_error_title": "No se pudo cargar esta parte",
+  "chunk_error_hint": "Revisá tu conexión y recargá la página.",
+  "fg_data_missing": "Los datos del juego no cargaron. Esperá un momento, o tocá Reintentar donde falló, y volvé a encender la forja."
 }

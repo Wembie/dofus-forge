@@ -6,6 +6,8 @@ import type { BackendModule } from 'i18next'
 // tree-shake away. All we actually need is "fetch a static JSON file" —
 // every supported browser has native fetch, so this is ~15 lines instead
 // of two extra dependencies.
+export const LOCALE_TIMEOUT_MS = 6000
+
 export const fetchBackend: BackendModule = {
   type: 'backend',
   init() {},
@@ -18,12 +20,20 @@ export const fetchBackend: BackendModule = {
     // as the raw key string until the cache naturally expires. Bumping
     // VERSION on every change (already this project's convention) changes
     // this URL, forcing a fresh fetch instead of waiting out the cache.
-    fetch(`${base}locales/${language}/${namespace}.json?v=${__APP_VERSION__}`)
+    // A stalled request is cut short and every failure is retried (i18next
+    // waits 350 ms, then twice as long each time, see maxRetries in index.ts):
+    // a missing language file otherwise shows raw keys until a reload, and
+    // the page hydrates only once it has its language.
+    const controller = typeof AbortController === 'undefined' ? null : new AbortController()
+    const timer = controller ? setTimeout(() => controller.abort(), LOCALE_TIMEOUT_MS) : null
+    fetch(`${base}locales/${language}/${namespace}.json?v=${__APP_VERSION__}`, controller ? { signal: controller.signal } : undefined)
       .then(res => {
         if (!res.ok) throw new Error(`Failed to load ${language}/${namespace}: ${res.status}`)
         return res.json()
       })
       .then(data => callback(null, data))
-      .catch((err: Error) => callback(err, null))
+      // true: ask i18next to retry.
+      .catch((err: Error) => callback(err, true))
+      .finally(() => { if (timer) clearTimeout(timer) })
   },
 }

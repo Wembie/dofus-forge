@@ -22,6 +22,8 @@ export function initI18n(lng: string) {
       fallbackLng: 'en',
       supportedLngs: ['en', 'es', 'fr', 'pt'],
       ns: ['translation'],
+      // With fetchBackend's 6 s cut: at most ~26 s before giving up on a file.
+      maxRetries: 3,
       defaultNS: 'translation',
       interpolation: {
         escapeValue: false,  // React escapes by default

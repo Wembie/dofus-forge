@@ -871,6 +871,37 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('50')
   })
 
+  it('gives up on an engine that never starts (a hung .wasm), but not while the catalog reports progress', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 2 })
+    act(() => { vi.advanceTimersByTime(30_000) })
+    send(0, { type: 'progress', done: 1, total: 2 })
+    act(() => { vi.advanceTimersByTime(30_000) })
+    expect(screen.queryByRole('alert')).toBeNull()
+    act(() => { vi.advanceTimersByTime(16_000) })
+    expect(screen.getByRole('alert').textContent).toContain('fg_engine_stopped')
+    expect(screen.getByRole('button', { name: /optimizer_light_forge/ })).toBeTruthy()
+  })
+
+  it('keeps waiting for a search that started, however long it runs', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 1 })
+    send(0, { type: 'ready' })
+    act(() => { vi.advanceTimersByTime(120_000) })
+    expect(screen.queryByText(/fg_engine_stopped/)).toBeNull()
+  })
+
+  it('says why it cannot light when the game data has not loaded', () => {
+    light({ threads: 1 })
+    cleanup()
+    workers.length = 0
+    useDataStore.setState({ equipment: null, sets: null })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    expect(screen.getByRole('alert').textContent).toContain('fg_data_missing')
+    expect(workers).toHaveLength(0)
+  })
+
   it('stops with a message only when no Worker is left and nothing was found', () => {
     light({ threads: 1 })
     send(0, { type: 'error', message: 'wasm-unavailable' })

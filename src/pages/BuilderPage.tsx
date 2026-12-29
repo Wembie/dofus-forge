@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo, Suspense, useState, useSyncExternalStore, lazy } from 'react'
+import { useEffect, useRef, useMemo, Suspense, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useLocation } from 'react-router'
 import { User, BarChart2, Undo2, Redo2, Wand2, Layers, UploadCloud, RefreshCw, Compass, FolderOpen, SunMoon, RotateCcw, Volume2, Settings, Info, BookOpen, ShieldCheck, Keyboard, Library, Sparkles, Share2 } from 'lucide-react'
@@ -28,7 +28,7 @@ import { useHistoryStore } from '@/store/historyStore.ts'
 import { resetBuildWithUndo } from '@/features/workshop/resetBuild.ts'
 import { useHistory } from '@/store/useHistory.ts'
 import { BrandMark, Frame, Modal } from '@/ui'
-import { LoadingStatus } from '@/ui/LoadingStatus.tsx'
+import { LoadingStatus, WindowLoading } from '@/ui/LoadingStatus.tsx'
 import { useCompareStore } from '@/store/compareStore.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
@@ -41,21 +41,23 @@ import { keysBusy, openSlot } from '@/features/equipment/openSlot.ts'
 import type { SlotId } from '@/store/buildStore.ts'
 import { useNoticeOn } from '@/lib/noticeSettings.ts'
 import type { Characteristic } from '@/engine/types.ts'
+import { safeLazy, Nothing } from '@/ui/safeLazy.ts'
+import { ChunkError } from '@/ui/ChunkError.tsx'
 
 // Lazy: none of these are needed for the initial paint (spells/compare
 // only render after a class is picked / compare mode is toggled; the
 // modals only mount on click) — keeps them out of the eager bundle.
-const SpellsPanel     = lazy(() => import('@/features/spells/SpellsPanel.tsx').then(m => ({ default: m.SpellsPanel })))
-const PvpArena        = lazy(() => import('@/features/pvp/PvpArena.tsx').then(m => ({ default: m.PvpArena })))
-const ComparePanel    = lazy(() => import('@/features/compare/ComparePanel.tsx').then(m => ({ default: m.ComparePanel })))
+const SpellsPanel     = safeLazy(() => import('@/features/spells/SpellsPanel.tsx'), m => m.SpellsPanel, ChunkError)
+const PvpArena        = safeLazy(() => import('@/features/pvp/PvpArena.tsx'), m => m.PvpArena, ChunkError)
+const ComparePanel    = safeLazy(() => import('@/features/compare/ComparePanel.tsx'), m => m.ComparePanel, ChunkError)
 /** Opens What's New at one version, e.g. /?changelog=0.4.66 (the Discord release post). */
 const CHANGELOG_PARAM = 'changelog'
-const ChangelogModal  = lazy(() => import('@/features/changelog/ChangelogModal.tsx').then(m => ({ default: m.ChangelogModal })))
-const OptimizerModal  = lazy(() => import('@/features/optimizer/OptimizerModal.tsx').then(m => ({ default: m.OptimizerModal })))
-const SetsCatalog     = lazy(() => import('@/features/equipment/SetsCatalog.tsx').then(m => ({ default: m.SetsCatalog })))
-const SharePanel      = lazy(() => import('@/features/share/SharePanel.tsx').then(m => ({ default: m.SharePanel })))
-const PublishModal    = lazy(() => import('@/features/publish/PublishModal.tsx').then(m => ({ default: m.PublishModal })))
-const AlmanaxPanel    = lazy(() => import('@/features/almanax/AlmanaxPanel.tsx'))
+const ChangelogModal  = safeLazy(() => import('@/features/changelog/ChangelogModal.tsx'), m => m.ChangelogModal, ChunkError)
+const OptimizerModal  = safeLazy(() => import('@/features/optimizer/OptimizerModal.tsx'), m => m.OptimizerModal, ChunkError)
+const SetsCatalog     = safeLazy(() => import('@/features/equipment/SetsCatalog.tsx'), m => m.SetsCatalog, ChunkError)
+const SharePanel      = safeLazy(() => import('@/features/share/SharePanel.tsx'), m => m.SharePanel, ChunkError)
+const PublishModal    = safeLazy(() => import('@/features/publish/PublishModal.tsx'), m => m.PublishModal, ChunkError)
+const AlmanaxPanel    = safeLazy(() => import('@/features/almanax/AlmanaxPanel.tsx'), m => m.default, Nothing)
 
 /** Today's Almanax under the equipment grid: its chunk and its request wait
  *  until the browser is idle after the first paint, so the planner loads as before. */
@@ -395,28 +397,28 @@ function BuilderContent() {
 
       {/* Changelog modal */}
       {showChangelog && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<WindowLoading />}>
           <ChangelogModal focusVersion={changelogFocus} onClose={() => { setShowChangelog(false); setChangelogFocus(undefined) }} />
         </Suspense>
       )}
 
       {/* Optimizer modal — La Forjadora */}
       {showOptimizer && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<WindowLoading />}>
           <OptimizerModal open={showOptimizer} orderCode={sharedOrder} onClose={() => { setShowOptimizer(false); setSharedOrder(null) }} />
         </Suspense>
       )}
 
       {/* Sets catalog */}
       {showSetsCatalog && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<WindowLoading />}>
           <SetsCatalog onClose={() => setShowSetsCatalog(false)} />
         </Suspense>
       )}
 
       {/* Publish build */}
       {showPublish && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<WindowLoading />}>
           <PublishModal open={showPublish} onClose={() => setShowPublish(false)} />
         </Suspense>
       )}

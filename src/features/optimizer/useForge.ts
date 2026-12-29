@@ -64,6 +64,10 @@ const ISLANDS_PER_WORKER = 24
 // A pin or veto on the anvil while the search runs relights it this long
 // after the last click, so several picks in a row cost one restart.
 const REPICK_MS = 600
+// No word from any Worker for this long while the engine starts (a .wasm
+// download that hangs, a thread that never answers): the forge stops with an
+// error instead of "Starting the engine" forever. Catalog progress counts.
+export const ENGINE_START_STALL_MS = 45_000
 const MIN_TOTAL_ISLANDS = 96
 export const HW = Math.max(1, globalThis.navigator?.hardwareConcurrency || 4)
 // Turbo: one more Worker polishes copies of the best builds while the
@@ -297,6 +301,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // from the last lightForge() catalog expansion, consumed by loadBuild().
   const dracoVariantsRef = useRef<DracoVariants>(new Map())
   const preparedRef = useRef<PreparedCatalog | null>(null)
+  // Last message from any Worker of this forge (the start-up watchdog).
+  const signalRef = useRef(0)
   // Debounced: every keystroke in a minimum / ley / cap field is a config
   // change. The unmount flush keeps the last edit when the modal closes
   // inside the debounce window.
@@ -320,6 +326,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const id = setInterval(() => {
       const secs = (performance.now() - startRef.current) / 1000
       setElapsed(Math.floor(secs))
+      if (!searchingRef.current && !finishingRef.current && performance.now() - signalRef.current > ENGINE_START_STALL_MS) {
+        setError(t('fg_engine_stopped'))
+        terminateWorkers()
+        setPhase('order')
+        return
+      }
       // The limit counts search time only, not the Workers' setup.
       if (searchingRef.current && secs >= presetRef.current.capSec) finishForging()
     }, 1000)
@@ -661,7 +673,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   function lightForge(seedBuilds: Equipped[] = [], repick = false) {
     if (!selectedClass) { setError(t('optimizer_no_class')); return }
-    if (!equipment || !sets) return
+    if (!equipment || !sets) { setError(t('fg_data_missing')); return }
     if (config.damage.on && !damageChosen.length) { setError(t(classSpells ? 'fg_damage_no_spells' : 'fg_damage_loading')); return }
     if (!config.damage.on && !config.stats.some(isActive)) { setError(t('optimizer_no_stats')); return }
     if (ALL_SLOTS.every(s => config.lockedSlots.has(s))) { setError(t('optimizer_no_slots')); return }
@@ -712,6 +724,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     generationRef.current = 0
     finishingRef.current = false
     startRef.current = performance.now()
+    signalRef.current = startRef.current
     // Usage stats only (shown on Explore); never blocks the forge.
     runRef.current = startForgeRun({
       intensity:     statsIntensity(config),
@@ -755,6 +768,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     for (let i = 0; i < total; i++) {
       const worker = new Worker(new URL('../../workers/optimizer.worker.ts', import.meta.url), { type: 'module' })
       worker.onmessage = (e: MessageEvent) => {
+        signalRef.current = performance.now()
         const msg = e.data as { type: string; report?: ForgeReport; emigrants?: Equipped[]; variants?: DracoVariants; catalog?: Blob | string; done?: number; total?: number }
         if (msg.type === 'progress' && msg.total) {
           setPrep(msg.done! / msg.total)

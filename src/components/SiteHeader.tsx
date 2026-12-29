@@ -9,12 +9,15 @@ import { CommandPalette, openCommandPalette, type Command } from '@/components/C
 import { SiteNavSheet } from '@/components/SiteNavSheet.tsx'
 import { toggleSound } from '@/lib/sound.ts'
 import { useAuthStore } from '@/store/authStore.ts'
+import { safeLazy } from '@/ui/safeLazy.ts'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 
 // Loaded on first open, then kept mounted so closing still animates. The
 // chunk is fetched early when the pointer or focus reaches the button (or the
 // menu opens), so the first open no longer waits for the download.
 const loadSettings = () => import('@/components/SettingsModal.tsx')
-const SettingsModal = lazy(() => loadSettings().then(m => ({ default: m.SettingsModal })))
+const SettingsModal = safeLazy(loadSettings, m => m.SettingsModal, ChunkError)
 const preloadSettings = () => { void loadSettings().catch(() => {}) }
 // Header extras: if one of their chunks cannot load, that button is left out
 // instead of taking the whole page down with it.
@@ -115,7 +118,7 @@ export function SiteHeader({ brand, commands, workshop = false }: {
           { key: 'sound',     label: t('sound_mute') + ' / ' + t('sound_unmute'), Icon: Volume2, onRun: toggleSound },
         ]}
       />
-      {settingsLoaded && <Suspense fallback={null}><SettingsModal open={showSettings} onClose={() => setShowSettings(false)} /></Suspense>}
+      {settingsLoaded && <Suspense fallback={showSettings ? <WindowLoading /> : null}><SettingsModal open={showSettings} onClose={() => setShowSettings(false)} /></Suspense>}
       <SiteNavSheet open={showNav} onClose={() => setShowNav(false)} isAdmin={isAdmin} onSettings={() => setShowSettings(true)} />
     </header>
   )
