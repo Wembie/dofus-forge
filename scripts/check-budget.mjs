@@ -67,8 +67,14 @@ const CLIENT = 'dist/client'
 // page down (safeLazy + the ChunkError notice in the header, the time-gated
 // preload recovery, the stuck-page notice in the boot script), ~0.8 kB on
 // every page. Measured 205.2 / 176.0 / 150.6 / 162.7 / 156.0 / 169.6 kB.
+//
+// / raised 1 kB on 2026-12-29 (0.4.69 audit fixes): the stats panel values
+// that explain themselves open by keyboard and touch (shared breakdown hook),
+// lazy panels delay their loading line, the mobile heading drops duplicated
+// actions and the localized catalog is fetched alongside the base. Measured
+// 207.6 kB.
 const BUDGETS = {
-  '/':                 { js: 207, css: 16 },
+  '/':                 { js: 208, css: 16 },
   '/explore':          { js: 176, css: 17 },
   '/about':            { js: 148, css: 16 },
   '/classes/iop':      { js: 160, css: 20 },
