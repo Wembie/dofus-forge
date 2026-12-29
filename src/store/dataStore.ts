@@ -51,6 +51,15 @@ export const useDataStore = create<DataState>((set, get) => ({
       const { gameVersion } = await loadVersion()
       const v = gameVersion
 
+      // The overlay for the player's language starts with the English base
+      // instead of after it: the first localized piece no longer waits for two
+      // downloads in a row. Caught here so a failure surfaces only when awaited.
+      const localized = lang === 'en' ? null : Promise.all([
+        loadIndex(lang, v),
+        loadEquipment(lang, v),
+        loadSets(lang, v),
+      ]).then(value => ({ value }), (error: unknown) => ({ error }))
+
       // Base data always English — STAT_META/STAT_MAP keys must match stat names.
       // Non-English stat strings (e.g. "fuerza", "vitalidad") are not in STAT_MAP
       // so they'd produce no icons, colors, or engine values.
@@ -73,12 +82,10 @@ export const useDataStore = create<DataState>((set, get) => ({
 
       // For non-English: keep English stat identifiers for the engine while
       // overlaying translated item names and special spell-effect descriptions.
-      if (lang !== 'en') {
-        const [indexLang, equipLang, setsLang] = await Promise.all([
-          loadIndex(lang, v),
-          loadEquipment(lang, v),
-          loadSets(lang, v),
-        ])
+      if (localized) {
+        const result = await localized
+        if ('error' in result) throw result.error
+        const [indexLang, equipLang, setsLang] = result.value
 
         await yieldToMain()
         const indexNames = new Map(indexLang.map(it => [it.id, it.name]))
