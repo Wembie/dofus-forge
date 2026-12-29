@@ -39,6 +39,7 @@ const QUENCH_DROPS = [
 ]
 
 export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: number; tempering: boolean }) {
+  const sceneId = useId()
   const pendingDiscovery = useRef(false)
   const [strongStrike, setStrongStrike] = useState(false)
   useEffect(() => { if (burst > 0) pendingDiscovery.current = true }, [burst])
@@ -54,6 +55,14 @@ export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: nu
   return (
     <div className={`forge-scene relative w-[240px] h-[140px] select-none${tempering ? ' is-tempering' : ''}${strongStrike ? ' is-discovery' : ''}`} style={{ '--forge-heat': warmth } as CSSProperties} aria-hidden="true">
       <svg viewBox="0 0 240 150" className="absolute inset-0 w-full h-full">
+        <defs>
+          <clipPath id={`${sceneId}-billet-clip`}><use href={`#${sceneId}-billet`} /></clipPath>
+          <linearGradient id={`${sceneId}-heat-front`} gradientUnits="userSpaceOnUse" x1="96" x2="105" y1="0" y2="0">
+            <stop stopColor="var(--fire)" stopOpacity="0" />
+            <stop offset=".48" stopColor="color-mix(in srgb, var(--fire) 55%, var(--gold-deep))" />
+            <stop offset="1" stopColor="var(--fire)" />
+          </linearGradient>
+        </defs>
 
         {/* Ground shadow */}
         <ellipse cx="124" cy="123" rx="78" ry="7" fill="black" opacity="0.35" />
@@ -88,18 +97,28 @@ export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: nu
 
         {/* The billet passes between the water and the near wall of the trough. */}
         <ellipse cx="200" cy="132" rx="25" ry="3" fill="black" opacity=".18" />
-        <ellipse className="forge-water" cx="200" cy="111" rx="24" ry="5" fill="color-mix(in srgb, var(--water) 36%, var(--stage))" stroke="var(--metal-edge-strong)" />
-        <path d="M184 110 Q190 108 196 109" fill="none" stroke="var(--water)" opacity=".65" strokeLinecap="round" />
+        <ellipse className="forge-water" cx="200" cy="111" rx="24" ry="5" fill="var(--trough-water)" stroke="var(--metal-edge-strong)" />
+        <path d="M203 108.5 Q210 108 216 110" fill="none" stroke="var(--water)" opacity=".65" strokeLinecap="round" />
         <g className="forge-transfer">
-          <rect className="forge-piece" x="104" y="71" width="34" height="7" rx="2" fill="var(--fire)" opacity={0.45 + warmth * 0.55} />
+          <rect id={`${sceneId}-billet`} className="forge-piece" x="104" y="71" width="34" height="7" rx="2" fill="var(--fire)" opacity={0.45 + warmth * 0.55} />
+          <g clipPath={`url(#${sceneId}-billet-clip)`}>
+            <rect className="forge-residual-heat" x="96" y="71" width="44" height="7" fill={`url(#${sceneId}-heat-front)`} />
+          </g>
           <rect className="forge-piece-flash" x="105" y="71.5" width="32" height="4.5" rx="1.2" fill="var(--gold-bright)" />
           <path className="forge-wet-edge" d="M106 72 H130 L126 73.5 H106Z" fill="color-mix(in srgb, var(--muted) 35%, white)" />
           <g className="forge-tongs" stroke="var(--ink-muted)" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M132 71 L137 71 L143 74 Q153 77 160 75 M132 77 L137 77 L143 74 Q153 68 160 67" />
+            <path className="forge-tong-jaw" d="M132 71 H137 L143 74 Q153 77 160 75" />
+            <path d="M132 77 H137 L143 74 Q153 68 160 67" />
             <circle cx="143" cy="74" r="1.5" fill="var(--gold)" stroke="var(--stage)" strokeWidth=".7" />
           </g>
+          <g transform="translate(107 77.5) rotate(12)" fill="var(--water)">
+            <path className="forge-drip" d="M0 0 C-.2 1.5 -1.5 2.3 -1.5 3.5 A1.5 1.5 0 0 0 1.5 3.5 C1.5 2.3 .2 1.5 0 0Z" />
+          </g>
         </g>
+        <path d="M176 111 Q200 112 224 111 C221 118 179 118 176 111Z" fill="var(--trough-water)" opacity=".67" />
+        <path className="forge-water-crest" d="M180 111 Q186 112 181 103 Q185 104 188 109 Q191 111 194 102 Q195 111 200 110 Q203 110 207 105 Q205 112 201 113 Q188 115 180 111Z" fill="var(--water)" />
         <ellipse className="forge-ripple" cx="200" cy="111" rx="22" ry="3.5" stroke="var(--water)" fill="none" />
+        <ellipse className="forge-drip-ring" cx="186.4" cy="111" rx="7" ry="1.5" stroke="var(--water)" fill="none" />
         <g stroke="var(--metal-edge-strong)" strokeLinejoin="round">
           <path d="M176 111 C179 118 221 118 224 111 L221 127 Q200 136 179 127Z" fill="var(--stage)" />
           <path d="M178 120 Q200 129 222 120 M184 115 L186 128 M216 115 L214 128" fill="none" />

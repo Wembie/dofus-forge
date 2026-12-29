@@ -10,7 +10,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.69', date: '2026-12-28', notes: [
-    "Watch the tongs close on the hot metal and dip it into water. The glow recedes from the submerged tip as water and steam rise. One last drop falls from the cooled steel and leaves a small ripple. With reduced motion, you see the finished piece right away.",
+    "In under a second, the tongs grip the hot metal, dip it in water and lift it out again. The glow recedes from the submerged tip as water and steam rise. One last drop falls from the cooled steel and leaves a small ripple. With reduced motion, you see the finished piece right away.",
     "Settings now opens right away the first time, the header no longer squeezes Sets into the buttons on mid-size screens, and a profile with a pinned build shows up faster: the dressed character is drawn once the rest of the page has loaded.",
     "Portuguese: builds are no longer called \"conjunto\", the word the site uses for sets, so it is always clear which is which.",
     "On phones, the planner no longer opens wider than the screen for a few seconds while the page loads, and the Dofus row fits small 320px screens.",

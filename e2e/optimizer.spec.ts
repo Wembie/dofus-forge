@@ -159,6 +159,9 @@ test('the tongs dip the hot billet before the splash and lift it out cold', asyn
   const quench = await scene.evaluate(element => {
     element.classList.add('is-tempering')
     const piece = element.querySelector<SVGRectElement>('.forge-piece')!
+    const heat = element.querySelector('.forge-residual-heat')!
+    const drip = element.querySelector('.forge-drip')!
+    const ring = element.querySelector<SVGEllipseElement>('.forge-drip-ring')!
     const water = element.querySelector('.forge-water')!.getBoundingClientRect()
     const finite = element.getAnimations({ subtree: true }).filter(a => a.effect!.getTiming().iterations === 1)
     for (const animation of finite) animation.pause()
@@ -167,33 +170,49 @@ test('the tongs dip the hot billet before the splash and lift it out cold', asyn
       const tip = new DOMPoint(piece.x.baseVal.value, piece.y.baseVal.value + piece.height.baseVal.value / 2)
         .matrixTransform(piece.getScreenCTM()!)
       const visible = (selector: string) => [...element.querySelectorAll(selector)].some(node => Number(getComputedStyle(node).opacity) > 0)
+      const drop = drip.getBoundingClientRect()
       return {
         x: tip.x, y: tip.y, fill: getComputedStyle(piece).fill,
+        heatTravel: new DOMMatrix(getComputedStyle(heat).transform).e,
+        heatVisible: visible('.forge-residual-heat'), crest: visible('.forge-water-crest'),
+        drip: visible('.forge-drip'), ring: visible('.forge-drip-ring'),
+        dropX: drop.x + drop.width / 2, dropBottom: drop.bottom,
         steam: visible('.forge-steam'), drops: visible('.forge-drop'), ripple: visible('.forge-ripple'),
       }
     }
     return {
-      held: frame(0), carried: frame(330), dipped: frame(555), lifted: frame(1050),
+      held: frame(0), carried: frame(330), dipped: frame(555), bead: frame(805),
+      impact: frame(878), afterImpact: frame(905), lifted: frame(1050),
+      ringCenter: new DOMPoint(ring.cx.baseVal.value, ring.cy.baseVal.value).matrixTransform(ring.getScreenCTM()!).toJSON(),
       water: { left: water.left, right: water.right, top: water.top, bottom: water.bottom },
       steelFill: getComputedStyle(element.querySelector('.forge-hammer rect:nth-child(2)')!).fill,
       hammerStopped: element.querySelector('.forge-hammer')!.getAnimations().every(a => a.playState === 'paused'),
       chipsStopped: [...element.querySelectorAll('.forge-spark')].every(path => path.getAnimations().length === 0),
     }
   })
-  const { held, carried, dipped, lifted, water } = quench
+  const { held, carried, dipped, lifted, bead, impact, afterImpact, water } = quench
   expect(carried.x).toBeGreaterThan(held.x)
   expect(carried.y).toBeLessThan(held.y)
-  expect(carried).toMatchObject({ fill: held.fill, steam: false, drops: false, ripple: false })
+  expect(carried).toMatchObject({ heatVisible: true, heatTravel: 0, steam: false, drops: false, crest: false, ripple: false })
   expect(dipped.x).toBeGreaterThan(water.left)
   expect(dipped.x).toBeLessThan(water.right)
   expect(dipped.y).toBeGreaterThan(water.bottom)
-  expect(dipped).toMatchObject({ steam: true, drops: true, ripple: true })
+  expect(dipped).toMatchObject({ steam: true, drops: true, crest: true, ripple: true, drip: false })
+  expect(dipped.heatTravel).toBeGreaterThan(0)
+  expect(dipped.heatTravel).toBeLessThan(34)
+  expect(bead.heatTravel).toBeGreaterThan(34)
+  expect(bead).toMatchObject({ drip: true, ring: false })
+  expect(impact.dropBottom).toBeGreaterThan(bead.dropBottom)
+  expect(Math.abs(impact.dropX - quench.ringCenter.x)).toBeLessThan(1)
+  expect(Math.abs(impact.dropBottom - quench.ringCenter.y)).toBeLessThan(2)
+  expect(afterImpact).toMatchObject({ drip: false, ring: true })
   expect(lifted.y).toBeLessThan(water.top)
-  expect(lifted).toMatchObject({ fill: quench.steelFill, steam: false, drops: false, ripple: false })
-  expect(lifted.fill).not.toBe(held.fill)
+  expect(lifted).toMatchObject({ fill: quench.steelFill, heatVisible: false, steam: false, drops: false, ripple: false, ring: false })
   expect(quench.hammerStopped && quench.chipsStopped).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(() => scene.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
   await expect(scene.locator('.forge-piece')).toHaveCSS('fill', quench.steelFill)
   await expect(scene.locator('.forge-tongs')).toHaveCSS('opacity', '1')
+  await expect(scene.locator('.forge-residual-heat')).toHaveCSS('opacity', '0')
+  await expect(scene.locator('.forge-drip')).toHaveCSS('opacity', '0')
 })

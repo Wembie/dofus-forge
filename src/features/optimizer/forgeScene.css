@@ -4,6 +4,7 @@
 .forge-scene {
   --forge-cycle: 1350ms;
   --quench-duration: 920ms;
+  --trough-water: color-mix(in srgb, var(--water) 36%, var(--stage));
   --forge-discovery: 0;
   --forge-spark-strength: calc(.35 + var(--forge-heat, 1) * .65);
   --forge-spark-travel: calc(.75 + var(--forge-heat, 1) * .25);
@@ -100,6 +101,10 @@
   animation-delay: var(--haze-delay);
 }
 .forge-tongs,
+.forge-residual-heat,
+.forge-water-crest,
+.forge-drip,
+.forge-drip-ring,
 .forge-wet-edge,
 .forge-drop,
 .forge-ripple,
@@ -117,6 +122,10 @@
 .forge-ripple {
   transform-origin: 192px 111px;
 }
+.forge-water-crest { transform-origin: 187px 111px; }
+.forge-drip-ring { transform-origin: 186.4px 111px; }
+.forge-tong-jaw { transform-origin: 143px 74px; }
+.forge-wet-edge { transform-box: fill-box; transform-origin: right center; }
 .is-tempering .forge-hammer-lift {
   opacity: 0;
 }
@@ -131,7 +140,7 @@
   animation: none;
 }
 .is-tempering .forge-transfer {
-  transform: translate(76px, 21px) rotate(-13deg);
+  transform: translate(78px, 14px) rotate(-12deg);
 }
 .is-tempering .forge-tongs {
   opacity: 1;
@@ -150,22 +159,31 @@
   26% { transform: translate(18px, -17px) rotate(4deg); animation-timing-function: cubic-bezier(.25, .17, .6, .94); }
   39% { transform: translate(65px, -14px) rotate(-20deg); animation-timing-function: ease-in; }
   50% { transform: translate(78px, 20px) rotate(-27deg); animation-timing-function: ease-out; }
-  59%, 68% { transform: translate(78px, 39px) rotate(-22deg); }
-  89% { transform: translate(76px, 18px) rotate(-12deg); }
-  100% { transform: translate(76px, 21px) rotate(-13deg); }
+  59%, 64% { transform: translate(78px, 33px) rotate(-25deg); }
+  82% { transform: translate(78px, 11px) rotate(-14deg); }
+  88%, 100% { transform: translate(78px, 14px) rotate(-12deg); }
 }
 @keyframes forge-tongs-grip {
   from { opacity: 0; transform: translate(10px, -3px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes forge-jaw-close {
+  0%, 35% { transform: rotate(24deg); }
+  100% { transform: rotate(0); }
+}
 @keyframes forge-hammer-lift {
   from { opacity: 1; transform: translate(0, -2.5px); }
   to { opacity: 0; transform: translate(-3px, -12px); }
 }
-@keyframes forge-metal-cool {
-  0%, 50% { fill: var(--fire); }
-  58% { fill: color-mix(in srgb, var(--fire) 55%, var(--gold-deep)); }
-  73%, 100% { fill: var(--muted); }
+/* The clipped band recedes from the submerged tip toward the jaws. */
+@keyframes forge-heat-retreat {
+  0%, 49% { opacity: 1; transform: translateX(0); }
+  64%, 100% { opacity: 1; transform: translateX(43px); }
+}
+@keyframes forge-water-crest {
+  0%, 50% { opacity: 0; transform: scale(.25, .08); }
+  57% { opacity: .86; transform: scale(.92, 1); }
+  68%, 100% { opacity: 0; transform: scale(1.18, .08); }
 }
 @keyframes forge-quench-ripple {
   0%, 50% { opacity: 0; transform: scale(.1); }
@@ -173,9 +191,20 @@
   87%, 100% { opacity: 0; transform: scale(1); }
 }
 @keyframes forge-wet-edge {
-  0%, 68% { opacity: 0; }
-  87% { opacity: .95; }
-  100% { opacity: .55; }
+  0%, 68% { opacity: 0; transform: scaleX(.12); }
+  84% { opacity: .95; transform: scaleX(1); }
+  100% { opacity: .55; transform: scaleX(1); }
+}
+/* The billet holds still from 88% so the bead can detach and fall vertically. */
+@keyframes forge-drip {
+  0%, 77% { opacity: 0; transform: scale(.35, .1); }
+  86%, 88% { opacity: .96; transform: scale(.95, .9); animation-timing-function: ease-in; }
+  95.5% { opacity: .96; transform: translateY(9px) scale(.82, 1.13); }
+  96%, 100% { opacity: 0; transform: translateY(10px); }
+}
+@keyframes forge-drip-ring {
+  from { opacity: .85; transform: scale(.15, .35); }
+  to { opacity: 0; transform: scale(1); }
 }
 @keyframes forge-quench-drop {
   0%, 50% { opacity: 0; transform: translate(0, 0); }
@@ -192,8 +221,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .is-tempering .forge-hammer-lift { animation: forge-hammer-lift 130ms ease-out; }
   .is-tempering .forge-tongs { animation: forge-tongs-grip 115ms ease-out; }
+  .is-tempering .forge-tong-jaw { animation: forge-jaw-close 115ms ease-in-out; }
   .is-tempering .forge-transfer { animation: forge-transfer var(--quench-duration) ease-in-out; }
-  .is-tempering .forge-piece { animation: forge-metal-cool var(--quench-duration) linear; }
+  .is-tempering .forge-residual-heat { animation: forge-heat-retreat var(--quench-duration) linear; }
+  .is-tempering .forge-water-crest { animation: forge-water-crest var(--quench-duration) ease-out; }
+  .is-tempering .forge-drip { animation: forge-drip var(--quench-duration) ease-in-out; }
+  .is-tempering .forge-drip-ring { animation: forge-drip-ring 115ms ease-out calc(var(--quench-duration) * .955); }
   .is-tempering .forge-wet-edge { animation: forge-wet-edge var(--quench-duration) ease-out; }
   .is-tempering .forge-ripple { animation: forge-quench-ripple var(--quench-duration) ease-out; }
   .is-tempering .forge-drop { animation: forge-quench-drop var(--quench-duration) linear; }
