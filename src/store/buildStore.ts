@@ -277,7 +277,8 @@ export const useBuildStore = create<BuildState>((set) => {
     setClass:     (c)    => { if (isDofusClass(c)) set(s => update({ selectedClass: c }, s)) },
     // By code point: slicing UTF-16 could split an emoji and make the share
     // link encoder throw on every later change.
-    setBuildName: (name) => set(s => update({ buildName: Array.from(name).slice(0, 60).join('') }, s)),
+    // The name never feeds the stats, so no recompute().
+    setBuildName: (name) => set({ buildName: Array.from(name).slice(0, 60).join('') }),
     setLevel:  (l) => set(s => update({ level: Math.max(1, Math.min(200, l)) }, s)),
     setGender: (g) => set(s => ({ ...s, gender: g })),
 

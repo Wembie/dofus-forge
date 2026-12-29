@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, Sword } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { ALL_SLOTS, useBuildStore } from "@/store/buildStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { useCombatStats } from "@/store/useCombatStats.ts";
@@ -240,7 +241,8 @@ function Group({
   );
 }
 
-function Spell({
+// Memoized: the panel re-renders on every build change, most spells don't need to.
+const Spell = memo(function Spell({
   spell,
   grade,
   stats,
@@ -329,7 +331,7 @@ function Spell({
       {view.description && <p className="sp-description">{view.description}</p>}
     </article>
   );
-}
+});
 
 function Weapon({ stats }: { stats: StatBlock | null }) {
   const { t } = useTranslation(),
@@ -543,7 +545,7 @@ function pairs(list: AppSpell[]) {
 /** The weapon attack, then each spell next to its variant, with damage for the build's stats. */
 export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
   const { t } = useTranslation(),
-    b = useBuildStore(),
+    b = useBuildStore(useShallow((s) => ({ level: s.level, selectedClass: s.selectedClass, equipped: s.equipped }))),
     stats = useCombatStats(),
     spells = useDataStore((s) => s.spells),
     lang = useDataStore((s) => s.lang),

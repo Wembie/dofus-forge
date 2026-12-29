@@ -135,6 +135,15 @@ describe('build name', () => {
     expect(Array.from(store().buildName)).toHaveLength(60)
     expect(() => encodeBuild(store())).not.toThrow()
   })
+
+  it('renaming keeps the computed stats: the name never feeds them', () => {
+    store().setClass('iop')
+    const stats = store().stats
+    expect(stats).not.toBeNull()
+    store().setBuildName('Renamed')
+    expect(store().buildName).toBe('Renamed')
+    expect(store().stats).toBe(stats)
+  })
 })
 
 describe('applySnapshot', () => {

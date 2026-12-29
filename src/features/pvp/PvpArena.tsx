@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { CreatureStage, type CreatureStageHandle } from "@/components/CreatureStage.tsx";
 import { useCharacterStage } from "@/components/useCharacterStage.ts";
+import { useShallow } from "zustand/react/shallow";
 import { useBuildStore } from "@/store/buildStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { usePvpStore, type PvpElement } from "@/store/pvpStore.ts";
@@ -51,7 +52,7 @@ export function PvpArena({ heading = true }: { heading?: boolean } = {}) {
   const poutch = useRef<CreatureStageHandle>(null),
     stage = useCharacterStage();
   const { t } = useTranslation(),
-    b = useBuildStore(),
+    b = useBuildStore(useShallow((s) => ({ selectedClass: s.selectedClass, equipped: s.equipped, weaponTransforms: s.weaponTransforms, level: s.level }))),
     stats = useCombatStats(),
     spells = useDataStore((s) => s.spells),
     lang = useDataStore((s) => s.lang),

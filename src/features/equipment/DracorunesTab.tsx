@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { STAT_META, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
 import { canTransformWeapon } from './runeRules.ts'
 import { WeaponTransformControls } from './RuneModal.tsx'
+import { useShallow } from 'zustand/react/shallow'
 import { useDataStore } from '@/store/dataStore.ts'
 import { applyDracorune, useBuildStore, useDracorunes, type SlotId } from '@/store/buildStore.ts'
 import {
@@ -28,7 +29,7 @@ type Kind = typeof KINDS[number]
 export function DracorunesTab({ slotId: slot }: { slotId: SlotId }) {
   const { t } = useTranslation()
   const id = useId()
-  const b = useBuildStore()
+  const b = useBuildStore(useShallow(s => ({ _equipment: s._equipment, equipped: s.equipped, runes: s.runes })))
   const applied = useDracorunes(s => s.applied)
   const dracorunes = useDataStore(s => s.dracorunes)
   const [kind, setKind] = useState<Kind>('air')

@@ -5,6 +5,7 @@ import { computeStats } from './stats.ts'
 import { runeEffectsForSlots } from './runes.ts'
 import { transformDracorune, type DracoruneMap } from './dracorunes.ts'
 import { dracoforgeGateOpen } from '../data/versionGate.ts'
+import { itemIndex } from './itemIndex.ts'
 
 /** A whole build's stats. No store: the planner's recompute() adds its own
  * staged Dracorunes, saved builds bring theirs. */
@@ -21,7 +22,7 @@ export function buildStats(
 ): StatBlock | null {
   if (!selectedClass) return null
 
-  const equipMap = new Map(equipment.map(it => [it.ankama_id, it]))
+  const equipMap = itemIndex(equipment)
   // Dofus 3.8 Dracorunas: a slot with a staged conversion (useDracorunes)
   // swaps in its transformed effects and drops out of runeEffectsForSlots,
   // since transformDracorune() already folds that slot's runes into them.

@@ -30,6 +30,9 @@ interface ItemSheetProps {
   legendary?: { name: string; text: string } | null
 }
 
+// Shared so the selector returns a stable value for a slot without runes.
+const NO_RUNES: Readonly<Record<string, number>> = Object.freeze({})
+
 /** An equipped piece: what it does, its runes and conditions, and every
  * action on it with its name written out. */
 export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, onChange, onRunes, onViewSet, onUnequip, isCompanion, legendary }: ItemSheetProps) {
@@ -38,7 +41,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
   const togglePin = () => useForgePicks.getState().toggleRequired(item.ankama_id)
   const dracoApplied = useDracorunes(s => slotId ? s.applied[slotId] : undefined)
   const dracoActive = slotId != null && dracoforgeGateOpen() && dracoApplied?.itemId === item.ankama_id
-  const runesForSlot = useBuildStore(s => (slotId && s.runes[slotId]) || {})
+  const runesForSlot = useBuildStore(s => (slotId && s.runes[slotId]) || NO_RUNES)
   const dracoEffects = dracoActive ? transformDracorune(item, runesForSlot, dracoApplied!.rune) : null
   const effectiveItem = dracoEffects ? { ...item, effects: dracoDisplayEffects(item, runesForSlot, dracoEffects) } : item
   const dracorunes = useDataStore(s => s.dracorunes)

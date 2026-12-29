@@ -1,6 +1,6 @@
-import { Activity, useEffect, useRef, useMemo, Suspense, useState, useSyncExternalStore } from 'react'
+import { Activity, memo, useEffect, useLayoutEffect, useRef, Suspense, useState, useSyncExternalStore, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useLocation } from 'react-router'
+import { useNavigate, useLocation, type Location, type NavigateFunction, type NavigateOptions } from 'react-router'
 import { User, BarChart2, Undo2, Redo2, Wand2, Layers, UploadCloud, RefreshCw, Compass, FolderOpen, SunMoon, RotateCcw, Volume2, Settings, Info, BookOpen, ShieldCheck, Keyboard, Library, Sparkles, Share2 } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { useKeptViews } from '@/features/workshop/useKeptViews.ts'
@@ -21,11 +21,10 @@ import { useBuildDraft } from '@/features/share/buildDraft.ts'
 import { ResumeDraft } from '@/features/workshop/ResumeDraft.tsx'
 import { RecommendedBuild } from '@/features/workshop/RecommendedBuild.tsx'
 import { useCompareUrl } from '@/features/share/useCompareUrl.ts'
-import { encodeBuild } from '@/features/share/codec.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 import { assignSetSlots } from '@/features/equipment/setSlots.ts'
-import { useHistoryStore } from '@/store/historyStore.ts'
+import { encodeBuildState, useHistoryStore } from '@/store/historyStore.ts'
 import { resetBuildWithUndo } from '@/features/workshop/resetBuild.ts'
 import { useHistory } from '@/store/useHistory.ts'
 import { BrandMark, Frame, Modal } from '@/ui'
@@ -93,28 +92,27 @@ function useLayoutMode(): boolean | null {
   return useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP_QUERY).matches, () => null)
 }
 
-// Isolated in its own component because its href has to encode the FULL
-// build state (so right-click/middle-click "open in new tab" carries the
-// current build) — that means subscribing to the whole buildStore. Doing
-// that subscription here, instead of in BuilderContent, keeps the re-render
-// it triggers on every single build change (equip, scroll toggle, level,
-// stat point, …) scoped to this one small link instead of cascading through
-// the entire page (header, equipment grid, stats panel, characteristics, …).
+// Its href carries the FULL build (so right-click/middle-click "open in new
+// tab" keeps the current build), but it is only filled in when the pointer
+// or focus reaches the link: rendering it on every build change meant
+// subscribing to the whole store and encoding the build each time.
 function BrandLink({ onReset }: { onReset: () => void }) {
   const { t, i18n } = useTranslation()
-  const buildState  = useBuildStore(s => s)
-  const brandHref   = useMemo(() => {
-    const lang     = i18n.language.slice(0, 2)
-    const langPath = `${import.meta.env.BASE_URL}${langPathRootSegment(lang)}`
+  const langPath = `${import.meta.env.BASE_URL}${langPathRootSegment(i18n.language.slice(0, 2))}`
+  const fillHref = (e: React.SyntheticEvent<HTMLAnchorElement>) => {
+    const state = useBuildStore.getState()
     // Same rule as useBuildUrl: no class means nothing worth carrying, so the
     // prerendered home links to its clean URL instead of an empty ?b= build.
-    if (!buildState.selectedClass) return langPath
-    return `${langPath}?b=${encodeBuild(buildState)}`
-  }, [buildState, i18n.language])
+    e.currentTarget.href = state.selectedClass ? `${langPath}?b=${encodeBuildState(state)}` : langPath
+  }
 
   return (
     <a
-      href={brandHref}
+      href={langPath}
+      onPointerEnter={fillHref}
+      onFocus={fillHref}
+      onMouseDown={fillHref}
+      onContextMenu={fillHref}
       className="site-brand"
       onClick={e => {
         if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
@@ -130,10 +128,24 @@ function BrandLink({ onReset }: { onReset: () => void }) {
   )
 }
 
-function BuilderContent() {
+type RouterHandle = { navigate: NavigateFunction; location: Location }
+
+// The router hooks live in this leaf: every navigation (the build's own URL
+// sync included) re-renders the components that read the router, and here
+// that is nothing but this null render.
+function RouterBridge({ handle }: { handle: RefObject<RouterHandle | null> }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  useLayoutEffect(() => { handle.current = { navigate, location } })
+  useBuildUrl()
+  useCompareUrl()
+  return null
+}
+
+const BuilderContent = memo(function BuilderContent() {
   const { t, i18n } = useTranslation()
-  const navigate       = useNavigate()
-  const routerLocation = useLocation()
+  const router = useRef<RouterHandle | null>(null)
+  const navigate = (to: string, options?: NavigateOptions) => { void router.current?.navigate(to, options) }
   const hasClass  = useBuildStore(s => s.selectedClass !== null)
   const isDesktop = useLayoutMode()
   // A build loaded from (or just published as) a cloud build re-publishes as
@@ -244,7 +256,7 @@ function BuilderContent() {
     // useBuildUrl skips updating the URL once selectedClass is null (nothing
     // to encode), so without this the old ?b=... stays stuck in the address
     // bar even though the build itself was reset.
-    navigate(routerLocation.pathname, { replace: true, preventScrollReset: true })
+    navigate(router.current?.location.pathname ?? '/', { replace: true, preventScrollReset: true })
   }
 
   const navToLangPath = (path: string) => {
@@ -258,8 +270,6 @@ function BuilderContent() {
   const refreshCompare = useCompareStore(s => s.refreshStats)
   const comparePanelRef = useRef<HTMLDivElement>(null)
 
-  useBuildUrl()
-  useCompareUrl()
   useHistory()
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, '')
 
@@ -268,7 +278,7 @@ function BuilderContent() {
   // instead of a bare empty planner. Skipped once a build is already
   // underway (`?b=` or a class already picked) so it never clobbers one.
   useEffect(() => {
-    const params = new URLSearchParams(routerLocation.search)
+    const params = new URLSearchParams(router.current?.location.search ?? window.location.search)
     const classParam = params.get('class')
     if (!classParam || params.get('b') || hasClass) return
     if (isDofusClass(classParam)) {
@@ -345,6 +355,7 @@ function BuilderContent() {
 
   return (
     <div className="min-h-screen bg-forge-bg text-forge-text">
+      <RouterBridge handle={router} />
       <SiteHeader
         workshop
         brand={<BrandLink onReset={resetBuild} />}
@@ -512,7 +523,7 @@ function BuilderContent() {
       <SiteFooter />
     </div>
   )
-}
+})
 
 export function BuilderPage() {
   const { t } = useTranslation()

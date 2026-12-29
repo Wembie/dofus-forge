@@ -8,6 +8,7 @@ import { statIconUrl, STAT_FIELDS, STAT_META } from '../equipment/statDisplay.ts
 import { Tooltip } from '@/ui/Tooltip.tsx'
 import { DeltaChip } from '@/features/passives/DeltaChip.tsx'
 import { StatsSheetButton } from './StatsSheet.tsx'
+import { statNumberFormat } from './numberFormat.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useCombatStats } from '@/store/useCombatStats.ts'
 import { useCombatView, useHasPassives } from '@/store/useCombatView.ts'
@@ -77,7 +78,7 @@ export function StatsOverview({ s, base, runes, inCombat, onAllocate }: {
   onAllocate?: (focus?: Characteristic) => void
 }) {
   const { t, i18n } = useTranslation()
-  const fmt = new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language)
+  const fmt = statNumberFormat(i18n.language)
   const delta = (key: Key) => (base ? (s[key] as number) - (base[key] as number) : 0)
 
   const runeTotals = useMemo(() => {
@@ -276,7 +277,7 @@ export function StatsQuick() {
   const hasPassives = useHasPassives()
   const s = combatView && hasPassives && combatStats ? combatStats : base
   if (!s) return null
-  const fmt = new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language)
+  const fmt = statNumberFormat(i18n.language)
   return (
     <dl className="stats-quick">
       {SUMMARY.slice(0, 4).map(({ key, label }) => (
