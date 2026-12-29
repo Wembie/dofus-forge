@@ -30,6 +30,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "The banner galleries open much faster: each card now loads a small preview (about 2 MB for all banners instead of 48 MB), while the inspect view and your profile still show the banner at full size.",
     "Damage and power breakdowns now open with a tap or the keyboard (Enter), not only with the mouse. Esc or tapping elsewhere closes them, and they fit on small phone screens.",
     "On very narrow phones (320 px) the sixth Dofus slot is no longer cut off at the edge of the workshop.",
+    "When you sign in to publish a build or save a Forger result, the window now shows which build you are working on and makes clear it stays open while you sign in.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

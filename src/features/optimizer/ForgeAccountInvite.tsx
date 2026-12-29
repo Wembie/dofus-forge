@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { UserPlus, X } from "lucide-react";
 import { useAuthStore } from "@/store/authStore.ts";
-import { requestSignUp } from "@/features/auth/requestSignIn.ts";
+import { requestAccessFor } from "@/features/auth/requestSignIn.ts";
 
 /** "Not now" lasts for the browser session: the next visit asks again. */
 export const INVITE_DISMISSED_KEY = "dofus-forge:forge-account-invite";
@@ -47,7 +47,7 @@ export function ForgeAccountInvite({ onKeep }: { onKeep: () => void }) {
           className="site-primary"
           onClick={() => {
             onKeep();
-            requestAnimationFrame(() => requestSignUp());
+            requestAnimationFrame(() => requestAccessFor("save", "signup"));
           }}
         >
           {t("fg_invite_cta")}

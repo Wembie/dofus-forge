@@ -112,6 +112,38 @@
   letter-spacing: -0.3px;
   margin: 0 0 14px;
 }
+.access-draft {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.access-draft .access-dot {
+  margin-top: 6px;
+}
+.access-draft > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.access-draft b {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.access-draft span:not(.access-dot) {
+  font: 11px "IBM Plex Mono";
+  color: var(--muted);
+}
+.access-draft p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
 .access-intro {
   font-size: 14px;
   line-height: 1.7;
@@ -533,6 +565,10 @@
   }
   .access-intro {
     margin-bottom: 20px;
+  }
+  .access-draft {
+    padding: 12px 14px;
+    margin-bottom: 14px;
   }
   .access-mode {
     margin: 20px 0;

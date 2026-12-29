@@ -35,7 +35,7 @@ describe('ForgeAccountInvite', () => {
     fireEvent.click(screen.getByRole('button', { name: 'fg_invite_cta' }))
     window.removeEventListener(SIGN_IN_EVENT, listen)
     expect(onKeep).toHaveBeenCalledTimes(1)
-    expect(opened).toEqual([{ mode: 'signup' }])
+    expect(opened).toEqual([{ mode: 'signup', reason: 'save' }])
   })
 
   it('"Not now" hides it for the rest of the browser session', () => {

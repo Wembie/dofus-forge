@@ -6,7 +6,9 @@ import { useAuthFlow, type AuthMode } from './useAuthFlow.ts'
 import { USERNAME_PATTERN } from './authRules.ts'
 import { Turnstile } from '@/components/Turnstile.tsx'
 import { LEGAL_DOCS } from './legal.ts'
-import { AccessLayout, AccessLegalChecks } from './AccessParts.tsx'
+import { AccessDraft, AccessLayout, AccessLegalChecks } from './AccessParts.tsx'
+import type { SignInReason } from './requestSignIn.ts'
+import { useBuildStore } from '@/store/buildStore.ts'
 import { AccessPassword } from './AccessPassword.tsx'
 
 /** Google's four-colour "G", as its sign-in branding asks for. */
@@ -30,8 +32,9 @@ export function DiscordMark() {
   )
 }
 
-/** Sign in, sign up or ask for a reset link, in one window that switches between them. */
-export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boolean; onClose: () => void; initialMode?: AuthMode }) {
+/** Sign in, sign up or ask for a reset link, in one window that switches between them.
+ * With a `reason`, the open build and what needs the account lead the form. */
+export function AuthModal({ open, onClose, initialMode = 'signin', reason }: { open: boolean; onClose: () => void; initialMode?: AuthMode; reason?: SignInReason }) {
   const { t } = useTranslation()
   const flow = useAuthFlow({ onClose, initialMode })
   const { mode, busy, error } = flow
@@ -39,6 +42,9 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boo
   const titleId = `${id}-title`
   const [changedEmail, setChangedEmail] = useState(false)
   const sent = flow.signedUp || flow.resetSent
+  const hasBuild = useBuildStore(s => s.selectedClass !== null)
+  const draftId = `${id}-draft`
+  const showDraft = !!reason && hasBuild && !sent && mode !== 'forgot'
 
   function switchMode(next: AuthMode) {
     setChangedEmail(false)
@@ -47,7 +53,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boo
 
   return (
     <Modal open={open} onClose={flow.close} size="4xl" labelledBy={titleId} className="auth-dialog">
-      <AccessLayout onClose={flow.close}>
+      <AccessLayout onClose={flow.close} hideBuild={showDraft}>
         {sent ? (
           <div className="access-result">
             <span className="access-result-icon"><MailCheck size={30} aria-hidden="true" /></span>
@@ -66,6 +72,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boo
         ) : (
           <>
             <h2 id={titleId}>{t(mode === 'signin' ? 'auth_signin_title' : mode === 'signup' ? 'auth_signup_title' : 'auth_forgot_title')}</h2>
+            {showDraft && reason && <AccessDraft id={draftId} reason={reason} />}
             <p className="access-intro">{t(mode === 'signin' ? 'auth_signin_subtitle' : mode === 'signup' ? 'auth_signup_note' : 'auth_forgot_subtitle')}</p>
             {mode !== 'forgot' && (
               <div className="access-mode" role="group" aria-label={t('auth_eyebrow')}>
@@ -86,7 +93,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: { open: boo
                 <p className="access-divider"><span>{t('auth_or_email')}</span></p>
               </>
             )}
-            <form onSubmit={flow.submit} className="access-form" aria-busy={busy}>
+            <form onSubmit={flow.submit} className="access-form" aria-busy={busy} aria-describedby={showDraft ? draftId : undefined}>
               <div className="access-field">
                 <label htmlFor={`${id}-email`}>{t('auth_email')}</label>
                 <input id={`${id}-email`} type="email" required autoComplete="email" autoCapitalize="none" spellCheck={false}

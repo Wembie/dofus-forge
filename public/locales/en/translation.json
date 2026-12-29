@@ -3962,5 +3962,7 @@
   "chunk_error_hint": "Check your connection, then reload the page.",
   "fg_data_missing": "The game data hasn't loaded. Wait a moment, or press Retry where it failed, then light the forge again.",
   "people_load_error": "We couldn't load this list. Check your connection and try again.",
-  "build_comments_load_error": "We couldn’t load the comments. Try again."
+  "build_comments_load_error": "We couldn’t load the comments. Try again.",
+  "auth_draft_publish": "Your build stays open in the planner as it is. You can keep editing it without an account; publishing it needs one.",
+  "auth_draft_save": "Your build stays open in the planner as it is. You can keep editing it without an account; saving it to your account needs one."
 }

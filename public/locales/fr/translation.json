@@ -3962,5 +3962,7 @@
   "chunk_error_hint": "Vérifiez votre connexion, puis rechargez la page.",
   "fg_data_missing": "Les données du jeu ne se sont pas chargées. Patientez un instant, ou appuyez sur Réessayer là où elles ont échoué, puis rallumez la forge.",
   "people_load_error": "Impossible de charger cette liste. Vérifiez votre connexion et réessayez.",
-  "build_comments_load_error": "Impossible de charger les commentaires. Veuillez réessayer."
+  "build_comments_load_error": "Impossible de charger les commentaires. Veuillez réessayer.",
+  "auth_draft_publish": "Votre build reste ouvert dans le planificateur tel quel. Vous pouvez continuer à le modifier sans compte ; pour le publier, il vous en faut un.",
+  "auth_draft_save": "Votre build reste ouvert dans le planificateur tel quel. Vous pouvez continuer à le modifier sans compte ; pour l'enregistrer dans votre compte, il vous en faut un."
 }

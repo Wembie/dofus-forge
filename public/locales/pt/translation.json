@@ -3962,5 +3962,7 @@
   "chunk_error_hint": "Verifique sua conexão e recarregue a página.",
   "fg_data_missing": "Os dados do jogo não carregaram. Espere um pouco, ou toque em Tentar de novo onde falhou, e acenda a forja de novo.",
   "people_load_error": "Não conseguimos carregar esta lista. Verifique sua conexão e tente novamente.",
-  "build_comments_load_error": "Não conseguimos carregar os comentários. Tente de novo."
+  "build_comments_load_error": "Não conseguimos carregar os comentários. Tente de novo.",
+  "auth_draft_publish": "Sua build continua aberta no planejador do jeito que está. Você pode continuar editando sem conta; para publicá-la, precisa de uma.",
+  "auth_draft_save": "Sua build continua aberta no planejador do jeito que está. Você pode continuar editando sem conta; para salvá-la na sua conta, precisa de uma."
 }
