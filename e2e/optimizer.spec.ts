@@ -59,6 +59,9 @@ test('turbo forges with one more Worker that polishes the best builds', async ({
   page.on('pageerror', error => pageErrors.push(error.message))
   await page.goto('en/', { waitUntil: 'domcontentloaded' })
   await hydrated(page)
+  // The equipment slots replace the loading line once the catalog is in the store;
+  // lighting the forge before that only shows the "game data hasn't loaded" notice.
+  await page.locator('.workshop-slot').first().waitFor({ timeout: 60_000 })
   await page.getByRole('button', { name: 'The Forger' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('radio', { name: 'Iop' }).click()
