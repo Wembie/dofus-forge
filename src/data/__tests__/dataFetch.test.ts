@@ -73,4 +73,45 @@ describe('game data fetches', () => {
     await fetchSpells('en', 'iop')
     expect(urls.some(u => u.endsWith('data/en/spells/iop.json?v=3.8.4.9'))).toBe(true)
   })
+
+  it('reuses a prefetched download for the parse instead of fetching again', async () => {
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => { urls.push(url); return json([{ id: url.includes('/es/') ? 7 : 0 }]) }))
+    const { prefetchLocalized, loadIndex, loadEquipment, loadSets } = await import('../loaders.ts')
+    prefetchLocalized('es', 'v1')
+    expect(urls.map(u => u.replace(/^.*data\//, ''))).toEqual(['es/index.json?v=v1', 'es/equipment.json?v=v1', 'es/sets.json?v=v1'])
+    expect(await loadIndex('es', 'v1')).toEqual([{ id: 7 }])
+    await loadEquipment('es', 'v1'); await loadSets('es', 'v1')
+    prefetchLocalized('es', 'v1')
+    expect(urls).toHaveLength(3)
+  })
+
+  it('surfaces a failed prefetch only when its file is loaded, then fetches it again on retry', async () => {
+    const unhandled = vi.fn()
+    process.on('unhandledRejection', unhandled)
+    try {
+      let calls = 0
+      vi.stubGlobal('fetch', vi.fn(async () => { calls++; if (calls <= 3) throw new TypeError('offline'); return json([]) }))
+      const { prefetchLocalized, loadIndex } = await import('../loaders.ts')
+      prefetchLocalized('pt', 'v1')
+      await new Promise(r => setTimeout(r, 0))
+      await expect(loadIndex('pt', 'v1')).rejects.toThrow('offline')
+      expect(await loadIndex('pt', 'v1')).toEqual([])
+      await new Promise(r => setTimeout(r, 0))
+      expect(unhandled).not.toHaveBeenCalled()
+    } finally {
+      process.off('unhandledRejection', unhandled)
+    }
+  })
+
+  it('drops prefetched downloads for another language or version', async () => {
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => { urls.push(url); return json([]) }))
+    const { prefetchLocalized, pruneDataCache, loadIndex } = await import('../loaders.ts')
+    prefetchLocalized('fr', 'v1')
+    pruneDataCache('es', 'v1')
+    urls.length = 0
+    await loadIndex('fr', 'v1')
+    expect(urls).toHaveLength(1)
+  })
 })

@@ -20,6 +20,7 @@ const started: string[] = []
 vi.mock('@/data/loaders.ts', () => ({
   loadVersion:    () => gate('version'),
   pruneDataCache: () => {},
+  prefetchLocalized: (lang: string) => { started.push(`prefetch:${lang}`) },
   loadIndex:      (lang: string) => { started.push(`index:${lang}`); return gate(`index:${lang}`) },
   loadEquipment:  (lang: string) => { started.push(`equipment:${lang}`); return gate(`equipment:${lang}`) },
   loadSets:       (lang: string) => { started.push(`sets:${lang}`); return gate(`sets:${lang}`) },
@@ -44,17 +45,26 @@ beforeEach(() => {
 })
 
 describe('dataStore.load, localized catalog (DF-11)', () => {
-  it('requests the localized files together with the English base, not after it', async () => {
+  it('downloads the localized files with the English base but parses them after it, one at a time', async () => {
     const done = useDataStore.getState().load('es')
     open('version', { gameVersion: 'v1' })
     await flush()
 
-    // English is still downloading, yet the Spanish overlay is already on its way.
-    expect(started).toEqual(expect.arrayContaining(['index:es', 'equipment:es', 'sets:es', 'equipment:en']))
+    // English is still downloading, yet the Spanish overlay is already on its way...
+    expect(started).toEqual(['prefetch:es', 'index:en', 'equipment:en', 'sets:en'])
     expect(useDataStore.getState().equipment).toBeNull()
 
-    openBase('es')
+    // ...and its parse starts only once the base is in, one file per task.
     openBase('en')
+    await flush()
+    expect(started.slice(4)).toEqual(['index:es'])
+    open('index:es', [{ id: 1, name: 'index-es', type: 'Hat', slot: 'hat', level: 200 }])
+    await flush()
+    expect(started.slice(4)).toEqual(['index:es', 'equipment:es'])
+    open('equipment:es', item('es'))
+    await flush()
+    expect(started.slice(4)).toEqual(['index:es', 'equipment:es', 'sets:es'])
+    open('sets:es', [])
     await done
     const s = useDataStore.getState()
     expect(s.loading).toBe(false)
@@ -76,18 +86,17 @@ describe('dataStore.load, localized catalog (DF-11)', () => {
     expect(useDataStore.getState().equipment?.[0].name).toBe('item-fr')
   })
 
-  it('reports a failed localized file as a load error, without an unhandled rejection', async () => {
+  it('reports a failed localized file as a load error and stops before the next one', async () => {
     const unhandled = vi.fn()
     process.on('unhandledRejection', unhandled)
     try {
       const done = useDataStore.getState().load('pt')
       open('version', { gameVersion: 'v1' })
       await flush()
-      fail('equipment:pt', new Error('404 pt'))
-      await flush()
       openBase('en')
       open('index:pt', [])
-      open('sets:pt', [])
+      await flush()
+      fail('equipment:pt', new Error('404 pt'))
       await done
       await flush()
 
@@ -95,6 +104,7 @@ describe('dataStore.load, localized catalog (DF-11)', () => {
       expect(s.loading).toBe(false)
       expect(s.error).toContain('404 pt')
       expect(s.equipment).toBeNull()
+      expect(started).not.toContain('sets:pt')
       expect(unhandled).not.toHaveBeenCalled()
     } finally {
       process.off('unhandledRejection', unhandled)

@@ -32,10 +32,17 @@ export async function fetchWithTimeout(url: string, ms = DATA_TIMEOUT_MS): Promi
   }
 }
 
+const dataKey = (path: string, bust?: string) => bust ? `${path}?v=${encodeURIComponent(bust)}` : path
+
+// Downloads started ahead of their parse (see prefetchLocalized), consumed once.
+const prefetched = new Map<string, Promise<Response>>()
+
 async function fetchJson<T>(path: string, bust?: string): Promise<T> {
-  const key = bust ? `${path}?v=${encodeURIComponent(bust)}` : path
+  const key = dataKey(path, bust)
   if (cache.has(key)) return cache.get(key) as T
-  const res = await fetchWithTimeout(`${BASE}${key}`)
+  const pending = prefetched.get(key)
+  prefetched.delete(key)
+  const res = await (pending ?? fetchWithTimeout(`${BASE}${key}`))
   if (!res.ok) throw new Error(`Failed to load ${path}: ${res.status}`)
   const data = await res.json() as T
   cache.set(key, data)
@@ -51,6 +58,10 @@ export function pruneDataCache(keep: string, bust: string) {
     const m = /^data\/([a-z]{2})\//.exec(key)
     if (!key.includes('?v=')) continue
     if (!key.endsWith(v) || (m && m[1] !== 'en' && m[1] !== keep)) cache.delete(key)
+  }
+  for (const key of [...prefetched.keys()]) {
+    const m = /^data\/([a-z]{2})\//.exec(key)
+    if (!key.endsWith(v) || (m && m[1] !== keep)) prefetched.delete(key)
   }
 }
 
@@ -156,6 +167,19 @@ export async function loadDracorunes(lang: string, bust: string): Promise<Map<nu
 
 export async function loadSets(lang: string, bust: string): Promise<AppSet[]> {
   return fetchJson<AppSet[]>(`data/${lang}/sets.json`, bust)
+}
+
+/** Starts downloading a language's catalog without parsing it: the network
+ * overlaps the English base, while the multi-MB JSON parses stay one at a
+ * time (loadIndex/loadEquipment/loadSets pick the buffered response up). */
+export function prefetchLocalized(lang: string, bust: string) {
+  for (const file of ['index', 'equipment', 'sets']) {
+    const key = dataKey(`data/${lang}/${file}.json`, bust)
+    if (cache.has(key) || prefetched.has(key)) continue
+    const pending = fetchWithTimeout(`${BASE}${key}`)
+    pending.catch(() => {})
+    prefetched.set(key, pending)
+  }
 }
 
 /** classSlug -> { lang -> official Ankama-localized class name }. Single

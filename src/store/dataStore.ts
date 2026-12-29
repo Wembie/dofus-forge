@@ -1,6 +1,6 @@
 import { yieldToMain } from '@/lib/yieldToMain.ts'
 import { create } from 'zustand'
-import { loadVersion, pruneDataCache, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
+import { loadVersion, pruneDataCache, prefetchLocalized, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
 import { fetchSpells, localizeSpells, type ClassSpells } from '@/data/spellLoaders.ts'
 import { localizeEquipment, localizeSets } from '@/data/localizeItems.ts'
 import { setSlugs } from '@/data/setSlugs.ts'
@@ -51,14 +51,10 @@ export const useDataStore = create<DataState>((set, get) => ({
       const { gameVersion } = await loadVersion()
       const v = gameVersion
 
-      // The overlay for the player's language starts with the English base
-      // instead of after it: the first localized piece no longer waits for two
-      // downloads in a row. Caught here so a failure surfaces only when awaited.
-      const localized = lang === 'en' ? null : Promise.all([
-        loadIndex(lang, v),
-        loadEquipment(lang, v),
-        loadSets(lang, v),
-      ]).then(value => ({ value }), (error: unknown) => ({ error }))
+      // The overlay for the player's language downloads with the English base
+      // instead of after it, but is parsed only once the base is in, one file
+      // per task: two multi-MB JSON parses back to back blocked hydration.
+      if (lang !== 'en') prefetchLocalized(lang, v)
 
       // Base data always English — STAT_META/STAT_MAP keys must match stat names.
       // Non-English stat strings (e.g. "fuerza", "vitalidad") are not in STAT_MAP
@@ -82,10 +78,13 @@ export const useDataStore = create<DataState>((set, get) => ({
 
       // For non-English: keep English stat identifiers for the engine while
       // overlaying translated item names and special spell-effect descriptions.
-      if (localized) {
-        const result = await localized
-        if ('error' in result) throw result.error
-        const [indexLang, equipLang, setsLang] = result.value
+      if (lang !== 'en') {
+        await yieldToMain()
+        const indexLang = await loadIndex(lang, v)
+        await yieldToMain()
+        const equipLang = await loadEquipment(lang, v)
+        await yieldToMain()
+        const setsLang = await loadSets(lang, v)
 
         await yieldToMain()
         const indexNames = new Map(indexLang.map(it => [it.id, it.name]))

@@ -17,6 +17,7 @@ const open = (key: string, value: unknown) => { gate(key); gates.get(key)!.resol
 
 vi.mock('@/data/loaders.ts', () => ({
   loadVersion:    () => gate('version'),
+  prefetchLocalized: () => {},
   loadIndex:      (lang: string) => Promise.resolve([{ id: 1, name: `index-${lang}` }]),
   loadEquipment:  (lang: string) => Promise.resolve([{
     ankama_id: 1,
