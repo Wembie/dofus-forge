@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
 import { SLOT_CONFIGS } from '@/features/equipment/slotConfig.ts'
 import type { AppItem } from '@/data/loaders.ts'
 

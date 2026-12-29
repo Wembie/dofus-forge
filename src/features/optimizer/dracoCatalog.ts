@@ -1,7 +1,7 @@
 import type { AppEffect, AppItem, AppSet } from '@/data/loaders.ts'
 import type { OptimizerBuildBase, BuildResult, RuneChoice } from './types.ts'
 import type { toWireConfig } from './forgeConfig.ts'
-import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
 import { TRANSCENDENCE, bestRank } from '@/features/equipment/transcendence.ts'
 import { RUNE_WEIGHT } from '@/features/equipment/runeRules.ts'
 import { itemStatEffects } from '@/engine/stats.ts'

@@ -4,7 +4,7 @@ import { validDracorune, type Dracorune } from './dracorunes.ts'
 
 // Relative imports only: the Cloudflare Worker bundles this file too.
 
-/** Slot ids in the order of a snapshot's `e` array (= ALL_SLOTS in buildStore.ts). */
+/** Slot ids in the order of a snapshot's `e` array (= ALL_SLOTS in slots.ts). */
 export const SNAPSHOT_SLOT_IDS: readonly string[] = [
   'hat', 'cape', 'amulet', 'ring1', 'ring2',
   'belt', 'boots', 'weapon', 'shield', 'companion',

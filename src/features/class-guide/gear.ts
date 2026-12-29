@@ -1,6 +1,7 @@
 // The Forge-computed gear the class guides show: public/data/class-gear.json,
 // written by bench/forge/guide.ts (pnpm forge:guides).
-import { ALL_SLOTS, type BuildSnapshot } from '@/store/buildStore.ts'
+import type { BuildSnapshot } from '@/store/buildStore.ts'
+import { ALL_SLOTS } from '@/engine/slots.ts'
 import { CHARACTERISTICS } from '@/engine/types.ts'
 import { forgeSlotRunes } from '@/engine/runes.ts'
 import type { Dracorune } from '@/engine/dracorunes.ts'

@@ -12,7 +12,7 @@ import type { AppSpell } from './spellLoaders.ts'
 import { catalog } from './buildCatalog.server.ts'
 import { setSlugs } from './setGuide.ts'
 import { encodeSnapshot } from '@/features/share/codec.ts'
-import { ALL_SLOTS } from '@/store/buildStore.ts'
+import { ALL_SLOTS } from '@/engine/slots.ts'
 import { OPTIMIZER_STATS } from '@/features/optimizer/statList.ts'
 import { snapshotStats } from '@/features/builds/snapshotStats.ts'
 

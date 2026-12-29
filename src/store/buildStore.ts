@@ -3,9 +3,10 @@ import type { DofusClass, Characteristic, AllocatedCharacteristics, ScrolledChar
 import { CHARACTERISTICS, isDofusClass } from '@/engine/types.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { pointCost, statBudget } from '@/engine/characteristics.ts'
-import { computeStats } from '@/engine/stats.ts'
+import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
+import { buildStats } from '@/engine/buildStats.ts'
 import { sanitizePassiveState, setControl, type PassiveState } from '@/engine/passives.ts'
-import { runeEffectsForSlots, withoutExotic, exoticKey, forgeSlotRunes } from '@/engine/runes.ts'
+import { withoutExotic, exoticKey, forgeSlotRunes } from '@/engine/runes.ts'
 import { sanitizeLegendaryShape, sanitizeSnapshot } from '@/engine/snapshot.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
@@ -20,18 +21,7 @@ export type WeaponTransform = {
   ratio:   85 | 68 | 50
 }
 
-export type SlotId =
-  | 'hat' | 'cape' | 'amulet' | 'ring1' | 'ring2'
-  | 'belt' | 'boots' | 'weapon' | 'shield' | 'companion'
-  | 'sidekick'
-  | 'dofus1' | 'dofus2' | 'dofus3' | 'dofus4' | 'dofus5' | 'dofus6'
-
-export const ALL_SLOTS: SlotId[] = [
-  'hat', 'cape', 'amulet', 'ring1', 'ring2',
-  'belt', 'boots', 'weapon', 'shield', 'companion',
-  'sidekick',
-  'dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6',
-]
+export { ALL_SLOTS, type SlotId }
 
 const ZERO_ALLOC: AllocatedCharacteristics = {
   vitality: 0, wisdom: 0, strength: 0, intelligence: 0, chance: 0, agility: 0,
@@ -163,30 +153,7 @@ export function recompute(
   runes: Partial<Record<SlotId, RuneMap>>,
   dracorunes: DracoruneMap = useDracorunes.getState().applied,
 ): StatBlock | null {
-  if (!selectedClass) return null
-
-  const equipMap = new Map(equipment.map(it => [it.ankama_id, it]))
-  // Dofus 3.8 Dracorunas: a slot with a staged conversion (useDracorunes)
-  // swaps in its transformed effects and drops out of runeEffectsForSlots,
-  // since transformDracorune() already folds that slot's runes into them.
-  const gateOpen = dracoforgeGateOpen()
-  const transformed = new Set<SlotId>()
-  const items = ALL_SLOTS
-    .map(slot => {
-      const id = equipped[slot]
-      if (id == null) return null
-      const it = equipMap.get(id)
-      if (!it) return null
-      const selection = gateOpen ? dracorunes[slot] : undefined
-      const effects = selection?.itemId === it.ankama_id ? transformDracorune(it, runes[slot] ?? {}, selection.rune) : null
-      if (effects) transformed.add(slot)
-      return { ankama_id: it.ankama_id, effects: effects ?? it.effects, set_id: it.set_id, slot: it.slot }
-    })
-    .filter((x): x is NonNullable<typeof x> => x !== null)
-
-  const runeEffects = runeEffectsForSlots(runes, slot => !transformed.has(slot as SlotId) && equipMap.has(equipped[slot as SlotId] ?? -1))
-
-  return computeStats({ class: selectedClass, level, allocated, scrolled, items, sets, runeEffects })
+  return buildStats(selectedClass, level, allocated, scrolled, equipped, equipment, sets, runes, dracorunes)
 }
 
 /** Dracorunas (Dofus 3.8): which equipped item in each slot has a staged

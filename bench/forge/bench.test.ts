@@ -1,5 +1,6 @@
 // The bench's own logic: scenarios, order building, comparison and report.
 // Running the engine is bench/forge/run.ts's job (pnpm bench:forge).
+import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
@@ -314,4 +315,16 @@ describe('drops confirmed with more seeds', () => {
     expect(medianDrop([], seeds(1, 2, 3))).toBe(false)
     expect(medianDrop(seeds(1, 2, 3), [])).toBe(false)
   })
+})
+
+describe('the bench outside Vite', () => {
+  // vitest defines import.meta.env, plain Node does not: a store or loader
+  // reaching these modules breaks the CI bench and only shows there.
+  it('loads its modules in plain Node', () => {
+    const load = "await import('./bench/forge/prepare.ts'); await import('./bench/forge/explore.ts'); console.log('loaded')"
+    const out = execFileSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', load], {
+      encoding: 'utf8', env: { ...process.env, TSX_TSCONFIG_PATH: 'tsconfig.bench.json' },
+    })
+    expect(out.trim()).toBe('loaded')
+  }, 60_000)
 })

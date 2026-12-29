@@ -3,7 +3,7 @@
 // legendary bans, item passives, pet bonuses, damage spells, wire config,
 // Dracorune variants), minus the browser.
 import { CHARACTERISTICS, type AllocatedCharacteristics, type ScrolledCharacteristics } from '@/engine/types.ts'
-import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { DEFAULTS_REV, parseConfig, toWireConfig, withLegendaryBans, isActive } from '@/features/optimizer/forgeConfig.ts'
 import { leyPreset, OPTIMIZER_STATS } from '@/features/optimizer/statList.ts'
