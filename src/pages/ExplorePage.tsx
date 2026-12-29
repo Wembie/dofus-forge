@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, Compass, LogIn, Search, SlidersH
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
-import { BuildCard } from '@/features/builds/BuildCard.tsx'
+import { BuildGrid } from '@/features/builds/BuildGrid.tsx'
 import { fetchPublicBuilds, fetchCommunityStats, fetchTags, type BuildRow, type ExploreSort, type CommunityStats } from '@/features/builds/publicBuilds.ts'
 import { ClassChoice } from '@/features/builds/ExploreClassChoice.tsx'
 import type { BuildLanguage } from '@/features/builds/buildLanguage.ts'
@@ -512,11 +512,7 @@ export function ExplorePage() {
                   : <Link className="site-primary" to={`/${prefix}`}>{t('lib_workshop')}<ArrowRight size={16} aria-hidden="true" /></Link>}
               </ExploreEmpty>
             ) : (
-              <div className="build-grid explore-grid">
-                {builds.map(build => (
-                  <BuildCard key={build.id} build={build} activeTag={filters.tag || null} onTag={tag => setFilters({ tag })} />
-                ))}
-              </div>
+              <BuildGrid className="build-grid explore-grid" builds={builds} activeTag={filters.tag || null} onTag={tag => setFilters({ tag })} />
             )}
           </div>
           {!stale && !waiting && !signedOutFeed && builds.length > 0 && builds.length < total && (

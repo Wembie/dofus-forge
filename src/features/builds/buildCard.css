@@ -11,6 +11,11 @@
   border-radius: 6px;
   overflow: hidden;
   transition: border-color 120ms;
+  /* A page of cards is ~12000px of layout on a phone; cards out of view skip
+     it until they near the viewport. ~745px is a card at every width, and
+     `auto` keeps each card's real size once it has been laid out. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 745px;
 }
 .product-build:hover {
   border-color: var(--muted);
