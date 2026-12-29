@@ -628,6 +628,8 @@ export type CommentRow = {
   profiles:   BuildOwner | null
 }
 
+export const COMMENTS_LIMIT = 100
+
 export const fetchComments = guard(async function fetchComments(buildId: string) {
   const supabase = await getSupabase()
   const { data, error } = await supabase
@@ -638,8 +640,10 @@ export const fetchComments = guard(async function fetchComments(buildId: string)
     .eq('build_id', buildId)
     .is('deleted_at', null)
     .setHeader(BUILD_LINK_HEADER, buildId)
-    .order('created_at', { ascending: true })
-  return { data: ((data ?? []) as unknown as CommentRow[]).map(row => ({ ...row, profiles: row.profiles ? resolveProfileAvatar(row.profiles) : null })), error: error?.message ?? null }
+    // The newest COMMENTS_LIMIT, shown oldest first as before.
+    .order('created_at', { ascending: false })
+    .limit(COMMENTS_LIMIT)
+  return { data: ((data ?? []) as unknown as CommentRow[]).map(row => ({ ...row, profiles: row.profiles ? resolveProfileAvatar(row.profiles) : null })).reverse(), error: error?.message ?? null }
 }, error => ({ data: [] as CommentRow[], error }))
 
 /** Ids of this build's comments the user has liked (comment_likes RLS
@@ -846,29 +850,36 @@ export const fetchIsFollowing = guard(async function fetchIsFollowing(followerId
 
 export type FollowProfile = { id: string; username: string; display_name: string | null; avatar_url: string | null; exclusive_avatar_slug?: string | null }
 
-/** Accounts that follow `userId` — the "followers" list behind that count. */
-export const fetchFollowers = guard(async function fetchFollowers(userId: string) {
-  const supabase = await getSupabase()
-  const { data, error } = await supabase
-    .from('follows')
-    .select('profiles!follows_follower_id_fkey(id, username, display_name, avatar_url, exclusive_avatar_slug)')
-    .eq('following_id', userId)
-  const rows = ((data ?? []) as unknown as { profiles: FollowProfile | null }[])
-    .map(r => r.profiles ? resolveProfileAvatar(r.profiles) : null).filter((p): p is FollowProfile => p != null)
-  return { data: rows, error: error?.message ?? null }
-}, error => ({ data: [] as FollowProfile[], error }))
+export const FOLLOW_PAGE_SIZE = 50
+type FollowPage = { data: FollowProfile[]; hasMore: boolean; error: string | null }
 
-/** Accounts `userId` follows — the "following" list behind that count. */
-export const fetchFollowing = guard(async function fetchFollowing(userId: string) {
+// One page, newest first: a popular account's list would otherwise come back whole.
+// Asks for one extra row to know whether another page exists without a count query.
+async function fetchFollowPage(relation: string, column: 'following_id' | 'follower_id', tieBreak: 'follower_id' | 'following_id', userId: string, page: number): Promise<FollowPage> {
   const supabase = await getSupabase()
+  const from = page * FOLLOW_PAGE_SIZE
   const { data, error } = await supabase
     .from('follows')
-    .select('profiles!follows_following_id_fkey(id, username, display_name, avatar_url, exclusive_avatar_slug)')
-    .eq('follower_id', userId)
-  const rows = ((data ?? []) as unknown as { profiles: FollowProfile | null }[])
+    .select(`profiles!${relation}(id, username, display_name, avatar_url, exclusive_avatar_slug)`)
+    .eq(column, userId)
+    .order('created_at', { ascending: false })
+    .order(tieBreak, { ascending: true })
+    .range(from, from + FOLLOW_PAGE_SIZE)
+  const raw = (data ?? []) as unknown as { profiles: FollowProfile | null }[]
+  const rows = raw.slice(0, FOLLOW_PAGE_SIZE)
     .map(r => r.profiles ? resolveProfileAvatar(r.profiles) : null).filter((p): p is FollowProfile => p != null)
-  return { data: rows, error: error?.message ?? null }
-}, error => ({ data: [] as FollowProfile[], error }))
+  return { data: rows, hasMore: raw.length > FOLLOW_PAGE_SIZE, error: error?.message ?? null }
+}
+
+/** Accounts that follow `userId` — the "followers" list behind that count, one page at a time. */
+export const fetchFollowers = guard(async function fetchFollowers(userId: string, page: number = 0) {
+  return fetchFollowPage('follows_follower_id_fkey', 'following_id', 'follower_id', userId, page)
+}, error => ({ data: [] as FollowProfile[], hasMore: false, error }))
+
+/** Accounts `userId` follows — the "following" list behind that count, one page at a time. */
+export const fetchFollowing = guard(async function fetchFollowing(userId: string, page: number = 0) {
+  return fetchFollowPage('follows_following_id_fkey', 'follower_id', 'following_id', userId, page)
+}, error => ({ data: [] as FollowProfile[], hasMore: false, error }))
 
 export const followUser = guard(async function followUser(followerId: string, followingId: string) {
   const supabase = await getSupabase()

@@ -3960,5 +3960,7 @@
   "admin_insights_forge_all_time_finished": "Terminées depuis le lancement",
   "chunk_error_title": "Cette partie n'a pas pu se charger",
   "chunk_error_hint": "Vérifiez votre connexion, puis rechargez la page.",
-  "fg_data_missing": "Les données du jeu ne se sont pas chargées. Patientez un instant, ou appuyez sur Réessayer là où elles ont échoué, puis rallumez la forge."
+  "fg_data_missing": "Les données du jeu ne se sont pas chargées. Patientez un instant, ou appuyez sur Réessayer là où elles ont échoué, puis rallumez la forge.",
+  "people_load_error": "Impossible de charger cette liste. Vérifiez votre connexion et réessayez.",
+  "build_comments_load_error": "Impossible de charger les commentaires. Veuillez réessayer."
 }

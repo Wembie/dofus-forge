@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense, type CSSProperties } from 'react'
+import { memo, useEffect, useMemo, useState, lazy, Suspense, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SlotId, BuildSnapshot } from '@/store/buildStore.ts'
 import { ALL_SLOTS } from '@/store/buildStore.ts'
@@ -38,9 +38,11 @@ function useNarrow() {
 /** A published build's gear around its character, as in the workshop: five
  * slots each side, the Dofus row below, the sidekick by the stage. Hovering
  * or focusing a piece shows its tooltip with the build's magesmithy. */
-export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, level, stage }: {
+export const BuildCharacterView = memo(function BuildCharacterView({ snapshot, equipment, itemsById, portrait, classLabel, level, stage }: {
   snapshot:   BuildSnapshot
   equipment:  AppItem[] | null
+  /** The caller's id → item map of `equipment`, when it already has one. */
+  itemsById?: Map<number, AppItem>
   portrait?:  string
   classLabel: string
   level:      number
@@ -53,7 +55,7 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
   const narrow = useNarrow()
   const showStage = Boolean(stage) && characterStage.show
   const companionId = snapshot.e[ALL_SLOTS.indexOf('companion')] ?? undefined
-  const map = new Map((equipment ?? []).map(it => [it.ankama_id, it]))
+  const map = useMemo(() => itemsById ?? new Map((equipment ?? []).map(it => [it.ankama_id, it])), [itemsById, equipment])
   const dracorunes = useDataStore(s => s.dracorunes)
   const itemFor = (slot: SlotId) => {
     const id = snapshot.e[ALL_SLOTS.indexOf(slot)]
@@ -144,4 +146,4 @@ export function BuildCharacterView({ snapshot, equipment, portrait, classLabel, 
       })()}
     </section>
   )
-}
+})

@@ -13,7 +13,7 @@ import { isProfileBannerUrl } from '@/features/account/profileBanners.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { useLoadGameData } from '@/data/useLoadGameData.ts'
 import { useAuthStore } from '@/store/authStore.ts'
-import { BuildCard } from '@/features/builds/BuildCard.tsx'
+import { BuildGrid } from '@/features/builds/BuildGrid.tsx'
 import { useIsFollowing } from '@/features/builds/useIsFollowing.ts'
 import { CollectionRowLink } from '@/features/library/LibraryParts.tsx'
 import { CustomRankBadge } from '@/features/ranks/CustomRankBadge.tsx'
@@ -104,6 +104,8 @@ export function UserProfilePage() {
 
   const [isFollowing, setIsFollowing] = useIsFollowing(session?.user.id ?? null, profile?.id ?? null)
   const [followerCount, setFollowerCount] = useState(seed?.profile?.followers_count ?? 0)
+  const [followPending, setFollowPending] = useState(false)
+  const followInFlight = useRef(false)
   const isOwnProfile = session?.user.id === profile?.id
 
   const [builds, setBuilds]         = useState<BuildRow[]>(seed?.builds ?? [])
@@ -115,6 +117,8 @@ export function UserProfilePage() {
   const [buildsLoading, setBuildsLoading] = useState(false)
   const [buildSort, setBuildSort] = useState<ExploreSort>(PROFILE_BUILD_SORT)
   const buildsRequest = useRef(0)
+  // The prerendered first page is already on screen: the first builds load skips it.
+  const seededBuildsFor = useRef(seed?.profile && seed.builds ? seed.profile.id : null)
   const sortId = useId()
   const [tab, setTab]         = useState<'builds' | 'collections'>('builds')
   const [people, setPeople]   = useState<'followers' | 'following' | null>(null)
@@ -136,6 +140,23 @@ export function UserProfilePage() {
       setExclusiveBannerSlug(null)
       setPinned(null)
       setPinnedPending(false)
+      // Another player's numbers and lists never linger while this one loads,
+      // and clearing the profile makes the builds load again even for the same id.
+      setProfile(null)
+      buildsRequest.current++
+      setBuilds([])
+      setTotal(0)
+      setPage(0)
+      setBuildsLoading(false)
+      setBuildsFailed(false)
+      setCollections([])
+      setStats({ buildCount: 0, likeCount: 0 })
+      setCommentCount(0)
+      setViewCount(null)
+      setRemixCount(null)
+      setFollowerCount(0)
+      setFrameMode('auto')
+      setFrameCosmeticId(null)
     }
     fetchProfileByUsername(username).then(({ data, error }) => {
       if (cancelled) return
@@ -176,7 +197,10 @@ export function UserProfilePage() {
   }, [username, reloadKey])
 
   const handleToggleFollow = useCallback(async () => {
-    if (!session || !profile) return
+    // A double click would otherwise send follow and unfollow out of order.
+    if (!session || !profile || isFollowing === null || followInFlight.current) return
+    followInFlight.current = true
+    setFollowPending(true)
     const next = !isFollowing
     setIsFollowing(next)
     setFollowerCount(c => c + (next ? 1 : -1))
@@ -184,6 +208,8 @@ export function UserProfilePage() {
       ? await followUser(session.user.id, profile.id)
       : await unfollowUser(session.user.id, profile.id)
     if (error) { setIsFollowing(!next); setFollowerCount(c => c + (next ? -1 : 1)) }
+    followInFlight.current = false
+    setFollowPending(false)
   }, [session, profile, isFollowing, setIsFollowing])
 
   const loadBuilds = useCallback(async (userId: string, nextPage: number, reset: boolean, sort: ExploreSort) => {
@@ -199,11 +225,16 @@ export function UserProfilePage() {
     setBuilds(prev => reset ? data : [...prev, ...data])
   }, [])
 
+  // Keyed on the id: refreshing the same profile in place must not fetch its builds again.
+  const profileId = profile?.id ?? null
   useEffect(() => {
-    if (!profile) return
+    if (!profileId) return
+    const seeded = seededBuildsFor.current === profileId && buildSort === PROFILE_BUILD_SORT
+    seededBuildsFor.current = null
+    if (seeded) return
     setPage(0)
-    loadBuilds(profile.id, 0, true, buildSort)
-  }, [profile, buildSort, loadBuilds])
+    loadBuilds(profileId, 0, true, buildSort)
+  }, [profileId, buildSort, loadBuilds])
 
   usePageSeo(lang as SeoLang, `u/${username ?? ''}`, {
     title: profile ? t('profile_seo_title', { username: profile.username }) : undefined,
@@ -317,7 +348,8 @@ export function UserProfilePage() {
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               ) : session ? (
-                <button type="button" className={isFollowing ? '' : 'site-primary'} onClick={handleToggleFollow}>
+                <button type="button" className={isFollowing ? '' : 'site-primary'} onClick={handleToggleFollow}
+                  disabled={isFollowing === null || followPending} aria-busy={isFollowing === null || followPending}>
                   {isFollowing ? <UserCheck size={17} aria-hidden="true" /> : <UserPlus size={17} aria-hidden="true" />}
                   {t(isFollowing ? 'profile_unfollow' : 'profile_follow')}
                 </button>
@@ -390,9 +422,7 @@ export function UserProfilePage() {
             ) : (
               <>
                 <h2 className="sr-only">{t('profile_builds_title', { username: name })}</h2>
-                <div className="build-grid">
-                  {builds.map(b => <BuildCard key={b.id} build={b} />)}
-                </div>
+                <BuildGrid builds={builds} />
                 {builds.length < total && (
                   <button type="button" className="profile-more" disabled={buildsLoading}
                     onClick={() => { const next = page + 1; setPage(next); loadBuilds(profile.id, next, false, buildSort) }}>

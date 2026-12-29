@@ -3960,5 +3960,7 @@
   "admin_insights_forge_all_time_finished": "Concluídas desde o início",
   "chunk_error_title": "Esta parte não carregou",
   "chunk_error_hint": "Verifique sua conexão e recarregue a página.",
-  "fg_data_missing": "Os dados do jogo não carregaram. Espere um pouco, ou toque em Tentar de novo onde falhou, e acenda a forja de novo."
+  "fg_data_missing": "Os dados do jogo não carregaram. Espere um pouco, ou toque em Tentar de novo onde falhou, e acenda a forja de novo.",
+  "people_load_error": "Não conseguimos carregar esta lista. Verifique sua conexão e tente novamente.",
+  "build_comments_load_error": "Não conseguimos carregar os comentários. Tente de novo."
 }

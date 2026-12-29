@@ -13,7 +13,7 @@ describe('useIsFollowing', () => {
   it('checks again when the session arrives after the profile (page refresh)', async () => {
     fetchIsFollowing.mockResolvedValue({ following: true, error: null })
     const { result, rerender } = renderHook(({ viewer }) => useIsFollowing(viewer, 'profile-1'), { initialProps: { viewer: null as string | null } })
-    expect(result.current[0]).toBe(false)
+    expect(result.current[0]).toBeNull()
     expect(fetchIsFollowing).not.toHaveBeenCalled()
     rerender({ viewer: 'me' })
     await waitFor(() => expect(result.current[0]).toBe(true))
@@ -31,7 +31,23 @@ describe('useIsFollowing', () => {
     const { result, rerender } = renderHook(({ profile }) => useIsFollowing('me', profile), { initialProps: { profile: 'a' } })
     rerender({ profile: 'b' })
     resolveFirst({ following: true, error: null })
+    await waitFor(() => expect(result.current[0]).toBe(false))
     await new Promise(r => setTimeout(r, 0))
     expect(result.current[0]).toBe(false)
+  })
+
+  it('is unknown (null) while the check is in flight, never a premature false', async () => {
+    let resolve: (v: unknown) => void = () => {}
+    fetchIsFollowing.mockReturnValueOnce(new Promise(r => { resolve = r }))
+    const { result } = renderHook(() => useIsFollowing('me', 'profile-1'))
+    expect(result.current[0]).toBeNull()
+    resolve({ following: true, error: null })
+    await waitFor(() => expect(result.current[0]).toBe(true))
+  })
+
+  it('falls back to false when the check fails, so following stays possible', async () => {
+    fetchIsFollowing.mockResolvedValueOnce({ following: false, error: 'offline' })
+    const { result } = renderHook(() => useIsFollowing('me', 'profile-1'))
+    await waitFor(() => expect(result.current[0]).toBe(false))
   })
 })

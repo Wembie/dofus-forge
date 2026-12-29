@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { ChevronDown, LayoutGrid, List, Lock, Plus, Search, X } from 'lucide-react'
@@ -24,6 +24,7 @@ export function MyBuildsPage() {
   const { t, i18n } = useTranslation()
   useLoadGameData()
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, 'my-builds', { noindex: true })
+  const userId = useAuthStore(s => s.session?.user.id ?? null)
   const session = useAuthStore(s => s.session)
   const authLoading = useAuthStore(s => s.loading)
   const prefix = langPathPrefix(i18n.language)
@@ -46,33 +47,46 @@ export function MyBuildsPage() {
   const [creating, setCreating]     = useState(false)
   const [actionError, setActionError] = useState(false)
 
+  // Only the latest request for each list lands: a slow answer for a previous
+  // account (sign out, switch) or an earlier retry never overwrites it.
+  const buildsRequest = useRef(0)
   const load = useCallback(() => {
-    if (!session) { setLoading(false); return }
+    const request = ++buildsRequest.current
+    if (!userId) { setLoading(false); return }
     setLoading(true)
     setLoadError(false)
-    fetchMyBuilds(session.user.id).then(({ data, error }) => {
+    fetchMyBuilds(userId).then(({ data, error }) => {
+      if (request !== buildsRequest.current) return
       setBuilds(data)
       setLoadError(Boolean(error))
       setLoading(false)
     })
-  }, [session])
+  }, [userId])
   useEffect(() => { load() }, [load])
+  // Another account's bookmarks and collections are fetched again, never shown.
+  useEffect(() => { setBookmarked(null); setCollections(null); setTabFailed({ bookmarked: false, collections: false }) }, [userId])
 
   // Bookmarks and collections load the first time their tab opens.
   useEffect(() => {
-    if (tab !== 'bookmarked' || bookmarked != null || !session) return
-    fetchMyBookmarkedBuilds(session.user.id).then(({ data, error }) => {
+    if (tab !== 'bookmarked' || bookmarked != null || !userId) return
+    let cancelled = false
+    fetchMyBookmarkedBuilds(userId).then(({ data, error }) => {
+      if (cancelled) return
       setTabFailed(f => ({ ...f, bookmarked: Boolean(error) }))
       setBookmarked(data)
     })
-  }, [tab, bookmarked, session])
+    return () => { cancelled = true }
+  }, [tab, bookmarked, userId])
   useEffect(() => {
-    if (tab !== 'collections' || collections != null || !session) return
-    fetchUserCollections(session.user.id, false, session.user.id).then(({ data, error }) => {
+    if (tab !== 'collections' || collections != null || !userId) return
+    let cancelled = false
+    fetchUserCollections(userId, false, userId).then(({ data, error }) => {
+      if (cancelled) return
       setTabFailed(f => ({ ...f, collections: Boolean(error) }))
       setCollections(data)
     })
-  }, [tab, collections, session])
+    return () => { cancelled = true }
+  }, [tab, collections, userId])
   // Clearing a tab's list makes its effect above fetch it again.
   const retryTab = () => {
     if (tab === 'mine') load()
@@ -84,20 +98,37 @@ export function MyBuildsPage() {
   // Each tab starts with its filters cleared.
   useEffect(() => { setQuery(''); setVisibility('all'); setActionError(false) }, [tab])
 
-  async function unbookmark(id: string) {
-    if (!session) return
+  const unbookmark = useCallback(async (id: string) => {
+    if (!userId) return
     setActionError(false)
-    const { error } = await toggleBuildBookmark(id, session.user.id, true)
+    const { error } = await toggleBuildBookmark(id, userId, true)
     if (error) { setActionError(true); return }
     setBookmarked(prev => prev?.filter(b => b.id !== id) ?? prev)
-  }
+  }, [userId])
+  // Stable card callbacks, so the memoized cards skip re-rendering while you type.
+  const onChanged = useCallback((next: LibraryItem) => setBuilds(prev => prev.map(x => (x.id === next.id ? { ...x, name: next.name, visibility: next.visibility } : x))), [])
+  const onDeleted = useCallback((id: string) => setBuilds(prev => prev.filter(x => x.id !== id)), [])
+  const onDuplicated = useCallback((copy: LibraryItem) => setBuilds(prev => [copy, ...prev]), [])
+  const onUnbookmark = useCallback((id: string) => void unbookmark(id), [unbookmark])
 
-  const matches = (b: LibraryItem) =>
-    normalizeSearch(`${b.name} ${b.profiles?.username ?? ''} ${resolveClassName(b.class_slug, i18n.language, null)} ${b.class_slug}`).includes(normalizeSearch(query))
-    && (visibility === 'all' || b.visibility === visibility)
+  // Typing stays responsive: the list filters against the deferred query, with each
+  // build's searchable text normalized once per list instead of per keystroke.
+  const deferredQuery = useDeferredValue(query)
   const source: LibraryItem[] = tab === 'mine' ? builds : bookmarked ?? []
-  const rows = source.filter(matches).sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : b.created_at.localeCompare(a.created_at)))
-  const shownCollections = (collections ?? []).filter(c => normalizeSearch(`${c.name} ${c.description ?? ''}`).includes(normalizeSearch(query)))
+  const searchable = useMemo(() => source.map(b => ({
+    b, text: normalizeSearch(`${b.name} ${b.profiles?.username ?? ''} ${resolveClassName(b.class_slug, i18n.language, null)} ${b.class_slug}`),
+  })), [source, i18n.language])
+  const rows = useMemo(() => {
+    const needle = normalizeSearch(deferredQuery)
+    return searchable
+      .filter(({ b, text }) => (!needle || text.includes(needle)) && (visibility === 'all' || b.visibility === visibility))
+      .map(({ b }) => b)
+      .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : b.created_at.localeCompare(a.created_at)))
+  }, [searchable, deferredQuery, visibility, sort])
+  const shownCollections = useMemo(() => {
+    const needle = normalizeSearch(deferredQuery)
+    return (collections ?? []).filter(c => !needle || normalizeSearch(`${c.name} ${c.description ?? ''}`).includes(needle))
+  }, [collections, deferredQuery])
   const tabLoading = tab === 'mine' ? loading : tab === 'bookmarked' ? bookmarked == null : collections == null
   const filtered = !!query || visibility !== 'all'
   const counts: Record<MyBuildsTab, number | null> = { mine: builds.length, bookmarked: bookmarked?.length ?? null, collections: collections?.length ?? null }
@@ -208,10 +239,10 @@ export function MyBuildsPage() {
                         <LibraryCard
                           build={b}
                           owner={tab === 'mine'}
-                          onChanged={next => setBuilds(prev => prev.map(x => (x.id === next.id ? { ...x, name: next.name, visibility: next.visibility } : x)))}
-                          onDeleted={id => setBuilds(prev => prev.filter(x => x.id !== id))}
-                          onDuplicated={copy => setBuilds(prev => [copy, ...prev])}
-                          onUnbookmark={tab === 'bookmarked' ? () => void unbookmark(b.id) : undefined}
+                          onChanged={onChanged}
+                          onDeleted={onDeleted}
+                          onDuplicated={onDuplicated}
+                          onUnbookmark={tab === 'bookmarked' ? onUnbookmark : undefined}
                         />
                       </div>
                     ))}
