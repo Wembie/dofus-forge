@@ -45,10 +45,17 @@ export function AboutPage() {
       intro={
         <>
           <p>{t('about_intro')}</p>
-          {totalBuilds !== null && totalBuilds > 0 && (
+          {/* The count arrives after the page paints; its line is held from the
+              start so the contents below don't jump when it shows. */}
+          {totalBuilds !== null && totalBuilds > 0 ? (
             <p className="rd-pill">
               <Hammer size={15} aria-hidden="true" />
               {t('about_total_builds', { count: totalBuilds, formattedCount: nf.format(totalBuilds) })}
+            </p>
+          ) : (
+            <p className="rd-pill" aria-hidden="true" data-placeholder="" style={{ visibility: 'hidden' }}>
+              <Hammer size={15} aria-hidden="true" />
+              {'\u00a0'}
             </p>
           )}
         </>

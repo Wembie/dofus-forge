@@ -178,7 +178,7 @@ function ActiveClass({ id }: { id: string }) {
 export function ExplorePage() {
   const { t, i18n } = useTranslation()
   const seed = useLoaderData<typeof loader | typeof clientLoader>()
-  useLoadGameData()
+  useLoadGameData({ idle: true })
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, 'explore', {
     title: t('explore_seo_title'),
     description: t('explore_seo_description'),

@@ -1,3 +1,4 @@
+import { yieldToMain } from '@/lib/yieldToMain.ts'
 import { create } from 'zustand'
 import { loadVersion, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
 import { fetchSpells, localizeSpells, type ClassSpells } from '@/data/spellLoaders.ts'
@@ -63,6 +64,9 @@ export const useDataStore = create<DataState>((set, get) => ({
         loadDracorunes(lang, v).catch(() => loadDracorunes('en', v)).catch(() => new Map<number, AppItem>()),
       ])
 
+      // Each step below is heavy on a phone (two 5 MB catalogs, the overlay,
+      // the slugs): yielding between them keeps any one task short.
+      await yieldToMain()
       let index     = indexEn
       let equipment = equipmentEn
       let sets      = setsEn
@@ -76,10 +80,13 @@ export const useDataStore = create<DataState>((set, get) => ({
           loadSets(lang, v),
         ])
 
+        await yieldToMain()
         const indexNames = new Map(indexLang.map(it => [it.id, it.name]))
         index     = indexEn.map(it => ({ ...it, name: indexNames.get(it.id) ?? it.name }))
+        await yieldToMain()
         equipment = localizeEquipment(equipmentEn, equipLang)
         sets      = localizeSets(setsEn, setsLang)
+        await yieldToMain()
       }
 
       if (seq !== loadSeq) return
