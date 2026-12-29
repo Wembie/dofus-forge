@@ -221,8 +221,9 @@ html [role=dialog] button[aria-label]{min-width:32px;min-height:32px}
  .workshop-gear-stage{gap:8px}
  .workshop-dofus-row{gap:6px}
 }
-/* Six 44px Dofus slots with 6px gaps were 3px wider than a 320px screen. */
-@media(max-width:359px){.workshop-dofus-row{gap:3px}}
+/* Six 44px Dofus slots need 264px plus gaps; at 320px the row is only 262px,
+   so it borrows 7px of the surface padding per side and spreads the rest. */
+@media(max-width:359px){.workshop-dofus-row{gap:2px;margin-inline:-7px}}
 
 /* Full stats sheet (73 fields), opened from the stats panel. */
 .stats-sheet{padding:16px 20px 22px}
