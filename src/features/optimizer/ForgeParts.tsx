@@ -61,7 +61,9 @@ function QuenchedPieces({ pieces }: { pieces: ScenePiece[] }) {
         const y = rows === 1 ? 28 : 14 + row * PIECE_PITCH
         return (
           <span key={slot} className="forge-loot-piece" style={{ left: x, top: y, '--from-x': `${TROUGH.x - x}px`, '--from-y': `${TROUGH.y - y}px`, '--loot-order': index } as CSSProperties}>
-            <img src={image} alt="" width={24} height={24} onError={e => { e.currentTarget.parentElement!.style.display = 'none' }} />
+            {/* Hidden while broken; an icon the bucket lacks retries through the
+                Worker (installItemImageFallback) and shows once that loads. */}
+            <img src={image} alt="" width={24} height={24} onError={e => { e.currentTarget.parentElement!.style.display = 'none' }} onLoad={e => { e.currentTarget.parentElement!.style.display = '' }} />
           </span>
         )
       })}

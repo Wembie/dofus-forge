@@ -22,10 +22,12 @@ describe('ForgeScene quenched pieces', () => {
     expect(container.querySelector('.forge-loot')).toBeNull()
   })
 
-  it('leaves out a piece whose image cannot load', () => {
+  it('leaves out a piece whose image cannot load, until its retry does', () => {
     const { container } = render(<ForgeScene heat={0.2} burst={0} tempering pieces={pieces(2)} />)
     fireEvent.error(shown(container)[0].querySelector('img')!)
     expect(shown(container).map(p => p.style.display)).toEqual(['none', ''])
+    fireEvent.load(shown(container)[0].querySelector('img')!)
+    expect(shown(container).map(p => p.style.display)).toEqual(['', ''])
   })
 
   it.each([3, 16])('passes the polish along %i pieces without overlapping turns', n => {
