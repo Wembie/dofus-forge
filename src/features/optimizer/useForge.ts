@@ -19,6 +19,7 @@ import { buildSnapshotFromState } from '@/features/share/codec.ts'
 import { forgePassiveState, forgePassiveEffects, passiveStateFor, petBonusWire, withOverrides } from './forgePassives.ts'
 import { track } from '@/lib/analytics.ts'
 import { playForgeDone } from '@/lib/sound.ts'
+import { forgeResolvable, readRecentForges, restoreForge, snapshotForge, withForge, writeRecentForges, type RecentForge } from './recentForges.ts'
 
 // The Forge's search and order, shared by every presentation: phases, the
 // order config and its persistence, the Workers and their reports, heat,
@@ -257,6 +258,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // Share of the Dracorune catalog prepared (0-1) before the search starts; null otherwise.
   const [prep,           setPrep]           = useState<number | null>(null)
   const [turbo,          setTurboState]     = useState(loadTurbo)
+  // The last forges' candidates (see recentForges.ts); the one on screen, and
+  // when it was forged if it was reopened rather than just forged.
+  const [recent,         setRecent]         = useState<RecentForge[]>(readRecentForges)
+  const [runId,          setRunId]          = useState<string | null>(null)
+  const [reopenedAt,     setReopenedAt]     = useState<number | null>(null)
+  // The Workers' callbacks close over the render that lit the forge.
+  const recentRef = useRef(recent)
+  recentRef.current = recent
   const [showSlots,      setShowSlots]      = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
     const cfg = loadSavedConfig()
@@ -424,6 +433,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     terminateWorkers()
     setPhase(selectedClass ? 'order' : 'locked')
     setResults([])
+    setReopenedAt(null)
     onClose()
   }
 
@@ -610,10 +620,56 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setResults(forged)
     setPhase('forged')
     playForgeDone()
+    rememberForge(forged)
     void finishForgeRun(runRef.current, {
       allMet:  forged[0]?.meetsRequired ?? false,
       seconds: (performance.now() - startRef.current) / 1000,
     })
+  }
+
+  // Keeps the run's best candidates so the player can come back to them
+  // without forging again. Stored as real items (Dracorunes mapped back).
+  function rememberForge(forged: BuildResult[]) {
+    if (!forged.length || !selectedClass) {
+      setRunId(null)
+      return
+    }
+    const entry = snapshotForge({
+      results: forged.slice(0, 5).map(realResult),
+      config,
+      selectedClass,
+      level,
+      counted: countedPassivesRef.current,
+    })
+    const next = withForge(recentRef.current, entry)
+    setRecent(next)
+    setRunId(entry.id)
+    writeRecentForges(next)
+  }
+
+  /** Shows a recent forge's candidates again, with its order, without forging. */
+  function openRecent(id: string) {
+    const entry = recent.find(f => f.id === id)
+    const restored = entry && restoreForge(entry, itemsById)
+    if (!entry || !restored) return
+    terminateWorkers()
+    setError(null)
+    setConfig(restored.config)
+    const active = new Set(restored.config.stats.filter(isActive).map(s => s.stat))
+    setExpandedGroups(open => new Set([...open, ...STAT_GROUPS.filter(g => g.statKeys.some(k => active.has(k))).map(g => g.key)]))
+    countedPassivesRef.current = restored.counted
+    dracoVariantsRef.current = new Map()
+    setResults(restored.results)
+    setRunId(entry.id)
+    setReopenedAt(entry.at)
+    setPhase('forged')
+  }
+
+  function removeRecent(id: string) {
+    const next = recentRef.current.filter(f => f.id !== id)
+    setRecent(next)
+    if (runId === id) setRunId(null)
+    writeRecentForges(next)
   }
 
   // Every live Worker built its engine: the search starts, and with it the
@@ -681,6 +737,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (placements.some(p => p.status === 'no_slot' || p.status === 'prysmaradite')) { setError(t('optimizer_items_conflicts')); return }
     setError(null)
     terminateWorkers()
+    setReopenedAt(null)
     litPicksRef.current = { required, banned }
     if (!repick) track('forge_run', { intensity: config.intensity })
 
@@ -822,6 +879,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // dracoVariantsRef is empty, pre-gate). The result cards and loadBuild both
   // go through it, so a card shows what loading it applies.
   function realResult(rawResult: BuildResult): DracoBuildResult {
+    // A reopened forge's results are stored already mapped back.
+    if ('dracorunes' in rawResult) return rawResult as DracoBuildResult
     return dracoVariantsRef.current.size ? normalizeDracoResult(rawResult, dracoVariantsRef.current) : rawResult
   }
 
@@ -836,6 +895,13 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     )
     loadForgeResult(result, config.lockedSlots, passives)
     if (result.petBonus) useBuildStore.getState().setLegendaryBonus(result.petBonus.id, result.petBonus.value)
+    // Marks which candidate went into the planner, for when the player comes back.
+    const index = results.indexOf(rawResult)
+    if (runId && index >= 0) {
+      const next = recentRef.current.map(f => (f.id === runId ? { ...f, ap: index } : f))
+      setRecent(next)
+      writeRecentForges(next)
+    }
     handleClose()
   }
 
@@ -862,6 +928,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const activeSlots = ALL_SLOTS.length - config.lockedSlots.size
   const pinnedSlots = new Map(placements.filter(p => p.status === 'placed' && p.slot).map(p => [p.slot!, p.item?.name ?? '']))
   const activeReqs = config.stats.filter(isActive).sort((a, b) => goalOrder(a.stat) - goalOrder(b.stat))
+  // Recent forges the player can reopen: this class's, with every piece in the loaded catalog.
+  const recentForges = useMemo(
+    () => (equipment ? recent.filter(f => f.cls === selectedClass && forgeResolvable(f, itemsById)) : []),
+    [recent, equipment, itemsById, selectedClass],
+  )
+  const appliedIndex = recent.find(f => f.id === runId)?.ap ?? null
 
 
   return {
@@ -894,6 +966,11 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     extinguish,
     loadBuild,
     applyOrder,
+    recentForges,
+    openRecent,
+    removeRecent,
+    reopenedAt,
+    appliedIndex,
     stoke,
     finishForging,
     handleClose,

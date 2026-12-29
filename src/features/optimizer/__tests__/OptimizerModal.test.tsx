@@ -14,6 +14,7 @@ import { ITEM_PASSIVES } from '@/engine/passives.ts'
 import { META_MAP, useForge } from '../useForge.ts'
 import type { BuildResult, OptimizerBuildBase } from '../types.ts'
 import { prepareDracoCatalog } from '../dracoCatalog.ts'
+import { flushRecentForges } from '../recentForges.ts'
 import type { DracoruneMap } from '@/engine/dracorunes.ts'
 import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
 
@@ -30,6 +31,7 @@ vi.mock('@/features/builds/api.ts', () => ({
 
 afterEach(() => {
   cleanup()
+  flushRecentForges()
   localStorage.clear()
   useBuildStore.getState().reset()
   useDataStore.setState({ equipment: null, sets: null })
@@ -933,7 +935,8 @@ describe('OptimizerModal workers that stop', () => {
   })
   const reportBuilds = (w: number, ...results: ReturnType<typeof piece>[]) =>
     send(w, { type: 'report', report: { generation: 1, evaluations: 1, bestScore: results[0]?.score ?? 0, results } })
-  const shownScores = () => [...document.querySelectorAll('.fg-result .fg-quality b')].map(b => b.textContent)
+  // The results list every kept build (up to five) as candidates to compare.
+  const candidateScores = () => [...document.querySelectorAll('.fg-cand-quality b')].map(b => b.textContent)
   // The anvil shows only the top while forging; tempering lists every kept build.
   const temper = (...live: number[]) => {
     fireEvent.click(screen.getByRole('button', { name: /optimizer_temper_now/ }))
@@ -969,9 +972,12 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('5')
     expect(chartPoints()).toBe(3)
     temper(0, 1)
-    expect(shownScores()).toEqual(['5', '-10', '-20', '-200', '-300'])
-    // Only the masterpiece's pieces drop into place.
-    expect([...document.querySelectorAll('.fg-pieces')].map(p => p.classList.contains('is-landing'))).toEqual([true, false, false, false, false])
+    expect(candidateScores()).toEqual(['5', '-10', '-20', '-200', '-300'])
+    // Only the masterpiece's pieces drop into place, the first time it shows.
+    expect([...document.querySelectorAll('.fg-pieces')].map(p => p.classList.contains('is-landing'))).toEqual([true])
+    fireEvent.click(screen.getAllByRole('radio')[1])
+    fireEvent.click(screen.getAllByRole('radio')[0])
+    expect(document.querySelector('.fg-pieces.is-landing')).toBeNull()
   })
 
   it('drops the kept builds with a piece vetoed during the search, for good', () => {
@@ -991,7 +997,7 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('-50')
     expect(chartPoints()).toBe(1)
     temper(1)
-    expect(shownScores()).toEqual(['-50', '-80'])
+    expect(candidateScores()).toEqual(['-50', '-80'])
   })
 
   it('counts the time limit from the search, not from the Dracorune preparation', () => {

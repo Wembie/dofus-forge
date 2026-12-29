@@ -1679,11 +1679,324 @@ button.fg-piece {
   margin: 0;
   font: 500 24px Alegreya;
 }
-.fg-forged-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 28px;
+/* Results: one candidate reads in a centered column; several compare as a
+   selectable list beside the chosen one (stacked when the room is narrow). */
+.fg-forged {
+  container: fg-forged / inline-size;
+}
+.fg-forged-single {
+  max-width: 720px;
+  margin: 0 auto;
   padding-bottom: 28px;
+}
+.fg-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-bottom: 28px;
+}
+@container fg-forged (min-width: 820px) {
+  .fg-compare {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+  .fg-compare-list {
+    position: sticky;
+    top: 12px;
+  }
+}
+.fg-compare-detail {
+  min-width: 0;
+  scroll-margin-top: 12px;
+}
+.fg-cand-list {
+  display: grid;
+  gap: 6px;
+}
+.fg-cand {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "rank main quality"
+    "rank goals goals";
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.fg-cand:hover {
+  background: var(--hover);
+}
+.fg-cand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.fg-cand.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.fg-cand.is-unmet .fg-rank {
+  border-color: color-mix(in srgb, var(--negative) 55%, var(--line));
+}
+.fg-cand > .fg-rank {
+  grid-area: rank;
+}
+.fg-cand.is-selected > .fg-rank {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.fg-cand-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fg-cand-main strong {
+  font: 500 15px Alegreya;
+}
+.fg-cand-main small,
+.fg-cand-quality small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.fg-cand-applied {
+  color: var(--success);
+  font-style: normal;
+}
+.fg-cand-goals {
+  grid-area: goals;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.fg-cand-goals .fg-goal-status {
+  margin-top: 0;
+}
+.fg-cand-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 12px "IBM Plex Mono";
+}
+.fg-cand-stat img {
+  width: 14px;
+  height: 14px;
+}
+.fg-cand-quality {
+  grid-area: quality;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.fg-cand-quality b {
+  font: 500 14px "IBM Plex Mono";
+}
+.fg-cand-quality .is-negative {
+  color: var(--negative);
+}
+.fg-swaps {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--stage);
+}
+.fg-swaps h5 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.fg-swaps p {
+  margin: 0;
+  font-size: 12px;
+}
+.fg-swaps ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fg-swaps li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.fg-swap-slot {
+  color: var(--muted);
+}
+.fg-swap-from,
+.fg-swap-to {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.fg-swap-from > span,
+.fg-swap-to > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fg-swap-from b,
+.fg-swap-to b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.fg-swap-from {
+  opacity: 0.7;
+}
+.fg-swap-from small,
+.fg-swap-to small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.fg-swap-arrow {
+  color: var(--accent);
+  text-align: center;
+}
+@container fg-forged (max-width: 520px) {
+  .fg-swaps li {
+    grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+  }
+  .fg-swap-slot {
+    grid-column: 1 / -1;
+  }
+}
+.fg-piece.is-diff {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.fg-piece.is-same {
+  opacity: 0.5;
+}
+.fg-piece.is-same:hover,
+.fg-piece.is-same:focus-visible {
+  opacity: 1;
+}
+.fg-piece-list li.is-diff {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.fg-result-stats.has-delta {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.fg-note-reopened {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fg-note-reopened svg {
+  flex: none;
+}
+.fg-delta {
+  margin-left: 4px;
+  font: 500 11px "IBM Plex Mono";
+  color: var(--success);
+}
+.fg-delta.is-negative {
+  color: var(--negative);
+}
+/* Recent forges, on the order: the last one at hand, the older on request. */
+.fg-recent {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--stage);
+}
+.fg-recent h4 > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fg-recent ul {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fg-recent li {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: 12px;
+}
+.fg-recent li + li {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.fg-recent-when,
+.fg-recent-what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fg-recent-when time {
+  font: 500 12px "IBM Plex Mono";
+}
+.fg-recent-what b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.fg-recent small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.fg-recent li > button {
+  min-height: 36px;
+}
+.fg-recent-remove {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+  color: var(--muted);
+}
+.fg-recent-remove:hover {
+  color: var(--negative);
+}
+.fg-recent > .fg-link {
+  margin-top: 4px;
+}
+.fg-recent .is-flipped {
+  transform: rotate(180deg);
+}
+@media (max-width: 560px) {
+  .fg-recent li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .fg-recent-what {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .fg-recent li > button:not(.fg-recent-remove) {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+  }
+  .fg-recent-remove {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 .fg-invite {
   display: flex;
@@ -1762,8 +2075,7 @@ button.fg-piece {
 }
 @media (max-width: 1079px) {
   .fg-columns,
-  .fg-forging,
-  .fg-forged-grid {
+  .fg-forging {
     grid-template-columns: 1fr;
   }
   .fg-furnace {

@@ -1,0 +1,214 @@
+import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
+import type { AppItem } from '@/data/loaders.ts'
+import { emptyStatBlock } from '@/engine/stats.ts'
+import type { AllocatedCharacteristics, ScrolledCharacteristics, StatBlock, StatCaps } from '@/engine/types.ts'
+import type { DracoruneMap } from '@/engine/dracorunes.ts'
+import { whenIdle } from '@/lib/yieldToMain.ts'
+import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { DEFAULTS_REV, isActive, parseConfig } from './forgeConfig.ts'
+import type { DracoBuildResult } from './dracoCatalog.ts'
+import type { BuildResult, OptimizerConfig } from './types.ts'
+
+// The last forges' candidates, kept so the player can go back to them without
+// forging again. Only ids and numbers are stored (never item objects): a run
+// with five candidates weighs a few KB, and is read back against the catalog
+// that is loaded, so a game update or a missing item drops it.
+export const RECENT_KEY = 'dofus-forge:recent-forges:v1'
+export const RECENT_RUNS = 5
+export const RECENT_CANDIDATES = 5
+
+type StoredCandidate = {
+  e:  Partial<Record<SlotId, number>>
+  /** Stats that differ from an empty stat block. */
+  s:  Record<string, number>
+  u?: Record<string, number>
+  k?: StatCaps
+  q:  number
+  m:  0 | 1
+  ok: 0 | 1
+  rm: number
+  rt: number
+  al: AllocatedCharacteristics
+  sc: ScrolledCharacteristics
+  x?: BuildResult['exo']
+  r?: BuildResult['runes']
+  d?: DracoruneMap
+  p?: { id: string; value: number }
+}
+
+export type RecentForge = {
+  v:   1
+  id:  string
+  at:  number
+  gv:  string
+  cls: string
+  lvl: number
+  /** The order, as the saved order is written (active goals only). */
+  cfg: Record<string, unknown>
+  /** Items whose passive the run counted. */
+  pa:  number[]
+  /** The candidate last loaded into the planner. */
+  ap?: number
+  c:   StoredCandidate[]
+}
+
+export type RestoredForge = { config: OptimizerConfig; results: DracoBuildResult[]; counted: Set<number> }
+
+const EMPTY_STATS = emptyStatBlock() as unknown as Record<string, unknown>
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const nonEmpty = <T extends object>(o: T | undefined): T | undefined => (o && Object.keys(o).length ? o : undefined)
+
+function compactStats(stats: StatBlock): Pick<StoredCandidate, 's' | 'u' | 'k'> {
+  const s: Record<string, number> = {}
+  for (const [key, value] of Object.entries(stats)) {
+    if (typeof value === 'number' && value !== EMPTY_STATS[key]) s[key] = value
+  }
+  return { s, u: nonEmpty(stats.unknownStats), k: stats.caps }
+}
+
+function expandStats(c: StoredCandidate): StatBlock {
+  const stats = { ...emptyStatBlock(), ...c.s, unknownStats: { ...(c.u ?? {}) } } as StatBlock
+  if (c.k) stats.caps = c.k
+  return stats
+}
+
+/** A run's best candidates as a storable snapshot. `results` must already be real (Dracorunes mapped back). */
+export function snapshotForge(input: {
+  results:  DracoBuildResult[]
+  config:   OptimizerConfig
+  selectedClass: string
+  level:    number
+  counted:  Iterable<number>
+  now?:     number
+}): RecentForge {
+  const { stats, lockedSlots, ...rules } = input.config
+  const at = input.now ?? Date.now()
+  return {
+    v: 1,
+    id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    at,
+    gv: DOFUS_GAME_VERSION,
+    cls: input.selectedClass,
+    lvl: input.level,
+    cfg: { ...rules, stats: stats.filter(isActive), lockedSlots: [...lockedSlots], defaultsRev: DEFAULTS_REV },
+    pa: [...input.counted],
+    c: input.results.slice(0, RECENT_CANDIDATES).map(r => ({
+      e: { ...r.equipped },
+      ...compactStats(r.stats),
+      q: r.score,
+      m: r.meetsRequired ? 1 : 0,
+      ok: r.conditionsOk ? 1 : 0,
+      rm: r.requirementsMet,
+      rt: r.requirementsTotal,
+      al: r.allocated,
+      sc: r.scrolled,
+      x: nonEmpty(r.exo),
+      r: nonEmpty(r.runes),
+      d: nonEmpty(r.dracorunes),
+      p: r.petBonus,
+    })),
+  }
+}
+
+function validCandidate(c: unknown): c is StoredCandidate {
+  return isRecord(c) && isRecord(c.e) && isRecord(c.s) && typeof c.q === 'number' && Number.isFinite(c.q)
+    && typeof c.rm === 'number' && typeof c.rt === 'number' && isRecord(c.al) && isRecord(c.sc)
+    && Object.values(c.e).every(id => typeof id === 'number')
+}
+
+function validForge(f: unknown): f is RecentForge {
+  return isRecord(f) && f.v === 1 && typeof f.id === 'string' && typeof f.at === 'number' && typeof f.gv === 'string'
+    && typeof f.cls === 'string' && typeof f.lvl === 'number' && isRecord(f.cfg) && Array.isArray(f.pa)
+    && Array.isArray(f.c) && f.c.length > 0 && f.c.every(validCandidate)
+}
+
+// Written once the browser is idle; until then, reads see the pending list.
+let pending: RecentForge[] | null = null
+let cancelWrite: (() => void) | null = null
+
+/** The stored forges of this game version, newest first. Corrupt or unreadable storage reads as none. */
+export function readRecentForges(): RecentForge[] {
+  if (pending) return pending
+  try {
+    const raw = localStorage.getItem(RECENT_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(validForge).filter(f => f.gv === DOFUS_GAME_VERSION).slice(0, RECENT_RUNS)
+  } catch {
+    return []
+  }
+}
+
+function persist(list: RecentForge[]) {
+  // A full storage drops the oldest forges until the rest fit.
+  for (let n = list.length; n >= 0; n--) {
+    try {
+      if (n) localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, n)))
+      else localStorage.removeItem(RECENT_KEY)
+      return
+    } catch { /* quota or private mode: try with fewer */ }
+  }
+}
+
+/** Writes a pending list now (the page is hiding, or a test needs it on disk). */
+export function flushRecentForges() {
+  cancelWrite?.()
+  cancelWrite = null
+  const next = pending
+  pending = null
+  if (next) persist(next)
+}
+
+let hideHooked = false
+
+/** Saves the list off the critical path (when the browser is idle, or as the page hides). */
+export function writeRecentForges(list: RecentForge[]) {
+  pending = list.slice(0, RECENT_RUNS)
+  cancelWrite?.()
+  cancelWrite = whenIdle(flushRecentForges)
+  if (!hideHooked && typeof window !== 'undefined') {
+    hideHooked = true
+    window.addEventListener('pagehide', flushRecentForges)
+  }
+}
+
+export const withForge = (list: RecentForge[], entry: RecentForge) => [entry, ...list.filter(f => f.id !== entry.id)].slice(0, RECENT_RUNS)
+
+/** The goals (stat keys) a stored order asked for. */
+export function recentGoals(entry: RecentForge): string[] {
+  const stats = Array.isArray(entry.cfg.stats) ? (entry.cfg.stats as unknown[]) : []
+  return stats.flatMap(r => (isRecord(r) && typeof r.stat === 'string' ? [r.stat] : []))
+}
+
+/** Every piece (and Dracorune source) still in the catalog. */
+export function forgeResolvable(entry: RecentForge, itemsById: ReadonlyMap<number, AppItem>): boolean {
+  return entry.c.every(c =>
+    Object.values(c.e).every(id => id == null || itemsById.has(id))
+    && Object.values(c.d ?? {}).every(d => itemsById.has(d.itemId)))
+}
+
+/** A stored forge back as results the cards and loadBuild take, or null when it no longer applies. */
+export function restoreForge(entry: RecentForge, itemsById: ReadonlyMap<number, AppItem>): RestoredForge | null {
+  if (entry.gv !== DOFUS_GAME_VERSION || !forgeResolvable(entry, itemsById)) return null
+  const results = entry.c.map((c): DracoBuildResult => {
+    const equipped: Partial<Record<SlotId, number>> = {}
+    for (const slot of ALL_SLOTS) if (typeof c.e[slot] === 'number') equipped[slot] = c.e[slot]
+    return {
+      equipped,
+      stats: expandStats(c),
+      score: c.q,
+      meetsRequired: c.m === 1,
+      conditionsOk: c.ok === 1,
+      allocated: c.al,
+      scrolled: c.sc,
+      exo: c.x ?? {},
+      runes: c.r ?? {},
+      requirementsMet: c.rm,
+      requirementsTotal: c.rt,
+      dracorunes: c.d ?? {},
+      ...(c.p ? { petBonus: c.p } : {}),
+    }
+  })
+  return { config: parseConfig(entry.cfg), results, counted: new Set(entry.pa.filter(n => typeof n === 'number')) }
+}

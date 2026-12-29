@@ -28,7 +28,7 @@ function baseHp(level: number): number {
   return 55 + (level - 1) * 5
 }
 
-function emptyStatBlock(): StatBlock {
+export function emptyStatBlock(): StatBlock {
   return {
     ap: 0, mp: 0, range: 0,
     vitality: 0, wisdom: 0, strength: 0, intelligence: 0, chance: 0, agility: 0,
