@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const state = { failVersion: true, versionGate: null as Promise<void> | null }
 
 vi.mock('@/data/loaders.ts', () => ({
+  pruneDataCache: () => {},
   loadVersion: async () => {
     if (state.versionGate) await state.versionGate
     if (state.failVersion) throw new Error('Failed to load data/version.json: 503')

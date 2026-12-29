@@ -23,6 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Pages load more smoothly on phones: the item catalog is prepared in small steps instead of one long freeze, Explore shows its builds first and fills in their stats a moment later, and the About page no longer jumps when the build count appears.",
     "The site holds up better when something behind it is slow: build and profile pages no longer hang if the database stalls, a mistyped profile link shows the normal not-found page, and item icons and character art reload faster and without errors.",
     "Explore opens faster on phones: builds further down the page are only laid out as you scroll to them, and their stats fill in without freezing the page.",
+    "Loading game data is sturdier: a download that stalls on a weak connection now ends with a retry option instead of loading forever, spells update right away after a game patch, and switching languages no longer piles up memory on your phone.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

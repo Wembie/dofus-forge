@@ -2,14 +2,43 @@ const BASE = import.meta.env.BASE_URL  // '/dofus-forge/'
 
 const cache = new Map<string, unknown>()
 
+/** A stalled download (a phone losing signal mid-way through 5 MB) must end as
+ * an error the page can retry, not as a load that never finishes. */
+export const DATA_TIMEOUT_MS = 30_000
+
+export async function fetchWithTimeout(url: string, ms = DATA_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), ms)
+  try {
+    const res = await fetch(url, { signal: controller.signal })
+    // The body still streams after the headers: keep the deadline over it.
+    const body = await res.arrayBuffer()
+    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function fetchJson<T>(path: string, bust?: string): Promise<T> {
   const key = bust ? `${path}?v=${encodeURIComponent(bust)}` : path
   if (cache.has(key)) return cache.get(key) as T
-  const res = await fetch(`${BASE}${key}`)
+  const res = await fetchWithTimeout(`${BASE}${key}`)
   if (!res.ok) throw new Error(`Failed to load ${path}: ${res.status}`)
   const data = await res.json() as T
   cache.set(key, data)
   return data
+}
+
+/** Drops parsed catalogs no longer in use: other languages than `keep` (English
+ * always stays, it is the engine's base) and older data versions. Each one is
+ * a few MB of heap on a phone. */
+export function pruneDataCache(keep: string, bust: string) {
+  const v = `?v=${encodeURIComponent(bust)}`
+  for (const key of [...cache.keys()]) {
+    const m = /^data\/([a-z]{2})\//.exec(key)
+    if (!key.includes('?v=')) continue
+    if (!key.endsWith(v) || (m && m[1] !== 'en' && m[1] !== keep)) cache.delete(key)
+  }
 }
 
 export type IndexItem = {

@@ -1,6 +1,6 @@
 import { yieldToMain } from '@/lib/yieldToMain.ts'
 import { create } from 'zustand'
-import { loadVersion, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
+import { loadVersion, pruneDataCache, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
 import { fetchSpells, localizeSpells, type ClassSpells } from '@/data/spellLoaders.ts'
 import { localizeEquipment, localizeSets } from '@/data/localizeItems.ts'
 import { setSlugs } from '@/data/setSlugs.ts'
@@ -94,6 +94,7 @@ export const useDataStore = create<DataState>((set, get) => ({
       const slugs = setSlugs(setsEn, new Set(equipmentEn.map(it => it.ankama_id)))
       // The planner store takes the catalog from here when it loads.
       set({ index, equipment, sets, setSlugs: slugs, classNames, dracorunes, loading: false })
+      pruneDataCache(lang, v)
     } catch (e) {
       if (seq === loadSeq) set({ loading: false, error: String(e) })
     }
