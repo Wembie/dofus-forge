@@ -75,8 +75,14 @@ test('turbo forges with one more Worker that polishes the best builds', async ({
   await expect(dialog.getByText(/Build #1/)).toBeVisible({ timeout: 60_000 })
   // Quick searches with 4 Workers; the polisher is the fifth.
   expect(page.workers()).toHaveLength(5)
+  const scene = dialog.locator('.forge-scene')
+  await expect(scene).not.toHaveClass(/is-stoking/)
+  await dialog.getByRole('button', { name: 'Stoke the fire' }).click()
+  await expect(scene).toHaveClass(/is-stoking/)
+  await expect(scene.locator('.forge-bellows-board')).toHaveCSS('animation-name', 'forge-pump-board')
   await dialog.getByRole('button', { name: 'Temper now' }).click()
-  await expect(dialog.locator('.forge-scene')).toHaveClass(/is-tempering/)
+  await expect(scene).toHaveClass(/is-tempering/)
+  await expect(scene.locator('.forge-anvil-reflection')).toHaveCSS('opacity', '0')
   // The build's pieces come out of the water, then drop into the best result.
   await expect(dialog.locator('.forge-loot-piece img').first()).toBeAttached()
   await expect(dialog.getByRole('heading', { name: 'Forged pieces' })).toBeVisible()

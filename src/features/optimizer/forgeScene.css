@@ -2,12 +2,45 @@
    brazier and tempering. Imported by that component, so it loads only where
    the scene shows (the Forger and its guide), not with every page's index.css. */
 .forge-scene {
+  width: min(100%, 288px);
+  aspect-ratio: 288 / 140;
   --forge-cycle: 1350ms;
   --quench-duration: 920ms;
   --trough-water: color-mix(in srgb, var(--water) 36%, var(--stage));
   --forge-discovery: 0;
   --forge-spark-strength: calc(.35 + var(--forge-heat, 1) * .65);
   --forge-spark-travel: calc(.75 + var(--forge-heat, 1) * .25);
+}
+/* The bellows occupy the left 48px. The anvil and its item overlay share the
+   original 240 × 140 area and scale together on narrower phones. */
+.forge-scene > svg, .forge-loot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 83.333333%;
+  height: 100%;
+}
+.forge-scene > svg { overflow: visible; }
+.forge-bellows-board { transform: rotate(38deg); }
+.forge-flame-draft { transform-origin: 35px 105px; }
+.forge-coal-glow { opacity: 0; }
+.forge-anvil-reflection { opacity: calc(.35 + .42 * var(--forge-heat)); }
+.is-tempering .forge-anvil-reflection { opacity: 0; }
+@keyframes forge-pump-board {
+  0%, 100% { transform: rotate(38deg); }
+  20% { transform: rotate(6deg); }
+}
+@keyframes forge-pump-leather {
+  0%, 100% { transform: none; }
+  20% { transform: scaleY(.17) skewX(18deg); }
+}
+@keyframes forge-air-draft {
+  0%, 100% { transform: none; }
+  23% { transform: skewX(-29deg) scale(1.18, 1.34); }
+}
+@keyframes forge-stoked-coals {
+  0%, 100% { opacity: 0; }
+  14% { opacity: 1; }
 }
 .forge-scene.is-discovery {
   --forge-discovery: 1;
@@ -222,15 +255,14 @@
    stay on show above the anvil until the results open. The last of 16 lands at
    about 1.4 s, within the shortest temper (1.5 s). */
 .forge-loot {
-  position: absolute;
-  inset: 0;
+  container-type: inline-size;
   pointer-events: none;
 }
 .forge-loot-piece {
   position: absolute;
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
+  width: 10cqw;
+  height: 10cqw;
+  margin: -5cqw 0 0 -5cqw;
 }
 .forge-loot-piece::before {
   content: "";
@@ -296,6 +328,11 @@
   90% { opacity: 0; transform: translate(var(--steam-drift), -16px) scale(1.1, 1); }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .is-stoking .forge-bellows-board { animation: forge-pump-board 840ms ease-in-out; }
+  .is-stoking .forge-bellows-leather { animation: forge-pump-leather 840ms ease-in-out; }
+  .is-stoking .forge-flame-draft { animation: forge-air-draft 720ms ease-out; }
+  .is-stoking .forge-coal-glow { animation: forge-stoked-coals 1650ms ease-out; }
+  .is-tempering .forge-anvil-reflection { transition: opacity 160ms ease-out 110ms; }
   .forge-loot-piece {
     --rise-at: calc(680ms + var(--loot-order) * 20ms);
     --polish: var(--polish-cycle) ease-in-out calc(1180ms + var(--loot-order) * var(--polish-step)) infinite;

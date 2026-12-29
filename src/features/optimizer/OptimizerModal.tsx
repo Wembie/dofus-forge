@@ -1855,7 +1855,7 @@ function Forging({ forge }: { forge: ForgeState }) {
   return (
     <div className="fg-forging">
       <section className="fg-furnace" aria-label={t("fg_furnace")}>
-        <FurnaceScene heat={forge.tempering ? 0.2 : Math.max(0.1, forge.heat)} burst={forge.burst} tempering={forge.tempering} pieces={scenePieces} />
+        <FurnaceScene heat={forge.tempering ? 0.2 : Math.max(0.1, forge.heat)} burst={forge.burst} stoking={!forge.bellowsReady} tempering={forge.tempering} pieces={scenePieces} />
         <div className="fg-heat">
           <p aria-live="polite">
             <Flame size={16} />

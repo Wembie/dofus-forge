@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Fuelle y reflejo del yunque** (0.4.69, 2026-12-29). Al avivar el fuego, el fuelle se comprime, la llama se inclina hacia el yunque y se iluminan las brasas. El reflejo cobrizo se apaga al levantar la pieza para templarla. Con movimiento reducido, el cambio es inmediato.
+
 - [x] **Arranque más liviano en todas las páginas** (0.4.69, 2026-12-28). La ventana de consentimiento carga solo para cuentas con algo pendiente, el dataStore ya no importa el buildStore, los slugs de sets salen del módulo de stats y el header/footer no pasan por el barrel `@/ui`. JS de arranque: / 218,0 → 213,3 kB, /about 176,1 → 166,7, /classes/iop 185,0 → 170,9, /sets 178,6 → 164,2.
 - [x] **Forjadora: fijar/vetar sin congelar en móvil** (0.4.69, 2026-12-28). El catálogo Dracoruna preparado (~20 MB) viaja como Blob y no como string copiado por Worker: relight 519 ms → ~8 ms en el hilo principal (móvil, CPU 4x). El personaje animado detrás de un modal deja de dibujarse.
 - [x] **Planificador móvil sin desborde antes de hidratar** (0.4.69, 2026-12-28). La copia móvil del EquipmentGrid fija su layout y no usa el snapshot de escritorio del servidor.

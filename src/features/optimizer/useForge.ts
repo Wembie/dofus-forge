@@ -324,6 +324,11 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }, [config])
   useEffect(() => () => persistConfig(latestConfigRef.current), [])
   useEffect(() => () => terminateWorkers(), [])
+  useEffect(() => {
+    if (bellowsReady || phase !== 'forging') return
+    const timer = setTimeout(() => setBellowsReady(true), BELLOWS_COOLDOWN_MS)
+    return () => clearTimeout(timer)
+  }, [bellowsReady, phase])
 
   useEffect(() => {
     if (open && !selectedClass) setPhase('locked')
@@ -725,7 +730,6 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setBurst(b => b + 1)
     addLog(t('optimizer_log_stoked'), 'fire')
     setBellowsReady(false)
-    setTimeout(() => setBellowsReady(true), BELLOWS_COOLDOWN_MS)
   }
 
   function lightForge(seedBuilds: Equipped[] = [], repick = false) {
@@ -809,6 +813,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setElapsed(0)
     setStrikes(0)
     setBurst(0)
+    setBellowsReady(true)
     setTempering(false)
     setLog([])
     setScoreHistory(keptTop ? [{ t: 0, score: keptTop.score, milestone: null }] : [])

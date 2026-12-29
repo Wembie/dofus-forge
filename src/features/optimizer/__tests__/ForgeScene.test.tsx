@@ -40,7 +40,7 @@ describe('ForgeScene quenched pieces', () => {
 
   it.each([1, 8, 9, 15, 16])('keeps %i pieces apart and inside the scene', n => {
     const { container } = render(<ForgeScene heat={0.2} burst={0} tempering pieces={pieces(n)} />)
-    const at = shown(container).map(p => ({ x: parseFloat(p.style.left), y: parseFloat(p.style.top) }))
+    const at = shown(container).map(p => ({ x: Math.round(parseFloat(p.style.left) * 240 / 100), y: Math.round(parseFloat(p.style.top) * 140 / 100) }))
     expect(at).toHaveLength(n)
     expect(at.every(p => p.x >= 12 && p.x <= 228 && p.y >= 12 && p.y <= 128)).toBe(true)
     at.forEach((a, i) => at.slice(i + 1).forEach(b => expect(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))).toBeGreaterThanOrEqual(24)))

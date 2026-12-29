@@ -60,7 +60,7 @@ function QuenchedPieces({ pieces }: { pieces: ScenePiece[] }) {
         const x = 120 + (index % perRow - (inRow - 1) / 2) * PIECE_PITCH
         const y = rows === 1 ? 28 : 14 + row * PIECE_PITCH
         return (
-          <span key={slot} className="forge-loot-piece" style={{ left: x, top: y, '--from-x': `${TROUGH.x - x}px`, '--from-y': `${TROUGH.y - y}px`, '--loot-order': index } as CSSProperties}>
+          <span key={slot} className="forge-loot-piece" style={{ left: `${x / 240 * 100}%`, top: `${y / 140 * 100}%`, '--from-x': `${(TROUGH.x - x) / 240 * 100}cqw`, '--from-y': `${(TROUGH.y - y) / 240 * 100}cqw`, '--loot-order': index } as CSSProperties}>
             {/* Hidden while broken; an icon the bucket lacks retries through the
                 Worker (installItemImageFallback) and shows once that loads. */}
             <img src={image} alt="" width={24} height={24} onError={e => { e.currentTarget.parentElement!.style.display = 'none' }} onLoad={e => { e.currentTarget.parentElement!.style.display = '' }} />
@@ -71,7 +71,31 @@ function QuenchedPieces({ pieces }: { pieces: ScenePiece[] }) {
   )
 }
 
-export function ForgeScene({ heat, burst, tempering, pieces }: { heat: number; burst: number; tempering: boolean; pieces?: ScenePiece[] }) {
+function Bellows() {
+  return (
+    <g transform="translate(-1 106)" strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cx="-22" cy="22" rx="24" ry="2.3" fill="black" opacity=".2" />
+      <path d="M-25 10 L-26 19 L-24 20 L-21 10 M-6 3 L-4 17 L-2 17 L-3 1" fill="#665a47" stroke="#393a30" />
+      <path d="M-8 -2 L4 -4 L16 -3.4 L19 -1.6 L4 1.1 L-8 3Z" fill="#a68050" stroke="#443d31" />
+      <path d="M5 -3.5 L15 -3" stroke="#ecd0a0" />
+      <g transform="rotate(-13)">
+        <g className="forge-bellows-leather" stroke="#503a30" strokeWidth=".7">
+          <path d="M0 0 L-33 0 Q-37 -9 -26 -20Z" fill="#855942" />
+          <path d="M-1 0 L-33 0 L-29 -4Z M-1 0 L-32 -9 L-27 -12Z M-1 0 L-28 -16 L-25 -20Z" fill="#a16e4d" />
+        </g>
+        <path d="M-1 -1 Q-22 -2.7 -34 -2 L-38 -.6 L-47 -.8 Q-50 0 -47 1.6 L-37 1.4 L-33 2.6 Q-17 3 -1 1Z" fill="#735544" stroke="#413a30" />
+        <g className="forge-bellows-board">
+          <path d="M-1 -1 Q-22 -2.7 -35 -2 L-38 -.7 L-47 -.9 Q-50 0 -47 1.6 L-37 1.4 L-33 2.5 Q-17 3 -1 1Z" fill="#926847" stroke="#413a30" />
+          <path d="M-34 -1.25 Q-20 -2 -7 -.7" fill="none" stroke="#cda076" />
+          <circle cx="-29" r=".7" fill="#e0bb8c" /><circle cx="-12" r=".7" fill="#e0bb8c" />
+        </g>
+      </g>
+      <circle r="3.25" fill="#a17c53" stroke="#40382c" /><circle r="1.3" fill="#e6c294" />
+    </g>
+  )
+}
+
+export function ForgeScene({ heat, burst, tempering, stoking = false, pieces }: { heat: number; burst: number; tempering: boolean; stoking?: boolean; pieces?: ScenePiece[] }) {
   const sceneId = useId()
   const pendingDiscovery = useRef(false)
   const [strongStrike, setStrongStrike] = useState(false)
@@ -87,8 +111,8 @@ export function ForgeScene({ heat, burst, tempering, pieces }: { heat: number; b
   const warmth = Math.max(0, Math.min(1, tempering ? 0.25 : heat))
 
   return (
-    <div className={`forge-scene relative w-[240px] h-[140px] select-none${tempering ? ' is-tempering' : ''}${quenched ? ' has-pieces' : ''}${strongStrike ? ' is-discovery' : ''}`} style={{ '--forge-heat': warmth } as CSSProperties} aria-hidden="true">
-      <svg viewBox="0 0 240 150" className="absolute inset-0 w-full h-full">
+    <div className={`forge-scene relative select-none${tempering ? ' is-tempering' : stoking ? ' is-stoking' : ''}${quenched ? ' has-pieces' : ''}${strongStrike ? ' is-discovery' : ''}`} style={{ '--forge-heat': warmth } as CSSProperties} aria-hidden="true">
+      <svg viewBox="0 0 240 150">
         <defs>
           <clipPath id={`${sceneId}-billet-clip`}><use href={`#${sceneId}-billet`} /></clipPath>
           <linearGradient id={`${sceneId}-heat-front`} gradientUnits="userSpaceOnUse" x1="96" x2="105" y1="0" y2="0">
@@ -96,10 +120,20 @@ export function ForgeScene({ heat, burst, tempering, pieces }: { heat: number; b
             <stop offset=".48" stopColor="color-mix(in srgb, var(--fire) 55%, var(--gold-deep))" />
             <stop offset="1" stopColor="var(--fire)" />
           </linearGradient>
+          <linearGradient id={`${sceneId}-copper`} gradientUnits="userSpaceOnUse" x1="71" x2="167" y1="80" y2="80">
+            <stop stopColor="var(--fire)" stopOpacity="0" />
+            <stop offset=".25" stopColor="var(--fire)" stopOpacity=".7" />
+            <stop offset=".52" stopColor="var(--accent)" />
+            <stop offset="1" stopColor="var(--fire)" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={`${sceneId}-reflected-heat`}>
+            <stop stopColor="var(--fire)" stopOpacity=".6" /><stop offset="1" stopColor="var(--fire)" stopOpacity="0" />
+          </radialGradient>
         </defs>
 
         {/* Ground shadow */}
         <ellipse cx="124" cy="123" rx="78" ry="7" fill="black" opacity="0.35" />
+        <Bellows />
 
         <g className="forge-brazier" stroke="var(--metal-edge-strong)" strokeWidth="1" strokeLinejoin="round">
           <ellipse cx="35" cy="125" rx="25" ry="3" fill="black" opacity="0.2" stroke="none" />
@@ -107,17 +141,20 @@ export function ForgeScene({ heat, burst, tempering, pieces }: { heat: number; b
           <path d="M15 105 H55 L51 118 Q35 125 19 118Z" fill="var(--stage)" />
           <ellipse cx="35" cy="105" rx="20" ry="5" fill="var(--canvas)" />
           <g className="forge-coals" fill="var(--fire)" stroke="none">
-            <path d="M19 104 L25 101 L31 105 L26 108Z M31 104 L37 100 L44 104 L39 108Z M43 106 L48 102 L53 105 L49 108Z" />
+            <path id={`${sceneId}-coals`} d="M19 104 L25 101 L31 105 L26 108Z M31 104 L37 100 L44 104 L39 108Z M43 106 L48 102 L53 105 L49 108Z" />
+            <use className="forge-coal-glow" href={`#${sceneId}-coals`} fill="#ffca80" />
           </g>
-          <g className="forge-flame" style={{ '--flame-duration': '1.7s', '--flame-delay': '-0.4s' } as CSSProperties} stroke="none">
-            <path d="M23 105 C17 98 28 94 25 85 C36 94 30 96 33 101 C35 106 29 108 23 105Z" fill="var(--fire)" />
-          </g>
-          <g className="forge-flame" style={{ '--flame-duration': '2.3s', '--flame-delay': '-1.1s' } as CSSProperties} stroke="none">
-            <path d="M29 106 C22 96 38 92 34 76 C49 89 36 94 43 100 C46 107 37 109 29 106Z" fill="var(--fire)" />
-            <path d="M32 105 C28 100 36 96 35 89 C41 97 35 98 39 102 C42 106 36 108 32 105Z" fill="var(--gold-bright)" />
-          </g>
-          <g className="forge-flame" style={{ '--flame-duration': '1.3s', '--flame-delay': '-0.8s' } as CSSProperties} stroke="none">
-            <path d="M42 106 C37 100 49 95 47 87 C57 98 48 98 51 103 C53 108 46 109 42 106Z" fill="var(--fire)" />
+          <g className="forge-flame-draft">
+            <g className="forge-flame" style={{ '--flame-duration': '1.7s', '--flame-delay': '-0.4s' } as CSSProperties} stroke="none">
+              <path d="M23 105 C17 98 28 94 25 85 C36 94 30 96 33 101 C35 106 29 108 23 105Z" fill="var(--fire)" />
+            </g>
+            <g className="forge-flame" style={{ '--flame-duration': '2.3s', '--flame-delay': '-1.1s' } as CSSProperties} stroke="none">
+              <path d="M29 106 C22 96 38 92 34 76 C49 89 36 94 43 100 C46 107 37 109 29 106Z" fill="var(--fire)" />
+              <path d="M32 105 C28 100 36 96 35 89 C41 97 35 98 39 102 C42 106 36 108 32 105Z" fill="var(--gold-bright)" />
+            </g>
+            <g className="forge-flame" style={{ '--flame-duration': '1.3s', '--flame-delay': '-0.8s' } as CSSProperties} stroke="none">
+              <path d="M42 106 C37 100 49 95 47 87 C57 98 48 98 51 103 C53 108 46 109 42 106Z" fill="var(--fire)" />
+            </g>
           </g>
           <path d="M16 108 Q35 115 54 108 M24 113 L26 120 M46 113 L44 120" fill="none" />
         </g>
@@ -126,6 +163,10 @@ export function ForgeScene({ heat, burst, tempering, pieces }: { heat: number; b
         <g className="forge-anvil">
           <path d="M60 78 H182 Q198 78 204 68 L208 78 Q202 92 180 94 H162 L156 108 H172 V120 H70 V108 H86 L80 94 H68 Q56 92 60 78 Z" fill="var(--stage)" stroke="var(--metal-edge-strong)" strokeWidth="1.2" />
           <path d="M64 80 H178 Q190 80 196 72" fill="none" stroke="color-mix(in srgb, white 35%, transparent)" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
+          <g className="forge-anvil-reflection">
+            <path d="M78 79 H160 L153 83 Q135 91 111 90 Q87 88 78 79Z" fill={`url(#${sceneId}-reflected-heat)`} />
+            <path d="M71 79.4 H167" stroke={`url(#${sceneId}-copper)`} strokeWidth="1.8" />
+          </g>
           <path className="forge-contact-edge" d="M99 80 H145" fill="none" stroke="var(--fire)" strokeWidth="1.2" strokeLinecap="round" />
         </g>
 

@@ -10,6 +10,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   { version: '0.4.69', date: '2026-12-28', notes: [
+    "Stoke the fire to squeeze the bellows, bend the flame toward the anvil and brighten the coals. A copper reflection fades from the anvil as the tongs lift the billet. With reduced motion, the bellows stay still and the reflection clears immediately.",
     "In under a second, the tongs grip the hot metal, dip it in water and lift it out again. The glow recedes from the submerged tip as water and steam rise. One last drop falls from the cooled steel and leaves a small ripple. With reduced motion, you see the finished piece right away.",
     "After the quench, every piece of the build leaps out of the water and lines up above the anvil. While The Forger finishes, a polish runs from piece to piece with a hop, a shine and a few sparks. When the results open, the pieces drop into place on the best build. The results take no longer to appear, and with reduced motion the pieces show up already in place.",
     "Settings now opens right away the first time, the header no longer squeezes Sets into the buttons on mid-size screens, and a profile with a pinned build shows up faster: the dressed character is drawn once the rest of the page has loaded.",
