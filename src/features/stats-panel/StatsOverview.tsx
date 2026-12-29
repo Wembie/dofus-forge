@@ -139,7 +139,7 @@ export function StatsOverview({ s, base, runes, inCombat, onAllocate }: {
               </dt>
               <dd>
                 {powered ? (
-                  <Tooltip content={(
+                  <Tooltip label={t(STAT_FIELDS[key]?.tKey ?? `stat_${key}`)} content={(
                     <div className="space-y-0.5">
                       <div>{t('stats_power_own', { value: fmt.format(own) })}</div>
                       <div style={{ color: 'var(--gold)' }}>{t('stats_power_bonus', { value: `${s.power > 0 ? '+' : '−'}${fmt.format(Math.abs(s.power))}` })}</div>
@@ -175,7 +175,7 @@ export function StatsOverview({ s, base, runes, inCombat, onAllocate }: {
                 <th scope="row" className={`is-${el}`}><img src={statIconUrl(icon)} alt="" width={17} height={17} />{t(`elem_${el}`)}</th>
                 <td>
                   {s.damage ? (
-                    <Tooltip content={(
+                    <Tooltip label={`${t(`elem_${el}`)} · ${t('header_dmg')}`} content={(
                       <div className="space-y-0.5">
                         <div>{t('dmg_breakdown_own', { value: dmg - s.damage })}</div>
                         <div style={{ color: 'var(--gold)' }}>{t('dmg_breakdown_bonus', { value: s.damage })}</div>

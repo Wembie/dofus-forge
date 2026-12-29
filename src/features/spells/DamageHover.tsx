@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { StatBlock } from '@/engine/types.ts'
+import { useBreakdownToggle } from '@/ui/useBreakdownToggle.ts'
 import { damageBreakdown, type DamageMods, type ElemKey } from './spellDamage.ts'
 import { fmtRange } from './spellCalc.ts'
 import './damage-hover.css'
@@ -11,6 +12,17 @@ const CHAR_KEY: Record<ElemKey, string> = {
 }
 
 const WIDTH = 300
+const TRIGGER = '[data-dmg-trigger]'
+
+const GroupLabel = createContext<string | null>(null)
+
+/**
+ * Names the spell or weapon whose values sit inside, and makes them one tab
+ * stop: Tab reaches the first value, arrow keys move between the rest.
+ */
+export function DamageHoverGroup({ label, children }: { label: string; children: ReactNode }) {
+  return <GroupLabel.Provider value={label}>{children}</GroupLabel.Provider>
+}
 
 type Props = {
   /** Roll range before any bonus (a weapon crit roll already includes its crit bonus). */
@@ -25,29 +37,77 @@ type Props = {
   children:   ReactNode
 }
 
-/** Hovering a damage value shows how it was computed, step by step. */
+/** A damage value that explains how it was computed: on hover, click, tap or Enter/Space. */
 export function DamageHover({ roll, elem, stats, mods, extraFlat = 0, kind, crit = false, children }: Props) {
+  const { t } = useTranslation()
+  const group = useContext(GroupLabel)
+  const toggle = useBreakdownToggle<HTMLButtonElement>({ closeOnScroll: true })
+  const { open, pinned, triggerRef } = toggle
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
-  if (!stats || !elem) return <>{children}</>
+  const explained = !!stats && !!elem
+
+  useLayoutEffect(() => {
+    setAnchor(open ? triggerRef.current?.getBoundingClientRect() ?? null : null)
+  }, [open, triggerRef])
+
+  // Only the first value of a spell is in the tab order.
+  useLayoutEffect(() => {
+    const el = triggerRef.current
+    if (!el) return
+    const scope = el.closest('[data-dmg-group]')
+    el.tabIndex = !scope || scope.querySelector(TRIGGER) === el ? 0 : -1
+  })
+
+  if (!explained) return <>{children}</>
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const scope = e.currentTarget.closest('[data-dmg-group]')
+    if (!scope) return
+    const all = Array.from(scope.querySelectorAll<HTMLElement>(TRIGGER))
+    const at = all.indexOf(e.currentTarget)
+    const next =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown' ? all[at + 1]
+      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? all[at - 1]
+      : e.key === 'Home' ? all[0]
+      : e.key === 'End' ? all[all.length - 1]
+      : undefined
+    if (!next) return
+    e.preventDefault()
+    toggle.close()
+    next.focus()
+  }
+
+  const kindLabel = `${t(crit ? 'dmg_bd_crit_title' : 'dmg_bd_title')} · ${t(`elem_${elem}`)}`
+  // The card is portaled beside the button, not inside it, so clicks within it don't toggle it.
   return (
-    <span
-      className="cursor-help"
-      data-testid="damage-hover"
-      onMouseEnter={e => setAnchor(e.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => setAnchor(null)}
-    >
-      {children}
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="dmg-trigger"
+        data-testid="damage-hover"
+        data-dmg-trigger=""
+        onKeyDown={onKeyDown}
+        {...toggle.triggerProps}
+      >
+        <span className="sr-only">{group ? `${group} · ${kindLabel}: ` : `${kindLabel}: `}</span>
+        {children}
+      </button>
       {anchor && createPortal(
-        <BreakdownCard anchor={anchor} roll={roll} elem={elem} stats={stats} mods={mods} extraFlat={extraFlat} kind={kind} crit={crit} />,
+        <BreakdownCard
+          panelRef={toggle.panelRef} id={toggle.panelId} pinned={pinned}
+          anchor={anchor} roll={roll} elem={elem} stats={stats} mods={mods} extraFlat={extraFlat} kind={kind} crit={crit}
+        />,
         document.body,
       )}
-    </span>
+    </>
   )
 }
 
 type Row = { label: string; factor: string; value: string }
 
-function BreakdownCard({ anchor, roll, elem, stats, mods, extraFlat, kind, crit }: {
+function BreakdownCard({ panelRef, id, pinned, anchor, roll, elem, stats, mods, extraFlat, kind, crit }: {
+  panelRef: RefObject<HTMLElement | null>; id: string; pinned: boolean
   anchor: DOMRect; roll: [number, number]; elem: ElemKey; stats: StatBlock; mods: DamageMods
   extraFlat: number; kind: 'spell' | 'weapon'; crit: boolean
 }) {
@@ -85,7 +145,8 @@ function BreakdownCard({ anchor, roll, elem, stats, mods, extraFlat, kind, crit 
     rows.push({ label: t('stat_target_vulnerability'), factor: mult(100 + lo.vulnerabilityPct), value: fmtRange(lo.total, hi.total) })
   }
 
-  const left = Math.max(8, Math.min(anchor.left + anchor.width / 2 - WIDTH / 2, window.innerWidth - WIDTH - 8))
+  const width = Math.min(WIDTH, window.innerWidth - 16)
+  const left = Math.max(8, Math.min(anchor.left + anchor.width / 2 - width / 2, window.innerWidth - width - 8))
 
   // Position against the card's real height (not a guess) so it never runs off
   // either edge of a short mobile viewport — the bug report (ROADMAP #281).
@@ -97,11 +158,12 @@ function BreakdownCard({ anchor, roll, elem, stats, mods, extraFlat, kind, crit 
 
   return (
     <div
-      ref={ref}
+      ref={node => { ref.current = node; panelRef.current = node }}
+      id={id}
       role="tooltip"
-      className="dmg-breakdown"
+      className={'dmg-breakdown' + (pinned ? ' is-pinned' : '')}
       style={{
-        left, width: WIDTH,
+        left, width,
         top:         top ?? anchor.bottom + 6,
         visibility:  top === null ? 'hidden' : 'visible',
       }}

@@ -10,7 +10,7 @@ import type { AppEffect } from "@/data/loaders.ts";
 import type { StatBlock } from "@/engine/types.ts";
 import { SPELL_ITEM_EFFECT_IDS } from "@/data/effectIds.ts";
 import { bellaphoneGateOpen } from "@/data/versionGate.ts";
-import { DamageHover } from "@/features/spells/DamageHover.tsx";
+import { DamageHover, DamageHoverGroup } from "@/features/spells/DamageHover.tsx";
 import { fmtRange, spellGrade, conditionKey } from "@/features/spells/spellCalc.ts";
 import {
   rollOf,
@@ -263,7 +263,8 @@ const Spell = memo(function Spell({
   );
   const [base, ...conditions] = view.groups;
   return (
-    <article className={"sp-spell " + spell.element} aria-label={spell.name}>
+    <DamageHoverGroup label={spell.name}>
+    <article className={"sp-spell " + spell.element} aria-label={spell.name} data-dmg-group="">
       <header>
         {spell.image_url ? <img src={spell.image_url} alt="" loading="lazy" /> : <i />}
         <div>
@@ -330,6 +331,7 @@ const Spell = memo(function Spell({
       )}
       {view.description && <p className="sp-description">{view.description}</p>}
     </article>
+    </DamageHoverGroup>
   );
 });
 
@@ -403,7 +405,8 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
     </div>
   );
   return (
-    <article className="sp-spell sp-weapon" aria-label={weapon.name}>
+    <DamageHoverGroup label={weapon.name}>
+    <article className="sp-spell sp-weapon" aria-label={weapon.name} data-dmg-group="">
       <header>
         <span className="sp-weapon-art">
           {weapon.image_url ? <img src={weapon.image_url} alt="" /> : <Sword size={20} />}
@@ -528,6 +531,7 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
         </div>
       )}
     </article>
+    </DamageHoverGroup>
   );
 }
 
