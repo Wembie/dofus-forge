@@ -892,18 +892,56 @@
     padding: 8px 10px;
   }
 }
+/* Below lg, Forge, Compare and Publish live only in the bottom bar. */
+@media (max-width: 1023px) {
+  .workshop-bar .in-mobile-nav,
+  .workshop-tools .in-mobile-nav {
+    display: none;
+  }
+}
+/* Narrow and short screens: edit/share actions share the breadcrumb row, so
+ * the equipment starts higher. */
 @media (max-width: 860px) {
   .workshop-bar {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 14px 16px 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "crumb actions" "title title";
+    align-items: center;
+    gap: 0 8px;
+    padding: 4px 12px 8px 16px;
+  }
+  .workshop-identity {
+    display: contents;
+  }
+  .workshop-breadcrumb {
+    grid-area: crumb;
+  }
+  .workshop-title {
+    grid-area: title;
+    margin-top: 0;
   }
   .workshop-title h1 {
-    font-size: 26px;
+    font-size: 24px;
   }
   .workshop-actions {
-    justify-content: flex-start;
-    gap: 6px;
+    grid-area: actions;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .workshop-actions .site-icon,
+  .workshop-actions .workshop-action {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-color: transparent;
+  }
+  .stats-quick {
+    margin-top: 8px;
+    padding: 8px 12px;
+  }
+  .stats-quick dd {
+    font-size: 18px;
   }
   .workshop-forge > span {
     display: none;
