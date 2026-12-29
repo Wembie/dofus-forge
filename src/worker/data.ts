@@ -49,7 +49,24 @@ export function getTranslation(assets: Fetcher, origin: string, lang: Lang) {
   return fetchAsset<Record<string, string>>(assets, origin, `/locales/${lang}/translation.json`)
 }
 
+// Bounded so a long-lived isolate rendering many different builds does not
+// grow without limit: a Map keeps insertion order, so the first key is the
+// least recently used once hits are re-inserted.
+export const ICON_CACHE_LIMIT = 500
 const iconCache = new Map<string, string>()
+
+function rememberIcon(url: string, uri: string): void {
+  iconCache.delete(url)
+  iconCache.set(url, uri)
+  while (iconCache.size > ICON_CACHE_LIMIT) iconCache.delete(iconCache.keys().next().value as string)
+}
+
+/** For tests: how many icons are kept. */
+export function iconCacheSize(): number {
+  return iconCache.size
+}
+
+const REMOTE_ICON_TIMEOUT_MS = 5000
 
 /** Fetches an image (from our own assets or a remote URL) and inlines it as a
  * base64 data URI — satori does not reliably fetch remote <img src> itself,
@@ -60,7 +77,10 @@ const ITEM_IMG_ROUTE = '/img/item/'
 
 export async function toDataUri(assets: Fetcher, origin: string, url: string, bucket?: R2Bucket): Promise<string | undefined> {
   const cached = iconCache.get(url)
-  if (cached) return cached
+  if (cached) {
+    rememberIcon(url, cached)
+    return cached
+  }
   try {
     let contentType: string
     let buf: ArrayBuffer
@@ -73,7 +93,7 @@ export async function toDataUri(assets: Fetcher, origin: string, url: string, bu
       contentType = 'image/png'
       buf = await object.arrayBuffer()
     } else {
-      const res = url.startsWith('/') ? await assets.fetch(new Request(`${origin}${url}`)) : await fetch(url)
+      const res = url.startsWith('/') ? await assets.fetch(new Request(`${origin}${url}`)) : await fetch(url, { signal: AbortSignal.timeout(REMOTE_ICON_TIMEOUT_MS) })
       if (!res.ok) return undefined
       contentType = res.headers.get('content-type') ?? 'image/png'
       // Anything that isn't an image (an SPA fallback page, an error body)
@@ -83,7 +103,7 @@ export async function toDataUri(assets: Fetcher, origin: string, url: string, bu
     }
     const base64 = btoa(String.fromCharCode(...new Uint8Array(buf)))
     const uri = `data:${contentType};base64,${base64}`
-    iconCache.set(url, uri)
+    rememberIcon(url, uri)
     return uri
   } catch {
     return undefined

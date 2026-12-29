@@ -1042,3 +1042,112 @@ describe('short build links (/b/<code>)', () => {
     expect(config).toContain('"/b/*", "/*/b/*"')
   })
 })
+
+describe('resilience', () => {
+  const get = (path: string, extra: Record<string, unknown> = {}, init?: RequestInit) => worker.fetch(new Request(`https://dofusforge.com${path}`, init), env(extra))
+  const throwingBucket = { get: async () => { throw new Error('R2 down') } }
+  // R2 answers a failed precondition with the object minus its body.
+  const conditionalBucket = (etag: string) => ({
+    get: vi.fn(async (_key: string, options?: { onlyIf?: Headers }) => {
+      const meta = { httpEtag: etag }
+      return options?.onlyIf?.get('If-None-Match') === etag ? meta : { ...meta, body: new Response('data').body }
+    }),
+  })
+
+  beforeEach(() => vi.spyOn(console, 'error').mockImplementation(() => {}))
+  afterEach(() => vi.mocked(console.error).mockRestore())
+
+  it('answers a profile path with malformed percent-encoding with the 404 page, not an exception', async () => {
+    const fetchMock = vi.mocked(fetch)
+    for (const path of ['/u/%E0', '/es/u/%E0%A4%A', '/u/%E0.data']) {
+      const res = await get(path)
+      expect(res.status).toBe(404)
+      expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    }
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('answers 503 no-store when R2 fails on a character asset', async () => {
+    const res = await get('/char/cra/anim.json', { ASSETS_BUCKET: throwingBucket })
+    expect(res.status).toBe(503)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('answers 503 no-store when R2 fails on an item icon, without going upstream', async () => {
+    const res = await get('/img/item/1-128.png', { ASSETS_BUCKET: throwingBucket })
+    expect(res.status).toBe(503)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    expect(fetch).not.toHaveBeenCalled()
+    expect(store.size).toBe(0)
+  })
+
+  it('answers 500 no-store with security headers when anything else throws', async () => {
+    const res = await get('/some/page', { ASSETS: { fetch: async () => { throw new Error('assets down') } } })
+    expect(res.status).toBe(500)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(console.error).toHaveBeenCalled()
+  })
+
+  it('answers 304 for a character asset the browser already has, 200 otherwise', async () => {
+    const bucket = conditionalBucket('"e1"')
+    const hit = await get('/char/cra/anim.json', { ASSETS_BUCKET: bucket }, { headers: { 'If-None-Match': '"e1"' } })
+    expect(hit.status).toBe(304)
+    expect(hit.body).toBeNull()
+    expect(hit.headers.get('ETag')).toBe('"e1"')
+    expect(hit.headers.get('Cache-Control')).toBe('public, max-age=86400, stale-while-revalidate=604800')
+    const miss = await get('/char/cra/anim.json', { ASSETS_BUCKET: bucket }, { headers: { 'If-None-Match': '"old"' } })
+    expect(miss.status).toBe(200)
+    expect(await miss.text()).toBe('data')
+    expect(bucket.get.mock.calls[0][1]?.onlyIf).toBeInstanceOf(Headers)
+  })
+
+  it('answers 304 for an item icon the browser already has', async () => {
+    const res = await get('/img/item/1-128.png', { ASSETS_BUCKET: conditionalBucket('"i1"') }, { headers: { 'If-None-Match': '"i1"' } })
+    expect(res.status).toBe(304)
+    expect(res.headers.get('ETag')).toBe('"i1"')
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=604800, immutable')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('caches a confirmed item icon miss briefly, so the next view stays off the upstream', async () => {
+    const fetchMock = vi.fn(async () => new Response('missing', { status: 404 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const first = await get('/img/item/1-128.png')
+    expect(first.status).toBe(404)
+    expect(first.headers.get('Cache-Control')).toBe('public, max-age=300')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const second = await get('/img/item/1-128.png')
+    expect(second.status).toBe(404)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('caches an upstream item icon hit at the edge', async () => {
+    const fetchMock = vi.fn(async () => new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'image/png' } }))
+    vi.stubGlobal('fetch', fetchMock)
+    expect((await get('/img/item/7-64.png')).status).toBe(200)
+    const again = await get('/img/item/7-64.png')
+    expect(again.status).toBe(200)
+    expect(again.headers.get('Content-Type')).toBe('image/png')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('never caches an upstream timeout or error as a miss', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new DOMException('timed out', 'TimeoutError') }))
+    const timedOut = await get('/img/item/1-64.png')
+    expect(timedOut.status).toBe(404)
+    expect(timedOut.headers.get('Cache-Control')).toBe('no-store')
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 502 })))
+    const failed = await get('/img/item/1-64.png')
+    expect(failed.status).toBe(502)
+    expect(failed.headers.get('Cache-Control')).toBe('no-store')
+    expect(store.size).toBe(0)
+  })
+
+  it('gives the community week lookup a timeout', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    await get('/api/community-week')
+    expect(fetchMock.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal)
+  })
+})

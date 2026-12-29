@@ -23,6 +23,10 @@ export type BuildMeta = {
 
 export type BuildPageMeta = Pick<BuildMeta, 'name' | 'class_slug' | 'level' | 'visibility' | 'updated_at'>
 
+/** Every Supabase read gives up after this long: build and profile pages wait
+ * on these lookups, and a hung request must fall into the callers' fallback. */
+export const SUPABASE_TIMEOUT_MS = 4000
+
 const IMAGE_FIELDS = 'name,class_slug,level,gender,visibility,snapshot,updated_at,profiles!builds_user_id_fkey(username)'
 // The page's meta tags only need these; the snapshot and owner are for the image.
 const PAGE_FIELDS = 'name,class_slug,level,visibility,updated_at'
@@ -50,6 +54,7 @@ async function fetchBuildRow<T extends { visibility: BuildMeta['visibility'] }>(
     // Crawlers and link previews hit the same build in bursts; a minute of
     // edge cache spares Supabase the repeats (edits show up within it).
     ...(fresh ? { cache: 'no-store' as const } : { cf: { cacheTtl: 60 } }),
+    signal: AbortSignal.timeout(SUPABASE_TIMEOUT_MS),
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
       Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
@@ -98,6 +103,7 @@ type Env = { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }
 const anonGet = (env: Env, path: string) => fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
   // Same minute of edge cache as builds: link previews come in bursts.
   cf: { cacheTtl: 60 },
+  signal: AbortSignal.timeout(SUPABASE_TIMEOUT_MS),
   headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` },
 })
 
@@ -149,6 +155,7 @@ export async function fetchPinnedBuildId(env: Env, username: string): Promise<st
   if (!id || !UUID.test(id)) return null
   const bres = await fetch(`${env.SUPABASE_URL}/rest/v1/builds?id=eq.${id}&select=id,user_id,visibility,moderation_hidden`, {
     cf: { cacheTtl: 60 },
+    signal: AbortSignal.timeout(SUPABASE_TIMEOUT_MS),
     // The pin is how the owner shares the build, unlisted included.
     headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`, 'x-build-id': id },
   })

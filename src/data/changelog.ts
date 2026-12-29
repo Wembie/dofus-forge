@@ -21,6 +21,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Explore on phones: the build list no longer jumps up while the page finishes loading.",
     "The item catalog reacts faster: hovering, selecting or starring a piece only redraws that card, and typing in the search no longer stutters. On phones, switching between Equipment and Stats is instant after the first visit, and the animated character pauses while it is out of sight.",
     "Pages load more smoothly on phones: the item catalog is prepared in small steps instead of one long freeze, Explore shows its builds first and fills in their stats a moment later, and the About page no longer jumps when the build count appears.",
+    "The site holds up better when something behind it is slow: build and profile pages no longer hang if the database stalls, a mistyped profile link shows the normal not-found page, and item icons and character art reload faster and without errors.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",
