@@ -2,6 +2,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { renderToString } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import '@/test/i18n.ts'
@@ -71,6 +72,19 @@ describe('StreaksGuidePage', () => {
     renderPage()
     const card = within(document.getElementById('earn')!).getByText('streaks_guide_earn_2_body').closest('li')!
     expect(within(card).getByText('streaks_guide_earn_local')).toBeTruthy()
+  })
+
+  it('reserves the local day line in the prerender, hidden until the visitor clock is known', () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(<MemoryRouter><StreaksGuidePage /></MemoryRouter>)
+    const line = host.querySelector('#earn .rd-streaks-local')!
+    expect(line.textContent).toBe('streaks_guide_earn_local')
+    expect(line.getAttribute('style')).toContain('visibility:hidden')
+    expect(line.getAttribute('aria-hidden')).toBe('true')
+    renderPage()
+    const shown = document.getElementById('earn')!.querySelector('.rd-streaks-local')!
+    expect(shown.getAttribute('style') ?? '').not.toContain('hidden')
+    expect(shown.getAttribute('aria-hidden')).toBeNull()
   })
 
   it('has one h1, a heading and an anchor per section, and an FAQPage', () => {

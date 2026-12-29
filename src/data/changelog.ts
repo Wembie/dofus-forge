@@ -26,6 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Loading game data is sturdier: a download that stalls on a weak connection now ends with a retry option instead of loading forever, spells update right away after a game patch, and switching languages no longer piles up memory on your phone.",
     "Build, profile and library pages are lighter and more reliable: typing a comment no longer slows the page, a failed load keeps what you had and offers a retry, follower lists load in pages, the follow button cannot double fire, switching between profiles never flashes the previous player's builds, and searching your library stays smooth.",
     "The planner reacts faster to every change: equipping, scrolling stats or renaming your build no longer redraws the whole page, slots only redraw the piece that changed, item tooltips load when you hover them, and a broken item picture now shows the slot icon instead.",
+    "Guides and set pages load steadier on phones: text no longer jumps when the site's fonts arrive, small icons further down wait their turn instead of slowing the top of the page, set pages download less code, and the search palette and mobile menu load the first time you open them.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

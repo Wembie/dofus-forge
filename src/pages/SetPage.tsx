@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { Link, useLoaderData, type LinksFunction, type LoaderFunctionArgs } from 'react-router'
 import { Hammer, Layers, Sparkles } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
@@ -14,6 +14,12 @@ import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { ElementChips, GuideBuildCard, SetCard, StatLine } from '@/features/set-guide/SetGuideUI.tsx'
 import { loadSetPage, type SetPageData } from '@/data/setPages.server.ts'
+
+// The page's h1 is set in Alegreya: start the font with the HTML instead of after
+// layout (scoped to this route, not a site-wide preload).
+export const links: LinksFunction = () => [
+  { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/alegreya/Alegreya-v04.woff2', crossOrigin: 'anonymous' },
+]
 
 // Runs at build time for every set page; client navigations read the .data file.
 export async function loader({ params, request }: LoaderFunctionArgs) {

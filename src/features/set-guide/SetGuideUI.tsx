@@ -29,7 +29,7 @@ function elementChips(t: TFunction, elements: readonly GuideElement[], iconOnly:
     <span className="sp-elements">
       {elements.map(el => (
         <span key={el} className="sp-element" data-element={el}>
-          <img src={statIconUrl(ELEMENT_ICON[el])} alt={iconOnly ? label(t, ELEMENT_STAT_KEY[el]) : ''} />
+          <img src={statIconUrl(ELEMENT_ICON[el])} alt={iconOnly ? label(t, ELEMENT_STAT_KEY[el]) : ''} width={13} height={13} loading="lazy" decoding="async" />
           {!iconOnly && label(t, ELEMENT_STAT_KEY[el])}
         </span>
       ))}
@@ -41,7 +41,7 @@ function statLine(t: TFunction, stat: string, min: number, max = 0, key?: string
   const meta = STAT_META[stat]
   return (
     <span key={key} className={'sp-stat' + (min < 0 ? ' is-negative' : '')}>
-      {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" /> : <i />}
+      {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
       <b>{fmtValue(min, max, max < 0 ? t('range_sep_neg') : undefined)}</b>
       <span>{meta ? label(t, meta.tKey) : stat}</span>
     </span>

@@ -1,15 +1,13 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight, Crosshair, EyeOff, Repeat2, Sparkles, Timer } from 'lucide-react'
+import { Crosshair, EyeOff, Repeat2, Sparkles, Timer } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useBuildStore } from '@/store/buildStore.ts'
 import { IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
 import { SPELL_ITEM_EFFECT_IDS } from '@/data/effectIds.ts'
-import type { StatBlock } from '@/engine/types.ts'
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import { isAttackEffect } from './catalogFilters.ts'
-import { STAT_FIELDS, STAT_META, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
+import { STAT_META, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
 import './facts.css'
 
 /** Effects an item card shows: no display-only junk, attacks apart for weapons, spell effects. */
@@ -81,7 +79,7 @@ export const ItemFactsList = memo(function ItemFactsList({ item, lore = true, le
               return (
                 <li key={i}>
                   <span className="facts-spell-icon">
-                    {Icon ? <Icon size={13} strokeWidth={1.8} /> : <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} decoding="async" />}
+                    {Icon ? <Icon size={13} strokeWidth={1.8} /> : <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} loading="lazy" decoding="async" />}
                   </span>
                   <span>
                     <b>{cut >= 0 ? text.slice(0, cut).trim() : text}</b>
@@ -141,7 +139,7 @@ export function ItemPeek({ item, children }: { item: AppItem; children: ReactNod
       {open && createPortal(
         <div ref={card} className="item-peek" role="tooltip">
           <header>
-            {item.image_url && <img src={item.image_url} alt="" />}
+            {item.image_url && <img src={item.image_url} alt="" width={40} height={40} decoding="async" />}
             <span><b>{item.name}</b><small>{t('catalog_level_short', { level: item.level })}</small></span>
           </header>
           <ItemFactsList item={item} lore={false} />
@@ -149,32 +147,6 @@ export function ItemPeek({ item, children }: { item: AppItem; children: ReactNod
         document.body,
       )}
     </span>
-  )
-}
-
-const DELTA_KEYS = ['maxHp', 'ap', 'mp', 'range', 'strength', 'intelligence', 'chance', 'agility', 'power', 'critChance'] as const
-
-/** Current build → build with the change, the same ten totals in every picker. */
-export function ImpactDeltas({ preview }: { preview: StatBlock }) {
-  const { t } = useTranslation()
-  const stats = useBuildStore(s => s.stats)
-  return (
-    <dl className="catalog-deltas">
-      {DELTA_KEYS.map(key => {
-        const before = stats?.[key] ?? 0
-        const after = preview[key] ?? 0
-        const diff = after - before
-        return (
-          <div key={key} className={diff ? 'has-change' : undefined}>
-            <dt><img src={statIconUrl(STAT_FIELDS[key].icon)} alt="" width={14} height={14} />{t(STAT_FIELDS[key].tKey)}</dt>
-            <dd>
-              {before} <ArrowRight size={12} aria-hidden="true" /> <b>{after}</b>
-              <em className={diff < 0 ? 'negative' : diff > 0 ? 'positive' : ''}>{diff > 0 ? '+' : ''}{diff}</em>
-            </dd>
-          </div>
-        )
-      })}
-    </dl>
   )
 }
 

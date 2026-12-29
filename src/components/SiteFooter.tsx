@@ -10,6 +10,8 @@ import { LANGUAGES, languagePath } from '@/ui/LanguageSwitcher.tsx'
 // Date of the project's first commit.
 const FOUNDED_AT = Date.UTC(2026, 7, 4)
 const FOUNDED_YEAR = 2026
+const DAYS_ONLINE_SAMPLE = 100
+const HIDDEN = { visibility: 'hidden' } as const
 
 function Cyclist() {
   return (
@@ -122,12 +124,11 @@ export function SiteFooter() {
           <span>© {FOUNDED_YEAR}{nowYear && nowYear > FOUNDED_YEAR ? `–${nowYear}` : ''} {t('app_title')}</span>
           <span aria-hidden="true">·</span>
           <span>{t('footer_founded', { date: foundedLabel })}</span>
-          {daysOnline !== null && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{t('footer_days_online', { count: daysOnline })}</span>
-            </>
-          )}
+          {/* Prerendered as a hidden same-width sample, so the real count swaps in without moving the line. */}
+          <span aria-hidden="true" style={daysOnline === null ? HIDDEN : undefined}>·</span>
+          <span aria-hidden={daysOnline === null ? true : undefined} style={daysOnline === null ? HIDDEN : undefined}>
+            {t('footer_days_online', { count: daysOnline ?? DAYS_ONLINE_SAMPLE })}
+          </span>
         </p>
       </div>
     </footer>

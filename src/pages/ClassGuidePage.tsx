@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { useParams, Link, useLoaderData, type LinksFunction, type LoaderFunctionArgs } from 'react-router'
 import { ArrowRight, ChevronDown, Hammer, Heart, Star, Sword, User } from 'lucide-react'
 import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { usePageSeo, pageOgImage, type SeoLang } from '@/seo/useSeoMeta.ts'
@@ -22,6 +22,12 @@ import { ELEMENT_ICON, ELEMENT_STAT_KEY, setPath } from '@/features/set-guide/se
 import type { DamageElement, SpellSummary } from '@/features/class-guide/analysis.ts'
 import '@/features/reading/table.css'
 import '@/features/class-guide/class-guide.css'
+
+// The page's h1 is set in Alegreya: start the font with the HTML instead of after
+// layout (scoped to this route, not a site-wide preload).
+export const links: LinksFunction = () => [
+  { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/alegreya/Alegreya-v04.woff2', crossOrigin: 'anonymous' },
+]
 
 // Runs at build time for every prerendered guide; client navigations read
 // the resulting .data file, so the whole guide is in the HTML from the start.
@@ -117,7 +123,7 @@ export function ClassGuidePage() {
       kicker={t('reading_kicker_class')}
       title={
         <span className="rd-class-title" data-element={own ?? undefined}>
-          <img src={classInfo.imageUrl} alt="" />
+          <img src={classInfo.imageUrl} alt="" width={72} height={72} />
           {t('class_guide_heading', { class: className })}
           {/* Invisible between flex items; keeps the text "Feca guide Strength", not "Feca guideStrength". */}
           {' '}
@@ -248,7 +254,7 @@ export function ClassGuidePage() {
           {elements.map(el => (
             <article key={el} data-element={el} className="rd-element-panel">
               <div className="rd-element-head">
-                <img src={statIconUrl(ELEMENT_ICON[el])} alt="" />
+                <img src={statIconUrl(ELEMENT_ICON[el])} alt="" width={20} height={20} loading="lazy" decoding="async" />
                 <h3>{t('class_guide_element_build', { class: className, stat: t(ELEMENT_STAT_KEY[el]), element: t(`elem_${el}`) })}</h3>
                 {el === own && <span className="rd-main">{t('class_guide_element_main')}</span>}
               </div>
@@ -259,7 +265,7 @@ export function ClassGuidePage() {
                     <dd>
                       {b.sets.map(s => (
                         <Link key={s.id} to={setPath(i18n.language, s.slug)}>
-                          {s.icon && <img src={s.icon} alt="" loading="lazy" decoding="async" />}
+                          {s.icon && <img src={s.icon} alt="" width={22} height={22} loading="lazy" decoding="async" />}
                           <span>{s.name}</span>
                           <small>{s.level}</small>
                         </Link>
@@ -342,7 +348,7 @@ export function ClassGuidePage() {
             {guide.builds.map(b => (
               <li key={b.id}>
                 <Link to={`/${prefix}build/${b.id}`}>
-                  <img src={b.gender === 'female' ? classInfo.imageFUrl : classInfo.imageUrl} alt="" loading="lazy" />
+                  <img src={b.gender === 'female' ? classInfo.imageFUrl : classInfo.imageUrl} alt="" width={42} height={42} loading="lazy" decoding="async" />
                   <span>
                     <b>{b.name}</b>
                     <small>
@@ -476,7 +482,7 @@ function GearSection({ gear, className, own, homePath, date }: {
       <div className="site-segmented cg-gear-pick" role="radiogroup" aria-label={t('class_guide_gear_pick')}>
         {elements.map(({ element }) => (
           <button key={element} type="button" role="radio" aria-checked={element === active} onClick={() => setActive(element)}>
-            <img src={statIconUrl(ELEMENT_ICON[element])} alt="" width={16} height={16} />
+            <img src={statIconUrl(ELEMENT_ICON[element])} alt="" width={16} height={16} loading="lazy" decoding="async" />
             {t(ELEMENT_STAT_KEY[element])}
           </button>
         ))}
@@ -494,7 +500,7 @@ function GearSection({ gear, className, own, homePath, date }: {
                   <ul className="cg-gear-stats">
                     {b.stats.map(st => (
                       <li key={st.key} title={t(st.label)}>
-                        <img src={statIconUrl(st.icon)} alt="" width={15} height={15} />
+                        <img src={statIconUrl(st.icon)} alt="" width={15} height={15} loading="lazy" decoding="async" />
                         <b>{st.value}</b>
                         <span className="sr-only">{t(st.label)}</span>
                       </li>
@@ -664,7 +670,7 @@ function ClassSwitchLink({ id, image, current, prefix }: { id: string; image: st
   const name = useClassName(id)
   return (
     <Link to={`/${prefix}classes/${id}`} aria-current={current ? 'page' : undefined} aria-label={name} title={name}>
-      <img src={image} alt="" loading="lazy" />
+      <img src={image} alt="" width={44} height={44} loading="lazy" decoding="async" />
     </Link>
   )
 }
@@ -681,7 +687,7 @@ function SpellCard({ sp, variant = false }: { sp: SpellSummary; variant?: boolea
   return (
     <article style={{ '--rd-spell': damage[0] ? ELEM_COLOR[damage[0][0]] : 'var(--line)' } as CSSProperties}>
       <div className="rd-spell-head">
-        {sp.image ? <img src={sp.image} alt="" loading="lazy" /> : <Sword size={28} aria-hidden="true" />}
+        {sp.image ? <img src={sp.image} alt="" width={44} height={44} loading="lazy" decoding="async" /> : <Sword size={28} aria-hidden="true" />}
         <span>
           <h3>{sp.name}</h3>
           <small>
@@ -691,8 +697,8 @@ function SpellCard({ sp, variant = false }: { sp: SpellSummary; variant?: boolea
         </span>
       </div>
       <ul>
-        <li><img src={statIconUrl('ap')} alt="" /><b>{sp.ap}</b> {t('class_guide_ap')}</li>
-        <li><img src={statIconUrl('range')} alt="" /><b>{fmtRange(sp.minRange, sp.maxRange)}</b> {t('weapon_range_label')}</li>
+        <li><img src={statIconUrl('ap')} alt="" width={15} height={15} loading="lazy" decoding="async" /><b>{sp.ap}</b> {t('class_guide_ap')}</li>
+        <li><img src={statIconUrl('range')} alt="" width={15} height={15} loading="lazy" decoding="async" /><b>{fmtRange(sp.minRange, sp.maxRange)}</b> {t('weapon_range_label')}</li>
         {sp.maxPerTurn > 0 && <li><b>{sp.maxPerTurn}</b> {t('class_guide_per_turn')}</li>}
         {damage.map(([el, v]) => (
           <li key={el}>
