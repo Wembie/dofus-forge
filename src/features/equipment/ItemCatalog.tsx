@@ -1,4 +1,4 @@
-import { lazy, startTransition, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, memo, startTransition, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, ChartNoAxesColumn, Check, Crown, Pin, Search, SlidersHorizontal, Star } from 'lucide-react'
 import { PRYSMA_SLOT, recompute, useBuildStore, type SlotId } from '@/store/buildStore.ts'
@@ -91,7 +91,13 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   // slots stop offering them once one is on.
   const prysmaWorn = Object.entries(equipped).some(([s, id]) => s.startsWith('dofus') && id != null && byId.get(id)?.type === 'Prysmaradite')
   const hidePrysma = slotId.startsWith('dofus') && slotId !== PRYSMA_SLOT && prysmaWorn
-  const list = useMemo(() => candidates
+  // Typing must stay instant: the list follows the query at lower priority, and
+  // names are normalized once per slot instead of once per item and keystroke.
+  const deferredQuery = useDeferredValue(query)
+  const names = useMemo(() => new Map(candidates.map(it => [it.ankama_id, normalizeSearch(it.name)])), [candidates])
+  const list = useMemo(() => {
+    const q = deferredQuery ? normalizeSearch(deferredQuery) : ''
+    return candidates
     .filter(it =>
       !(hidePrysma && it.type === 'Prysmaradite') &&
       it.level >= range.min && it.level <= levelCap(range.max) &&
@@ -99,10 +105,10 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
       matchesStatFilter(it, stats) &&
       (!onlyFav || isFav(it.ankama_id)) &&
       (!legendary || it.legendary === true) &&
-      (!query || normalizeSearch(it.name).includes(normalizeSearch(query))) &&
+      (!q || names.get(it.ankama_id)!.includes(q)) &&
       (!type || it.type === type))
-    .sort((a, b) => sort === 'name-az' ? a.name.localeCompare(b.name) : sort === 'level-asc' ? a.level - b.level : b.level - a.level),
-  [candidates, query, range, sort, setId, type, stats, onlyFav, legendary, isFav, hidePrysma])
+    .sort((a, b) => sort === 'name-az' ? a.name.localeCompare(b.name) : sort === 'level-asc' ? a.level - b.level : b.level - a.level)
+  }, [candidates, names, deferredQuery, range, sort, setId, type, stats, onlyFav, legendary, isFav, hidePrysma])
   const { visible, sentinel, more } = useInfiniteList(list, scroller, PAGE_SIZE)
 
   const worn    = byId.get(equipped[slotId] ?? -1)
@@ -154,7 +160,20 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   function clear() {
     setQuery(''); setRange({ min: 0, max: 200 }); setSetId(''); setType(''); setStats([]); setOnlyFav(false); setLegendary(false)
   }
-  const favCount = candidates.filter(it => favorites.isFav(it.ankama_id)).length
+  const favCount = useMemo(() => candidates.filter(it => isFav(it.ankama_id)).length, [candidates, isFav])
+  // Cards are memoized; they reach the latest handlers through this ref, so a
+  // hover or a selection re-renders only the cards whose own props changed.
+  const latest = useRef({ equip, inspect, setSelected, setSetModal, hover, toggleFav: favorites.toggle })
+  latest.current = { equip, inspect, setSelected, setSetModal, hover, toggleFav: favorites.toggle }
+  const actions = useMemo<CardActions>(() => ({
+    equip:   (it, pin) => latest.current.equip(it, pin),
+    inspect: (it, button) => latest.current.inspect(it, button),
+    focus:   it => latest.current.setSelected(it),
+    openSet: set => latest.current.setSetModal(set),
+    enter:   it => latest.current.hover.enter(it),
+    leave:   () => latest.current.hover.leave(),
+    toggleFav: id => latest.current.toggleFav(id),
+  }), [])
   const activeFilters = Number(range.min > 0 || range.max !== 200) + Number(!!setId) + stats.length + Number(onlyFav) + Number(legendary)
 
   return (
@@ -233,73 +252,19 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
             <span>{t(coarsePointer ? 'quickfix_catalog_items_hint_touch' : 'catalog_items_hint', { forge: t('optimizer_title') })}</span>
           </div>
           <div className="catalog-grid">
-            {visible.map(it => {
-              const blocked = blockedIn(it)
-              const isWorn  = equipped[slotId] === it.ankama_id
-              const active  = selected?.ankama_id === it.ankama_id
-              const set     = it.set_id != null ? setById.get(it.set_id) : undefined
-              const fav     = favorites.isFav(it.ankama_id)
-              return (
-                <article
-                  key={it.ankama_id}
-                  className={'catalog-card' + (active ? ' is-selected' : '') + (isWorn ? ' is-equipped' : '') + (blocked ? ' is-blocked' : '')}
-                  onMouseEnter={() => hover.enter(it)}
-                  onMouseLeave={hover.leave}
-                  onContextMenu={e => { if (!blocked) { e.preventDefault(); equip(it, true) } }}
-                >
-                  <header className="catalog-card-head">
-                    <span className="catalog-card-art">
-                      {it.image_url && <img src={it.image_url} alt="" loading="lazy" />}
-                    </span>
-                    <div>
-                      <button
-                        type="button"
-                        className="catalog-result-open"
-                        aria-label={isWorn ? t('catalog_card_equipped', { name: it.name }) : blocked ? t('catalog_card_in', { name: it.name, slot: blocked }) : t('catalog_card_equip', { name: it.name })}
-                        aria-disabled={isWorn || !!blocked}
-                        onClick={() => equip(it)}
-                        onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setSelected(it) }}
-                      >
-                        {it.name}
-                      </button>
-                      <small>{t('catalog_level_short', { level: it.level })} · {typeLabel(it.type)}</small>
-                      {set && (
-                        <button type="button" className="catalog-set-link" onClick={() => setSetModal(set)}>
-                          {set.name}
-                          <ArrowRight size={12} aria-hidden="true" />
-                        </button>
-                      )}
-                      {(isWorn || blocked) && (
-                        <span className="catalog-card-status">
-                          <Check size={12} aria-hidden="true" />
-                          {isWorn ? t('catalog_equipped') : t('catalog_already_in', { slot: blocked })}
-                        </span>
-                      )}
-                    </div>
-                    <span className="catalog-card-tools">
-                      <button type="button" className="catalog-favorite" aria-label={t('a11y_favorite', { name: it.name })} aria-pressed={fav}
-                        onClick={() => favorites.toggle(it.ankama_id)}>
-                        <Star size={16} />
-                      </button>
-                      <button type="button" className="catalog-card-inspect" aria-label={t('catalog_see_change', { name: it.name })}
-                        title={t('catalog_see_change_title')} onClick={e => inspect(it, e.currentTarget)}>
-                        <ChartNoAxesColumn size={16} />
-                      </button>
-                      {!blocked && (
-                        <button type="button" className="catalog-card-pin" aria-label={t('catalog_card_pin', { name: it.name, forge: t('optimizer_title') })}
-                          title={t('catalog_pin_title', { forge: t('optimizer_title') })} onClick={() => equip(it, true)}>
-                          <Pin size={16} />
-                        </button>
-                      )}
-                    </span>
-                  </header>
-                  <div className="catalog-card-facts"><ItemFactsList item={it} /></div>
-                  <footer className="catalog-card-cta" aria-hidden="true">
-                    {isWorn ? t('catalog_equipped') : blocked ? t('catalog_already_equipped_in', { slot: blocked }) : <>{t('equip_item')} <ArrowRight size={13} /></>}
-                  </footer>
-                </article>
-              )
-            })}
+            {visible.map(it => (
+              <CatalogCard
+                key={it.ankama_id}
+                item={it}
+                set={it.set_id != null ? setById.get(it.set_id) : undefined}
+                blocked={blockedIn(it)}
+                worn={equipped[slotId] === it.ankama_id}
+                active={selected?.ankama_id === it.ankama_id}
+                fav={favorites.isFav(it.ankama_id)}
+                typeLabel={typeLabel(it.type)}
+                actions={actions}
+              />
+            ))}
           </div>
           {!list.length && (
             <div className="catalog-empty">
@@ -389,3 +354,89 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
     </Modal>
   )
 }
+
+type CardActions = {
+  equip:     (item: AppItem, pin?: boolean) => void
+  inspect:   (item: AppItem, button: HTMLButtonElement) => void
+  focus:     (item: AppItem) => void
+  openSet:   (set: AppSet) => void
+  enter:     (item: AppItem) => void
+  leave:     () => void
+  toggleFav: (id: number) => void
+}
+
+type CardProps = {
+  item: AppItem
+  set?: AppSet
+  blocked: string | null
+  worn: boolean
+  active: boolean
+  fav: boolean
+  typeLabel: string
+  actions: CardActions
+}
+
+/** One result card. Memoized: a card with its full effect list costs dozens of
+ * nodes, and only the hovered, selected or favourited ones need to change. */
+const CatalogCard = memo(function CatalogCard({ item: it, set, blocked, worn: isWorn, active, fav, typeLabel, actions }: CardProps) {
+  const { t } = useTranslation()
+  return (
+    <article
+      className={'catalog-card' + (active ? ' is-selected' : '') + (isWorn ? ' is-equipped' : '') + (blocked ? ' is-blocked' : '')}
+      onMouseEnter={() => actions.enter(it)}
+      onMouseLeave={actions.leave}
+      onContextMenu={e => { if (!blocked) { e.preventDefault(); actions.equip(it, true) } }}
+    >
+      <header className="catalog-card-head">
+        <span className="catalog-card-art">
+          {it.image_url && <img src={it.image_url} alt="" loading="lazy" decoding="async" />}
+        </span>
+        <div>
+          <button
+            type="button"
+            className="catalog-result-open"
+            aria-label={isWorn ? t('catalog_card_equipped', { name: it.name }) : blocked ? t('catalog_card_in', { name: it.name, slot: blocked }) : t('catalog_card_equip', { name: it.name })}
+            aria-disabled={isWorn || !!blocked}
+            onClick={() => actions.equip(it)}
+            onFocus={e => { if (e.currentTarget.matches(':focus-visible')) actions.focus(it) }}
+          >
+            {it.name}
+          </button>
+          <small>{t('catalog_level_short', { level: it.level })} · {typeLabel}</small>
+          {set && (
+            <button type="button" className="catalog-set-link" onClick={() => actions.openSet(set)}>
+              {set.name}
+              <ArrowRight size={12} aria-hidden="true" />
+            </button>
+          )}
+          {(isWorn || blocked) && (
+            <span className="catalog-card-status">
+              <Check size={12} aria-hidden="true" />
+              {isWorn ? t('catalog_equipped') : t('catalog_already_in', { slot: blocked })}
+            </span>
+          )}
+        </div>
+        <span className="catalog-card-tools">
+          <button type="button" className="catalog-favorite" aria-label={t('a11y_favorite', { name: it.name })} aria-pressed={fav}
+            onClick={() => actions.toggleFav(it.ankama_id)}>
+            <Star size={16} />
+          </button>
+          <button type="button" className="catalog-card-inspect" aria-label={t('catalog_see_change', { name: it.name })}
+            title={t('catalog_see_change_title')} onClick={e => actions.inspect(it, e.currentTarget)}>
+            <ChartNoAxesColumn size={16} />
+          </button>
+          {!blocked && (
+            <button type="button" className="catalog-card-pin" aria-label={t('catalog_card_pin', { name: it.name, forge: t('optimizer_title') })}
+              title={t('catalog_pin_title', { forge: t('optimizer_title') })} onClick={() => actions.equip(it, true)}>
+              <Pin size={16} />
+            </button>
+          )}
+        </span>
+      </header>
+      <div className="catalog-card-facts"><ItemFactsList item={it} /></div>
+      <footer className="catalog-card-cta" aria-hidden="true">
+        {isWorn ? t('catalog_equipped') : blocked ? t('catalog_already_equipped_in', { slot: blocked }) : <>{t('equip_item')} <ArrowRight size={13} /></>}
+      </footer>
+    </article>
+  )
+})

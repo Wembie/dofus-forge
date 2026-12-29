@@ -1,8 +1,9 @@
-import { useEffect, useRef, useMemo, Suspense, useState, useSyncExternalStore } from 'react'
+import { Activity, useEffect, useRef, useMemo, Suspense, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useLocation } from 'react-router'
 import { User, BarChart2, Undo2, Redo2, Wand2, Layers, UploadCloud, RefreshCw, Compass, FolderOpen, SunMoon, RotateCcw, Volume2, Settings, Info, BookOpen, ShieldCheck, Keyboard, Library, Sparkles, Share2 } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
+import { useKeptViews } from '@/features/workshop/useKeptViews.ts'
 import { WorkshopBar, WorkshopIdentity, WorkshopMobileNav, WorkshopStatus, WorkshopTools, type WorkshopTool, type WorkshopView } from '@/features/workshop/WorkshopBar.tsx'
 import { StatsQuick } from '@/features/stats-panel/StatsOverview.tsx'
 import { toggleTheme } from '@/ui/ThemeToggle.tsx'
@@ -142,7 +143,11 @@ function BuilderContent() {
   const PublishIcon  = isPublished ? RefreshCw : UploadCloud
   const isAdmin   = useAuthStore(s => s.profile?.role === 'admin')
   const setClass  = useBuildStore(s => s.setClass)
-  const [activeTab, setActiveTab] = useState<WorkshopView>('equipment')
+  // A mobile view stays mounted once opened and is only hidden after that:
+  // coming back to the equipment would otherwise rebuild the character stage
+  // (WebGL context, textures) and the whole grid on every switch. Equipment is
+  // hidden with the attribute, not <Activity>, which would tear down the stage.
+  const { view: activeTab, opened: openedTabs, show: showTab } = useKeptViews<WorkshopView>('equipment')
   const load      = useDataStore(s => s.load)
   const canUndo   = useHistoryStore(s => s.canUndo)
   const canRedo   = useHistoryStore(s => s.canRedo)
@@ -331,7 +336,7 @@ function BuilderContent() {
     if (tool === 'spells') return setShowSpells(true)
     if (tool === 'pvp') return setShowPvp(true)
     // Until each tool gets its own panel, the bar reaches the one on the page.
-    if (!window.matchMedia('(min-width: 1024px)').matches) setActiveTab('equipment')
+    if (!window.matchMedia('(min-width: 1024px)').matches) showTab('equipment')
     setTimeout(() => {
       const target = [...document.querySelectorAll<HTMLElement>(`[data-tool="${tool}"]`)].find(el => el.offsetParent !== null)
       target?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
@@ -427,20 +432,23 @@ function BuilderContent() {
       <main id="main-content" className="px-4 py-6 pb-24 lg:pb-6">
         {/* Mobile: one view at a time (< lg), chosen in the bottom bar */}
         {isDesktop !== true && <div className="lg:hidden space-y-4">
-          {activeTab === 'equipment' && (
-            <>
+          {openedTabs.has('equipment') && (
+            <div className="space-y-4" hidden={activeTab !== 'equipment'}>
               {!hasClass && <Frame><ClassPicker /></Frame>}
               <section aria-label={t('equipment')} className="rounded-frame" style={{ border: '1px solid var(--metal-edge)' }}>
                 <EquipmentGrid layout="mobile" />
               </section>
               <AlmanaxSlot />
-            </>
+            </div>
           )}
-          {activeTab === 'stats' && (
-            <aside aria-label={t('stats')} aria-live="polite" className="space-y-4">
-              <CombatViewBar />
-              <Frame><StatsPanel /></Frame>
-            </aside>
+          {/* Hidden stats defer their updates, so equipping on the other view stays fast. */}
+          {openedTabs.has('stats') && (
+            <Activity mode={activeTab === 'stats' ? 'visible' : 'hidden'}>
+              <aside aria-label={t('stats')} aria-live="polite" className="space-y-4">
+                <CombatViewBar />
+                <Frame><StatsPanel /></Frame>
+              </aside>
+            </Activity>
           )}
         </div>}
 
@@ -481,7 +489,7 @@ function BuilderContent() {
       {/* Mobile bottom bar (< lg) */}
       <WorkshopMobileNav
         view={activeTab}
-        onView={setActiveTab}
+        onView={showTab}
         onForge={() => setShowOptimizer(true)}
         onCompare={toggleCompare}
         compareActive={compareActive}

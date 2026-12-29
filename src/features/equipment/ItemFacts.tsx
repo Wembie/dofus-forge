@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRight, Crosshair, EyeOff, Repeat2, Sparkles, Timer } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -35,7 +35,7 @@ function EffectRow({ effect, attack }: { effect: AppEffect; attack?: boolean }) 
     : fmtValue(effect.min, effect.max, t('range_sep_neg'))
   return (
     <li className={negative ? 'is-negative' : undefined}>
-      {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" loading="lazy" /> : <i />}
+      {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
       <b>{value}</b>
       <span>{meta ? t(meta.tKey) : effect.stat}</span>
     </li>
@@ -45,7 +45,7 @@ function EffectRow({ effect, attack }: { effect: AppEffect; attack?: boolean }) 
 /** Everything a piece does, so it reads without opening it: ability, weapon
  * attack, effects, spell effects and lore. `legendary` stands in for a
  * companion's chosen legendary bonus, which isn't in the fetched item data. */
-export function ItemFactsList({ item, lore = true, legendary }: { item: AppItem; lore?: boolean; legendary?: { name: string; text: string } | null }) {
+export const ItemFactsList = memo(function ItemFactsList({ item, lore = true, legendary }: { item: AppItem; lore?: boolean; legendary?: { name: string; text: string } | null }) {
   const { t } = useTranslation()
   const { attack, stats, spells } = itemFacts(item)
   const abilityLines = item.ability?.split('\n').filter(Boolean)
@@ -81,7 +81,7 @@ export function ItemFactsList({ item, lore = true, legendary }: { item: AppItem;
               return (
                 <li key={i}>
                   <span className="facts-spell-icon">
-                    {Icon ? <Icon size={13} strokeWidth={1.8} /> : <img src={statIconUrl(meta.icon)} alt="" />}
+                    {Icon ? <Icon size={13} strokeWidth={1.8} /> : <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} decoding="async" />}
                   </span>
                   <span>
                     <b>{cut >= 0 ? text.slice(0, cut).trim() : text}</b>
@@ -96,7 +96,7 @@ export function ItemFactsList({ item, lore = true, legendary }: { item: AppItem;
       {lore && item.description && <p className="facts-lore">{item.description}</p>}
     </>
   )
-}
+})
 
 /** Shows a card in the side panel when the pointer rests on it, so the impact
  * reads without a click (the click equips). The short delay keeps cards

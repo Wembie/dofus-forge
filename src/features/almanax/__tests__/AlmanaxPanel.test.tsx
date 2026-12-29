@@ -81,7 +81,8 @@ describe('home placement', () => {
   it('mounts on idle, below the equipment grid in both layouts', () => {
     expect(builder).toContain('requestIdleCallback')
     expect(builder.match(/<AlmanaxSlot \/>/g)).toHaveLength(2)
-    const mobile = builder.slice(builder.indexOf("activeTab === 'equipment'"), builder.indexOf("activeTab === 'stats'"))
-    expect(mobile.indexOf('<EquipmentGrid />')).toBeLessThan(mobile.indexOf('<AlmanaxSlot />'))
+    const mobile = builder.slice(builder.indexOf("openedTabs.has('equipment')"), builder.indexOf("openedTabs.has('stats')"))
+    expect(mobile.indexOf('<EquipmentGrid layout="mobile" />')).toBeGreaterThan(-1)
+    expect(mobile.indexOf('<EquipmentGrid layout="mobile" />')).toBeLessThan(mobile.indexOf('<AlmanaxSlot />'))
   })
 })
