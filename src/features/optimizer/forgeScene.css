@@ -240,6 +240,18 @@
   background: radial-gradient(circle, var(--fire), transparent 68%);
   opacity: 0;
 }
+.forge-loot-piece::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background:
+    radial-gradient(circle at 50% 4%, var(--gold-bright) 1.3px, transparent 1.8px),
+    radial-gradient(circle at 92% 28%, var(--gold-bright) 1px, transparent 1.5px),
+    radial-gradient(circle at 84% 80%, var(--fire) 1.2px, transparent 1.7px),
+    radial-gradient(circle at 14% 78%, var(--gold-bright) 1px, transparent 1.5px),
+    radial-gradient(circle at 7% 26%, var(--fire) 1.3px, transparent 1.8px);
+  opacity: 0;
+}
 .forge-loot-piece img {
   position: relative;
   display: block;
@@ -262,18 +274,36 @@
   70% { opacity: .6; }
   100% { opacity: 0; }
 }
-@keyframes forge-loot-float {
-  50% { transform: translateY(-2px); }
+/* The wait for the results: one piece after another hops, shines and throws
+   sparks, and the trough keeps steaming. */
+@keyframes forge-loot-polish {
+  0%, 30%, 100% { transform: none; }
+  11% { transform: translateY(-7px) scale(1.24) rotate(-7deg); }
+  21% { transform: translateY(1px) scale(.96); }
+}
+@keyframes forge-loot-shine {
+  0%, 38%, 100% { opacity: 0; }
+  11% { opacity: .85; }
+}
+@keyframes forge-loot-sparks {
+  0%, 6% { opacity: 0; transform: translateY(-5px) scale(.25); }
+  11% { opacity: 1; }
+  34%, 100% { opacity: 0; transform: translateY(-5px) scale(1.25) rotate(30deg); }
+}
+@keyframes forge-trough-steam {
+  0%, 100% { opacity: 0; transform: scale(.6, .3); }
+  30% { opacity: .4; }
+  90% { opacity: 0; transform: translate(var(--steam-drift), -16px) scale(1.1, 1); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .forge-loot { animation: forge-loot-float 2600ms ease-in-out 1500ms infinite; }
-  .forge-loot-piece,
-  .forge-loot-piece::before,
-  .forge-loot-piece img {
-    animation: forge-loot-across 420ms cubic-bezier(.3, .3, .5, 1) calc(680ms + var(--loot-order) * 20ms) backwards;
+  .forge-loot-piece {
+    --rise-at: calc(680ms + var(--loot-order) * 20ms);
+    --polish: var(--polish-cycle) ease-in-out calc(1180ms + var(--loot-order) * var(--polish-step)) infinite;
+    animation: forge-loot-across 420ms cubic-bezier(.3, .3, .5, 1) var(--rise-at) backwards;
   }
-  .forge-loot-piece::before { animation-name: forge-loot-glow; animation-duration: 620ms; }
-  .forge-loot-piece img { animation-name: forge-loot-rise; animation-timing-function: linear; }
+  .forge-loot-piece::before { animation: forge-loot-glow 620ms var(--rise-at) backwards, forge-loot-shine var(--polish); }
+  .forge-loot-piece::after { animation: forge-loot-sparks var(--polish); }
+  .forge-loot-piece img { animation: forge-loot-rise 420ms linear var(--rise-at) backwards, forge-loot-polish var(--polish); }
   .is-tempering .forge-hammer-lift { animation: forge-hammer-lift 130ms ease-out; }
   .is-tempering .forge-tongs { animation: forge-tongs-grip 115ms ease-out; }
   .is-tempering .forge-tong-jaw { animation: forge-jaw-close 115ms ease-in-out; }
@@ -286,6 +316,7 @@
   .is-tempering .forge-ripple { animation: forge-quench-ripple var(--quench-duration) ease-out; }
   .is-tempering .forge-drop { animation: forge-quench-drop var(--quench-duration) linear; }
   .is-tempering .forge-steam { animation: forge-quench-steam var(--quench-duration) ease-out var(--steam-lag, 0ms); }
+  .has-pieces .forge-steam { animation: forge-quench-steam var(--quench-duration) ease-out var(--steam-lag, 0ms), forge-trough-steam 1900ms ease-out calc(1100ms + var(--steam-lag, 0ms) * 9) infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   .forge-scene .forge-hammer,

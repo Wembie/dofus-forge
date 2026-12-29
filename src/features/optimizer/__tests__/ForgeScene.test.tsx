@@ -22,6 +22,20 @@ describe('ForgeScene quenched pieces', () => {
     expect(container.querySelector('.forge-loot')).toBeNull()
   })
 
+  it('leaves out a piece whose image cannot load', () => {
+    const { container } = render(<ForgeScene heat={0.2} burst={0} tempering pieces={pieces(2)} />)
+    fireEvent.error(shown(container)[0].querySelector('img')!)
+    expect(shown(container).map(p => p.style.display)).toEqual(['none', ''])
+  })
+
+  it.each([3, 16])('passes the polish along %i pieces without overlapping turns', n => {
+    const { container } = render(<ForgeScene heat={0.2} burst={0} tempering pieces={pieces(n)} />)
+    const loot = container.querySelector<HTMLElement>('.forge-loot')!
+    const ms = (name: string) => parseFloat(loot.style.getPropertyValue(name))
+    expect(ms('--polish-step') * n).toBeLessThanOrEqual(ms('--polish-cycle'))
+    expect(shown(container).map(p => p.style.getPropertyValue('--loot-order'))).toEqual(pieces(n).map((_, i) => String(i)))
+  })
+
   it.each([1, 8, 9, 15, 16])('keeps %i pieces apart and inside the scene', n => {
     const { container } = render(<ForgeScene heat={0.2} burst={0} tempering pieces={pieces(n)} />)
     const at = shown(container).map(p => ({ x: parseFloat(p.style.left), y: parseFloat(p.style.top) }))
