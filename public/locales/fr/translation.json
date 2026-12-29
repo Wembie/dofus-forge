@@ -3964,5 +3964,7 @@
   "people_load_error": "Impossible de charger cette liste. Vérifiez votre connexion et réessayez.",
   "build_comments_load_error": "Impossible de charger les commentaires. Veuillez réessayer.",
   "auth_draft_publish": "Votre build reste ouvert dans le planificateur tel quel. Vous pouvez continuer à le modifier sans compte ; pour le publier, il vous en faut un.",
-  "auth_draft_save": "Votre build reste ouvert dans le planificateur tel quel. Vous pouvez continuer à le modifier sans compte ; pour l'enregistrer dans votre compte, il vous en faut un."
+  "auth_draft_save": "Votre build reste ouvert dans le planificateur tel quel. Vous pouvez continuer à le modifier sans compte ; pour l'enregistrer dans votre compte, il vous en faut un.",
+  "catalog_impact_summary": "Ce qui change si vous l'équipez",
+  "catalog_impact_none": "Cette pièce ne change aucune de vos statistiques principales."
 }

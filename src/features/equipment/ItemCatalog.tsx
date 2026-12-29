@@ -13,7 +13,7 @@ import type { SlotConfig } from './slotConfig.ts'
 import { matchesSlot, matchesStatFilter, levelCap, changeLevelRange, catalogBlock, isAttackEffect } from './catalogFilters.ts'
 import { STAT_META, isIgnored } from './statDisplay.ts'
 import { ItemFactsList, useHoverIntent } from './ItemFacts.tsx'
-import { ImpactDeltas } from './ImpactDeltas.tsx'
+import { ImpactDeltas, ImpactSummary } from './ImpactDeltas.tsx'
 import { useInfiniteList } from './useInfiniteList.ts'
 import './catalog.css'
 import { track } from '@/lib/analytics.ts'
@@ -307,6 +307,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
                   <p>{typeLabel(selected.type)}</p>
                 </div>
               </div>
+              {preview && <ImpactSummary preview={preview} />}
               <p className={'catalog-replaces' + (!current && worn ? ' is-replacing' : '')}>
                 {!current && worn?.image_url && <img src={worn.image_url} alt="" width={22} height={22} />}
                 <span>{current ? t('catalog_is_worn') : worn ? t('catalog_replaces', { name: worn.name }) : t('catalog_fills_empty')}</span>

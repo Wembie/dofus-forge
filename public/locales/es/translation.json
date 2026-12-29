@@ -3964,5 +3964,7 @@
   "people_load_error": "No pudimos cargar esta lista. Revisá tu conexión y reintentá.",
   "build_comments_load_error": "No pudimos cargar los comentarios. Probá de nuevo.",
   "auth_draft_publish": "Tu build sigue abierta en el planificador tal como está. Puedes seguir editándola sin cuenta; para publicarla necesitas una.",
-  "auth_draft_save": "Tu build sigue abierta en el planificador tal como está. Puedes seguir editándola sin cuenta; para guardarla en tu cuenta necesitas una."
+  "auth_draft_save": "Tu build sigue abierta en el planificador tal como está. Puedes seguir editándola sin cuenta; para guardarla en tu cuenta necesitas una.",
+  "catalog_impact_summary": "Lo que cambia al equiparlo",
+  "catalog_impact_none": "Con esta pieza no cambia ninguna de tus estadísticas principales."
 }
