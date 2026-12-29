@@ -19,7 +19,7 @@ const EventTeaser = lazy(() => import('./features/cosmetics/EventTeaser.tsx').th
 const LangSuggestion = lazy(() => import('./ui/LangSuggestion.tsx').then(m => ({ default: m?.LangSuggestion ?? Nothing })).catch(() => ({ default: Nothing })))
 // The consent window (and the planner store its layout reads) loads only for
 // an account that still has something to accept or a username to choose.
-const ConsentGate = lazy(() => import('./features/auth/ConsentGate.tsx').then(m => ({ default: m?.ConsentGate ?? Nothing })).catch(() => ({ default: Nothing })))
+const ConsentGate = lazy<() => ReactNode>(() => import('./features/auth/ConsentGate.tsx').then(m => ({ default: m?.ConsentGate ?? Nothing })).catch(() => ({ default: Nothing })))
 
 export function ConsentGateWhenDue() {
   const user = useAuthStore(s => s.session?.user)
