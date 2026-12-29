@@ -218,7 +218,62 @@
   76% { opacity: .35; }
   100% { opacity: 0; transform: translate(var(--steam-drift), -21px) scale(1.2, 1.08); }
 }
+/* The build's pieces leave the trough once the billet is out of the water, and
+   stay on show above the anvil until the results open. The last of 16 lands at
+   about 1.4 s, within the shortest temper (1.5 s). */
+.forge-loot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.forge-loot-piece {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+}
+.forge-loot-piece::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--fire), transparent 68%);
+  opacity: 0;
+}
+.forge-loot-piece img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Sideways on the piece and up on its image, so the path is an arc. */
+@keyframes forge-loot-across {
+  from { transform: translateX(var(--from-x)); }
+}
+@keyframes forge-loot-rise {
+  0% { opacity: 0; transform: translateY(var(--from-y)) scale(.3) rotate(-35deg); animation-timing-function: cubic-bezier(.15, .7, .35, 1); }
+  18% { opacity: 1; }
+  68% { opacity: 1; transform: translateY(-8px) scale(1.14) rotate(5deg); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes forge-loot-glow {
+  0%, 45% { opacity: 0; }
+  70% { opacity: .6; }
+  100% { opacity: 0; }
+}
+@keyframes forge-loot-float {
+  50% { transform: translateY(-2px); }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .forge-loot { animation: forge-loot-float 2600ms ease-in-out 1500ms infinite; }
+  .forge-loot-piece,
+  .forge-loot-piece::before,
+  .forge-loot-piece img {
+    animation: forge-loot-across 420ms cubic-bezier(.3, .3, .5, 1) calc(680ms + var(--loot-order) * 20ms) backwards;
+  }
+  .forge-loot-piece::before { animation-name: forge-loot-glow; animation-duration: 620ms; }
+  .forge-loot-piece img { animation-name: forge-loot-rise; animation-timing-function: linear; }
   .is-tempering .forge-hammer-lift { animation: forge-hammer-lift 130ms ease-out; }
   .is-tempering .forge-tongs { animation: forge-tongs-grip 115ms ease-out; }
   .is-tempering .forge-tong-jaw { animation: forge-jaw-close 115ms ease-in-out; }

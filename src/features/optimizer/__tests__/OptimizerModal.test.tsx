@@ -970,6 +970,8 @@ describe('OptimizerModal workers that stop', () => {
     expect(chartPoints()).toBe(3)
     temper(0, 1)
     expect(shownScores()).toEqual(['5', '-10', '-20', '-200', '-300'])
+    // Only the masterpiece's pieces drop into place.
+    expect([...document.querySelectorAll('.fg-pieces')].map(p => p.classList.contains('is-landing'))).toEqual([true, false, false, false, false])
   })
 
   it('drops the kept builds with a piece vetoed during the search, for good', () => {

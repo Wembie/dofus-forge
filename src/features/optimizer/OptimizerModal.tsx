@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
@@ -1499,6 +1499,7 @@ function ResultCard({
   ribbon,
   actions = true,
   allSpells = false,
+  landing = false,
 }: {
   forge: ForgeState;
   result: BuildResult;
@@ -1507,6 +1508,8 @@ function ResultCard({
   actions?: boolean;
   /** Damage mode: every averaged spell rather than the strongest few. */
   allSpells?: boolean;
+  /** Drop the pieces into their places when the card appears. */
+  landing?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -1611,8 +1614,8 @@ function ResultCard({
       <p id={explainId} className="fg-quality-explain" hidden={!explainOpen}>
         {t(qualityExplain)}
       </p>
-      <div className="fg-pieces" {...(actions ? { role: "group", "aria-label": t(isTouchScreen() ? "fg_worn_hint_touch" : "fg_worn_hint") } : { "aria-hidden": true })}>
-        {pieces.map(({ slot, item }) => {
+      <div className={"fg-pieces" + (landing ? " is-landing" : "")} {...(actions ? { role: "group", "aria-label": t(isTouchScreen() ? "fg_worn_hint_touch" : "fg_worn_hint") } : { "aria-hidden": true })}>
+        {pieces.map(({ slot, item }, index) => {
           const exo = real.exo[slot],
             rune = real.runes[slot],
             pinned = forge.required.includes(item.ankama_id),
@@ -1641,6 +1644,7 @@ function ResultCard({
               className={"fg-piece" + (pinned ? " is-pinned" : "") + (banned ? " is-banned" : "") + (exo || rune || forged(slot) ? " is-forged" : "")}
               onMouseEnter={(e) => setHovered({ slot, item, rect: e.currentTarget.getBoundingClientRect() })}
               onMouseLeave={() => setHovered(null)}
+              style={landing ? ({ "--piece-order": index } as CSSProperties) : undefined}
               {...pick}
             >
               <ItemArt item={item} size={34} />
@@ -1812,12 +1816,22 @@ function Forging({ forge }: { forge: ForgeState }) {
           ? "optimizer_stage_shaping"
           : "optimizer_stage_cooling";
   const pct = Math.round(Math.max(0.04, Math.min(1, forge.tempering ? 0 : forge.heat)) * 100);
+  // The pieces the scene brings out of the quench. The best build holds still
+  // while the Workers temper, so they are worked out once.
+  const scenePieces = useMemo(() => {
+    if (!forge.tempering || !best) return undefined;
+    const { equipped } = forge.realResult(best);
+    return ALL_SLOTS.flatMap((slot) => {
+      const image = forge.itemsById.get(equipped[slot] ?? -1)?.image_url;
+      return image ? [{ slot, image }] : [];
+    });
+  }, [forge.tempering, best, forge.itemsById]); // eslint-disable-line react-hooks/exhaustive-deps
   // Dracorunes: the catalog is being prepared, the search has not started.
   const prep = forge.prep == null ? null : Math.round(forge.prep * 100);
   return (
     <div className="fg-forging">
       <section className="fg-furnace" aria-label={t("fg_furnace")}>
-        <FurnaceScene heat={forge.tempering ? 0.2 : Math.max(0.1, forge.heat)} burst={forge.burst} tempering={forge.tempering} />
+        <FurnaceScene heat={forge.tempering ? 0.2 : Math.max(0.1, forge.heat)} burst={forge.burst} tempering={forge.tempering} pieces={scenePieces} />
         <div className="fg-heat">
           <p aria-live="polite">
             <Flame size={16} />
@@ -1928,6 +1942,7 @@ function Forged({ forge }: { forge: ForgeState }) {
                 rank={1}
                 ribbon={masterpiece.meetsRequired ? t("optimizer_masterpiece") : t("optimizer_best_piece")}
                 allSpells
+                landing
               />
               {!forge.config.damage.on && <Surplus forge={forge} result={masterpiece} />}
               <ForgeAccountInvite onKeep={() => forge.loadBuild(masterpiece)} />

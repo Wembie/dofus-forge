@@ -12,6 +12,7 @@ Marcar con `[x]` cuando se complete.
 - [x] **Planificador móvil sin desborde antes de hidratar** (0.4.69, 2026-12-28). La copia móvil del EquipmentGrid fija su layout y no usa el snapshot de escritorio del servidor.
 - [x] **Portugués: "build" en vez de "conjunto"** (0.4.69, 2026-12-28). 48 textos pt donde el inglés dice build.
 - [x] **Temple de la Forjadora en agua** (0.4.69, 2026-12-28). Las tenazas se cierran sobre la pieza y la sumergen. El agua se levanta al contacto y el rojo desaparece desde la punta hacia el agarre mientras sube el vapor. Al sacar el acero, una gota cae desde su extremo y deja una segunda onda. Con movimiento reducido se ve directamente la pieza templada.
+- [x] **Las piezas salen del temple** (0.4.69, 2026-12-28). Al enfriarse el acero, las imágenes de los objetos de la build saltan del agua, se exponen sobre el yunque y, al abrir los resultados, caen en su lugar en la mejor build. No retrasa los resultados.
 
 - [x] **Revisión solicitada de tres gestos del rostro 14** (0.4.63, 2026-12-22) — el usuario rechazó el brazo de Ocra y las manos de Anutrof/Uginak anteriores. Nuevas propuestas: Ocra señala hacia delante, Anutrof apoya la mano y Uginak usa una palma relajada. Hipermaga aprobada intacta. Se conservan todos los intentos y prompts; 549 retratos y 88 banners intactos. [Comparativa](brand/profile-avatars/look-14-natural-retry-preview.webp).
 

@@ -74,7 +74,10 @@ test('turbo forges with one more Worker that polishes the best builds', async ({
   expect(page.workers()).toHaveLength(5)
   await dialog.getByRole('button', { name: 'Temper now' }).click()
   await expect(dialog.locator('.forge-scene')).toHaveClass(/is-tempering/)
+  // The build's pieces come out of the water, then drop into the best result.
+  await expect(dialog.locator('.forge-loot-piece img').first()).toBeAttached()
   await expect(dialog.getByRole('heading', { name: 'Forged pieces' })).toBeVisible()
+  await expect(dialog.locator('.fg-pieces.is-landing')).toHaveCount(1)
   expect(pageErrors).toEqual([])
 })
 

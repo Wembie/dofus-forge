@@ -1531,6 +1531,16 @@ html.light .fg-dialog {
 .fg-piece.is-pinned {
   border-color: var(--accent);
 }
+/* The masterpiece's pieces drop into their places when the results open. */
+@media (prefers-reduced-motion: no-preference) {
+  .fg-pieces.is-landing .fg-piece {
+    animation: fg-piece-land 420ms cubic-bezier(.3, .7, .35, 1) calc(var(--piece-order) * 28ms) backwards;
+  }
+}
+@keyframes fg-piece-land {
+  0% { opacity: 0; transform: translateY(-30px) scale(1.15); }
+  60% { transform: translateY(3px) scale(.97); box-shadow: 0 0 12px var(--fire); }
+}
 button.fg-piece {
   padding: 0;
   background: none;

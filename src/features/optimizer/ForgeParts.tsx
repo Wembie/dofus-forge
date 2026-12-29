@@ -38,7 +38,36 @@ const QUENCH_DROPS = [
   { x: 7, dx: 16, rise: -8, r: .9 },
 ]
 
-export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: number; tempering: boolean }) {
+/** A piece of the build on the anvil, shown coming out of the quench. */
+export type ScenePiece = { slot: string; image: string }
+
+const PIECES_PER_ROW = 8
+const PIECE_PITCH = 27
+/** Where the pieces come out: the trough's water, in the scene's pixels. */
+const TROUGH = { x: 195, y: 104 }
+
+/** Rows of pieces above the anvil, each one flying there from the trough. */
+function QuenchedPieces({ pieces }: { pieces: ScenePiece[] }) {
+  const rows = Math.ceil(pieces.length / PIECES_PER_ROW)
+  const perRow = Math.ceil(pieces.length / rows)
+  return (
+    <div className="forge-loot">
+      {pieces.map(({ slot, image }, index) => {
+        const row = Math.floor(index / perRow)
+        const inRow = Math.min(perRow, pieces.length - row * perRow)
+        const x = 120 + (index % perRow - (inRow - 1) / 2) * PIECE_PITCH
+        const y = rows === 1 ? 28 : 14 + row * PIECE_PITCH
+        return (
+          <span key={slot} className="forge-loot-piece" style={{ left: x, top: y, '--from-x': `${TROUGH.x - x}px`, '--from-y': `${TROUGH.y - y}px`, '--loot-order': index } as CSSProperties}>
+            <img src={image} alt="" width={24} height={24} />
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+export function ForgeScene({ heat, burst, tempering, pieces }: { heat: number; burst: number; tempering: boolean; pieces?: ScenePiece[] }) {
   const sceneId = useId()
   const pendingDiscovery = useRef(false)
   const [strongStrike, setStrongStrike] = useState(false)
@@ -161,6 +190,7 @@ export function ForgeScene({ heat, burst, tempering }: { heat: number; burst: nu
         </g>
 
       </svg>
+      {tempering && pieces && pieces.length > 0 && <QuenchedPieces pieces={pieces} />}
     </div>
   )
 }
