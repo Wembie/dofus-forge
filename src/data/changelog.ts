@@ -35,6 +35,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Panels that load on demand (spells, PvP, sharing, compare) show a short \"Loading…\" line when they take a moment, and no longer flash it when they open instantly.",
     "On phones the workshop no longer repeats Forge, Compare and Publish at the top and bottom: they stay in the bottom bar, and your equipment starts higher on the screen.",
     "In Spanish, French and Portuguese, the item catalog is ready sooner: the translated items now download at the same time as the base data instead of after it.",
+    "On very wide screens the workshop no longer stretches edge to edge: equipment and stats stay centered, so each stat's name sits close to its number.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

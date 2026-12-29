@@ -464,7 +464,7 @@ const BuilderContent = memo(function BuilderContent() {
         </div>}
 
         {/* Desktop: equipment and stats side by side (lg+); the side follows Settings */}
-        {isDesktop !== false && <div className="hidden lg:grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        {isDesktop !== false && <div className="workshop-desktop hidden lg:grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="flex flex-col gap-5" style={{ order: sidebarLeft ? 2 : 1, position: 'relative', zIndex: 2 }}>
             <section
               aria-label={t('equipment')}

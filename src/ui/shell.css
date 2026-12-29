@@ -962,6 +962,23 @@
   }
 }
 
+/* Ultrawide: cap the equipment + stats pair so a stat's name and number stay close (DF-14). */
+@media (min-width: 1600px) {
+  .workshop-desktop {
+    max-width: 1720px;
+    margin-inline: auto;
+  }
+  /* The heading, tools and notices line up with the capped pair. `html` outranks the lazily loaded notice CSS. */
+  html .workshop-bar,
+  html .workshop-tools {
+    padding-inline: max(28px, calc((100% - 1720px) / 2));
+  }
+  html .workshop-resume,
+  html .recbuild {
+    margin-inline: max(28px, calc((100% - 1720px) / 2));
+  }
+}
+
 /* Workshop stats panel. */
 .stats-panel .workshop-panel-head {
   justify-content: space-between;
