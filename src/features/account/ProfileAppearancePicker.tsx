@@ -6,7 +6,9 @@ import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { resolveClassName } from '@/features/class-picker/useClassName.ts'
 import { AccountAvatar } from '@/features/builds/FollowListModal.tsx'
 import { avatarHeadSlots, CLASS_AVATARS } from './classAvatars.ts'
-import { isProfileBannerUrl } from './profileBanners.ts'
+import { bannerImageProps, isProfileBannerUrl } from './profileBanners.ts'
+
+const GALLERY_BANNER_SIZES = '(max-width: 640px) 46vw, 360px'
 import { PROFILE_BANNER_OPTIONS as PROFILE_BANNERS, PROFILE_BANNER_GROUPS } from './profileAppearanceCatalog.ts'
 import { appearanceRewards, exclusiveRewardOf, type AppearanceReward as ExclusiveReward } from '@/features/profile/exclusiveRewards.ts'
 import { FrameGallery } from '@/features/cosmetics/FrameGallery.tsx'
@@ -320,7 +322,7 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                       )) : visibleBanners.slice(0, limit).map(b => (
                         <article className={'appearance-art-card' + (draft.banner === b.url ? ' is-selected' : '')} key={b.id}>
                           <button type="button" className="appearance-art-inspect" onClick={() => inspect({ kind: 'banners', art: b })} aria-label={t('account_banner_view', { location: bannerLabel(b) })} ref={node => { if (node) buttons.current.set(b.url, node); else buttons.current.delete(b.url) }}>
-                            <img src={b.url} alt="" width={1920} height={640} loading="lazy" decoding="async" />{b.isNew && <span className="appearance-new-badge">{t('appearance_new_badge')}</span>}
+                            <img {...bannerImageProps(b.url, GALLERY_BANNER_SIZES)} alt="" width={480} height={160} loading="lazy" decoding="async" />{b.isNew && <span className="appearance-new-badge">{t('appearance_new_badge')}</span>}
                           </button>
                           <label className="appearance-art-choice"><input type="radio" name={`${id}-banner`} value={b.url} checked={draft.banner === b.url && !draft.exclusiveBannerSlug} onChange={() => setDraft(d => ({ ...d, banner: b.url, exclusiveBannerSlug: null }))} /><span><strong>{bannerLabel(b)}</strong><small>{t(`appearance_category_${b.category}`)}</small></span></label>
                         </article>
@@ -344,7 +346,9 @@ export function ProfileAppearancePicker({ ref, streakTier = null, username, disp
                             return (
                               <article className={'appearance-art-card is-exclusive' + (picked ? ' is-selected' : '') + (eligible ? '' : ' is-locked')} key={r.slug}>
                                 <button type="button" className="appearance-art-inspect" onClick={() => inspect({ kind: 'exclusive', tab, art: r })} aria-label={exclusiveLabel(r)} ref={node => { if (node) buttons.current.set(url, node); else buttons.current.delete(url) }}>
-                                  <img src={url} alt="" width={tab === 'avatars' ? 512 : 1920} height={tab === 'avatars' ? 512 : 640} loading="lazy" decoding="async" />
+                                  {tab === 'avatars'
+                                    ? <img src={url} alt="" width={512} height={512} loading="lazy" decoding="async" />
+                                    : <img {...bannerImageProps(url, GALLERY_BANNER_SIZES)} alt="" width={480} height={160} loading="lazy" decoding="async" />}
                                   {!eligible && <span className="appearance-lock-badge"><Lock size={14} aria-hidden="true" /></span>}
                                 </button>
                                 <label className="appearance-art-choice">

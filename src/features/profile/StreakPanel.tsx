@@ -11,6 +11,7 @@ import type { ExclusiveUnlock } from './exclusiveUnlocks.ts'
 import type { BuildQuota } from './buildQuota.ts'
 import { streakFrameTier } from './milestones.ts'
 import { StreakFrame } from './StreakFrame.tsx'
+import { bannerImageProps } from '../account/profileBanners.ts'
 import './streakPanel.css'
 
 const SECTIONS = [...EXCLUSIVE_CHAPTERS, { id: 'bakara', nameKey: 'streak_collection_bakara' }] as const
@@ -143,7 +144,7 @@ export function StreakPanel({ current, best, unlocks, unrestricted = false, buil
                   const tier = streakFrameTier(reward.threshold)
                   return (
                     <button key={reward.slug} type="button" className={'streak-reward' + (isNext ? ' is-next' : '')} aria-label={t('streak_reward_view', { name: t(reward.nameKey) })} ref={node => { if (node) cards.current.set(reward.slug, node); else cards.current.delete(reward.slug) }} onClick={() => setInspected(reward)}>
-                      <img className="streak-reward-banner" src={reward.bannerPath} alt="" width={1920} height={640} loading="lazy" />
+                      <img className="streak-reward-banner" {...bannerImageProps(reward.bannerPath, '(max-width: 640px) 46vw, 340px')} alt="" width={480} height={160} loading="lazy" decoding="async" />
                       <div className="streak-reward-body">
                         <StreakFrame tier={tier}><img src={reward.avatarPath} alt="" width={72} height={72} loading="lazy" /></StreakFrame>
                         <div><span className="streak-reward-days">{t('streak_threshold', { count: reward.threshold })}</span><h3>{t(reward.nameKey)}</h3><small>{t(`streak_frame_${tier}`)}</small></div>
