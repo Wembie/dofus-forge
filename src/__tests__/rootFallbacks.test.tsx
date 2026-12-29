@@ -90,4 +90,3 @@ describe('boot script: an asset that fails again after its reload', () => {
     document.documentElement.lang = 'en'
   })
 })
-
