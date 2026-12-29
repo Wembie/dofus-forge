@@ -332,6 +332,14 @@ describe('prerendered build and profile pages', () => {
     }))
   })
 
+  it.each(['POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'])('answers %s to a build or profile page with 405', async method => {
+    for (const path of [`/es/build/${ID}`, '/u/someone']) {
+      const res = await worker.fetch(new Request(`https://dofusforge.com${path}`, { method }), siteEnv())
+      expect(res.status, path).toBe(405)
+      expect(res.headers.get('Allow')).toBe('GET, HEAD')
+    }
+  })
+
   it('serves the prerendered page while the build is public', async () => {
     const res = await get(`/es/build/${ID}`)
     expect(res.status).toBe(200)
@@ -420,6 +428,7 @@ describe('pages that are all prerendered', () => {
         if (notFoundBuilt && NOT_FOUND_PAGES[path]) return new Response(NOT_FOUND_PAGES[path], { headers: { 'Content-Type': 'text/html' } })
         // The asset layer applies _headers to its 404s too.
         if (path.startsWith('/assets/')) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } })
+        if (/^\/(data|locales)\//.test(path)) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } })
         return new Response('Not found', { status: 404 })
       },
     },
@@ -469,6 +478,12 @@ describe('pages that are all prerendered', () => {
 
   it('never lets a browser keep a missing asset: its 404 is no-store, not immutable', async () => {
     const res = await get('/assets/StreakFrame-CBj3L0Vq.js')
+    expect(res.status).toBe(404)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it.each(['/data/equipment-3.8.json', '/locales/xx/translation.json'])('does not let a browser keep a missing data or language file (%s) for a day', async path => {
+    const res = await get(path)
     expect(res.status).toBe(404)
     expect(res.headers.get('Cache-Control')).toBe('no-store')
   })

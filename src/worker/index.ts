@@ -58,6 +58,7 @@ const ITEM_IMAGE_ROUTE = /^\/img\/item\/(\d+-(?:64|128)\.png)$/
 // profiles, admin). Served without its extension because html_handling
 // redirects /x.html to /x.
 const SPA_FALLBACK = '/__spa-fallback'
+const NO_STORE_404 = /^\/(assets|data|locales)\//
 const FILE_EXTENSION = /\.[a-z0-9]+$/i
 
 // Every indexable page is prerendered; these are the only app routes that
@@ -115,6 +116,9 @@ const NOT_FOUND = () => new Response('Not found', { status: 404 })
  * outage never tells crawlers a live build is gone.
  */
 async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string, isData: boolean): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
   const build = await fetchBuildPageMeta(env, id).catch(() => undefined)
   const isPublic = build?.visibility === 'public'
   if (isData) return isPublic ? env.ASSETS.fetch(request) : NOT_FOUND()
@@ -176,6 +180,9 @@ async function serveShortLink(env: Env, request: Request, langSeg: string | unde
 }
 
 async function serveProfilePage(env: Env, request: Request, lang: Lang, username: string, isData: boolean): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
   const profile = await fetchProfileMeta(env, username).catch(() => undefined)
   if (isData) return profile ? env.ASSETS.fetch(request) : NOT_FOUND()
   let page: Response | undefined
@@ -684,7 +691,9 @@ export default {
     }
     // A missing hashed asset (a deploy still reaching this edge) must not keep
     // the year-long immutable header of /assets/*, or browsers keep the 404.
-    if (url.pathname.startsWith('/assets/') && assetResponse.status === 404) {
+    // Same for game data and translations (a day of cache from _headers): a
+    // file briefly missing during a deploy would stay missing for that day.
+    if (assetResponse.status === 404 && NO_STORE_404.test(url.pathname)) {
       const headers = new Headers(assetResponse.headers)
       headers.set('Cache-Control', 'no-store')
       return withSecurityHeaders(new Response(assetResponse.body, { status: 404, headers }))
