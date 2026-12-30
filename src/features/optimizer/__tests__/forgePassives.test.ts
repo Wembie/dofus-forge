@@ -11,6 +11,7 @@ import type { BuildResult } from '../types.ts'
 const JAHASH = 20362   // five % resistance stacks sharing one cap
 const ABYSSAL = 18043  // MP with no adjacent enemy, or AP
 const TURQUOISE = 739  // final damage only: no order stat
+const RYKKE = '20361.0' // loses ranged damage per stack, gains nothing the planner models
 
 describe('maxPassiveState', () => {
   it('is a valid state: every stack full, every choice on its first case', () => {
@@ -19,9 +20,16 @@ describe('maxPassiveState', () => {
     for (const controls of ITEM_PASSIVES.values()) {
       for (const c of controls) {
         if (c.kind === 'choice') expect(state[c.id], c.id).toBe(1)
-        else if (!c.shared) expect(state[c.id], c.id).toBe(controlMax(c))
+        else if (!c.shared && c.id !== RYKKE) expect(state[c.id], c.id).toBe(controlMax(c))
       }
     }
+  })
+
+  it('leaves a passive that only takes away at 0 stacks (Rykke Errel: -1% ranged damage per cell)', () => {
+    expect(maxPassiveState()[RYKKE] ?? 0).toBe(0)
+    expect(forgePassiveEffects(maxPassiveState()).some(e => e.id === 20361)).toBe(false)
+    // The player can still count it by hand.
+    expect(forgePassiveBonus(20361, withOverrides(maxPassiveState(), { [RYKKE]: 4 }))).toEqual({ rangedDamagePercent: -4 })
   })
 
   it('spreads shared stacks over every element instead of piling them on the first', () => {
@@ -42,8 +50,11 @@ describe('per-passive adjustments', () => {
   const OCHRE = 7754
   const ochre = ITEM_PASSIVES.get(OCHRE)![0].id
 
-  it('keep known controls, clamp them to their range, and keep an explicit 0', () => {
-    expect(sanitizeOverrides({ [ochre]: 9, nope: 1 })).toEqual({ [ochre]: 2 })
+  it('keep known controls, clamp stacks, turn off a case that no longer exists, and keep an explicit 0', () => {
+    expect(sanitizeOverrides({ [ochre]: 9, nope: 1 })).toEqual({ [ochre]: 0 })
+    expect(sanitizeOverrides({ '739.0': 99 })).toEqual({ '739.0': 10 })
+    // Thousand-League Boots saved as "-1 MP", a case the game never applies.
+    expect(sanitizeOverrides({ '20363.0': 2 })).toEqual({ '20363.0': 0 })
     expect(sanitizeOverrides({ [ochre]: 0 })).toEqual({ [ochre]: 0 })
     expect(sanitizeOverrides('x')).toEqual({})
   })

@@ -98,7 +98,7 @@ const LAYOUT: Record<number, Layout[]> = {
   20360: [{ options: [['ap#1'], ['ap#0', 'mp']] }],                             // Ganymede: even / odd turn
   20361: [{ stacks: 'rangedDamagePercent#0', cap: 10 }],                        // Rykke Errel: −1% per cell, up to −10%
   20362: RES_KEYS.map(k => ({ stacks: k, shared: true as const })),            // Jahash Jurgen: per element hit, shared cap
-  20363: [{ options: [['mp#0'], ['mp#1']] }],                                   // Thousand-League Boots: +2 MP odd turns / −1 MP
+  20363: [{ options: [['mp#0']] }],                                             // Thousand-League Boots: +2 MP odd turns (the −1 MP grade is never cast)
   20365: [{ options: [['mp', 'critChance'], ['dodge', 'pushbackDamage']] }],   // Dodge's Audacity: moved / not moved
   20366: [{ stacks: 'spellDamagePercent#1' }],                                  // Lady Jhessica's Courage: enemies hit
   22368: [{ stacks: 'mp#1' }],                                                  // War's Halbaxe: enemies finished off
@@ -201,6 +201,13 @@ const CONTROL_BY_ID = new Map([...ITEM_PASSIVES.values()].flat().map(c => [c.id,
 /** Highest value a control takes: its stacks, or its number of options. */
 export const controlMax = (c: PassiveControl) => (c.kind === 'stacks' ? c.max : c.options.length)
 
+/** `value` as the control can take it: extra stacks are trimmed, but a case it no longer offers is off. */
+export function clampControl(control: PassiveControl, value: number): number {
+  const n = Math.max(0, Math.trunc(value))
+  if (n <= controlMax(control)) return n
+  return control.kind === 'stacks' ? control.max : 0
+}
+
 /** Player's passive settings: control id → stacks, or option number (0 = off). */
 export type PassiveState = Record<string, number>
 
@@ -229,7 +236,7 @@ export function sanitizePassiveState(raw: unknown): PassiveState {
   for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
     const control = CONTROL_BY_ID.get(id)
     if (!control || typeof v !== 'number' || !Number.isFinite(v)) continue
-    clamped.set(id, Math.min(controlMax(control), Math.max(0, Math.trunc(v))))
+    clamped.set(id, clampControl(control, v))
   }
   const out: PassiveState = {}
   for (const control of CONTROL_BY_ID.values()) {
