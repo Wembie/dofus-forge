@@ -9,6 +9,7 @@ import { calcDamage } from '@/features/spells/spellDamage.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { CharacteristicsPanel } from '../CharacteristicsPanel.tsx'
 import { StatsPanel } from '@/features/stats-panel/StatsPanel.tsx'
+import { StatsQuick } from '@/features/stats-panel/StatsOverview.tsx'
 import { WorkshopTools } from '@/features/workshop/WorkshopBar.tsx'
 import { CombatViewBar } from '@/features/passives/CombatViewBar.tsx'
 
@@ -50,6 +51,15 @@ describe('CharacteristicsPanel combat view', () => {
     expect(within(screen.getByTestId('chars')).getByText(/stat_power/).parentElement!.textContent).toContain('+100')
     // Each panel says why its numbers changed.
     expect(within(screen.getByTestId('chars')).getByText('combat_view_combat')).toBeTruthy()
+  })
+})
+
+describe('the mobile strip', () => {
+  it('says when its numbers are the combat ones', () => {
+    render(<StatsQuick />)
+    expect(screen.queryByText('combat_view_combat')).toBeNull()
+    act(() => setCombatView(true))
+    expect(screen.getByText('combat_view_combat')).toBeTruthy()
   })
 })
 

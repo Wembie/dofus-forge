@@ -6,6 +6,7 @@ import type { BuildState } from '@/store/buildStore.ts'
 import { runeStat } from '@/engine/runes.ts'
 import { statIconUrl, STAT_FIELDS, STAT_META } from '../equipment/statDisplay.ts'
 import { Tooltip } from '@/ui/Tooltip.tsx'
+import { CombatViewTag } from '@/features/passives/CombatViewBar.tsx'
 import { DeltaChip } from '@/features/passives/DeltaChip.tsx'
 import { StatsSheetButton } from './StatsSheet.tsx'
 import { statNumberFormat } from './numberFormat.ts'
@@ -277,17 +278,21 @@ export function StatsQuick() {
   const combatStats = useCombatStats()
   const combatView = useCombatView()
   const hasPassives = useHasPassives()
-  const s = combatView && hasPassives && combatStats ? combatStats : base
+  const combat = combatView && hasPassives && combatStats
+  const s = combat || base
   if (!s) return null
   const fmt = statNumberFormat(i18n.language)
   return (
-    <dl className="stats-quick">
-      {SUMMARY.slice(0, 4).map(({ key, label }) => (
-        <div key={key} className={`is-${key}${(s[key] as number) < 0 ? ' is-negative' : ''}`}>
-          <dt><img src={statIconUrl(STAT_FIELDS[key].icon)} alt="" width={13} height={13} />{t(label)}</dt>
-          <dd>{fmt.format(s[key] as number)}</dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      {combat && <div className="px-4 pt-3"><CombatViewTag /></div>}
+      <dl className="stats-quick">
+        {SUMMARY.slice(0, 4).map(({ key, label }) => (
+          <div key={key} className={`is-${key}${(s[key] as number) < 0 ? ' is-negative' : ''}`}>
+            <dt><img src={statIconUrl(STAT_FIELDS[key].icon)} alt="" width={13} height={13} />{t(label)}</dt>
+            <dd>{fmt.format(s[key] as number)}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   )
 }
