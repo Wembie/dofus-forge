@@ -70,7 +70,7 @@ describe('shared Forge orders', () => {
       k: ['hat', 'not-a-slot'],
     }
     const shared = decodeOrder(ORDER_PREFIX + btoa(JSON.stringify(tampered)).replace(/=+$/, ''))!
-    expect(shared.config.stats.find(r => r.stat === 'ap')).toMatchObject({ minimum: 10000, weight: 0, cap: null })
+    expect(shared.config.stats.find(r => r.stat === 'ap')).toMatchObject({ minimum: 100000, weight: 0, cap: null })
     expect(shared.config.stats.some(r => (r.stat as string) === 'nope')).toBe(false)
     expect(shared.config).toMatchObject({ intensity: 'standard', maxLevel: 200, proExoMax: 9 })
     expect(shared.config.exo).toMatchObject({ maxCount: 3, ap: true })
