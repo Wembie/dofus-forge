@@ -500,6 +500,8 @@ export function AdminRanksPage() {
                       const user = users[row.user_id]
                       const rank = ranks.find(item => item.id === row.rank_id)
                       const active = state !== 'expired' && state !== 'revoked'
+                      // Scheduling a replacement closes the current rank ahead of time through revoked_at.
+                      const endsAt = active && row.revoked_at || row.expires_at
                       const badgeStyle = (benefits.find(item => item.rank_id === row.rank_id && item.benefit_key === 'profile_badge_style')?.benefit_value ?? 'standard') as RankBadgeStyle
                       const profilePath = user ? `/${langPathPrefix(i18n.language)}u/${encodeURIComponent(user.username)}` : null
                       return (
@@ -530,7 +532,7 @@ export function AdminRanksPage() {
                                 </span>
                                 <span className="ranks-meta">
                                   <Clock3 size={12} aria-hidden="true" />
-                                  {row.expires_at ? <><span>{t('admin_ranks_expires')}:</span><time dateTime={row.expires_at}>{new Date(row.expires_at).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}</time></> : <span>{t('admin_ranks_permanent')}</span>}
+                                  {endsAt ? <><span>{t('admin_ranks_expires')}:</span><time dateTime={endsAt}>{new Date(endsAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}</time></> : <span>{t('admin_ranks_permanent')}</span>}
                                 </span>
                               </div>
                               {row.internal_note && <p className="ranks-note"><span>{t('admin_ranks_note_label')}:</span><span>{row.internal_note}</span></p>}

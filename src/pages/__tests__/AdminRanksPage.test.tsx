@@ -100,6 +100,16 @@ describe('AdminRanksPage', () => {
     expect(writes('custom_rank_definitions', 'eq')[0].args).toEqual(['id', 'rank-2'])
   })
 
+  it('shows when a rank ends because another one is scheduled to replace it', async () => {
+    const end = new Date(Date.now() + 5 * 86_400_000).toISOString()
+    tables.custom_rank_assignments = [{ ...assignment, revoked_at: end }]
+    await show()
+    fireEvent.click(screen.getByRole('button', { name: /admin_ranks_tab_assignments/ }))
+    expect(screen.getByText('admin_ranks_status_active')).toBeTruthy()
+    expect(screen.queryByText('admin_ranks_permanent')).toBeNull()
+    expect(screen.getByText('admin_ranks_expires:').nextElementSibling?.getAttribute('datetime')).toBe(end)
+  })
+
   it('warns that archiving a rank takes it away from its holders', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     await show()
