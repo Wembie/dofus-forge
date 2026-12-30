@@ -91,6 +91,11 @@ jobs:
             cmp "public/wasm/${file}" "${RUNNER_TEMP}/wasm-simd/${file}"
           done
 
+      # The step below only sees that the binary changed at some point of the
+      # PR; this one that it was built from the Rust the PR ends with.
+      - name: Require the checked-in WASM to be built from these sources
+        run: node scripts/build-wasm.mjs --check
+
       - name: Require a checked-in WASM update when runtime sources change
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
