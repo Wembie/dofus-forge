@@ -233,6 +233,12 @@ describe('migrateReq', () => {
     expect(loadSavedConfig().stats.find(r => r.stat === 'maxHp')!.minimum).toBe(12000)
   })
 
+  it("keeps every class's damage spells when the order is saved", () => {
+    const spells = Array.from({ length: 900 }, (_, i) => i + 1)
+    persistConfig({ ...makeDefaultConfig(), damage: { on: true, hit: 'expected', spells } })
+    expect(loadSavedConfig().damage.spells).toEqual(spells)
+  })
+
   it('reads a saved cap of 0 as no cap', () => {
     expect(migrateReq('ap', { minimum: 11, weight: 50, cap: 0, strictCap: true }).cap).toBeNull()
   })

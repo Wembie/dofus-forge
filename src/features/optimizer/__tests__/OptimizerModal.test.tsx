@@ -739,6 +739,22 @@ describe('OptimizerModal damage spell picks', () => {
     expect(picked()).toEqual(['Draught'])
   })
 
+  it("reopens a forge with its own spells, even before this class's spells have loaded", () => {
+    useBuildStore.setState({ selectedClass: 'iop', level: 200, equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [], spells: new Map() })
+    const base = makeDefaultConfig()
+    const order = (picks: number[]) => ({ ...base, damage: { on: true, hit: 'expected' as const, spells: picks } })
+    const forged = { equipped: {}, stats: {}, score: 10, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 }
+    writeRecentForges([snapshotForge({ results: [forged as never], config: order([3]), selectedClass: 'iop', level: 200, counted: [] })])
+    persistConfig(order([1, 2]))
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /fg_recent_title/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'fg_recent_open_run' }))
+    act(() => useDataStore.setState({ spells: spells as never }))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_adjust_order/ }))
+    expect(picked()).toEqual(['Breeze'])
+  })
+
   it('only clears the filter when the element on show is pressed again', () => {
     open()
     const air = () => screen.getAllByRole('button', { name: 'fg_damage_pick_only' }).find(b => b.textContent === 'elem_air')!

@@ -801,7 +801,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setError(null)
     const own = new Set(damageCatalog.map(s => s.spell.id))
     const { damage } = restored.config
-    setConfig(c => ({ ...restored.config, damage: { ...damage, spells: [...new Set([...damage.spells, ...c.damage.spells.filter(id => !own.has(id))])] } }))
+    // Until this class's spells load, its current picks cannot be told from
+    // the other classes', and the forge must come back with its own.
+    setConfig(c => ({ ...restored.config, damage: { ...damage, spells: [...new Set([...damage.spells, ...(own.size ? c.damage.spells.filter(id => !own.has(id)) : [])])] } }))
     const active = new Set(restored.config.stats.filter(isActive).map(s => s.stat))
     setExpandedGroups(open => new Set([...open, ...STAT_GROUPS.filter(g => g.statKeys.some(k => active.has(k))).map(g => g.key)]))
     countedPassivesRef.current = restored.counted
