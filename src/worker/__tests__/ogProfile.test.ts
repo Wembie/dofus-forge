@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import decode, { init } from '@jsquash/webp/decode.js'
 import { cardText, profileAvatarPath, profileBannerPath, profileCardInput, profileCardKey, profileCardVersion, profileFramePath, renderProfileSvg } from '../ogProfile.ts'
@@ -11,7 +11,7 @@ const es = JSON.parse(readFileSync(join(root, 'public/locales/es/translation.jso
 
 const profile: ProfileMeta = {
   id: 'u1', username: 'wembie', display_name: 'Juan', bio: '⚒️ Creador de Dofus Forge', avatar_url: '/avatars/classes/v1/cra-f.webp', banner_url: '/banners/locations/v1/astrub.webp',
-  exclusive_avatar_slug: null, exclusive_banner_slug: null, frame_mode: 'auto', cosmetic_frame_id: null,
+  exclusive_avatar_slug: null, exclusive_banner_slug: null, frame_mode: 'auto', cosmetic_frame_id: null, cosmetic_frame_path: null,
   followers_count: 5, login_streak_best: 16, build_count: 17, like_count: 3, rank: { name: 'Owner', color: '#FF0000' },
 }
 
@@ -31,7 +31,13 @@ describe('profile card pictures', () => {
   it('every exclusive reward and frame it can point at exists', () => {
     for (const dir of ['avatars/exclusive/v1', 'banners/exclusive/v1']) expect(existsSync(join(root, 'public', dir, 'dathura.webp'))).toBe(true)
     for (const days of [7, 30, 100, 365]) expect(existsSync(join(root, 'public', profileFramePath({ ...profile, login_streak_best: days })!))).toBe(true)
-    expect(existsSync(join(root, 'public', profileFramePath({ ...profile, frame_mode: 'custom', cosmetic_frame_id: 'frame_nowel_2026' })!))).toBe(true)
+    const migrations = join(root, 'supabase/migrations')
+    const registered = new Set(readdirSync(migrations).flatMap(f => readFileSync(join(migrations, f), 'utf8').match(/(?<=')\/frames\/v1\/[^']+(?=')/g) ?? []))
+    expect(registered).toContain('/frames/v1/frame-main-cra.svg')
+    for (const path of registered) {
+      expect(profileFramePath({ ...profile, frame_mode: 'custom', cosmetic_frame_path: path })).toBe(path)
+      expect(existsSync(join(root, 'public', path)), path).toBe(true)
+    }
   })
 
   it('picks the frame the profile page shows', () => {
@@ -39,8 +45,10 @@ describe('profile card pictures', () => {
     expect(profileFramePath({ ...profile, login_streak_best: 16 })).toBe('/frames/v1/frame-bronze.svg')
     expect(profileFramePath({ ...profile, login_streak_best: 400 })).toBe('/frames/v1/frame-ancestral.svg')
     expect(profileFramePath({ ...profile, frame_mode: 'none', login_streak_best: 400 })).toBeNull()
-    expect(profileFramePath({ ...profile, frame_mode: 'custom', cosmetic_frame_id: 'frame_gold' })).toBe('/frames/v1/frame-gold.svg')
-    expect(profileFramePath({ ...profile, frame_mode: 'custom', cosmetic_frame_id: null })).toBeNull()
+    expect(profileFramePath({ ...profile, frame_mode: 'custom', cosmetic_frame_path: '/frames/v1/frame-gold.svg' })).toBe('/frames/v1/frame-gold.svg')
+    for (const path of [null, 'https://evil.example/frame.svg', '//evil.example/frames/v1/a.svg', '/frames/v1/../../x.svg']) {
+      expect(profileFramePath({ ...profile, frame_mode: 'custom', cosmetic_frame_path: path })).toBeNull()
+    }
   })
 })
 

@@ -69,6 +69,26 @@ describe('fetchProfileMeta', () => {
     await expect(fetchProfileMeta(env, 'someone')).resolves.toMatchObject({ build_count: 0 })
   })
 
+  it('reads the picture of a chosen frame from the catalog, and only then', async () => {
+    const frame = { ...row, frame_mode: 'custom', cosmetic_frame_id: 'main_cra_frame' }
+    const withFrame = (profile: unknown, item: () => Response) => vi.fn(async (url: string) => {
+      if (url.includes('/profiles?')) return new Response(JSON.stringify([profile]))
+      return url.includes('/cosmetic_items?') ? item() : new Response('{"build_count":5}')
+    })
+    const fetchMock = withFrame(frame, () => new Response('[{"asset_path":"/frames/v1/frame-main-cra.svg"}]'))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchProfileMeta(env, 'someone')).resolves.toMatchObject({ cosmetic_frame_path: '/frames/v1/frame-main-cra.svg', build_count: 5 })
+    expect(fetchMock.mock.calls.map(([url]) => url)).toContain('https://x.supabase.co/rest/v1/cosmetic_items?id=eq.main_cra_frame&kind=eq.frame&select=asset_path')
+
+    vi.stubGlobal('fetch', withFrame(frame, () => new Response('down', { status: 503 })))
+    await expect(fetchProfileMeta(env, 'someone')).resolves.toMatchObject({ cosmetic_frame_path: null, build_count: 5 })
+
+    const auto = withFrame({ ...frame, frame_mode: 'auto' }, () => new Response('[]'))
+    vi.stubGlobal('fetch', auto)
+    await expect(fetchProfileMeta(env, 'someone')).resolves.toMatchObject({ cosmetic_frame_path: null })
+    expect(auto).toHaveBeenCalledTimes(2)
+  })
+
   it('is null for an unknown username, and throws when the lookup itself fails', async () => {
     vi.stubGlobal('fetch', respond([], new Response('{}')))
     await expect(fetchProfileMeta(env, 'nobody')).resolves.toBeNull()
