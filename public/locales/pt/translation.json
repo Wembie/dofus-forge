@@ -4010,5 +4010,6 @@
   "fg_change_hide": "Ocultar",
   "fg_change_best": "A melhor build que A Forjadora encontrou",
   "fg_hero_tried": "{{n}} builds testadas",
-  "fg_pager_of": "Opção {{n}} de {{count}}"
+  "fg_pager_of": "Opção {{n}} de {{count}}",
+  "fg_temper_nudge": "Faz um tempo que não melhora. Temperar agora reorganiza todas as peças entre si e muitas vezes aumenta a qualidade."
 }

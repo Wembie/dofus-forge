@@ -1885,6 +1885,9 @@ function Forging({ forge }: { forge: ForgeState }) {
           ? "optimizer_stage_shaping"
           : "optimizer_stage_cooling";
   const pct = Math.round(Math.max(0.04, Math.min(1, forge.tempering ? 0 : forge.heat)) * 100);
+  // Once the fire has cooled halfway without a better piece, tempering (which
+  // recombines every piece with every other) tends to find more than waiting.
+  const temperNudge = !!best && !forge.tempering && !forge.settled && forge.heat <= 0.5;
   // The pieces the scene brings out of the quench. The best build holds still
   // while the Workers temper, so they are worked out once.
   const scenePieces = useMemo(() => {
@@ -1933,6 +1936,11 @@ function Forging({ forge }: { forge: ForgeState }) {
           </div>
         </dl>
         {forge.settled && !forge.tempering && <p className="fg-note">{t("optimizer_plateau_hint")}</p>}
+        {temperNudge && (
+          <p className="fg-note fg-temper-nudge" role="status">
+            {t("fg_temper_nudge")}
+          </p>
+        )}
         <div className="fg-actions">
           <button
             onClick={forge.stoke}
@@ -1941,7 +1949,11 @@ function Forging({ forge }: { forge: ForgeState }) {
           >
             <Wind size={15} /> {t("optimizer_bellows")}
           </button>
-          <button className="primary site-primary" onClick={() => forge.finishForging()} disabled={!best || forge.tempering}>
+          <button
+            className={"primary site-primary" + (temperNudge ? " is-nudged" : "")}
+            onClick={() => forge.finishForging()}
+            disabled={!best || forge.tempering}
+          >
             <Anvil size={15} /> {t("optimizer_temper_now")}
           </button>
           <button onClick={forge.extinguish}>{t("optimizer_extinguish")}</button>

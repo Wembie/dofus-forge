@@ -410,6 +410,42 @@ describe('OptimizerModal stop rule', () => {
     report(-100, false)
     expect(finished()).toBe(true)
   })
+
+  it('suggests tempering once the fire cools halfway, and drops it on a better piece', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    const workers: { onmessage: ((e: MessageEvent) => void) | null }[] = []
+    class FakeWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null
+      constructor() { workers.push(this) }
+      postMessage() {}
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, stats: order.stats.map(r => r.stat === 'ap' ? activatedReq('ap') : r), intensity: 'custom', custom: { threads: 1, capSec: 0, stallSec: 10 } })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const report = (score: number) => act(() => {
+      const result = { equipped: {}, stats: {}, score, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 }
+      workers.forEach(w => w.onmessage?.({ data: { type: 'report', report: { generation: 1, evaluations: 1, bestScore: score, results: [result] } } } as MessageEvent))
+    })
+    const temper = () => screen.getByRole('button', { name: /optimizer_temper_now/ })
+    report(100)
+    act(() => { vi.advanceTimersByTime(3_000) })
+    report(100)
+    expect(screen.queryByText('fg_temper_nudge')).toBeNull()
+    expect(temper().className).not.toContain('is-nudged')
+    act(() => { vi.advanceTimersByTime(3_000) })
+    report(100)
+    expect(screen.getByText('fg_temper_nudge')).toBeTruthy()
+    expect(temper().className).toContain('is-nudged')
+    report(10_000)
+    act(() => { vi.advanceTimersByTime(1_000) })
+    report(10_000)
+    expect(screen.queryByText('fg_temper_nudge')).toBeNull()
+  })
 })
 
 describe('OptimizerModal result pieces', () => {

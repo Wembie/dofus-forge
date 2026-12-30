@@ -44,6 +44,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Recent forges take less room: the box starts folded every time you open the order (the heading shows how many you have), it keeps your last 3 forges, and running the same order again with the same candidates no longer adds a copy: the forge moves to the top with a ×2, ×3. When a candidate swaps a piece with a Dracorune, you now see which one and its conversion (for example Emerald Dracorune: Earth → Air), not just \"Dracorune\". A piece's rune badge no longer stays black if its image fails: it shows the generic rune, and transcendence runes show their own art.",
     "The Forger's forge scene is now centered: the anvil and hammer sit in the middle of the card instead of a little to the right.",
     "The Forger now shows its candidates one at a time. Pick a number to see each build: number 1, with the crown, is the masterpiece, and for the others a short line says how many pieces change and how much quality they give up, with the swaps one click away.",
+    "While The Forger searches, if it has not found anything better for a while, a short line now suggests tempering: tempering reshuffles every piece against the others and often finds a better build than waiting. It goes away on its own as soon as something better shows up.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

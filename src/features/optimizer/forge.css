@@ -1198,6 +1198,26 @@ html.light .fg-dialog {
   font-size: 12px;
   line-height: 1.6;
 }
+/* Shown once the fire cools halfway: it fades in, and the temper button
+   breathes twice, then holds still. */
+.fg-temper-nudge {
+  animation: fg-nudge-in 260ms ease-out both;
+}
+@keyframes fg-nudge-in {
+  from { opacity: 0; transform: translateY(-3px); }
+}
+@keyframes fg-nudge-pulse {
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--fire) 30%, transparent); }
+}
+.fg-actions button.is-nudged {
+  animation: fg-nudge-pulse 1.4s ease-in-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-temper-nudge,
+  .fg-actions button.is-nudged {
+    animation: none;
+  }
+}
 .fg-actions {
   display: flex;
   flex-wrap: wrap;
