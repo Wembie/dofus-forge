@@ -70,7 +70,7 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
       ? (e.min === e.max || e.max === 0 ? String(e.min) : `${e.min} ${t('range_sep_neg')} ${e.max}`)
       : fmtValue(e.min, e.max, t('range_sep_neg'))
     return (
-      <li key={i} className={e.min < 0 && kind === 'stat' ? 'is-negative' : undefined} style={meta?.color ? { color: meta.color } : undefined}>
+      <li key={i} className={(e.min < 0 || e.max < 0) && kind === 'stat' ? 'is-negative' : undefined} style={meta?.color ? { color: meta.color } : undefined}>
         {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} /> : <i />}
         {e.stat === 'Pushes back cell'
           ? <span>{t('spell_push', { cells: e.min })}</span>

@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { localizeEquipment } from '@/data/localizeItems.ts'
+import { ItemCard } from '../ItemCard.tsx'
+import { ItemFactsList } from '../ItemFacts.tsx'
 import { conditionText, fmtValue } from '../statDisplay.ts'
 
 const equipment = (lang: string) => JSON.parse(readFileSync(join(__dirname, '../../../../public/data', lang, 'equipment.json'), 'utf8')) as AppItem[]
@@ -35,5 +40,11 @@ describe('fmtValue', () => {
 
   it('keeps the other shapes', () => {
     expect([fmtValue(5, 0), fmtValue(-5, 0), fmtValue(3, 8), fmtValue(-500, -401, 'a'), fmtValue(0, 0)]).toEqual(['+5', '-5', '+3–8', '-401 a -500', '+0'])
+  })
+
+  it('marks that malus as negative wherever the item is described', () => {
+    const shield = equipment('en').find(it => it.ankama_id === 23501)!
+    for (const html of [renderToStaticMarkup(createElement(ItemCard, { item: shield })), renderToStaticMarkup(createElement(ItemFactsList, { item: shield }))])
+      expect(html.match(/is-negative/g)).toHaveLength(2)
   })
 })
