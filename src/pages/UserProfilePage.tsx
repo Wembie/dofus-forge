@@ -37,6 +37,7 @@ import { useDateFormatter } from '@/ui/useDateFormatter.ts'
 // from that file: the Worker checks first.
 // Newest first by default: a visitor sees what the player is working on now.
 const PROFILE_BUILD_SORT = 'recent' as const
+const PROFILE_PAGE_SIZE = 24
 const PROFILE_BUILD_SORTS: ExploreSort[] = ['recent', 'likes', 'rating', 'views']
 const NO_PROFILE = { profile: null, summary: null, builds: [] as BuildRow[], total: 0, collections: [] as CollectionRow[], pinned: null as BuildRow | null }
 
@@ -89,7 +90,8 @@ export function UserProfilePage() {
   // A failed request (offline, server error), told apart from an unknown user.
   const [loadFailed, setLoadFailed] = useState(false)
   const [reloadKey, setReloadKey]   = useState(0)
-  const [buildsFailed, setBuildsFailed] = useState(false)
+  // The page that failed to load, asked for again by the retry button.
+  const [failedPage, setFailedPage] = useState<number | null>(null)
   const [customRanks, setCustomRanks] = useState<PublicCustomRank[]>(summary?.combined ? parsePublicCustomRanks(summary.ranks) : [])
   const [loginStreakBest, setLoginStreakBest] = useState(summary?.loginStreakBest ?? 0)
   const [exclusiveAvatarSlug, setExclusiveAvatarSlug] = useState(summary?.exclusiveAvatarSlug ?? null)
@@ -146,7 +148,7 @@ export function UserProfilePage() {
       setTotal(0)
       setPage(0)
       setBuildsLoading(false)
-      setBuildsFailed(false)
+      setFailedPage(null)
       setCollections([])
       setStats({ buildCount: 0, likeCount: 0 })
       setCommentCount(0)
@@ -214,13 +216,15 @@ export function UserProfilePage() {
     // Only the latest request lands: a slow page of the previous order never overwrites the new one.
     const request = ++buildsRequest.current
     setBuildsLoading(true)
-    setBuildsFailed(false)
-    const { data, count, error } = await fetchPublicBuilds({ userId, sort, page: nextPage })
+    setFailedPage(null)
+    const { data, count, error } = await fetchPublicBuilds({ userId, sort, page: nextPage, pageSize: PROFILE_PAGE_SIZE })
     if (request !== buildsRequest.current) return
     setBuildsLoading(false)
-    if (error) { setBuildsFailed(true); return }
+    if (error) { setFailedPage(nextPage); return }
     if (count != null) setTotal(count)
-    setBuilds(prev => reset ? data : [...prev, ...data])
+    setPage(nextPage)
+    // A build published meanwhile pushes the pages down: the next one starts with cards already shown.
+    setBuilds(prev => reset ? data : [...prev, ...data.filter(b => !prev.some(p => p.id === b.id))])
   }, [])
 
   // The prerendered first page dates from the last deploy: it stays on screen
@@ -229,7 +233,6 @@ export function UserProfilePage() {
   const profileId = profile?.id ?? null
   useEffect(() => {
     if (!profileId) return
-    setPage(0)
     loadBuilds(profileId, 0, true, buildSort)
   }, [profileId, buildSort, loadBuilds])
 
@@ -409,7 +412,7 @@ export function UserProfilePage() {
           </div>
 
           {tab === 'builds' ? (
-            buildsFailed && builds.length === 0 ? (
+            failedPage !== null && builds.length === 0 ? (
               <div className="account-empty" role="alert">
                 <p>{t('explore_load_error')}</p>
                 <button type="button" className="account-button" onClick={() => loadBuilds(profile.id, 0, true, buildSort)}>{t('explore_retry')}</button>
@@ -420,9 +423,14 @@ export function UserProfilePage() {
               <>
                 <h2 className="sr-only">{t('profile_builds_title', { username: name })}</h2>
                 <BuildGrid builds={builds} />
-                {builds.length < total && (
+                {failedPage !== null ? (
+                  <div className="account-list-state" role="alert">
+                    <p>{t('explore_load_error')}</p>
+                    <button type="button" className="account-button" onClick={() => loadBuilds(profile.id, failedPage, failedPage === 0, buildSort)}>{t('explore_retry')}</button>
+                  </div>
+                ) : (page + 1) * PROFILE_PAGE_SIZE < total && (
                   <button type="button" className="profile-more" disabled={buildsLoading}
-                    onClick={() => { const next = page + 1; setPage(next); loadBuilds(profile.id, next, false, buildSort) }}>
+                    onClick={() => loadBuilds(profile.id, page + 1, false, buildSort)}>
                     {t(buildsLoading ? 'auth_loading' : 'explore_load_more')}
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>

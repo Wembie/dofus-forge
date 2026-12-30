@@ -88,6 +88,42 @@ describe('prerendered profile', () => {
   })
 })
 
+describe('loading more builds', () => {
+  const cards = (from: number, count: number) => Array.from({ length: count }, (_, i) => card(`b${from + i}`, `Build ${from + i}`, 'owner'))
+  const names = () => screen.getAllByText(/^Build \d+$/).map(el => el.textContent)
+  const open = async () => {
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    fireEvent.click(await screen.findByRole('button', { name: /explore_load_more/ }))
+  }
+
+  it('says when a page fails and asks for that same page again', async () => {
+    let failing = true
+    api.fetchPublicBuilds.mockImplementation(async ({ page }: { page: number }) => page === 1 && failing
+      ? { data: [], count: null, error: 'timeout' }
+      : { data: cards(page * 24, 24), count: page === 0 ? 72 : null, error: null })
+    await open()
+    expect((await screen.findByRole('alert')).textContent).toContain('explore_load_error')
+    expect(names()).toHaveLength(24)
+    failing = false
+    fireEvent.click(screen.getByRole('button', { name: 'explore_retry' }))
+    await waitFor(() => expect(names()).toHaveLength(48))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(api.fetchPublicBuilds.mock.calls.map(([opts]) => opts.page)).toEqual([0, 1, 1])
+    expect(names()).toContain('Build 24')
+  })
+
+  it('shows each build once when one is published between two pages', async () => {
+    api.fetchPublicBuilds.mockImplementation(async ({ page }: { page: number }) => page === 0
+      ? { data: cards(0, 24), count: 30, error: null }
+      : { data: cards(23, 7), count: null, error: null })
+    await open()
+    await waitFor(() => expect(names()).toHaveLength(30))
+    expect(new Set(names()).size).toBe(30)
+    expect(screen.queryByRole('button', { name: /explore_load_more/ })).toBeNull()
+  })
+})
+
 describe('switching profiles', () => {
   it('never shows the previous player\'s builds and counts while the next one loads', async () => {
     api.fetchProfileByUsername.mockImplementation(async (name: string) => (name === 'tinta'
