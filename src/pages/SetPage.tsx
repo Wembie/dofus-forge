@@ -13,6 +13,7 @@ import type { AppItem } from '@/data/loaders.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { ElementChips, GuideBuildCard, SetCard, StatLine } from '@/features/set-guide/SetGuideUI.tsx'
+import { usePublicBuilds } from '@/features/set-guide/usePublicBuilds.ts'
 import { loadSetPage, type SetPageData } from '@/data/setPages.server.ts'
 
 // The page's h1 is set in Alegreya: start the font with the HTML instead of after
@@ -58,7 +59,8 @@ export function SetPage() {
 
 function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; prefix: string; homePath: string; summary: string }) {
   const { t } = useTranslation()
-  const { set, items, tiers, totals, related, builds } = data
+  const { set, items, tiers, totals, related } = data
+  const builds = usePublicBuilds(data.builds)
   const element = set.elements.length === 1 ? set.elements[0] : undefined
   const classInfo = CLASS_DATA.find(c => c.id === set.classId)
   const className = useClassName(set.classId)

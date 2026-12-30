@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { act, render, screen, cleanup, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -32,9 +32,9 @@ const NOTES = {
   sections: { en: [{ title: 'Leveling', body: ['Fire first.'] }] },
 }
 
-async function renderGuide(withNotes = false, patch?: unknown) {
+async function renderGuide(withNotes = false, patch?: unknown, builds: unknown[] = []) {
   const guide = await loadClassGuide('en', 'cra')
-  loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS, ...(patch !== undefined ? { patch } : {}) }
+  loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS, builds, ...(patch !== undefined ? { patch } : {}) }
   return render(<MemoryRouter><ClassGuidePage /></MemoryRouter>)
 }
 
@@ -127,5 +127,26 @@ describe('ClassGuidePage', () => {
     const notes = document.getElementById('notes')!
     expect(notes.textContent).toContain('Tester')
     expect(notes.textContent).toContain('Fire first.')
+  })
+
+  it('drops the builds that are no longer public, and keeps the list when it cannot check', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
+    const build = (id: string) => ({ id, name: `Build ${id}`, classSlug: 'cra', gender: 'male', level: 200, rating: 0, likes: 0, author: 'ana', elements: [] })
+    const fetchMock = vi.fn(async (_url: string) => new Response('[{"id":"b2"}]'))
+    vi.stubGlobal('fetch', fetchMock)
+    await renderGuide(false, undefined, [build('b1'), build('b2')])
+    expect(screen.getByText('Build b1')).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText('Build b1')).toBeNull())
+    expect(screen.getByText('Build b2')).toBeTruthy()
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['https://x.supabase.co/rest/v1/builds?id=in.(b1,b2)&visibility=eq.public&select=id'])
+
+    cleanup()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })))
+    await renderGuide(false, undefined, [build('b1'), build('b2')])
+    await act(async () => {})
+    expect(screen.getByText('Build b1')).toBeTruthy()
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
   })
 })

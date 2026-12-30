@@ -18,6 +18,7 @@ import { loadClassGuide, type ClassGuide } from '@/data/classGuide.server.ts'
 import { loadClassBuildGuide } from '@/data/setPages.server.ts'
 import { GUIDE_ELEMENTS, type GuideElement } from '@/data/setGuide.ts'
 import { SetCard } from '@/features/set-guide/SetGuideUI.tsx'
+import { usePublicBuilds } from '@/features/set-guide/usePublicBuilds.ts'
 import { ELEMENT_ICON, ELEMENT_STAT_KEY, setPath } from '@/features/set-guide/setGuideLinks.ts'
 import type { DamageElement, SpellSummary } from '@/features/class-guide/analysis.ts'
 import '@/features/reading/table.css'
@@ -58,6 +59,7 @@ export function ClassGuidePage() {
 
   const classInfo = guide ? CLASS_DATA.find(c => c.id === classId) : undefined
   const className = guide?.className ?? ''
+  const builds = usePublicBuilds(guide?.builds)
   const seoTitle = classInfo ? t('class_guide_seo_title', { class: className, patch: DOFUS_PATCH }) : undefined
   const seoDescription = classInfo ? t('class_guide_seo_description', { class: className, patch: DOFUS_PATCH }) : undefined
 
@@ -343,9 +345,9 @@ export function ClassGuidePage() {
 
       <section id="community-builds" className="rd-section">
         <SectionHead>{t('class_guide_builds_title', { class: className })}</SectionHead>
-        {guide.builds.length > 0 ? (
+        {builds.length > 0 ? (
           <ul className="rd-builds">
-            {guide.builds.map(b => (
+            {builds.map(b => (
               <li key={b.id}>
                 <Link to={`/${prefix}build/${b.id}`}>
                   <img src={b.gender === 'female' ? classInfo.imageFUrl : classInfo.imageUrl} alt="" width={42} height={42} loading="lazy" decoding="async" />
