@@ -18,6 +18,7 @@ import {
 import { listBuilds } from "@/features/share/savedBuilds.ts";
 import {
   fetchBuildById,
+  fetchBuildIdByShortCode,
   fetchMyBuilds,
   type MyBuildRow,
 } from "@/features/builds/api.ts";
@@ -99,32 +100,31 @@ export function ComparePanel() {
     setError("");
     setPicking(false);
   }
-  /** Same inputs production accepts: a published build link or id, a `?b=` link (current or legacy hash form), or the bare code. */
+  /** A `?b=` link (current or legacy hash form), a short link, a published build link or id, or the bare code. */
   async function paste() {
-    const raw = code.trim(),
-      id = raw.match(
-        /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
-      );
-    if (id) {
-      const { data: found } = await fetchBuildById(id[0]);
-      if (found) return load(found.snapshot, found.name);
-      return setError(t("cmp_err_missing"));
-    }
-    let encoded = raw;
+    const raw = code.trim();
+    let encoded: string | null = null,
+      short: string | undefined;
     try {
-      const url = new URL(raw);
+      const url = new URL(/^https?:/i.test(raw) ? raw : `https://${raw}`);
+      // The build in the link wins over the id of its original (edit=, fork=).
       encoded =
         url.searchParams.get("b") ||
-        (url.hash.includes("?")
-          ? new URLSearchParams(url.hash.slice(url.hash.indexOf("?") + 1)).get(
-              "b",
-            )
-          : null) ||
-        raw;
+        new URLSearchParams(url.hash.split("?")[1]).get("b");
+      short = url.pathname.match(/\/b\/([0-9a-z]{8})\/?$/i)?.[1];
     } catch {
-      /* Not a link: treat it as the build code itself. */
+      /* Not a link: a build id or the build code itself. */
     }
-    load(decodeBuild(encoded), t("cmp_pasted"));
+    if (encoded) return load(decodeBuild(encoded), t("cmp_pasted"));
+    const id = short
+      ? await fetchBuildIdByShortCode(short)
+      : raw.match(
+          /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+        )?.[0];
+    if (!short && !id) return load(decodeBuild(raw), t("cmp_pasted"));
+    const found = id ? (await fetchBuildById(id)).data : null;
+    if (!found) return setError(t("cmp_err_missing"));
+    load(found.snapshot, found.name);
   }
   function share() {
     const base = `${location.origin}${import.meta.env.BASE_URL}${langPathRootSegment(i18n.language)}`,
