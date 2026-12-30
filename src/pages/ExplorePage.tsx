@@ -210,7 +210,10 @@ export function ExplorePage() {
   const followingCount = useAuthStore(s => s.profile?.following_count ?? null)
   const urlPage = hydrated ? pageFromParam(params.get('page')) : 0
   // Any filter change starts the list over, so it drops the page too.
+  // The last text the search box sent to the URL; any other `q` came from a link.
+  const sentSearch = useRef('')
   const setFilters = useCallback((next: Partial<Filters>) => {
+    if (next.search != null) sentSearch.current = next.search
     setParams(prev => {
       const out = new URLSearchParams(prev)
       for (const [key, param] of FILTER_PARAMS) {
@@ -254,12 +257,17 @@ export function ExplorePage() {
   }, [hydrated])
 
   const [search, setSearch] = useState('')
-  useEffect(() => { if (hydrated) setSearch(params.get('q') ?? '') }, [hydrated]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (filters.search === sentSearch.current) return
+    sentSearch.current = filters.search
+    setSearch(filters.search)
+  }, [filters.search])
+  // setFilters changes with the URL, so the timer never writes over newer filters.
   useEffect(() => {
     if (search === filters.search) return
     const timer = setTimeout(() => setFilters({ search }), 350)
     return () => clearTimeout(timer)
-  }, [search]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [search, filters.search, setFilters])
 
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [builds, setBuilds] = useState<BuildRow[]>(seed?.builds ?? [])

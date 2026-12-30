@@ -1,4 +1,4 @@
-import { memo, Suspense, useDeferredValue, useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react'
+import { memo, Suspense, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLoaderData, useSearchParams, type LoaderFunctionArgs } from 'react-router'
 import { Layers, Search, X } from 'lucide-react'
@@ -59,14 +59,22 @@ export function SetsPage() {
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false)
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
-  useEffect(() => { if (hydrated) setQuery(params.get('q') ?? '') }, [hydrated]) // eslint-disable-line react-hooks/exhaustive-deps
+  const urlQuery = hydrated ? params.get('q') ?? '' : ''
+  // The last text the search box sent to the URL; any other `q` came from a link.
+  const sentQuery = useRef('')
+  useEffect(() => {
+    if (urlQuery === sentQuery.current) return
+    sentQuery.current = urlQuery
+    setQuery(urlQuery)
+  }, [urlQuery])
   const elementParam = hydrated ? params.get('element') : null
   const element = GUIDE_ELEMENTS.includes(elementParam as GuideElement) ? (elementParam as GuideElement) : null
   const bracketParam = hydrated ? params.get('level') ?? '' : ''
   const bracket = LEVEL_BRACKETS.some(b => bracketKey(b) === bracketParam) ? bracketParam : ''
   const deferredQuery = useDeferredValue(query)
 
-  function patch(next: { q?: string; element?: string; level?: string }) {
+  const patch = useCallback((next: { q?: string; element?: string; level?: string }) => {
+    if (next.q != null) sentQuery.current = next.q
     setParams(prev => {
       const out = new URLSearchParams(prev)
       for (const [key, value] of Object.entries(next)) {
@@ -75,12 +83,13 @@ export function SetsPage() {
       }
       return out
     }, { replace: true, preventScrollReset: true })
-  }
+  }, [setParams])
+  // patch changes with the URL, so the timer never writes over newer filters.
   useEffect(() => {
-    if (!hydrated || query === (params.get('q') ?? '')) return
+    if (!hydrated || query.trim() === urlQuery) return
     const timer = setTimeout(() => patch({ q: query.trim() }), 300)
     return () => clearTimeout(timer)
-  }, [query]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hydrated, query, urlQuery, patch])
 
   const groups = useMemo(() => {
     const q = normalizeSearch(deferredQuery.trim())

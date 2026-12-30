@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLayoutEffect } from 'react'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Link, Outlet, createRoutesStub, useLocation } from 'react-router'
 import '@/test/i18n.ts'
 import type { BuildRow } from '@/features/builds/api.ts'
@@ -160,6 +160,49 @@ describe('Explore remembers the place it was left at', () => {
       raf.mockRestore()
       Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
     }
+  })
+})
+
+describe('Explore search box', () => {
+  const box = () => screen.getByRole('searchbox') as HTMLInputElement
+  const wait = (ms: number) => act(() => new Promise(resolve => setTimeout(resolve, ms)))
+
+  it('Reset clears the filters for good when a text was typed too', async () => {
+    renderExplore('/explore?q=gob&class=iop&level_min=100')
+    await waitFor(() => expect(box().value).toBe('gob'))
+    fireEvent.click(screen.getByRole('button', { name: 'lib_reset' }))
+    await waitFor(() => expect(url().toString()).toBe(''))
+    await wait(500)
+    expect(url().toString()).toBe('')
+    expect(box().value).toBe('')
+  })
+
+  it('keeps a filter chosen right after typing, and the text', async () => {
+    renderExplore('/explore')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+    fireEvent.change(box(), { target: { value: 'agi' } })
+    fireEvent.change(screen.getAllByLabelText('lib_sort')[0], { target: { value: 'likes' } })
+    await waitFor(() => expect(url().get('q')).toBe('agi'))
+    expect(url().get('sort')).toBe('likes')
+    expect(box().value).toBe('agi')
+  })
+
+  it('follows the URL when a link to Explore drops the search', async () => {
+    function WithHeaderLink() {
+      return <><Link to="/explore">header link</Link><ExplorePage /></>
+    }
+    const Stub = createRoutesStub([{
+      Component: Probe,
+      children: [{ path: '/explore', Component: WithHeaderLink, HydrateFallback: () => null, loader: () => null }],
+    }])
+    render(<Stub initialEntries={['/explore?q=gob']} />)
+    await waitFor(() => expect(box().value).toBe('gob'))
+    fireEvent.click(screen.getByRole('link', { name: 'header link' }))
+    await waitFor(() => expect(url().toString()).toBe(''))
+    await waitFor(() => expect(box().value).toBe(''))
+    await waitFor(() => expect(screen.queryByText('explore_searching')).toBeNull())
+    await wait(500)
+    expect(url().toString()).toBe('')
   })
 })
 

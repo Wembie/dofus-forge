@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { createElement } from 'react'
-import { MemoryRouter } from 'react-router'
+import { Link, MemoryRouter, useLocation } from 'react-router'
 import { renderToString } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -112,6 +112,47 @@ describe('SetsPage', () => {
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3)
     for (const slug of ['a-set', 'b-set', 'c-set']) expect(container.querySelector(`a[href="/es/sets/${slug}"]`)).toBeTruthy()
     expectInAllLocales(usedKeys(container, ['sets_']))
+  })
+})
+
+describe('SetsPage filters', () => {
+  function Url() {
+    return <output data-testid="url">{useLocation().search}</output>
+  }
+  function renderSets(entry: string) {
+    loaderData.current = { sets: [link(1, 'a-set', 200), { ...link(2, 'b-set', 200), elements: ['fire'] }] }
+    return render(<MemoryRouter initialEntries={[entry]}><Url /><Link to="/sets">header link</Link><SetsPage /></MemoryRouter>)
+  }
+  const box = () => screen.getByRole('searchbox') as HTMLInputElement
+  const search = () => screen.getByTestId('url').textContent
+  const wait = (ms: number) => act(() => new Promise(resolve => setTimeout(resolve, ms)))
+
+  it('Reset clears the filters for good when a text was typed too', async () => {
+    renderSets('/sets?q=set&element=fire&level=200-200')
+    expect(box().value).toBe('set')
+    fireEvent.click(screen.getByRole('button', { name: 'lib_reset' }))
+    await wait(450)
+    expect(search()).toBe('')
+    expect(box().value).toBe('')
+  })
+
+  it('keeps a filter chosen right after typing, and the text', async () => {
+    const { container } = renderSets('/sets')
+    fireEvent.change(box(), { target: { value: 'set ' } })
+    fireEvent.click(container.querySelector('button[data-element="fire"]')!)
+    await wait(450)
+    expect(search()).toBe('?element=fire&q=set')
+    expect(box().value).toBe('set ')
+  })
+
+  it('follows the URL when a link to Sets drops the search', async () => {
+    const { container } = renderSets('/sets?q=zzz')
+    expect(container.querySelectorAll('.sp-card')).toHaveLength(0)
+    fireEvent.click(screen.getByRole('link', { name: 'header link' }))
+    await wait(450)
+    expect(search()).toBe('')
+    expect(box().value).toBe('')
+    expect(container.querySelectorAll('.sp-card')).toHaveLength(2)
   })
 })
 
