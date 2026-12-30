@@ -131,6 +131,8 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   // document, with the preview tags filled in for public/unlisted builds.
   const fallback = await serveFallback(env, request, build === null ? 404 : 200)
   if (!build) return fallback
+  // Link-only builds stay out of search results.
+  if (!isPublic) fallback.headers.set('X-Robots-Tag', 'noindex')
   try {
     return await rewriteBuildMeta(env, new URL(request.url).origin, lang, id, build, fallback, summary)
   } catch {
@@ -438,12 +440,12 @@ async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string
   const canonicalUrl = `${origin}${langPrefix}/build/${id}`
   const imageUrl = buildCardUrl(origin, lang, id, build.updated_at)
 
-  return rewriteMeta(assetResponse, lang, { title, description, canonicalUrl, imageUrl })
+  return rewriteMeta(assetResponse, lang, { title, description, canonicalUrl, imageUrl, noindex: build.visibility !== 'public' })
 }
 
 /** Fills a page's title, description, canonical URL and link-preview tags. */
-function rewriteMeta(page: Response, lang: Lang, m: { title: string; description: string; canonicalUrl: string; imageUrl: string }): Response {
-  return new HTMLRewriter()
+function rewriteMeta(page: Response, lang: Lang, m: { title: string; description: string; canonicalUrl: string; imageUrl: string; noindex?: boolean }): Response {
+  const rewriter = new HTMLRewriter()
     .on('html', { element(el) { el.setAttribute('lang', lang) } })
     .on('title', { element(el) { el.setInnerContent(m.title) } })
     .on('meta[property="og:locale"]', { element(el) {
@@ -463,7 +465,8 @@ function rewriteMeta(page: Response, lang: Lang, m: { title: string; description
     .on('meta[property="og:image:alt"]', { element(el) { el.setAttribute('content', m.title) } })
     .on('meta[name="twitter:image"]', { element(el) { el.setAttribute('content', m.imageUrl) } })
     .on('meta[name="twitter:image:alt"]', { element(el) { el.setAttribute('content', m.title) } })
-    .transform(page)
+  if (m.noindex) rewriter.on('meta[name="robots"]', { element(el) { el.setAttribute('content', 'noindex, follow') } })
+  return rewriter.transform(page)
 }
 
 const UNAVAILABLE = () => new Response('Temporarily unavailable', { status: 503, headers: { 'Retry-After': '30', 'Cache-Control': 'no-store' } })

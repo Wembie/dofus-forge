@@ -742,6 +742,22 @@ describe('build preview text from the stored card', () => {
     expect(tags['meta[name="twitter:description"]']).toBe(description)
   })
 
+  it('asks search engines to skip an unlisted build, and to list a public one', async () => {
+    buildRow!.visibility = 'unlisted'
+    const unlisted = await get(`/es/build/${ID}`)
+    expect(unlisted.status).toBe(200)
+    expect(unlisted.headers.get('X-Robots-Tag')).toBe('noindex')
+    expect(tags['meta[name="robots"]']).toBe('noindex, follow')
+
+    tags = {}
+    buildRow!.visibility = 'public'
+    for (const path of [`/es/build/${ID}`, `/fr/build/${ID}`]) {
+      expect((await get(path)).headers.get('X-Robots-Tag'), path).toBeNull()
+      expect(tags['title'], path).toBeDefined()
+      expect(tags['meta[name="robots"]'], path).toBeUndefined()
+    }
+  })
+
   it('gives a prerendered public page the numbers in its description, and keeps its canonical', async () => {
     heads.set(KEY('es'), { summary: JSON.stringify(SUMMARY) })
     const res = await get(`/es/build/${ID}`)
