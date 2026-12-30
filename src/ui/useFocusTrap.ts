@@ -12,17 +12,20 @@ function focusableIn(root: HTMLElement): HTMLElement[] {
 
 // Dialogs stack (catalog → set detail on top); only the topmost one may
 // react to Tab/Escape, otherwise the layer below yanks focus back out.
-const stack: object[] = []
+const stack: { current: (() => void) | undefined }[] = []
 
 type CloseWatcher = { onclose: (() => void) | null; destroy: () => void }
 
 /**
  * Android's Back gesture asks the page's newest CloseWatcher to close before
  * it navigates (Chromium only; elsewhere this does nothing). No history entry
- * is involved, so links and the build in the URL are untouched. Touch only:
- * with a keyboard it would also answer an Escape meant for a menu inside.
+ * is involved, so links and the build in the URL are untouched. Touch only.
+ * The answer always goes to the topmost dialog, and once per gesture: a
+ * re-armed watcher can be newer than the one of a dialog opened above it, and
+ * the browser closes together the ones opened without a tap in between.
  */
-function onBackGesture(close: () => void): () => void {
+let backAnswered = false
+function onBackGesture(): () => void {
   const Watcher = (window as { CloseWatcher?: new () => CloseWatcher }).CloseWatcher
   if (!Watcher || !window.matchMedia('(pointer: coarse)').matches) return () => {}
   let watcher: CloseWatcher
@@ -30,10 +33,26 @@ function onBackGesture(close: () => void): () => void {
   const arm = () => {
     watcher = new Watcher()
     // One watcher answers once: a window that stays open needs another.
-    watcher.onclose = () => { rearm = setTimeout(arm); close() }
+    watcher.onclose = () => {
+      const close = stack[stack.length - 1]?.current
+      // Nothing to close on top (the terms): the next Back leaves the page.
+      if (!close) return
+      rearm = setTimeout(arm)
+      if (backAnswered) return
+      backAnswered = true
+      setTimeout(() => { backAnswered = false })
+      close()
+    }
   }
+  // Escape is a close request too, and may be meant for a menu inside.
+  const keepEscape = (e: KeyboardEvent) => { if (e.key === 'Escape') e.preventDefault() }
+  window.addEventListener('keydown', keepEscape, true)
   arm()
-  return () => { clearTimeout(rearm); watcher.destroy() }
+  return () => {
+    clearTimeout(rearm)
+    watcher.destroy()
+    window.removeEventListener('keydown', keepEscape, true)
+  }
 }
 
 /**
@@ -59,8 +78,7 @@ export function useFocusTrap(
 
   useEffect(() => {
     if (!active) return
-    const token = {}
-    stack.push(token)
+    stack.push(escapeRef)
     const root = ref.current
     const focused = root?.contains(document.activeElement) ? before.current : document.activeElement
     const opener = focused instanceof HTMLElement ? focused : null
@@ -71,8 +89,8 @@ export function useFocusTrap(
     }
 
     const onKey = (e: KeyboardEvent) => {
-      if (stack[stack.length - 1] !== token) return
-      if (e.key === 'Escape' && escapeRef.current) { e.preventDefault(); escapeRef.current(); return }
+      if (stack[stack.length - 1] !== escapeRef) return
+      if (e.key === 'Escape' && escapeRef.current) { escapeRef.current(); return }
       if (e.key !== 'Tab') return
       const panel = ref.current
       if (!panel) return
@@ -87,11 +105,11 @@ export function useFocusTrap(
     }
 
     document.addEventListener('keydown', onKey)
-    const forgetBack = onBackGesture(() => escapeRef.current?.())
+    const forgetBack = escapeRef.current && onBackGesture()
     return () => {
-      forgetBack()
+      forgetBack?.()
       document.removeEventListener('keydown', onKey)
-      const i = stack.indexOf(token)
+      const i = stack.indexOf(escapeRef)
       if (i !== -1) stack.splice(i, 1)
       if (opener?.isConnected) opener.focus({ preventScroll: true })
     }

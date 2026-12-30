@@ -143,6 +143,50 @@ describe('Modal and the phone Back gesture', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
+  it('answers in the window on top, once, whichever watcher the browser closes', async () => {
+    touch(true)
+    const inner = vi.fn()
+    function Asks() {
+      const [asking, setAsking] = useState(false)
+      return <>
+        <Modal open onClose={() => setAsking(true)} title="Draft"><button>x</button></Modal>
+        {asking && <Modal open onClose={inner} title="Discard?"><button>y</button></Modal>}
+      </>
+    }
+    render(<Asks />)
+    await back()
+    expect(screen.getByRole('dialog', { name: 'Discard?' })).toBeTruthy()
+    expect(watchers).toHaveLength(2)
+    // Without a tap in between the browser groups both and closes them together.
+    await act(async () => {
+      for (const w of watchers.splice(0).reverse()) w.onclose?.()
+      await new Promise(r => setTimeout(r, 5))
+    })
+    expect(inner).toHaveBeenCalledTimes(1)
+    expect(watchers).toHaveLength(2)
+    for (const w of [...watchers]) {
+      inner.mockClear()
+      await act(async () => {
+        watchers = watchers.filter(o => o !== w)
+        w.onclose?.()
+        await new Promise(r => setTimeout(r, 5))
+      })
+      expect(inner).toHaveBeenCalledTimes(1)
+    }
+  })
+
+  it('does not hold Back in a window that has to be answered', async () => {
+    touch(true)
+    const below = vi.fn()
+    const { unmount } = render(<Modal open labelledBy="t"><button>accept</button></Modal>)
+    expect(watchers).toHaveLength(0)
+    unmount()
+    render(<><Modal open onClose={below} title="Below"><button>x</button></Modal><Modal open labelledBy="t"><button>accept</button></Modal></>)
+    await back()
+    expect(below).not.toHaveBeenCalled()
+    expect(watchers).toHaveLength(0)
+  })
+
   it('lets go once closed another way, and is not used with a mouse', async () => {
     touch(true)
     const { unmount } = render(<Modal open onClose={() => {}} title="A"><button>x</button></Modal>)
@@ -161,5 +205,14 @@ describe('Modal and the phone Back gesture', () => {
     // A prevented Escape never reaches the browser's close watchers.
     expect(fireEvent.keyDown(document.activeElement!, { key: 'Escape' })).toBe(false)
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves an Escape meant for a menu inside to that menu', () => {
+    touch(true)
+    const onClose = vi.fn()
+    render(<Modal open onClose={onClose} title="A"><button onKeyDown={e => e.stopPropagation()}>menu</button></Modal>)
+    // Not prevented, the browser would also close the window's watcher.
+    expect(fireEvent.keyDown(screen.getByText('menu'), { key: 'Escape' })).toBe(false)
+    expect(onClose).not.toHaveBeenCalled()
   })
 })
