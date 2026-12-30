@@ -100,10 +100,9 @@ export function simulateWeaponHit(
   resist:         Record<PvpElement, PvpResist>,
   weaponTransform: { element: string; ratio: number } | null,
 ): HitResult {
-  const minR     = weapon.min_range ?? 0
   const maxR     = weapon.max_range ?? 0
   const critBon  = weapon.crit_bonus ?? 0
-  const mods     = weaponMods(stats, minR, maxR)
+  const mods     = weaponMods(stats, maxR)
 
   const rows = weaponDamageRows(weaponAttackEffects(weapon, weaponTransform), stats, critBon, mods, mods)
   let min = 0, max = 0, critMin = 0, critMax = 0

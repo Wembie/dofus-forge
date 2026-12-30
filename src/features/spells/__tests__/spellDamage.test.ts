@@ -79,15 +79,15 @@ describe('spellMods / weaponMods', () => {
   const s = stats({ spellDamagePercent: 12, weaponDamagePercent: 30, meleeDamagePercent: 7, rangedDamagePercent: 9 })
 
   it('spells use % Spell Damage, weapons % Weapon Damage (never the other one)', () => {
-    expect(spellMods(s, 1, 6).kindPct).toBe(12)
-    expect(weaponMods(s, 1, 1).kindPct).toBe(30)
+    expect(spellMods(s, 6).kindPct).toBe(12)
+    expect(weaponMods(s, 1).kindPct).toBe(30)
   })
 
   it('range 1 is melee, longer ranges are ranged', () => {
-    expect(spellMods(s, 1, 1).rangePct).toBe(7)
-    expect(spellMods(s, 1, 6).rangePct).toBe(9)
-    expect(weaponMods(s, 1, 1).rangePct).toBe(7)
-    expect(weaponMods(s, 2, 8).rangePct).toBe(9)
+    expect(spellMods(s, 1).rangePct).toBe(7)
+    expect(spellMods(s, 6).rangePct).toBe(9)
+    expect(weaponMods(s, 1).rangePct).toBe(7)
+    expect(weaponMods(s, 8).rangePct).toBe(9)
   })
 })
 

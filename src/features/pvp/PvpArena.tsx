@@ -86,7 +86,7 @@ export function PvpArena({ heading = true }: { heading?: boolean } = {}) {
           spell.id,
           level,
           stats,
-          spellMods(stats, level.minRange, level.maxRange),
+          spellMods(stats, level.maxRange),
           resist,
         ).map((variant) => ({
           key: "s" + spell.id + (variant.element ? "-" + variant.element : ""),

@@ -188,7 +188,7 @@ export function damageWire(spells: DamageSpell[], hit: DamageHit) {
     spells: spells.map(s => ({
       weight: 1,
       critChance: s.critChance,
-      range: rangeKind(s.minRange, s.maxRange) ?? '',
+      range: rangeKind(s.maxRange) ?? '',
       normal: avg(s.normal),
       crit: avg(s.crit),
     })),
@@ -214,7 +214,7 @@ export type SpellHits = {
 
 /** A spell's hits with a build's stats, line by line as the spells sheet computes them. */
 export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit): SpellHits {
-  const mods = spellMods(stats, s.minRange, s.maxRange)
+  const mods = spellMods(stats, s.maxRange)
   const sum = (lines: Line[], flat: number): [number, number] => [
     Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.min, l.element, stats, mods, flat), 0)),
     Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.max, l.element, stats, mods, flat), 0)),
@@ -229,7 +229,7 @@ export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit): Spe
 
 /** One charge tier's hit: its flat bonus added to every line of the base hit. */
 export function chargeTierHits(s: DamageSpell, bonus: number, stats: StatBlock): [number, number] {
-  const mods = spellMods(stats, s.minRange, s.maxRange)
+  const mods = spellMods(stats, s.maxRange)
   return [
     s.normal.reduce((t, l) => t + calcDamage(l.min + bonus, l.element, stats, mods), 0),
     s.normal.reduce((t, l) => t + calcDamage(l.max + bonus, l.element, stats, mods), 0),
@@ -239,6 +239,6 @@ export function chargeTierHits(s: DamageSpell, bonus: number, stats: StatBlock):
 /** An extra's rolls with a build's stats; a charge's own tiers come from chargeTierHits instead. */
 export function extraHits(s: DamageSpell, x: DamageExtra, stats: StatBlock): [number, number] {
   if (x.kind === 'charged') return chargeTierHits(s, x.bonuses.at(-1) ?? 0, stats)
-  const mods = spellMods(stats, s.minRange, s.maxRange)
+  const mods = spellMods(stats, s.maxRange)
   return [calcDamage(x.min, x.element, stats, mods), calcDamage(x.max, x.element, stats, mods)]
 }

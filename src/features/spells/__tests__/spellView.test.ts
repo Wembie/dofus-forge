@@ -79,6 +79,17 @@ describe('spellView', () => {
     expect(base.entries.slice(0, at).every(e => e.kind !== 'hit' || !e.effect.delayed)).toBe(true)
   })
 
+  it('counts a spell also castable on oneself (Sword of Iop, 0–8) as ranged, not melee', () => {
+    const { spells } = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/en/spells/iop.json'), 'utf8')) as ClassSpells
+    const spell = spells.find(s => s.id === 13125)!
+    const hit = (over: Partial<StatBlock>) => {
+      const entry = spellView({ spell, grade: 3, stats: stats({ strength: 1000, ...over }), itemEffects: [], characterLevel: 200 }).groups[0].entries.find(e => e.kind === 'hit')!
+      return entry.kind === 'hit' ? entry.effect.calcMax : 0
+    }
+    expect(hit({ rangedDamagePercent: 50 })).toBe(Math.floor(hit({}) * 1.5))
+    expect(hit({ meleeDamagePercent: 50 })).toBe(hit({}))
+  })
+
   it('extends the range of modifiable spells with the build range', () => {
     const spell = cra.spells.find(s => {
       const level = s.levels.at(-1)

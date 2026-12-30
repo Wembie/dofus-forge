@@ -178,7 +178,7 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
   const lvl = baseLevel ? applyItemSpellModifiers(baseLevel, getItemSpellModifiers(itemEffects, spell.id)) : undefined
   const matchingItemEffects = itemEffects.filter(effect => effect.min === spell.id && effect.formatted)
   const isMixed = spell.element === 'mixed'
-  const mods = stats && lvl ? spellMods(stats, lvl.minRange, lvl.maxRange) : NO_MODS
+  const mods = stats && lvl ? spellMods(stats, lvl.maxRange) : NO_MODS
 
   // Self-charge buffs: spell_buff pointing to this spell itself (charge mechanic)
   const selfChargeBuffs = lvl
@@ -423,7 +423,7 @@ export function weaponView({ weapon, stats, transform, mastery }: {
   const crit = weapon.crit_chance ?? 0
   const critBonus = weapon.crit_bonus ?? 0
   const attackEffects = weaponAttackEffects(weapon, transform)
-  const baseMods   = stats ? weaponMods(stats, minR, maxR) : NO_MODS
+  const baseMods   = stats ? weaponMods(stats, maxR) : NO_MODS
   const normalMods = { ...baseMods, power: mastery.active ? mastery.normal : 0 }
   const critMods   = { ...baseMods, power: mastery.active ? mastery.crit : 0 }
   // AP cost (179), heals (261) and "Steals MP" (233) never become damage rows.
