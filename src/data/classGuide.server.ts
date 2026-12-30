@@ -193,6 +193,8 @@ export async function loadClassGuide(lang: PathLang, classId: string) {
           gameplay: official.gameplay,
           description: official.description,
           complexity: official.complexity,
+          /** The highest role value of any class: the game gives no maximum, and some classes go over 10. */
+          roleMax: Math.max(...Object.values(guide!.classes).flatMap(c => c.roles.map(r => r.value))),
           roles: official.roles.map(r => {
             const role = guide!.roles.find(x => x.id === r.id)
             return { ...r, name: role?.name ?? '', description: role?.description ?? '' }

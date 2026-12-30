@@ -175,8 +175,8 @@ export function ClassGuidePage() {
             {guide.official.roles.map(r => (
               <li key={r.id} title={r.description}>
                 <span>{r.name}</span>
-                <em><i style={{ width: `${Math.min(100, r.value * 10)}%` }} /></em>
-                <b>{r.value}/10</b>
+                <em><i style={{ width: `${r.value / guide.official!.roleMax * 100}%` }} /></em>
+                <b>{r.value}</b>
               </li>
             ))}
           </ol>
@@ -578,7 +578,7 @@ function faqItems({ t, guide, className, own, and, elName, buildElements, counte
     })
   }
   if (guide.official) {
-    const featured = guide.official.roles.slice(0, 3).map(r => `${r.name} (${r.value}/10)`)
+    const featured = guide.official.roles.slice(0, 3).map(r => `${r.name} (${r.value})`)
     out.push({
       q: t('class_guide_faq_role_q', { class: className }),
       a: t('class_guide_faq_role_a', { class: className, title: guide.official.title, roles: and(featured) }),

@@ -8,7 +8,7 @@ export type ClassGuideClass = {
   description: string
   /** 1 (simple) to 5 (complex), as on the character creation screen. */
   complexity: number
-  /** Every role with its value (0–10), highest first; `highlight` is the class's own text for its featured roles. */
+  /** Every role with its value (0 and up), highest first; `highlight` is the class's own text for its featured roles. */
   roles: { id: number; value: number; highlight?: string }[]
   /** [base spell id, variant spell id], in the game's order. */
   pairs: [number, number][]
