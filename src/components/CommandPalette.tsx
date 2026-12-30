@@ -63,7 +63,11 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     }
   }, [open])
 
-  useEffect(() => { setActive(0) }, [query])
+  useEffect(() => {
+    setActive(0)
+    const scroller = listRef.current?.parentElement
+    if (scroller) scroller.scrollTop = 0
+  }, [query])
 
   if (!open) return null
 

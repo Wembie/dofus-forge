@@ -79,6 +79,15 @@ describe('CommandPalette', () => {
     expect(input.getAttribute('aria-controls')).toBe(screen.getByRole('listbox').id)
   })
 
+  it('shows the first match when typing after scrolling down', async () => {
+    render(<CommandPalette commands={commands} />)
+    const input = await open()
+    const scroller = screen.getByRole('listbox').parentElement!
+    scroller.scrollTop = 300
+    fireEvent.change(input, { target: { value: 'command' } })
+    expect(scroller.scrollTop).toBe(0)
+  })
+
   it('has no selection to announce when nothing matches', async () => {
     render(<CommandPalette commands={commands} />)
     const input = await open()
