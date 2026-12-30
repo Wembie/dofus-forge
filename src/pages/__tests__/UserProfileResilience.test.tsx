@@ -165,6 +165,17 @@ describe('follow button', () => {
     expect(api.followUser).not.toHaveBeenCalled()
   })
 
+  it('does not count twice a follow that was already saved', async () => {
+    useAuthStore.setState({ session: { user: { id: 'visitor' } } as never, loading: false })
+    api.followUser.mockResolvedValue({ error: null, already: true })
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    fireEvent.click(await screen.findByRole('button', { name: /profile_follow/ }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /auth_stat_followers/ }).textContent).toContain('7'))
+    expect(follow.set).toHaveBeenCalledTimes(1)
+    expect(follow.set).toHaveBeenCalledWith(true)
+  })
+
   it('sends one request per toggle and disables the button while it is pending', async () => {
     useAuthStore.setState({ session: { user: { id: 'visitor' } } as never, loading: false })
     let release: (v: unknown) => void = () => {}

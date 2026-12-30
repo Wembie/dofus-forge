@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 
 const fetchIsFollowing = vi.hoisted(() => vi.fn())
 vi.mock('../api.ts', () => ({ fetchIsFollowing }))
@@ -45,9 +45,23 @@ describe('useIsFollowing', () => {
     await waitFor(() => expect(result.current[0]).toBe(true))
   })
 
-  it('falls back to false when the check fails, so following stays possible', async () => {
-    fetchIsFollowing.mockResolvedValueOnce({ following: false, error: 'offline' })
-    const { result } = renderHook(() => useIsFollowing('me', 'profile-1'))
-    await waitFor(() => expect(result.current[0]).toBe(false))
+  it('stays unknown when the check fails and asks again until it is answered', async () => {
+    vi.useFakeTimers()
+    try {
+      fetchIsFollowing.mockResolvedValueOnce({ following: false, error: 'offline' })
+        .mockResolvedValueOnce({ following: false, error: 'offline' })
+        .mockResolvedValue({ following: true, error: null })
+      const { result, unmount } = renderHook(() => useIsFollowing('me', 'profile-1'))
+      await act(async () => { await vi.advanceTimersByTimeAsync(2_000) })
+      expect(fetchIsFollowing).toHaveBeenCalledTimes(2)
+      expect(result.current[0]).toBeNull()
+      await act(async () => { await vi.advanceTimersByTimeAsync(4_000) })
+      expect(result.current[0]).toBe(true)
+      unmount()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(fetchIsFollowing).toHaveBeenCalledTimes(3)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

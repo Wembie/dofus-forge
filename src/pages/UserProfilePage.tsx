@@ -204,10 +204,12 @@ export function UserProfilePage() {
     const next = !isFollowing
     setIsFollowing(next)
     setFollowerCount(c => c + (next ? 1 : -1))
-    const { error } = next
+    const { error, already } = next
       ? await followUser(session.user.id, profile.id)
       : await unfollowUser(session.user.id, profile.id)
-    if (error) { setIsFollowing(!next); setFollowerCount(c => c + (next ? -1 : 1)) }
+    if (error) setIsFollowing(!next)
+    // Already followed from another tab: the counts included it.
+    if (error || already) setFollowerCount(c => c + (next ? -1 : 1))
     followInFlight.current = false
     setFollowPending(false)
   }, [session, profile, isFollowing, setIsFollowing])

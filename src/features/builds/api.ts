@@ -892,14 +892,14 @@ export const fetchFollowing = guard(async function fetchFollowing(userId: string
 export const followUser = guard(async function followUser(followerId: string, followingId: string) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('follows').insert({ follower_id: followerId, following_id: followingId })
-  return { error: error?.message ?? null }
-}, error => ({ error }))
+  return inserted(error)
+}, error => ({ error, already: false }))
 
 export const unfollowUser = guard(async function unfollowUser(followerId: string, followingId: string) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('follows').delete().eq('follower_id', followerId).eq('following_id', followingId)
-  return { error: error?.message ?? null }
-}, error => ({ error }))
+  return { error: error?.message ?? null, already: false }
+}, error => ({ error, already: false }))
 
 
 
