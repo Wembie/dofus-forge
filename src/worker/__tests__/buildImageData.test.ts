@@ -29,7 +29,12 @@ describe('OG image data', () => {
     await expect(run(broken)).resolves.toMatchObject({ title: 'Build' })
   })
 
-  it("shows the stats with the build's Dracorunes applied", async () => {
+  // wrangler bundles the Worker without Vite's define for the game version.
+  it.each(['with', 'without'])("shows the stats with the build's Dracorunes applied (%s the build-time game version)", async define => {
+    if (define === 'without') vi.stubGlobal('__DOFUS_VERSION__', undefined)
+    vi.resetModules()
+    const { buildOgImageData } = await import('../buildImageData.ts')
+    vi.unstubAllGlobals()
     const cape = { ankama_id: 2, name: 'Cape', slot: 'cape', set_id: null, image_url: null, effects: [{ stat: 'Intelligence', min: 190, max: 190 }] }
     const e = Array.from({ length: 17 }, (_, i) => (i === 1 ? 2 : null))
     const snapshot = (dr?: object) => ({ v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e, dr }) as unknown as BuildSnapshot
