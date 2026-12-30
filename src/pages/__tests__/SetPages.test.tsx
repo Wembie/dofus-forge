@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, act, waitFor } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { createElement } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -77,6 +77,28 @@ function expectInAllLocales(keys: Set<string>) {
 }
 
 describe('SetPage', () => {
+  it('drops the builds that are no longer public, and keeps the list when it cannot check', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
+    const build = (id: string) => ({ id, name: `Build ${id}`, classSlug: 'cra', gender: 'male', level: 200, rating: 0, likes: 0, author: 'ana', elements: [] })
+    const fetchMock = vi.fn(async (_url: string) => new Response('[{"id":"b2"}]'))
+    vi.stubGlobal('fetch', fetchMock)
+    loaderData.current = { ...SET_PAGE, builds: [build('b1'), build('b2')] }
+    render(<MemoryRouter><SetPage /></MemoryRouter>)
+    expect(screen.getByText('Build b1')).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText('Build b1')).toBeNull())
+    expect(screen.getByText('Build b2')).toBeTruthy()
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['https://x.supabase.co/rest/v1/builds?id=in.(b1,b2)&visibility=eq.public&select=id'])
+
+    cleanup()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })))
+    render(<MemoryRouter><SetPage /></MemoryRouter>)
+    await act(async () => {})
+    expect(screen.getByText('Build b1')).toBeTruthy()
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
   it('renders the set, its tiers, items and related sets with one h1 and its structured data', () => {
     loaderData.current = SET_PAGE
     const { container } = render(<MemoryRouter><SetPage /></MemoryRouter>)

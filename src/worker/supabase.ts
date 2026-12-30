@@ -87,6 +87,8 @@ export type ProfileMeta = {
   exclusive_banner_slug: string | null
   frame_mode: 'auto' | 'none' | 'custom' | null
   cosmetic_frame_id: string | null
+  /** The chosen frame's picture (cosmetic_items.asset_path); null without one or when it could not be read. */
+  cosmetic_frame_path: string | null
   followers_count: number
   login_streak_best: number
   /** Public builds and the likes on them (get_public_profile_summary); 0 when it could not be read. */
@@ -118,15 +120,27 @@ export async function fetchProfileMeta(env: Env, username: string): Promise<Prof
   if (!USERNAME.test(username)) return null
   const res = await anonGet(env, `profiles?username=eq.${username}&select=${PROFILE_FIELDS}`)
   if (!res.ok) throw new Error(`Supabase profiles lookup failed (${res.status})`)
-  const row = ((await res.json()) as Omit<ProfileMeta, 'build_count' | 'like_count' | 'rank'>[])[0]
+  const row = ((await res.json()) as Omit<ProfileMeta, 'build_count' | 'like_count' | 'rank' | 'cosmetic_frame_path'>[])[0]
   if (!row) return null
-  let summary: { build_count?: number; like_count?: number; ranks?: { rank_name?: string; rank_color?: string }[] } = {}
-  try {
-    const sres = await anonGet(env, `rpc/get_public_profile_summary?p_user_id=${encodeURIComponent(row.id)}`)
-    if (sres.ok) summary = (await sres.json()) as typeof summary
-  } catch { /* counts are extras: the card shows without them */ }
+  // Extras: the card shows without them.
+  const extra = async <T>(path: string): Promise<T | undefined> => {
+    try {
+      const xres = await anonGet(env, path)
+      return xres.ok ? ((await xres.json()) as T) : undefined
+    } catch {
+      return undefined
+    }
+  }
+  const [counts, frames] = await Promise.all([
+    extra<{ build_count?: number; like_count?: number; ranks?: { rank_name?: string; rank_color?: string }[] }>(`rpc/get_public_profile_summary?p_user_id=${encodeURIComponent(row.id)}`),
+    row.frame_mode === 'custom' && row.cosmetic_frame_id
+      ? extra<{ asset_path?: string }[]>(`cosmetic_items?id=eq.${encodeURIComponent(row.cosmetic_frame_id)}&kind=eq.frame&select=asset_path`)
+      : undefined,
+  ])
+  const summary = counts ?? {}
   return {
     ...row,
+    cosmetic_frame_path: frames?.[0]?.asset_path ?? null,
     followers_count: Number(row.followers_count) || 0,
     login_streak_best: Number(row.login_streak_best) || 0,
     build_count: Number(summary.build_count) || 0,
@@ -164,6 +178,16 @@ export async function fetchPinnedBuildId(env: Env, username: string): Promise<st
   const visible = build && build.id === id && build.user_id === row.id
     && (build.visibility === 'public' || build.visibility === 'unlisted') && !build.moderation_hidden
   return visible ? id : null
+}
+
+/** Whether every one of these builds is public now. Throws when the lookup itself fails. */
+export async function allBuildsPublic(env: Env, ids: string[]): Promise<boolean> {
+  const wanted = [...new Set(ids.map(id => id.toLowerCase()))].filter(id => UUID.test(id)).sort()
+  if (wanted.length === 0) return true
+  const res = await anonGet(env, `builds?id=in.(${wanted.join(',')})&visibility=eq.public&select=id`)
+  if (!res.ok) throw new Error(`Supabase builds lookup failed (${res.status})`)
+  const found = new Set(((await res.json()) as { id: string }[]).map(row => row.id))
+  return wanted.every(id => found.has(id))
 }
 
 /** A short link's code (supabase/migrations/20261228030000_short_links.sql). */

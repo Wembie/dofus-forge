@@ -10,6 +10,7 @@ import type { BuildMeta } from './supabase.ts'
 import type { Lang, WorkerAppItem, WorkerAppSet } from './data.ts'
 import type { OgBadge, OgCharRow, OgItemRow } from './ogImage.ts'
 import { statIconDataUri, toDataUri } from './data.ts'
+import { cardText } from './cardText.ts'
 
 // Mirrors store/buildStore.ts's ALL_SLOTS — duplicated (not imported) so this
 // Worker bundle never has to resolve that module's own '@/engine/...' path
@@ -121,7 +122,7 @@ export async function buildOgImageData(
   equipment: WorkerAppItem[],
   sets: WorkerAppSet[],
   classLabel: string,
-  labels: Record<string, string>,  // translation.json's slot_<slot> and char_<characteristic> keys
+  labels: Record<string, string>,  // translation.json in the card's language
   itemBucket?: R2Bucket,
 ) {
   const { stats, equippedItems } = computeBuildStats(build, equipment, sets)
@@ -143,13 +144,13 @@ export async function buildOgImageData(
 
   const badgeDefs = stats
     ? [
-        { icon: 'ap', label: 'AP', value: stats.ap, color: stats.ap < 0 ? '#e05252' : '#f5c518' },
-        { icon: 'mp', label: 'MP', value: stats.mp, color: stats.mp < 0 ? '#e05252' : '#6ab04c' },
-        { icon: 'vitality', label: 'HP', value: stats.maxHp, color: '#e05252' },
+        { icon: 'ap', label: labels.stat_ap ?? 'AP', value: stats.ap, color: stats.ap < 0 ? '#e05252' : '#f5c518' },
+        { icon: 'mp', label: labels.stat_mp ?? 'MP', value: stats.mp, color: stats.mp < 0 ? '#e05252' : '#6ab04c' },
+        { icon: 'vitality', label: labels.growth_build_seo_hp ?? 'HP', value: stats.maxHp, color: '#e05252' },
         // A weapon/item penalty can push Range below 0 — used to only show
         // the badge when > 0, silently hiding a real penalty instead of
         // warning about it.
-        ...(stats.range !== 0 ? [{ icon: 'range', label: 'Range', value: stats.range, color: stats.range < 0 ? '#e05252' : '#2a8fd4' }] : []),
+        ...(stats.range !== 0 ? [{ icon: 'range', label: labels.stat_range ?? 'Range', value: stats.range, color: stats.range < 0 ? '#e05252' : '#2a8fd4' }] : []),
       ]
     : []
   const badges: OgBadge[] = await Promise.all(
@@ -166,11 +167,14 @@ export async function buildOgImageData(
   )
 
   return {
-    title: truncate(build.name, TITLE_MAX) || classLabel,
+    title: cardText(build.name, TITLE_MAX) || classLabel,
     classLabel,
-    level: build.level,
+    levelLabel: (labels.sets_card_level ?? 'Lvl {{level}}').replace('{{level}}', String(build.level)),
     gender: build.gender === 'female' ? 'female' as const : 'male' as const,
-    ownerLabel: build.profiles?.username ? `by ${build.profiles.username}` : undefined,
+    ownerLabel: build.profiles?.username ? (labels.build_detail_remix_by ?? 'by {{author}}').replace('{{author}}', build.profiles.username) : undefined,
+    equipmentTitle: labels.equipment ?? 'Equipment',
+    noItemsLabel: labels.export_no_equipment ?? 'No equipment',
+    charsTitle: labels.characteristics ?? 'Characteristics',
     items: itemRows,
     badges,
     chars,

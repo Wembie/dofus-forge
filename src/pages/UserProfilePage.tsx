@@ -38,20 +38,20 @@ import { useDateFormatter } from '@/ui/useDateFormatter.ts'
 // Newest first by default: a visitor sees what the player is working on now.
 const PROFILE_BUILD_SORT = 'recent' as const
 const PROFILE_BUILD_SORTS: ExploreSort[] = ['recent', 'likes', 'rating', 'views']
-const NO_PROFILE = { profile: null, summary: null, builds: [] as BuildRow[], total: 0, collections: [] as CollectionRow[], pinned: null as BuildRow | null }
+const NO_PROFILE = { profile: null, summary: null, builds: [] as BuildRow[], total: 0, pinned: null as BuildRow | null }
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const username = params.username ?? ''
   if (username === SENTINEL_USERNAME) return NO_PROFILE
   const { data: profile } = await fetchProfileByUsername(username)
   if (!profile) return NO_PROFILE
-  const [summary, builds, collections, pinned] = await Promise.all([
+  const [summary, builds, pinned] = await Promise.all([
     fetchProfileSummary(profile.id),
     fetchPublicBuilds({ userId: profile.id, sort: PROFILE_BUILD_SORT, page: 0 }),
-    fetchUserCollections(profile.id, true, null),
     profile.pinned_build_id ? fetchPinnedBuild(profile.pinned_build_id, profile.id) : null,
   ])
-  return { profile, summary, builds: builds.data, total: builds.count ?? 0, collections: collections.data, pinned }
+  // No collections: their tab starts closed and always shows the live list.
+  return { profile, summary, builds: builds.data, total: builds.count ?? 0, pinned }
 }
 
 // In the browser the page loads its own data, as it always has.
@@ -109,7 +109,7 @@ export function UserProfilePage() {
   const isOwnProfile = session?.user.id === profile?.id
 
   const [builds, setBuilds]         = useState<BuildRow[]>(seed?.builds ?? [])
-  const [collections, setCollections] = useState<CollectionRow[]>(seed?.collections ?? [])
+  const [collections, setCollections] = useState<CollectionRow[]>([])
   const [pinned, setPinned] = useState<BuildRow | null>(seed?.pinned ?? null)
   const [pinnedPending, setPinnedPending] = useState(false)
   const [page, setPage]             = useState(0)

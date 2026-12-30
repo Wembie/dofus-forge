@@ -1,4 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 vi.mock('../data.ts', () => ({
   toDataUri: async () => undefined,
@@ -24,12 +26,35 @@ describe('OG image data', () => {
     expect((await run(meta({ gender: 'male' }))).gender).toBe('male')
   })
 
+  it('leaves out emoji the card fonts cannot draw, and uses the class when nothing is left', async () => {
+    expect((await run(meta({ name: '🔥 Ocra aire 🏹' }))).title).toBe('Ocra aire')
+    expect((await run(meta({ name: '🔥🏹' }))).title).toBe('Yopuka')
+    expect((await run(meta({ name: 'x'.repeat(200) }))).title).toHaveLength(60)
+  })
+
+  it.each([
+    ['en', ['AP', 'MP', 'HP'], 'Lvl 200', 'by ana', 'Equipment', 'Characteristics'],
+    ['es', ['PA', 'PM', 'PV'], 'Nv. 200', 'de ana', 'Equipo', 'Características'],
+    ['fr', ['PA', 'PM', 'PV'], 'Niv. 200', 'par ana', 'Équipement', 'Caractéristiques'],
+    ['pt', ['PA', 'PM', 'PV'], 'Nv. 200', 'de ana', 'Equipamento', 'Características'],
+  ])('writes every label of the card in its language (%s)', async (lang, badges, levelLabel, ownerLabel, equipmentTitle, charsTitle) => {
+    const labels = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', `public/locales/${lang}/translation.json`), 'utf8'))
+    const data = await buildOgImageData({} as Fetcher, 'https://x', meta(), [], [], 'Yopuka', labels)
+    expect(data).toMatchObject({ levelLabel, ownerLabel, equipmentTitle, charsTitle, noItemsLabel: labels.export_no_equipment })
+    expect(data.badges.map(b => b.label)).toEqual(badges)
+  })
+
   it('does not crash on a malformed stored snapshot', async () => {
     const broken = meta({ snapshot: { v: 1 } as unknown as BuildSnapshot })
     await expect(run(broken)).resolves.toMatchObject({ title: 'Build' })
   })
 
-  it("shows the stats with the build's Dracorunes applied", async () => {
+  // wrangler bundles the Worker without Vite's define for the game version.
+  it.each(['with', 'without'])("shows the stats with the build's Dracorunes applied (%s the build-time game version)", async define => {
+    if (define === 'without') vi.stubGlobal('__DOFUS_VERSION__', undefined)
+    vi.resetModules()
+    const { buildOgImageData } = await import('../buildImageData.ts')
+    vi.unstubAllGlobals()
     const cape = { ankama_id: 2, name: 'Cape', slot: 'cape', set_id: null, image_url: null, effects: [{ stat: 'Intelligence', min: 190, max: 190 }] }
     const e = Array.from({ length: 17 }, (_, i) => (i === 1 ? 2 : null))
     const snapshot = (dr?: object) => ({ v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e, dr }) as unknown as BuildSnapshot

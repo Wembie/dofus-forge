@@ -19,7 +19,8 @@ const characterViewRenders = vi.hoisted(() => ({ count: 0 }))
 vi.mock('@/features/builds/api.ts', async original => ({ ...await original<typeof import('@/features/builds/api.ts')>(), ...api }))
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
-vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
+const usePageSeo = vi.hoisted(() => vi.fn())
+vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo }))
 vi.mock('@/data/useLoadGameData.ts', () => ({ useLoadGameData: loadGameData }))
 vi.mock('@/features/builds/BuildCharacterView.tsx', () => ({
   BuildCharacterView: () => { characterViewRenders.count += 1; return <p>character view</p> },
@@ -57,6 +58,15 @@ beforeEach(() => {
   useAuthStore.setState({ session: null, loading: false })
 })
 afterEach(cleanup)
+
+describe('search engines', () => {
+  it.each([['public', false], ['unlisted', true], ['private', true]])('may list a build only while it is public (%s)', async (visibility, noindex) => {
+    api.fetchBuildById.mockResolvedValue({ data: { ...build, visibility }, error: null })
+    renderPage()
+    await screen.findByText('Fire Iop')
+    expect(usePageSeo.mock.lastCall?.[2]).toMatchObject({ noindex })
+  })
+})
 
 describe('catalog load', () => {
   it('waits for idle time when the prerendered build carries its own catalog', async () => {

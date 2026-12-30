@@ -6,7 +6,7 @@ import interRegular from './fonts/SourceSans3-Regular.ttf'
 import jetBrainsMonoBold from './fonts/IBMPlexMono-Medium.ttf'
 import type { OgFont } from './ogImage.ts'
 import { buildCardKey, interpolate, pageCardKey, renderBuildCard, renderClassCard, renderSetCard, type OgSources } from './ogRender.ts'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, SUPABASE_TIMEOUT_MS, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
+import { allBuildsPublic, fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, SUPABASE_TIMEOUT_MS, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
 import { profileCardFor, profileCardKey, profileCardVersion, renderProfileSvg, type ProfileCardInput } from './ogProfile.ts'
 import { decodeWebp } from './webpCodec.ts'
 import { getClassNames, getTranslation, type Lang } from './data.ts'
@@ -67,7 +67,7 @@ const FILE_EXTENSION = /\.[a-z0-9]+$/i
 // instead of a copy of the home page, while the fallback body still renders
 // the app for people. Keep it in step with routes.ts: a page added there that
 // is neither prerendered nor listed here answers 404 (tested in __tests__/index.test.ts).
-const CLIENT_ONLY = /^(?:\/(?:en|es|fr|pt))?\/(?:events|community|c\/[^/]+|admin(?:\/(?:ranks|reports|cosmetics))?)$/
+const CLIENT_ONLY = /^(?:\/(?:en|es|fr|pt))?\/(?:community|c\/[^/]+|admin(?:\/(?:ranks|reports|cosmetics))?)$/
 
 async function serveFallback(env: Env, request: Request, status = 200): Promise<Response> {
   const fallback = await env.ASSETS.fetch(new Request(new URL(SPA_FALLBACK, request.url), { method: request.method }))
@@ -131,6 +131,8 @@ async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string
   // document, with the preview tags filled in for public/unlisted builds.
   const fallback = await serveFallback(env, request, build === null ? 404 : 200)
   if (!build) return fallback
+  // Link-only builds stay out of search results.
+  if (!isPublic) fallback.headers.set('X-Robots-Tag', 'noindex')
   try {
     return await rewriteBuildMeta(env, new URL(request.url).origin, lang, id, build, fallback, summary)
   } catch {
@@ -179,18 +181,32 @@ async function serveShortLink(env: Env, request: Request, langSeg: string | unde
   return new Response(null, { status: 302, headers })
 }
 
+const BUILD_LINK = /\/build\/([0-9a-f-]{36})/gi
+
+/**
+ * The profile's page from the last deploy, or undefined when there is none or
+ * it lists a build that is no longer public: the app document then loads the
+ * current list. Asked without the visitor's conditional headers, because a
+ * 304 has no list to check.
+ */
+async function currentProfilePage(env: Env, request: Request): Promise<Response | undefined> {
+  const page = await env.ASSETS.fetch(new Request(request.url, { redirect: 'manual' }))
+  if (page.status === 404) return undefined
+  if (!page.ok) return page
+  const html = await page.text()
+  const listed = [...html.matchAll(BUILD_LINK)].map(m => m[1])
+  const current = await allBuildsPublic(env, listed).catch(() => false)
+  return current ? new Response(html, { status: page.status, headers: page.headers }) : undefined
+}
+
 async function serveProfilePage(env: Env, request: Request, lang: Lang, username: string, isData: boolean): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
   }
+  // The app never asks for this file: the page's clientLoader reads the live profile.
+  if (isData) return NOT_FOUND()
   const profile = await fetchProfileMeta(env, username).catch(() => undefined)
-  if (isData) return profile ? env.ASSETS.fetch(request) : NOT_FOUND()
-  let page: Response | undefined
-  if (profile) {
-    const prerendered = await env.ASSETS.fetch(request)
-    if (prerendered.status !== 404) page = prerendered
-  }
-  page ??= await serveFallback(env, request, profile === null ? 404 : 200)
+  const page = (profile ? await currentProfilePage(env, request) : undefined) ?? await serveFallback(env, request, profile === null ? 404 : 200)
   if (!profile) return page
   // Prerendered or not, the page gets the profile's own preview: its name,
   // bio and share card (the prerender only knows the username).
@@ -388,28 +404,43 @@ function buildCardUrl(origin: string, lang: Lang, id: string, updatedAt: string)
   return `${origin}/og/${lang}/${id}.png?v=${Date.parse(updatedAt) || 0}-${VISUAL_REVISION}`
 }
 
+/** The title and description of a build's page, from its current row. */
+async function buildPageText(env: Env, origin: string, lang: Lang, build: BuildPageMeta, summary: BuildSummary | null): Promise<{ title: string; description: string }> {
+  const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
+  const vars = { class: classNames[build.class_slug]?.[lang] ?? build.class_slug, level: build.level }
+  const title = interpolate(translation.build_detail_seo_title ?? '{{class}} | Dofus Forge', vars)
+  return {
+    title: build.name ? `${build.name} | ${title}` : title,
+    description: summary
+      ? buildPreviewDescription(lang, translation, vars.class, vars.level, summary)
+      : interpolate(translation.build_detail_seo_description ?? '{{class}} build, level {{level}} | Dofus Forge', vars),
+  }
+}
+
 /**
- * A prerendered build page keeps its own tags, except the share card (the
- * prerendered one names the version of the deploy, not the current one) and
- * the description, which gains the card's numbers.
+ * A prerendered build page dates from the last deploy: its title, description
+ * and share card are rewritten from the build as it is now (it may have been
+ * renamed since). The rest of its tags don't change.
  */
 async function withBuildSummary(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, summary: BuildSummary | null, page: Response): Promise<Response> {
   try {
     const imageUrl = buildCardUrl(origin, lang, id, build.updated_at)
+    const { title, description } = await buildPageText(env, origin, lang, build, summary)
     const setImage = { element(el: Element) { el.setAttribute('content', imageUrl) } }
-    const rewriter = new HTMLRewriter()
+    const setTitle = { element(el: Element) { el.setAttribute('content', title) } }
+    const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
+    return new HTMLRewriter()
+      .on('title', { element(el) { el.setInnerContent(title) } })
+      .on('meta[property="og:title"]', setTitle)
+      .on('meta[name="twitter:title"]', setTitle)
+      .on('meta[property="og:image:alt"]', setTitle)
+      .on('meta[name="twitter:image:alt"]', setTitle)
+      .on('meta[name="description"]', setDescription)
+      .on('meta[property="og:description"]', setDescription)
+      .on('meta[name="twitter:description"]', setDescription)
       .on('meta[property="og:image"]', setImage)
       .on('meta[name="twitter:image"]', setImage)
-    if (summary) {
-      const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
-      const description = buildPreviewDescription(lang, translation, classNames[build.class_slug]?.[lang] ?? build.class_slug, build.level, summary)
-      const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
-      rewriter
-        .on('meta[name="description"]', setDescription)
-        .on('meta[property="og:description"]', setDescription)
-        .on('meta[name="twitter:description"]', setDescription)
-    }
-    return rewriter.transform(page)
+      .transform(page)
   } catch {
     return page
   }
@@ -417,32 +448,18 @@ async function withBuildSummary(env: Env, origin: string, lang: Lang, id: string
 
 // `pending` reuses the summary lookup a public build already started.
 async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, assetResponse: Response, pending?: Promise<BuildSummary | null>): Promise<Response> {
-  const [classNames, translation, summary] = await Promise.all([
-    getClassNames(env.ASSETS, origin),
-    getTranslation(env.ASSETS, origin, lang),
-    pending ?? storedSummary(env, id, lang, build),
-  ])
-  const classLabel = classNames[build.class_slug]?.[lang] ?? build.class_slug
-
-  const titleTpl = translation.build_detail_seo_title ?? '{{class}} | Dofus Forge'
-  const descTpl = translation.build_detail_seo_description ?? '{{class}} build, level {{level}} | Dofus Forge'
-  const title = build.name
-    ? `${build.name} | ${interpolate(titleTpl, { class: classLabel, level: build.level })}`
-    : interpolate(titleTpl, { class: classLabel, level: build.level })
-  const description = summary
-    ? buildPreviewDescription(lang, translation, classLabel, build.level, summary)
-    : interpolate(descTpl, { class: classLabel, level: build.level })
+  const { title, description } = await buildPageText(env, origin, lang, build, await (pending ?? storedSummary(env, id, lang, build)))
 
   const langPrefix = lang === 'en' ? '' : `/${lang}`
   const canonicalUrl = `${origin}${langPrefix}/build/${id}`
   const imageUrl = buildCardUrl(origin, lang, id, build.updated_at)
 
-  return rewriteMeta(assetResponse, lang, { title, description, canonicalUrl, imageUrl })
+  return rewriteMeta(assetResponse, lang, { title, description, canonicalUrl, imageUrl, noindex: build.visibility !== 'public' })
 }
 
 /** Fills a page's title, description, canonical URL and link-preview tags. */
-function rewriteMeta(page: Response, lang: Lang, m: { title: string; description: string; canonicalUrl: string; imageUrl: string }): Response {
-  return new HTMLRewriter()
+function rewriteMeta(page: Response, lang: Lang, m: { title: string; description: string; canonicalUrl: string; imageUrl: string; noindex?: boolean }): Response {
+  const rewriter = new HTMLRewriter()
     .on('html', { element(el) { el.setAttribute('lang', lang) } })
     .on('title', { element(el) { el.setInnerContent(m.title) } })
     .on('meta[property="og:locale"]', { element(el) {
@@ -462,7 +479,8 @@ function rewriteMeta(page: Response, lang: Lang, m: { title: string; description
     .on('meta[property="og:image:alt"]', { element(el) { el.setAttribute('content', m.title) } })
     .on('meta[name="twitter:image"]', { element(el) { el.setAttribute('content', m.imageUrl) } })
     .on('meta[name="twitter:image:alt"]', { element(el) { el.setAttribute('content', m.title) } })
-    .transform(page)
+  if (m.noindex) rewriter.on('meta[name="robots"]', { element(el) { el.setAttribute('content', 'noindex, follow') } })
+  return rewriter.transform(page)
 }
 
 const UNAVAILABLE = () => new Response('Temporarily unavailable', { status: 503, headers: { 'Retry-After': '30', 'Cache-Control': 'no-store' } })

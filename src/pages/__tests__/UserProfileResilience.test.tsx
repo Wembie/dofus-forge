@@ -25,7 +25,7 @@ vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
 vi.mock('@/features/builds/BuildEquipmentPreview.tsx', () => ({ BuildEquipmentPreview: () => null }))
 vi.mock('@/data/useLoadGameData.ts', () => ({ useLoadGameData: () => {} }))
 
-const UserProfilePage = (await import('../UserProfilePage.tsx')).default
+const { default: UserProfilePage, loader } = await import('../UserProfilePage.tsx')
 
 const profile = (id: string, username: string, extra: object = {}) => ({
   id, username, display_name: null, avatar_url: null, banner_url: null, bio: null,
@@ -54,11 +54,25 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('prerendered profile', () => {
+  it('leaves collections to the browser, which loads the current ones', async () => {
+    const collection = { id: 'c1', name: 'Koli sets', description: null, is_public: true, user_id: 'owner', build_count: 2, covers: [], created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }
+    api.fetchUserCollections.mockResolvedValue({ data: [collection] })
+    const seed = await loader({ params: { username: 'tinta' } } as never)
+    expect(seed.profile).toMatchObject({ username: 'tinta' })
+    expect(JSON.stringify(seed)).not.toContain('Koli sets')
+
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => seed }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    await waitFor(() => expect(api.fetchUserCollections).toHaveBeenCalled())
+    fireEvent.click(await screen.findByRole('button', { name: /account_all_collections/ }))
+    expect(await screen.findByText('Koli sets')).toBeTruthy()
+  })
+
   it('replaces the builds of the last deploy with the current ones, once', async () => {
     let answer: (v: unknown) => void = () => {}
     api.fetchPublicBuilds.mockReturnValue(new Promise(r => { answer = r }))
     const seed = {
-      profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, collections: [], pinned: null,
+      profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, pinned: null,
     }
     const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => seed }])
     render(<Stub initialEntries={['/u/tinta']} />)
@@ -78,7 +92,7 @@ describe('prerendered profile', () => {
   it('keeps the builds of the last deploy when the refresh fails', async () => {
     api.fetchPublicBuilds.mockResolvedValue({ data: [], count: null, error: 'offline' })
     const seed = {
-      profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, collections: [], pinned: null,
+      profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, pinned: null,
     }
     const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => seed }])
     render(<Stub initialEntries={['/u/tinta']} />)
