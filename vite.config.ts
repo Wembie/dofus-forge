@@ -6,6 +6,7 @@ import { reactRouter } from '@react-router/dev/vite'
 import { resolve } from 'path'
 import { readFileSync, existsSync, createReadStream } from 'fs'
 import type { Plugin } from 'vite'
+import { dataRev } from './scripts/lib/data-rev.ts'
 import { visualizer } from 'rollup-plugin-visualizer'
 
 // `ANALYZE=1 pnpm build` writes dist/stats.html (bundle treemap, gzip sizes).
@@ -55,6 +56,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__:   JSON.stringify(appVersion),
     __DOFUS_VERSION__: JSON.stringify(gameVersion),
+    __DATA_REV__:      JSON.stringify(dataRev('./public/data')),
   },
   plugins: [
     // The React Router plugin owns React (refresh, entries, prerender);

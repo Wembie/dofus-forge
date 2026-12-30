@@ -110,10 +110,6 @@ export type AppSet = {
   bonuses:   Record<number, AppEffect[]>
 }
 
-export async function loadVersion(): Promise<{ gameVersion: string; generatedAt: string }> {
-  return fetchJson('data/version.json')
-}
-
 export async function loadIndex(lang: string, bust: string): Promise<IndexItem[]> {
   return fetchJson<IndexItem[]>(`data/${lang}/index.json`, bust)
 }

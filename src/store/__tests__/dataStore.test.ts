@@ -16,7 +16,6 @@ function gate<T>(key: string): Promise<T> {
 const open = (key: string, value: unknown) => { gate(key); gates.get(key)!.resolve(value) }
 
 vi.mock('@/data/loaders.ts', () => ({
-  loadVersion:    () => gate('version'),
   prefetchLocalized: () => {},
   loadIndex:      (lang: string) => Promise.resolve([{ id: 1, name: `index-${lang}` }]),
   loadEquipment:  (lang: string) => Promise.resolve([{
@@ -55,7 +54,6 @@ describe('dataStore.load', () => {
   it('a language picked during the first load wins', async () => {
     const first  = useDataStore.getState().load('en')
     const second = useDataStore.getState().load('fr')
-    open('version', { gameVersion: 'v1' })
     await Promise.all([first, second])
 
     const s = useDataStore.getState()
@@ -96,14 +94,12 @@ describe('dataStore.loadSpells', () => {
 describe('dataStore Dracorunes', () => {
   it("loads them in the player's language", async () => {
     const load = useDataStore.getState().load('fr')
-    open('version', { gameVersion: '3.8.2.5' })
     await load
     expect(useDataStore.getState().dracorunes.get(31564)?.name).toBe('emerald-fr')
   })
 
   it('falls back to English when that language has no file', async () => {
     const load = useDataStore.getState().load('pt')
-    open('version', { gameVersion: '3.8.2.5' })
     await load
     expect(useDataStore.getState().dracorunes.get(31564)?.name).toBe('emerald-en')
   })

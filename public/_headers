@@ -29,16 +29,16 @@
 /locales/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-# Game data JSON (items/sets/index per locale). Most loads append ?v=<bust>
-# from loadVersion() (src/data/loaders.ts), so the URL itself changes when
-# the data does — but Cloudflare's _headers matching ignores query strings
-# and a plain reload can still hit the bare path, so this stays short-lived
-# and revalidated rather than immutable.
+# Game data JSON (items/sets/index per locale). The app appends ?v=<hash of
+# public/data> (__DATA_REV__, vite.config.ts), so the URL itself changes when
+# the data does. Cloudflare's _headers matching ignores query strings, and an
+# old tab asks for its old hash and gets today's file, so this stays
+# short-lived and revalidated rather than immutable.
 /data/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-# The one file every client re-reads to decide if its cached data is stale:
-# must never be served long-lived or the staleness check itself goes stale.
+# The current game version, for anything that asks for it by its bare path (the
+# app's JS has it compiled in): must never be served long-lived.
 # Every matching rule applies and Cloudflare joins a repeated header with a
 # comma, where browsers keep the first max-age: the /data/* one goes first.
 /data/version.json

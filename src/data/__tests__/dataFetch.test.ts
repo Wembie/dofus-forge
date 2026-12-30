@@ -63,15 +63,22 @@ describe('game data fetches', () => {
     expect(urls.map(u => u.replace(/^.*data\//, ''))).toEqual(['fr/index.json?v=v1', 'es/index.json?v=v0'])
   })
 
-  it('asks for spells with the game version, so an update is not served from cache', async () => {
+  it('asks for every file with the data hash this JS was built with, never the cached version.json', async () => {
     const urls: string[] = []
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      urls.push(url)
-      return url.includes('version.json') ? json({ gameVersion: '3.8.4.9', generatedAt: 'x' }) : json({ classSlug: 'iop', spells: [] })
+      urls.push(url.replace(/^.*data\//, ''))
+      return json(url.includes('/spells/') ? { classSlug: 'iop', spells: [] } : url.includes('dracorunes') ? { items: [] } : [])
     }))
-    const { fetchSpells } = await import('../spellLoaders.ts')
-    await fetchSpells('en', 'iop')
-    expect(urls.some(u => u.endsWith('data/en/spells/iop.json?v=3.8.4.9'))).toBe(true)
+    const { useDataStore } = await import('../../store/dataStore.ts')
+    const { loadClassGear } = await import('../../features/workshop/recommendedBuild.ts')
+    await useDataStore.getState().load('es')
+    await useDataStore.getState().loadSpells('es', 'iop')
+    await loadClassGear()
+    expect(useDataStore.getState().error).toBeNull()
+    for (const file of ['en/index.json', 'es/equipment.json', 'es/sets.json', 'es/dracorunes.json', 'class-names.json', 'es/spells/iop.json', 'class-gear.json']) {
+      expect(urls).toContain(`${file}?v=${__DATA_REV__}`)
+    }
+    expect(urls.filter(u => !u.endsWith(`?v=${__DATA_REV__}`))).toEqual([])
   })
 
   it('reuses a prefetched download for the parse instead of fetching again', async () => {

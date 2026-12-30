@@ -1,16 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const state = { failVersion: true, versionGate: null as Promise<void> | null }
+const state = { fail: true, gate: null as Promise<void> | null }
 
 vi.mock('@/data/loaders.ts', () => ({
   pruneDataCache: () => {},
   prefetchLocalized: () => {},
-  loadVersion: async () => {
-    if (state.versionGate) await state.versionGate
-    if (state.failVersion) throw new Error('Failed to load data/version.json: 503')
-    return { gameVersion: 'v1' }
+  loadIndex: async (lang: string) => {
+    if (state.gate) await state.gate
+    if (state.fail) throw new Error('Failed to load data/en/index.json: 503')
+    return [{ id: 1, name: `index-${lang}` }]
   },
-  loadIndex:      (lang: string) => Promise.resolve([{ id: 1, name: `index-${lang}` }]),
   loadEquipment:  (lang: string) => Promise.resolve([{ ankama_id: 1, name: `item-${lang}`, effects: [] }]),
   loadSets:       (lang: string) => Promise.resolve([{ ankama_id: 2, name: `set-${lang}`, items: [] }]),
   loadClassNames: () => Promise.resolve({}),
@@ -21,8 +20,8 @@ const { useDataStore } = await import('../dataStore.ts')
 const { useBuildStore } = await import('../buildStore.ts')
 
 beforeEach(() => {
-  state.failVersion = true
-  state.versionGate = null
+  state.fail = true
+  state.gate = null
   useDataStore.setState({ lang: 'en', loading: false, error: null, equipment: null, spells: new Map() })
   useBuildStore.getState().reset()
 })
@@ -34,7 +33,7 @@ describe('dataStore.retry', () => {
     await useDataStore.getState().load('fr')
     expect(useDataStore.getState().error).toMatch(/503/)
 
-    state.failVersion = false
+    state.fail = false
     await useDataStore.getState().retry()
 
     const s = useDataStore.getState()
@@ -45,18 +44,18 @@ describe('dataStore.retry', () => {
   })
 
   it('does nothing when there is no error', async () => {
-    state.failVersion = false
+    state.fail = false
     await useDataStore.getState().retry()
     expect(useDataStore.getState().equipment).toBeNull()
   })
 
   it('a language switch during the retry wins over the retried language', async () => {
     await useDataStore.getState().load('fr')
-    state.failVersion = false
+    state.fail = false
     let release!: () => void
-    state.versionGate = new Promise(r => { release = r })
+    state.gate = new Promise(r => { release = r })
     const retried = useDataStore.getState().retry()
-    state.versionGate = null
+    state.gate = null
     await useDataStore.getState().load('es')
     release()
     await retried

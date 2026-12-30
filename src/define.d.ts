@@ -5,3 +5,5 @@
 // need this declaration in scope as well.
 declare const __APP_VERSION__: string
 declare const __DOFUS_VERSION__: string
+/** Hash of public/data (scripts/lib/data-rev.ts): the ?v= of every game data request. */
+declare const __DATA_REV__: string
