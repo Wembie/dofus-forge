@@ -1850,7 +1850,7 @@
   "runes_search": "Buscar uma runa",
   "runes_no_match": "Nenhuma runa corresponde a “{{query}}”.",
   "runes_pick_transcendence": "Escolher runa de transcendência",
-  "runes_transcendence_note": "Cada item aceita uma única runa de transcendência, além das runas normais. Ao escolher uma característica, aplica-se o nível mais alto que este item aceita; escolher outra substitui a atual.",
+  "runes_transcendence_note": "Cada item aceita uma única runa de transcendência, que não pode dividir o item com runas normais. Ao escolher uma característica, aplica-se o nível mais alto que este item aceita; escolher outra substitui a atual.",
   "runes_piece": "Runas da peça",
   "runes_carries": "tem +{{value}}",
   "runes_amount": "Quantidade",

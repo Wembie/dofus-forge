@@ -1850,7 +1850,7 @@
   "runes_search": "Rechercher une rune",
   "runes_no_match": "Aucune rune ne correspond à « {{query}} ».",
   "runes_pick_transcendence": "Choisir une rune de transcendance",
-  "runes_transcendence_note": "Chaque objet accepte une seule rune de transcendance, en plus de ses runes normales. Choisir une caractéristique applique le rang le plus élevé que l’objet accepte ; en choisir une autre remplace l’actuelle.",
+  "runes_transcendence_note": "Chaque objet accepte une seule rune de transcendance, qui ne peut pas cohabiter avec des runes normales. Choisir une caractéristique applique le rang le plus élevé que l’objet accepte ; en choisir une autre remplace l’actuelle.",
   "runes_piece": "Runes de la pièce",
   "runes_carries": "porte +{{value}}",
   "runes_amount": "Quantité",

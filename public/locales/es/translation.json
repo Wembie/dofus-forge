@@ -1850,7 +1850,7 @@
   "runes_search": "Buscar una runa",
   "runes_no_match": "Ninguna runa coincide con «{{query}}».",
   "runes_pick_transcendence": "Elegir runa de trascendencia",
-  "runes_transcendence_note": "Cada objeto admite una sola runa de trascendencia, además de sus runas normales. Al elegir una característica se aplica el rango más alto que admite este objeto; elegir otra reemplaza la actual.",
+  "runes_transcendence_note": "Cada objeto admite una sola runa de trascendencia, y no puede compartir el objeto con runas normales. Al elegir una característica se aplica el rango más alto que admite este objeto; elegir otra reemplaza la actual.",
   "runes_piece": "Runas de la pieza",
   "runes_carries": "lleva +{{value}}",
   "runes_amount": "Cantidad",

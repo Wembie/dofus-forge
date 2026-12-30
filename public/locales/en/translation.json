@@ -1850,7 +1850,7 @@
   "runes_search": "Search for a rune",
   "runes_no_match": "No rune matches “{{query}}”.",
   "runes_pick_transcendence": "Choose a transcendence rune",
-  "runes_transcendence_note": "Each item takes a single transcendence rune, on top of its normal runes. Choosing a characteristic applies the highest rank this item takes; choosing another replaces the current one.",
+  "runes_transcendence_note": "Each item takes a single transcendence rune, and it cannot share the item with normal runes. Choosing a characteristic applies the highest rank this item takes; choosing another replaces the current one.",
   "runes_piece": "Runes on the piece",
   "runes_carries": "has +{{value}}",
   "runes_amount": "Amount",
