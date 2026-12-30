@@ -115,8 +115,10 @@ export class CharacterRenderer {
   private buffer!: WebGLBuffer
   private indexBuffer!: WebGLBuffer
   /** The browser took the graphics away (a phone tab in the background, a driver
-   * reset): nothing draws until it gives them back. */
-  lost = false
+   * reset): nothing draws until it gives them back. The event comes a moment
+   * after the loss itself. */
+  get lost() { return this.dropped || this.gl.isContextLost() }
+  private dropped = false
   private textures = new Map<Skin, WebGLTexture>()
   private verts = new Float32Array(STRIDE * 4096)
   private idx = new Uint16Array(8192)
@@ -143,13 +145,13 @@ export class CharacterRenderer {
   private onLost = (e: Event) => {
     // Without this the browser never restores the context.
     e.preventDefault()
-    this.lost = true
+    this.dropped = true
   }
 
   private onRestored = () => {
     this.textures.clear()
     this.setup()
-    this.lost = false
+    this.dropped = false
   }
 
   private setup() {

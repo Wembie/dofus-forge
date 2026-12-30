@@ -5,13 +5,14 @@ import { CharacterRenderer, type Entity, type Layer } from '../character/rendere
 /** A WebGL context that only counts what is asked of it. */
 function fakeCanvas() {
   const calls: Record<string, number> = {}
+  const state = { lost: false }
   const gl = new Proxy({}, {
-    get: (_, name: string) => /^[A-Z_0-9]+$/.test(name) ? 1 : () => { calls[name] = (calls[name] ?? 0) + 1; return {} },
+    get: (_, name: string) => name === 'isContextLost' ? () => state.lost : /^[A-Z_0-9]+$/.test(name) ? 1 : () => { calls[name] = (calls[name] ?? 0) + 1; return {} },
   })
   const canvas = document.createElement('canvas')
   vi.spyOn(canvas, 'getContext').mockReturnValue(gl as never)
   Object.defineProperties(canvas, { clientWidth: { value: 100 }, clientHeight: { value: 100 } })
-  return { canvas, calls }
+  return { canvas, calls, state }
 }
 
 const skin = {
@@ -40,6 +41,14 @@ describe('CharacterRenderer when the browser drops the graphics context', () => 
     expect(renderer.lost).toBe(false)
     draw()
     expect(calls).toMatchObject({ createProgram: 2, createTexture: 2, drawElements: 3 })
+  })
+
+  it('knows the graphics are gone before the browser announces it', () => {
+    const { canvas, state } = fakeCanvas()
+    const renderer = new CharacterRenderer(canvas)
+    expect(renderer.lost).toBe(false)
+    state.lost = true
+    expect(renderer.lost).toBe(true)
   })
 
   it('stops listening once disposed', () => {
