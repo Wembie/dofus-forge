@@ -70,18 +70,48 @@ export function conditionKey(c: AppSpellCondition | undefined): string {
 export const sameCondition = (a: AppSpellCondition | undefined, b: AppSpellCondition | undefined): boolean =>
   conditionKey(a) === conditionKey(b)
 
+const DAMAGE_KINDS = new Set<AppSpellEffectKind>(['damage', 'steal', 'poison'])
+
 // Keep first occurrence of each (condition+element+kind+min+max) group.
 // Removes duplicates that arise from multi-hit AoE (same value applied to N cells)
 // and from charge mechanics where the same hit repeats (e.g. Tyrannical Arrow).
 export function dedupEffects(effects: AppSpellEffect[]): AppSpellEffect[] {
+  return dedupPairs(effects.map(e => ({ e, crit: undefined }))).map(p => p.e)
+}
+
+const effectKey = (e: AppSpellEffect) =>
+  `${conditionKey(e.condition)}|${e.delayed ?? 0}|${e.element}|${e.best ?? ''}|${e.kind}|${e.min}|${e.max}|${e.hits ?? 1}`
+
+/** A line with its critical twin; undefined when the critical has none for it. */
+export type EffectPair = { e: AppSpellEffect; crit: AppSpellEffect | undefined }
+
+function dedupPairs(pairs: EffectPair[]): EffectPair[] {
   const seen = new Set<string>()
-  return effects.filter(e => {
+  return pairs.filter(({ e, crit }) => {
     if (e.kind === 'spell_buff') return true
-    const key = `${conditionKey(e.condition)}|${e.delayed ?? 0}|${e.element}|${e.kind}|${e.min}|${e.max}`
+    const key = effectKey(e) + (crit ? `/${effectKey(crit)}` : '')
     if (seen.has(key)) return false
     seen.add(key)
     return true
   })
+}
+
+/**
+ * A level's lines without repeats, each with its critical twin: the line of the same
+ * condition, element, kind and moment, in the order the game lists them. A line the
+ * critical lists a different number of times gets none, as which is which is unknown.
+ */
+export function effectPairs(effects: AppSpellEffect[], critEffects: AppSpellEffect[] = []): EffectPair[] {
+  const slot = (e: AppSpellEffect) =>
+    `${conditionKey(e.condition)}|${e.element}|${e.best ?? ''}|${e.kind}|${e.delayed ?? 0}|${Boolean(e.display)}|${e.hits ?? 1}`
+  const inSlot = (list: AppSpellEffect[], key: string) => list.filter(e => DAMAGE_KINDS.has(e.kind) && slot(e) === key)
+  return dedupPairs(effects.map(e => {
+    if (!DAMAGE_KINDS.has(e.kind)) return { e, crit: undefined }
+    const key = slot(e)
+    const lines = inSlot(effects, key)
+    const twins = inSlot(critEffects, key)
+    return { e, crit: lines.length === twins.length ? twins[lines.indexOf(e)] : undefined }
+  }))
 }
 
 /**

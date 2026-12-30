@@ -2,7 +2,7 @@ import type { AppSpell, AppSpellEffect, AppSpellLevel } from '@/data/spellLoader
 import type { StatBlock } from '@/engine/types.ts'
 import { calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  collapseTieredOutcomes, dedupEffects, hasDescargaPattern, hasTieredOutcomes, learntLevel, rangeKind, spellMods,
+  collapseTieredOutcomes, effectPairs, hasDescargaPattern, hasTieredOutcomes, learntLevel, rangeKind, spellMods, type EffectPair,
 } from '@/features/spells/spellCalc.ts'
 import type { DamageHit, ForgeDamage } from './types.ts'
 
@@ -54,8 +54,6 @@ export type DamageSpell = {
   extras: DamageExtra[]
 }
 
-type Pair = { e: AppSpellEffect; crit: AppSpellEffect | undefined }
-
 const isHit = (e: AppSpellEffect) => e.kind === 'damage' || e.kind === 'steal'
 const counted = (e: AppSpellEffect) => isHit(e) || e.kind === 'poison'
 const top = (e: AppSpellEffect) => (e.max > 0 ? e.max : e.min)
@@ -76,7 +74,7 @@ function chargeBonuses(lvl: AppSpellLevel, spellId: number): number[] {
 }
 
 // Random outcomes share the hit by their odds; the others count whole.
-function shares(hits: Pair[]): number[] {
+function shares(hits: EffectPair[]): number[] {
   const odds = hits.reduce((t, p) => t + (p.e.chance ?? 0), 0)
   return hits.map(p => (p.e.chance && odds > 0 ? p.e.chance / odds : 1))
 }
@@ -86,11 +84,8 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
   if (spell.element === 'mixed') return null
   const lvl = learntLevel(spell, level)
   if (!lvl) return null
-  const effects = dedupEffects(lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id)))
-  // A critical line answers the normal line at the same place among the hits (as on the sheet).
-  const crits = dedupEffects(lvl.critEffects ?? []).filter(counted)
-  let n = 0
-  const pairs: Pair[] = effects.flatMap(e => (counted(e) ? [{ e, crit: crits[n++] as AppSpellEffect | undefined }] : []))
+  // Each line with its critical twin, as on the sheet.
+  const pairs = effectPairs(lvl.effects, lvl.critEffects).filter(p => counted(p.e))
   const open = pairs.filter(p => !p.e.condition)
   const hits = open.filter(p => isHit(p.e))
   const real = hits.filter(p => !p.e.delayed && !p.e.display)

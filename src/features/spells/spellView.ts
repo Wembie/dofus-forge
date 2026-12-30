@@ -4,8 +4,8 @@ import type { StatBlock } from '@/engine/types.ts'
 import type { WeaponTransform } from '@/store/buildStore.ts'
 import { calcEffects, NO_MODS, type CalcedEffect, type DamageMods } from './spellDamage.ts'
 import {
-  dedupEffects, spellMods, weaponMods, hasDescargaPattern, hasTieredOutcomes,
-  conditionKey, sameCondition, WEAPON_ATTACK_STAT,
+  effectPairs, spellMods, weaponMods, hasDescargaPattern, hasTieredOutcomes,
+  conditionKey, sameCondition, WEAPON_ATTACK_STAT, type EffectPair,
 } from './spellCalc.ts'
 import { applyItemSpellModifiers, getItemSpellModifiers } from './itemSpellModifiers.ts'
 import { weaponAttackEffects, weaponDamageRows } from './weaponRows.ts'
@@ -71,7 +71,7 @@ export type SpellView = {
   calculated: boolean
   ap: number
   range: { melee: true } | { melee: false; min: number; max: number }
-  /** Base critical plus the build's, only for spells that can crit. */
+  /** Base critical plus the build's, capped at 100, only for spells that can crit. */
   crit: number
   maxPerTurn: number
   groups: SpellGroup[]
@@ -152,8 +152,6 @@ export function spellBuffIcon(text: string): string | null {
   return null
 }
 
-const asCalced = (effects: AppSpellEffect[]): CalcedEffect[] => effects.map(e => ({ ...e, calcMin: e.min, calcMax: e.max }))
-
 function hitOf(effect: CalcedEffect, crit: CalcedEffect | undefined): SpellHit {
   return {
     effect,
@@ -187,38 +185,21 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
       .sort((a, b) => (a.stack ?? 0) - (b.stack ?? 0))
     : []
 
-  let displayEffects: CalcedEffect[] = []
-  if (lvl) {
-    const raw = selfChargeBuffs.length > 0
-      ? lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id))
-      : lvl.effects
-    const effects = dedupEffects(raw)
-    displayEffects = stats && effects.length > 0 ? calcEffects(effects, stats, mods) : asCalced(effects)
-  }
+  const calc = (e: AppSpellEffect, critDamage = 0): CalcedEffect =>
+    stats ? calcEffects([e], stats, mods, critDamage)[0] : { ...e, calcMin: e.min, calcMax: e.max }
+  // Every line with its critical twin; a self-charge shows as its own rows, not as a line.
+  const pairs = lvl ? effectPairs(lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id)), lvl.critEffects) : []
+  const calcPair = ({ e, crit }: EffectPair) => ({ effect: calc(e), crit: crit && calc(crit, stats?.critDamage) })
+  const display = pairs.map(calcPair)
+  const displayEffects = display.map(d => d.effect)
 
-  let critDisplayEffects: CalcedEffect[] = []
-  if (lvl?.critEffects && lvl.critEffects.length > 0) {
-    const effects = dedupEffects(lvl.critEffects)
-    critDisplayEffects = stats ? calcEffects(effects, stats, mods, stats.critDamage) : asCalced(effects)
-  }
-
-  // Charge damage sets: one entry per charge level with pre-computed calced+crit effects
-  const chargeSets: { label: number; calced: CalcedEffect[]; calcedCrit: CalcedEffect[] }[] = []
+  // One entry per charge level, its bonus added to every line of the base hit.
+  const chargeSets: { label: number; hits: SpellHit[] }[] = []
   if (lvl && selfChargeBuffs.length > 0) {
-    const applyBonus = (effects: AppSpellEffect[], bonus: number): AppSpellEffect[] =>
-      effects.map(e => {
-        if (e.kind !== 'damage' && e.kind !== 'steal' && e.kind !== 'poison') return e
-        return { ...e, min: e.min + bonus, max: (e.max > 0 ? e.max : e.min) + bonus }
-      })
     const calcSet = (bonus: number) => {
-      const baseFx     = lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id))
-      const chargedFx  = applyBonus(baseFx, bonus)
-      const chargedCFx = applyBonus(lvl.critEffects ?? [], bonus)
-      const calced     = stats ? calcEffects(chargedFx, stats, mods) : asCalced(chargedFx)
-      // Same crit flat bonus (stats.critDamage) as the base (uncharged) crit row —
-      // missing this made every charge level's crit LOWER than the base crit hit.
-      const calcedCrit = stats ? calcEffects(chargedCFx, stats, mods, stats.critDamage) : asCalced(chargedCFx)
-      return { calced, calcedCrit }
+      const add = (e: AppSpellEffect): AppSpellEffect => ({ ...e, min: e.min + bonus, max: (e.max > 0 ? e.max : e.min) + bonus })
+      const charged = pairs.filter(p => isDmgOrSteal(p.e)).map(p => calcPair({ e: add(p.e), crit: p.crit && add(p.crit) }))
+      return { hits: charged.map(h => hitOf(h.effect, h.crit)) }
     }
     if (selfChargeBuffs.some(b => (b.stack ?? 0) >= 1)) {
       // Explicit stack levels (e.g., Punitive Arrow: stack=1, stack=2)
@@ -245,17 +226,6 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
   for (const e of displayEffects) if (e.condition) byKey.set(conditionKey(e.condition), e.condition)
   const conditions = [...byKey.values()]
 
-  // Crit effects in same order as normal: map display-index → crit effect by damage-slot index
-  const critDmgEffects = critDisplayEffects.filter(isDmgOrSteal)
-  const critByDisplayIdx = new Map<number, CalcedEffect>()
-  let dmgIdx = 0
-  displayEffects.forEach((e, i) => {
-    if (isDmgOrSteal(e)) {
-      if (dmgIdx < critDmgEffects.length) critByDisplayIdx.set(i, critDmgEffects[dmgIdx])
-      dmgIdx++
-    }
-  })
-
   // Push collision damage: floor(level/6 + pushbackDamage×0.25) per cell
   // floor(200/6)=33 at lv200; observed in-game: 99 for 3 cells = 33/cell ✓
   const pushDmgPerCell = stats
@@ -267,8 +237,8 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
   function group(condition: AppSpellCondition | undefined): SpellGroup {
     const inThisGroup = (e: { condition?: AppSpellCondition }) => sameCondition(e.condition, condition)
     const groupDmgEffects = displayEffects.filter(e => isDmgOrSteal(e) && inThisGroup(e))
-    const critGroup = displayEffects.flatMap((e, i) => (!inThisGroup(e) || !isDmgOrSteal(e) ? [] : [critByDisplayIdx.get(i)]))
-    const showCritColumn = critGroup.some(c => c != null) && critDmgEffects.length > 0
+    const critGroup = displayEffects.flatMap((e, i) => (!inThisGroup(e) || !isDmgOrSteal(e) ? [] : [display[i].crit]))
+    const showCritColumn = critGroup.some(c => c != null)
     const isBaseGroup = condition === undefined
     // Descarga detection must come before Σ totals so we can exclude the steal (charge) phase
     const groupEffectsInOrder = displayEffects.filter(e => inThisGroup(e) && isDmgOrSteal(e))
@@ -340,7 +310,7 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
         poisonLabelShown = true
         entries.push({ kind: 'section', section: 'poison', turns: e.turns ?? 1 })
       }
-      entries.push({ kind: 'hit', index, ...hitOf(e, critByDisplayIdx.get(index)) })
+      entries.push({ kind: 'hit', index, ...hitOf(e, display[index].crit) })
     })
 
     return {
@@ -348,12 +318,7 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
       hasDamage: groupDmgEffects.length > 0,
       showCritColumn,
       entries,
-      charges: isBaseGroup
-        ? chargeSets.map(({ label, calced, calcedCrit }) => {
-          const crits = calcedCrit.filter(isDmgOrSteal)
-          return { label, hits: calced.filter(isDmgOrSteal).map((e, i) => hitOf(e, crits[i])) }
-        })
-        : [],
+      charges: isBaseGroup ? chargeSets : [],
       total: showTotal ? { normal, crit, heal: hasStealGroup ? heal : null } : null,
       pushTotal: showPushTotal
         ? { normal: [normal[0] + pushTotalDmg, normal[1] + pushTotalDmg], crit: [crit[0] + pushTotalDmg, crit[1] + pushTotalDmg] }
@@ -372,7 +337,7 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
     calculated: Boolean(stats),
     ap: lvl?.ap ?? 0,
     range: !lvl || lvl.maxRange === 0 ? { melee: true } : { melee: false, min: lvl.minRange, max: effectiveMaxRange },
-    crit: lvl && lvl.critChance > 0 ? lvl.critChance + (stats?.critChance ?? 0) : 0,
+    crit: lvl && lvl.critChance > 0 ? Math.min(100, lvl.critChance + (stats?.critChance ?? 0)) : 0,
     maxPerTurn: lvl?.maxPerTurn ?? 0,
     groups: displayEffects.length > 0 ? [group(undefined), ...conditions.map(group)] : [],
     support: displayEffects.length === 0,

@@ -31,7 +31,7 @@ describe('damage mode: the sure hit of a spell', () => {
   it('keeps the instant hits, each with its critical twin, and sets aside poison and conditional branches', () => {
     const s = damageSpell(spell(1, 'fire', {
       effects: [hit('fire', 14, 17), hit('fire', 14, 17), hit('fire', 20, 22, { kind: 'poison', turns: 2 }), hit('fire', 40, 44, { condition: { kind: 'shield' } })],
-      critEffects: [hit('fire', 18, 21), hit('fire', 18, 21), hit('fire', 25, 27, { kind: 'poison' }), hit('fire', 50, 54)],
+      critEffects: [hit('fire', 18, 21), hit('fire', 18, 21), hit('fire', 25, 27, { kind: 'poison', turns: 2 }), hit('fire', 50, 54, { condition: { kind: 'shield' } })],
     }), 200)!
     expect(s.normal).toEqual([{ element: 'fire', min: 14, max: 17, share: 1 }])
     expect(s.crit).toEqual([{ element: 'fire', min: 18, max: 21, share: 1 }])

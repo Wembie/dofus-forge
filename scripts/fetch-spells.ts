@@ -236,7 +236,8 @@ const SKIP_BUFF_IDS = new Set([
   3793,                        // internal counter
 ])
 
-type RawEffect = { effect: AppSpellEffect; mask: string }
+/** `twin`: the roll of the same line on a critical hit (or on a normal one, for a critical). */
+type RawEffect = { effect: AppSpellEffect; mask: string; twin: string }
 
 // Raw effect m_flags bit set on lines the client only displays (forClientOnly).
 const CLIENT_ONLY_FLAG = 16
@@ -257,13 +258,14 @@ function landing(e: Record<string, unknown>): Pick<AppSpellEffect, 'delayed' | '
 }
 
 // Deduplicate effects that are mutually exclusive alternatives (each fires on one of
-// several state conditions *e<id>/*E<id>). Keeps first representative per (element,min,max,kind).
+// several state conditions *e<id>/*E<id>). Keeps first representative per (element,min,max,kind)
+// and twin, so the normal and critical lists drop the same lines and stay side by side.
 function deduplicateConditional(items: RawEffect[]): AppSpellEffect[] {
   const keepIdx = new Set<number>(items.map((_, i) => i))
   const groups = new Map<string, number[]>()
   for (let i = 0; i < items.length; i++) {
     const e = items[i].effect
-    const key = `${e.element}|${e.best ?? ''}|${e.min}|${e.max}|${e.kind}|${e.hits ?? 1}`
+    const key = `${e.element}|${e.best ?? ''}|${e.min}|${e.max}|${e.kind}|${e.hits ?? 1}|${items[i].twin}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key)!.push(i)
   }
@@ -299,11 +301,20 @@ function mergeRepeatedHits(rawEffects: Record<string, unknown>[]): { raw: Record
   return [...merged.values()]
 }
 
-function extractDamageEffects(rawEffects: Record<string, unknown>[]): AppSpellEffect[] {
+function extractDamageEffects(rawEffects: Record<string, unknown>[], twinEffects: Record<string, unknown>[]): AppSpellEffect[] {
   const items: RawEffect[] = []
   const lines = mergeRepeatedHits(rawEffects)
+  const twins = mergeRepeatedHits(twinEffects)
+  const place = ({ raw: e }: { raw: Record<string, unknown> }) =>
+    JSON.stringify([e.actionId, e.targetMask, e.triggers, e.effectTriggerDuration, e.delay, e.zoneDescr, Number(e.m_flags ?? 0) & CLIENT_ONLY_FLAG])
+  const twinOf = (line: (typeof lines)[number]): string => {
+    const key = place(line)
+    const twin = twins.filter(l => place(l) === key)[lines.filter(l => place(l) === key).indexOf(line)]?.raw
+    return twin ? `${twin.diceNum}-${twin.diceSide}` : ''
+  }
 
-  for (const { raw: e, hits } of lines) {
+  for (const line of lines) {
+    const { raw: e, hits } = line
     const el   = Number(e.effectElement)
     const eid  = Number(e.actionId)
     const mask = String(e.targetMask ?? '')
@@ -321,11 +332,13 @@ function extractDamageEffects(rawEffects: Record<string, unknown>[]): AppSpellEf
           ...(hits > 1 ? { hits } : {}),
         },
         mask,
+        twin: twinOf(line),
       })
     }
   }
 
-  for (const { raw: e, hits } of lines) {
+  for (const line of lines) {
+    const { raw: e, hits } = line
     const omni = OMNI_DMG_IDS.get(Number(e.actionId))
     const min  = Number(e.diceNum)
     if (!omni || min <= 0) continue
@@ -338,6 +351,7 @@ function extractDamageEffects(rawEffects: Record<string, unknown>[]): AppSpellEf
         ...(hits > 1 ? { hits } : {}),
       },
       mask: String(e.targetMask ?? ''),
+      twin: twinOf(line),
     })
   }
 
@@ -431,10 +445,10 @@ export function buildLevels(raw: Record<string, unknown>, textStackLimit?: numbe
   const rawEffects    = ((raw.effects        as Record<string, unknown>)?.Array ?? []) as Record<string, unknown>[]
   const rawCritEffs   = ((raw.criticalEffect as Record<string, unknown>)?.Array ?? []) as Record<string, unknown>[]
 
-  const effects     = extractDamageEffects(rawEffects)
+  const effects     = extractDamageEffects(rawEffects, rawCritEffs)
   // criticalEffect contains the COMPLETE crit-hit damage set (not additive bonus).
   // If empty, no crit display. extractDamageEffects filters to damage-only effects.
-  const critEffects = extractDamageEffects(rawCritEffs)
+  const critEffects = extractDamageEffects(rawCritEffs, rawEffects)
 
   // Push effects (actionId=5, normal effects only)
   for (const e of rawEffects) {

@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import type { AppItem } from '@/data/loaders.ts'
 import type { ClassSpells } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { spellBuffIcon, spellView, weaponView } from '../spellView.ts'
+import { spellBuffIcon, spellView, weaponView, type SpellGroup } from '../spellView.ts'
 
 function stats(over: Partial<StatBlock> = {}): StatBlock {
   return {
@@ -55,7 +55,35 @@ describe('weaponView', () => {
 })
 
 describe('spellView', () => {
-  const cra = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/en/spells/cra.json'), 'utf8')) as ClassSpells
+  const spellsOf = (id: string) => (JSON.parse(readFileSync(resolve(process.cwd(), `public/data/en/spells/${id}.json`), 'utf8')) as ClassSpells).spells
+  const cra = { spells: spellsOf('cra') }
+  const viewOf = (classId: string, id: number, over: Partial<StatBlock> = {}) => {
+    const spell = spellsOf(classId).find(s => s.id === id)!
+    return spellView({ spell, grade: spell.levels.at(-1)!.grade, stats: stats(over), itemEffects: [], characterLevel: 200 })
+  }
+  const hitsOf = (group: SpellGroup) => group.entries.flatMap(e => (e.kind === 'hit' ? [e] : []))
+
+  it("answers each line with its own critical, state by state (Cerberus)", () => {
+    const { groups } = viewOf('ouginak', 13758)
+    expect(groups.map(g => [g.condition?.kind === 'state' ? g.condition.label : null, ...hitsOf(g).map(h => [h.effect.min, h.crit?.min])])).toEqual([
+      [null, [15, 19]], ['Rage', [21, 26]], ['Raage', [15, 19]], ['Animal Form', [13, 15]],
+    ])
+  })
+
+  it('never pairs a line with a critical of another element or a lower one (Rekop)', () => {
+    const hits = viewOf('ecaflip', 12853).groups.flatMap(hitsOf)
+    expect(hits.length).toBeGreaterThan(20)
+    for (const { effect, crit } of hits) {
+      expect(crit!.element).toBe(effect.element)
+      expect(crit!.hits).toBe(effect.hits)
+    }
+    // Two hands deal 8 of each element, with a critical of 12 for one and 10 for the other.
+    expect(hits.filter(h => h.effect.element === 'air' && h.effect.min === 8 && !h.effect.display).map(h => h.crit!.min)).toEqual([12, 10])
+  })
+
+  it('caps the critical chance at 100 (Misfortune)', () => {
+    expect(viewOf('ecaflip', 12880, { critChance: 95 }).crit).toBe(100)
+  })
 
   it('never adds poison ticks or delayed hits into a spell total', () => {
     for (const spell of cra.spells) {
