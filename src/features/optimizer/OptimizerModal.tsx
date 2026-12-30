@@ -2552,15 +2552,15 @@ function RecentForges({ forge }: { forge: ForgeState }) {
   return (
     <section className={"fg-recent" + (open ? " is-open" : "")} aria-labelledby={headingId}>
       <h4 id={headingId} className="fg-subtitle">
-        <button type="button" className="fg-recent-toggle" aria-expanded={open} aria-controls={listId} onClick={toggle}>
+        <button type="button" className="fg-recent-toggle" aria-expanded={open} aria-controls={open ? listId : undefined} onClick={toggle}>
           <History size={14} aria-hidden="true" /> {t("fg_recent_title")}
           {list.length > 0 && <span className="fg-recent-count">{list.length}</span>}
           <ChevronDown size={14} className={open ? "is-open" : ""} aria-hidden="true" />
         </button>
         {open && <small>{t("fg_recent_hint")}</small>}
       </h4>
-      {latest && (
-        <ul className="fg-recent-list" id={listId} hidden={!open}>
+      {open && latest && (
+        <ul className="fg-recent-list" id={listId}>
           <RecentForgeItem forge={forge} entry={latest} featured now={now} className={className} onRemove={remove} />
           {older.map((entry) => (
             <RecentForgeItem key={entry.id} forge={forge} entry={entry} featured={false} now={now} className={className} onRemove={remove} />
