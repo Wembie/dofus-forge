@@ -1,4 +1,4 @@
-import { readLocal } from '@/lib/storage.ts'
+import { readLocal, writeLocal } from '@/lib/storage.ts'
 
 const LS_KEY      = 'dofus-forge-sound'
 const SOUND_EVENT = 'forge-sound-change'
@@ -10,7 +10,7 @@ export function isSoundEnabled(): boolean {
 }
 
 export function setSoundEnabled(on: boolean) {
-  localStorage.setItem(LS_KEY, on ? 'on' : 'off')
+  writeLocal(LS_KEY, on ? 'on' : 'off')
   window.dispatchEvent(new Event(SOUND_EVENT))
 }
 
