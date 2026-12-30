@@ -21,6 +21,9 @@ export type WeaponTransform = {
   ratio:   85 | 68 | 50
 }
 
+/** What a piece of the build carries besides its item: magesmithy, signature, weapon element and Dracorune. */
+export type PieceSetup = { runes?: RuneMap; name?: string; transform?: WeaponTransform | null; dracorune?: Dracorune }
+
 export { ALL_SLOTS, type SlotId }
 
 const ZERO_ALLOC: AllocatedCharacteristics = {
@@ -98,6 +101,10 @@ export interface BuildState {
     passives?: PassiveState
     /** The legendary bonus the search picked for the companion. */
     petBonus?: LegendaryPick
+    /** A reopened forge: the level it was forged at, and what its kept pieces
+     * carried, for the kept slots that wear another piece now. */
+    level?: number
+    kept?:  Partial<Record<SlotId, PieceSetup>>
   }, lockedSlots: ReadonlySet<SlotId>) => void
   unequipItem:   (slot: SlotId) => void
   swapSlots:     (slotA: SlotId, slotB: SlotId) => void
@@ -364,6 +371,15 @@ export const useBuildStore = create<BuildState>((set) => {
       const applied: DracoruneMap = {}
       for (const slot of ALL_SLOTS) {
         const locked = lockedSlots.has(slot)
+        const worn = result.equipped[slot]
+        if (locked && worn !== s.equipped[slot]) {
+          const setup = result.kept?.[slot]
+          runes[slot]            = setup?.runes ?? {}
+          forjamagoNames[slot]   = setup?.name ?? ''
+          weaponTransforms[slot] = setup?.transform ?? null
+          if (setup?.dracorune && worn != null) applied[slot] = { itemId: worn, rune: setup.dracorune }
+          continue
+        }
         const conversion = locked ? previousDracorunes[slot] : result.dracorunes?.[slot]
         if (conversion) applied[slot] = conversion
         if (locked) continue
@@ -378,6 +394,7 @@ export const useBuildStore = create<BuildState>((set) => {
       return update({
         equipped: result.equipped, allocated: result.allocated, scrolled: result.scrolled,
         runes, forjamagoNames, weaponTransforms, legendaryBonus,
+        ...(result.level != null ? { level: Math.max(1, Math.min(200, result.level)) } : {}),
         ...(result.passives ? { passives: sanitizePassiveState({ ...s.passives, ...result.passives }) } : {}),
       }, s, dracoforgeGateOpen() ? matchingDracorunes(applied, equipped, s._equipment) : undefined)
     }),

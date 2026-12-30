@@ -3980,6 +3980,7 @@
   "fg_recent_more_other": "Voir {{count}} de plus",
   "fg_recent_less": "Voir moins",
   "fg_recent_reopened": "Vous consultez les candidates de la forge du {{date}}. La Forgeuse a rétabli sa commande.",
+  "fg_recent_sets_level": "Elle a été forgée pour le niveau {{level}} : charger une candidate met votre personnage à ce niveau.",
   "fg_cand_applied": "chargée",
   "fg_swaps_title_one": "Change {{count}} pièce",
   "fg_swaps_title_other": "Change {{count}} pièces",

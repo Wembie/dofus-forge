@@ -143,6 +143,29 @@ describe('The Forger keeps its recent forges', () => {
     expect(readRecentForges()[0].ap).toBe(2)
   })
 
+  it('loads the level and the kept pieces the forge was made with', () => {
+    const kept = { hat: { runes: { Vitality: 40 }, name: 'Smith' }, belt: { runes: { AP: 1 } } }
+    vi.stubGlobal('Worker', FakeWorker)
+    useDataStore.setState({ equipment: ITEMS, sets: [] })
+    // Since that forge the hat changed and the belt got other runes.
+    useBuildStore.setState({ selectedClass: 'iop', level: 120, equipped: { hat: 2, belt: 6 }, runes: { hat: { AP: 1 }, belt: { MP: 1 } }, forjamagoNames: { hat: 'Other' } })
+    writeRecentForges([snapshotForge({ results: [MASTER], config: { ...order(), lockedSlots: new Set<SlotId>(['hat', 'belt']) }, selectedClass: 'iop', level: 200, counted: [], kept })])
+    flushRecentForges()
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(screen.getByRole('status').textContent).toContain('fg_recent_sets_level')
+    fireEvent.mouseEnter(document.querySelector('.fg-result .fg-piece')!)
+    expect([...document.body.querySelectorAll('.item-card .is-runes li')].map(li => li.textContent)).toEqual(['+40stat_vitality'])
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
+    const build = useBuildStore.getState()
+    expect(build.level).toBe(200)
+    expect(build.equipped).toMatchObject(MASTER.equipped)
+    expect(build.runes.hat).toEqual({ Vitality: 40 })
+    expect(build.forjamagoNames.hat).toBe('Smith')
+    // Still the same belt: the planner's magesmithy stays.
+    expect(build.runes.belt).toEqual({ MP: 1 })
+  })
+
   it('keeps candidates that differ only by a Dracorune, and marks the one that was loaded', () => {
     const converted = (to: 'air' | 'fire', score: number): DracoBuildResult => ({ ...candidate(MASTER.equipped, score, 12), dracorunes: { hat: { itemId: 1, rune: { kind: 'element', from: 'earth', to } } } })
     openWith([converted('air', 50), converted('fire', 40), SECOND, THIRD])

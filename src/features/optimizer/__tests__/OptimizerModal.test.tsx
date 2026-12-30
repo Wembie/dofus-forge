@@ -509,6 +509,13 @@ describe('OptimizerModal result pieces', () => {
     expect(lines).toEqual(['+30stat_vitality'])
   })
 
+  it('stores what the kept pieces carried with the forge', () => {
+    const workers = forgeResult(true)
+    const result = { equipped: { hat: HAT.ankama_id }, stats: {}, score: 10, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 }
+    act(() => { workers.forEach(w => w.onmessage?.({ data: { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 10, results: [result] } } } as MessageEvent)) })
+    expect(readRecentForges()[0].ks).toMatchObject({ hat: { runes: { Vitality: 30 } } })
+  })
+
   it('relights the running search when a piece on the anvil is pinned', async () => {
     const workers = forgeResult(false)
     const first = workers.length

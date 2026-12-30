@@ -3980,6 +3980,7 @@
   "fg_recent_more_other": "Ver mais {{count}}",
   "fg_recent_less": "Ver menos",
   "fg_recent_reopened": "Você está vendo as candidatas da forja de {{date}}. A Forjadora restaurou a encomenda.",
+  "fg_recent_sets_level": "Ela foi forjada para o nível {{level}}: ao carregar uma candidata, seu personagem passa para esse nível.",
   "fg_cand_applied": "carregada",
   "fg_swaps_title_one": "Troca {{count}} peça",
   "fg_swaps_title_other": "Troca {{count}} peças",

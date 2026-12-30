@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useBuildStore, useDracorunes, ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { useBuildStore, useDracorunes, ALL_SLOTS, type PieceSetup, type SlotId } from '@/store/buildStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { normalizeDracoResult, wearVariants, type DracoBuildResult, type prepareDracoCatalog } from './dracoCatalog.ts'
 import { useDataStore } from '@/store/dataStore.ts'
@@ -325,7 +325,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // when it was forged if it was reopened rather than just forged.
   const [recent,         setRecent]         = useState<RecentForge[]>(readRecentForges)
   const [runId,          setRunId]          = useState<string | null>(null)
-  const [reopenedAt,     setReopenedAt]     = useState<number | null>(null)
+  const [reopened,       setReopened]       = useState<{ at: number; level: number; kept: Partial<Record<SlotId, PieceSetup>> } | null>(null)
+  const reopenedAt = reopened?.at ?? null
   // The Workers' callbacks close over the render that lit the forge.
   const recentRef = useRef(recent)
   recentRef.current = recent
@@ -532,7 +533,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     terminateWorkers()
     setPhase(selectedClass ? 'order' : 'locked')
     setResults([])
-    setReopenedAt(null)
+    setReopened(null)
     onClose()
   }
 
@@ -735,12 +736,24 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       setRunId(null)
       return
     }
+    // The kept pieces as the planner has them: it cannot change during a forge.
+    const build = useBuildStore.getState()
+    const kept: Partial<Record<SlotId, PieceSetup>> = {}
+    for (const slot of config.lockedSlots) {
+      const itemId = build.equipped[slot], draco = useDracorunes.getState().applied[slot]
+      if (itemId == null) continue
+      kept[slot] = {
+        runes: build.runes[slot] ?? {}, name: build.forjamagoNames[slot] ?? '', transform: build.weaponTransforms[slot] ?? null,
+        ...(draco?.itemId === itemId ? { dracorune: draco.rune } : {}),
+      }
+    }
     const entry = snapshotForge({
       results: topCandidates(forged, candidateCountRef.current).map(realResult),
       config: ownOrder,
       selectedClass,
       level,
       counted: countedPassivesRef.current,
+      kept,
       seconds: (performance.now() - startRef.current) / 1000,
       tried,
     })
@@ -766,7 +779,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     dracoVariantsRef.current = new Map()
     setResults(restored.results)
     setRunId(entry.id)
-    setReopenedAt(entry.at)
+    setReopened({ at: entry.at, level: restored.level, kept: restored.kept })
     setPhase('forged')
   }
 
@@ -859,7 +872,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (placements.some(p => p.status === 'no_slot' || p.status === 'prysmaradite')) { setError(t('optimizer_items_conflicts')); return }
     setError(null)
     terminateWorkers()
-    setReopenedAt(null)
+    setReopened(null)
     // Until it ends, this search is no stored run to mark a loaded candidate on.
     setRunId(null)
     litPicksRef.current = { required, banned }
@@ -1037,7 +1050,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       Object.values(result.equipped),
       new Set(config.passiveExcluded),
     )
-    loadForgeResult(result, config.lockedSlots, passives)
+    loadForgeResult(result, config.lockedSlots, passives, reopened)
     // Marks which candidate went into the planner, for when the player comes back.
     const index = topCandidates(results).indexOf(rawResult)
     if (runId && index >= 0) {
@@ -1077,6 +1090,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     () => (equipment ? recent.filter(f => f.cls === selectedClass && forgeResolvable(f, itemsById)) : []),
     [recent, equipment, itemsById, selectedClass],
   )
+  // The magesmithy the cards show on kept pieces: the planner's, or what a
+  // reopened forge's piece carried when the planner wears another one now.
+  const cardRunes = useMemo(() => {
+    const worn = reopened && results[0]?.equipped
+    if (!worn) return runes
+    const changed = [...config.lockedSlots].filter(s => worn[s] !== equipped[s])
+    return { ...runes, ...Object.fromEntries(changed.map(s => [s, reopened.kept[s]?.runes ?? {}])) }
+  }, [reopened, results, runes, equipped, config.lockedSlots])
   const runEntry = recent.find(f => f.id === runId)
   const appliedIndex = runEntry?.ap ?? null
   // What the search on screen spent: the stored run's numbers, or the live
@@ -1122,6 +1143,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     removeRecent,
     undoRemoveRecent,
     reopenedAt,
+    // The level loading a reopened forge sets, when the character has another.
+    reopenedLevel: reopened && reopened.level !== level ? reopened.level : null,
     appliedIndex,
     forgeEffort,
     stoke,
@@ -1139,7 +1162,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     countedPassivesRef,
     equipment,
     sets,
-    runes,
+    runes: cardRunes,
     level,
     scrolled,
     equipped,

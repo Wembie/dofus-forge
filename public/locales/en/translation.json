@@ -3980,6 +3980,7 @@
   "fg_recent_more_other": "Show {{count}} more",
   "fg_recent_less": "Show less",
   "fg_recent_reopened": "You're viewing the candidates from the {{date}} forge. The Forger restored its order.",
+  "fg_recent_sets_level": "It was forged for level {{level}}: loading a candidate sets your character to that level.",
   "fg_cand_applied": "loaded",
   "fg_swaps_title_one": "Swaps {{count}} piece",
   "fg_swaps_title_other": "Swaps {{count}} pieces",

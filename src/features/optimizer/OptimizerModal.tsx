@@ -2196,6 +2196,7 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
         <p className="fg-hero-reopened" role="status">
           <History size={14} aria-hidden="true" />
           {t("fg_recent_reopened", { date: reopened })}
+          {forge.reopenedLevel != null && ` ${t("fg_recent_sets_level", { level: forge.reopenedLevel })}`}
         </p>
       )}
       <div className="fg-hero-actions" role="group" aria-label={t("fg_hero_actions")}>
