@@ -19,6 +19,7 @@ import {
 const POLL_MS = 120_000
 const HIDDEN_GRACE_MS = 60_000
 const JOIN_GRACE_MS = 3_000
+const RETRY_MS = 30_000
 
 const TYPE_ICON: Record<NotificationType, typeof Heart> = {
   build_liked: Heart, build_commented: MessageSquare, build_rated: Star, build_forked: GitFork,
@@ -43,6 +44,7 @@ export function NotificationBell() {
   const [items, setItems]   = useState<NotificationRow[] | null>(null)
   const [active, setActive] = useState(() => typeof document === 'undefined' || document.visibilityState === 'visible')
   const [live, setLive]     = useState(false)
+  const [failures, setFailures] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
@@ -56,8 +58,19 @@ export function NotificationBell() {
 
   const refreshCount = useCallback(() => {
     if (!userId || document.visibilityState !== 'visible') return
-    fetchUnreadNotificationCount(userId).then(setUnread)
+    fetchUnreadNotificationCount(userId).then(count => {
+      if (count === null) { setFailures(n => n + 1); return }
+      setFailures(0)
+      setUnread(count)
+    })
   }, [userId])
+
+  // While live nothing polls, so a count that failed would stay out of date.
+  useEffect(() => {
+    if (!failures) return
+    const timer = setTimeout(refreshCount, RETRY_MS)
+    return () => clearTimeout(timer)
+  }, [failures, refreshCount])
 
   const openRef = useRef(false)
   openRef.current = open

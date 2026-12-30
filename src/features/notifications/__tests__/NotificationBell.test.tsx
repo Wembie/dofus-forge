@@ -7,7 +7,7 @@ import '@/test/i18n.ts'
 type Sub = { onInsert: () => void; onLive: (live: boolean) => void; stop: ReturnType<typeof vi.fn> }
 const subs: Sub[] = []
 const api = vi.hoisted(() => ({
-  fetchUnreadNotificationCount: vi.fn(() => new Promise<number>(() => {})),
+  fetchUnreadNotificationCount: vi.fn(() => new Promise<number | null>(() => {})),
   fetchNotifications:           vi.fn(async () => []),
   markNotificationsRead:        vi.fn(async () => ({ error: null })),
   subscribeToNotifications:     vi.fn(),
@@ -50,6 +50,21 @@ describe('NotificationBell', () => {
     expect(countCalls()).toBe(1)
     act(() => { vi.advanceTimersByTime(10 * 60_000) })
     expect(countCalls()).toBe(1)
+  })
+
+  it('keeps the number and tries again when the count fails on a rejoin', async () => {
+    api.fetchUnreadNotificationCount.mockResolvedValueOnce(4).mockResolvedValueOnce(null).mockResolvedValueOnce(5)
+    const { container } = renderBell()
+    const badge = () => container.querySelector('.site-badge')?.textContent
+    await act(async () => lastSub().onLive(true))
+    expect(badge()).toBe('4')
+    await act(async () => { lastSub().onLive(false); lastSub().onLive(true) })
+    expect(countCalls()).toBe(2)
+    expect(badge()).toBe('4')
+    await act(async () => { await vi.advanceTimersByTimeAsync(30_000) })
+    expect(badge()).toBe('5')
+    await act(async () => { await vi.advanceTimersByTimeAsync(10 * 60_000) })
+    expect(countCalls()).toBe(3)
   })
 
   it('falls back to polling while the channel is not joined', () => {

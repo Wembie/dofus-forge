@@ -9,7 +9,7 @@ import {
   fetchCollection, updateBuild, setBuildTags, submitReport, MAX_BUILD_TAGS, subscribeToNotifications,
   fetchBuildById, fetchComments, fetchBuildHistory, fetchNotifications, setBuildFeatured, moderateContent,
   BUILD_LINK_HEADER, fetchVersionSnapshot, recordBuildView, fetchViewerState, fetchProfileSummary, fetchCommunityStats,
-  toggleBuildLike, toggleBuildBookmark, toggleCommentLike,
+  fetchUnreadNotificationCount, toggleBuildLike, toggleBuildBookmark, toggleCommentLike,
   rateBuild, fetchMyRating, fetchRatingSummary,
   publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks, fetchPinnedBuild, fetchProfileByUsername,
 } from '../api.ts'
@@ -391,6 +391,12 @@ describe('round trips saved on the detail and profile pages', () => {
     await expect(toggleBuildLike('b1', 'u1', false)).resolves.toEqual({ error: null, already: true })
     await expect(toggleBuildBookmark('b1', 'u1', false)).resolves.toEqual({ error: null })
     await expect(toggleCommentLike('c1', 'u1', false)).resolves.toEqual({ error: null, already: true })
+  })
+
+  it('tells an unread count it could not read from zero', async () => {
+    await expect(fetchUnreadNotificationCount('u1')).resolves.toBe(0)
+    mock.on('notifications', { error: { message: 'timeout' } })
+    await expect(fetchUnreadNotificationCount('u1')).resolves.toBeNull()
   })
 
   it('reads the profile summary in one RPC, or falls back', async () => {

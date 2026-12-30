@@ -304,15 +304,16 @@ export type NotificationRow = {
   build_id:   string | null
 }
 
-export const fetchUnreadNotificationCount = guard(async function fetchUnreadNotificationCount(userId: string) {
+/** Null when the count couldn't be read, so the bell keeps the number it had. */
+export const fetchUnreadNotificationCount = guard(async function fetchUnreadNotificationCount(userId: string): Promise<number | null> {
   const supabase = await getSupabase()
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from('notifications')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
     .eq('read', false)
-  return count ?? 0
-}, () => 0)
+  return error ? null : count ?? 0
+}, () => null)
 
 export const fetchNotifications = guard(async function fetchNotifications(userId: string) {
   const supabase = await getSupabase()
