@@ -94,6 +94,21 @@ describe('ItemCatalog', () => {
     expect(cardCount()).toBe(40)
   })
 
+  it('updates the preview when another piece is equipped meanwhile', () => {
+    const vit = (min: number) => [{ stat: 'Vitality', min, max: 0 }]
+    const hat = { ankama_id: 1, name: 'Hat', slot: 'hat', type: 'Hat', level: 1, effects: vit(100), set_id: null } as unknown as AppItem
+    const cape = { ...hat, ankama_id: 2, name: 'Cape', slot: 'cape', effects: vit(50) }
+    useDataStore.setState({ equipment: [hat, cape], sets: [] })
+    useBuildStore.getState().setEquipment([hat, cape])
+    useBuildStore.getState().setClass('iop')
+    render(<ItemCatalog slot={HAT} slotId="hat" onClose={() => {}} />)
+    fireEvent.click(document.querySelector('.catalog-card-inspect')!)
+    const hpChange = () => document.querySelector('.catalog-deltas .has-change em')!.textContent
+    expect(hpChange()).toBe('+100')
+    act(() => useBuildStore.getState().equipItem('cape', 2))
+    expect(hpChange()).toBe('+100')
+  })
+
   it('keeps the active type filter applied while searching by name', () => {
     const mixed: AppItem[] = [
       { ankama_id: 1, name: 'Dragopavo ebano', slot: 'hat', type: 'Dragopavo', level: 60, effects: [] },

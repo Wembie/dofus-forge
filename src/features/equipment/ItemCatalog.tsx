@@ -40,6 +40,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   const equipment = useDataStore(s => s.equipment)
   const sets      = useDataStore(s => s.sets)
   const equipped  = useBuildStore(s => s.equipped)
+  const runes     = useBuildStore(s => s.runes)
   const level     = useBuildStore(s => s.level)
   const equipItem = useBuildStore(s => s.equipItem)
   const addToast  = useToastStore(s => s.addToast)
@@ -120,11 +121,11 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   const preview = useMemo(() => {
     if (!selected) return null
     const b = useBuildStore.getState()
-    const nextEquipped = { ...b.equipped, [slotId]: selected.ankama_id }
+    const nextEquipped = { ...equipped, [slotId]: selected.ankama_id }
     // Changing the piece drops the runes of that slot.
-    const runes = b.equipped[slotId] === selected.ankama_id ? b.runes : { ...b.runes, [slotId]: {} }
-    return recompute(b.selectedClass, b.level, b.allocated, b.scrolled, nextEquipped, b._equipment, b._sets, runes)
-  }, [selected, slotId])
+    const nextRunes = equipped[slotId] === selected.ankama_id ? runes : { ...runes, [slotId]: {} }
+    return recompute(b.selectedClass, b.level, b.allocated, b.scrolled, nextEquipped, b._equipment, b._sets, nextRunes)
+  }, [selected, slotId, equipped, runes])
 
   useEffect(() => { if (selected && innerWidth <= 700) detailRef.current?.focus() }, [selected])
   const hover = useHoverIntent<AppItem>(setSelected)
