@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, cleanup, act } from '@testing-library/react'
+import { render, screen, cleanup, act } from '@testing-library/react'
 import '@/test/i18n.ts'
 import { UpdateBanner } from '../UpdateBanner.tsx'
 
 let visibility: DocumentVisibilityState = 'visible'
-const fetchMock = vi.fn(async () => new Response(JSON.stringify({ version: __APP_VERSION__ })))
+const fetchMock = vi.fn(async () => new Response(JSON.stringify({ version: __APP_VERSION__, data: __DATA_REV__ })))
 
 function setVisibility(v: DocumentVisibilityState) {
   visibility = v
@@ -38,6 +38,17 @@ describe('UpdateBanner', () => {
     setVisibility('hidden')
     act(() => { vi.advanceTimersByTime(60 * 60_000) })
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['new game data under the same app version', { version: __APP_VERSION__, data: 'other' }, true],
+    ['the same version and data (none)', { version: __APP_VERSION__, data: __DATA_REV__ }, false],
+    ['a deploy that does not name its data (none)', { version: __APP_VERSION__ }, false],
+  ])('notice for %s', async (_, deployed, shown) => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(deployed)))
+    render(<UpdateBanner />)
+    await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+    expect(screen.queryByRole('status') !== null).toBe(shown)
   })
 
   it('stops checking once a newer version was found', async () => {

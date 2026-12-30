@@ -14,6 +14,7 @@ const analyze = process.env.ANALYZE === '1'
 
 const appVersion  = readFileSync('./VERSION', 'utf-8').trim()
 const gameVersion = JSON.parse(readFileSync('./public/data/version.json', 'utf-8')).gameVersion as string
+const gameDataRev = dataRev('./public/data')
 
 // Dev only: serve locally extracted character assets (scripts/extract-characters.py)
 // from the same path the production worker serves them on.
@@ -47,7 +48,7 @@ function versionFile(): Plugin {
     name: 'version-file',
     apply: 'build',
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: appVersion }) })
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: appVersion, data: gameDataRev }) })
     },
   }
 }
@@ -56,7 +57,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__:   JSON.stringify(appVersion),
     __DOFUS_VERSION__: JSON.stringify(gameVersion),
-    __DATA_REV__:      JSON.stringify(dataRev('./public/data')),
+    __DATA_REV__:      JSON.stringify(gameDataRev),
   },
   plugins: [
     // The React Router plugin owns React (refresh, entries, prerender);
