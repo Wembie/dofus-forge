@@ -1,4 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 vi.mock('../data.ts', () => ({
   toDataUri: async () => undefined,
@@ -28,6 +30,18 @@ describe('OG image data', () => {
     expect((await run(meta({ name: '🔥 Ocra aire 🏹' }))).title).toBe('Ocra aire')
     expect((await run(meta({ name: '🔥🏹' }))).title).toBe('Yopuka')
     expect((await run(meta({ name: 'x'.repeat(200) }))).title).toHaveLength(60)
+  })
+
+  it.each([
+    ['en', ['AP', 'MP', 'HP'], 'Lvl 200', 'by ana', 'Equipment', 'Characteristics'],
+    ['es', ['PA', 'PM', 'PV'], 'Nv. 200', 'de ana', 'Equipo', 'Características'],
+    ['fr', ['PA', 'PM', 'PV'], 'Niv. 200', 'par ana', 'Équipement', 'Caractéristiques'],
+    ['pt', ['PA', 'PM', 'PV'], 'Nv. 200', 'de ana', 'Equipamento', 'Características'],
+  ])('writes every label of the card in its language (%s)', async (lang, badges, levelLabel, ownerLabel, equipmentTitle, charsTitle) => {
+    const labels = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', `public/locales/${lang}/translation.json`), 'utf8'))
+    const data = await buildOgImageData({} as Fetcher, 'https://x', meta(), [], [], 'Yopuka', labels)
+    expect(data).toMatchObject({ levelLabel, ownerLabel, equipmentTitle, charsTitle, noItemsLabel: labels.export_no_equipment })
+    expect(data.badges.map(b => b.label)).toEqual(badges)
   })
 
   it('does not crash on a malformed stored snapshot', async () => {

@@ -12,10 +12,13 @@ export type OgCharRow = { iconUri?: string; label: string; value: number; color:
 export type OgBuildData = {
   title:        string   // build name, or the class label when unnamed
   classLabel:   string
-  level:        number
+  levelLabel:   string    // "Lvl 200"
   gender:       'male' | 'female'
   portraitUrl:  string
   ownerLabel?:  string    // "by <username>"
+  equipmentTitle: string
+  noItemsLabel:   string
+  charsTitle:     string
   items:        OgItemRow[]
   badges:       OgBadge[]
   chars:        OgCharRow[]
@@ -49,7 +52,7 @@ function buildTree(data: OgBuildData) {
       el('div', { style: { fontSize: 34, fontWeight: 700, color: C.text, fontFamily: 'Alegreya', display: 'flex' } }, data.title),
       el('div', { style: { fontSize: 18, color: C.gold, marginTop: 6, display: 'flex', fontFamily: 'Alegreya', fontWeight: 700 } }, data.classLabel),
       el('div', { style: { fontSize: 15, color: C.muted, marginTop: 4, display: 'flex' } },
-        `${data.gender === 'female' ? 'F' : 'M'} · Lv. ${data.level}${data.ownerLabel ? ` · ${data.ownerLabel}` : ''}`),
+        `${data.gender === 'female' ? 'F' : 'M'} · ${data.levelLabel}${data.ownerLabel ? ` · ${data.ownerLabel}` : ''}`),
     ]),
     el('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } }, [
       ...(data.logoUrl ? [el('img', { src: data.logoUrl, width: 52, height: 52 })] : []),
@@ -75,9 +78,9 @@ function buildTree(data: OgBuildData) {
   ])))
 
   const equipCol = el('div', { style: { width: 440, padding: '20px 28px', display: 'flex', flexDirection: 'column', borderRight: `1px solid ${C.border}` } }, [
-    el('div', { style: { color: C.gold, fontSize: 12, fontFamily: 'Alegreya', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 12, display: 'flex' } }, 'Equipment'),
+    el('div', { style: { color: C.gold, fontSize: 12, fontFamily: 'Alegreya', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 12, display: 'flex' } }, data.equipmentTitle),
     ...(data.items.length === 0
-      ? [el('div', { style: { color: C.dim, fontSize: 13, display: 'flex' } }, 'No items equipped')]
+      ? [el('div', { style: { color: C.dim, fontSize: 13, display: 'flex' } }, data.noItemsLabel)]
       : [el('div', { style: { display: 'flex', flexWrap: 'wrap' } }, data.items.map(it => el('div', {
           key: it.label,
           style: { display: 'flex', alignItems: 'center', gap: 6, width: '50%', marginBottom: 8, paddingRight: 8, overflow: 'hidden' },
@@ -93,7 +96,7 @@ function buildTree(data: OgBuildData) {
   ])
 
   const charsCol = el('div', { style: { flex: 1, padding: '20px 28px', display: 'flex', flexDirection: 'column' } }, [
-    el('div', { style: { color: C.gold, fontSize: 12, fontFamily: 'Alegreya', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 12, display: 'flex' } }, 'Characteristics'),
+    el('div', { style: { color: C.gold, fontSize: 12, fontFamily: 'Alegreya', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 12, display: 'flex' } }, data.charsTitle),
     el('div', { style: { display: 'flex', flexWrap: 'wrap' } },
       (data.chars.length === 0
         ? [el('div', { style: { color: C.dim, fontSize: 13, display: 'flex' } }, '—')]
