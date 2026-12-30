@@ -27,6 +27,36 @@ export const WEAPON_ATTACK_IDS = new Set([
         // Not the weapon's AP cost, and distinct from eid=12 (real +/-AP character stat).
 ])
 
+// Weapon attack lines and what a transform does to them live here, not with the spell code:
+// the item card loads with the planner, the spell code only when its panel opens.
+export const WEAPON_ATTACK_STAT: Record<string, 'neutral' | 'earth' | 'fire' | 'water' | 'air'> = {
+  'Neutral damage': 'neutral',
+  'Earth damage':   'earth',
+  'Fire damage':    'fire',
+  'Water damage':   'water',
+  'Air damage':     'air',
+  'Earth steal':    'earth',
+  'Fire steal':     'fire',
+  'Water steal':    'water',
+  'Air steal':      'air',
+  'Neutral steal':  'neutral',
+}
+export const IS_STEAL = (stat: string) => stat.includes('steal') || stat.includes('Steal')
+
+export type AttackTransform = { element: string; ratio: number }
+
+/** A weapon attack line with the transform applied; only Neutral lines change. */
+export function transformAttackLine<T extends { stat: string; min: number; max: number }>(e: T, transform: AttackTransform | null | undefined): T & { transformed?: true } {
+  // A weapon's neutral attack can be a plain damage line or a steal line (Pandamonium
+  // Wand only has "Neutral steal"); a steal stays a steal.
+  if (!transform || WEAPON_ATTACK_STAT[e.stat] !== 'neutral') return e
+  const element = transform.element.charAt(0).toUpperCase() + transform.element.slice(1)
+  // Dofus rounds transformed weapon damage DOWN, not up.
+  const scale = (n: number) => Math.floor(n * transform.ratio / 100)
+  const min = scale(e.min)
+  return { ...e, stat: `${element} ${IS_STEAL(e.stat) ? 'steal' : 'damage'}`, min, max: e.max > 0 ? scale(e.max) : min, transformed: true }
+}
+
 // Effect type IDs to hide from display in all tooltips/catalog.
 // These are UI/meta markers from the API, not real stat effects.
 export const IGNORED_EFFECT_IDS = new Set([

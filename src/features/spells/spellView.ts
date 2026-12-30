@@ -1,11 +1,12 @@
 import type { AppSpell, AppSpellCondition, AppSpellEffect, AppSpellLevel } from '@/data/spellLoaders.ts'
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
+import { WEAPON_ATTACK_STAT } from '@/engine/statMap.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import type { WeaponTransform } from '@/store/buildStore.ts'
 import { calcEffects, NO_MODS, type CalcedEffect, type DamageMods } from './spellDamage.ts'
 import {
   chargeBonuses, effectPairs, spellMods, weaponMods, hasDescargaPattern, hasTieredOutcomes,
-  conditionKey, dropStealTwins, sameCondition, WEAPON_ATTACK_STAT, type EffectPair,
+  conditionKey, dropStealTwins, sameCondition, type EffectPair,
 } from './spellCalc.ts'
 import { applyItemSpellModifiers, getItemSpellModifiers } from './itemSpellModifiers.ts'
 import { weaponAttackEffects, weaponDamageRows } from './weaponRows.ts'

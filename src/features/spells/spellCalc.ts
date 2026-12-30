@@ -22,20 +22,6 @@ export const ELEM_COLOR: Record<AppSpellElement, string> = {
   mixed:   'var(--gold)',
 }
 
-export const WEAPON_ATTACK_STAT: Record<string, Exclude<AppSpellElement, 'mixed'>> = {
-  'Neutral damage': 'neutral',
-  'Earth damage':   'earth',
-  'Fire damage':    'fire',
-  'Water damage':   'water',
-  'Air damage':     'air',
-  'Earth steal':    'earth',
-  'Fire steal':     'fire',
-  'Water steal':    'water',
-  'Air steal':      'air',
-  'Neutral steal':  'neutral',
-}
-export const IS_STEAL = (stat: string) => stat.includes('steal') || stat.includes('Steal')
-
 export function fmtRange(min: number, max: number): string {
   return min === max ? String(min) : `${min}–${max}`
 }

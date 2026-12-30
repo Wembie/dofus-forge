@@ -2,9 +2,8 @@
 // (SpellsPanel.tsx) and the PvP arena (pvp/simulate.ts).
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { WEAPON_ATTACK_IDS } from '@/engine/statMap.ts'
+import { IS_STEAL, WEAPON_ATTACK_IDS, WEAPON_ATTACK_STAT, transformAttackLine, type AttackTransform } from '@/engine/statMap.ts'
 import { bestElement, calcDamage, type DamageMods } from './spellDamage.ts'
-import { WEAPON_ATTACK_STAT, IS_STEAL } from './spellCalc.ts'
 
 export type WeaponElem = (typeof WEAPON_ATTACK_STAT)[string]
 
@@ -17,20 +16,6 @@ export type WeaponRow = {
   /** Weapon roll before any bonus (the crit roll adds the weapon's crit bonus). */
   baseLow: number; baseHigh: number
   low: number; high: number; critLow: number; critHigh: number
-}
-
-export type AttackTransform = { element: string; ratio: number }
-
-/** A weapon attack line with the transform applied; only Neutral lines change. */
-export function transformAttackLine<T extends { stat: string; min: number; max: number }>(e: T, transform: AttackTransform | null | undefined): T & { transformed?: true } {
-  // A weapon's neutral attack can be a plain damage line or a steal line (Pandamonium
-  // Wand only has "Neutral steal"); a steal stays a steal.
-  if (!transform || WEAPON_ATTACK_STAT[e.stat] !== 'neutral') return e
-  const element = transform.element.charAt(0).toUpperCase() + transform.element.slice(1)
-  // Dofus rounds transformed weapon damage DOWN, not up.
-  const scale = (n: number) => Math.floor(n * transform.ratio / 100)
-  const min = scale(e.min)
-  return { ...e, stat: `${element} ${IS_STEAL(e.stat) ? 'steal' : 'damage'}`, min, max: e.max > 0 ? scale(e.max) : min, transformed: true }
 }
 
 const MOVE_IDS = new Set([225, 255, 258])
