@@ -103,7 +103,7 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
     const known = (asked.spells ?? []).filter(id => all.some(sp => sp.spell.id === id))
     spells = known.length ? known : suggestedSpells(all, asked.elements)
     const chosen = all.filter(sp => spells.includes(sp.spell.id))
-    damage = damageWire(chosen, asked.hit)
+    damage = damageWire(chosen, asked.hit, asked.elements)
     if (!damage) throw new Error(`${s.id}: no ${s.class} spell to average for ${asked.elements.join('/')}`)
   }
 

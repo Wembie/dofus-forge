@@ -40,6 +40,13 @@ const ELEMENT_NAME: Record<string, string> = {
   neutral: "elem_neutral",
   mixed: "elem_mixed",
 };
+/** A line's element; a best (or worst) element line says so, with the one the build gives it. */
+function hitLabel(t: (key: string) => string, { element, best }: SpellHit["effect"], calculated: boolean) {
+  const name = t(ELEMENT_NAME[element]);
+  if (!best) return name;
+  const label = t(best === "best" ? "spells_best_element" : "spells_worst_element");
+  return calculated ? `${label} (${name})` : label;
+}
 const range = (r: [number, number]) => fmtRange(r[0], r[1]);
 
 function conditionLabel(
@@ -69,9 +76,9 @@ function Values({
   return (
     <>
       <div className="sp-line">
-        <i className={"sp-dot " + effect.element} aria-hidden="true" />
+        <i className={"sp-dot " + (effect.best && !stats ? "mixed" : effect.element)} aria-hidden="true" />
         <span className="sp-label">
-          {ELEMENT_NAME[effect.element] ? t(ELEMENT_NAME[effect.element]) : effect.element}
+          {hitLabel(t, effect, view.calculated)}
           {effect.hits != null && ` × ${effect.hits}`}
         </span>
         <span className="sp-normal">

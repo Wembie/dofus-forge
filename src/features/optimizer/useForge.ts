@@ -827,7 +827,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // on every build wearing a Pet or Petsmount and keeps the best one.
     const petBonuses = config.passives === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
-    const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit) : null
+    const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit, played, currentStats) : null
     const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), petBonuses }
     const base = { selectedClass, level, allocated, scrolled, equipped, runes: Object.fromEntries(Object.entries(runes).map(([slot, map]) => [slot, flattenRunes(map)])) }
     // Dofus 3.8 Dracorunas: inert until the gate opens. The first Worker

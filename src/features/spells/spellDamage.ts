@@ -13,6 +13,23 @@ function mastery(elem: ElemKey, stats: StatBlock): number {
   }
 }
 
+const SCALED: ElemKey[] = ['earth', 'fire', 'water', 'air']
+
+/** Element with the highest characteristic; ties keep earth → fire → water → air order. */
+export function bestElement(stats: StatBlock): ElemKey {
+  return SCALED.reduce((best, e) => (mastery(e, stats) > mastery(best, stats) ? e : best))
+}
+
+/** Element with the lowest characteristic; ties take the last, so it is never the best one. */
+export function worstElement(stats: StatBlock): ElemKey {
+  return SCALED.reduce((worst, e) => (mastery(e, stats) <= mastery(worst, stats) ? e : worst))
+}
+
+/** The element a line really hits with: its own, or the one the caster's stats decide. */
+export function attackElement(line: { element: ElemKey; best?: 'best' | 'worst' }, stats: StatBlock): ElemKey {
+  return line.best === 'best' ? bestElement(stats) : line.best === 'worst' ? worstElement(stats) : line.element
+}
+
 // computeStats already folds the generic Damage stat into every elemental
 // Damage total, so it must not be added again here (it was, doubling it).
 function flatBonus(elem: ElemKey, stats: StatBlock): number {
@@ -103,10 +120,12 @@ export function calcEffects(effects: AppSpellEffect[], stats: StatBlock, mods: D
     // "Reprisal" (min=20, max=0) showed a calculated range of "104–0"
     // instead of a single "104".
     const effMax = e.max > 0 ? e.max : e.min
+    const element = attackElement(e, stats)
     return {
       ...e,
-      calcMin: calcDamage(e.min,  e.element, stats, mods, critFlatBonus),
-      calcMax: calcDamage(effMax, e.element, stats, mods, critFlatBonus),
+      element,
+      calcMin: calcDamage(e.min,  element, stats, mods, critFlatBonus),
+      calcMax: calcDamage(effMax, element, stats, mods, critFlatBonus),
     }
   })
 }

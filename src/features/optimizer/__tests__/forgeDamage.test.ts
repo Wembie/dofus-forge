@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { AppSpell, AppSpellEffect, AppSpellLevel, ClassSpells } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { calcDamage } from '@/features/spells/spellDamage.ts'
+import { calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
   DAMAGE_HITS, NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells,
 } from '../forgeDamage.ts'
@@ -127,6 +127,24 @@ describe('damage mode: which spells', () => {
     expect(wire).toEqual({ hit: 'crit', spells: [{ weight: 1, critChance: 0, range: 'ranged', normal: [{ element: 'fire', base: 22, share: 1 }], crit: [] }] })
     expect(damageWire([], 'normal')).toBeNull()
     for (const hit of DAMAGE_HITS) expect(damageWire(catalog, hit)!.hit).toBe(hit)
+  })
+
+  it("counts a best-element spell in any played element and sends the order's", () => {
+    const spells = damageSpells([
+      spell(26, 'neutral', { effects: [hit('neutral', 8, 10, { best: 'best' })] }),
+      spell(27, 'neutral', { effects: [hit('neutral', 20, 20, { best: 'best' }), hit('neutral', 10, 10, { best: 'worst' })] }),
+      spell(28, 'neutral', { effects: [hit('neutral', 8, 10, { best: 'worst' })] }),
+    ], 200)
+    expect(spells[0].elements).toEqual(['earth', 'fire', 'water', 'air'])
+    expect(suggestedSpells(spells, ['fire'])).toEqual([26, 27])
+    expect(suggestedSpells(spells, ['neutral'])).toEqual([])
+    const sent = (played: ElemKey[], st: StatBlock | null) => damageWire([spells[1]], 'normal', played, st)!.spells[0].normal.map(l => l.element)
+    expect(sent(['fire'], null)[0]).toBe('fire')
+    expect(sent(['neutral', 'earth'], stats({ agility: 900 }))[0]).toBe('earth')
+    expect(sent(['fire', 'air'], stats({ intelligence: 300, agility: 900, chance: 50 }))).toEqual(['air', 'earth'])
+    // The figures follow each build's own best element.
+    expect(spellHits(spells[0], stats({ intelligence: 1000 }), 'normal').normal).toEqual([88, 110])
+    expect(spellHits(spells[0], stats({ agility: 1000 }), 'normal').normal).toEqual([88, 110])
   })
 
   it('averages each hit mode on its own hit: normal, critical, and both by the chance to crit', () => {

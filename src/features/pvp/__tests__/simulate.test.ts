@@ -84,6 +84,21 @@ describe('simulateSpellHits — alternatives never add up', () => {
     expect(variants[0].hit).toMatchObject({ min: 26, max: 29 })
   })
 
+  it("a best-element spell hits in the caster's best element, against that resistance (Intimidation)", () => {
+    const lvl = level([{ element: 'neutral', min: 8, max: 10, kind: 'damage', best: 'best' }])
+    const resist = { ...NO_RESIST, fire: { fixed: 0, percent: 50 } }
+    expect(simulateSpellHits(13108, lvl, stats({ intelligence: 1000 }), NO_MODS, resist)).toEqual([
+      { element: null, hit: expect.objectContaining({ min: 44, max: 55 }) },
+    ])
+  })
+
+  it('Supernova hits in the best element and the worst one at once', () => {
+    const lvl = level([
+      { element: 'neutral', min: 19, max: 21, kind: 'damage', best: 'best' }, { element: 'neutral', min: 9, max: 11, kind: 'damage', best: 'worst' },
+    ])
+    expect(hits(32033, lvl)).toEqual([{ element: null, hit: expect.objectContaining({ min: 28, max: 32 }) }])
+  })
+
   it('spells that hit every element at once still add up (Xelor Toll, id 13300)', () => {
     const lvl = level((['fire', 'water', 'air', 'earth'] as const).map(element => ({ element, min: 3, max: 3, kind: 'damage' as const })))
     expect(hits(13300, lvl)).toEqual([{ element: null, hit: expect.objectContaining({ min: 12, max: 12 }) }])

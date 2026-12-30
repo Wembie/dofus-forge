@@ -103,6 +103,19 @@ describe('spellView', () => {
     expect(base.total).toEqual({ normal: [56, 64], crit: [68, 76], heal: null })
   })
 
+  it("hits in the caster's best element, not always with Strength (Intimidation, Vajra)", () => {
+    const [intimidation] = hitsOf(viewOf('iop', 13108, { intelligence: 1000 }).groups[0])
+    expect([intimidation.effect.element, intimidation.effect.calcMin, intimidation.effect.calcMax]).toEqual(['fire', 88, 110])
+    const [vajra] = hitsOf(viewOf('forgelance', 23829, { chance: 1000 }).groups[0])
+    expect([vajra.effect.element, vajra.effect.calcMin, vajra.heal![0]]).toEqual(['water', 429, 214])
+  })
+
+  it('adds the best and the worst element of Supernova, which land together', () => {
+    const [base] = viewOf('huppermage', 32033, { intelligence: 100 }).groups
+    expect(hitsOf(base).map(h => [h.effect.element, h.effect.calcMin])).toEqual([['fire', 38], ['air', 9]])
+    expect(base.total!.normal[0]).toBe(47)
+  })
+
   it('gives no collision total to a spell whose hits are alternatives (Alcoholic Breath)', () => {
     for (const id of [12784, 12794]) {
       const [base] = viewOf('pandawa', id).groups

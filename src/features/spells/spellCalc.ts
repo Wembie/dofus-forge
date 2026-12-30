@@ -145,14 +145,16 @@ export function hasDescargaPattern(effects: { kind: AppSpellEffectKind }[]): boo
  * a charge-tier payout (Devouring Arrow's 3 discharge tiers) or a random draw (Ecaflip's
  * Topkaj: one of 7/10/13 Fire damage per cast, never all three) — never simultaneous hits.
  * Scanned across all 19 classes: no spell legitimately sums distinct same-kind values, so
- * their Σ must be suppressed rather than added together.
+ * their Σ must be suppressed rather than added together. A best-element line and a
+ * worst-element one (Supernova) do land together, so each counts apart.
  */
-export function hasTieredOutcomes(effects: { kind: AppSpellEffectKind; min: number; max: number }[]): boolean {
-  const seen = new Map<AppSpellEffectKind, Set<string>>()
+export function hasTieredOutcomes(effects: { kind: AppSpellEffectKind; min: number; max: number; best?: 'best' | 'worst' }[]): boolean {
+  const seen = new Map<string, Set<string>>()
   for (const e of effects) {
-    const set = seen.get(e.kind) ?? new Set<string>()
+    const key = `${e.kind}|${e.best ?? ''}`
+    const set = seen.get(key) ?? new Set<string>()
     set.add(`${e.min}-${e.max}`)
-    seen.set(e.kind, set)
+    seen.set(key, set)
   }
   return [...seen.values()].some(set => set.size >= 2)
 }
@@ -167,10 +169,10 @@ export function hasTieredOutcomes(effects: { kind: AppSpellEffectKind; min: numb
  * Arrow) would actually be at, which the dedicated "Descarga" breakdown in SpellsPanel exists
  * to show instead of collapsing to one number.
  */
-export function collapseTieredOutcomes<T extends { kind: AppSpellEffectKind; element: string }>(effects: T[]): T[] {
+export function collapseTieredOutcomes<T extends { kind: AppSpellEffectKind; element: string; best?: 'best' | 'worst' }>(effects: T[]): T[] {
   const seen = new Set<string>()
   return effects.filter(e => {
-    const key = `${e.kind}|${e.element}`
+    const key = `${e.kind}|${e.element}|${e.best ?? ''}`
     if (seen.has(key)) return false
     seen.add(key)
     return true

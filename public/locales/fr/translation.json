@@ -1891,6 +1891,7 @@
   "spells_mastery_normal": "Puissance normale",
   "spells_mastery_crit": "En critique",
   "spells_best_element": "Meilleur élément",
+  "spells_worst_element": "Pire élément",
   "spells_steal": "Vol {{element}}",
   "spells_section_cols": "Sort · variante",
   "spells_none_element": "Aucun sort de cet élément.",

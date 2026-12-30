@@ -1891,6 +1891,7 @@
   "spells_mastery_normal": "Potencia normal",
   "spells_mastery_crit": "En crítico",
   "spells_best_element": "Mejor elemento",
+  "spells_worst_element": "Peor elemento",
   "spells_steal": "Robo {{element}}",
   "spells_section_cols": "Hechizo · variante",
   "spells_none_element": "No hay hechizos de este elemento.",

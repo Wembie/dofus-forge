@@ -1891,6 +1891,7 @@
   "spells_mastery_normal": "Potência normal",
   "spells_mastery_crit": "Em crítico",
   "spells_best_element": "Melhor elemento",
+  "spells_worst_element": "Pior elemento",
   "spells_steal": "Roubo de {{element}}",
   "spells_section_cols": "Feitiço · variante",
   "spells_none_element": "Não há feitiços deste elemento.",

@@ -3,7 +3,7 @@
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { WEAPON_ATTACK_IDS } from '@/engine/statMap.ts'
-import { calcDamage, type DamageMods } from './spellDamage.ts'
+import { bestElement, calcDamage, type DamageMods } from './spellDamage.ts'
 import { WEAPON_ATTACK_STAT, IS_STEAL } from './spellCalc.ts'
 
 export type WeaponElem = (typeof WEAPON_ATTACK_STAT)[string]
@@ -17,14 +17,6 @@ export type WeaponRow = {
   /** Weapon roll before any bonus (the crit roll adds the weapon's crit bonus). */
   baseLow: number; baseHigh: number
   low: number; high: number; critLow: number; critHigh: number
-}
-
-/** Element with the highest characteristic; ties keep earth → fire → water → air order. */
-export function bestElement(stats: StatBlock): WeaponElem {
-  const candidates: [WeaponElem, number][] = [
-    ['earth', stats.strength], ['fire', stats.intelligence], ['water', stats.chance], ['air', stats.agility],
-  ]
-  return candidates.reduce((best, c) => (c[1] > best[1] ? c : best))[0]
 }
 
 /** Attack lines of a weapon (push excluded), with an optional Neutral → element transform applied. */

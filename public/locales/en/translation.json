@@ -1891,6 +1891,7 @@
   "spells_mastery_normal": "Normal power",
   "spells_mastery_crit": "On a critical",
   "spells_best_element": "Best element",
+  "spells_worst_element": "Worst element",
   "spells_steal": "{{element}} steal",
   "spells_section_cols": "Spell · variant",
   "spells_none_element": "No spells of this element.",
