@@ -50,8 +50,9 @@ export function AdminReportsPage() {
     fetchReports(status).then(({ data, error: loadError, commentsError }) => {
       if (cancelled) return
       setReports(data)
-      setLoadFailed(loadError != null)
-      setCommentsMissing(commentsError != null)
+      const missing = commentsError != null && /schema cache|does not exist/i.test(commentsError)
+      setLoadFailed(loadError != null || (commentsError != null && !missing))
+      setCommentsMissing(missing)
     })
     return () => { cancelled = true }
   }, [canModerate, status, attempt])

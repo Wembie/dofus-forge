@@ -51,6 +51,18 @@ describe('AdminReportsPage', () => {
     expect(screen.getByRole('alert').textContent).toContain('admin_reports_load_error')
   })
 
+  it('warns when only the comment reports failed, and keeps the setup hint for a missing table', async () => {
+    api.fetchReports.mockResolvedValueOnce({ data: [], error: null, commentsError: 'TypeError: Failed to fetch' } as never)
+    render(<MemoryRouter><AdminReportsPage /></MemoryRouter>)
+    expect((await screen.findByRole('alert')).textContent).toContain('admin_reports_load_error')
+    expect(screen.queryByText('admin_reports_empty')).toBeNull()
+    expect(screen.queryByText('admin_reports_comments_missing')).toBeNull()
+    api.fetchReports.mockResolvedValueOnce({ data: [], error: null, commentsError: "Could not find the table 'public.comment_reports' in the schema cache" } as never)
+    fireEvent.click(screen.getByRole('button', { name: 'admin_insights_retry' }))
+    expect(await screen.findByText('admin_reports_comments_missing')).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('switches status tabs', async () => {
     render(<MemoryRouter><AdminReportsPage /></MemoryRouter>)
     await screen.findByText(/Spam build/)
