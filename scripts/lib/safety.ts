@@ -10,6 +10,13 @@ export function checkedVersion(raw: unknown): string {
   return raw
 }
 
+/** The provider sometimes answers 200 with an empty or stat-less list right
+ * after a patch. Throwing before anything is written keeps the previous files
+ * and their version, so the next hourly run tries again. */
+export function assertAtLeast(what: string, got: number, min: number): void {
+  if (got < min) throw new Error(`Refusing incomplete ${what}: ${got}, expected at least ${min}`)
+}
+
 const field = (block: Buffer, offset: number, length: number) => block.toString('utf8', offset, offset + length).replace(/\0.*$/s, '')
 
 /** Writes the wanted members of a .tar.gz to their destinations and returns
