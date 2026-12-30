@@ -9,6 +9,7 @@ import {
   fetchCollection, updateBuild, setBuildTags, submitReport, MAX_BUILD_TAGS, subscribeToNotifications,
   fetchBuildById, fetchComments, fetchBuildHistory, fetchNotifications, setBuildFeatured, moderateContent,
   BUILD_LINK_HEADER, fetchVersionSnapshot, recordBuildView, fetchViewerState, fetchProfileSummary, fetchCommunityStats,
+  fetchUnreadNotificationCount, followUser, toggleBuildLike, toggleBuildBookmark, toggleCommentLike,
   rateBuild, fetchMyRating, fetchRatingSummary,
   publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks, fetchPinnedBuild, fetchProfileByUsername,
 } from '../api.ts'
@@ -128,7 +129,7 @@ describe('half-star ratings', () => {
 
   it('preserves a fractional vote returned by the combined viewer RPC', async () => {
     mock.client.rpc.mockResolvedValueOnce({ data: { rating: 1.5 }, error: null } as never)
-    expect((await fetchViewerState('b1', 'u1')).rating).toBe(1.5)
+    expect((await fetchViewerState('b1', 'u1'))?.rating).toBe(1.5)
   })
 
   it('reports a failed write and leaves aggregate refresh failures as a read failure', async () => {
@@ -390,9 +391,35 @@ describe('round trips saved on the detail and profile pages', () => {
     mock.client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'not found', code: 'PGRST202' } } as never)
     mock.on('build_likes', { data: { user_id: 'u1' } })
     const s = await fetchViewerState('b1', 'u1')
-    expect(s.liked).toBe(true)
+    expect(s?.liked).toBe(true)
     expect(mock.callsTo('build_likes')).toHaveLength(1)
     expect(mock.callsTo('build_ratings')).toHaveLength(1)
+  })
+
+  it('tells a viewer state it could not read from one with nothing liked', async () => {
+    mock.client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'timeout', code: '57014' } } as never)
+    await expect(fetchViewerState('b1', 'u1')).resolves.toBeNull()
+    expect(mock.calls).toHaveLength(0)
+    supabaseState.get = () => Promise.reject(new Error('chunk failed'))
+    await expect(fetchViewerState('b1', 'u1')).resolves.toBeNull()
+  })
+
+  it('takes a like, bookmark or comment like that is already saved as done', async () => {
+    for (const table of ['build_likes', 'build_bookmarks', 'comment_likes']) mock.on(table, { error: { code: '23505', message: 'duplicate key' } }, 'insert')
+    await expect(toggleBuildLike('b1', 'u1', false)).resolves.toEqual({ error: null, already: true })
+    await expect(toggleBuildBookmark('b1', 'u1', false)).resolves.toEqual({ error: null })
+    await expect(toggleCommentLike('c1', 'u1', false)).resolves.toEqual({ error: null, already: true })
+  })
+
+  it('takes a follow that is already saved as done', async () => {
+    mock.on('follows', { error: { code: '23505', message: 'duplicate key' } }, 'insert')
+    await expect(followUser('u1', 'u2')).resolves.toEqual({ error: null, already: true })
+  })
+
+  it('tells an unread count it could not read from zero', async () => {
+    await expect(fetchUnreadNotificationCount('u1')).resolves.toBe(0)
+    mock.on('notifications', { error: { message: 'timeout' } })
+    await expect(fetchUnreadNotificationCount('u1')).resolves.toBeNull()
   })
 
   it('reads the profile summary in one RPC, or falls back', async () => {

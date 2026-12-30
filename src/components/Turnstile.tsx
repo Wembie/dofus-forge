@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 // Site keys are meant to be public (same model as reCAPTCHA) — only the
 // secret, which validates the token server-side, is sensitive, and that one
@@ -36,8 +37,14 @@ function loadScript(): Promise<void> {
     script.src = SCRIPT_SRC
     script.async = true
     script.defer = true
-    script.onload = () => resolve()
-    script.onerror = () => reject(new Error('Failed to load Turnstile script'))
+    const fail = () => {
+      scriptPromise = null
+      script.remove()
+      reject(new Error('Failed to load Turnstile script'))
+    }
+    // A content blocker may answer with an empty script, which still "loads".
+    script.onload = () => { if (window.turnstile) resolve(); else fail() }
+    script.onerror = fail
     document.head.appendChild(script)
   })
   return scriptPromise
@@ -47,6 +54,9 @@ function loadScript(): Promise<void> {
  * token up via onVerify — pass that token as `captchaToken` in the
  * Supabase auth call (signUp/signInWithPassword) that this widget guards. */
 export function Turnstile({ onVerify, onExpire }: { onVerify: (token: string) => void; onExpire?: () => void }) {
+  const { t } = useTranslation()
+  const [failed, setFailed]   = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetIdRef   = useRef<TurnstileWidgetId | null>(null)
 
@@ -60,13 +70,23 @@ export function Turnstile({ onVerify, onExpire }: { onVerify: (token: string) =>
         'expired-callback': onExpire,
         theme: 'dark',
       })
-    })
+    }).catch(() => { if (!cancelled) setFailed(true) })
     return () => {
       cancelled = true
       if (widgetIdRef.current && window.turnstile) window.turnstile.remove(widgetIdRef.current)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [attempt])
 
-  return <div ref={containerRef} />
+  return (
+    <>
+      <div ref={containerRef} />
+      {failed && (
+        <div className="access-error" role="alert">
+          <p>{t('auth_captcha_load_failed')}</p>
+          <button type="button" className="access-text-button" onClick={() => { setFailed(false); setAttempt(n => n + 1) }}>{t('explore_retry')}</button>
+        </div>
+      )}
+    </>
+  )
 }

@@ -13,6 +13,9 @@ const api = vi.hoisted(() => ({
   fetchViewerState: vi.fn(),
   recordBuildView: vi.fn(),
   postComment: vi.fn(),
+  toggleBuildLike: vi.fn(),
+  toggleBuildBookmark: vi.fn(),
+  toggleCommentLike: vi.fn(),
 }))
 const loadGameData = vi.hoisted(() => vi.fn())
 const characterViewRenders = vi.hoisted(() => ({ count: 0 }))
@@ -159,6 +162,70 @@ describe('comment box', () => {
     expect(api.postComment).toHaveBeenCalledWith('b1', 'me', 'New one')
     expect(screen.getByText('First take')).toBeTruthy()
     expect((box as HTMLTextAreaElement).value).toBe('')
+  })
+})
+
+describe('like and save state', () => {
+  const pressed = (name: string | RegExp) => screen.getByRole('button', { name }).getAttribute('aria-pressed')
+  const none = { liked: false, bookmarked: false, rating: null, commentLikes: new Set<string>() }
+
+  it('keeps what the player pressed when their saved state answers late', async () => {
+    let answer: (v: unknown) => void = () => {}
+    api.fetchViewerState.mockReturnValue(new Promise(r => { answer = r }))
+    for (const fn of [api.toggleBuildLike, api.toggleBuildBookmark, api.toggleCommentLike]) fn.mockResolvedValue({ error: null, already: false })
+    signIn()
+    renderPage()
+    await screen.findByText('First take')
+    fireEvent.click(screen.getByRole('button', { name: 'a11y_like_build' }))
+    fireEvent.click(screen.getByRole('button', { name: 'build_detail_bookmark' }))
+    fireEvent.click(screen.getByRole('button', { name: 'comment_like' }))
+    await act(async () => { answer({ ...none, rating: 4 }) })
+    expect(pressed('a11y_like_build')).toBe('true')
+    expect(pressed('build_bookmarked_label')).toBe('true')
+    expect(pressed(/^comment_like/)).toBe('true')
+  })
+
+  it('shows a like that was already saved as liked, without counting it twice', async () => {
+    api.fetchBuildById.mockResolvedValue({ data: { ...build, like_count: 7 }, error: null })
+    api.fetchViewerState.mockReturnValue(new Promise(() => {}))
+    api.toggleBuildLike.mockResolvedValue({ error: null, already: true })
+    signIn()
+    renderPage()
+    await screen.findByText('First take')
+    const like = screen.getByRole('button', { name: 'a11y_like_build' })
+    fireEvent.click(like)
+    await waitFor(() => expect(like.textContent).toContain('7'))
+    expect(pressed('a11y_like_build')).toBe('true')
+  })
+
+  it('asks again when the saved state could not be read', async () => {
+    api.fetchViewerState.mockResolvedValueOnce(null).mockResolvedValue({ ...none, liked: true })
+    signIn()
+    renderPage()
+    await screen.findByText('First take')
+    expect(pressed('a11y_like_build')).toBe('false')
+    await waitFor(() => expect(pressed('a11y_like_build')).toBe('true'), { timeout: 6_000 })
+    expect(api.fetchViewerState).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('a press that fails while the saved state is unknown', () => {
+  it('ends on what is saved, not on what the page guessed', async () => {
+    let answer: (v: unknown) => void = () => {}
+    const saved = { liked: true, bookmarked: true, rating: 4, commentLikes: new Set(['c1']) }
+    api.fetchViewerState.mockReturnValueOnce(new Promise(r => { answer = r })).mockResolvedValue(saved)
+    for (const fn of [api.toggleBuildLike, api.toggleBuildBookmark, api.toggleCommentLike]) fn.mockResolvedValue({ error: 'offline', already: false })
+    signIn()
+    renderPage()
+    await screen.findByText('First take')
+    fireEvent.click(screen.getByRole('button', { name: 'a11y_like_build' }))
+    fireEvent.click(screen.getByRole('button', { name: 'build_detail_bookmark' }))
+    fireEvent.click(screen.getByRole('button', { name: 'comment_like' }))
+    await act(async () => { answer(null) })
+    const pressed = (name: string | RegExp) => screen.getByRole('button', { name }).getAttribute('aria-pressed')
+    await waitFor(() => expect(pressed('a11y_like_build')).toBe('true'))
+    expect(pressed('build_bookmarked_label')).toBe('true')
+    expect(pressed(/^comment_like/)).toBe('true')
   })
 })
 

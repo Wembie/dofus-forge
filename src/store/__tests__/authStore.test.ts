@@ -9,7 +9,7 @@ const getSupabase = vi.hoisted(() => vi.fn())
 const onSupabaseReady = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/supabase.ts', () => ({ getSupabase, onSupabaseReady }))
 
-import { useAuthStore, shrinkAvatar, AUTH_DEADLINE_MS, authReturnUrl, withoutAuthLeftovers, mayHaveSession } from '../authStore.ts'
+import { useAuthStore, shrinkAvatar, AUTH_DEADLINE_MS, authReturnUrl, withoutAuthLeftovers, mayHaveSession, authLinkError } from '../authStore.ts'
 
 describe('authStore.init', () => {
   it('stops loading (signed out) when supabase-js fails to load, and allows a retry', async () => {
@@ -121,6 +121,20 @@ describe('authStore auth events', () => {
     expect(replaceState).not.toHaveBeenCalled()
     fake.emit('INITIAL_SESSION', null)
     expect(replaceState).toHaveBeenCalledWith({ idx: 3 }, '', 'https://dofusforge.com/es')
+    vi.unstubAllGlobals()
+  })
+
+  it('remembers an expired email link before clearing it from the address', async () => {
+    const replaceState = vi.fn()
+    vi.stubGlobal('window', { location: { href: 'https://dofusforge.com/es#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid' }, history: { state: null, replaceState } })
+    const fake = fakeClient({ getSession: async () => ({ data: { session: null } }), profile: async () => ({ data: null, error: null }) })
+    freshInit(fake.client)
+    await vi.waitFor(() => expect(getSupabase).toHaveBeenCalled())
+    await Promise.resolve()
+    fake.emit('INITIAL_SESSION', null)
+    expect(useAuthStore.getState().linkError).toBe('expired')
+    expect(replaceState).toHaveBeenCalledWith(null, '', 'https://dofusforge.com/es')
+    useAuthStore.setState({ linkError: null })
     vi.unstubAllGlobals()
   })
 
@@ -271,6 +285,15 @@ describe('authStore password policy errors', () => {
   })
 })
 
+describe('authStore.signOut', () => {
+  it('ends only this browser\'s session, not the ones on other devices', async () => {
+    const signOut = vi.fn().mockResolvedValue({ error: null })
+    getSupabase.mockResolvedValue({ auth: { signOut } })
+    await useAuthStore.getState().signOut()
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
+  })
+})
+
 describe('authStore startup bundle', () => {
   it('imports the Supabase error tables lazily, so every page does not download them', () => {
     const source = readFileSync(resolve(__dirname, '../authStore.ts'), 'utf-8')
@@ -350,6 +373,15 @@ describe('OAuth return address', () => {
     expect(withoutAuthLeftovers('https://dofusforge.com/es/u/brasa#streak')).toBeNull()
     expect(withoutAuthLeftovers('https://dofusforge.com/es/account?tab=cosmetics#appearance')).toBeNull()
     expect(withoutAuthLeftovers('https://dofusforge.com/')).toBeNull()
+  })
+})
+
+describe('authLinkError', () => {
+  it('tells an expired link from an unfinished provider sign-in, and ignores ordinary addresses', () => {
+    expect(authLinkError('https://dofusforge.com/es#error=access_denied&error_code=otp_expired')).toBe('expired')
+    expect(authLinkError('https://dofusforge.com/es?error=access_denied&error_description=denied')).toBe('failed')
+    expect(authLinkError('https://dofusforge.com/es?class=cra#access_token=t&type=recovery')).toBeNull()
+    expect(authLinkError('https://dofusforge.com/es/account?tab=cosmetics#appearance')).toBeNull()
   })
 })
 

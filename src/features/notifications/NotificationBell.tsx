@@ -19,6 +19,7 @@ import {
 const POLL_MS = 120_000
 const HIDDEN_GRACE_MS = 60_000
 const JOIN_GRACE_MS = 3_000
+const RETRY_MS = 30_000
 
 const TYPE_ICON: Record<NotificationType, typeof Heart> = {
   build_liked: Heart, build_commented: MessageSquare, build_rated: Star, build_forked: GitFork,
@@ -43,6 +44,7 @@ export function NotificationBell() {
   const [items, setItems]   = useState<NotificationRow[] | null>(null)
   const [active, setActive] = useState(() => typeof document === 'undefined' || document.visibilityState === 'visible')
   const [live, setLive]     = useState(false)
+  const [failures, setFailures] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
@@ -56,8 +58,20 @@ export function NotificationBell() {
 
   const refreshCount = useCallback(() => {
     if (!userId || document.visibilityState !== 'visible') return
-    fetchUnreadNotificationCount(userId).then(setUnread)
+    fetchUnreadNotificationCount(userId).then(count => {
+      if (count === null) { setFailures(n => n + 1); return }
+      setFailures(0)
+      setUnread(count)
+    })
   }, [userId])
+
+  // While live nothing polls, so a count that failed would stay out of date.
+  // An interval, because a try that lands on a hidden tab is skipped.
+  useEffect(() => {
+    if (!failures) return
+    const timer = setInterval(refreshCount, RETRY_MS)
+    return () => clearInterval(timer)
+  }, [failures, refreshCount])
 
   const openRef = useRef(false)
   openRef.current = open
@@ -86,7 +100,9 @@ export function NotificationBell() {
   }, [userId, active, refreshCount])
 
   useEffect(() => {
-    if (!userId) { setUnread(0); setItems(null) }
+    setUnread(0)
+    setItems(null)
+    setFailures(0)
   }, [userId])
 
   useEffect(() => {
@@ -173,7 +189,7 @@ export function NotificationBell() {
                     <button type="button" onClick={() => openItem(n)} className={n.read ? undefined : 'is-unread'}>
                       <span className={`site-notif-icon is-${n.type}`}><Icon size={15} aria-hidden="true" /></span>
                       <span>
-                        <span>{t(`notif_${n.type}`, { user: n.actor?.username ?? t('notif_someone'), build: n.build?.name ?? '' })}</span>
+                        <span>{t(`notif_${n.type}`, { user: n.actor?.username ?? t('notif_someone'), build: n.build?.name ?? '', context: n.build ? undefined : 'unnamed' })}</span>
                         <time dateTime={n.created_at}>{timeAgo(n.created_at, i18n.language)}</time>
                       </span>
                       {!n.read && <span className="sr-only">{t('notif_unread_item')}</span>}

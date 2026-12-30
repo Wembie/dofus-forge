@@ -63,6 +63,8 @@ type AuthState = {
   // the UI force the "set a new password" modal open regardless of what
   // page the recovery link landed on.
   passwordRecovery: boolean
+  /** What an email link or a provider sent the player back with instead of a session. */
+  linkError: 'expired' | 'failed' | null
 
   init:                 () => void
   /** Signed out until something loads the Supabase client (signing in, a
@@ -144,46 +146,26 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
   return data
 }
 
-function streakBumpCacheKey(userId: string): string {
-  return `df:streak-bumped:${userId}`
-}
-
-// bump_login_streak() is idempotent server-side (same UTC day = no-op), but
-// every reload and every new tab still re-fires it — this skips that RPC
-// round trip entirely once a tab has already confirmed today's bump.
-export function alreadyBumpedToday(userId: string, today: string): boolean {
-  try {
-    return localStorage.getItem(streakBumpCacheKey(userId)) === today
-  } catch {
-    return false
-  }
-}
-
-export function rememberBumpedToday(userId: string, today: string): void {
-  try {
-    localStorage.setItem(streakBumpCacheKey(userId), today)
-  } catch {
-    // Storage unavailable (private mode, quota) — next load just re-attempts
-    // the RPC, which is itself a safe no-op if the day was already bumped.
-  }
-}
+// bump_login_streak() is a no-op when the server already counted this UTC day,
+// so it runs once per page load instead of trusting a day stored by the device
+// clock. A tab left open asks again when the date changes, and at most hourly
+// otherwise: a clock a few minutes off can put the first call on the wrong day.
+const STREAK_RECHECK_MS = 3_600_000
+let streakBump: { userId: string; at: number } | null = null
+const utcDay = (ms: number) => Math.floor(ms / 86_400_000)
 
 async function bumpLoginStreak(userId: string): Promise<{ current: number; best: number } | null> {
-  const today = new Date().toISOString().slice(0, 10)
-  if (alreadyBumpedToday(userId, today)) return null
+  const now = Date.now()
+  if (streakBump?.userId === userId && utcDay(streakBump.at) === utcDay(now) && Math.abs(now - streakBump.at) < STREAK_RECHECK_MS) return null
+  const mine = streakBump = { userId, at: now }
   try {
     const supabase = await getSupabase()
     const { data, error } = await supabase.rpc('bump_login_streak')
-    if (error || !data || typeof data.current !== 'number' || typeof data.best !== 'number') return null
-    rememberBumpedToday(userId, today)
-    return data
-  } catch {
-    // Best-effort — a missed day never recovers anyway (M188), so a failed
-    // bump here just means this particular session didn't count; the next
-    // successful app load still catches up correctly from the server's
-    // own last_active_date. Not caching on failure means it retries next load.
-    return null
-  }
+    if (!error && data && typeof data.current === 'number' && typeof data.best === 'number') return data
+  } catch { /* retried below */ }
+  // Best-effort: a failed call stays eligible for the next auth event or load.
+  if (streakBump === mine) streakBump = null
+  return null
 }
 
 // What an OAuth return leaves in the address bar: an error in the query, or
@@ -224,6 +206,14 @@ export function withoutAuthLeftovers(href: string): string | null {
   return url.toString()
 }
 
+/** The error an email link or a provider's page came back with, if any. */
+export function authLinkError(href: string): 'expired' | 'failed' | null {
+  const { search, hash } = new URL(href)
+  const params = new URLSearchParams(`${search}&${hash.slice(1)}`)
+  if (params.get('error_code') === 'otp_expired') return 'expired'
+  return AUTH_ERROR_PARAMS.some(key => params.get(key)) ? 'failed' : null
+}
+
 /** How long the header waits on the first session check before giving up on it. */
 export const AUTH_DEADLINE_MS = 8000
 
@@ -233,6 +223,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   loading:     true,
   initialized: false,
   passwordRecovery: false,
+  linkError: null,
 
   init: () => {
     if (get().initialized) return
@@ -260,10 +251,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // on it would otherwise refetch its data on each tab switch.
       let seq = 0
       let profileUser: string | null = null
+      const bump = (userId: string) => {
+        const mine = seq
+        void bumpLoginStreak(userId).then(streak => {
+          const active = get().profile
+          if (!streak || mine !== seq || active?.id !== userId) return
+          if (active.login_streak_current === streak.current && active.login_streak_best === streak.best) return
+          set({ profile: { ...active, login_streak_current: streak.current, login_streak_best: streak.best } })
+        })
+      }
       const apply = async (event: string, session: Session | null) => {
         latest = session
         if (session && session.user.id === profileUser) {
           if (event === 'USER_UPDATED' && !get().loading) set({ session })
+          // A tab left open across UTC midnight still counts the new day.
+          if (get().profile?.id === profileUser) bump(profileUser)
           return
         }
         const mine = ++seq
@@ -273,11 +275,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (session && !profile) profileUser = null
         clearTimeout(deadline)
         set({ session: latest, profile, loading: false })
-        if (session && profile) void bumpLoginStreak(profile.id).then(streak => {
-          const active = get().profile
-          if (!streak || mine !== seq || active?.id !== profile.id) return
-          set({ profile: { ...active, login_streak_current: streak.current, login_streak_best: streak.best } })
-        })
+        if (session && profile) bump(profile.id)
       }
       // Subscribe before anything async: auth-js emits PASSWORD_RECOVERY
       // right after it detects the reset link, so listening only after the
@@ -290,6 +288,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         // (a failed attempt's error, tokens it refused) goes.
         if (event === 'INITIAL_SESSION' && typeof window !== 'undefined') {
           const clean = withoutAuthLeftovers(window.location.href)
+          const linkError = authLinkError(window.location.href)
+          if (linkError) set({ linkError })
           if (clean) window.history.replaceState(window.history.state, '', clean)
         }
         void apply(event, newSession)
@@ -362,7 +362,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signOut: async () => {
     const supabase = await getSupabase()
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
   },
 
   updateUsername: async (username) => {
