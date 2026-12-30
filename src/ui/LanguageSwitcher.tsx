@@ -9,13 +9,10 @@ export const LANGUAGES = [
 ] as const
 
 /** The same page in another language: /es/sets/x → /fr/sets/x, /sets/x. */
-export function languagePath(code: string, currentLang: string, pathname: string) {
+export function languagePath(code: string, pathname: string) {
   // Prerendering sees /fr/sets/x/; the live URLs have no trailing slash.
-  pathname = pathname.replace(/(.)\/+$/, '$1')
-  const currentCode = currentLang === 'en' ? null : currentLang
-  const subPath = currentCode
-    ? pathname.replace(new RegExp(`^/${currentCode}(?=/|$)`), '') || '/'
-    : pathname
+  // English pages also answer under /en, so that prefix goes as well.
+  const subPath = pathname.replace(/(.)\/+$/, '$1').replace(/^\/(en|es|fr|pt)(?=\/|$)/, '') || '/'
   return code === 'en' ? subPath : `/${code}${subPath === '/' ? '' : subPath}`
 }
 
@@ -39,7 +36,7 @@ export function useLanguageChange() {
     // The planner writes the build to the address bar first and tells the
     // router a moment later; read the bar so a quick switch keeps the build.
     const search = typeof window === 'undefined' ? location.search : window.location.search
-    navigate(`${languagePath(code, lang, location.pathname)}${search}`, { state: { explicit: true } })
+    navigate(`${languagePath(code, location.pathname)}${search}`, { state: { explicit: true } })
   }
 
   return [lang, change] as const

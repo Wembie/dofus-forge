@@ -109,7 +109,7 @@ export function SiteFooter() {
           {LANGUAGES.map(({ code, label }) => (
             <Link
               key={code}
-              to={languagePath(code, lang, pathname)}
+              to={languagePath(code, pathname)}
               state={{ explicit: true }}
               hrefLang={code}
               lang={code}
