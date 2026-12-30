@@ -63,6 +63,8 @@ type AuthState = {
   // the UI force the "set a new password" modal open regardless of what
   // page the recovery link landed on.
   passwordRecovery: boolean
+  /** What an email link or a provider sent the player back with instead of a session. */
+  linkError: 'expired' | 'failed' | null
 
   init:                 () => void
   /** Signed out until something loads the Supabase client (signing in, a
@@ -204,6 +206,14 @@ export function withoutAuthLeftovers(href: string): string | null {
   return url.toString()
 }
 
+/** The error an email link or a provider's page came back with, if any. */
+export function authLinkError(href: string): 'expired' | 'failed' | null {
+  const { search, hash } = new URL(href)
+  const params = new URLSearchParams(`${search}&${hash.slice(1)}`)
+  if (params.get('error_code') === 'otp_expired') return 'expired'
+  return AUTH_ERROR_PARAMS.some(key => params.get(key)) ? 'failed' : null
+}
+
 /** How long the header waits on the first session check before giving up on it. */
 export const AUTH_DEADLINE_MS = 8000
 
@@ -213,6 +223,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   loading:     true,
   initialized: false,
   passwordRecovery: false,
+  linkError: null,
 
   init: () => {
     if (get().initialized) return
@@ -277,6 +288,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         // (a failed attempt's error, tokens it refused) goes.
         if (event === 'INITIAL_SESSION' && typeof window !== 'undefined') {
           const clean = withoutAuthLeftovers(window.location.href)
+          const linkError = authLinkError(window.location.href)
+          if (linkError) set({ linkError })
           if (clean) window.history.replaceState(window.history.state, '', clean)
         }
         void apply(event, newSession)

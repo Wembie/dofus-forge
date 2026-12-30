@@ -3538,6 +3538,8 @@
   "quickfix_auth_err_provider_disabled": "Ese método de inicio de sesión no está disponible ahora. Usá otro.",
   "quickfix_auth_err_not_signed_in": "Tu sesión se cerró. Iniciá sesión de nuevo para continuar.",
   "quickfix_auth_err_generic": "Algo salió mal con tu cuenta. Probá de nuevo en un momento.",
+  "auth_link_expired": "El enlace del correo venció o ya se usó. Pedí uno nuevo o iniciá sesión.",
+  "auth_link_failed": "No se completó el inicio de sesión. Probá de nuevo cuando quieras.",
   "auth_captcha_load_failed": "No se cargó la verificación de seguridad. Revisá tu conexión o tu bloqueador de anuncios y probá de nuevo.",
   "growth_publish_save_mode_label": "¿Qué querés guardar?",
   "growth_publish_save_update": "Actualizar esta build",

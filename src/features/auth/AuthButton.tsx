@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { Flame, LogIn, LogOut, Settings, User } from 'lucide-react'
 import { useAuthStore, isSafeImageUrl } from '@/store/authStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { AuthModal } from './AuthModal.tsx'
 import type { AuthMode } from './useAuthFlow.ts'
@@ -19,6 +20,7 @@ export function AuthButton() {
   const session    = useAuthStore(s => s.session)
   const profile    = useAuthStore(s => s.profile)
   const loading    = useAuthStore(s => s.loading)
+  const linkError  = useAuthStore(s => s.linkError)
   const assets = useCosmeticAssets(s => s.items)
   const signOut    = useAuthStore(s => s.signOut)
   const prefix     = langPathPrefix(i18n.language)
@@ -42,6 +44,13 @@ export function AuthButton() {
   // The window unmounts without closing when a session arrives by another way
   // (a confirmation link in a new tab): signing out must not bring it back.
   useEffect(() => { if (session) setShowAuth(false) }, [session])
+
+  useEffect(() => {
+    if (!linkError || loading) return
+    useAuthStore.setState({ linkError: null })
+    const forgot = { label: t('auth_forgot_password'), onRun: () => { setAuthMode('forgot'); setAuthReason(undefined); setShowAuth(true) } }
+    useToastStore.getState().addToast(t(linkError === 'expired' ? 'auth_link_expired' : 'auth_link_failed'), '!', linkError === 'expired' && !session ? { action: forgot } : {})
+  }, [linkError, loading, session, t])
 
   // Actions that need an account (like, rate, comment) ask for it here.
   useEffect(() => {
