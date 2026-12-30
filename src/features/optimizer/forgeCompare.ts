@@ -72,21 +72,6 @@ export function diffCandidate(base: DracoBuildResult, candidate: DracoBuildResul
   return { slots, swaps }
 }
 
-/**
- * How full a candidate's quality bar is against the masterpiece (0-1). With a
- * positive masterpiece the bar is the plain ratio; when every quality is zero
- * or below (goals unmet, or met exactly), the bar spreads the list's own range
- * so the gaps still read, and the last candidate keeps a sliver.
- */
-export function qualityShare(score: number, best: number, worst: number): number {
-  if (!Number.isFinite(score) || !Number.isFinite(best)) return 0
-  if (score >= best) return 1
-  if (best > 0) return Math.max(0, Math.min(1, score / best))
-  const span = best - worst
-  if (!(span > 0)) return 1
-  return 0.15 + 0.85 * Math.max(0, Math.min(1, (score - worst) / span))
-}
-
 type Translate = (key: string, options?: Record<string, unknown>) => string
 
 /** A Dracorune named with its conversion ("Emerald Dracorune: Earth → Air"), so two candidates with different ones read apart. */

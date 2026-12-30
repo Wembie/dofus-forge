@@ -7,7 +7,7 @@ import type { AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine
 import { ALL_SLOTS } from '@/store/buildStore.ts'
 import { activatedReq, makeDefaultConfig } from '../forgeConfig.ts'
 import type { DracoBuildResult } from '../dracoCatalog.ts'
-import { diffCandidate, dracoruneLabel, qualityShare } from '../forgeCompare.ts'
+import { diffCandidate, dracoruneLabel } from '../forgeCompare.ts'
 import {
   RECENT_CANDIDATES, RECENT_KEY, RECENT_RUNS, flushRecentForges, readRecentForges, recentEffort, recentGoals, relativeAge, restoreForge, snapshotForge, withForge, writeRecentForges,
   type RecentForge,
@@ -238,15 +238,5 @@ describe('recent forge extras', () => {
     expect(relativeAge(now - 3 * 86_400_000, now)).toEqual({ value: -3, unit: 'day' })
     expect(relativeAge(now - 15 * 86_400_000, now)).toEqual({ value: -2, unit: 'week' })
     expect(relativeAge(now + 5000, now).value === 0).toBe(true)
-  })
-
-  it('fills a quality bar against the masterpiece, also when every quality is zero or below', () => {
-    expect(qualityShare(50, 50, 23)).toBe(1)
-    expect(qualityShare(40, 50, 23)).toBeCloseTo(0.8)
-    expect(qualityShare(-10, 50, -10)).toBe(0)
-    expect(qualityShare(-5, -5, -40)).toBe(1)
-    expect(qualityShare(-40, -5, -40)).toBeCloseTo(0.15)
-    expect(qualityShare(-22.5, -5, -40)).toBeCloseTo(0.575)
-    expect(qualityShare(0, 0, 0)).toBe(1)
   })
 })

@@ -935,8 +935,13 @@ describe('OptimizerModal workers that stop', () => {
   })
   const reportBuilds = (w: number, ...results: ReturnType<typeof piece>[]) =>
     send(w, { type: 'report', report: { generation: 1, evaluations: 1, bestScore: results[0]?.score ?? 0, results } })
-  // The results list every kept build (up to ten) as candidates to compare.
-  const candidateScores = () => [...document.querySelectorAll('.fg-cand-quality b')].map(b => b.textContent)
+  // The results show every kept build as a candidate, one at a time: read each card's quality through the dots.
+  const candidateScores = () => {
+    const dots = screen.getAllByRole('radio')
+    const out = dots.map(dot => { fireEvent.click(dot); return document.querySelector('.fg-result .fg-quality-toggle b')?.textContent })
+    fireEvent.click(dots[0])
+    return out
+  }
   // The anvil shows only the top while forging; tempering lists every kept build.
   const temper = (...live: number[]) => {
     fireEvent.click(screen.getByRole('button', { name: /optimizer_temper_now/ }))

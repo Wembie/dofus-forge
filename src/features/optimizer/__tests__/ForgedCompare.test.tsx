@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import '@/test/i18n.ts'
+import i18n from '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { emptyStatBlock } from '@/engine/stats.ts'
 import type { AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine/types.ts'
@@ -32,6 +32,7 @@ const workers: FakeWorker[] = []
 
 afterEach(() => {
   cleanup()
+  i18n.removeResourceBundle('es', 'translation')
   flushRecentForges()
   localStorage.clear()
   useBuildStore.getState().reset()
@@ -70,6 +71,14 @@ function openWith(results: DracoBuildResult[]) {
   writeRecentForges([snapshotForge({ results, config: order(), selectedClass: 'iop', level: 200, counted: [], now: Date.UTC(2026, 11, 20, 14, 30) })])
   flushRecentForges()
   return render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+}
+
+/** The quality on the card of each candidate, picking them one by one through the dots, then back to the first. */
+const pickedQualities = () => {
+  const dots = screen.getAllByRole('radio')
+  const out = dots.map(dot => { fireEvent.click(dot); return document.querySelector('.fg-result .fg-quality-toggle b')?.textContent })
+  fireEvent.click(dots[0])
+  return out
 }
 
 const recent = () => {
@@ -112,19 +121,20 @@ describe('The Forger keeps its recent forges', () => {
     openWith([MASTER, SECOND, THIRD])
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const radios = screen.getAllByRole('radio')
-    expect(radios[1].textContent).toContain('fg_cand_diff')
     fireEvent.click(radios[2])
     expect(radios[2].getAttribute('aria-checked')).toBe('true')
     expect(radios[0].getAttribute('aria-checked')).toBe('false')
+    // The swaps stay folded until asked for.
+    expect(screen.queryByRole('region', { name: 'fg_swaps_title' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /fg_change_show/ }))
     const swaps = screen.getByRole('region', { name: 'fg_swaps_title' })
     const rows = within(swaps).getAllByRole('listitem')
     expect(rows.map(r => r.querySelector('.fg-swap-slot')?.textContent)).toEqual(['slot_hat', 'slot_amulet'])
     expect(rows[0].textContent).toContain('Item 1')
     expect(rows[0].textContent).toContain('Item 2')
-    // Every piece stays on the card, the changed ones highlighted.
+    // Every piece stays on the card, the changed ones outlined, the others fully visible.
     expect(document.querySelectorAll('.fg-result .fg-piece')).toHaveLength(4)
     expect(document.querySelectorAll('.fg-result .fg-piece.is-diff')).toHaveLength(2)
-    // Unchanged pieces stay fully visible: the swap list above already names what changed.
     expect(document.querySelectorAll('.fg-result .fg-piece:not(.is-diff)')).toHaveLength(2)
     expect(document.querySelectorAll('.fg-result .fg-piece.is-same')).toHaveLength(0)
     fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
@@ -133,25 +143,101 @@ describe('The Forger keeps its recent forges', () => {
     expect(readRecentForges()[0].ap).toBe(2)
   })
 
-  it('moves the choice with the arrow keys, like a radio group', () => {
+  it('moves the choice with the arrow keys on the numbered plates, like a radio group', () => {
+    openWith([MASTER, SECOND, THIRD])
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(screen.getByRole('radiogroup', { name: 'fg_pager_label' })).toBeTruthy()
+    const radios = screen.getAllByRole('radio')
+    expect(radios.map(r => r.textContent)).toEqual(['1', '2', '3'])
+    expect(radios.map(r => r.tabIndex)).toEqual([0, -1, -1])
+    expect(radios[0].getAttribute('aria-label')).toBe('fg_pager_dot')
+    fireEvent.keyDown(radios[0], { key: 'ArrowRight' })
+    expect(radios[1].getAttribute('aria-checked')).toBe('true')
+    expect(document.activeElement).toBe(radios[1])
+    expect(radios.map(r => r.tabIndex)).toEqual([-1, 0, -1])
+    fireEvent.keyDown(radios[1], { key: 'End' })
+    expect(radios[2].getAttribute('aria-checked')).toBe('true')
+    fireEvent.keyDown(radios[2], { key: 'ArrowRight' })
+    expect(radios[0].getAttribute('aria-checked')).toBe('true')
+    fireEvent.keyDown(radios[0], { key: 'ArrowLeft' })
+    expect(radios[2].getAttribute('aria-checked')).toBe('true')
+    fireEvent.keyDown(radios[2], { key: 'Home' })
+    expect(radios[0].getAttribute('aria-checked')).toBe('true')
+    expect(document.activeElement).toBe(radios[0])
+  })
+
+  it('picks a candidate by its number, says where you are and slides the card in from that side', () => {
+    openWith([MASTER, SECOND, THIRD])
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    const name = () => document.querySelector('.fg-pager-name')?.textContent
+    const card = () => document.querySelector('.fg-pick-card')!
+    const radios = screen.getAllByRole('radio')
+    expect(name()).toBe('fg_pager_best')
+    expect(card().className).toBe('fg-pick-card')
+    fireEvent.click(radios[2])
+    expect(radios.map(r => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true'])
+    expect(name()).toBe('fg_pager_of')
+    expect(card().classList.contains('is-from-right')).toBe(true)
+    expect(document.querySelector('.fg-result .fg-quality-toggle b')?.textContent).toBe('30')
+    fireEvent.click(radios[1])
+    expect(card().classList.contains('is-from-left')).toBe(true)
+    expect(document.querySelector('.fg-result .fg-quality-toggle b')?.textContent).toBe('40')
+  })
+
+  it('crowns the first candidate: a crown on its plate only, and a masterpiece card', () => {
     openWith([MASTER, SECOND, THIRD])
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const radios = screen.getAllByRole('radio')
-    expect(radios.map(r => r.tabIndex)).toEqual([0, -1, -1])
-    fireEvent.keyDown(radios[0], { key: 'ArrowDown' })
-    expect(radios[1].getAttribute('aria-checked')).toBe('true')
-    expect(document.activeElement).toBe(radios[1])
-    fireEvent.keyDown(radios[1], { key: 'End' })
-    expect(radios[2].getAttribute('aria-checked')).toBe('true')
-    fireEvent.keyDown(radios[2], { key: 'ArrowDown' })
-    expect(radios[0].getAttribute('aria-checked')).toBe('true')
+    expect(document.querySelectorAll('.fg-plate .fg-crown')).toHaveLength(1)
+    expect(radios[0].querySelector('.fg-crown')).not.toBeNull()
+    const head = () => document.querySelector('.fg-result-head.is-hero')!
+    expect(document.querySelector('.fg-result')!.classList.contains('is-masterpiece')).toBe(true)
+    expect(head().querySelector('strong')?.textContent).toBe('optimizer_masterpiece')
+    expect(head().querySelector('.fg-crown')).not.toBeNull()
+    expect(head().textContent).toContain('fg_change_best')
+    fireEvent.click(radios[1])
+    expect(document.querySelector('.fg-result')!.classList.contains('is-masterpiece')).toBe(false)
+    expect(head().querySelector('strong')?.textContent).toBe('fg_pager_option')
+    expect(head().querySelector('.fg-crown')).toBeNull()
+    expect(head().textContent).not.toContain('fg_change_best')
   })
 
-  it('reads a single candidate in one centered column, without a list to pick from', () => {
+  it('says above a runner-up how many pieces it changes and the quality it gives up, the best gets a quiet line', () => {
+    i18n.addResources('es', 'translation', {
+      fg_change_pieces_one: 'Changes {{count}} piece from the best',
+      fg_change_pieces_other: 'Changes {{count}} pieces from the best',
+      fg_gap_less: '{{n}} less {{what}}',
+      fg_gap_quality: 'quality',
+      fg_change_best: 'The best build',
+    })
+    openWith([MASTER, SECOND, THIRD])
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(document.querySelector('.fg-change')).toBeNull()
+    expect(document.querySelector('.fg-result-name small')?.textContent).toBe('The best build')
+    expect(screen.queryByRole('button', { name: /fg_change_show/ })).toBeNull()
+    fireEvent.click(screen.getAllByRole('radio')[1])
+    expect(document.querySelector('.fg-change > span')?.textContent).toBe('Changes 1 piece from the best · 10 less quality')
+    fireEvent.click(screen.getAllByRole('radio')[2])
+    expect(document.querySelector('.fg-change > span')?.textContent).toBe('Changes 2 pieces from the best · 20 less quality')
+    // Collapsed by default, on every candidate.
+    const toggle = screen.getByRole('button', { name: /fg_change_show/ })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('region', { name: 'fg_swaps_title' })).toBeNull()
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(document.getElementById(toggle.getAttribute('aria-controls')!)).toBe(screen.getByRole('region', { name: 'fg_swaps_title' }))
+    fireEvent.click(screen.getAllByRole('radio')[1])
+    expect(screen.queryByRole('region', { name: 'fg_swaps_title' })).toBeNull()
+  })
+
+  it('shows a single candidate as just its card, without a pager', () => {
     openWith([MASTER])
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
-    expect(document.querySelector('.fg-forged-single .fg-result')).not.toBeNull()
+    expect(document.querySelector('.fg-pick .fg-result')).not.toBeNull()
     expect(screen.queryByRole('radiogroup')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'fg_pager_next' })).toBeNull()
+    expect(document.querySelector('.fg-change')).toBeNull()
+    expect(document.querySelector('.fg-result.is-masterpiece')).not.toBeNull()
   })
 
   it('deletes a recent forge, offering a short undo before the box goes away', () => {
@@ -223,8 +309,8 @@ describe('The Forger keeps its recent forges', () => {
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const hero = screen.getByRole('region', { name: 'optimizer_forged_title' })
-    const labels = [...hero.querySelectorAll('dt')].map(d => d.textContent)
-    expect(labels).toEqual(['optimizer_quality', 'fg_hero_goals', 'fg_candidates_title'])
+    expect(hero.querySelector('dl')).toBeNull()
+    expect(hero.querySelector('.fg-hero-effort')).toBeNull()
   })
 
   it('hides recent forges of another class', () => {
@@ -257,24 +343,20 @@ describe('The Forger keeps its recent forges', () => {
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(created.workers).toBe(before)
     expect(screen.getAllByRole('radio')).toHaveLength(2)
-    expect(screen.getAllByRole('radio')[0].textContent).toContain('fg_cand_applied')
+    expect(document.querySelector('.fg-pager-name')?.textContent).toContain('fg_cand_applied')
+    expect(screen.getAllByRole('radio')[0].getAttribute('aria-label')).toContain('fg_cand_applied')
+    expect(screen.getAllByRole('radio')[1].getAttribute('aria-label')).not.toContain('fg_cand_applied')
   })
 
-  it('shows the candidates the player asked for, each with its quality gap to the masterpiece', () => {
+  it('shows the candidates the player asked for, one at a time', () => {
     localStorage.setItem('dofus-forge-candidates', '10')
     openWith(ELEVEN)
     flushRecentForges()
     expect(readRecentForges()[0].c).toHaveLength(11) // a stored run keeps up to twenty
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
-    const radios = screen.getAllByRole('radio')
-    expect(radios).toHaveLength(10)
-    expect([...document.querySelectorAll('.fg-cand-quality b')].map(b => b.textContent)).toEqual(['50', '47', '44', '41', '38', '35', '32', '29', '26', '23'])
-    // The masterpiece shows no gap; the others theirs, signed.
-    expect(radios[0].querySelector('.fg-cand-delta')).toBeNull()
-    expect(radios[1].querySelector('.fg-cand-delta [aria-hidden]')?.textContent).toBe('-3')
-    expect(radios[9].querySelector('.fg-cand-delta [aria-hidden]')?.textContent).toBe('-27')
-    expect(radios[9].textContent).toContain('fg_cand_delta')
-    expect(radios[9].textContent).toContain('fg_cand_diff')
+    expect(screen.getAllByRole('radio')).toHaveLength(10)
+    expect(document.querySelectorAll('.fg-result')).toHaveLength(1)
+    expect(pickedQualities()).toEqual(['50', '47', '44', '41', '38', '35', '32', '29', '26', '23'])
   })
 
   it('moves across all ten with the keyboard, and loads the tenth with its swaps', () => {
@@ -294,6 +376,7 @@ describe('The Forger keeps its recent forges', () => {
     fireEvent.keyDown(radios[9], { key: 'Home' })
     expect(document.activeElement).toBe(radios[0])
     fireEvent.click(radios[9])
+    fireEvent.click(screen.getByRole('button', { name: /fg_change_show/ }))
     const swaps = screen.getByRole('region', { name: 'fg_swaps_title' })
     const rows = within(swaps).getAllByRole('listitem')
     expect(rows).toHaveLength(1)
@@ -305,20 +388,19 @@ describe('The Forger keeps its recent forges', () => {
     expect(readRecentForges()[0].ap).toBe(9)
   })
 
-  it('lays ten candidates out as a scrolling column when wide and a snapping strip when narrow', () => {
+  it('keeps the plates small and wrapping when there are many candidates', () => {
+    localStorage.setItem('dofus-forge-candidates', '20')
+    openWith(ELEVEN)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    const group = screen.getByRole('radiogroup', { name: 'fg_pager_label' })
+    expect(within(group).getAllByRole('radio')).toHaveLength(11)
+    expect(group.classList.contains('is-many')).toBe(true)
     const forgeCss = readFileSync(join(__dirname, '..', 'forge.css'), 'utf8').replace(/\r\n/g, '\n')
-    const wide = forgeCss.slice(forgeCss.indexOf('@container fg-forged (min-width: 820px)'))
-    const list = (css: string) => css.slice(css.indexOf('.fg-cand-list {'), css.indexOf('}', css.indexOf('.fg-cand-list {')))
-    expect(list(forgeCss)).toMatch(/overflow-x: auto/)
-    expect(list(forgeCss)).toMatch(/scroll-snap-type: x mandatory/)
-    expect(forgeCss).toMatch(/\.fg-cand \{[^}]*scroll-snap-align: start/)
-    expect(forgeCss).toMatch(/\.fg-cand \{[^}]*min-height: 64px/)
-    expect(wide).toMatch(/\.fg-compare-list \{[^}]*position: sticky[^}]*max-height: calc\(100dvh - \d+px\)/)
-    expect(list(wide)).toMatch(/overflow-y: auto/)
-    expect(list(wide)).toMatch(/scroll-snap-type: none/)
+    expect(forgeCss).toMatch(/\.fg-plates \{[^}]*flex-wrap: wrap/)
+    expect(forgeCss).not.toMatch(/\.fg-cand/)
   })
 
-  it('sums up the tempered forge in a hero: quality, goals met, time, builds tried and candidates', () => {
+  it('leads the card with its quality and goals, the summary keeps only the effort as one quiet line', () => {
     vi.stubGlobal('Worker', FakeWorker)
     useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
     useDataStore.setState({ equipment: ITEMS, sets: [] })
@@ -327,14 +409,15 @@ describe('The Forger keeps its recent forges', () => {
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const hero = screen.getByRole('region', { name: 'optimizer_forged_title' })
-    const cells = Object.fromEntries([...hero.querySelectorAll('.fg-hero-stats > div')].map(d => [d.querySelector('dt')!.textContent, d.querySelector('dd')!]))
-    expect(cells.optimizer_quality.textContent).toBe('50')
-    expect(cells.fg_hero_goals.querySelector('span[aria-hidden]')?.textContent).toBe('1/1')
-    expect(cells.fg_hero_goals.textContent).toContain('forger_goals_met')
-    expect(cells.fg_time.textContent).toMatch(/1.*23/)
-    expect(cells.fg_tried.textContent).toBe('12.4k')
-    expect(cells.fg_candidates_title.textContent).toBe('3')
+    expect(hero.querySelector('dl')).toBeNull()
+    expect(hero.querySelector('.fg-hero-effort')?.textContent).toMatch(/1.*23.*fg_hero_tried/)
     expect(within(hero).getByRole('status').textContent).toContain('fg_recent_reopened')
+    const score = document.querySelector('.fg-result-head.is-hero .fg-result-score')!
+    expect(score.querySelector('.fg-quality b')?.textContent).toBe('50')
+    expect(score.querySelector('.fg-goal-status')?.textContent).toContain('forger_goals_met')
+    // No per-goal gaps against the best compete with it.
+    fireEvent.click(screen.getAllByRole('radio')[1])
+    expect(document.querySelector('.fg-result .fg-delta')).toBeNull()
   })
 
   it('keeps one primary action, "Load this build", and the ways to go on as a secondary group', () => {
@@ -348,19 +431,11 @@ describe('The Forger keeps its recent forges', () => {
     expect(more.querySelector('.primary')).toBeNull()
   })
 
-  it('draws each candidate quality bar against the masterpiece', () => {
-    openWith([MASTER, SECOND, THIRD])
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
-    const shares = screen.getAllByRole('radio').map(r => (r.querySelector('.fg-cand-bar > i') as HTMLElement).style.getPropertyValue('--share'))
-    expect(shares).toEqual(['1', '0.8', '0.6'])
-    expect(screen.getAllByRole('radio')[1].textContent).toContain('fg_cand_share')
-  })
 
   it('shows five candidates by default, as many as the player picks, and only the masterpiece with one', () => {
     openWith(ELEVEN)
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(screen.getAllByRole('radio')).toHaveLength(5)
-    expect(screen.getByRole('region', { name: 'optimizer_forged_title' }).textContent).toContain('5')
     fireEvent.click(screen.getByRole('button', { name: /optimizer_adjust_order/ }))
     const choices = within(screen.getByRole('radiogroup', { name: 'fg_candidates_count' })).getAllByRole('radio')
     expect(choices.map(c => c.textContent)).toEqual(['1', '3', '5', '10', '20'])
@@ -369,7 +444,7 @@ describe('The Forger keeps its recent forges', () => {
     expect(localStorage.getItem('dofus-forge-candidates')).toBe('1')
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(screen.queryByRole('radiogroup')).toBeNull()
-    expect(document.querySelector('.fg-forged-single .fg-result')).not.toBeNull()
+    expect(document.querySelector('.fg-pick .fg-result')).not.toBeNull()
   })
 
   it('reads a stored candidate count back as the nearest choice', () => {
