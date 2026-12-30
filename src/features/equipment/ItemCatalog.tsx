@@ -118,14 +118,19 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   const worn    = byId.get(equipped[slotId] ?? -1)
   const block   = selected ? catalogBlock(selected, slotId, equipped, byId) : null
   const current = selected != null && equipped[slotId] === selected.ankama_id
+  // equipItem always wears a Prysmaradite in the first Dofus slot; the piece there moves to this one.
+  const targetOf = (item: AppItem): SlotId => slotId.startsWith('dofus') && item.type === 'Prysmaradite' ? PRYSMA_SLOT : slotId
+  const target   = selected ? targetOf(selected) : slotId
+  const replaced = target === slotId || equipped[target] != null ? worn : undefined
   const preview = useMemo(() => {
     if (!selected) return null
     const b = useBuildStore.getState()
-    const nextEquipped = { ...equipped, [slotId]: selected.ankama_id }
+    const nextEquipped = { ...equipped, [target]: selected.ankama_id }
+    if (target !== slotId && equipped[target] != null) nextEquipped[slotId] = equipped[target]
     // Changing the piece drops the runes of that slot.
     const nextRunes = equipped[slotId] === selected.ankama_id ? runes : { ...runes, [slotId]: {} }
     return recompute(b.selectedClass, b.level, b.allocated, b.scrolled, nextEquipped, b._equipment, b._sets, nextRunes)
-  }, [selected, slotId, equipped, runes])
+  }, [selected, slotId, target, equipped, runes])
 
   useEffect(() => { if (selected && innerWidth <= 700) detailRef.current?.focus() }, [selected])
   const hover = useHoverIntent<AppItem>(setSelected)
@@ -139,19 +144,21 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
 
   function equip(item: AppItem, pin = false) {
     if (catalogBlock(item, slotId, equipped, byId)) { playDenied(); return }
-    if (pin) pinSlotForForge(slotId)
+    const to = targetOf(item)
+    const toName = t(`slot_${to}`)
+    if (pin) pinSlotForForge(to)
     if (equipped[slotId] === item.ankama_id) {
-      if (pin) addToast(t('toast_pinned_only', { slot: slotName, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
+      if (pin) addToast(t('toast_pinned_only', { slot: toName, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
       return
     }
     playEquip()
-    addToast(t(pin ? 'toast_equipped_pinned' : 'toast_equipped', { slot: slotName, item: item.name, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
-    if (onAfterEquip && (continueDofus || !slotId.startsWith('dofus'))) onAfterEquip(slotId)
+    addToast(t(pin ? 'toast_equipped_pinned' : 'toast_equipped', { slot: toName, item: item.name, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
+    if (onAfterEquip && (continueDofus || !slotId.startsWith('dofus'))) onAfterEquip(equipped[to] == null ? to : slotId)
     else onClose()
     // Equipping recomputes the whole build and re-renders every panel; as a
     // transition the catalog closes first instead of the click blocking on it.
     startTransition(() => { equipItem(slotId, item.ankama_id) })
-    track('equip_item', { slot: slotId })
+    track('equip_item', { slot: to })
   }
   function inspect(item: AppItem, button: HTMLButtonElement) {
     lastItem.current = button
@@ -311,9 +318,9 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
                 </div>
               </div>
               {preview && <ImpactSummary preview={preview} />}
-              <p className={'catalog-replaces' + (!current && worn ? ' is-replacing' : '')}>
-                {!current && worn?.image_url && <img src={worn.image_url} alt="" width={22} height={22} />}
-                <span>{current ? t('catalog_is_worn') : worn ? t('catalog_replaces', { name: worn.name }) : t('catalog_fills_empty')}</span>
+              <p className={'catalog-replaces' + (!current && replaced ? ' is-replacing' : '')}>
+                {!current && replaced?.image_url && <img src={replaced.image_url} alt="" width={22} height={22} />}
+                <span>{current ? t('catalog_is_worn') : replaced ? t('catalog_replaces', { name: replaced.name }) : t('catalog_fills_empty')}</span>
               </p>
               {selected.set_id != null && setById.get(selected.set_id) && (
                 <button type="button" className="catalog-panel-set" onClick={() => setSetModal(setById.get(selected.set_id!)!)}>
@@ -338,7 +345,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
                   {current ? t('catalog_already_equipped')
                     : block ? t('catalog_occupied_in', { slot: t(`slot_${block.slot}`) })
                     : selected.level > level ? t('catalog_level_over')
-                    : t('catalog_replaces_slot', { slot: slotName.toLowerCase() })}
+                    : t('catalog_replaces_slot', { slot: t(`slot_${target}`).toLowerCase() })}
                 </p>
                 {slotId.startsWith('dofus') && onAfterEquip && (
                   <label>
@@ -347,7 +354,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
                   </label>
                 )}
                 <button type="button" className="site-primary" disabled={!!block || current} onClick={() => equip(selected)}>
-                  {current ? t('catalog_equipped') : t('catalog_equip_in', { slot: slotName.toLowerCase() })}
+                  {current ? t('catalog_equipped') : t('catalog_equip_in', { slot: t(`slot_${target}`).toLowerCase() })}
                   <ArrowRight size={17} />
                 </button>
               </div>

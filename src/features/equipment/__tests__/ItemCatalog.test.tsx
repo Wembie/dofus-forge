@@ -157,6 +157,18 @@ describe('ItemCatalog', () => {
     expect(screen.queryByText('Anillote del Maestro Jambo')).toBeNull()
   })
 
+  it('pins the first Dofus slot for a Prysmaradite picked from another one, and keeps the Dofus worn there', () => {
+    const dofus = (ankama_id: number, name: string, type: string) => ({ ankama_id, name, slot: 'dofus', type, level: 1, effects: [], set_id: null }) as unknown as AppItem
+    useDataStore.setState({ equipment: [dofus(1, 'Turquoise', 'Dofus'), dofus(2, 'Pryssure', 'Prysmaradite')], sets: [] })
+    useBuildStore.setState({ equipped: { dofus3: 1 } })
+    render(<ItemCatalog slot={SLOT_CONFIGS.find(s => s.id === 'dofus3')!} slotId="dofus3" onClose={() => {}} />)
+    const card = screen.getByText('Pryssure').closest('article')!
+    fireEvent.click(card.querySelector('.catalog-card-inspect')!)
+    expect(document.querySelector('.catalog-replaces')!.textContent).toBe('catalog_fills_empty')
+    fireEvent.click(within(card).getByLabelText('catalog_card_pin'))
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).lockedSlots).toEqual(['dofus1'])
+  })
+
   it('marks a set ring already worn in the other ring slot', () => {
     const ring = { ankama_id: 77, name: 'Set Ring', slot: 'ring', type: 'Ring', level: 100, effects: [], set_id: 900 } as unknown as AppItem
     useDataStore.setState({ equipment: [ring], sets: [{ ...SET, items: [77] }] })
