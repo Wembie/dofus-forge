@@ -2492,6 +2492,25 @@ function RecentForgeItem({
 }
 
 /** The last forges' candidates, to reopen without forging again. */
+const RECENT_OPEN_KEY = "dofus-forge-recent-open";
+
+// Recent forges start folded so they don't push the order down; the player's choice sticks.
+function readRecentOpen(): boolean {
+  try {
+    return localStorage.getItem(RECENT_OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeRecentOpen(open: boolean) {
+  try {
+    localStorage.setItem(RECENT_OPEN_KEY, open ? "1" : "0");
+  } catch {
+    /* storage unavailable: the choice lasts for this window only */
+  }
+}
+
 function RecentForges({ forge }: { forge: ForgeState }) {
   const { t } = useTranslation();
   const headingId = useId();
@@ -2499,6 +2518,8 @@ function RecentForges({ forge }: { forge: ForgeState }) {
   const [now, setNow] = useState(Date.now);
   const [undo, setUndo] = useState<{ id: string; date: string } | null>(null);
   const [held, setHeld] = useState(false);
+  const [open, setOpen] = useState(readRecentOpen);
+  const listId = useId();
   const list = forge.recentForges;
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 60_000);
@@ -2521,17 +2542,25 @@ function RecentForges({ forge }: { forge: ForgeState }) {
     setUndo(null);
     setHeld(false);
   };
+  const toggle = () => {
+    setOpen((was) => {
+      writeRecentOpen(!was);
+      return !was;
+    });
+  };
   const [latest, ...older] = list;
   return (
-    <section className="fg-recent" aria-labelledby={headingId}>
+    <section className={"fg-recent" + (open ? " is-open" : "")} aria-labelledby={headingId}>
       <h4 id={headingId} className="fg-subtitle">
-        <span>
+        <button type="button" className="fg-recent-toggle" aria-expanded={open} aria-controls={listId} onClick={toggle}>
           <History size={14} aria-hidden="true" /> {t("fg_recent_title")}
-        </span>
-        <small>{t("fg_recent_hint")}</small>
+          {list.length > 0 && <span className="fg-recent-count">{list.length}</span>}
+          <ChevronDown size={14} className={open ? "is-open" : ""} aria-hidden="true" />
+        </button>
+        {open && <small>{t("fg_recent_hint")}</small>}
       </h4>
       {latest && (
-        <ul className="fg-recent-list">
+        <ul className="fg-recent-list" id={listId} hidden={!open}>
           <RecentForgeItem forge={forge} entry={latest} featured now={now} className={className} onRemove={remove} />
           {older.map((entry) => (
             <RecentForgeItem key={entry.id} forge={forge} entry={entry} featured={false} now={now} className={className} onRemove={remove} />

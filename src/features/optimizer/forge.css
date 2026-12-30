@@ -2167,10 +2167,39 @@ button.fg-piece {
   border-radius: 6px;
   background: var(--stage);
 }
-.fg-recent h4 > span {
+.fg-recent h4 {
+  margin: 0;
+}
+.fg-recent.is-open h4 {
+  margin-bottom: 6px;
+}
+.fg-recent-toggle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.fg-recent-toggle:hover {
+  background: var(--line);
+}
+.fg-recent-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fg-recent-toggle svg.is-open {
+  transform: rotate(180deg);
+}
+.fg-recent-count {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 .fg-recent-list {
   display: grid;

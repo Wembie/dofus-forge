@@ -72,9 +72,28 @@ function openWith(results: DracoBuildResult[]) {
   return render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
 }
 
-const recent = () => screen.getByRole('region', { name: /fg_recent_title/ })
+const recent = () => {
+  const box = screen.getByRole('region', { name: /fg_recent_title/ })
+  const toggle = within(box).getByRole('button', { name: /fg_recent_title/ })
+  if (toggle.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle)
+  return box
+}
 
 describe('The Forger keeps its recent forges', () => {
+  it('starts folded, shows how many runs it keeps and remembers being opened', () => {
+    openWith([MASTER, SECOND, THIRD])
+    const box = screen.getByRole('region', { name: /fg_recent_title/ })
+    const toggle = within(box).getByRole('button', { name: /fg_recent_title/ })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(toggle.textContent).toContain('1')
+    expect(within(box).queryByRole('button', { name: 'fg_recent_open_run' })).toBeNull()
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(within(box).getByRole('button', { name: 'fg_recent_open_run' })).toBeTruthy()
+    expect(localStorage.getItem('dofus-forge-recent-open')).toBe('1')
+  })
+
+
   it('reopens a recent forge on its candidates without forging', () => {
     openWith([MASTER, SECOND, THIRD])
     expect(within(recent()).getByText('fg_recent_candidates')).toBeTruthy()
