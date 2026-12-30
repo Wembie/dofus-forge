@@ -3995,5 +3995,14 @@
   "fg_swap_empty": "Vacío",
   "fg_swap_dracorune": "Dracoruna",
   "fg_tag_diff": "distinta de la obra maestra",
-  "fg_cand_delta": "{{delta}} frente a la obra maestra"
+  "fg_cand_delta": "{{delta}} frente a la obra maestra",
+  "fg_recent_latest": "Última forja",
+  "fg_recent_open_run": "Abrir la forja de {{when}}: {{summary}}",
+  "fg_recent_removed": "Borraste la forja del {{date}}.",
+  "fg_recent_undo": "Deshacer",
+  "fg_hero_goals": "Objetivos",
+  "fg_hero_actions": "Seguir forjando",
+  "fg_cand_share": "{{pct}} % de la calidad de la obra maestra",
+  "fg_candidates_count": "Candidatas a mostrar",
+  "fg_candidates_count_hint": "Cuántas builds distintas te muestra La Forjadora al templar. Con 1 ves solo la obra maestra."
 }

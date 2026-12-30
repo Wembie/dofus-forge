@@ -50,6 +50,10 @@ export type RecentForge = {
   pa:  number[]
   /** The candidate last loaded into the planner. */
   ap?: number
+  /** Seconds the search ran (absent on runs saved before it was kept). */
+  t?:  number
+  /** Builds the search tried (absent on runs saved before it was kept). */
+  n?:  number
   c:   StoredCandidate[]
 }
 
@@ -81,6 +85,8 @@ export function snapshotForge(input: {
   level:    number
   counted:  Iterable<number>
   now?:     number
+  seconds?: number
+  tried?:   number
 }): RecentForge {
   const { stats, lockedSlots, ...rules } = input.config
   const at = input.now ?? Date.now()
@@ -93,6 +99,8 @@ export function snapshotForge(input: {
     lvl: input.level,
     cfg: { ...rules, stats: stats.filter(isActive), lockedSlots: [...lockedSlots], defaultsRev: DEFAULTS_REV },
     pa: [...input.counted],
+    ...(input.seconds != null && Number.isFinite(input.seconds) ? { t: Math.max(0, Math.round(input.seconds)) } : {}),
+    ...(input.tried != null && Number.isFinite(input.tried) ? { n: Math.max(0, Math.round(input.tried)) } : {}),
     c: input.results.slice(0, RECENT_CANDIDATES).map(r => ({
       e: { ...r.equipped },
       ...compactStats(r.stats),
@@ -212,4 +220,26 @@ export function restoreForge(entry: RecentForge, itemsById: ReadonlyMap<number, 
     }
   })
   return { config: parseConfig(entry.cfg), results, counted: new Set(entry.pa.filter(n => typeof n === 'number')) }
+}
+
+/** How a stored count reads: a finite non-negative number, or null for runs saved without it. */
+const storedCount = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null)
+
+/** What the search spent on a run: seconds and builds tried, null when the run predates them. */
+export function recentEffort(entry: RecentForge): { seconds: number | null; tried: number | null } {
+  return { seconds: storedCount(entry.t), tried: storedCount(entry.n) }
+}
+
+const AGE_STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['second', 60], ['minute', 60], ['hour', 24], ['day', 7], ['week', 4.35], ['month', 12], ['year', Infinity],
+]
+
+/** A run's age as the largest whole unit (negative: in the past), for Intl.RelativeTimeFormat. */
+export function relativeAge(at: number, now: number): { value: number; unit: Intl.RelativeTimeFormatUnit } {
+  let amount = Math.max(0, now - at) / 1000
+  for (const [unit, size] of AGE_STEPS) {
+    if (amount < size) return { value: -Math.floor(amount), unit }
+    amount /= size
+  }
+  return { value: -Math.floor(amount), unit: 'year' }
 }

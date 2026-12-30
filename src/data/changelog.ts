@@ -40,6 +40,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "The Forger now keeps your last 5 forges: from Recent forges you can go back to their candidates without forging again, even after loading one into the planner. The results also compare better: pick a candidate and you see only the pieces that change from the masterpiece and how much each goal goes up or down.",
     "The Forger now shows up to 10 candidates instead of 5, each with how far its quality is from the masterpiece. On phones they slide sideways above the detail, so you can compare them without scrolling down.",
     "When you compare Forger candidates, every piece now shows clearly (only the ones that change are outlined), and the pieces drop into place each time you pick a candidate.",
+    "The Forger's results now open with a short summary: quality, goals met, how long the search took, how many builds it tried and how many candidates it left. Each candidate shows a bar comparing its quality with the masterpiece, and \"Load this build\" is the one main button. Your recent forges show their items, quality and goals at a glance, and if you delete one by mistake you have 5 seconds to undo it. You can also choose how many candidates The Forger shows, from 1 to 10 (5 by default).",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

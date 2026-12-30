@@ -20,7 +20,7 @@ import { forgePassiveState, forgePassiveEffects, passiveStateFor, petBonusWire, 
 import { track } from '@/lib/analytics.ts'
 import { playForgeDone } from '@/lib/sound.ts'
 import { FORGE_CANDIDATES } from './forgeCompare.ts'
-import { forgeResolvable, readRecentForges, restoreForge, snapshotForge, withForge, writeRecentForges, type RecentForge } from './recentForges.ts'
+import { RECENT_RUNS, forgeResolvable, readRecentForges, recentEffort, restoreForge, snapshotForge, withForge, writeRecentForges, type RecentForge } from './recentForges.ts'
 
 // The Forge's search and order, shared by every presentation: phases, the
 // order config and its persistence, the Workers and their reports, heat,
@@ -89,6 +89,22 @@ export function turboAvailable(threads: number): boolean {
   if (nav?.userAgentData?.mobile || globalThis.matchMedia?.('(pointer: coarse)').matches) return false
   return (nav?.deviceMemory ?? 8) >= 4
 }
+// How many distinct builds the results offer (1 shows only the masterpiece).
+const CANDIDATES_KEY = 'dofus-forge-candidates'
+export const DEFAULT_CANDIDATES = 5
+/** A candidate count the results can show: a whole number from 1 to FORGE_CANDIDATES (default otherwise). */
+export function clampCandidates(n: unknown): number {
+  const v = typeof n === 'string' && n.trim() !== '' ? Number(n) : n
+  if (typeof v !== 'number' || !Number.isFinite(v)) return DEFAULT_CANDIDATES
+  return Math.min(FORGE_CANDIDATES, Math.max(1, Math.round(v)))
+}
+function loadCandidates(): number {
+  try {
+    return clampCandidates(localStorage.getItem(CANDIDATES_KEY))
+  } catch {
+    return DEFAULT_CANDIDATES
+  }
+}
 function loadTurbo(): boolean {
   try {
     return localStorage.getItem(TURBO_KEY) === '1'
@@ -151,11 +167,12 @@ export function fingerprint(r: BuildResult): string {
 }
 
 /** The distinct builds (by fingerprint) offered as candidates, best first. */
-export function topCandidates<T extends BuildResult>(results: readonly T[]): T[] {
+export function topCandidates<T extends BuildResult>(results: readonly T[], limit: number = FORGE_CANDIDATES): T[] {
+  const max = clampCandidates(limit)
   const seen = new Set<string>()
   const top: T[] = []
   for (const r of results) {
-    if (top.length === FORGE_CANDIDATES) break
+    if (top.length === max) break
     const fp = fingerprint(r)
     if (seen.has(fp)) continue
     seen.add(fp)
@@ -273,6 +290,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // Share of the Dracorune catalog prepared (0-1) before the search starts; null otherwise.
   const [prep,           setPrep]           = useState<number | null>(null)
   const [turbo,          setTurboState]     = useState(loadTurbo)
+  const [candidateCount, setCandidateState] = useState(loadCandidates)
+  // Read by rememberForge, which runs from the Workers' callbacks.
+  const candidateCountRef = useRef(candidateCount)
+  candidateCountRef.current = candidateCount
   // The last forges' candidates (see recentForges.ts); the one on screen, and
   // when it was forged if it was reopened rather than just forged.
   const [recent,         setRecent]         = useState<RecentForge[]>(readRecentForges)
@@ -281,6 +302,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // The Workers' callbacks close over the render that lit the forge.
   const recentRef = useRef(recent)
   recentRef.current = recent
+  // The last forge the player deleted, so "Undo" can put it back where it was.
+  const removedRef = useRef<{ entry: RecentForge; index: number; wasRun: boolean } | null>(null)
   const [showSlots,      setShowSlots]      = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
     const cfg = loadSavedConfig()
@@ -441,6 +464,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   const liveWorkers = () => workersRef.current.filter((_, i) => !deadRef.current.has(i))
   const searchWorkers = () => workersRef.current.filter((_, i) => !deadRef.current.has(i) && i !== polishRef.current)
+
+  function setCandidateCount(n: number) {
+    const next = clampCandidates(n)
+    setCandidateState(next)
+    try {
+      localStorage.setItem(CANDIDATES_KEY, String(next))
+    } catch { /* private mode: the choice lasts this visit */ }
+  }
 
   function setTurbo(on: boolean) {
     setTurboState(on)
@@ -634,13 +665,15 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   function completeForging() {
     const forged = rankKept(keepBest(keptRef.current, reportsRef.current)).map(r => r.result)
+    // Counted before the Workers go: terminating them drops their reports.
+    const tried = reportsRef.current.reduce((sum, r) => sum + (r?.evaluations ?? 0), 0)
     terminateWorkers()
     setTempering(false)
 
     setResults(forged)
     setPhase('forged')
     playForgeDone()
-    rememberForge(forged)
+    rememberForge(forged, tried)
     void finishForgeRun(runRef.current, {
       allMet:  forged[0]?.meetsRequired ?? false,
       seconds: (performance.now() - startRef.current) / 1000,
@@ -649,17 +682,19 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   // Keeps the run's best candidates so the player can come back to them
   // without forging again. Stored as real items (Dracorunes mapped back).
-  function rememberForge(forged: BuildResult[]) {
+  function rememberForge(forged: BuildResult[], tried: number) {
     if (!forged.length || !selectedClass) {
       setRunId(null)
       return
     }
     const entry = snapshotForge({
-      results: topCandidates(forged).map(realResult),
+      results: topCandidates(forged, candidateCountRef.current).map(realResult),
       config,
       selectedClass,
       level,
       counted: countedPassivesRef.current,
+      seconds: (performance.now() - startRef.current) / 1000,
+      tried,
     })
     const next = withForge(recentRef.current, entry)
     setRecent(next)
@@ -686,9 +721,24 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   function removeRecent(id: string) {
+    const index = recentRef.current.findIndex(f => f.id === id)
+    if (index < 0) return
+    removedRef.current = { entry: recentRef.current[index], index, wasRun: runId === id }
     const next = recentRef.current.filter(f => f.id !== id)
     setRecent(next)
     if (runId === id) setRunId(null)
+    writeRecentForges(next)
+  }
+
+  /** Puts the last deleted forge back in its place (once). */
+  function undoRemoveRecent() {
+    const removed = removedRef.current
+    if (!removed) return
+    removedRef.current = null
+    const rest = recentRef.current.filter(f => f.id !== removed.entry.id)
+    const next = [...rest.slice(0, removed.index), removed.entry, ...rest.slice(removed.index)].slice(0, RECENT_RUNS)
+    setRecent(next)
+    if (removed.wasRun) setRunId(removed.entry.id)
     writeRecentForges(next)
   }
 
@@ -953,7 +1003,11 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     () => (equipment ? recent.filter(f => f.cls === selectedClass && forgeResolvable(f, itemsById)) : []),
     [recent, equipment, itemsById, selectedClass],
   )
-  const appliedIndex = recent.find(f => f.id === runId)?.ap ?? null
+  const runEntry = recent.find(f => f.id === runId)
+  const appliedIndex = runEntry?.ap ?? null
+  // What the search on screen spent: the stored run's numbers, or the live
+  // counters while a fresh run is not stored (no class, nothing forged).
+  const forgeEffort = runEntry ? recentEffort(runEntry) : reopenedAt == null ? { seconds: elapsed, tried: strikes } : { seconds: null, tried: null }
 
 
   return {
@@ -973,6 +1027,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     prep,
     turbo,
     setTurbo,
+    candidateCount,
+    setCandidateCount,
     bellowsReady,
     settled,
     error,
@@ -989,8 +1045,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     recentForges,
     openRecent,
     removeRecent,
+    undoRemoveRecent,
     reopenedAt,
     appliedIndex,
+    forgeEffort,
     stoke,
     finishForging,
     handleClose,

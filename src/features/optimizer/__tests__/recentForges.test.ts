@@ -7,9 +7,9 @@ import type { AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine
 import { ALL_SLOTS } from '@/store/buildStore.ts'
 import { activatedReq, makeDefaultConfig } from '../forgeConfig.ts'
 import type { DracoBuildResult } from '../dracoCatalog.ts'
-import { diffCandidate } from '../forgeCompare.ts'
+import { diffCandidate, qualityShare } from '../forgeCompare.ts'
 import {
-  RECENT_CANDIDATES, RECENT_KEY, RECENT_RUNS, flushRecentForges, readRecentForges, recentGoals, restoreForge, snapshotForge, withForge, writeRecentForges,
+  RECENT_CANDIDATES, RECENT_KEY, RECENT_RUNS, flushRecentForges, readRecentForges, recentEffort, recentGoals, relativeAge, restoreForge, snapshotForge, withForge, writeRecentForges,
   type RecentForge,
 } from '../recentForges.ts'
 
@@ -178,5 +178,44 @@ describe('comparing a candidate with the masterpiece', () => {
       { slot: 'ring2', fromSlot: 'ring2', from: 4, to: 5 },
       { slot: 'dofus1', fromSlot: 'dofus1', from: 7, to: 8 },
     ])
+  })
+})
+
+describe('recent forge extras', () => {
+  const config = { ...makeDefaultConfig(), stats: makeDefaultConfig().stats.map(r => (r.stat === 'ap' ? activatedReq('ap') : r)) }
+
+  it('keeps the search effort as optional fields, and reads old runs without them as unknown', () => {
+    const kept = snapshotForge({ results: [result()], config, selectedClass: 'iop', level: 200, counted: [], seconds: 41.6, tried: 9876.2 })
+    expect(kept.t).toBe(42)
+    expect(kept.n).toBe(9876)
+    expect(recentEffort(kept)).toEqual({ seconds: 42, tried: 9876 })
+    const old = snapshotForge({ results: [result()], config, selectedClass: 'iop', level: 200, counted: [] })
+    expect('t' in old).toBe(false)
+    expect(recentEffort(old)).toEqual({ seconds: null, tried: null })
+    // Stored and read back under the same key and version.
+    writeRecentForges([kept, old])
+    flushRecentForges()
+    expect(JSON.parse(localStorage.getItem(RECENT_KEY)!)[0].v).toBe(1)
+    expect(readRecentForges().map(recentEffort)).toEqual([{ seconds: 42, tried: 9876 }, { seconds: null, tried: null }])
+  })
+
+  it('tells a run age in its largest whole unit', () => {
+    const now = Date.UTC(2026, 11, 29, 12)
+    expect(relativeAge(now - 20_000, now)).toEqual({ value: -20, unit: 'second' })
+    expect(relativeAge(now - 16 * 60_000, now)).toEqual({ value: -16, unit: 'minute' })
+    expect(relativeAge(now - 5 * 3_600_000, now)).toEqual({ value: -5, unit: 'hour' })
+    expect(relativeAge(now - 3 * 86_400_000, now)).toEqual({ value: -3, unit: 'day' })
+    expect(relativeAge(now - 15 * 86_400_000, now)).toEqual({ value: -2, unit: 'week' })
+    expect(relativeAge(now + 5000, now).value === 0).toBe(true)
+  })
+
+  it('fills a quality bar against the masterpiece, also when every quality is zero or below', () => {
+    expect(qualityShare(50, 50, 23)).toBe(1)
+    expect(qualityShare(40, 50, 23)).toBeCloseTo(0.8)
+    expect(qualityShare(-10, 50, -10)).toBe(0)
+    expect(qualityShare(-5, -5, -40)).toBe(1)
+    expect(qualityShare(-40, -5, -40)).toBeCloseTo(0.15)
+    expect(qualityShare(-22.5, -5, -40)).toBeCloseTo(0.575)
+    expect(qualityShare(0, 0, 0)).toBe(1)
   })
 })

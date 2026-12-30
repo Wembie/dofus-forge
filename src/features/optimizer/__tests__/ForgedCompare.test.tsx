@@ -78,7 +78,7 @@ describe('The Forger keeps its recent forges', () => {
   it('reopens a recent forge on its candidates without forging', () => {
     openWith([MASTER, SECOND, THIRD])
     expect(within(recent()).getByText('fg_recent_candidates')).toBeTruthy()
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(created.workers).toBe(0)
     expect(screen.getByRole('radiogroup')).toBeTruthy()
     expect(screen.getAllByRole('radio')).toHaveLength(3)
@@ -88,7 +88,7 @@ describe('The Forger keeps its recent forges', () => {
 
   it('shows only the pieces a candidate changes, and loads exactly the chosen one', () => {
     openWith([MASTER, SECOND, THIRD])
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const radios = screen.getAllByRole('radio')
     expect(radios[1].textContent).toContain('fg_cand_diff')
     fireEvent.click(radios[2])
@@ -113,7 +113,7 @@ describe('The Forger keeps its recent forges', () => {
 
   it('moves the choice with the arrow keys, like a radio group', () => {
     openWith([MASTER, SECOND, THIRD])
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const radios = screen.getAllByRole('radio')
     expect(radios.map(r => r.tabIndex)).toEqual([0, -1, -1])
     fireEvent.keyDown(radios[0], { key: 'ArrowDown' })
@@ -127,17 +127,82 @@ describe('The Forger keeps its recent forges', () => {
 
   it('reads a single candidate in one centered column, without a list to pick from', () => {
     openWith([MASTER])
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(document.querySelector('.fg-forged-single .fg-result')).not.toBeNull()
     expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 
-  it('deletes a recent forge', () => {
-    openWith([MASTER, SECOND])
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_remove' }))
-    expect(screen.queryByRole('region', { name: /fg_recent_title/ })).toBeNull()
+  it('deletes a recent forge, offering a short undo before the box goes away', () => {
+    vi.useFakeTimers()
+    try {
+      openWith([MASTER, SECOND])
+      fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_remove' }))
+      flushRecentForges()
+      expect(readRecentForges()).toEqual([])
+      expect(within(recent()).getByRole('status').textContent).toContain('fg_recent_removed')
+      act(() => { vi.advanceTimersByTime(5100) })
+      expect(screen.queryByRole('region', { name: /fg_recent_title/ })).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('puts a deleted forge back in its place with undo', () => {
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: ITEMS, sets: [] })
+    const older = snapshotForge({ results: [SECOND], config: order(), selectedClass: 'iop', level: 200, counted: [], now: Date.UTC(2026, 11, 19) })
+    const newer = snapshotForge({ results: [MASTER], config: order(), selectedClass: 'iop', level: 200, counted: [], now: Date.UTC(2026, 11, 20) })
+    writeRecentForges([newer, older])
     flushRecentForges()
-    expect(readRecentForges()).toEqual([])
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(within(recent()).getAllByRole('button', { name: 'fg_recent_remove' })[0])
+    expect(within(recent()).getAllByRole('button', { name: 'fg_recent_open_run' })).toHaveLength(1)
+    fireEvent.click(within(recent()).getByRole('button', { name: /fg_recent_undo/ }))
+    expect(within(recent()).queryByRole('status')).toBeNull()
+    flushRecentForges()
+    expect(readRecentForges().map(f => f.id)).toEqual([newer.id, older.id])
+  })
+
+  it('features the latest forge as a card with its pieces, quality and goals, the older ones compact', () => {
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: ITEMS, sets: [] })
+    const older = snapshotForge({ results: [SECOND], config: order(), selectedClass: 'iop', level: 200, counted: [], now: Date.now() - 3 * 86_400_000 })
+    const newer = snapshotForge({ results: [MASTER, SECOND], config: order(), selectedClass: 'iop', level: 200, counted: [], now: Date.now() - 2 * 3_600_000 })
+    writeRecentForges([newer, older])
+    flushRecentForges()
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    const items = recent().querySelectorAll('.fg-recent-item')
+    expect(items).toHaveLength(2)
+    expect(items[0].classList.contains('is-featured')).toBe(true)
+    expect(items[1].classList.contains('is-featured')).toBe(false)
+    expect(items[0].textContent).toContain('fg_recent_latest')
+    // The whole card is the one button that opens it; delete is its own button beside it.
+    const open = within(items[0] as HTMLElement).getByRole('button', { name: 'fg_recent_open_run' })
+    expect(open.querySelectorAll('.fg-recent-strip .fg-item-art')).toHaveLength(4)
+    expect(open.querySelector('.fg-recent-score b')?.textContent).toBe('50')
+    expect(open.querySelector('.fg-recent-chip img')?.getAttribute('src')).toContain('ap')
+    // Relative time on screen, the exact date in the tooltip.
+    const time = open.querySelector('time')!
+    expect(time.textContent).toMatch(/2/)
+    expect(open.getAttribute('title')).toMatch(/2026/)
+    expect(time.getAttribute('dateTime')).toBe(new Date(newer.at).toISOString())
+  })
+
+  it('reopens an old saved forge without the effort fields, hiding what it never kept', () => {
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: ITEMS, sets: [] })
+    const entry = snapshotForge({ results: [MASTER, SECOND], config: order(), selectedClass: 'iop', level: 200, counted: [], now: Date.UTC(2026, 11, 20) })
+    expect('t' in entry || 'n' in entry).toBe(false)
+    writeRecentForges([entry])
+    flushRecentForges()
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    const hero = screen.getByRole('region', { name: 'optimizer_forged_title' })
+    const labels = [...hero.querySelectorAll('dt')].map(d => d.textContent)
+    expect(labels).toEqual(['optimizer_quality', 'fg_hero_goals', 'fg_candidates_title'])
   })
 
   it('hides recent forges of another class', () => {
@@ -167,17 +232,18 @@ describe('The Forger keeps its recent forges', () => {
     render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
     expect(within(recent()).getByText(/fg_recent_applied/)).toBeTruthy()
     const before = created.workers
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(created.workers).toBe(before)
     expect(screen.getAllByRole('radio')).toHaveLength(2)
     expect(screen.getAllByRole('radio')[0].textContent).toContain('fg_cand_applied')
   })
 
   it('offers up to ten candidates, each with its quality gap to the masterpiece', () => {
+    localStorage.setItem('dofus-forge-candidates', '10')
     openWith(ELEVEN)
     flushRecentForges()
     expect(readRecentForges()[0].c).toHaveLength(10) // a recent forge keeps ten
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const radios = screen.getAllByRole('radio')
     expect(radios).toHaveLength(10)
     expect([...document.querySelectorAll('.fg-cand-quality b')].map(b => b.textContent)).toEqual(['50', '47', '44', '41', '38', '35', '32', '29', '26', '23'])
@@ -190,8 +256,9 @@ describe('The Forger keeps its recent forges', () => {
   })
 
   it('moves across all ten with the keyboard, and loads the tenth with its swaps', () => {
+    localStorage.setItem('dofus-forge-candidates', '10')
     openWith(ELEVEN)
-    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const radios = screen.getAllByRole('radio')
     expect(radios.filter(r => r.tabIndex === 0)).toHaveLength(1)
     fireEvent.keyDown(radios[0], { key: 'End' })
@@ -227,5 +294,66 @@ describe('The Forger keeps its recent forges', () => {
     expect(wide).toMatch(/\.fg-compare-list \{[^}]*position: sticky[^}]*max-height: calc\(100dvh - \d+px\)/)
     expect(list(wide)).toMatch(/overflow-y: auto/)
     expect(list(wide)).toMatch(/scroll-snap-type: none/)
+  })
+
+  it('sums up the tempered forge in a hero: quality, goals met, time, builds tried and candidates', () => {
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: ITEMS, sets: [] })
+    writeRecentForges([snapshotForge({ results: [MASTER, SECOND, THIRD], config: order(), selectedClass: 'iop', level: 200, counted: [], now: Date.UTC(2026, 11, 20), seconds: 83, tried: 12_400 })])
+    flushRecentForges()
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    const hero = screen.getByRole('region', { name: 'optimizer_forged_title' })
+    const cells = Object.fromEntries([...hero.querySelectorAll('.fg-hero-stats > div')].map(d => [d.querySelector('dt')!.textContent, d.querySelector('dd')!]))
+    expect(cells.optimizer_quality.textContent).toBe('50')
+    expect(cells.fg_hero_goals.querySelector('span[aria-hidden]')?.textContent).toBe('1/1')
+    expect(cells.fg_hero_goals.textContent).toContain('forger_goals_met')
+    expect(cells.fg_time.textContent).toMatch(/1.*23/)
+    expect(cells.fg_tried.textContent).toBe('12.4k')
+    expect(cells.fg_candidates_title.textContent).toBe('3')
+    expect(within(hero).getByRole('status').textContent).toContain('fg_recent_reopened')
+  })
+
+  it('keeps one primary action, "Load this build", and the ways to go on as a secondary group', () => {
+    openWith([MASTER, SECOND, THIRD])
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    const primaries = [...document.querySelectorAll('.fg-forged button.primary')]
+    expect(primaries).toHaveLength(1)
+    expect(primaries[0].classList.contains('fg-load')).toBe(true)
+    const more = screen.getByRole('group', { name: 'fg_hero_actions' })
+    expect(within(more).getAllByRole('button').map(b => b.textContent?.trim())).toEqual(['optimizer_reforge', 'optimizer_forge_again', 'optimizer_adjust_order'])
+    expect(more.querySelector('.primary')).toBeNull()
+  })
+
+  it('draws each candidate quality bar against the masterpiece', () => {
+    openWith([MASTER, SECOND, THIRD])
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    const shares = screen.getAllByRole('radio').map(r => (r.querySelector('.fg-cand-bar > i') as HTMLElement).style.getPropertyValue('--share'))
+    expect(shares).toEqual(['1', '0.8', '0.6'])
+    expect(screen.getAllByRole('radio')[1].textContent).toContain('fg_cand_share')
+  })
+
+  it('shows five candidates by default, as many as the player sets up to ten, and only the masterpiece with one', () => {
+    openWith(ELEVEN)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(screen.getAllByRole('radio')).toHaveLength(5)
+    expect(screen.getByRole('region', { name: 'optimizer_forged_title' }).textContent).toContain('5')
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_adjust_order/ }))
+    const select = screen.getByRole('combobox', { name: 'fg_candidates_count' }) as HTMLSelectElement
+    expect(select.value).toBe('5')
+    expect([...select.options].map(o => o.value)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'])
+    fireEvent.change(select, { target: { value: '1' } })
+    expect(localStorage.getItem('dofus-forge-candidates')).toBe('1')
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(screen.queryByRole('radiogroup')).toBeNull()
+    expect(document.querySelector('.fg-forged-single .fg-result')).not.toBeNull()
+  })
+
+  it('reads a stored candidate count back within 1 to 10', () => {
+    localStorage.setItem('dofus-forge-candidates', '42')
+    openWith(ELEVEN)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(screen.getAllByRole('radio')).toHaveLength(10)
   })
 })

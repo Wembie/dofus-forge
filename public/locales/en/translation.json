@@ -3995,5 +3995,14 @@
   "fg_swap_empty": "Empty",
   "fg_swap_dracorune": "Dracorune",
   "fg_tag_diff": "differs from the masterpiece",
-  "fg_cand_delta": "{{delta}} vs. the Masterpiece"
+  "fg_cand_delta": "{{delta}} vs. the Masterpiece",
+  "fg_recent_latest": "Latest forge",
+  "fg_recent_open_run": "Open the forge from {{when}}: {{summary}}",
+  "fg_recent_removed": "Forge from {{date}} deleted.",
+  "fg_recent_undo": "Undo",
+  "fg_hero_goals": "Goals",
+  "fg_hero_actions": "Keep forging",
+  "fg_cand_share": "{{pct}}% of the masterpiece quality",
+  "fg_candidates_count": "Candidates to show",
+  "fg_candidates_count_hint": "How many different builds The Forger shows once tempered. With 1 you only see the masterpiece."
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { BuildResult, ForgeRequirement } from '../types.ts'
-import { compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
+import { DEFAULT_CANDIDATES, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
 
 const req = (stat: string, over: Partial<ForgeRequirement> = {}) =>
   ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false, ...over }) as ForgeRequirement
@@ -45,6 +45,23 @@ describe('useForge helpers', () => {
     expect(top).not.toContain(swapped)
     expect(top.map(r => r.score)).toEqual([100, 90, 89, 88, 87, 86, 85, 84, 83, 82])
     expect(topCandidates(list.slice(0, 3))).toHaveLength(2)
+    // The player's own count, kept within 1 to 10.
+    expect(topCandidates(list, 5).map(r => r.score)).toEqual([100, 90, 89, 88, 87])
+    expect(topCandidates(list, 1)).toHaveLength(1)
+    expect(topCandidates(list, 0)).toHaveLength(1)
+    expect(topCandidates(list, 40)).toHaveLength(10)
+  })
+
+  it('clamps the candidate count to 1-10, five by default', () => {
+    expect(DEFAULT_CANDIDATES).toBe(5)
+    expect(clampCandidates(null)).toBe(5)
+    expect(clampCandidates('')).toBe(5)
+    expect(clampCandidates('abc')).toBe(5)
+    expect(clampCandidates('3')).toBe(3)
+    expect(clampCandidates(0)).toBe(1)
+    expect(clampCandidates(-4)).toBe(1)
+    expect(clampCandidates(11)).toBe(10)
+    expect(clampCandidates(6.6)).toBe(7)
   })
 
   const build = (id: number, score: number, met: number, meetsRequired = false) =>

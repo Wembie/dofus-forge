@@ -1667,17 +1667,153 @@ button.fg-piece {
 .fg-invite .site-primary:hover {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-.fg-forged-head {
+/* The tempered forge at a glance: dark stage, one ember rule, the numbers in
+   mono; the ways to go on stay quiet next to the card's "Load this build". */
+.fg-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head actions"
+    "stats stats"
+    "note note";
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--stage);
+}
+.fg-hero-head {
+  grid-area: head;
+  min-width: 0;
+}
+.fg-hero-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  align-items: baseline;
+  gap: 2px 10px;
 }
-.fg-forged-head h3 {
+.fg-hero-head h3 {
   margin: 0;
-  font: 500 24px Alegreya;
+  font: 500 22px Alegreya;
+}
+.fg-hero-head small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.fg-hero-stats {
+  grid-area: stats;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 0;
+  margin: 0;
+}
+.fg-hero-stats > div {
+  min-width: 0;
+  padding: 0 16px;
+  border-left: 1px solid var(--line);
+}
+.fg-hero-stats > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.fg-hero-stats dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.fg-hero-stats dd {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 0 0;
+  font: 500 16px "IBM Plex Mono";
+  white-space: nowrap;
+}
+.fg-hero-quality dd {
+  color: var(--accent);
+}
+.fg-hero-stats dd.is-negative {
+  color: var(--negative);
+}
+.fg-hero-stats .is-met dd {
+  color: var(--success);
+}
+.fg-hero-stats .is-unmet dd {
+  color: var(--negative);
+}
+.fg-hero-reopened {
+  grid-area: note;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.fg-hero-reopened svg {
+  flex: none;
+  color: var(--accent);
+}
+.fg-hero-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.fg-hero-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+.fg-hero-actions button:hover {
+  background: var(--hover);
+}
+.fg-hero-actions svg {
+  color: var(--muted);
+}
+@container fg-forged (max-width: 620px) {
+  .fg-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "stats"
+      "note"
+      "actions";
+  }
+  .fg-hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 10px 12px;
+  }
+  .fg-hero-stats > div,
+  .fg-hero-stats > div:first-child {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .fg-hero-actions {
+    justify-content: stretch;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .fg-hero-actions button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 40px;
+  }
 }
 /* Results: one candidate reads in a centered column; several compare as a
    selectable list beside the chosen one (stacked when the room is narrow). */
@@ -1727,7 +1863,8 @@ button.fg-piece {
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     "rank goals quality"
-    "main main delta";
+    "main main delta"
+    "bar bar bar";
   align-items: center;
   gap: 4px 8px;
   width: 9.5rem;
@@ -1845,6 +1982,35 @@ button.fg-piece {
 .fg-cand-delta.is-up {
   color: var(--success);
 }
+/* Quality against the masterpiece: a hairline gauge, full for #1. */
+.fg-cand-bar {
+  grid-area: bar;
+  display: block;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 2px;
+  background: var(--subtle, var(--line));
+  overflow: hidden;
+}
+.fg-cand-bar > i {
+  display: block;
+  width: calc(var(--share, 0) * 100%);
+  height: 100%;
+  background: color-mix(in srgb, var(--accent) 70%, var(--muted));
+  transition: width 240ms ease-out;
+}
+.fg-cand.is-master .fg-cand-bar > i,
+.fg-cand.is-selected .fg-cand-bar > i {
+  background: var(--accent);
+}
+.fg-cand.is-unmet .fg-cand-bar > i {
+  background: color-mix(in srgb, var(--negative) 70%, var(--muted));
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-cand-bar > i {
+    transition: none;
+  }
+}
 /* Wide: a sticky column of compact rows beside the detail; ten rows scroll
    inside it rather than pushing the detail away. */
 @container fg-forged (min-width: 820px) {
@@ -1880,7 +2046,8 @@ button.fg-piece {
     grid-template-columns: 26px minmax(0, 1fr) auto;
     grid-template-areas:
       "rank main quality"
-      "rank goals delta";
+      "rank goals delta"
+      "bar bar bar";
     gap: 2px 10px;
     width: 100%;
     min-height: 56px;
@@ -1983,14 +2150,6 @@ button.fg-piece {
 .fg-result-stats.has-delta {
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
 }
-.fg-note-reopened {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.fg-note-reopened svg {
-  flex: none;
-}
 .fg-delta {
   margin-left: 4px;
   font: 500 11px "IBM Plex Mono";
@@ -1999,7 +2158,8 @@ button.fg-piece {
 .fg-delta.is-negative {
   color: var(--negative);
 }
-/* Recent forges, on the order: the last one at hand, the older on request. */
+/* Recent forges, on the order: the last one as a card, the older as rows.
+   Each card is one button that reopens it; delete sits in its corner. */
 .fg-recent {
   margin-top: 14px;
   padding: 12px 14px;
@@ -2012,78 +2172,251 @@ button.fg-piece {
   align-items: center;
   gap: 6px;
 }
-.fg-recent ul {
+.fg-recent-list {
   display: grid;
   gap: 6px;
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
-.fg-recent li {
+.fg-recent-item {
+  position: relative;
+}
+.fg-recent-open {
   display: grid;
-  grid-template-columns: minmax(120px, auto) minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(140px, 200px) auto minmax(0, 1fr) auto;
+  grid-template-areas: "top strip goals score";
   align-items: center;
-  gap: 4px 14px;
+  gap: 6px 16px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 8px 48px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
   font-size: 12px;
+  text-align: left;
+  cursor: pointer;
 }
-.fg-recent li + li {
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
+.fg-recent-open:hover {
+  border-color: var(--metal-edge-strong, var(--line));
+  background: var(--hover);
 }
-.fg-recent-when,
-.fg-recent-what {
+.fg-recent-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fg-recent-top {
+  grid-area: top;
   display: flex;
   flex-direction: column;
+  gap: 1px;
   min-width: 0;
 }
-.fg-recent-when time {
+.fg-recent-top time {
   font: 500 12px "IBM Plex Mono";
+  color: var(--text);
 }
-.fg-recent-what b {
+.fg-recent-top small,
+.fg-recent-foot small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
-}
-.fg-recent small {
-  color: var(--muted);
   font-size: 11px;
+  color: var(--muted);
 }
-.fg-recent li > button {
-  min-height: 36px;
+.fg-recent-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.fg-recent-strip {
+  grid-area: strip;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.fg-recent-strip .fg-item-art {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--stage);
+}
+.fg-recent-more {
+  margin-left: 4px;
+  font: 500 11px "IBM Plex Mono";
+  color: var(--muted);
+}
+.fg-recent-goals {
+  grid-area: goals;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.fg-recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--stage);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.fg-recent-chip img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.fg-recent-chip.is-more {
+  font-family: "IBM Plex Mono";
+  color: var(--muted);
+}
+.fg-recent-score {
+  grid-area: score;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+.fg-recent-score small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.fg-recent-score b {
+  font: 500 14px "IBM Plex Mono";
+}
+.fg-recent-score b.is-negative {
+  color: var(--negative);
+}
+.fg-recent-score .fg-goal-status {
+  margin: 0 0 0 4px;
+  gap: 3px;
+  align-self: center;
+  font: 500 11px "IBM Plex Mono";
+}
+.fg-recent-foot {
+  display: none;
+}
+/* The latest forge: a card with its full strip and named goals. */
+.fg-recent-item.is-featured .fg-recent-open {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top score"
+    "strip strip"
+    "goals goals"
+    "foot foot";
+  gap: 10px 16px;
+  padding: 12px 52px 12px 14px;
+}
+.fg-recent-item.is-featured .fg-recent-top {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.fg-recent-item.is-featured .fg-recent-top time {
+  font-size: 13px;
+}
+.fg-recent-item.is-featured .fg-recent-strip {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fg-recent-item.is-featured .fg-recent-strip .fg-item-art {
+  width: 28px;
+  height: 28px;
+}
+.fg-recent-item.is-featured .fg-recent-score b {
+  font-size: 16px;
+}
+.fg-recent-item.is-featured .fg-recent-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.fg-recent-cta {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
 }
 .fg-recent-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
   display: inline-grid;
   place-items: center;
   width: 36px;
+  height: 36px;
+  margin: 0;
   padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
   color: var(--muted);
 }
+.fg-recent-item:not(.is-featured) .fg-recent-remove {
+  top: 50%;
+  transform: translateY(-50%);
+}
 .fg-recent-remove:hover {
+  border-color: var(--line);
   color: var(--negative);
 }
-.fg-recent > .fg-link {
-  margin-top: 4px;
+.fg-recent-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 12px;
 }
-.fg-recent .is-flipped {
-  transform: rotate(180deg);
+.fg-recent-undo[hidden] {
+  display: none;
 }
-@media (max-width: 560px) {
-  .fg-recent li {
+.fg-recent-undo .fg-link {
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .fg-recent-open {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top score"
+      "strip strip"
+      "goals goals";
+    gap: 6px 12px;
+    padding-right: 44px;
   }
-  .fg-recent-what {
-    grid-column: 1 / -1;
-    grid-row: 2;
+  .fg-recent-item.is-featured .fg-recent-open {
+    padding-right: 44px;
   }
-  .fg-recent li > button:not(.fg-recent-remove) {
-    grid-column: 1;
-    grid-row: 3;
-    justify-self: start;
+  .fg-recent-item.is-featured .fg-recent-strip .fg-item-art {
+    width: 24px;
+    height: 24px;
   }
-  .fg-recent-remove {
-    grid-column: 2;
-    grid-row: 1;
+  .fg-recent-item:not(.is-featured) .fg-recent-remove {
+    top: 6px;
+    transform: none;
   }
 }
 .fg-invite {

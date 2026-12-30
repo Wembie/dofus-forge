@@ -3995,5 +3995,14 @@
   "fg_swap_empty": "Vide",
   "fg_swap_dracorune": "Dracorune",
   "fg_tag_diff": "différente du chef-d’œuvre",
-  "fg_cand_delta": "{{delta}} par rapport au chef-d’œuvre"
+  "fg_cand_delta": "{{delta}} par rapport au chef-d’œuvre",
+  "fg_recent_latest": "Dernière forge",
+  "fg_recent_open_run": "Ouvrir la forge de {{when}} : {{summary}}",
+  "fg_recent_removed": "Forge du {{date}} supprimée.",
+  "fg_recent_undo": "Annuler",
+  "fg_hero_goals": "Objectifs",
+  "fg_hero_actions": "Continuer à forger",
+  "fg_cand_share": "{{pct}} % de la qualité du chef-d’œuvre",
+  "fg_candidates_count": "Candidates à afficher",
+  "fg_candidates_count_hint": "Combien de builds différents La Forgeuse vous montre après la trempe. Avec 1, vous ne voyez que le chef-d’œuvre."
 }
