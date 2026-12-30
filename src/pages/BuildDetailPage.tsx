@@ -42,7 +42,7 @@ import {
   toggleBuildBookmark,
   rateBuild, fetchRatingSummary, fetchComments,
   fetchBuildSummary, fetchForks, toggleCommentLike, deleteComment,
-  fetchBuildHistory, fetchVersionSnapshot, updateBuild, setBuildFeatured, type BuildVersion,
+  fetchBuildHistory, fetchVersionSnapshot, HISTORY_LIMIT, updateBuild, setBuildFeatured, type BuildVersion,
   buildTags,
   type BuildDetailRow, type CommentRow, type BuildSummary, type BuildRow,
 } from '@/features/builds/api.ts'
@@ -242,6 +242,7 @@ export function BuildDetailPage() {
   const { t, i18n }  = useTranslation()
   const navigate      = useNavigate()
   const session        = useAuthStore(s => s.session)
+  const authLoading    = useAuthStore(s => s.loading)
   const isAdmin        = useAuthStore(s => s.profile?.role === 'admin')
   const [featureBusy, setFeatureBusy] = useState(false)
   const seed = useLoaderData<typeof loader | typeof clientLoader>()
@@ -338,6 +339,8 @@ export function BuildDetailPage() {
       setReportTarget(null)
       setDeleteTarget(null)
       setCollectOpen(false)
+      setShareOpen(false)
+      setRestoreTarget(null)
     }
     fetchBuildById(id).then(({ data, error }) => {
       if (cancelled) return
@@ -366,6 +369,18 @@ export function BuildDetailPage() {
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately only re-fetch on id change (or a retry), not on every session refresh
   }, [id, reloadKey])
+
+  // Signing in can reveal a private build, and signing out hides it. Only a
+  // real change of account counts: the first session check is already in the
+  // request above, and a token refresh keeps the same user.
+  const viewer = authLoading ? undefined : session?.user.id ?? null
+  const seenBy = useRef(viewer)
+  useEffect(() => {
+    if (viewer === undefined || loading) return
+    const changed = seenBy.current !== undefined && seenBy.current !== viewer
+    seenBy.current = viewer
+    if (changed && (notFound || build?.visibility === 'private')) setReloadKey(k => k + 1)
+  }, [viewer, loading, notFound, build?.visibility])
 
   useEffect(() => {
     setLiked(false)
@@ -944,7 +959,7 @@ export function BuildDetailPage() {
               {history.length > 0 && (
                 <Section id="history" className="detail-history"
                   title={<><History size={15} aria-hidden="true" />{t('build_history')}</>} aside={nf.format(history.length)}>
-                  <p className="detail-muted">{t('build_history_hint')}</p>
+                  <p className="detail-muted">{t('build_history_hint', { max: HISTORY_LIMIT })}</p>
                   <ol>
                     {history.map(v => (
                       <li key={v.id} onPointerEnter={() => void fetchVersionSnapshot(build.id, v.id)} onFocusCapture={() => void fetchVersionSnapshot(build.id, v.id)}>

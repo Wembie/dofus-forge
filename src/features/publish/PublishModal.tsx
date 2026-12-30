@@ -5,6 +5,8 @@ import { AlertCircle, ArrowRight, Copy, GitFork, History, LogIn, RefreshCw, Send
 import { Modal } from '@/ui'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useAuthStore } from '@/store/authStore.ts'
+import { openedBuild } from '@/store/historyStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
@@ -21,6 +23,7 @@ import './publish.css'
 import { track } from '@/lib/analytics.ts'
 import { BUILD_NAME_MAX, useDefaultBuildName } from '@/features/builds/defaultName.ts'
 import { playUiClick } from '@/lib/sound.ts'
+import { forgetPinnedBuild } from '@/features/profile/streamerLink.ts'
 import { fetchMyBuildQuota, type BuildQuota } from '@/features/profile/buildQuota.ts'
 
 const NAME_MAX = BUILD_NAME_MAX
@@ -130,6 +133,9 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
   // Tags as loaded from the published build; null until that prefill lands
   // (or if it failed), so an early or offline Update never wipes them.
   const [savedTagIds, setSavedTagIds] = useState<number[] | null>(null)
+  // The published build could not be read (retry), or is not there any more.
+  const [prefill, setPrefill]       = useState<'failed' | 'gone' | null>(null)
+  const [prefillTry, setPrefillTry] = useState(0)
   const [busy, setBusy]             = useState(false)
   const [error, setError]           = useState<'error' | 'limit' | null>(null)
   const [pickedSaveMode, setSaveMode] = useState<SaveMode>('update')
@@ -160,27 +166,34 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
 
   // Editing an already-published build (loaded from My Builds, or your own
   // build's detail page) — prefill its real name/visibility/tags, since we're
-  // about to update that same row.
+  // about to update that same row. Whose build it is only shows once signed in.
   useEffect(() => {
-    if (!open || !linkedBuildId) return
+    if (!open || !linkedBuildId || !userId) return
+    let cancelled = false
     setSavedTagIds(null)
     setSaveMode('update')
     setSavedLanguage(null)
-    fetchBuildById(linkedBuildId).then(({ data }) => {
-      if (!data) return
+    setPrefill(null)
+    fetchBuildById(linkedBuildId).then(({ data, error: err }) => {
+      if (cancelled) return
+      if (err) { setPrefill('failed'); return }
+      if (!data) { setPrefill('gone'); setLinkedBuildId(null); return }
       // A link carrying someone else's &edit=<id> (shared by its owner) must
       // not "update" a build this user can't write to: publish it as a remix.
-      if (data.user_id !== session?.user.id) {
+      if (data.user_id !== userId) {
         setLinkedBuildId(null)
         setForkOf(data.visibility === 'public' ? data.id : null)
         return
       }
       const ids = buildTags(data).map(tag => tag.id)
-      setName(data.name); setVisibility(data.visibility); setTagIds(ids); setSavedTagIds(ids)
+      // The published name, unless it was changed in the planner.
+      const planned = useBuildStore.getState().buildName
+      setName(planned && planned !== openedBuild().name ? planned : data.name); setVisibility(data.visibility); setTagIds(ids); setSavedTagIds(ids)
       const stored = parseBuildLanguage(data.language)
       setSavedLanguage(stored); setLanguage(stored ?? uiLanguageRef.current)
     })
-  }, [open, linkedBuildId, session, setLinkedBuildId, setForkOf])
+    return () => { cancelled = true }
+  }, [open, linkedBuildId, userId, prefillTry, setLinkedBuildId, setForkOf])
 
   useEffect(() => {
     if (!open || linkedBuildId || !forkOf) { setForkParent(null); return }
@@ -196,6 +209,8 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     setError(null)
     onClose()
   }
+  // The request is already out: closing would not stop it.
+  const cancel = () => { if (!busy) close() }
 
   const isEditing = linkedBuildId != null
   // No slot left: a copy cannot be saved, so Update stays the only choice.
@@ -213,6 +228,19 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     if (!store.selectedClass || busy || waiting) return
     setBusy(true)
     setError(null)
+    // Another build can take its place before the answer (browser Back): that
+    // one must not get this one's name or link.
+    const sent = openedBuild()
+    const settle = (buildId: string) => {
+      if (openedBuild() !== sent) return
+      sent.name = payload.name
+      store.setBuildName(payload.name)
+      if (buildId !== linkedBuildId) { setLinkedBuildId(buildId); setForkOf(null) }
+    }
+    const saveTags = async (buildId: string) => {
+      const { error: tagsError } = await setBuildTags(buildId, tagIds)
+      if (tagsError) useToastStore.getState().addToast(t('publish_tags_not_saved'), '!')
+    }
 
     const payload = {
       name:        name.trim() || defaultName || t('untitled_build'),
@@ -229,10 +257,11 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
       const updated = await updateBuild(linkedBuildId, payload)
       const err = updated.error
       const tagsChanged = savedTagIds != null && (savedTagIds.length !== tagIds.length || tagIds.some(tagId => !savedTagIds.includes(tagId)))
-      if (!err && tagsChanged) await setBuildTags(linkedBuildId, tagIds)
+      if (!err && tagsChanged) await saveTags(linkedBuildId)
       setBusy(false)
       if (err) { setError('error'); return }
-      store.setBuildName(payload.name)
+      settle(linkedBuildId)
+      if (visibility === 'private') forgetPinnedBuild(linkedBuildId)
       if (visibility !== 'private') warmShareCard(linkedBuildId, window.location.pathname, 'updatedAt' in updated ? updated.updatedAt : undefined)
       close()
       navigate(`/${langPath}build/${linkedBuildId}`)
@@ -243,7 +272,7 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     // fork link, so it neither notifies you nor counts as a remix.
     const isCopy = linkedBuildId != null
     const { data, error: err } = await publishBuild({ ...payload, forkOf: isCopy ? null : forkOf })
-    if (data) await setBuildTags(data.id, tagIds)
+    if (data && tagIds.length) await saveTags(data.id)
     setBusy(false)
     if (err || !data) {
       setError(err?.includes('BUILD_LIMIT_REACHED') ? 'limit' : 'error')
@@ -253,9 +282,7 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     track('publish_build', isCopy ? { visibility, mode: 'copy' } : { visibility })
     playUiClick()
     if (visibility !== 'private') warmShareCard(data.id, window.location.pathname, data.updated_at)
-    store.setBuildName(payload.name)
-    setLinkedBuildId(data.id)
-    setForkOf(null)
+    settle(data.id)
     close()
     navigate(`/${langPath}build/${data.id}`)
   }
@@ -277,7 +304,7 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
   }
 
   return (
-    <Modal open={open} onClose={close} title={t(isEditing ? 'publish_title_update' : 'publish_title')} size="lg" className="publish-dialog">
+    <Modal open={open} onClose={cancel} title={t(isEditing ? 'publish_title_update' : 'publish_title')} size="lg" className="publish-dialog">
       <form onSubmit={submit}>
         <Subject name={name} />
         <p className="publish-muted">
@@ -313,7 +340,18 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
             <span>{t('publish_remix_hint', { name: forkParent.name, author: forkParent.profiles?.username || '?' })}</span>
           </p>
         )}
-        {waiting && <p className="publish-muted" role="status">{t('publish_prefill')}</p>}
+        {waiting && (prefill === 'failed' ? (
+          <div className="publish-inline-error" role="alert">
+            <p>{t('publish_prefill_error')}</p>
+            <button type="button" onClick={() => setPrefillTry(n => n + 1)}>{t('explore_retry')}</button>
+          </div>
+        ) : <p className="publish-muted" role="status">{t('publish_prefill')}</p>)}
+        {!isEditing && prefill === 'gone' && (
+          <p className="publish-note" role="status">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{t('publish_link_gone')}</span>
+          </p>
+        )}
         <div className="publish-field">
           <div>
             <label htmlFor={`${id}-name`}>{t('build_name_label')}</label>
@@ -381,7 +419,7 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
           )}
           <div>
             <QuotaLine id={`${id}-quota`} quota={quota} copy={isEditing && saveMode === 'copy'} onLeave={close} />
-            <button type="button" onClick={close}>{t('report_cancel')}</button>
+            <button type="button" disabled={busy} onClick={cancel}>{t('report_cancel')}</button>
             <button type="submit" className="site-primary" disabled={busy || waiting || newBlocked}
               aria-describedby={newBlocked ? `${id}-quota` : undefined}>
               <Send size={16} aria-hidden="true" />

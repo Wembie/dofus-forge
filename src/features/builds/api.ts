@@ -65,7 +65,7 @@ export const publishBuild = guard(async function publishBuild(opts: {
 
   const { data: slug } = await supabase.rpc('generate_slug', { p_name: opts.name })
 
-  const { data, error } = await withBuildLanguage({
+  const insert = (forkOf: string | null) => withBuildLanguage({
     user_id:      session.user.id,
     name:         opts.name,
     slug:         (slug as string | null) ?? null,
@@ -75,22 +75,29 @@ export const publishBuild = guard(async function publishBuild(opts: {
     level:        opts.level,
     visibility:   opts.visibility,
     snapshot:     opts.snapshot,
-    fork_of:      opts.forkOf ?? null,
+    fork_of:      forkOf,
     ...(opts.language !== undefined ? { language: opts.language } : {}),
   }, row => supabase.from('builds').insert(row).select('id, slug, updated_at').single())
+  let { data, error } = await insert(opts.forkOf ?? null)
+  // 23503 (foreign key): the original was deleted meanwhile, so there is nothing to link to.
+  if (opts.forkOf && error?.code === '23503') ({ data, error } = await insert(null))
   if (error) return { data: null, error: error.message }
   return { data: data as { id: string; slug: string | null; updated_at?: string }, error: null }
 }, error => ({ data: null, error }))
 
 
-/** Replaces a build's tags (owner only, enforced by RLS on build_tags). */
+/** Replaces a build's tags (owner only, enforced by RLS on build_tags). The new
+ * ones go in before the old ones go out, so a failure never leaves it without tags. */
 export const setBuildTags = guard(async function setBuildTags(buildId: string, tagIds: number[]) {
   const supabase = await getSupabase()
-  const { error: delError } = await supabase.from('build_tags').delete().eq('build_id', buildId)
-  if (delError) return { error: delError.message }
-  if (tagIds.length === 0) return { error: null }
-  const rows = tagIds.slice(0, MAX_BUILD_TAGS).map(tag_id => ({ build_id: buildId, tag_id }))
-  const { error } = await supabase.from('build_tags').insert(rows)
+  const kept = tagIds.slice(0, MAX_BUILD_TAGS)
+  if (kept.length) {
+    const { error } = await supabase.from('build_tags')
+      .upsert(kept.map(tag_id => ({ build_id: buildId, tag_id })), { onConflict: 'build_id,tag_id', ignoreDuplicates: true })
+    if (error) return { error: error.message }
+  }
+  const stale = supabase.from('build_tags').delete().eq('build_id', buildId)
+  const { error } = await (kept.length ? stale.not('tag_id', 'in', `(${kept.join(',')})`) : stale)
   return { error: error?.message ?? null }
 }, error => ({ error }))
 
@@ -114,15 +121,11 @@ const COLLECTION_COLUMNS = `${COLLECTION_BASE}, visible:collection_builds(builds
 
 type BuildVisibilityRef = { visibility: BuildVisibility; user_id: string }
 
-// Unlisted builds are "only with the link": a collection only shows someone
-// else's unlisted build to that build's owner or the collection's owner
-// (who added it), never to other visitors. Private ones are already hidden
-// by RLS.
+// Unlisted builds are "only with the link": a collection shows one to its own
+// author or to the collection's owner (who added it), never to other visitors,
+// not even the owner's own. RLS drops those and the private ones anyway.
 function showsInCollection(b: BuildVisibilityRef, collectionOwner: string, viewerId: string | null): boolean {
-  return b.visibility === 'public' || b.user_id === viewerId || b.user_id === collectionOwner
-    // Someone else's unlisted build, added from its link: only the
-    // collection owner sees it, never the visitors of a public collection.
-    || (b.visibility === 'unlisted' && viewerId === collectionOwner)
+  return b.visibility === 'public' || b.user_id === viewerId || viewerId === collectionOwner
 }
 
 function toCollection(row: Record<string, unknown>, viewerId: string | null): CollectionRow {
@@ -190,13 +193,13 @@ export const deleteCollection = guard(async function deleteCollection(id: string
 /** Ids of the user's collections that already contain this build. */
 export const fetchCollectionsWithBuild = guard(async function fetchCollectionsWithBuild(userId: string, buildId: string) {
   const supabase = await getSupabase()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('collection_builds')
     .select('collection_id, collections!inner(user_id)')
     .eq('build_id', buildId)
     .eq('collections.user_id', userId)
-  return new Set(((data ?? []) as { collection_id: string }[]).map(r => r.collection_id))
-}, () => new Set<string>())
+  return { data: new Set(((data ?? []) as { collection_id: string }[]).map(r => r.collection_id)), error: error?.message ?? null }
+}, error => ({ data: new Set<string>(), error }))
 
 export const setBuildInCollection = guard(async function setBuildInCollection(collectionId: string, buildId: string, inCollection: boolean) {
   const supabase = await getSupabase()
@@ -416,17 +419,19 @@ const loadVersionSnapshot = guard(async function loadVersionSnapshot(buildId: st
     .from('build_snapshots')
     .select('snapshot')
     .eq('id', versionId)
+    .eq('build_id', buildId)
     .setHeader(BUILD_LINK_HEADER, buildId)
     .maybeSingle()
   return data ? sanitizeSnapshot((data as { snapshot: unknown }).snapshot) : null
 }, () => null)
 
 export function fetchVersionSnapshot(buildId: string, versionId: string): Promise<BuildSnapshot | null> {
-  let pending = versionSnapshots.get(versionId)
+  const key = `${buildId}/${versionId}`
+  let pending = versionSnapshots.get(key)
   if (!pending) {
     pending = loadVersionSnapshot(buildId, versionId)
-    versionSnapshots.set(versionId, pending)
-    void pending.then(snap => { if (!snap) versionSnapshots.delete(versionId) })
+    versionSnapshots.set(key, pending)
+    void pending.then(snap => { if (!snap) versionSnapshots.delete(key) })
   }
   return pending
 }

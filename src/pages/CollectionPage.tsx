@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link } from 'react-router'
 import { ArrowLeft, ChevronDown, Lock, Pencil, Search, Trash2, X } from 'lucide-react'
@@ -11,7 +11,7 @@ import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { resolveClassName } from '@/features/class-picker/useClassName.ts'
 import { fetchCollection, setBuildInCollection, type CollectionDetail } from '@/features/builds/api.ts'
-import { CollectionDialog, DeleteCollectionDialog, Empty, LibraryCard, Notice, Visibility } from '@/features/library/LibraryParts.tsx'
+import { CollectionDialog, DeleteCollectionDialog, Empty, LibraryCard, Notice, Visibility, type LibraryItem } from '@/features/library/LibraryParts.tsx'
 
 export function CollectionPage() {
   const { id } = useParams()
@@ -26,7 +26,7 @@ export function CollectionPage() {
   const [loading, setLoading]       = useState(true)
   const [dialog, setDialog]         = useState<'edit' | 'delete' | null>(null)
   const [error, setError]           = useState(false)
-  const [busy, setBusy]             = useState<string | null>(null)
+  const [removing, setRemoving]     = useState<ReadonlySet<string>>(new Set())
   const [query, setQuery]           = useState('')
   const [visibility, setVisibility] = useState('all')
   const [sort, setSort]             = useState<'saved' | 'recent' | 'name'>('saved')
@@ -58,16 +58,30 @@ export function CollectionPage() {
     return () => { cancelled = true }
   }, [id, viewerId, reloadKey])
 
+  // The collection on screen; a removal that ends after leaving it must not touch the next one.
+  const openId = useRef(id)
+  openId.current = id
+
   const isOwner = !!collection && session?.user.id === collection.user_id
+
+  // Always from the list on screen: several removals can be under way at once.
+  const dropBuild = useCallback((buildId: string) => setCollection(prev => {
+    if (!prev?.builds.some(b => b.id === buildId)) return prev
+    return { ...prev, builds: prev.builds.filter(b => b.id !== buildId), build_count: prev.build_count - 1 }
+  }), [])
+  const onChanged = useCallback((next: LibraryItem) => setCollection(prev => prev && {
+    ...prev, builds: prev.builds.map(b => (b.id === next.id ? { ...b, name: next.name, visibility: next.visibility } : b)),
+  }), [])
 
   async function removeBuild(buildId: string) {
     if (!collection) return
     setError(false)
-    setBusy(buildId)
+    setRemoving(prev => new Set(prev).add(buildId))
     const { error: err } = await setBuildInCollection(collection.id, buildId, false)
-    setBusy(null)
+    setRemoving(prev => { const next = new Set(prev); next.delete(buildId); return next })
+    if (openId.current !== collection.id) return
     if (err) { setError(true); return }
-    setCollection({ ...collection, builds: collection.builds.filter(b => b.id !== buildId), build_count: collection.build_count - 1 })
+    dropBuild(buildId)
   }
 
   // Filters against the deferred query, each build's text normalized once per list.
@@ -171,10 +185,12 @@ export function CollectionPage() {
                       <LibraryCard
                         build={b}
                         owner={session?.user.id === b.user_id}
-                        privacyNote={isOwner && ((collection.is_public && b.visibility === 'private') || (b.visibility === 'unlisted' && b.user_id !== collection.user_id))}
+                        onChanged={onChanged}
+                        onDeleted={dropBuild}
+                        privacyNote={isOwner && ((collection.is_public && b.visibility !== 'public') || (b.visibility === 'unlisted' && b.user_id !== collection.user_id))}
                       />
                       {isOwner && (
-                        <button type="button" className="library-remove" disabled={busy === b.id} onClick={() => void removeBuild(b.id)}>
+                        <button type="button" className="library-remove" disabled={removing.has(b.id)} onClick={() => void removeBuild(b.id)}>
                           <X size={15} aria-hidden="true" />
                           {t('collection_remove_build')}
                         </button>

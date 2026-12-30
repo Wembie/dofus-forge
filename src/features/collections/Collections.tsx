@@ -4,12 +4,22 @@ import { ArrowLeft, Check, FolderOpen, Plus, Search } from 'lucide-react'
 import { Modal, normalizeSearch } from '@/ui'
 import { fetchUserCollections, fetchCollectionsWithBuild, setBuildInCollection, createCollection, type BuildVisibility, type CollectionRow } from '@/features/builds/api.ts'
 import { PrivacyChoices } from '@/features/builds/PrivacyChoices.tsx'
-import { COLLECTION_DESCRIPTION_MAX, COLLECTION_NAME_MAX, Notice, Visibility } from '@/features/library/LibraryParts.tsx'
+import { COLLECTION_DESCRIPTION_MAX, COLLECTION_NAME_MAX, Empty, Notice, Visibility } from '@/features/library/LibraryParts.tsx'
 
 /** Add one build to your collections or take it out, or make a new collection with it. */
-export function CollectionPicker({ open, onClose, userId, buildId, buildName }: { open: boolean; onClose: () => void; userId: string; buildId: string; buildName?: string }) {
+export function CollectionPicker({ open, onClose, userId, buildId, buildName, onChanged }: {
+  open: boolean
+  onClose: () => void
+  userId: string
+  buildId: string
+  buildName?: string
+  /** A collection was created, or the build went in or out of one. */
+  onChanged?: () => void
+}) {
   const { t } = useTranslation()
   const [collections, setCollections] = useState<CollectionRow[] | null>(null)
+  const [loadFailed, setLoadFailed]   = useState(false)
+  const [reloadKey, setReloadKey]     = useState(0)
   const [inIds, setInIds]             = useState<Set<string>>(new Set())
   const [busyIds, setBusyIds]         = useState<Set<string>>(new Set())
   const [error, setError]             = useState(false)
@@ -25,13 +35,15 @@ export function CollectionPicker({ open, onClose, userId, buildId, buildName }: 
     if (!open) return
     let cancelled = false
     setError(false)
-    Promise.all([fetchUserCollections(userId, false, userId), fetchCollectionsWithBuild(userId, buildId)]).then(([{ data }, ids]) => {
+    setLoadFailed(false)
+    Promise.all([fetchUserCollections(userId, false, userId), fetchCollectionsWithBuild(userId, buildId)]).then(([list, inside]) => {
       if (cancelled) return
-      setCollections(data)
-      setInIds(ids)
+      if (list.error || inside.error) { setLoadFailed(true); return }
+      setCollections(list.data)
+      setInIds(inside.data)
     })
     return () => { cancelled = true }
-  }, [open, userId, buildId])
+  }, [open, userId, buildId, reloadKey])
 
   async function toggle(id: string) {
     const was = inIds.has(id)
@@ -42,8 +54,9 @@ export function CollectionPicker({ open, onClose, userId, buildId, buildName }: 
     setBusyIds(prev => new Set(prev).add(id))
     const { error: err } = await setBuildInCollection(id, buildId, !was)
     setBusyIds(prev => { const next = new Set(prev); next.delete(id); return next })
-    if (err) { apply(was); setError(true) }
-    else setCollections(prev => prev?.map(c => (c.id === id ? { ...c, build_count: c.build_count + (was ? -1 : 1) } : c)) ?? prev)
+    if (err) { apply(was); setError(true); return }
+    setCollections(prev => prev?.map(c => (c.id === id ? { ...c, build_count: c.build_count + (was ? -1 : 1) } : c)) ?? prev)
+    onChanged?.()
   }
 
   async function create(e: React.FormEvent) {
@@ -54,6 +67,7 @@ export function CollectionPicker({ open, onClose, userId, buildId, buildName }: 
     const { data } = await createCollection(userId, { name: name.trim(), description: description.trim() || null, isPublic: visibility === 'public' })
     if (!data) { setCreating(false); setError(true); return }
     const { error: err } = await setBuildInCollection(data.id, buildId, true)
+    onChanged?.()
     setCreating(false)
     setCollections(prev => [{ ...data, build_count: err ? 0 : 1 }, ...(prev ?? [])])
     if (err) { setError(true); return }
@@ -116,7 +130,13 @@ export function CollectionPicker({ open, onClose, userId, buildId, buildName }: 
           )}
           {error && <Notice error>{t('collections_save_error')}</Notice>}
           {notice && <Notice>{notice}</Notice>}
-          {collections == null ? (
+          {loadFailed ? (
+            <div role="alert">
+              <Empty title={t('lib_load_error')} body={t('lib_load_error_hint')}>
+                <button type="button" onClick={() => setReloadKey(k => k + 1)}>{t('explore_retry')}</button>
+              </Empty>
+            </div>
+          ) : collections == null ? (
             <p role="status">{t('auth_loading')}</p>
           ) : collections.length === 0 ? (
             <p>{t('collections_empty')}</p>
@@ -141,7 +161,7 @@ export function CollectionPicker({ open, onClose, userId, buildId, buildName }: 
           )}
           {query && collections != null && !shown.length && <p>{t('lib_no_matches')}</p>}
           <div className="library-dialog-actions">
-            <button type="button" onClick={() => { setAdding(true); setError(false); setNotice('') }}>
+            <button type="button" disabled={collections == null} onClick={() => { setAdding(true); setError(false); setNotice('') }}>
               <Plus size={17} aria-hidden="true" />
               {t('lib_new_collection')}
             </button>

@@ -21,8 +21,15 @@ interface HistoryState {
 }
 
 // The build wiped by the last reset, if undo can still restore it.
-type ResetBackup = { encoded: string; linkedBuildId: string | null; forkOf: string | null }
+type ResetBackup = { encoded: string; linkedBuildId: string | null; forkOf: string | null; opened: OpenedBuild }
 let resetBackup: ResetBackup | null = null
+
+export type OpenedBuild = { name: string }
+let opened: OpenedBuild = { name: '' }
+
+/** The build in the planner, with the name it had when it was opened or last
+ * published. Another object each time another build takes its place. */
+export const openedBuild = () => opened
 
 // Every build change is encoded by several subscribers (history, address bar,
 // brand link); they share one encoding per state. Staged Dracorunes live in
@@ -74,6 +81,7 @@ export function openBuild(load: () => void) {
   lastEncoded = encodeBuildState(state)
   if (identity(state) === before && useHistoryStore.getState().past.length > 0) return
   resetBackup = null
+  opened = { name: state.buildName }
   useHistoryStore.setState({ past: [lastEncoded], future: [], canUndo: false, canRedo: false })
 }
 
@@ -117,6 +125,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
       const snap = backup && decodeBuild(backup.encoded)
       if (!backup || !snap) return
       resetBackup = null
+      opened = backup.opened
       applyFromHistory(snap, backup)
       set({ past: [backup.encoded], future: [], canUndo: false, canRedo: false })
       return
@@ -163,7 +172,8 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     // Nothing to reset: a second click must not drop the first one's backup.
     if (!state.selectedClass) return
     get().clear()
-    resetBackup = { encoded: encodeBuildState(state), linkedBuildId: state.linkedBuildId, forkOf: state.forkOf }
+    resetBackup = { encoded: encodeBuildState(state), linkedBuildId: state.linkedBuildId, forkOf: state.forkOf, opened }
+    opened = { name: '' }
     set({ canUndo: true })
   },
 }))

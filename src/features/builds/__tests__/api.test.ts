@@ -12,6 +12,7 @@ import {
   rateBuild, fetchMyRating, fetchRatingSummary,
   publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks, fetchPinnedBuild, fetchProfileByUsername,
 } from '../api.ts'
+import { readFileSync } from 'node:fs'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
 
 let mock: ReturnType<typeof createSupabaseMock>
@@ -199,6 +200,14 @@ describe('build history', () => {
     expect(opArgs(mock.callsTo('build_snapshots')[0], 'setHeader')).toEqual(['x-build-id', 'b1'])
   })
 
+  it('reads a version only as part of its own build', async () => {
+    mock.on('build_snapshots', { data: { snapshot: { v: 1, c: 'iop', l: 10, a: [], s: 0, e: [] } } })
+    await fetchVersionSnapshot('build-a', 'v-of-a')
+    await fetchVersionSnapshot('build-b', 'v-of-a')
+    expect(mock.callsTo('build_snapshots').map(c => c.ops.filter(([op]) => op === 'eq').map(([, args]) => args)))
+      .toEqual(['build-a', 'build-b'].map(id => [['id', 'v-of-a'], ['build_id', id]]))
+  })
+
   it('retries a version snapshot that failed to load', async () => {
     await expect(fetchVersionSnapshot('b1', 'missing-v')).resolves.toBeNull()
     await new Promise(r => setTimeout(r, 0))
@@ -230,7 +239,7 @@ describe('fetchBuildSummary (remix original)', () => {
 describe('collections: visible builds only', () => {
   const b = (id: string, visibility: string, user_id: string) => ({ id, visibility, user_id })
 
-  it('counts only builds the viewer may see (public, own, or the collection owner\'s)', async () => {
+  it('counts only builds the viewer may see (public or their own)', async () => {
     mock.on('collections', {
       data: [{
         id: 'c1', user_id: 'owner', name: 'C', description: null, is_public: true, updated_at: '',
@@ -244,7 +253,7 @@ describe('collections: visible builds only', () => {
       }],
     })
     const { data } = await fetchUserCollections('owner', true, 'viewer')
-    expect(data[0].build_count).toBe(3)
+    expect(data[0].build_count).toBe(2)
     expect(data[0]).not.toHaveProperty('visible')
   })
 
@@ -263,7 +272,16 @@ describe('collections: visible builds only', () => {
     })
     const { data } = await fetchCollection('c1', 'viewer')
     expect(data?.builds.map(x => x.id)).toEqual(['a', 'b'])
+    expect((await fetchCollection('c1', 'owner')).data?.builds.map(x => x.id)).toEqual(['a', 'b', 'hidden'])
   })
+})
+
+it('the history hint takes its number from HISTORY_LIMIT, in every language', () => {
+  for (const lang of ['en', 'es', 'fr', 'pt']) {
+    const hint = JSON.parse(readFileSync(`public/locales/${lang}/translation.json`, 'utf8')).build_history_hint as string
+    expect(hint).toContain('{{max}}')
+    expect(hint).not.toMatch(/\d/)
+  }
 })
 
 describe('updateBuild', () => {
@@ -415,17 +433,48 @@ describe('round trips saved on the detail and profile pages', () => {
   })
 })
 
+describe('publishing a remix', () => {
+  const opts = { name: 'N', visibility: 'public' as const, classSlug: 'iop', gender: 'male' as const, level: 200, gameVersion: '3.8.0.0', snapshot: snap(), forkOf: 'gone' }
+  const forks = () => mock.callsTo('builds').map(c => (opArgs(c, 'insert')?.[0] as { fork_of: unknown }).fork_of)
+  beforeEach(() => mock.client.auth.getSession.mockResolvedValue({ data: { session: { user: { id: 'u1' } } } } as never))
+
+  it('publishes without the link when the original was deleted', async () => {
+    mock.on('builds', call => ((opArgs(call, 'insert')?.[0] as { fork_of: unknown }).fork_of
+      ? { error: { code: '23503', message: 'violates foreign key constraint "builds_fork_of_fkey"' } }
+      : { data: { id: 'b1', slug: null } }), 'insert')
+    await expect(publishBuild(opts)).resolves.toEqual({ data: { id: 'b1', slug: null }, error: null })
+    expect(forks()).toEqual(['gone', null])
+  })
+
+  it('does not try again after any other error', async () => {
+    mock.on('builds', { error: { code: 'P0001', message: 'BUILD_LIMIT_REACHED' } }, 'insert')
+    await expect(publishBuild(opts)).resolves.toEqual({ data: null, error: 'BUILD_LIMIT_REACHED' })
+    expect(forks()).toEqual(['gone'])
+  })
+})
+
 describe('setBuildTags', () => {
   it('replaces the tags and caps them at MAX_BUILD_TAGS', async () => {
     await setBuildTags('b1', [1, 2, 3, 4, 5, 6, 7])
     expect(mock.callsTo('build_tags', 'delete')).toHaveLength(1)
-    const rows = opArgs(mock.callsTo('build_tags', 'insert')[0], 'insert')?.[0] as unknown[]
+    const rows = opArgs(mock.callsTo('build_tags', 'upsert')[0], 'upsert')?.[0] as unknown[]
     expect(rows).toHaveLength(MAX_BUILD_TAGS)
   })
 
-  it('skips the insert when clearing all tags', async () => {
+  it('leaves the old tags alone when the new ones cannot be saved', async () => {
+    mock.on('build_tags', { error: { message: 'offline' } }, 'upsert')
+    await expect(setBuildTags('b1', [1, 2])).resolves.toEqual({ error: 'offline' })
+    expect(mock.callsTo('build_tags', 'delete')).toHaveLength(0)
+  })
+
+  it('removes only the tags that are no longer chosen', async () => {
+    await expect(setBuildTags('b1', [1, 2])).resolves.toEqual({ error: null })
+    expect(mock.callsTo('build_tags', 'delete')[0].ops).toContainEqual(['not', ['tag_id', 'in', '(1,2)']])
+  })
+
+  it('only deletes when clearing all tags', async () => {
     await setBuildTags('b1', [])
-    expect(mock.callsTo('build_tags', 'insert')).toHaveLength(0)
+    expect(mock.callsTo('build_tags').map(c => c.ops)).toEqual([[['delete', []], ['eq', ['build_id', 'b1']]]])
   })
 })
 

@@ -109,6 +109,8 @@ export function MyBuildsPage() {
   const onChanged = useCallback((next: LibraryItem) => setBuilds(prev => prev.map(x => (x.id === next.id ? { ...x, name: next.name, visibility: next.visibility } : x))), [])
   const onDeleted = useCallback((id: string) => setBuilds(prev => prev.filter(x => x.id !== id)), [])
   const onDuplicated = useCallback((copy: LibraryItem) => setBuilds(prev => [copy, ...prev]), [])
+  // The collections tab fetches its list again the next time it opens.
+  const onCollected = useCallback(() => setCollections(null), [])
   const onUnbookmark = useCallback((id: string) => void unbookmark(id), [unbookmark])
 
   // Typing stays responsive: the list filters against the deferred query, with each
@@ -242,6 +244,7 @@ export function MyBuildsPage() {
                           onChanged={onChanged}
                           onDeleted={onDeleted}
                           onDuplicated={onDuplicated}
+                          onCollected={onCollected}
                           onUnbookmark={tab === 'bookmarked' ? onUnbookmark : undefined}
                         />
                       </div>
