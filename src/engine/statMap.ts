@@ -150,5 +150,5 @@ export const IGNORED_STATS = new Set([
   ': - AP', ': - Minimum Range', ': - cooldown',
   ': line of sight off', ': modifiable Range',
   ': occupied cell needed off', ': straight-line casting off',
-  'Steals kamas',
+  'Steals kamas', 'Dracorune not possible', 'Experience x% (excluding arenas)',
 ])

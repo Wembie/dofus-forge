@@ -54,3 +54,20 @@ describe('StatsOverview characteristics', () => {
     expect(store().stats!.initiative).toBe(100)
   })
 })
+
+describe('StatsOverview caps', () => {
+  const FINERY = { ...RING, ankama_id: 34725, slot: 'cape', effects: [
+    { stat: 'AP', min: 5, max: 0 }, { stat: 'AP Max.', min: 7, max: 0 },
+    { stat: 'Dracorune not possible', min: 0, max: 0 }, { stat: 'Experience x% (excluding arenas)', min: 1, max: 0 },
+  ] } as unknown as AppItem
+
+  it('marks what goes over a lowered cap, without listing the cap as a stat', () => {
+    store().setEquipment([RING, FINERY])
+    store().equipItem('cape', 34725)
+    expect(store().stats).toMatchObject({ ap: 7, unknownStats: {} })
+    render(<StatsPanel />)
+    const over = document.querySelector('.is-ap .stats-over')!
+    expect(over.textContent).toBe(`▲${store().stats!.apRaw - 7}`)
+    expect(document.body.textContent).not.toContain('AP Max.')
+  })
+})

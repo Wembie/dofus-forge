@@ -3,7 +3,7 @@ import { pointCost, statBudget, SCROLL_BONUS } from './characteristics.ts'
 import { STAT_MAP, IGNORED_STATS, WEAPON_ATTACK_IDS } from './statMap.ts'
 import { dracoforgeGateOpen } from '../data/versionGate.ts'
 import { primordialStatsInput } from './primordial.ts'
-import { DEFAULT_CAPS, effectCaps } from './statCaps.ts'
+import { CAP_KEYS, DEFAULT_CAPS, effectCaps } from './statCaps.ts'
 
 // Fallback name-based filter for legacy JSON without effect_id. Steal
 // variants included too — a weapon's elemental/neutral attack can be a
@@ -56,7 +56,8 @@ export function emptyStatBlock(): StatBlock {
 
 function applyEffect(block: StatBlock, effect: ItemEffect): void {
   const { stat, min, max } = effect
-  if (IGNORED_STATS.has(stat)) return
+  // "AP Max." and the like are limits, not bonuses: computeStats reads them through effectCaps.
+  if (IGNORED_STATS.has(stat) || stat in CAP_KEYS) return
 
   const value = (max !== 0 && max > min) ? max : min
   const key = STAT_MAP[stat]
