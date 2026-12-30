@@ -73,11 +73,17 @@ const CLIENT = 'dist/client'
 // lazy panels delay their loading line, the mobile heading drops duplicated
 // actions and the localized catalog is fetched alongside the base. Measured
 // 207.6 kB.
+//
+// Raised 2026-12-30 (0.4.70, about 140 audit fixes): / 2 kB, /explore and
+// /classes/iop 1 kB, /about CSS 1 kB. Undo keeps each build with its own link,
+// windows answer Android's Back, the request timeout covers the whole body and
+// weapon lines show their transform; the spell code left the startup of / in
+// exchange. Measured 209.2 / 176.2 / 160.2 kB of JS and 16.0 kB of CSS.
 const BUDGETS = {
-  '/':                 { js: 208, css: 16 },
-  '/explore':          { js: 176, css: 17 },
-  '/about':            { js: 148, css: 16 },
-  '/classes/iop':      { js: 160, css: 20 },
+  '/':                 { js: 210, css: 16 },
+  '/explore':          { js: 177, css: 17 },
+  '/about':            { js: 148, css: 17 },
+  '/classes/iop':      { js: 161, css: 20 },
   '/sets':             { js: 156, css: 16 },
   '/sets/gobball-set': { js: 157, css: 16 },
 }

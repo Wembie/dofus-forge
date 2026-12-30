@@ -777,15 +777,15 @@ Ideas propuestas después de 0.4.67 que no estaban en el roadmap. Top 4 por impa
 Pedido del usuario (2026-12-29): auditoría masiva con agentes. 200 problemas distintos, cada uno contrastado por un segundo agente. Plan, orden y pruebas en el juego: [auditoría de la Ola 1](audits/ola-1-2026-12/README.md); reproducción y arreglo de cada uno: [hallazgos](audits/ola-1-2026-12/hallazgos.md). Marcar cada número allí y el lote aquí al completarlo.
 
 - [ ] **L0 · Antes de fusionar el PR #544 (0.4.69)** — 2 puntos (1 P1). Hecho el P1 en 0.4.70 (el PR ya se había fusionado); falta comprobar la migración 20261228040000 en la base alojada.
-- [ ] **L1 · No perder el trabajo del jugador** — 23 puntos (5 P1). Hechos los 5 P1 (12 a 16) en 0.4.70; faltan 18.
-- [ ] **L2 · Datos del juego, caché y publicación** — 12 puntos (2 P1).
-- [ ] **L3 · Reglas del juego en la Forjadora y el planificador** — 21 puntos (9 P1).
-- [ ] **L4 · Hechizos, armas y daño** — 24 puntos (8 P1).
-- [ ] **L5 · Pantalla de la Forjadora** — 18 puntos (0 P1).
-- [ ] **L6 · Planificador, catálogo y comparador** — 25 puntos (0 P1).
-- [ ] **L7 · Cuenta, comunidad y administración** — 38 puntos (2 P1).
-- [ ] **L8 · Compartir, SEO e idiomas** — 18 puntos (2 P1).
-- [ ] **L9 · Accesibilidad y personaje** — 14 puntos (0 P1).
+- [x] **L1 · No perder el trabajo del jugador** — 23 puntos (5 P1). Hecho en 0.4.70.
+- [ ] **L2 · Datos del juego, caché y publicación** — 12 puntos (2 P1). 11 hechos en 0.4.70; falta terminar la 105.
+- [ ] **L3 · Reglas del juego en la Forjadora y el planificador** — 21 puntos (9 P1). Pendientes: 3, 6, 7, 8, 9, 10, 11, 20, 21, 33, 38, 40, 107, 109, 110, 113, 114, 115, 129, 201, 202.
+- [ ] **L4 · Hechizos, armas y daño** — 24 puntos (8 P1). 21 hechos en 0.4.70; faltan 3: 27, 46, 47.
+- [ ] **L5 · Pantalla de la Forjadora** — 18 puntos (0 P1). 16 hechos en 0.4.70; faltan 2: 37, 127.
+- [x] **L6 · Planificador, catálogo y comparador** — 25 puntos (0 P1). Hecho en 0.4.70.
+- [ ] **L7 · Cuenta, comunidad y administración** — 38 puntos (2 P1). 32 hechos en 0.4.70; faltan 6: 18, 71, 85, 86, 87, 163.
+- [x] **L8 · Compartir, SEO e idiomas** — 18 puntos (2 P1). Hecho en 0.4.70.
+- [x] **L9 · Accesibilidad y personaje** — 14 puntos (0 P1). Hecho en 0.4.70.
 - [ ] **Privacidad y abuso** — 7 puntos, con el detalle fuera del repositorio hasta corregirlos.
 - [ ] **Pruebas dentro de Dofus** — 15, a cargo del usuario; las 1, 8 y 9 deciden si se toca código.
 - [ ] **Olas 2 a 4** — jugadores simulados y rendimiento; seguridad, tests e idiomas; producto nuevo.
