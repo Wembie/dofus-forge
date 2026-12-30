@@ -27,6 +27,11 @@ async function withBuildLanguage<T extends { error: DbError }>(row: Record<strin
   return language !== undefined && missingColumn(result.error) === 'language' ? write(rest) : result
 }
 
+// A like, bookmark or follow that is already saved (another tab, or a state
+// check that failed) is what the player asked for, not an error.
+const inserted = (error: DbError) =>
+  error?.code === '23505' ? { error: null, already: true } : { error: error?.message ?? null, already: false }
+
 // An unlisted build is readable only by its link: every query about one
 // build sends its id here, so RLS can tell "opened from the link" from
 // "listed" (requested_build_id() in the 20261021000000 migration).
@@ -486,19 +491,21 @@ export type ViewerState = { liked: boolean; bookmarked: boolean; rating: number 
 
 /** The signed-in viewer's like, bookmark, rating and liked comments on a
  * build in one round trip (get_build_viewer_state); falls back to the four
- * separate queries if that function isn't deployed. */
-export const fetchViewerState = guard(async function fetchViewerState(buildId: string, userId: string): Promise<ViewerState> {
+ * separate queries if that function isn't deployed. Null when it couldn't be
+ * read, which is not the same as "nothing liked". */
+export const fetchViewerState = guard(async function fetchViewerState(buildId: string, userId: string): Promise<ViewerState | null> {
   const supabase = await getSupabase()
   const { data, error } = await supabase.rpc('get_build_viewer_state', { p_build_id: buildId })
   if (!error && data) {
     const s = data as { liked?: boolean; bookmarked?: boolean; rating?: number | null; comment_likes?: string[] }
     return { liked: !!s.liked, bookmarked: !!s.bookmarked, rating: s.rating ?? null, commentLikes: new Set(s.comment_likes ?? []) }
   }
+  if (error && error.code !== 'PGRST202') return null
   const [liked, bookmarked, rating, commentLikes] = await Promise.all([
     fetchMyLike(buildId, userId), fetchMyBookmark(buildId, userId), fetchMyRating(buildId, userId), fetchMyCommentLikes(buildId, userId),
   ])
   return { liked, bookmarked, rating, commentLikes }
-}, () => ({ liked: false, bookmarked: false, rating: null, commentLikes: new Set<string>() }))
+}, () => null)
 
 export type MyBuildRow = BuildGameVersions & {
   id:            string
@@ -556,11 +563,11 @@ export const toggleBuildLike = guard(async function toggleBuildLike(buildId: str
   const supabase = await getSupabase()
   if (currentlyLiked) {
     const { error } = await supabase.from('build_likes').delete().eq('build_id', buildId).eq('user_id', userId)
-    return { error: error?.message ?? null }
+    return { error: error?.message ?? null, already: false }
   }
   const { error } = await supabase.from('build_likes').insert({ build_id: buildId, user_id: userId })
-  return { error: error?.message ?? null }
-}, error => ({ error }))
+  return inserted(error)
+}, error => ({ error, already: false }))
 
 export const fetchMyBookmark = guard(async function fetchMyBookmark(buildId: string, userId: string) {
   const supabase = await getSupabase()
@@ -575,7 +582,7 @@ export const toggleBuildBookmark = guard(async function toggleBuildBookmark(buil
     return { error: error?.message ?? null }
   }
   const { error } = await supabase.from('build_bookmarks').insert({ build_id: buildId, user_id: userId })
-  return { error: error?.message ?? null }
+  return { error: inserted(error).error }
 }, error => ({ error }))
 
 /**
@@ -663,8 +670,8 @@ export const toggleCommentLike = guard(async function toggleCommentLike(commentI
   const { error } = currentlyLiked
     ? await supabase.from('comment_likes').delete().eq('comment_id', commentId).eq('user_id', userId)
     : await supabase.from('comment_likes').insert({ comment_id: commentId, user_id: userId })
-  return { error: error?.message ?? null }
-}, error => ({ error }))
+  return inserted(error)
+}, error => ({ error, already: false }))
 
 /** Deletes the user's own comment (RLS "comments write" only matches the
  * author's rows, so a delete of anyone else's matches nothing). Replies go

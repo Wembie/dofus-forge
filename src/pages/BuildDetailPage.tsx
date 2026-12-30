@@ -278,6 +278,8 @@ export function BuildDetailPage() {
   const [ratingBusy, setRatingBusy] = useState(false)
   const [ratingError, setRatingError] = useState(false)
   const ratingRequest = useRef(0)
+  // What the player pressed before their saved state arrived: it wins over that answer.
+  const touched = useRef({ like: false, bookmark: false, comments: new Set<string>() })
 
   useEffect(() => {
     ratingRequest.current += 1
@@ -372,43 +374,58 @@ export function BuildDetailPage() {
     setBookmarked(false)
     setMyRating(null)
     setLikedComments(new Set())
+    const pressed = touched.current = { like: false, bookmark: false, comments: new Set<string>() }
     if (!id || !session) return
     let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
     const ratingVersion = ratingRequest.current
-    fetchViewerState(id, session.user.id).then(s => {
+    const check = (retryIn: number) => void fetchViewerState(id, session.user.id).then(s => {
       if (cancelled) return
-      setLiked(s.liked)
-      setBookmarked(s.bookmarked)
+      if (!s) { timer = setTimeout(check, retryIn, Math.min(retryIn * 2, 30_000)); return }
+      if (!pressed.like) setLiked(s.liked)
+      if (!pressed.bookmark) setBookmarked(s.bookmarked)
       if (ratingVersion === ratingRequest.current) setMyRating(s.rating)
-      setLikedComments(s.commentLikes)
+      setLikedComments(prev => {
+        const next = new Set(s.commentLikes)
+        for (const c of pressed.comments) if (prev.has(c)) next.add(c); else next.delete(c)
+        return next
+      })
     })
-    return () => { cancelled = true }
+    check(2_000)
+    return () => { cancelled = true; clearTimeout(timer) }
   }, [id, session])
 
   const handleToggleCommentLike = useCallback(async (commentId: string) => {
     if (!session) return
     const wasLiked = likedComments.has(commentId)
+    const count = (delta: number) => setComments(prev => prev.map(c => c.id === commentId ? { ...c, like_count: c.like_count + delta } : c))
     const apply = (liked: boolean) => {
       setLikedComments(prev => { const next = new Set(prev); if (liked) next.add(commentId); else next.delete(commentId); return next })
-      setComments(prev => prev.map(c => c.id === commentId ? { ...c, like_count: c.like_count + (liked ? 1 : -1) } : c))
+      count(liked ? 1 : -1)
     }
+    touched.current.comments.add(commentId)
     apply(!wasLiked)
-    const { error } = await toggleCommentLike(commentId, session.user.id, wasLiked)
+    const { error, already } = await toggleCommentLike(commentId, session.user.id, wasLiked)
     if (error) apply(wasLiked)
+    else if (already) count(-1)
   }, [session, likedComments])
 
   const handleToggleLike = useCallback(async () => {
     if (!session || !id) return
     const next = !liked
+    touched.current.like = true
     setLiked(next)
     setLikeCount(c => c + (next ? 1 : -1))
-    const { error } = await toggleBuildLike(id, session.user.id, liked)
-    if (error) { setLiked(!next); setLikeCount(c => c + (next ? -1 : 1)) }
+    const { error, already } = await toggleBuildLike(id, session.user.id, liked)
+    if (error) setLiked(!next)
+    // Already saved: the count from the server included it.
+    if (error || already) setLikeCount(c => c + (next ? -1 : 1))
   }, [session, id, liked])
 
   const handleToggleBookmark = useCallback(async () => {
     if (!session || !id) return
     const next = !bookmarked
+    touched.current.bookmark = true
     setBookmarked(next)
     const { error } = await toggleBuildBookmark(id, session.user.id, bookmarked)
     if (error) setBookmarked(!next)
