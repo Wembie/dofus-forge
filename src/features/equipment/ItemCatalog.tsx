@@ -1,4 +1,4 @@
-import { lazy, memo, startTransition, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, startTransition, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, ChartNoAxesColumn, Check, Crown, Pin, Search, SlidersHorizontal, Star } from 'lucide-react'
 import { PRYSMA_SLOT, recompute, useBuildStore, type SlotId } from '@/store/buildStore.ts'
@@ -6,6 +6,8 @@ import { useDataStore } from '@/store/dataStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 import { useFavorites } from '@/store/useFavorites.ts'
 import { Modal, StatFilter, normalizeSearch, slotToastIcon } from '@/ui'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { safeLazy } from '@/ui/safeLazy.ts'
 import { playEquip, playDenied } from '@/lib/sound.ts'
 import { pinSlotForForge } from '@/features/optimizer/forgeConfig.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
@@ -18,7 +20,7 @@ import { useInfiniteList } from './useInfiniteList.ts'
 import './catalog.css'
 import { track } from '@/lib/analytics.ts'
 
-const SetDetailModal = lazy(() => import('./SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
+const SetDetailModal = safeLazy(() => import('./SetDetailModal.tsx'), m => m.SetDetailModal, ChunkError)
 
 type Props = {
   slot:           SlotConfig

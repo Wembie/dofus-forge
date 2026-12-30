@@ -9,8 +9,6 @@ import { USERNAME_PATTERN, USERNAME_RE } from './authRules.ts'
 import { authErrorText } from './authErrors.ts'
 import { AccessLayout, AccessLegalChecks } from './AccessParts.tsx'
 
-const noop = () => {}
-
 /** Blocks a signed-in account until it has accepted the current Terms and
  * Privacy Policy: accounts created before the sign-up checkboxes existed,
  * and everyone after a document's version changes. An account made with
@@ -58,7 +56,7 @@ export function ConsentGate() {
   }
 
   return (
-    <Modal open={open} onClose={noop} size="4xl" labelledBy={titleId} className="auth-dialog">
+    <Modal open={open} size="4xl" labelledBy={titleId} className="auth-dialog">
       <AccessLayout>
         <h2 id={titleId}>{t(askName ? 'consent_gate_welcome_title' : 'consent_gate_title')}</h2>
         <form className="access-form" onSubmit={accept} aria-busy={busy}>

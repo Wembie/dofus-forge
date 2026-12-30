@@ -1,4 +1,4 @@
-import { memo, useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect, useSyncExternalStore, lazy, Suspense, type CSSProperties } from 'react'
+import { memo, useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect, useSyncExternalStore, Suspense, type CSSProperties } from 'react'
 import { ArrowLeftRight, Pin, X } from 'lucide-react'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { createPortal } from 'react-dom'
@@ -22,11 +22,10 @@ import { itemIndex } from '@/engine/itemIndex.ts'
 // Lazy: these only mount once the user opens them (catalog, runes, set
 // detail), so they don't need to be in the eager bundle — combined
 // ~90 KB moved out of the initial payload.
-const ItemCatalog    = lazy(() => import('./ItemCatalog.tsx').then(m => ({ default: m.ItemCatalog })))
-const RuneModal      = lazy(() => import('./RuneModal.tsx').then(m => ({ default: m.RuneModal })))
-const DracorunesTab  = lazy(() => import('./DracorunesTab.tsx').then(m => ({ default: m.DracorunesTab })))
-const SetDetailModal = lazy(() => import('./SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
-const CharacterStage = lazy(() => import('@/components/CharacterStage.tsx').then(m => ({ default: m.CharacterStage })))
+const ItemCatalog    = safeLazy(() => import('./ItemCatalog.tsx'), m => m.ItemCatalog, ChunkError)
+const RuneModal      = safeLazy(() => import('./RuneModal.tsx'), m => m.RuneModal, ChunkError)
+const DracorunesTab  = safeLazy(() => import('./DracorunesTab.tsx'), m => m.DracorunesTab, ChunkError)
+const SetDetailModal = safeLazy(() => import('./SetDetailModal.tsx'), m => m.SetDetailModal, ChunkError)
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { ClassGrid, GenderToggle, LevelStepper } from '@/features/class-picker/ClassPicker.tsx'
@@ -34,8 +33,10 @@ import type { SlotId } from '@/store/buildStore.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
 import { Modal, SlotIcon } from '@/ui'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { safeLazy } from '@/ui/safeLazy.ts'
 import { playUnequip, playEquip } from '@/lib/sound.ts'
-import { useCharacterStage } from '@/components/useCharacterStage.ts'
+import { LazyCharacterStage, useCharacterStage } from '@/components/useCharacterStage.ts'
 import { PassivesPanel } from '@/features/passives/PassivesPanel.tsx'
 
 // ── Layout groups — exported so read-only build views can mirror this exact
@@ -344,7 +345,7 @@ function useIsDesktop() {
 }
 
 // One stage for both layouts, so a single WebGL context runs.
-function CharacterCenter({ compact }: { compact: boolean }) {
+function CharacterCenter({ compact, stage }: { compact: boolean; stage: ReturnType<typeof useCharacterStage> }) {
   const { t } = useTranslation()
   const companion = useBuildStore(s => s.equipped.companion)
   const hat = useBuildStore(s => s.equipped.hat)
@@ -353,7 +354,6 @@ function CharacterCenter({ compact }: { compact: boolean }) {
   const gear = useMemo(() => [hat, cape, shield].filter((id): id is number => id != null), [hat, cape, shield])
   const selectedClass = useBuildStore(s => s.selectedClass)
   const gender = useBuildStore(s => s.gender)
-  const stage = useCharacterStage(selectedClass ? `${selectedClass}-${gender}` : undefined)
   const [picking, setPicking] = useState(false)
   const info = CLASS_DATA.find(c => c.id === selectedClass)
   const name = useClassName(selectedClass)
@@ -366,7 +366,7 @@ function CharacterCenter({ compact }: { compact: boolean }) {
           style={info ? ({ '--logo': `url(${info.logoUrl})` } as CSSProperties) : undefined} />
         {stage.show && info ? (
           <Suspense fallback={<div style={{ width, height: height + 28 }} />}>
-            <CharacterStage breed={info.breed} gender={gender} companion={companion} gear={gear}
+            <LazyCharacterStage breed={info.breed} gender={gender} companion={companion} gear={gear}
               width={width} height={height} onError={stage.fail} />
           </Suspense>
         ) : info ? (
@@ -402,7 +402,8 @@ function CharacterCenter({ compact }: { compact: boolean }) {
  * overflowed a phone screen by ~190 px until hydration. */
 export function EquipmentGrid({ layout }: { layout?: 'desktop' | 'mobile' } = {}) {
   const { t }       = useTranslation()
-  const stageOn     = useCharacterStage().show
+  const character   = useBuildStore(s => s.selectedClass ? `${s.selectedClass}-${s.gender}` : undefined)
+  const stage       = useCharacterStage(character)
   const mediaDesktop = useIsDesktop()
   const isDesktop   = layout ? layout === 'desktop' : mediaDesktop
   const equipped    = useBuildStore(s => s.equipped)
@@ -553,7 +554,7 @@ export function EquipmentGrid({ layout }: { layout?: 'desktop' | 'mobile' } = {}
       </header>
       <div className="workshop-gear-stage">
         <div className="workshop-gear-column">{LEFT_SLOTS.map(id => gear(id, 'right'))}</div>
-        <CharacterCenter compact={!isDesktop} />
+        <CharacterCenter compact={!isDesktop} stage={stage} />
         <div className="workshop-gear-column">{RIGHT_SLOTS.map(id => gear(id, 'left'))}</div>
       </div>
       <section className="workshop-dofus" aria-labelledby="workshop-dofus-title">
@@ -567,7 +568,7 @@ export function EquipmentGrid({ layout }: { layout?: 'desktop' | 'mobile' } = {}
       </section>
       <div className="workshop-gear-footer">
         {EXTRAS_SLOTS.map(id => makeSlot(id, isDesktop ? { size: 48, wide: 210, tooltipSide: 'top' } : { size: 48, wide: 190, tooltipSide: 'top' }))}
-        <span className="workshop-stage-state"><i aria-hidden="true" />{t(stageOn ? 'workshop_animation_on' : 'workshop_animation_off')}</span>
+        <span className="workshop-stage-state"><i aria-hidden="true" />{t(stage.show ? 'workshop_animation_on' : 'workshop_animation_off')}</span>
       </div>
 
       <div data-tool="bonuses"><SetBonusesPanel /></div>

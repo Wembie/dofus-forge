@@ -1,7 +1,9 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { safeLazy } from '@/ui/safeLazy.ts'
 import type { AppSet } from '@/data/loaders.ts'
 
-const SetsCatalog = lazy(() => import('./SetsCatalog.tsx').then(m => ({ default: m.SetsCatalog })))
+const SetsCatalog = safeLazy(() => import('./SetsCatalog.tsx'), m => m.SetsCatalog, ChunkError)
 
 /** A set's own window, wherever it is opened from (an item card, a slot, the
  * bonuses): its pieces with where each goes, equip or remove one by one or

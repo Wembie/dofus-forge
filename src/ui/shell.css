@@ -483,7 +483,8 @@
   background: var(--hover);
 }
 
-/* Update notice. */
+/* Notices about loading. A failed window's own notice stays on top; the
+   new-version one waits under an open window (50) and over the mobile bar. */
 .site-update {
   position: fixed;
   left: 50%;
@@ -499,6 +500,9 @@
   border: 1px solid var(--accent);
   border-radius: 8px;
   box-shadow: 0 18px 50px #0006;
+}
+.site-update[role='status'] {
+  z-index: 45;
 }
 .site-update > svg {
   flex-shrink: 0;

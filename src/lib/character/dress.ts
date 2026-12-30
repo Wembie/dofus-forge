@@ -13,15 +13,16 @@ export interface Worn {
   rules?: SlotRule[]
 }
 
-/** Equipped hat / cape / shield ids → their skins and slot rules. Gear without a known look is skipped. */
-export async function loadWorn(ids: (number | string)[]): Promise<Worn[]> {
+/** Equipped hat / cape / shield ids → their skins and slot rules. Gear without a known look is skipped;
+ * so is a skin that fails to load, after telling `onFailed`. */
+export async function loadWorn(ids: (number | string)[], onFailed?: () => void): Promise<Worn[]> {
   const keys = ids.filter(Boolean).map(String)
   if (!keys.length) return []
   const gear = await loadGear()
   const skins = keys.map(id => gear.items[id]).filter((s): s is number => s != null)
   const worn = await Promise.all(skins.map(s => loadSkin(s).then(
     (layer): Worn => ({ layer: layer as Layer, rules: gear.rules[s] }),
-    () => null,
+    () => { onFailed?.(); return null },
   )))
   return worn.filter((w): w is Worn => w !== null)
 }

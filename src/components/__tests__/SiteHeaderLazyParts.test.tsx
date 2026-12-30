@@ -44,7 +44,7 @@ describe('SiteHeader lazy palette and menu', () => {
     expect(key.defaultPrevented).toBe(true)
     expect(await screen.findByRole('dialog', { name: 'command_palette_title' })).toBeTruthy()
     expect(loaded.palette).toBe(1)
-    expect(screen.getByRole('button', { name: /explore_open/ })).toBeTruthy()
+    expect(screen.getByRole('option', { name: /explore_open/ })).toBeTruthy()
     // Once mounted, the palette's own shortcut toggles it closed.
     act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })) })
     expect(screen.queryByRole('dialog', { name: 'command_palette_title' })).toBeNull()
