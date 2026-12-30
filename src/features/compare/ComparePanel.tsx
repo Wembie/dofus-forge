@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { ALL_SLOTS, useBuildStore, type BuildSnapshot } from "@/store/buildStore.ts";
+import { useBuildStore, type BuildSnapshot } from "@/store/buildStore.ts";
 import { itemIndex } from "@/engine/itemIndex.ts";
 import type { AppItem } from "@/data/loaders.ts";
 import { useCompareStore } from "@/store/compareStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { useAuthStore } from "@/store/authStore.ts";
 import { COMPARE_STATS } from "@/features/compare/compareStats.ts";
+import { pairGear } from "@/features/compare/pairGear.ts";
 import { CompareRadar } from "@/features/compare/CompareRadar.tsx";
 import {
   buildSnapshotFromState,
@@ -76,7 +77,9 @@ export function ComparePanel() {
     [error, setError] = useState(""),
     [picking, setPicking] = useState(false),
     [copied, setCopied] = useState(false),
-    [account, setAccount] = useState<MyBuildRow[] | null>(null);
+    [account, setAccount] = useState<MyBuildRow[] | null>(null),
+    [accountFailed, setAccountFailed] = useState(false),
+    [attempt, setAttempt] = useState(0);
   const mine = b.stats,
     theirs = ref.statsB,
     // Read from storage when the picker opens, not on every render.
@@ -85,13 +88,15 @@ export function ComparePanel() {
   useEffect(() => {
     if (!session) return;
     let live = true;
-    void fetchMyBuilds(session.user.id).then(
-      ({ data: rows }) => live && setAccount(rows),
-    );
+    void fetchMyBuilds(session.user.id).then(({ data: rows, error }) => {
+      if (!live) return;
+      setAccountFailed(!!error);
+      if (!error) setAccount(rows);
+    });
     return () => {
       live = false;
     };
-  }, [session]);
+  }, [session, attempt]);
   function load(snapshot: BuildSnapshot | null, name: string) {
     if (!snapshot)
       return setError(t("cmp_err_code"));
@@ -171,6 +176,20 @@ export function ComparePanel() {
             <h4>{t("cmp_account")}</h4>
             {!session ? (
               <p>{t("cmp_signin")}</p>
+            ) : accountFailed ? (
+              <>
+                <p role="alert">{t("explore_load_error")}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountFailed(false);
+                    setAccount(null);
+                    setAttempt(attempt + 1);
+                  }}
+                >
+                  {t("explore_retry")}
+                </button>
+              </>
             ) : !account ? (
               <p>{t("cmp_loading")}</p>
             ) : !account.length ? (
@@ -273,12 +292,15 @@ export function ComparePanel() {
       (def) => (Number(mine[def.key]) || 0) - (Number(theirs[def.key]) || 0),
     ),
     ahead = every.filter((d) => d > 0).length,
-    behind = every.filter((d) => d < 0).length;
-  const gear = ALL_SLOTS
-    .map((slot) => ({
-      slot,
-      a: byId.get(b.equipped[slot] ?? -1),
-      z: byId.get(ref.equippedB[slot] ?? -1),
+    behind = every.filter((d) => d < 0).length,
+    sameStats = (Object.keys(mine) as (keyof typeof mine)[]).every(
+      (key) => typeof mine[key] !== "number" || mine[key] === theirs[key],
+    );
+  const gear = pairGear(b.equipped, ref.equippedB)
+    .map((g) => ({
+      slot: g.slot,
+      a: byId.get(g.a ?? -1),
+      z: byId.get(g.z ?? -1),
     }))
     .filter((g) => g.a || g.z);
   const swapped = gear.filter((g) => g.a?.ankama_id !== g.z?.ankama_id);
@@ -300,7 +322,7 @@ export function ComparePanel() {
         <figure>
           <CompareRadar statsA={mine} statsB={theirs} />
           <figcaption aria-live="polite">
-            {ahead || behind || swapped.length ? (
+            {!sameStats || swapped.length ? (
               <>
                 <Trans
                   i18nKey="cmp_summary"

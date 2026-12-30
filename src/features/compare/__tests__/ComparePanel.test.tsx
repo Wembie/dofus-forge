@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@/test/i18n.ts'
+import type { AppItem } from '@/data/loaders.ts'
 import { useBuildStore, type BuildSnapshot } from '@/store/buildStore.ts'
 import { useCompareStore } from '@/store/compareStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
@@ -69,5 +70,48 @@ describe('ComparePanel paste', () => {
     api.fetchBuildIdByShortCode.mockResolvedValue(null)
     await paste('https://dofusforge.com/b/aB3dE9xQ')
     expect((await screen.findByRole('alert')).textContent).toBe('cmp_err_missing')
+  })
+})
+
+describe('ComparePanel differences', () => {
+  const dofus = (ankama_id: number) => ({ ankama_id, name: `Dofus ${ankama_id}`, slot: 'dofus', type: 'Dofus', level: 1, effects: [], set_id: null }) as unknown as AppItem
+  const ring = { ankama_id: 3, name: 'Ring', slot: 'ring', type: 'Ring', level: 1, effects: [], set_id: null } as unknown as AppItem
+  const pin = () => fireEvent.click(screen.getByRole('button', { name: 'cmp_pin_current' }))
+
+  beforeEach(() => {
+    const equipment = [dofus(1), dofus(2), ring]
+    useDataStore.setState({ equipment, sets: [] })
+    useBuildStore.getState().setEquipment(equipment)
+    useBuildStore.getState().equipItem('dofus1', 1)
+    useBuildStore.getState().equipItem('dofus2', 2)
+    useBuildStore.getState().equipItem('ring1', 3)
+    render(<ComparePanel />)
+    pin()
+  })
+
+  it('calls a build identical to itself, also with its Dofus in another order', () => {
+    expect(screen.getByText('cmp_same')).toBeTruthy()
+    act(() => useBuildStore.getState().swapSlots('dofus1', 'dofus2'))
+    expect(screen.getByText('cmp_same')).toBeTruthy()
+    expect(document.querySelector('.cmp-gear')).toBeNull()
+  })
+
+  it('shows a change in trap stats', () => {
+    act(() => useBuildStore.getState().setRune('ring1', 'Trap Damage', 5))
+    expect(useBuildStore.getState().stats?.trapDamage).toBe(5)
+    expect(screen.queryByText('cmp_same')).toBeNull()
+    expect(screen.getByText('stat_trap_damage')).toBeTruthy()
+  })
+})
+
+describe('ComparePanel account builds', () => {
+  it('offers a retry when they could not be loaded, not an empty account', async () => {
+    api.fetchMyBuilds.mockResolvedValueOnce({ data: [], error: 'network' }).mockResolvedValueOnce({ data: [{ id: 'x', name: 'Mine', class_slug: 'iop', level: 200 }], error: null })
+    useAuthStore.setState({ session: { user: { id: 'u1' } } as never })
+    render(<ComparePanel />)
+    expect((await screen.findByRole('alert')).textContent).toBe('explore_load_error')
+    expect(screen.queryByText('cmp_account_empty')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'explore_retry' }))
+    expect(await screen.findByText('Mine')).toBeTruthy()
   })
 })
