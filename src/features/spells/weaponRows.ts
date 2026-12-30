@@ -19,7 +19,9 @@ export type WeaponRow = {
   low: number; high: number; critLow: number; critHigh: number
 }
 
-/** Attack lines of a weapon (push excluded), with an optional Neutral → element transform applied. */
+const MOVE_IDS = new Set([225, 255, 258])
+
+/** Attack lines of a weapon (push, pull and advance excluded), with an optional Neutral → element transform applied. */
 export function weaponAttackEffects(
   weapon:    AppItem,
   transform: { element: string; ratio: number } | null,
@@ -28,7 +30,7 @@ export function weaponAttackEffects(
   // that share the same stat name as weapon attack effects (e.g. id=47 passive vs id=189 attack).
   const base = weapon.effects.filter(e =>
     e.effect_id != null
-      ? WEAPON_ATTACK_IDS.has(e.effect_id) && e.effect_id !== 225
+      ? WEAPON_ATTACK_IDS.has(e.effect_id) && !MOVE_IDS.has(e.effect_id)
       : Object.prototype.hasOwnProperty.call(WEAPON_ATTACK_STAT, e.stat),
   )
   // A weapon's neutral attack can be a plain damage line or a steal line
@@ -49,7 +51,7 @@ export function weaponAttackEffects(
   })
 }
 
-/** True for attack lines that deal elemental damage (AP cost, MP removal, heals, etc. are not). */
+/** True for attack lines that deal elemental damage (AP and MP removal, heals, etc. are not). */
 export function isDamageLine(e: AppEffect): boolean {
   return Object.prototype.hasOwnProperty.call(WEAPON_ATTACK_STAT, e.stat) || BEST_ELEMENT_STATS.has(e.stat)
 }

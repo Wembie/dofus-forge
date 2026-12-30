@@ -4,7 +4,7 @@ import type { AppEffect, AppItem, AppCondition } from '@/data/loaders.ts'
 import { WEAPON_ATTACK_IDS, IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
 import { WEAPON_ATTACK_STAT, IS_STEAL } from '@/features/spells/spellCalc.ts'
-import { STAT_META, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
+import { STAT_META, WEAPON_MOVES, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
 import { ItemSpellEffects } from './ItemSpellEffects.tsx'
 import './item-card.css'
 
@@ -42,12 +42,12 @@ export interface ItemCardProps {
  */
 export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, legendary, dracoApplied, dracoOriginal, dracoTransformed }: ItemCardProps) {
   const { t } = useTranslation()
-  const all = item.effects.filter(e => !isIgnored(e.stat) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
+  const isWeapon = item.slot === 'weapon' || item.ap_cost != null
+  const all = item.effects.filter(e => (!isIgnored(e.stat) || (isWeapon && e.stat in WEAPON_MOVES)) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
   const dracoValue = (rows: AppEffect[], stat: string) => rows.filter(e => e.stat === stat).map(e => fmtValue(e.min, e.max)).join(' · ') || '0'
   const dracoChanged = dracoOriginal && dracoTransformed
     ? [...new Set([...dracoOriginal, ...dracoTransformed].map(e => e.stat))].filter(stat => !isIgnored(stat) && dracoValue(dracoOriginal, stat) !== dracoValue(dracoTransformed, stat))
     : []
-  const isWeapon = item.slot === 'weapon' || item.ap_cost != null
   const isAttack = (e: (typeof all)[number]) => e.effect_id != null && WEAPON_ATTACK_IDS.has(e.effect_id)
   const rawAttack = isWeapon ? all.filter(isAttack) : []
   const stats = isWeapon ? all.filter(e => !isAttack(e)) : all
@@ -65,15 +65,17 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
     ?? (legendary ? [legendary.name, legendary.text] : [])
 
   const line = (e: Line, i: number, kind: 'attack' | 'stat') => {
+    const move = WEAPON_MOVES[e.stat]
     const meta = STAT_META[e.stat]
+    const icon = (move ?? meta)?.icon
     const value = kind === 'attack'
       ? (e.min === e.max || e.max === 0 ? String(e.min) : `${e.min} ${t('range_sep_neg')} ${e.max}`)
       : fmtValue(e.min, e.max, t('range_sep_neg'))
     return (
       <li key={i} className={e.min < 0 && kind === 'stat' ? 'is-negative' : undefined} style={meta?.color ? { color: meta.color } : undefined}>
-        {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} /> : <i />}
-        {e.stat === 'Pushes back cell'
-          ? <span>{t('spell_push', { cells: e.min })}</span>
+        {icon ? <img src={statIconUrl(icon)} alt="" width={13} height={13} /> : <i />}
+        {move
+          ? <span>{t(move.tKey, { cells: e.min })}</span>
           : <><b>{value}</b><span>{meta ? t(meta.tKey) : e.stat}</span>{e.transformed && <small>{weaponTransform!.ratio}%</small>}</>}
       </li>
     )

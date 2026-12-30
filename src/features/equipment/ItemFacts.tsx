@@ -7,13 +7,13 @@ import { IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
 import { SPELL_ITEM_EFFECT_IDS } from '@/data/effectIds.ts'
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import { isAttackEffect } from './catalogFilters.ts'
-import { STAT_META, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
+import { STAT_META, WEAPON_MOVES, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
 import './facts.css'
 
 /** Effects an item card shows: no display-only junk, attacks apart for weapons, spell effects. */
 export function itemFacts(item: AppItem) {
-  const all = item.effects.filter(e => !isIgnored(e.stat) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
   const weapon = item.slot === 'weapon' || item.ap_cost != null
+  const all = item.effects.filter(e => (!isIgnored(e.stat) || (weapon && e.stat in WEAPON_MOVES)) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
   return {
     attack: weapon ? all.filter(isAttackEffect) : [],
     stats:  weapon ? all.filter(e => !isAttackEffect(e)) : all,
@@ -26,16 +26,17 @@ const SPELL_SPECIAL_ICONS: Record<number, LucideIcon> = { 205: EyeOff, 209: EyeO
 
 function EffectRow({ effect, attack }: { effect: AppEffect; attack?: boolean }) {
   const { t } = useTranslation()
+  const move = WEAPON_MOVES[effect.stat]
   const meta = STAT_META[effect.stat]
+  const icon = (move ?? meta)?.icon
   const negative = !attack && effect.min < 0
   const value = attack
     ? effect.min === effect.max || effect.max === 0 ? String(effect.min) : `${effect.min} – ${effect.max}`
     : fmtValue(effect.min, effect.max, t('range_sep_neg'))
   return (
     <li className={negative ? 'is-negative' : undefined}>
-      {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
-      <b>{value}</b>
-      <span>{meta ? t(meta.tKey) : effect.stat}</span>
+      {icon ? <img src={statIconUrl(icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
+      {move ? <span className="is-move">{t(move.tKey, { cells: effect.min })}</span> : <><b>{value}</b><span>{meta ? t(meta.tKey) : effect.stat}</span></>}
     </li>
   )
 }

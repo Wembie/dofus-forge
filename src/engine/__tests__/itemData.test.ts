@@ -36,6 +36,17 @@ describe('real item data through the engine', () => {
   })
 })
 
+describe('weapon hits that move someone', () => {
+  it('are attack lines, never stats (Croblade pushes, Oddnicall attracts)', () => {
+    const movers = items.filter(it => it.slot === 'weapon' && it.effects.some(e => [225, 255, 258].includes(e.effect_id ?? -1)))
+    expect(movers.length).toBeGreaterThan(15)
+    for (const it of movers) {
+      expect(it.effects.filter(e => /cell$/.test(e.stat)).every(e => WEAPON_ATTACK_IDS.has(e.effect_id ?? -1)), it.name).toBe(true)
+      expect(Object.keys(statsOf([it]).unknownStats).filter(k => k.endsWith('cell')), it.name).toEqual([])
+    }
+  })
+})
+
 describe('set bonuses count distinct pieces', () => {
   const ringSet: AppSet = { ankama_id: 99, name: 'Test set', items: [1, 2], bonuses: { 2: [{ stat: 'Vitality', min: 100, max: 100 }] } }
   const ring = (id: number): AppItem => ({ ankama_id: id, name: `Ring ${id}`, level: 1, type: 'Ring', slot: 'ring', effects: [], set_id: 99, image_url: null })

@@ -15,14 +15,16 @@ export const WEAPON_ATTACK_IDS = new Set([
   223,  // Neutral steal (elemental steal on attack)
   224,  // Air steal (elemental steal on attack)
   225,  // Pushes back cell
+  255,  // Attracts by cell
+  258,  // Advances by cell
   238,  // MP steal on attack (stat='MP', min=-1/-2, only on weapons — shown under "EFECTOS DEL ARMA" in game)
   248,  // best-element damage
   257,  // best-element steal
   261,  // Fire heals (weapon attack that heals via fire; ranges match attack damage ranges)
   278,  // Neutral heals (weapon attack that heals; only on weapons, like 261)
   233,  // Steals MP per attack (stat='Steals MP', only on weapons — "Roba X PM" under weapon attacks in game)
-  179,  // AP cost of weapon attack (how much AP the weapon spell costs; NOT a character stat)
-        // Always negative, only on weapons. Distinct from eid=12 (real +/-AP character stat).
+  179,  // AP removed from the target per attack (stat='AP', always negative, only on weapons)
+        // Not the weapon's AP cost, and distinct from eid=12 (real +/-AP character stat).
 ])
 
 // Effect type IDs to hide from display in all tooltips/catalog.
