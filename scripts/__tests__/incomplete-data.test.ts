@@ -77,6 +77,45 @@ describe('fetch-data', () => {
   })
 })
 
+describe('fetch-class-guide', () => {
+  const langs = ['en', 'es', 'fr', 'pt']
+  const guide = (lang: string) => join(root, `public/data/${lang}/class-guide.json`)
+  const versions = () => langs.map(lang => (JSON.parse(readFileSync(guide(lang), 'utf8')) as { gameVersion: string }).gameVersion)
+  const breeds = Array.from({ length: 30 }, (_, i) => ({ data: { id: i + 1 } }))
+  let failing = ''
+
+  beforeEach(() => {
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+    writeFileSync(join(root, 'public/data/version.json'), JSON.stringify({ gameVersion: NEW }))
+    for (const lang of langs) {
+      mkdirSync(join(root, 'public/data', lang), { recursive: true })
+      writeFileSync(guide(lang), JSON.stringify({ schema: 1, gameVersion: OLD }))
+    }
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+      const file = String(input).split('/').pop()
+      return file === failing ? new Response('', { status: 502 })
+        : new Response(JSON.stringify({ references: { RefIds: breeds }, entries: {} }))
+    }))
+  })
+
+  it('leaves no language behind when one download fails', async () => {
+    const { main } = await import('../fetch-class-guide.ts')
+    failing = 'es.json'
+    await expect(main()).rejects.toThrow(/502/)
+    expect(versions()).toEqual([OLD, OLD, OLD, OLD])
+    failing = ''
+    await main()
+    expect(versions()).toEqual([NEW, NEW, NEW, NEW])
+  })
+
+  it('rebuilds when only the English file is current', async () => {
+    writeFileSync(guide('en'), JSON.stringify({ schema: 1, gameVersion: NEW }))
+    const { main } = await import('../fetch-class-guide.ts')
+    await main()
+    expect(versions()).toEqual([NEW, NEW, NEW, NEW])
+  })
+})
+
 describe('generated passives', () => {
   it.each([
     ['fetch-passives', 'passives'],

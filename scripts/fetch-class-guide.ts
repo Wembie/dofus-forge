@@ -68,17 +68,19 @@ function cleanText(s: string): string {
     .trim()
 }
 
-async function main() {
+export async function main() {
   const versionFile = join(DATA_DIR, 'version.json')
   const gameVersion = checkedVersion((JSON.parse(readFileSync(versionFile, 'utf-8')) as { gameVersion: unknown }).gameVersion)
 
   const outFile = (lang: string) => join(DATA_DIR, lang, 'class-guide.json')
-  if (!FORCE && LANGS.every(lang => existsSync(outFile(lang)))) {
-    const current = JSON.parse(readFileSync(outFile('en'), 'utf-8')) as Partial<ClassGuideData>
-    if (current.gameVersion === gameVersion && current.schema === SCHEMA) {
-      console.log(`Class guide data up to date (${gameVersion}). Pass --force to refresh.`)
-      return
-    }
+  const upToDate = (lang: string) => {
+    if (!existsSync(outFile(lang))) return false
+    const current = JSON.parse(readFileSync(outFile(lang), 'utf-8')) as Partial<ClassGuideData>
+    return current.gameVersion === gameVersion && current.schema === SCHEMA
+  }
+  if (!FORCE && LANGS.every(upToDate)) {
+    console.log(`Class guide data up to date (${gameVersion}). Pass --force to refresh.`)
+    return
   }
 
   console.log(`Generating class guide data for ${gameVersion}...`)
@@ -110,6 +112,8 @@ async function main() {
     pairsByBreed.get(breedId)!.push([pair[0], pair[1]])
   }
 
+  // Written only once every language downloaded, so none stays a patch behind.
+  const guides: { lang: string; data: ClassGuideData }[] = []
   for (const lang of LANGS) {
     const entries = ((await download(`${base}/${lang}.json`)) as Ref).entries as Record<string, string>
     const text = (id: unknown) => entries[String(Number(id))] ?? ''
@@ -149,13 +153,16 @@ async function main() {
       roles: roles.map(r => ({ id: Number(r.id), name: cleanText(text(r.nameId)), description: cleanText(text(r.descriptionId)) })),
       classes,
     }
+    guides.push({ lang, data })
+    console.log(`  ${lang}: ${Object.keys(classes).length} classes`)
+  }
+  for (const { lang, data } of guides) {
     mkdirSync(join(DATA_DIR, lang), { recursive: true })
     writeFileSync(outFile(lang), JSON.stringify(data), 'utf-8')
-    console.log(`  ${lang}: ${Object.keys(classes).length} classes`)
   }
 }
 
-main().catch(err => {
+if (process.argv[1]?.endsWith('fetch-class-guide.ts')) main().catch(err => {
   console.error(err)
   process.exit(1)
 })
