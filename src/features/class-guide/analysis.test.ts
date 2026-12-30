@@ -22,6 +22,10 @@ describe('gradeDamage', () => {
     expect(gradeDamage(level([hit('earth', 10, 12), hit('fire', 20, 22)]))).toEqual({ earth: 11, fire: 21 })
   })
 
+  it('counts a repeated hit as many times as it lands', () => {
+    expect(gradeDamage(level([hit('water', 14, 16, { hits: 2 })]))).toEqual({ water: 30 })
+  })
+
   it('counts once a hit that either steals or damages', () => {
     expect(gradeDamage(level([hit('fire', 23, 26), hit('fire', 23, 26, { kind: 'steal' })]))).toEqual({ fire: 25 })
   })

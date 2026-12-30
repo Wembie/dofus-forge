@@ -25,7 +25,7 @@ export function gradeDamage(level: AppSpellLevel): Partial<Record<DamageElement,
   const sumOf = (lines: AppSpellEffect[]) => {
     const hits = collapseTieredOutcomes(hasDescargaPattern(lines) ? lines.filter(e => e.kind === 'damage') : dropStealTwins(lines, e => e))
     const out: Partial<Record<DamageElement, number>> = {}
-    for (const e of hits) out[e.element] = (out[e.element] ?? 0) + (e.min + e.max) / 2
+    for (const e of hits) out[e.element] = (out[e.element] ?? 0) + ((e.min + e.max) / 2) * (e.hits ?? 1)
     return out
   }
   const total = (d: Partial<Record<DamageElement, number>>) => Object.values(d).reduce((a, b) => a + (b ?? 0), 0)

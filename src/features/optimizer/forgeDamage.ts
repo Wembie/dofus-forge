@@ -26,7 +26,7 @@ export const ELEMENT_ICON: Record<ElemKey, string> = {
   neutral: 'neutral_damage', earth: 'strength_damage', fire: 'intelligence_damage', water: 'chance_damage', air: 'agility_damage',
 }
 
-/** One damage line of the hit; `share` < 1 for a random outcome. */
+/** One damage line of the hit; `share` < 1 for a random outcome, the number of hits for a repeated one. */
 export type Line = { element: ElemKey; min: number; max: number; share: number }
 
 /** Damage the spell deals outside its sure hit. */
@@ -118,7 +118,7 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
   const bonuses = chargeBonuses(lvl, spell.id)
   if (bonuses.length) extras.push({ kind: 'charged', bonuses })
 
-  const share = shares(main)
+  const share = shares(main).map((odds, i) => odds * (main[i].e.hits ?? 1))
   const line = (e: AppSpellEffect, i: number): Line => ({ element: e.element, min: e.min, max: top(e), share: share[i] })
   const crit = lvl.critChance > 0 && main.every(p => p.crit && isHit(p.crit)) ? main.map((p, i) => line(p.crit!, i)) : []
   const normal = main.map((p, i) => line(p.e, i))
@@ -225,10 +225,9 @@ export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit): Spe
 /** One charge tier's hit: its flat bonus added to every line of the base hit. */
 export function chargeTierHits(s: DamageSpell, bonus: number, stats: StatBlock): [number, number] {
   const mods = spellMods(stats, s.maxRange)
-  return [
-    s.normal.reduce((t, l) => t + calcDamage(l.min + bonus, l.element, stats, mods), 0),
-    s.normal.reduce((t, l) => t + calcDamage(l.max + bonus, l.element, stats, mods), 0),
-  ]
+  const sum = (of: (l: Line) => number) =>
+    Math.round(s.normal.reduce((t, l) => t + l.share * calcDamage(of(l) + bonus, l.element, stats, mods), 0))
+  return [sum(l => l.min), sum(l => l.max)]
 }
 
 /** An extra's rolls with a build's stats; a charge's own tiers come from chargeTierHits instead. */

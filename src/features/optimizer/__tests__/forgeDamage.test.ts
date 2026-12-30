@@ -184,6 +184,12 @@ describe('damage mode on the real spells', () => {
     expect(at200(14606).crit.map(l => [l.min, l.max])).toEqual([[28, 31]])
   })
 
+  it('Cataract counts both of its hits, in the figures and in the engine', () => {
+    const s = at200(13711)
+    expect(spellHits(s, NO_STATS, 'normal').normal).toEqual([28, 32])
+    expect(damageWire([s], 'normal')!.spells[0].normal).toEqual([{ element: 'water', base: 15, share: 2 }])
+  })
+
   it('Devouring Arrow counts its first steal, 11–13; the discharge comes later', () => {
     const s = at200(32446)
     expect(s.normal).toEqual([{ element: 'fire', min: 11, max: 13, share: 1 }])
@@ -201,7 +207,7 @@ describe('damage mode on the real spells', () => {
       for (const s of damageSpells(c.spells, 200)) {
         counted++
         expect(s.normal.length, `${c.classSlug} ${s.spell.name}`).toBeGreaterThan(0)
-        for (const l of s.normal) expect(l.min > 0 && l.max >= l.min && l.share > 0 && l.share <= 1, `${c.classSlug} ${s.spell.name}`).toBe(true)
+        for (const l of s.normal) expect(l.min > 0 && l.max >= l.min && l.share > 0 && (l.share <= 1 || Number.isInteger(l.share)), `${c.classSlug} ${s.spell.name}`).toBe(true)
         if (s.crit.length) expect(s.crit.length).toBe(s.normal.length)
         const sum = s.normal.reduce((t, l) => t + (l.share < 1 ? l.share : 0), 0)
         if (s.normal.some(l => l.share < 1)) expect(sum).toBeCloseTo(1)

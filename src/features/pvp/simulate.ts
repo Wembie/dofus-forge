@@ -57,8 +57,8 @@ function castEffects(all: AppSpellEffect[]): AppSpellEffect[] {
 function hitOf(effects: AppSpellEffect[], stats: StatBlock, mods: DamageMods, resist: Record<PvpElement, PvpResist>, extra = 0) {
   let min = 0, max = 0
   for (const e of calcEffects(effects, stats, mods, extra)) {
-    min += applyResist(e.calcMin, resist[e.element])
-    max += applyResist(e.calcMax, resist[e.element])
+    min += applyResist(e.calcMin, resist[e.element]) * (e.hits ?? 1)
+    max += applyResist(e.calcMax, resist[e.element]) * (e.hits ?? 1)
   }
   return { min, max }
 }

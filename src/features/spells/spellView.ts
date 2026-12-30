@@ -20,7 +20,10 @@ const half = (min: number, max: number): Range => [Math.floor(min / 2), Math.flo
 /** Roll range before any bonus; a fixed value (max 0) is min..min, as in calcEffects. */
 export const rollOf = (e: { min: number; max: number }): Range => [e.min, e.max > 0 ? e.max : e.min]
 
-/** A damage, steal or poison line (or any line without its own kind of row), with its critical twin. */
+/**
+ * A damage, steal or poison line (or any line without its own kind of row), with its
+ * critical twin. The values are one hit's; `effect.hits` says how many times it lands.
+ */
 export type SpellHit = {
   effect: CalcedEffect
   crit: CalcedEffect | undefined
@@ -56,7 +59,7 @@ export type SpellGroup = {
   entries: SpellEntry[]
   /** Each charge level of a self-charging spell (base group only). */
   charges: { label: number; hits: SpellHit[] }[]
-  /** Σ: sum of the simultaneous hits, when they really add up. */
+  /** Σ: sum of the simultaneous hits (each one as many times as it lands), when they really add up. */
   total: SpellTotals | null
   /** Σ with the pushback collision damage added. */
   pushTotal: { normal: Range; crit: Range } | null
@@ -256,14 +259,17 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
     const inSigma = (e: AppSpellEffect) => e.kind !== 'poison' && !e.delayed && !isIndirect(e) && (!hasDescarga || e.kind === 'damage')
     const sigma   = dropStealTwins(groupHits.filter(d => inSigma(d.effect)), d => d.effect).map(d => hitOf(d.effect, d.crit))
     const sum     = (of: (h: SpellHit) => Range | null | undefined): Range =>
-      sigma.reduce<Range>((s, h) => { const r = of(h); return r ? [s[0] + r[0], s[1] + r[1]] : s }, [0, 0])
+      sigma.reduce<Range>((s, h) => {
+        const r = of(h), n = h.effect.hits ?? 1
+        return r ? [s[0] + r[0] * n, s[1] + r[1] * n] : s
+      }, [0, 0])
     const normal  = sum(h => [h.effect.calcMin, h.effect.calcMax])
     const crit    = sum(h => h.crit && [h.crit.calcMin, h.crit.calcMax])
     const heal    = sigma.some(h => h.heal) ? { normal: sum(h => h.heal), crit: sum(h => h.critHeal) } : null
     // Two+ distinct values of the same kind in the sum (a charge tier, a dice/card draw) are
     // mutually exclusive outcomes, not simultaneous hits — never add them into one total.
     const hasTiers       = hasTieredOutcomes(sigma.map(h => h.effect))
-    const showTotal      = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && sigma.length >= 2
+    const showTotal      = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && sigma.reduce((n, h) => n + (h.effect.hits ?? 1), 0) >= 2
     const showPushTotal  = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && hasPush && stats != null
 
     const entries: SpellEntry[] = []

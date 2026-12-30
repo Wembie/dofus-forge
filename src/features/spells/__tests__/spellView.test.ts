@@ -97,6 +97,12 @@ describe('spellView', () => {
     }
   })
 
+  it('counts a repeated hit as many times as it lands (Cataract, two hits)', () => {
+    const [base] = viewOf('huppermage', 13711, { chance: 100 }).groups
+    expect(hitsOf(base).map(h => [h.effect.calcMin, h.effect.calcMax, h.effect.hits])).toEqual([[28, 32, 2]])
+    expect(base.total).toEqual({ normal: [56, 64], crit: [68, 76], heal: null })
+  })
+
   it('gives no collision total to a spell whose hits are alternatives (Alcoholic Breath)', () => {
     for (const id of [12784, 12794]) {
       const [base] = viewOf('pandawa', id).groups

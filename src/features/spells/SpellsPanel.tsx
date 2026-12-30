@@ -72,6 +72,7 @@ function Values({
         <i className={"sp-dot " + effect.element} aria-hidden="true" />
         <span className="sp-label">
           {ELEMENT_NAME[effect.element] ? t(ELEMENT_NAME[effect.element]) : effect.element}
+          {effect.hits != null && ` × ${effect.hits}`}
         </span>
         <span className="sp-normal">
           <DamageHover roll={rollOf(effect)} elem={effect.element} stats={stats} mods={view.mods} kind="spell">

@@ -70,6 +70,13 @@ describe('simulateSpellHits — alternatives never add up', () => {
     expect(hits(2, lvl)[0].hit).toMatchObject({ min: 29, max: 33 })
   })
 
+  it('a repeated hit lands every time, resisted each time (Cataract: 2 × 14–16)', () => {
+    const lvl = level([{ element: 'water', min: 14, max: 16, kind: 'damage', hits: 2 }])
+    expect(hits(13711, lvl)[0].hit).toMatchObject({ min: 28, max: 32 })
+    const resist = { ...NO_RESIST, water: { fixed: 5, percent: 0 } }
+    expect(simulateSpellHits(13711, lvl, stats(), NO_MODS, resist)[0].hit).toMatchObject({ min: 18, max: 22 })
+  })
+
   it('a random element per cast gives one variant per element (Perfidious Boomerang)', () => {
     const lvl = level((['earth', 'fire', 'water', 'air'] as const).map(element => ({ element, min: 26, max: 29, kind: 'steal' as const })))
     const variants = hits(3, lvl)
