@@ -6,7 +6,7 @@ import { RouterProvider, createBrowserRouter } from 'react-router'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { encodeBuildState } from '@/store/historyStore.ts'
 import { decodeBuild } from '../codec.ts'
-import { BuildUrlSync } from '../useBuildUrl.ts'
+import { BuildUrlSync, ROUTER_SYNC_DELAY } from '../useBuildUrl.ts'
 
 const renders = { page: 0, child: 0 }
 
@@ -20,11 +20,14 @@ function Page() {
   return <><BuildUrlSync /><Child /></>
 }
 
+let releaseBuildPage: () => void = () => {}
+
 function setup(path = '/es') {
   window.history.replaceState(null, '', path)
   const router = createBrowserRouter([
     { path: '/es', Component: Page },
     { path: '/es/about', Component: () => <p>about</p> },
+    { path: '/es/build/:id', lazy: () => new Promise(r => { releaseBuildPage = () => r({ Component: () => <p>build</p> }) }) },
   ])
   render(<RouterProvider router={router} />)
   return router
@@ -82,5 +85,21 @@ describe('useBuildUrl', () => {
     act(() => useBuildStore.getState().setLevel(120))
     await new Promise(resolve => requestAnimationFrame(resolve))
     expect(window.location.search).toBe('?changelog=1')
+  })
+
+  it('does not cancel a navigation that is still loading its page', async () => {
+    const router = setup()
+    act(() => useBuildStore.getState().setClass('iop'))
+    await waitFor(() => expect(router.state.location.search).toContain('b='))
+
+    // What publishing does: link the build, then open its page.
+    act(() => {
+      useBuildStore.getState().setLinkedBuildId('b1')
+      void router.navigate('/es/build/b1')
+    })
+    await act(() => new Promise(r => setTimeout(r, ROUTER_SYNC_DELAY + 150)))
+    expect(router.state.navigation.location?.pathname).toBe('/es/build/b1')
+    await act(async () => releaseBuildPage())
+    await waitFor(() => expect(router.state.location.pathname).toBe('/es/build/b1'))
   })
 })

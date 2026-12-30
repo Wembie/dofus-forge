@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, useNavigation } from 'react-router'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { encodeBuildState, openBuild } from '@/store/historyStore.ts'
 import { noteOpenedBuild } from './buildDraft.ts'
@@ -56,6 +56,7 @@ function sameBuildQuery(search: string, query: string): boolean {
 export function useBuildUrl() {
   const navigate        = useNavigate()
   const location        = useLocation()
+  const navigating      = useNavigation().state !== 'idle'
   const applySnapshot   = useBuildStore(s => s.applySnapshot)
   const setLinkedBuildId = useBuildStore(s => s.setLinkedBuildId)
   const setForkOf       = useBuildStore(s => s.setForkOf)
@@ -65,8 +66,8 @@ export function useBuildUrl() {
   const pendingForkOf   = useRef<string | null>(null)
   const syncingRef      = useRef(false)  // prevents circular update
   // Read by the store subscriber, which must not resubscribe on every navigation.
-  const routerRef       = useRef({ navigate, location })
-  routerRef.current     = { navigate, location }
+  const routerRef       = useRef({ navigate, location, navigating })
+  routerRef.current     = { navigate, location, navigating }
 
   // 1. Parse URL once on mount
   useEffect(() => {
@@ -104,7 +105,10 @@ export function useBuildUrl() {
     let routerTimer: ReturnType<typeof setTimeout> | undefined
 
     const syncRouter = () => {
-      const { navigate, location } = routerRef.current
+      const { navigate, location, navigating } = routerRef.current
+      // Another navigation would cancel the one under way (publishing opens the
+      // build's page), which leaves the address and the router in step anyway.
+      if (navigating) return
       const search = window.location.search
       if (location.search === search) return
       // Same path as the router's (basename-relative), with the address bar's query.
