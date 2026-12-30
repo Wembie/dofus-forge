@@ -58,7 +58,7 @@ export function SetPage() {
 
 function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; prefix: string; homePath: string; summary: string }) {
   const { t } = useTranslation()
-  const { set, items, tiers, totals, related, builds } = data
+  const { set, items, tiers, totals, totalsOf, related, builds } = data
   const element = set.elements.length === 1 ? set.elements[0] : undefined
   const classInfo = CLASS_DATA.find(c => c.id === set.classId)
   const className = useClassName(set.classId)
@@ -130,7 +130,11 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
               <section aria-labelledby="sp-totals">
                 <div className="sp-section-head">
                   <h2 id="sp-totals">{t('set_page_totals_title')}</h2>
-                  <p>{t('set_page_totals_note', { count: set.pieces })}</p>
+                  <p>
+                    {totalsOf
+                      ? t('set_page_totals_note_choice', { names: totalsOf.join(', ') })
+                      : t('set_page_totals_note', { count: set.pieces })}
+                  </p>
                 </div>
                 <div className="sp-totals">
                   {totals.map(s => <StatLine key={s.stat} stat={s.stat} min={s.value} />)}

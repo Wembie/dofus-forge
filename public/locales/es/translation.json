@@ -1553,6 +1553,7 @@
   "set_page_cta_all": "Todos los sets",
   "set_page_totals_title": "Stats del set completo",
   "set_page_totals_note": "Los {{count}} items con sus valores máximos, más el bonus del set completo.",
+  "set_page_totals_note_choice": "Algunas de sus piezas van en el mismo espacio, así que no podés llevarlas todas a la vez. Estas son las stats de {{names}} con sus valores máximos, más el bonus de llevar esas piezas juntas.",
   "set_page_tiers_title": "Bonus por piezas equipadas",
   "set_page_tiers_note": "Solo aplica el tier más alto que alcanzas: los tiers no se suman.",
   "set_page_full_bonus": "set completo",

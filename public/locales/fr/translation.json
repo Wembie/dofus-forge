@@ -1553,6 +1553,7 @@
   "set_page_cta_all": "Toutes les panoplies",
   "set_page_totals_title": "Stats de la panoplie complète",
   "set_page_totals_note": "Les {{count}} objets à leurs jets maximum, plus le bonus de panoplie complète.",
+  "set_page_totals_note_choice": "Certaines de ses pièces vont dans le même emplacement : vous ne pouvez pas toutes les porter à la fois. Voici les stats de {{names}} à leurs jets maximum, plus le bonus obtenu en les portant ensemble.",
   "set_page_tiers_title": "Bonus par pièces portées",
   "set_page_tiers_note": "Seul le palier le plus haut atteint s’applique : les paliers ne se cumulent pas.",
   "set_page_full_bonus": "panoplie complète",

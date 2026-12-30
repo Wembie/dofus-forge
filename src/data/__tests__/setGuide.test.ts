@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { slugify, setSlugs, setBonusAt, fullSetTotals, gearTotals, elementScore, statElements, setLevel, setClass } from '../setGuide.ts'
+import { slugify, setSlugs, setBonusAt, fullSetTotals, wearablePieces, gearTotals, elementScore, statElements, setLevel, setClass } from '../setGuide.ts'
 import type { AppItem, AppSet } from '../loaders.ts'
+import { assignSetSlots } from '@/features/equipment/setSlots.ts'
 
 const ROOT = join(__dirname, '..', '..', '..')
 const readData = <T>(file: string) => JSON.parse(readFileSync(join(ROOT, 'public', 'data', file), 'utf8')) as T
@@ -72,6 +73,28 @@ describe('set totals', () => {
     expect(totals.list().map(t => t.stat)).toEqual(['AP', 'Strength', 'Earth Damage'])
   })
 
+  it('wears one of the pieces that share a slot, and two rings', () => {
+    const bow = item(12, [{ stat: 'Strength', min: 100, max: 0 }], { slot: 'weapon' })
+    const wand = item(13, [{ stat: 'Strength', min: 90, max: 0 }], { slot: 'weapon' })
+    const rings = [14, 15, 16].map(id => item(id, [{ stat: 'Strength', min: 1, max: 0 }], { slot: 'ring' }))
+    expect(wearablePieces([bow, wand, ...rings]).map(it => it.ankama_id)).toEqual([12, 14, 15])
+    expect(fullSetTotals(SET, [bow, wand]).get('strength')).toBe(100)
+  })
+
+  it('never promises more pieces than the top bonus tier of a real set', () => {
+    const byId = new Map(readData<AppItem[]>('en/equipment.json').map(it => [it.ankama_id, it]))
+    const choices = readData<AppSet[]>('en/sets.json')
+      .map(set => ({ set, items: set.items.flatMap(id => byId.get(id) ?? []) }))
+      .filter(({ items }) => wearablePieces(items).length < items.length)
+    expect(choices.length).toBeGreaterThan(0)
+    for (const { set, items } of choices) {
+      const worn = wearablePieces(items.sort((a, b) => b.level - a.level || a.ankama_id - b.ankama_id))
+      expect(worn.length).toBe(Math.max(...Object.keys(set.bonuses).map(Number)))
+      // The planner's "try this set" wears the same ones.
+      expect(assignSetSlots(items, {}).map(p => p.item.ankama_id).sort()).toEqual(worn.map(it => it.ankama_id).sort())
+    }
+  })
+
   it('counts a set bonus from the distinct pieces worn', () => {
     const items = [item(10, []), item(11, [])]
     expect(gearTotals(items, new Map([[1, SET]])).get('strength')).toBe(20)
@@ -82,7 +105,7 @@ describe('set totals', () => {
 describe('elements', () => {
   it('scores only the elements the stats play, and tags close ones together', () => {
     // Strength 50 + 20 from the set bonus = 70; Chance 50 is within 60% of it, Intelligence 10 is not.
-    const totals = fullSetTotals(SET, [item(10, [{ stat: 'Strength', min: 50, max: 0 }, { stat: 'Chance', min: 50, max: 0 }, { stat: 'Intelligence', min: 10, max: 0 }]), item(11, [])])
+    const totals = fullSetTotals(SET, [item(10, [{ stat: 'Strength', min: 50, max: 0 }, { stat: 'Chance', min: 50, max: 0 }, { stat: 'Intelligence', min: 10, max: 0 }]), item(11, [], { slot: 'cape' })])
     expect(elementScore(totals, 'air')).toBe(0)
     expect(elementScore(totals, 'earth')).toBeGreaterThan(elementScore(totals, 'water'))
     expect(statElements(totals)).toEqual(['earth', 'water'])
