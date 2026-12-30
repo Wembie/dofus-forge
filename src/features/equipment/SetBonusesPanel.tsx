@@ -5,7 +5,7 @@ import { useBuildStore, type SlotId } from '@/store/buildStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 import { playEquip, playSetBonus } from '@/lib/sound.ts'
 import { Modal, slotToastIcon } from '@/ui'
-import { SLOT_CONFIGS } from './slotConfig.ts'
+import { slotForPiece } from './setSlots.ts'
 import type { AppSet, AppItem } from '@/data/loaders.ts'
 
 const SetDetailModal = lazy(() => import('./SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
@@ -61,10 +61,9 @@ export function SetBonusesPanel() {
   }, [activeSets])
   const [pending, setPending] = useState<{ item: AppItem; slot: SlotId; replaces: AppItem } | null>(null)
 
-  /** Its first free slot, else the first one it fits — asking before replacing what is there. */
-  function requestEquip(item: AppItem) {
-    const fits = SLOT_CONFIGS.filter(c => (Array.isArray(c.apiSlot) ? c.apiSlot : [c.apiSlot]).includes(item.slot)).map(c => c.id)
-    const slot = fits.find(id => equipped[id] == null) ?? fits[0]
+  /** Asks before replacing what the slot holds. */
+  function requestEquip(item: AppItem, pieces: AppItem[]) {
+    const slot = slotForPiece(item, pieces, equipped)
     if (!slot) return
     const current = equipped[slot] != null ? byId.get(equipped[slot]!) : undefined
     if (current) setPending({ item, slot, replaces: current })
@@ -109,7 +108,7 @@ export function SetBonusesPanel() {
                     </li>
                   ) : (
                     <li key={it.ankama_id} className="is-missing">
-                      <button type="button" onClick={() => requestEquip(it)}
+                      <button type="button" onClick={() => requestEquip(it, pieces)}
                         title={t('setcat_piece_equip', { name: it.name })} aria-label={t('setcat_piece_equip', { name: it.name })}>
                         {it.image_url && <img src={it.image_url} alt="" />}
                       </button>

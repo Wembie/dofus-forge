@@ -10,17 +10,37 @@ for (const sc of SLOT_CONFIGS) {
   }
 }
 
+function setPieceSlots(items: AppItem[], equipped: Partial<Record<SlotId, number>>): Set<SlotId> {
+  const ids = new Set(items.map(it => it.ankama_id))
+  return new Set((Object.entries(equipped) as [SlotId, number | undefined][]).flatMap(([slot, id]) => (id != null && ids.has(id) ? [slot] : [])))
+}
+
+/**
+ * Where one piece of a set goes on its own: its first empty slot, else one
+ * that holds no other piece of the set, else the first one it fits.
+ */
+export function slotForPiece(
+  item:     AppItem,
+  items:    AppItem[],
+  equipped: Partial<Record<SlotId, number>>,
+): SlotId | undefined {
+  const slots = SLOTS_BY_API_SLOT.get(item.slot) ?? []
+  const own = setPieceSlots(items, equipped)
+  return slots.find(sid => equipped[sid] == null) ?? slots.find(sid => !own.has(sid)) ?? slots[0]
+}
+
 /**
  * Target slot for every not-yet-equipped item of a set ("Equip All"). Prefers
  * empty slots, then replaces occupied ones, but never gives two items of the
- * batch the same slot (both rings of a set land in ring1 + ring2).
+ * batch the same slot (both rings of a set land in ring1 + ring2) nor takes the
+ * slot of a set piece already worn. `items` is the whole set.
  */
 export function assignSetSlots(
   items:    AppItem[],
   equipped: Partial<Record<SlotId, number>>,
 ): { slot: SlotId; item: AppItem }[] {
   const equippedIds = new Set(Object.values(equipped))
-  const taken = new Set<SlotId>()
+  const taken = setPieceSlots(items, equipped)
   const out: { slot: SlotId; item: AppItem }[] = []
   for (const item of items) {
     if (equippedIds.has(item.ankama_id)) continue

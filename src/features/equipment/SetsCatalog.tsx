@@ -11,8 +11,7 @@ import { setPath } from '@/features/set-guide/setGuideLinks.ts'
 import type { AppEffect, AppItem, AppSet } from '@/data/loaders.ts'
 import { levelCap, changeLevelRange } from './catalogFilters.ts'
 import { isIgnored } from './statDisplay.ts'
-import { assignSetSlots } from './setSlots.ts'
-import { SLOT_CONFIGS } from './slotConfig.ts'
+import { assignSetSlots, slotForPiece } from './setSlots.ts'
 import { ItemPeek, SetBonusEffects, useHoverIntent } from './ItemFacts.tsx'
 import { ImpactDeltas } from './ImpactDeltas.tsx'
 import { useInfiniteList } from './useInfiniteList.ts'
@@ -104,10 +103,8 @@ export function SetsCatalog({ onClose, open, onEquipped = onClose, single = fals
     setPicked(null)
     requestAnimationFrame(() => lastRow.current?.focus())
   }
-  /** One piece on its own: the first empty slot that takes it, else the first one. */
   function equipPiece(item: AppItem) {
-    const slots = SLOT_CONFIGS.filter(c => (Array.isArray(c.apiSlot) ? c.apiSlot : [c.apiSlot]).includes(item.slot)).map(c => c.id)
-    const target = slots.find(slot => equipped[slot] == null) ?? slots[0]
+    const target = slotForPiece(item, selected?.items ?? [], equipped)
     if (!target) return
     equipItem(target, item.ankama_id)
     track('equip_item', { slot: target })
