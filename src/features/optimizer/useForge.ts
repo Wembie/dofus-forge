@@ -346,6 +346,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const generationRef = useRef(0)
   const startRef     = useRef(0)
   const runRef       = useRef<Promise<number | null> | null>(null)
+  // Milliseconds this use of the Forge ran before its last relight.
+  const spentRef     = useRef(0)
   const finishingRef = useRef(false)
   // The pins and vetoes the running search was lit with.
   const litPicksRef  = useRef<{ required: readonly number[]; banned: readonly number[] } | null>(null)
@@ -388,6 +390,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       const secs = (performance.now() - startRef.current) / 1000
       setElapsed(Math.floor(secs))
       if (!searchingRef.current && !finishingRef.current && performance.now() - signalRef.current > ENGINE_START_STALL_MS) {
+        if (keptRef.current.size) return completeForging()
         setError(t('fg_engine_stopped'))
         terminateWorkers()
         setPhase('order')
@@ -700,7 +703,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     rememberForge(forged, tried)
     void finishForgeRun(runRef.current, {
       allMet:  forged[0]?.meetsRequired ?? false,
-      seconds: (performance.now() - startRef.current) / 1000,
+      seconds: (spentRef.current + performance.now() - startRef.current) / 1000,
     })
   }
 
@@ -793,7 +796,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       return
     }
     const live = searchWorkers().length
-    const found = reportsRef.current.some(r => r?.results.length)
+    // A relight that fails before its first report still has the builds it kept.
+    const found = keptRef.current.size > 0 || reportsRef.current.some(r => r?.results.length)
     if (!live || (!searchingRef.current && index === 0 && catalogPendingRef.current)) {
       if (found) {
         finishingRef.current = true
@@ -833,6 +837,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setError(null)
     terminateWorkers()
     setReopenedAt(null)
+    // Until it ends, this search is no stored run to mark a loaded candidate on.
+    setRunId(null)
     litPicksRef.current = { required, banned }
     if (!repick) track('forge_run', { intensity: config.intensity })
 
@@ -876,20 +882,25 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setSettled(false)
     generationRef.current = 0
     finishingRef.current = false
+    spentRef.current = repick ? spentRef.current + performance.now() - startRef.current : 0
     startRef.current = performance.now()
     signalRef.current = startRef.current
-    // Usage stats only (shown on Explore); never blocks the forge.
-    runRef.current = startForgeRun({
-      intensity:     statsIntensity(config),
-      transcendence: config.transcendence,
-      requirements:  config.stats.filter(r => r.minimum > 0).length,
-    })
+    // Usage stats only (shown on Explore); never blocks the forge. A relight
+    // goes on with the same use of it.
+    if (!repick) {
+      runRef.current = startForgeRun({
+        intensity:     statsIntensity(config),
+        transcendence: config.transcendence,
+        requirements:  config.stats.filter(r => r.minimum > 0).length,
+      })
+    }
     // A relight keeps showing what it had found that still fits the picks,
-    // until the new search reports.
+    // until the new search reports. A kept slot's piece stays whatever the
+    // vetoes say, as in the engine.
     const bannedIds = new Set(picks.banned)
     const stillFit = repick ? results.filter(r => {
-      const ids = new Set(Object.values(realResult(r).equipped))
-      return picks.required.every(id => ids.has(id)) && ![...ids].some(id => bannedIds.has(id))
+      const worn = Object.entries(realResult(r).equipped) as [SlotId, number][]
+      return picks.required.every(id => worn.some(([, w]) => w === id)) && !worn.some(([slot, id]) => bannedIds.has(id) && !config.lockedSlots.has(slot))
     }) : []
     setResults(stillFit)
     keptRef.current = new Map(stillFit.map(r => [fingerprint(r), { result: r, worker: -1 }]))

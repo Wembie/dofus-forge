@@ -14,7 +14,8 @@ import { ITEM_PASSIVES } from '@/engine/passives.ts'
 import { META_MAP, useForge } from '../useForge.ts'
 import type { BuildResult, OptimizerBuildBase } from '../types.ts'
 import { prepareDracoCatalog } from '../dracoCatalog.ts'
-import { flushRecentForges } from '../recentForges.ts'
+import { flushRecentForges, readRecentForges } from '../recentForges.ts'
+import { finishForgeRun, startForgeRun } from '@/features/builds/api.ts'
 import type { DracoruneMap } from '@/engine/dracorunes.ts'
 import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
 
@@ -540,6 +541,24 @@ describe('OptimizerModal result pieces', () => {
     expect(screen.queryByText(/fg_log_repicked$/)).toBeNull()
   })
 
+  it('keeps the found builds on a relight when a kept slot wears a vetoed piece', async () => {
+    forgeResult(true)
+    act(() => useForgePicks.getState().ban(HAT.ankama_id))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(screen.getByText(/fg_log_repicked$/)).toBeTruthy()
+    expect(document.querySelector('.fg-result')).not.toBeNull()
+  })
+
+  it('counts a relight as the same use of the Forge', async () => {
+    vi.mocked(startForgeRun).mockClear()
+    const workers = forgeResult(false)
+    const first = workers.length
+    fireEvent.click(piece('Forged Amulet'))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(workers.length).toBe(first * 2)
+    expect(startForgeRun).toHaveBeenCalledTimes(1)
+  })
+
   it('leaves the furnace scene alone when a piece on the anvil is pinned', () => {
     forgeResult(false)
     const before = sceneRenders.count
@@ -1040,6 +1059,42 @@ describe('OptimizerModal workers that stop', () => {
     light({ threads: 1 })
     act(() => { workers[0].onerror?.({ preventDefault() {} }) })
     expect(screen.getByRole('alert').textContent).toContain('fg_engine_stopped')
+  })
+
+  it('keeps the builds on the anvil when every Worker fails right after a relight', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    for (const fail of [() => act(() => { workers[1].onerror?.({ preventDefault() {} }) }), () => act(() => { vi.advanceTimersByTime(46_000) })]) {
+      vi.mocked(finishForgeRun).mockClear()
+      light({ threads: 1 })
+      send(0, { type: 'ready' })
+      act(() => { vi.advanceTimersByTime(10_000) })
+      report(0, 50)
+      act(() => useForgePicks.getState().require(DOFUS[0].ankama_id))
+      act(() => { vi.advanceTimersByTime(700) })
+      expect(workers).toHaveLength(2)
+      fail()
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(screen.getByText('optimizer_forged_title')).toBeTruthy()
+      expect(readRecentForges()[0].c[0].q).toBe(50)
+      // The time before the relight counts too.
+      expect(vi.mocked(finishForgeRun).mock.calls[0][1].seconds).toBeGreaterThan(10)
+      cleanup()
+      useForgePicks.setState({ required: [], banned: [] })
+    }
+  })
+
+  it('does not mark a candidate of the last forge when a build is loaded during the next search', () => {
+    light({ threads: 1 })
+    send(0, { type: 'ready' })
+    report(0, 50)
+    send(0, { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 50, results: [result(50)] } })
+    expect(readRecentForges()).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_forge_again/ }))
+    send(1, { type: 'ready' })
+    report(1, 60)
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
+    expect(readRecentForges()).toHaveLength(1)
+    expect(readRecentForges()[0].ap).toBeUndefined()
   })
 
   it('redraws the search at most every 250 ms, always ending on the latest report', () => {
