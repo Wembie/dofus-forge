@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAT_META, statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { normalizeSearch } from './normalize'
@@ -10,12 +10,61 @@ export type StatFilterProps = {
   onSelect: (s: string[]) => void
 }
 
+type StatRowProps = { stat: string; active: boolean; onToggle: (stat: string) => void }
+
+// Outside StatFilter: defined inside, every toggle would remount the rows and drop the keyboard focus.
+function StatRow({ stat, active, onToggle }: StatRowProps) {
+  const { t } = useTranslation()
+  const meta  = STAT_META[stat]
+  const clr   = meta?.color ?? 'var(--ink-muted)'
+  const label = meta ? t(meta.tKey) : stat
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      className="w-full text-left px-3 py-1.5 text-[12px] flex items-center gap-2 transition-colors hover:bg-[var(--hover)]"
+      style={{
+        color:      clr,
+        background: active ? `color-mix(in srgb, ${clr} 10%, transparent)` : undefined,
+        fontWeight: active ? 600 : 400,
+      }}
+      onClick={() => onToggle(stat)}
+    >
+      {meta?.icon
+        ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} className="object-contain flex-shrink-0" />
+        : <span style={{ width: 13, flexShrink: 0 }} />
+      }
+      <span className="truncate flex-1">{label}</span>
+      {active && (
+        <span className="flex-shrink-0 text-[12px] font-bold" style={{ color: clr }} aria-hidden="true">✓</span>
+      )}
+    </button>
+  )
+}
+
+function GroupTitle({ children }: { children: string }) {
+  return (
+    <p className="px-3 pt-3 pb-1 text-[10px] uppercase tracking-[0.08em] font-semibold" style={{ color: 'var(--muted)', fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>
+      {children}
+    </p>
+  )
+}
+
+function SectionTitle({ children }: { children: string }) {
+  return (
+    <p className="px-3 pt-1.5 pb-0.5 text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>
+      {children}
+    </p>
+  )
+}
+
 export function StatFilter({ stats, selected, onSelect }: StatFilterProps) {
   const { t }           = useTranslation()
   const [open, setOpen] = useState(false)
   const [q, setQ]       = useState('')
   const containerRef    = useRef<HTMLDivElement>(null)
   const inputRef        = useRef<HTMLInputElement>(null)
+  const triggerRef      = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -58,57 +107,26 @@ export function StatFilter({ stats, selected, onSelect }: StatFilterProps) {
     }
   }
 
-  function clearAll() {
-    onSelect([])
+  function close() {
     setOpen(false)
     setQ('')
+    triggerRef.current?.focus()
   }
 
-  function StatRow({ stat }: { stat: string }) {
-    const meta     = STAT_META[stat]
-    const clr      = meta?.color ?? 'var(--ink-muted)'
-    const label    = meta ? t(meta.tKey) : stat
-    const isActive = selectedSet.has(stat)
-    return (
-      <button
-        className="w-full text-left px-3 py-1.5 text-[12px] flex items-center gap-2 transition-colors hover:bg-[var(--hover)]"
-        style={{
-          color:      clr,
-          background: isActive ? `color-mix(in srgb, ${clr} 10%, transparent)` : undefined,
-          fontWeight: isActive ? 600 : 400,
-        }}
-        onMouseDown={() => toggle(stat)}
-      >
-        {meta?.icon
-          ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} className="object-contain flex-shrink-0" />
-          : <span style={{ width: 13, flexShrink: 0 }} />
-        }
-        <span className="truncate flex-1">{label}</span>
-        {isActive && (
-          <span className="flex-shrink-0 text-[12px] font-bold" style={{ color: clr }} aria-hidden="true">✓</span>
-        )}
-      </button>
-    )
+  function clearAll() {
+    onSelect([])
+    close()
   }
 
-  function GroupTitle({ children }: { children: string }) {
-    return (
-      <p className="px-3 pt-3 pb-1 text-[10px] uppercase tracking-[0.08em] font-semibold" style={{ color: 'var(--muted)', fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>
-        {children}
-      </p>
-    )
-  }
-
-  function SectionTitle({ children }: { children: string }) {
-    return (
-      <p className="px-3 pt-1.5 pb-0.5 text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>
-        {children}
-      </p>
-    )
+  // Closes only this list: the dialog around it must not see the key.
+  function onKeyDown(e: KeyboardEvent) {
+    if (!open || e.key !== 'Escape') return
+    e.stopPropagation()
+    close()
   }
 
   return (
-    <div className="relative" ref={containerRef}>
+    <div className="relative" ref={containerRef} onKeyDown={onKeyDown}>
       {/* Selected chips + trigger row */}
       <div className="flex items-center flex-wrap gap-1">
         {/* Active chips */}
@@ -140,6 +158,8 @@ export function StatFilter({ stats, selected, onSelect }: StatFilterProps) {
 
         {/* Trigger button */}
         <button
+          type="button"
+          ref={triggerRef}
           className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-[12px] border transition-colors flex-shrink-0"
           style={{
             background:  'var(--surface)',
@@ -187,9 +207,10 @@ export function StatFilter({ stats, selected, onSelect }: StatFilterProps) {
           {/* Clear all */}
           {selected.length > 0 && (
             <button
+              type="button"
               className="w-full text-left px-3 py-1.5 text-[11px] flex items-center gap-2 transition-colors hover:bg-white/5"
               style={{ color: 'var(--negative)', borderBottom: '1px solid var(--metal-edge)' }}
-              onMouseDown={clearAll}
+              onClick={clearAll}
             >
               <span style={{ width: 13, flexShrink: 0, textAlign: 'center' }}>✕</span>
               <span>{t('clear_filter', 'Quite los filtros')}</span>
@@ -199,7 +220,7 @@ export function StatFilter({ stats, selected, onSelect }: StatFilterProps) {
           {/* Stat list */}
           {filtered
             ? filtered.length > 0
-              ? filtered.map(s => <StatRow key={s} stat={s} />)
+              ? filtered.map(s => <StatRow key={s} stat={s} active={selectedSet.has(s)} onToggle={toggle} />)
               : <p className="px-3 py-2 text-[11px]" style={{ color: 'var(--ink-faint)' }}>—</p>
             : (
               <>
@@ -209,7 +230,7 @@ export function StatFilter({ stats, selected, onSelect }: StatFilterProps) {
                     {g.sections.map((sec, i) => (
                       <div key={sec.titleKey ?? i}>
                         {sec.titleKey && g.sections.length > 1 && <SectionTitle>{t(sec.titleKey)}</SectionTitle>}
-                        {sec.stats.map(st => <StatRow key={st} stat={st} />)}
+                        {sec.stats.map(st => <StatRow key={st} stat={st} active={selectedSet.has(st)} onToggle={toggle} />)}
                       </div>
                     ))}
                   </div>
@@ -217,7 +238,7 @@ export function StatFilter({ stats, selected, onSelect }: StatFilterProps) {
                 {laidOut.other.length > 0 && (
                   <div>
                     <GroupTitle>{t('stat_group_other')}</GroupTitle>
-                    {laidOut.other.map(st => <StatRow key={st} stat={st} />)}
+                    {laidOut.other.map(st => <StatRow key={st} stat={st} active={selectedSet.has(st)} onToggle={toggle} />)}
                   </div>
                 )}
               </>
