@@ -90,7 +90,7 @@ export function transformDracorune(item: AppItem, runes: Record<string, number>,
     const next = effects.filter(e => !removed.has(e))
     for (const [stat, rows] of [['Power', stats], ['Damage', damage]] as const) {
       if (!rows.length) continue
-      const value = Math.floor(Math.max(...rows.map(best)) * 0.7)
+      const value = Math.floor(Math.max(...rows.map(best)) * 7 / 10)
       const existing = next.find(e => e.stat === stat && !attack(item, e))
       if (existing) { existing.min += value; existing.max = (existing.max || existing.min - value) + value }
       else next.push({ stat, min: value, max: value })
