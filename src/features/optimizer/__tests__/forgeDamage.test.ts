@@ -179,6 +179,11 @@ describe('damage mode on the real spells', () => {
     expect(tyrannical.extras.some(x => x.kind === 'poison')).toBe(true)
   })
 
+  it('Lazybeam counts once: it steals through a portal, else it damages', () => {
+    expect(at200(14606).normal.map(l => [l.min, l.max])).toEqual([[23, 26]])
+    expect(at200(14606).crit.map(l => [l.min, l.max])).toEqual([[28, 31]])
+  })
+
   it('Topkaj averages its three draws; Plotter counts its delayed blast', () => {
     expect(spellHits(at200(12846), NO_STATS, 'normal').average).toBeCloseTo(19)
     expect(at200(12936).source).toBe('delayed')

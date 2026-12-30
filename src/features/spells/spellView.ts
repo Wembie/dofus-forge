@@ -5,7 +5,7 @@ import type { WeaponTransform } from '@/store/buildStore.ts'
 import { calcEffects, NO_MODS, type CalcedEffect, type DamageMods } from './spellDamage.ts'
 import {
   effectPairs, spellMods, weaponMods, hasDescargaPattern, hasTieredOutcomes,
-  conditionKey, sameCondition, WEAPON_ATTACK_STAT, type EffectPair,
+  conditionKey, dropStealTwins, sameCondition, WEAPON_ATTACK_STAT, type EffectPair,
 } from './spellCalc.ts'
 import { applyItemSpellModifiers, getItemSpellModifiers } from './itemSpellModifiers.ts'
 import { weaponAttackEffects, weaponDamageRows } from './weaponRows.ts'
@@ -31,6 +31,7 @@ export type SpellHit = {
 
 export type SpellEntry =
   | { kind: 'section'; section: 'discharge' }
+  | { kind: 'section'; section: 'indirect' }
   | { kind: 'section'; section: 'poison'; turns: number }
   | { kind: 'section'; section: 'delayed'; turns: number }
   | { kind: 'push'; index: number; cells: number; collision: number | null }
@@ -186,7 +187,7 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
     : []
 
   const calc = (e: AppSpellEffect, critDamage = 0): CalcedEffect =>
-    stats ? calcEffects([e], stats, mods, critDamage)[0] : { ...e, calcMin: e.min, calcMax: e.max }
+    stats ? calcEffects([e], stats, mods, critDamage)[0] : { ...e, calcMin: e.min, calcMax: rollOf(e)[1] }
   // Every line with its critical twin; a self-charge shows as its own rows, not as a line.
   const pairs = lvl ? effectPairs(lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id)), lvl.critEffects) : []
   const calcPair = ({ e, crit }: EffectPair) => ({ effect: calc(e), crit: crit && calc(crit, stats?.critDamage) })
@@ -236,46 +237,47 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
 
   function group(condition: AppSpellCondition | undefined): SpellGroup {
     const inThisGroup = (e: { condition?: AppSpellCondition }) => sameCondition(e.condition, condition)
-    const groupDmgEffects = displayEffects.filter(e => isDmgOrSteal(e) && inThisGroup(e))
-    const critGroup = displayEffects.flatMap((e, i) => (!inThisGroup(e) || !isDmgOrSteal(e) ? [] : [display[i].crit]))
-    const showCritColumn = critGroup.some(c => c != null)
+    const groupHits = display.filter(d => isDmgOrSteal(d.effect) && inThisGroup(d.effect))
+    const showCritColumn = groupHits.some(d => d.crit != null)
     const isBaseGroup = condition === undefined
     // Descarga detection must come before Σ totals so we can exclude the steal (charge) phase
-    const groupEffectsInOrder = displayEffects.filter(e => inThisGroup(e) && isDmgOrSteal(e))
-    const hasDescarga = isBaseGroup && hasDescargaPattern(groupEffectsInOrder)
+    const groupEffectsInOrder = groupHits.map(d => d.effect)
+    const instant = groupEffectsInOrder.filter(e => e.kind !== 'poison' && !e.delayed)
+    // Beside a hit of its own, a tooltip-only line is damage a sub-spell or a later trigger
+    // deals (Misfortune's second hit): shown apart, never added.
+    const hasDirect = instant.some(e => !e.display)
+    const isIndirect = (e: AppSpellEffect) => hasDirect && !isMixed && Boolean(e.display) && !e.delayed && e.kind !== 'poison'
+    const hasDescarga = isBaseGroup && hasDescargaPattern(groupEffectsInOrder.filter(e => !isIndirect(e)))
     // Descarga spells: Σ only sums the discharge (damage-kind) phase — the steal phase is
     // charging, not additive. Poison is a per-turn tick, never an instant hit, so it is
     // never folded into the instant Σ either.
     // A delayed line (Persecuting Arrow's second hit) lands turns later, often only under a
     // condition: never part of the hit the cast deals.
-    const inSigma        = (e: { kind: string; delayed?: number }) => e.kind !== 'poison' && !e.delayed && (!hasDescarga || e.kind === 'damage')
-    const sigmaEffects   = groupDmgEffects.filter(inSigma)
-    const sigmaCritGroup = critGroup.filter((_, i) => inSigma(groupDmgEffects[i] ?? { kind: '' }))
-    const normal: Range  = [sigmaEffects.reduce((s, e) => s + e.calcMin, 0), sigmaEffects.reduce((s, e) => s + e.calcMax, 0)]
-    const crit: Range    = [sigmaCritGroup.reduce((s, c) => s + (c?.calcMin ?? 0), 0), sigmaCritGroup.reduce((s, c) => s + (c?.calcMax ?? 0), 0)]
-    const steals         = groupDmgEffects.filter(e => e.kind === 'steal')
-    const hasStealGroup  = !hasDescarga && steals.length > 0
-    const heal = {
-      normal: [steals.reduce((s, e) => s + Math.floor(e.calcMin / 2), 0), steals.reduce((s, e) => s + Math.floor(e.calcMax / 2), 0)] as Range,
-      crit: [
-        critGroup.reduce((s, c) => s + (c?.kind === 'steal' ? Math.floor(c.calcMin / 2) : 0), 0),
-        critGroup.reduce((s, c) => s + (c?.kind === 'steal' ? Math.floor(c.calcMax / 2) : 0), 0),
-      ] as Range,
-    }
+    const inSigma = (e: AppSpellEffect) => e.kind !== 'poison' && !e.delayed && !isIndirect(e) && (!hasDescarga || e.kind === 'damage')
+    const sigma   = dropStealTwins(groupHits.filter(d => inSigma(d.effect)), d => d.effect).map(d => hitOf(d.effect, d.crit))
+    const sum     = (of: (h: SpellHit) => Range | null | undefined): Range =>
+      sigma.reduce<Range>((s, h) => { const r = of(h); return r ? [s[0] + r[0], s[1] + r[1]] : s }, [0, 0])
+    const normal  = sum(h => [h.effect.calcMin, h.effect.calcMax])
+    const crit    = sum(h => h.crit && [h.crit.calcMin, h.crit.calcMax])
+    const heal    = sigma.some(h => h.heal) ? { normal: sum(h => h.heal), crit: sum(h => h.critHeal) } : null
     // Two+ distinct values of the same kind in the sum (a charge tier, a dice/card draw) are
     // mutually exclusive outcomes, not simultaneous hits — never add them into one total.
-    const hasTiers       = hasTieredOutcomes(sigmaEffects)
-    const showTotal      = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && sigmaEffects.length >= 2
-    const showPushTotal  = isBaseGroup && !hasDescarga && !isMixed && hasPush && stats != null
+    const hasTiers       = hasTieredOutcomes(sigma.map(h => h.effect))
+    const showTotal      = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && sigma.length >= 2
+    const showPushTotal  = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && hasPush && stats != null
 
     const entries: SpellEntry[] = []
     let descargaShown = false
     const hasNonPoison = groupEffectsInOrder.some(e => e.kind !== 'poison')
-    const hasInstant = groupEffectsInOrder.some(e => e.kind !== 'poison' && !e.delayed)
+    const indirect: SpellEntry[] = []
     let poisonLabelShown = false
     let delayedLabelShown = false
     displayEffects.forEach((e, index) => {
       if (!inThisGroup(e)) return
+      if (isDmgOrSteal(e) && isIndirect(e)) {
+        indirect.push({ kind: 'hit', index, ...hitOf(e, display[index].crit) })
+        return
+      }
       // Descarga separator before the first damage effect of charge+discharge spells
       if (hasDescarga && !descargaShown && e.kind === 'damage') {
         descargaShown = true
@@ -302,7 +304,7 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
           return
       }
       // Poison label before the first poison when there are also instant hits
-      if (hasInstant && !delayedLabelShown && e.delayed && e.kind !== 'poison') {
+      if (instant.length > 0 && !delayedLabelShown && e.delayed && e.kind !== 'poison') {
         delayedLabelShown = true
         entries.push({ kind: 'section', section: 'delayed', turns: e.delayed })
       }
@@ -312,14 +314,15 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
       }
       entries.push({ kind: 'hit', index, ...hitOf(e, display[index].crit) })
     })
+    if (indirect.length) entries.push({ kind: 'section', section: 'indirect' }, ...indirect)
 
     return {
       condition,
-      hasDamage: groupDmgEffects.length > 0,
+      hasDamage: groupHits.length > 0,
       showCritColumn,
       entries,
       charges: isBaseGroup ? chargeSets : [],
-      total: showTotal ? { normal, crit, heal: hasStealGroup ? heal : null } : null,
+      total: showTotal ? { normal, crit, heal } : null,
       pushTotal: showPushTotal
         ? { normal: [normal[0] + pushTotalDmg, normal[1] + pushTotalDmg], crit: [crit[0] + pushTotalDmg, crit[1] + pushTotalDmg] }
         : null,

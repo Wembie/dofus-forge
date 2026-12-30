@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { AppSpell, AppSpellEffect } from '@/data/spellLoaders.ts'
-import { learntLevel, dedupEffects, hasDescargaPattern, hasTieredOutcomes, conditionKey, sameCondition } from '../spellCalc.ts'
+import { learntLevel, dedupEffects, dropStealTwins, hasDescargaPattern, hasTieredOutcomes, conditionKey, sameCondition } from '../spellCalc.ts'
 
 // Exact grade-1 raw `effects` arrays as shipped in public/data/en/spells/*.json
 // (2026-11-13) for the spells named in docs/SPELL_EFFECTS_AUDIT.md — pinned here so a
@@ -87,8 +87,11 @@ describe('hasDescargaPattern — Crobak Call (Osamodas, id 31110)', () => {
     expect(hasDescargaPattern(survivors)).toBe(false)
   })
 
-  it('is not tiered either (same value on both kinds) — sums normally', () => {
+  it('is not tiered either, but its steal and its equal damage count once', () => {
     expect(hasTieredOutcomes(survivors)).toBe(false)
+    expect(dropStealTwins(survivors, x => x)).toEqual([survivors[0]])
+    const other = [e('steal', 8, 10, 'air'), e('damage', 9, 10, 'air'), e('damage', 8, 10, 'fire')]
+    expect(dropStealTwins(other, x => x)).toEqual(other)
   })
 })
 

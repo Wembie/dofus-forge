@@ -85,6 +85,26 @@ describe('spellView', () => {
     expect(viewOf('ecaflip', 12880, { critChance: 95 }).crit).toBe(100)
   })
 
+  it('sets apart what a sub-spell or a later trigger deals, outside the total (Misfortune)', () => {
+    const [base] = viewOf('ecaflip', 12880).groups
+    expect(base.total).toBeNull()
+    expect(base.entries.map(e => (e.kind === 'hit' ? e.effect.min : e.kind === 'section' ? e.section : e.kind))).toEqual([41, 'indirect', 31])
+  })
+
+  it('gives no total to a hit that either steals or damages (Lazybeam, Affliction, Boomerang Arrow)', () => {
+    for (const [cls, id] of [['eliotrope', 14606], ['eliotrope', 14584], ['cra', 32432]] as const) {
+      expect(viewOf(cls, id).groups[0].total, String(id)).toBeNull()
+    }
+  })
+
+  it('gives no collision total to a spell whose hits are alternatives (Alcoholic Breath)', () => {
+    for (const id of [12784, 12794]) {
+      const [base] = viewOf('pandawa', id).groups
+      expect(base.entries.some(e => e.kind === 'push')).toBe(true)
+      expect(base.pushTotal, String(id)).toBeNull()
+    }
+  })
+
   it('never adds poison ticks or delayed hits into a spell total', () => {
     for (const spell of cra.spells) {
       const view = spellView({ spell, grade: 6, stats: stats({ strength: 500 }), itemEffects: [], characterLevel: 200 })

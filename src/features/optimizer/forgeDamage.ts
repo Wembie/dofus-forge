@@ -2,7 +2,7 @@ import type { AppSpell, AppSpellEffect, AppSpellLevel } from '@/data/spellLoader
 import type { StatBlock } from '@/engine/types.ts'
 import { calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  collapseTieredOutcomes, effectPairs, hasDescargaPattern, hasTieredOutcomes, learntLevel, rangeKind, spellMods, type EffectPair,
+  collapseTieredOutcomes, dropStealTwins, effectPairs, hasDescargaPattern, hasTieredOutcomes, learntLevel, rangeKind, spellMods, type EffectPair,
 } from '@/features/spells/spellCalc.ts'
 import type { DamageHit, ForgeDamage } from './types.ts'
 
@@ -97,7 +97,7 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
   if (!main.length && shown.length) [main, source] = [shown, 'secondary']
   if (!main.length && delayed.length) [main, source] = [delayed, 'delayed']
   if (!main.length) return null
-  if (hasDescargaPattern(main.map(p => p.e))) main = main.filter(p => p.e.kind === 'damage')
+  main = hasDescargaPattern(main.map(p => p.e)) ? main.filter(p => p.e.kind === 'damage') : dropStealTwins(main, p => p.e)
   if (!main.some(p => p.e.chance) && hasTieredOutcomes(main.map(p => p.e))) {
     const kept = new Set(collapseTieredOutcomes(main.map(p => p.e)))
     main = main.filter(p => kept.has(p.e))

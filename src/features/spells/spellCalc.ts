@@ -115,6 +115,17 @@ export function effectPairs(effects: AppSpellEffect[], critEffects: AppSpellEffe
 }
 
 /**
+ * Leaves out a damage line equal to a steal line: one cast deals one or the other, never
+ * both (Eliotrope's hits steal through a portal; Affliction steals only from some targets).
+ */
+export function dropStealTwins<T>(lines: T[], effectOf: (line: T) => AppSpellEffect): T[] {
+  const same = (a: AppSpellEffect, b: AppSpellEffect) =>
+    a.element === b.element && a.best === b.best && a.min === b.min && a.max === b.max && (a.hits ?? 1) === (b.hits ?? 1)
+  const steals = lines.map(effectOf).filter(e => e.kind === 'steal')
+  return lines.filter(l => effectOf(l).kind !== 'damage' || !steals.some(s => same(s, effectOf(l))))
+}
+
+/**
  * A charge/discharge spell (e.g. Devouring Arrow): a "charge" (steal) phase builds up,
  * then a later "discharge" (damage) phase pays it out. Requires more than one tier in at
  * least one of the two kinds — a dual steal+damage spell with exactly one tier each (e.g.
