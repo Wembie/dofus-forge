@@ -16,11 +16,15 @@ export function useHistory() {
       if (!e.ctrlKey && !e.metaKey) return
       const tag = (e.target as HTMLElement)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      // Windows that cover the planner without editing it: The Forger, Publish, Share.
+      if (document.querySelector('.fg-dialog, .publish-dialog, .share-panel')) return
 
-      if (e.key === 'z' && !e.shiftKey) {
+      // Shift and Caps Lock report the letter in upper case.
+      const key = e.key.toLowerCase()
+      if (key === 'z' && !e.shiftKey) {
         e.preventDefault()
         undo()
-      } else if ((e.key === 'z' && e.shiftKey) || e.key === 'y') {
+      } else if (key === 'z' || key === 'y') {
         e.preventDefault()
         redo()
       }
