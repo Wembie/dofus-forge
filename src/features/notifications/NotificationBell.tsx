@@ -66,10 +66,11 @@ export function NotificationBell() {
   }, [userId])
 
   // While live nothing polls, so a count that failed would stay out of date.
+  // An interval, because a try that lands on a hidden tab is skipped.
   useEffect(() => {
     if (!failures) return
-    const timer = setTimeout(refreshCount, RETRY_MS)
-    return () => clearTimeout(timer)
+    const timer = setInterval(refreshCount, RETRY_MS)
+    return () => clearInterval(timer)
   }, [failures, refreshCount])
 
   const openRef = useRef(false)
@@ -99,7 +100,9 @@ export function NotificationBell() {
   }, [userId, active, refreshCount])
 
   useEffect(() => {
-    if (!userId) { setUnread(0); setItems(null) }
+    setUnread(0)
+    setItems(null)
+    setFailures(0)
   }, [userId])
 
   useEffect(() => {

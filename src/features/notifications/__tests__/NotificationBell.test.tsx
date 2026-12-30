@@ -94,6 +94,29 @@ describe('NotificationBell', () => {
     expect(countCalls()).toBe(3)
   })
 
+  it('still tries again when the first retry lands on a hidden tab', async () => {
+    api.fetchUnreadNotificationCount.mockResolvedValueOnce(null).mockResolvedValueOnce(5)
+    const { container } = renderBell()
+    await act(async () => lastSub().onLive(true))
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000) })
+    setVisibility('hidden')
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000) })
+    setVisibility('visible')
+    await act(async () => { await vi.advanceTimersByTimeAsync(30_000) })
+    expect(container.querySelector('.site-badge')?.textContent).toBe('5')
+  })
+
+  it('never shows one account the number of another when its own count fails', async () => {
+    api.fetchUnreadNotificationCount.mockResolvedValueOnce(4).mockResolvedValue(null)
+    const { container } = renderBell()
+    await act(async () => lastSub().onLive(true))
+    expect(container.querySelector('.site-badge')?.textContent).toBe('4')
+    await act(async () => useAuthStore.setState({ session: { user: { id: 'other' } } as never }))
+    await act(async () => lastSub().onLive(true))
+    api.fetchUnreadNotificationCount.mockReset().mockImplementation(() => new Promise<number | null>(() => {}))
+    expect(container.querySelector('.site-badge')).toBeNull()
+  })
+
   it('falls back to polling while the channel is not joined', () => {
     renderBell()
     act(() => lastSub().onLive(false))
