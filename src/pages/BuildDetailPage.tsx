@@ -279,7 +279,9 @@ export function BuildDetailPage() {
   const [ratingError, setRatingError] = useState(false)
   const ratingRequest = useRef(0)
   // What the player pressed before their saved state arrived: it wins over that answer.
+  // A press that failed says nothing about what is saved, so it asks again.
   const touched = useRef({ like: false, bookmark: false, comments: new Set<string>() })
+  const recheck = useRef(() => {})
 
   useEffect(() => {
     ratingRequest.current += 1
@@ -378,21 +380,26 @@ export function BuildDetailPage() {
     if (!id || !session) return
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
-    const ratingVersion = ratingRequest.current
-    const check = (retryIn: number) => void fetchViewerState(id, session.user.id).then(s => {
-      if (cancelled) return
-      if (!s) { timer = setTimeout(check, retryIn, Math.min(retryIn * 2, 30_000)); return }
-      if (!pressed.like) setLiked(s.liked)
-      if (!pressed.bookmark) setBookmarked(s.bookmarked)
-      if (ratingVersion === ratingRequest.current) setMyRating(s.rating)
-      setLikedComments(prev => {
-        const next = new Set(s.commentLikes)
-        for (const c of pressed.comments) if (prev.has(c)) next.add(c); else next.delete(c)
-        return next
+    let request = 0
+    const check = (retryIn: number) => {
+      const mine = ++request
+      const ratingVersion = ratingRequest.current
+      void fetchViewerState(id, session.user.id).then(s => {
+        if (cancelled || mine !== request) return
+        if (!s) { timer = setTimeout(check, retryIn, Math.min(retryIn * 2, 30_000)); return }
+        if (!pressed.like) setLiked(s.liked)
+        if (!pressed.bookmark) setBookmarked(s.bookmarked)
+        if (ratingVersion === ratingRequest.current) setMyRating(s.rating)
+        setLikedComments(prev => {
+          const next = new Set(s.commentLikes)
+          for (const c of pressed.comments) if (prev.has(c)) next.add(c); else next.delete(c)
+          return next
+        })
       })
-    })
+    }
+    recheck.current = () => { clearTimeout(timer); check(2_000) }
     check(2_000)
-    return () => { cancelled = true; clearTimeout(timer) }
+    return () => { cancelled = true; clearTimeout(timer); recheck.current = () => {} }
   }, [id, session])
 
   const handleToggleCommentLike = useCallback(async (commentId: string) => {
@@ -406,7 +413,7 @@ export function BuildDetailPage() {
     touched.current.comments.add(commentId)
     apply(!wasLiked)
     const { error, already } = await toggleCommentLike(commentId, session.user.id, wasLiked)
-    if (error) apply(wasLiked)
+    if (error) { apply(wasLiked); touched.current.comments.delete(commentId); recheck.current() }
     else if (already) count(-1)
   }, [session, likedComments])
 
@@ -417,7 +424,7 @@ export function BuildDetailPage() {
     setLiked(next)
     setLikeCount(c => c + (next ? 1 : -1))
     const { error, already } = await toggleBuildLike(id, session.user.id, liked)
-    if (error) setLiked(!next)
+    if (error) { setLiked(!next); touched.current.like = false; recheck.current() }
     // Already saved: the count from the server included it.
     if (error || already) setLikeCount(c => c + (next ? -1 : 1))
   }, [session, id, liked])
@@ -428,7 +435,7 @@ export function BuildDetailPage() {
     touched.current.bookmark = true
     setBookmarked(next)
     const { error } = await toggleBuildBookmark(id, session.user.id, bookmarked)
-    if (error) setBookmarked(!next)
+    if (error) { setBookmarked(!next); touched.current.bookmark = false; recheck.current() }
   }, [session, id, bookmarked])
 
   const handleRate = useCallback(async (rating: number) => {
@@ -444,6 +451,7 @@ export function BuildDetailPage() {
     if (error) {
       setMyRating(previous)
       setRatingError(true)
+      recheck.current()
       return
     }
     setMyRating(rating)

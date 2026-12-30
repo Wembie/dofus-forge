@@ -149,6 +149,26 @@ describe('like and save state', () => {
   })
 })
 
+describe('a press that fails while the saved state is unknown', () => {
+  it('ends on what is saved, not on what the page guessed', async () => {
+    let answer: (v: unknown) => void = () => {}
+    const saved = { liked: true, bookmarked: true, rating: 4, commentLikes: new Set(['c1']) }
+    api.fetchViewerState.mockReturnValueOnce(new Promise(r => { answer = r })).mockResolvedValue(saved)
+    for (const fn of [api.toggleBuildLike, api.toggleBuildBookmark, api.toggleCommentLike]) fn.mockResolvedValue({ error: 'offline', already: false })
+    signIn()
+    renderPage()
+    await screen.findByText('First take')
+    fireEvent.click(screen.getByRole('button', { name: 'a11y_like_build' }))
+    fireEvent.click(screen.getByRole('button', { name: 'build_detail_bookmark' }))
+    fireEvent.click(screen.getByRole('button', { name: 'comment_like' }))
+    await act(async () => { answer(null) })
+    const pressed = (name: string | RegExp) => screen.getByRole('button', { name }).getAttribute('aria-pressed')
+    await waitFor(() => expect(pressed('a11y_like_build')).toBe('true'))
+    expect(pressed('build_bookmarked_label')).toBe('true')
+    expect(pressed(/^comment_like/)).toBe('true')
+  })
+})
+
 describe('comments that fail to load', () => {
   it('say so with a retry instead of "no comments", and the retry refetches', async () => {
     api.fetchComments.mockResolvedValueOnce({ data: [], error: 'offline' })
