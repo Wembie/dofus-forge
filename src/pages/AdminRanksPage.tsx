@@ -291,8 +291,11 @@ export function AdminRanksPage() {
       }, { onConflict: 'rank_id,benefit_key' })
       : await supabase.from('custom_rank_benefits').delete().eq('rank_id', saved.id).eq('benefit_key', 'build_limit')
     if (benefitResult.error || buildLimitResult.error) {
+      // The definition is already stored: the retry has to update it, not insert it again.
+      setEditingRank(saved)
       setNotice('admin_ranks_save_error')
       setSavingRank(false)
+      await loadData()
       return
     }
     setRankModal(false)

@@ -71,4 +71,32 @@ describe('AdminRanksPage', () => {
     await waitFor(() => expect(writes('custom_rank_benefits', 'upsert')).toHaveLength(2))
     expect(writes('custom_rank_benefits', 'upsert')[1].args[0]).toMatchObject({ benefit_key: 'build_limit', benefit_value: '51' })
   })
+
+  it('finishes a half-created rank on retry instead of calling its identifier taken', async () => {
+    const created = { ...rank, id: 'rank-2', slug: 'helper', name: 'Helper' }
+    let benefitsFail = true
+    db.answer = (table, methods) => {
+      const did = (method: string) => methods.some(call => call.method === method)
+      if (did('insert')) {
+        if (tables.custom_rank_definitions.includes(created)) return { error: { message: 'duplicate', code: '23505' } }
+        tables.custom_rank_definitions = [rank, created]
+        return { data: created }
+      }
+      if (did('update')) return { data: created }
+      if (table === 'custom_rank_benefits' && !did('select') && benefitsFail) return { error: { message: 'offline' } }
+      return { data: tables[table] }
+    }
+    await show()
+    fireEvent.click(screen.getByRole('button', { name: 'admin_ranks_new' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getAllByRole('textbox')[0], { target: { value: 'Helper' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin_ranks_save' }))
+    expect((await within(dialog).findByRole('alert')).textContent).toBe('admin_ranks_save_error')
+    expect(await screen.findByRole('heading', { name: 'Helper' })).toBeTruthy()
+    benefitsFail = false
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin_ranks_save' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(writes('custom_rank_definitions', 'insert')).toHaveLength(1)
+    expect(writes('custom_rank_definitions', 'eq')[0].args).toEqual(['id', 'rank-2'])
+  })
 })
