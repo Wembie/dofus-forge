@@ -118,6 +118,7 @@ describe('useForge helpers', () => {
   })
 
   it('shortens large counts', () => {
-    expect([formatCount(950), formatCount(1500), formatCount(2_300_000), formatCount(4_100_000_000)]).toEqual(['950', '1.5k', '2.3M', '4.1B'])
+    expect([950, 1500, 2_300_000, 4_100_000_000].map(n => formatCount(n, 'en'))).toEqual(['950', '1.5k', '2.3M', '4.1B'])
+    expect(formatCount(2_300_000, 'fr')).toBe('2,3M')
   })
 })

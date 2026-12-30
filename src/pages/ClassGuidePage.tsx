@@ -354,7 +354,7 @@ export function ClassGuidePage() {
                     <small>
                       <span>{t('sets_card_level', { level: b.level })}</span>
                       {b.author && <span><User size={12} aria-hidden="true" />{b.author}</span>}
-                      {b.rating > 0 && <span className="is-rating"><Star size={12} aria-hidden="true" />{b.rating.toFixed(1)}</span>}
+                      {b.rating > 0 && <span className="is-rating"><Star size={12} aria-hidden="true" />{b.rating.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>}
                       {b.likes > 0 && <span><Heart size={12} aria-hidden="true" />{b.likes}</span>}
                       {b.elements.map(el => <span key={el} className="rd-element" data-element={el}>{t(ELEMENT_STAT_KEY[el])}</span>)}
                     </small>

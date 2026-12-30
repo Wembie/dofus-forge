@@ -58,10 +58,14 @@ const VITALS = [
 
 // One formatter per locale for every card, instead of a new Intl.NumberFormat per card render.
 const numberFormats = new Map<string, Intl.NumberFormat>()
-function numberFormat(language: string) {
+function numberFormat(language: string, decimals?: number) {
   const locale = language === 'es' ? 'es-CO' : language
-  let nf = numberFormats.get(locale)
-  if (!nf) { nf = new Intl.NumberFormat(locale); numberFormats.set(locale, nf) }
+  const key = `${locale}:${decimals}`
+  let nf = numberFormats.get(key)
+  if (!nf) {
+    nf = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    numberFormats.set(key, nf)
+  }
   return nf
 }
 
@@ -143,6 +147,7 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
   const prefix = langPathPrefix(i18n.language)
   const stats = useMemo(() => snapshotStats(build.snapshot, equipment, sets), [build.snapshot, equipment, sets])
   const nf = numberFormat(i18n.language)
+  const rating = numberFormat(i18n.language, 1).format(build.avg_rating)
   const [dialog, setDialog] = useState<'visibility' | 'delete' | 'collections' | 'rename' | 'duplicate' | null>(null)
   const [copy, setCopy] = useState('')
   const detail = `/${prefix}build/${build.id}`
@@ -188,7 +193,7 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
       <BuildGameVersion build={build} compact />
       <div className="library-social">
         {([
-          [Star, build.avg_rating.toFixed(1), t('build_activity_rating', { rating: build.avg_rating.toFixed(1) })],
+          [Star, rating, t('build_activity_rating', { rating })],
           [Heart, nf.format(build.like_count), t('lib_likes_count', { count: build.like_count, formatted: nf.format(build.like_count) })],
           [Eye, nf.format(build.view_count), t('lib_views_count', { count: build.view_count, formatted: nf.format(build.view_count) })],
           [MessageSquare, nf.format(build.comment_count), t('lib_comments_count', { count: build.comment_count, formatted: nf.format(build.comment_count) })],

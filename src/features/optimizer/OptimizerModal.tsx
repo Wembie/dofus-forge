@@ -1928,7 +1928,7 @@ function Forging({ forge }: { forge: ForgeState }) {
           </div>
           <div title={t("optimizer_strikes_hint")}>
             <dt>{t("fg_tried")}</dt>
-            <dd>{formatCount(forge.strikes)}</dd>
+            <dd>{formatCount(forge.strikes, i18n.language)}</dd>
           </div>
           <div title={t(forge.config.damage.on ? "fg_damage_average_hint" : "optimizer_quality_hint")}>
             <dt>{t(forge.config.damage.on ? "fg_damage_average" : "optimizer_quality")}</dt>
@@ -2167,7 +2167,7 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
   const headingId = useId();
   const reopened = forge.reopenedAt != null ? new Date(forge.reopenedAt).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) : null;
   const { seconds, tried } = forge.forgeEffort;
-  const effort = [seconds != null && formatDuration(seconds, i18n.language), tried != null && tried > 0 && t("fg_hero_tried", { n: formatCount(tried) })].filter(Boolean).join(" · ");
+  const effort = [seconds != null && formatDuration(seconds, i18n.language), tried != null && tried > 0 && t("fg_hero_tried", { n: formatCount(tried, i18n.language) })].filter(Boolean).join(" · ");
   return (
     <section className="fg-hero" aria-labelledby={headingId}>
       <div className="fg-hero-head">

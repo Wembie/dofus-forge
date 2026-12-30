@@ -34,6 +34,11 @@ describe('locales', () => {
     expect(missing).toEqual([])
   })
 
+  it('numbers are never formatted in the browser language instead of the site one', () => {
+    const files = sourceFiles(join(ROOT, 'src')).filter(f => /\.toLocaleString\(\)/.test(readFileSync(f, 'utf8')))
+    expect(files).toEqual([])
+  })
+
   // The 0.4.0 study's keys (*_v4_*) were retired with it; none may come back.
   it('has no study keys left', () => {
     for (const lang of LANGS) expect(Object.keys(dicts[lang]).filter(k => k.includes('_v4_')), lang).toEqual([])
