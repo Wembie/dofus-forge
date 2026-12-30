@@ -96,6 +96,8 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   // names are normalized once per slot instead of once per item and keystroke.
   const deferredQuery = useDeferredValue(query)
   const names = useMemo(() => new Map(candidates.map(it => [it.ankama_id, normalizeSearch(it.name)])), [candidates])
+  // Without that filter a star must not rebuild the list, which would scroll it back to the top.
+  const favFilter = onlyFav ? isFav : null
   const list = useMemo(() => {
     const q = deferredQuery ? normalizeSearch(deferredQuery) : ''
     return candidates
@@ -104,12 +106,12 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
       it.level >= range.min && it.level <= levelCap(range.max) &&
       (!setId || String(it.set_id) === setId) &&
       matchesStatFilter(it, stats) &&
-      (!onlyFav || isFav(it.ankama_id)) &&
+      (!favFilter || favFilter(it.ankama_id)) &&
       (!legendary || it.legendary === true) &&
       (!q || names.get(it.ankama_id)!.includes(q)) &&
       (!type || it.type === type))
     .sort((a, b) => sort === 'name-az' ? a.name.localeCompare(b.name) : sort === 'level-asc' ? a.level - b.level : b.level - a.level)
-  }, [candidates, names, deferredQuery, range, sort, setId, type, stats, onlyFav, legendary, isFav, hidePrysma])
+  }, [candidates, names, deferredQuery, range, sort, setId, type, stats, favFilter, legendary, hidePrysma])
   const { visible, sentinel, more } = useInfiniteList(list, scroller, PAGE_SIZE)
 
   const worn    = byId.get(equipped[slotId] ?? -1)

@@ -84,6 +84,16 @@ describe('ItemCatalog', () => {
     expect(cardCount()).toBe(20)
   })
 
+  it('starring a card keeps the loaded pages', () => {
+    render(<ItemCatalog slot={HAT} slotId="hat" onClose={() => {}} />)
+    act(() => {
+      observerCallback!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver)
+    })
+    expect(cardCount()).toBe(40)
+    fireEvent.click(within(screen.getByText('Item 30').closest('article')!).getByLabelText(/favorite/))
+    expect(cardCount()).toBe(40)
+  })
+
   it('keeps the active type filter applied while searching by name', () => {
     const mixed: AppItem[] = [
       { ankama_id: 1, name: 'Dragopavo ebano', slot: 'hat', type: 'Dragopavo', level: 60, effects: [] },
