@@ -181,6 +181,15 @@ describe('ItemCatalog', () => {
     expect(document.querySelector('.has-selection')).toBeNull()
   })
 
+  it('goes back to the inspected card also when tapping Back did not focus the button (Safari)', async () => {
+    render(<ItemCatalog slot={HAT} slotId="hat" onClose={() => {}} />)
+    const card = document.querySelectorAll<HTMLElement>('.catalog-card-inspect')[5]
+    fireEvent.click(card)
+    act(() => (document.activeElement as HTMLElement | null)?.blur())
+    fireEvent.click(document.querySelector('.catalog-back')!)
+    await waitFor(() => expect(document.activeElement).toBe(card))
+  })
+
   it('marks a set ring already worn in the other ring slot', () => {
     const ring = { ankama_id: 77, name: 'Set Ring', slot: 'ring', type: 'Ring', level: 100, effects: [], set_id: 900 } as unknown as AppItem
     useDataStore.setState({ equipment: [ring], sets: [{ ...SET, items: [77] }] })

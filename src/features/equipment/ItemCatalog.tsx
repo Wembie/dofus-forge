@@ -156,7 +156,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
     addToast(t(pin ? 'toast_equipped_pinned' : 'toast_equipped', { slot: toName, item: item.name, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
     if (onAfterEquip && (continueDofus || !slotId.startsWith('dofus'))) {
       // The catalog may stay open on the next slot: back to the list, not on the piece just equipped.
-      back()
+      back(aside.current?.contains(document.activeElement))
       onAfterEquip(equipped[to] == null ? to : slotId)
     } else onClose()
     // Equipping recomputes the whole build and re-renders every panel; as a
@@ -168,11 +168,10 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
     lastItem.current = button
     setSelected(item)
   }
-  function back() {
-    // Only the detail panel goes away with the selection; elsewhere the focus stays put.
-    const fromDetail = aside.current?.contains(document.activeElement)
+  /** Equipping from a card keeps the focus on that card. */
+  function back(refocus = true) {
     setSelected(null)
-    if (fromDetail) requestAnimationFrame(() => lastItem.current?.focus())
+    if (refocus) requestAnimationFrame(() => lastItem.current?.focus())
   }
   function clear() {
     setQuery(''); setRange({ min: 0, max: 200 }); setSetId(''); setType(''); setStats([]); setOnlyFav(false); setLegendary(false)
@@ -311,7 +310,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
             </div>
           ) : (
             <>
-              <button type="button" className="catalog-back" onClick={back}>
+              <button type="button" className="catalog-back" onClick={() => back()}>
                 <ArrowLeft size={17} />
                 {t('catalog_back')}
               </button>
