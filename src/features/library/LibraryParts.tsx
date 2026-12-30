@@ -5,6 +5,7 @@ import { AlertCircle, ArrowUpRight, Bookmark, Check, Copy, CopyPlus, Eye, Folder
 import { Modal } from '@/ui'
 import { useAuthStore } from '@/store/authStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
@@ -21,10 +22,11 @@ import {
 } from '@/features/builds/api.ts'
 import { BUILD_NAME_MAX, duplicateName } from '@/features/builds/defaultName.ts'
 import { buildLanguageFromLocale, parseBuildLanguage } from '@/features/builds/buildLanguage.ts'
+import { forgetPinnedBuild } from '@/features/profile/streamerLink.ts'
 import { fetchMyBuildQuota, type BuildQuota } from '@/features/profile/buildQuota.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
 import { track } from '@/lib/analytics.ts'
-import type { BuildSnapshot } from '@/store/buildStore.ts'
+import { useBuildStore, type BuildSnapshot } from '@/store/buildStore.ts'
 import './library.css'
 
 const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
@@ -150,12 +152,12 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
 
   // Always fetched whole: some lists carry a light snapshot, and updating from
   // it would drop the rest of the stored build. Your own build opens with its
-  // edit link, so publishing updates it; someone else's opens as a remix.
+  // edit link, so publishing updates it, bookmarked or not; someone else's opens as a remix.
   async function openInWorkshop() {
     const lang = langPathRootSegment(i18n.language.slice(0, 2))
     const { data } = await fetchBuildById(build.id)
     if (!data) { navigate(detail); return }
-    const link = owner ? `&edit=${data.id}` : data.visibility === 'public' ? `&fork=${data.id}` : ''
+    const link = owner || data.user_id === session?.user.id ? `&edit=${data.id}` : data.visibility === 'public' ? `&fork=${data.id}` : ''
     navigate(`/${lang}?b=${encodeSnapshot({ ...data.snapshot, n: data.name || undefined })}${link}`)
   }
 
@@ -306,6 +308,7 @@ function VisibilityDialog({ build, onClose, onSaved }: { build: LibraryItem; onC
     const { error: err } = await updateBuildVisibility(build.id, value)
     setBusy(false)
     if (err) { setError(true); return }
+    if (value === 'private') forgetPinnedBuild(build.id)
     onSaved(value)
     onClose()
   }
@@ -430,7 +433,8 @@ function DuplicateBuildDialog({ build, onClose, onDuplicated }: { build: Library
       return
     }
     const tagIds = buildTags(source).map(tag => tag.id)
-    if (tagIds.length) await setBuildTags(data.id, tagIds)
+    const tags = tagIds.length ? await setBuildTags(data.id, tagIds) : null
+    if (tags?.error) useToastStore.getState().addToast(t('publish_tags_not_saved'), '!')
     setBusy(false)
     track('publish_build', { visibility, mode: 'copy' })
     onDuplicated({
@@ -465,6 +469,10 @@ function DeleteBuildDialog({ build, onClose, onDeleted }: { build: LibraryItem; 
     const { error: err } = await deleteBuild(build.id)
     setBusy(false)
     if (err) { setError(true); return }
+    forgetPinnedBuild(build.id)
+    // The planner may still have it open: its next publish is a new build.
+    const planner = useBuildStore.getState()
+    if (planner.linkedBuildId === build.id) planner.setLinkedBuildId(null)
     onDeleted()
     onClose()
   }

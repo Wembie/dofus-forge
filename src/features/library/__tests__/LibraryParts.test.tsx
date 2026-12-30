@@ -32,7 +32,8 @@ import { duplicateName } from '@/features/builds/defaultName.ts'
 import { CollectionPicker } from '@/features/collections/Collections.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
-import { ALL_SLOTS } from '@/store/buildStore.ts'
+import { ALL_SLOTS, useBuildStore } from '@/store/buildStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
 import { decodeBuild } from '@/features/share/codec.ts'
 
 const build: LibraryItem = {
@@ -101,6 +102,57 @@ describe('LibraryCard edit', () => {
     expect(params.get('edit')).toBe('b1')
     expect(params.has('fork')).toBe(false)
     expect(decodeBuild(params.get('b')!)).toMatchObject({ n: 'Mi Yopuka', fn: { hat: 'Tinta' } })
+  })
+})
+
+describe('LibraryCard bookmark of your own build', () => {
+  it('opens it to update it, not as a remix of itself', async () => {
+    api.fetchBuildById.mockResolvedValueOnce({ data: { ...storedBuild(), visibility: 'public', user_id: 'me', snapshot: build.snapshot } as never, error: null })
+    const seen = { search: '' }
+    const Where = () => { seen.search = useLocation().search; return null }
+    render(<MemoryRouter><LibraryCard build={build} owner={false} /><Where /></MemoryRouter>)
+    fireEvent.click(screen.getByText('lib_open_workshop'))
+    await waitFor(() => expect(seen.search).toContain('b='))
+    expect(seen.search).toContain('&edit=b1')
+    expect(seen.search).not.toContain('fork=')
+  })
+})
+
+describe('LibraryCard and the rest of the session', () => {
+  const pinned = () => useAuthStore.getState().profile?.pinned_build_id
+  beforeEach(() => useAuthStore.setState({ profile: { id: 'me', username: 'tinta', pinned_build_id: 'b1' } as never }))
+
+  it('forgets the pin of a build made private, as the server does', async () => {
+    card({ build: { ...build, visibility: 'public' } })
+    fireEvent.click(screen.getByRole('button', { name: 'publish_visibility_label' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('radio', { name: /publish_visibility_unlisted/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: /collection_save/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(pinned()).toBe('b1')
+    fireEvent.click(screen.getByRole('button', { name: 'lib_actions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'publish_visibility_label' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('radio', { name: /publish_visibility_private/ }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /collection_save/ }))
+    await waitFor(() => expect(pinned()).toBeNull())
+  })
+
+  it('unlinks a deleted build from the planner', async () => {
+    useBuildStore.getState().setLinkedBuildId('b1')
+    card()
+    fireEvent.click(screen.getByRole('button', { name: 'my_builds_delete' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'my_builds_delete' }))
+    await waitFor(() => expect(useBuildStore.getState().linkedBuildId).toBeNull())
+    expect(pinned()).toBeNull()
+  })
+
+  it('says so when a copy is saved without its tags', async () => {
+    useToastStore.setState({ toasts: [] })
+    api.setBuildTags.mockResolvedValueOnce({ error: 'Failed to fetch' } as never)
+    card()
+    fireEvent.click(screen.getByRole('button', { name: 'lib_duplicate' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /lib_duplicate_save/ }))
+    await waitFor(() => expect(useToastStore.getState().toasts.map(toast => toast.message)).toEqual(['publish_tags_not_saved']))
   })
 })
 
