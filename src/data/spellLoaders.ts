@@ -34,14 +34,21 @@ export type AppSpellEffect = {
   display?:   true
   /** A random outcome (%), one drawn among the spell's others. */
   chance?:    number
+  /** The line repeats this many times on the same target in one cast (absent = once). */
+  hits?:       number
+  /** Dealt in the caster's best (or worst) element; `element` is then only a placeholder. */
+  best?:       'best' | 'worst'
   // spell_buff / erosion
   spellId?:    number
   stack?:      number
+  maxStack?:   number
   turns?:      number
   deathReset?: boolean
 }
 export type AppSpellLevel = {
   grade:        number
+  /** Character level this grade is learnt at. */
+  minLevel?:    number
   ap:           number
   minRange:     number
   maxRange:     number

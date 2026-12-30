@@ -42,7 +42,8 @@ export const STAT_META: Record<string, StatMeta> = {
   'Neutral damage':      { icon: 'neutral',            color: 'var(--neutral)',  tKey: 'stat_neutral_damage' },
   'Earth steal':         { icon: 'strength_damage',    color: 'var(--earth)',    tKey: 'stat_earth_steal'    },
   'Fire steal':          { icon: 'intelligence_damage',color: 'var(--fire)',     tKey: 'stat_fire_steal'     },
-  'Fire heals':          { icon: 'intelligence_damage',color: 'var(--fire)',     tKey: 'stat_fire_steal'     },
+  'Fire heals':          { icon: 'heals',              color: 'var(--fire)',     tKey: 'stat_fire_heal'      },
+  'Neutral heals':       { icon: 'heals',              color: 'var(--neutral)',  tKey: 'stat_neutral_heal'   },
   'Air steal':           { icon: 'agility_damage',     color: 'var(--air)',      tKey: 'stat_air_steal'      },
   'Water steal':         { icon: 'chance_damage',      color: 'var(--water)',    tKey: 'stat_water_steal'    },
   'Neutral steal':       { icon: 'neutral',            color: 'var(--neutral)',  tKey: 'stat_neutral_steal'  },
@@ -101,6 +102,13 @@ const IGNORED = new Set([
   ': occupied cell needed off', ': straight-line casting off',
   'Steals kamas',
 ])
+
+/** Weapon hits that move someone: shown among the attack lines, as a sentence with the cells, and never a stat. */
+export const WEAPON_MOVES: Record<string, { icon: string; tKey: string }> = {
+  'Pushes back cell': { icon: 'push_damage', tKey: 'spell_push' },
+  'Attracts by cell': { icon: 'pull',        tKey: 'spell_pull' },
+  'Advances by cell': { icon: 'mp',          tKey: 'spell_advance' },
+}
 
 export function isIgnored(stat: string): boolean {
   return IGNORED.has(stat) || (stat.includes(':') && !stat.startsWith('%'))

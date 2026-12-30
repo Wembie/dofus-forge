@@ -1,6 +1,6 @@
 import type { AppItem } from '@/data/loaders.ts'
 import { exoticOf, isExoticKey } from '@/engine/runes.ts'
-import { WEAPON_ATTACK_STAT } from '@/features/spells/spellCalc.ts'
+import { WEAPON_ATTACK_STAT } from '@/engine/statMap.ts'
 import { lineValue } from '@/features/equipment/transcendence.ts'
 
 // Magesmithing rules shared by every presentation of the rune editor.

@@ -4,12 +4,13 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import i18n from '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
+import { useBuildStore } from '@/store/buildStore.ts'
 import { ItemSheet } from '../ItemSheet.tsx'
 
 const ITEM = { ankama_id: 42, name: 'Psikopomzop Needle', level: 200, type: 'Dagger', slot: 'weapon', set_id: 7, image_url: null,
   effects: [{ stat: 'Strength', min: 80, max: 80 }], conditions: [{ stat: 'AP', operator: '<', value: 12 }] } as unknown as AppItem
 
-afterEach(() => { cleanup(); useForgePicks.setState({ required: [] } as never) })
+afterEach(() => { cleanup(); useBuildStore.getState().reset(); useForgePicks.setState({ required: [] } as never) })
 
 function setup() {
   const handlers = { onClose: vi.fn(), onChange: vi.fn(), onRunes: vi.fn(), onViewSet: vi.fn(), onUnequip: vi.fn() }
@@ -36,6 +37,19 @@ describe('ItemSheet', () => {
     i18n.addResource('es', 'translation', 'item_type_Dagger', 'Daga')
     setup()
     expect(screen.getByText('level 200 · Daga')).toBeTruthy()
+  })
+
+  it("shows a transformed weapon's attack in its new element", () => {
+    const weapon = { ...ITEM, effects: [{ stat: 'Neutral damage', min: 20, max: 30, effect_id: 195 }] } as AppItem
+    const sheet = () => render(<ItemSheet slotId="weapon" slotLabel="Weapon" item={weapon} onClose={vi.fn()} onChange={vi.fn()} onUnequip={vi.fn()} />)
+    sheet()
+    expect(screen.getByText('stat_neutral_damage')).toBeTruthy()
+    cleanup()
+    useBuildStore.setState({ weaponTransforms: { weapon: { element: 'fire', ratio: 85 } } })
+    sheet()
+    expect(screen.getByText('17 – 25')).toBeTruthy()
+    expect(screen.getByText('stat_fire_damage').textContent).toContain('85%')
+    expect(screen.queryByText('stat_neutral_damage')).toBeNull()
   })
 
   it('pins the piece for The Forger', () => {

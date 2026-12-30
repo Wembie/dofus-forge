@@ -1,11 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { AppItem } from '@/data/loaders.ts'
 import type { AppSpell, AppSpellEffect, AppSpellLevel, ClassSpells } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { calcDamage } from '@/features/spells/spellDamage.ts'
+import { equippedSpellEffects } from '@/features/spells/itemSpellModifiers.ts'
+import { calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  DAMAGE_HITS, NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells,
+  DAMAGE_HITS, NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells, withItems,
 } from '../forgeDamage.ts'
 import { makeDefaultConfig, parseConfig, sanitizeDamage, toWireConfig } from '../forgeConfig.ts'
 import { decodeOrder, encodeOrder } from '../forgeShare.ts'
@@ -31,7 +33,7 @@ describe('damage mode: the sure hit of a spell', () => {
   it('keeps the instant hits, each with its critical twin, and sets aside poison and conditional branches', () => {
     const s = damageSpell(spell(1, 'fire', {
       effects: [hit('fire', 14, 17), hit('fire', 14, 17), hit('fire', 20, 22, { kind: 'poison', turns: 2 }), hit('fire', 40, 44, { condition: { kind: 'shield' } })],
-      critEffects: [hit('fire', 18, 21), hit('fire', 18, 21), hit('fire', 25, 27, { kind: 'poison' }), hit('fire', 50, 54)],
+      critEffects: [hit('fire', 18, 21), hit('fire', 18, 21), hit('fire', 25, 27, { kind: 'poison', turns: 2 }), hit('fire', 50, 54, { condition: { kind: 'shield' } })],
     }), 200)!
     expect(s.normal).toEqual([{ element: 'fire', min: 14, max: 17, share: 1 }])
     expect(s.crit).toEqual([{ element: 'fire', min: 18, max: 21, share: 1 }])
@@ -83,6 +85,17 @@ describe('damage mode: the sure hit of a spell', () => {
     expect([s.crit, s.critChance]).toEqual([[], 0])
   })
 
+  it('takes the grade learnt at the level and leaves out locked spells', () => {
+    const base = spell(12, 'fire', {}).levels[0]
+    const s: AppSpell = {
+      ...spell(12, 'fire', {}),
+      levels: [{ ...base, grade: 1, minLevel: 70, effects: [hit('fire', 10, 12)] }, { ...base, grade: 2, minLevel: 137, effects: [hit('fire', 20, 22)] }],
+    }
+    expect(damageSpell(s, 69)).toBeNull()
+    expect(damageSpell(s, 136)!.normal[0].min).toBe(10)
+    expect(damageSpell(s, 137)!.normal[0].min).toBe(20)
+  })
+
   it('leaves out support spells and random-element ones', () => {
     expect(damageSpell(spell(10, 'neutral', { effects: [{ element: 'neutral', min: 2, max: 0, kind: 'push' }] }), 200)).toBeNull()
     expect(damageSpell(spell(11, 'mixed', { effects: [hit('fire', 10, 12)] }), 200)).toBeNull()
@@ -116,6 +129,24 @@ describe('damage mode: which spells', () => {
     expect(wire).toEqual({ hit: 'crit', spells: [{ weight: 1, critChance: 0, range: 'ranged', normal: [{ element: 'fire', base: 22, share: 1 }], crit: [] }] })
     expect(damageWire([], 'normal')).toBeNull()
     for (const hit of DAMAGE_HITS) expect(damageWire(catalog, hit)!.hit).toBe(hit)
+  })
+
+  it("counts a best-element spell in any played element and sends the order's", () => {
+    const spells = damageSpells([
+      spell(26, 'neutral', { effects: [hit('neutral', 8, 10, { best: 'best' })] }),
+      spell(27, 'neutral', { effects: [hit('neutral', 20, 20, { best: 'best' }), hit('neutral', 10, 10, { best: 'worst' })] }),
+      spell(28, 'neutral', { effects: [hit('neutral', 8, 10, { best: 'worst' })] }),
+    ], 200)
+    expect(spells[0].elements).toEqual(['earth', 'fire', 'water', 'air'])
+    expect(suggestedSpells(spells, ['fire'])).toEqual([26, 27])
+    expect(suggestedSpells(spells, ['neutral'])).toEqual([])
+    const sent = (played: ElemKey[], st: StatBlock | null) => damageWire([spells[1]], 'normal', played, st)!.spells[0].normal.map(l => l.element)
+    expect(sent(['fire'], null)[0]).toBe('fire')
+    expect(sent(['neutral', 'earth'], stats({ agility: 900 }))[0]).toBe('earth')
+    expect(sent(['fire', 'air'], stats({ intelligence: 300, agility: 900, chance: 50 }))).toEqual(['air', 'earth'])
+    // The figures follow each build's own best element.
+    expect(spellHits(spells[0], stats({ intelligence: 1000 }), 'normal').normal).toEqual([88, 110])
+    expect(spellHits(spells[0], stats({ agility: 1000 }), 'normal').normal).toEqual([88, 110])
   })
 
   it('averages each hit mode on its own hit: normal, critical, and both by the chance to crit', () => {
@@ -168,6 +199,32 @@ describe('damage mode on the real spells', () => {
     expect(tyrannical.extras.some(x => x.kind === 'poison')).toBe(true)
   })
 
+  it('Lazybeam counts once: it steals through a portal, else it damages', () => {
+    expect(at200(14606).normal.map(l => [l.min, l.max])).toEqual([[23, 26]])
+    expect(at200(14606).crit.map(l => [l.min, l.max])).toEqual([[28, 31]])
+  })
+
+  it('Cataract counts both of its hits, in the figures and in the engine', () => {
+    const s = at200(13711)
+    expect(spellHits(s, NO_STATS, 'normal').normal).toEqual([28, 32])
+    expect(damageWire([s], 'normal')!.spells[0].normal).toEqual([{ element: 'water', base: 15, share: 2 }])
+  })
+
+  it('Devouring Arrow counts its first steal, 11–13; the discharge comes later', () => {
+    const s = at200(32446)
+    expect(s.normal).toEqual([{ element: 'fire', min: 11, max: 13, share: 1 }])
+    expect(s.extras.map(x => (x.kind === 'delayed' ? x.min : x.kind))).toEqual([34, 52, 70])
+  })
+
+  it('Slow-Down Arrow gains the +6 of a Robbie Hoodie Cap in the figures of a build wearing it', () => {
+    const cap = (JSON.parse(readFileSync(join(process.cwd(), 'public/data/en/equipment.json'), 'utf8')) as AppItem[]).find(it => it.ankama_id === 8636)!
+    const [plain] = classes.flatMap(c => c.spells).filter(s => s.name === 'Slow-Down Arrow').map(s => at200(s.id))
+    const worn = withItems(plain, 200, equippedSpellEffects({ hat: 8636 }, id => (id === 8636 ? cap : undefined)))
+    expect(spellHits(plain, NO_STATS, 'normal').normal).toEqual([31, 33])
+    expect(spellHits(worn, NO_STATS, 'normal').normal).toEqual([37, 39])
+    expect(withItems(plain, 200, [])).toBe(plain)
+  })
+
   it('Topkaj averages its three draws; Plotter counts its delayed blast', () => {
     expect(spellHits(at200(12846), NO_STATS, 'normal').average).toBeCloseTo(19)
     expect(at200(12936).source).toBe('delayed')
@@ -179,7 +236,7 @@ describe('damage mode on the real spells', () => {
       for (const s of damageSpells(c.spells, 200)) {
         counted++
         expect(s.normal.length, `${c.classSlug} ${s.spell.name}`).toBeGreaterThan(0)
-        for (const l of s.normal) expect(l.min > 0 && l.max >= l.min && l.share > 0 && l.share <= 1, `${c.classSlug} ${s.spell.name}`).toBe(true)
+        for (const l of s.normal) expect(l.min > 0 && l.max >= l.min && l.share > 0 && (l.share <= 1 || Number.isInteger(l.share)), `${c.classSlug} ${s.spell.name}`).toBe(true)
         if (s.crit.length) expect(s.crit.length).toBe(s.normal.length)
         const sum = s.normal.reduce((t, l) => t + (l.share < 1 ? l.share : 0), 0)
         if (s.normal.some(l => l.share < 1)) expect(sum).toBeCloseTo(1)

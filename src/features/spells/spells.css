@@ -32,17 +32,14 @@
   color: var(--muted);
 }
 .sp-grades button.is-auto {
-  border-style: dashed;
-  color: var(--text);
+  width: auto;
+  padding: 0 10px;
 }
 .sp-grades button[aria-pressed="true"] {
   border-style: solid;
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--text);
-}
-.sp-grades .sp-reset {
-  border: 0;
 }
 .sp-filters {
   flex-wrap: wrap;
@@ -118,6 +115,9 @@
 .sp-spell {
   min-width: 0;
   padding: 14px 0 16px;
+}
+.sp-locked {
+  color: var(--gold);
 }
 .sp-spell > header {
   display: flex;
@@ -401,7 +401,7 @@
   .sp-mastery label {
     min-height: 44px;
   }
-  .sp-grades button {
+  .sp-grades button:not(.is-auto) {
     width: 40px;
   }
   .sp-line {
