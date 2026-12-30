@@ -39,6 +39,10 @@ export function AuthButton() {
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
   }, [showMenu])
 
+  // The window unmounts without closing when a session arrives by another way
+  // (a confirmation link in a new tab): signing out must not bring it back.
+  useEffect(() => { if (session) setShowAuth(false) }, [session])
+
   // Actions that need an account (like, rate, comment) ask for it here.
   useEffect(() => {
     const open = (e: Event) => {

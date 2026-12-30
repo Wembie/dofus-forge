@@ -41,6 +41,14 @@ describe('AuthButton', () => {
     expect(screen.getByRole('dialog').textContent).toBe('signin')
   })
 
+  it('stays closed after signing out when the session had arrived from another tab', () => {
+    renderButton()
+    act(() => requestSignUp())
+    act(() => useAuthStore.setState({ session: { user: { id: 'me', email: 'me@example.com' } } as never }))
+    act(() => useAuthStore.setState({ session: null }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('passes the build reason through, and drops it for a plain sign in', () => {
     renderButton()
     act(() => requestAccessFor('publish'))
