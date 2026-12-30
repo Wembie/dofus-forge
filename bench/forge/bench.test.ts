@@ -6,10 +6,12 @@ import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { orderConfig, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
+import { gearKey, guideOrders } from './guide.ts'
 import { compareRuns, compareScenario, compareSeed, failed, medianDrop, mergeBaseline, rankSeed, summarize } from './compare.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
 import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
+import type { AppItem } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 
 describe('scenarios', () => {
@@ -314,6 +316,18 @@ describe('drops confirmed with more seeds', () => {
   it('never holds without results on both sides', () => {
     expect(medianDrop([], seeds(1, 2, 3))).toBe(false)
     expect(medianDrop(seeds(1, 2, 3), [])).toBe(false)
+  })
+})
+
+describe("the class guides' gear", () => {
+  it('is forged again when the items or sets are corrected under the same game version', () => {
+    const orders = guideOrders()
+    const catalog = { pin: { gameVersion: '3.8.4.9', commit: 'a' }, equipment: [], sets: [] }
+    const item = { ankama_id: 1, effects: [{ stat: 'Vitality', min: 1, max: 2 }] } as unknown as AppItem
+    const set = { ankama_id: 1, name: 'Set', items: [1], bonuses: {} }
+    const keys = [catalog, { ...catalog, equipment: [item] }, { ...catalog, sets: [set] }].map(c => gearKey(c, orders))
+    expect(new Set(keys).size).toBe(3)
+    expect(gearKey({ ...catalog, pin: { ...catalog.pin, commit: 'b' } }, orders)).toBe(keys[0])
   })
 })
 

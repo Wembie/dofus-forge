@@ -22,6 +22,12 @@ describe('update-data schedule', () => {
     expect(Number(minute)).toBeLessThan(60)
   })
 
+  it('forwards the force option to every step that builds from the game data', () => {
+    const run = [...workflow.matchAll(/^\s*(?:run: )?(pnpm (?:fetch-|class-patch|forge:)\S*.*)$/gm)].map(m => m[1].trim())
+    expect(run.length).toBeGreaterThanOrEqual(9)
+    expect(run.filter(line => !line.endsWith(' $ARGS'))).toEqual([])
+  })
+
   it('can still be run by hand, with a force option', () => {
     expect(workflow).toMatch(/workflow_dispatch:\s*\n\s*inputs:\s*\n\s*force:/)
   })
