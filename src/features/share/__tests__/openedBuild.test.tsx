@@ -101,6 +101,37 @@ describe('opening another build', () => {
   })
 })
 
+describe('opening the planner before the catalog is in', () => {
+  it('shows the build at once, so an edit never replaces it with an empty one', async () => {
+    vi.useRealTimers()
+    build().setClass('sram')
+    build().equipItem('hat', 1)
+    const b = encodeBuild(build())
+    build().reset()
+    useBuildStore.setState({ _equipment: [] })
+    open(`/?b=${b}&edit=cloud-b`)
+    expect(build().selectedClass).toBe('sram')
+    expect(build().linkedBuildId).toBe('cloud-b')
+    act(() => build().setClass('cra'))
+    await waitFor(() => expect(readDraft()).not.toBeNull())
+    for (const code of [new URLSearchParams(window.location.search).get('b')!, readDraft()!.b]) {
+      expect(decodeBuild(code)).toMatchObject({ c: 'cra', e: expect.arrayContaining([1]) })
+    }
+  })
+
+  it('the catalog landing is not a change: nothing to undo, no draft, same address', () => {
+    const b = encoded('sram', 90)
+    useBuildStore.setState({ _equipment: [] })
+    open(`/?b=${b}`)
+    act(() => build().setEquipment(catalog))
+    settle()
+    expect(build().stats).not.toBeNull()
+    expect(history().canUndo).toBe(false)
+    expect(readDraft()).toBeNull()
+    expect(new URLSearchParams(window.location.search).get('b')).toBe(b)
+  })
+})
+
 describe('the player\'s draft', () => {
   it('survives opening someone\'s link and pressing the logo', () => {
     const own = encoded('iop', 160)

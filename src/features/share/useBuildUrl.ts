@@ -30,9 +30,11 @@ function sameBuildQuery(search: string, query: string): boolean {
  * Syncs build state ↔ URL query params `b` (snapshot), `edit` (linked
  * build id) and `fork` (public build it was remixed from).
  *
- * - On mount: reads `?b=` from the URL, restores build via applySnapshot.
- *   Restoration is delayed until equipment data is loaded. `?edit=` is
- *   restored alongside it.
+ * - On mount: reads `?b=` from the URL, restores build via applySnapshot,
+ *   with `?edit=` or `?fork=` alongside it. It does not wait for the catalog:
+ *   with a slow or failed one the planner looked empty, and picking a class
+ *   wrote that empty build over the address and the draft. The store computes
+ *   the stats and rechecks the Dracorunes when the catalog lands.
  * - On store change: updates `?b=`/`?edit=` in the URL (replace history — no
  *   back-button spam).
  *
@@ -56,49 +58,26 @@ function sameBuildQuery(search: string, query: string): boolean {
 export function useBuildUrl() {
   const navigate        = useNavigate()
   const location        = useLocation()
-  const applySnapshot   = useBuildStore(s => s.applySnapshot)
-  const setLinkedBuildId = useBuildStore(s => s.setLinkedBuildId)
-  const setForkOf       = useBuildStore(s => s.setForkOf)
-  const equipment       = useBuildStore(s => s._equipment)
-  const pendingSnap     = useRef<ReturnType<typeof decodeBuild>>(null)
-  const pendingEditId   = useRef<string | null>(null)
-  const pendingForkOf   = useRef<string | null>(null)
-  const syncingRef      = useRef(false)  // prevents circular update
   // Read by the store subscriber, which must not resubscribe on every navigation.
   const routerRef       = useRef({ navigate, location })
   routerRef.current     = { navigate, location }
 
-  // 1. Parse URL once on mount
+  // 1. Load the address's build once on mount
   useEffect(() => {
     const params  = new URLSearchParams(location.search)
-    const encoded = params.get('b')
-    pendingEditId.current = params.get('edit')
-    pendingForkOf.current = params.get('fork')
-    if (!encoded) return
-    const snap = decodeBuild(encoded)
+    const snap = decodeBuild(params.get('b') ?? '')
     if (!snap) return
-    // Hold snapshot until equipment data is ready
-    pendingSnap.current = snap
-  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
-
-  // 2. Apply pending snapshot (and linked build id) when equipment loads
-  useEffect(() => {
-    const snap = pendingSnap.current
-    if (!snap || equipment.length === 0) return
-    syncingRef.current = true
+    const edit = params.get('edit')
+    const { applySnapshot, setLinkedBuildId, setForkOf } = useBuildStore.getState()
     openBuild(() => {
       applySnapshot(snap)
-      if (pendingEditId.current) setLinkedBuildId(pendingEditId.current)
-      else if (pendingForkOf.current) setForkOf(pendingForkOf.current)
+      if (edit) setLinkedBuildId(edit)
+      else setForkOf(params.get('fork'))
     })
     noteOpenedBuild()
-    pendingSnap.current = null
-    pendingEditId.current = null
-    pendingForkOf.current = null
-    syncingRef.current = false
-  }, [equipment, applySnapshot, setLinkedBuildId, setForkOf])
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 3. Write the URL after store mutations, coalesced
+  // 2. Write the URL after store mutations, coalesced
   useEffect(() => {
     let frame: number | null = null
     let routerTimer: ReturnType<typeof setTimeout> | undefined
@@ -124,7 +103,7 @@ export function useBuildUrl() {
     }
 
     const unsubscribe = useBuildStore.subscribe(state => {
-      if (syncingRef.current || !state.selectedClass) return
+      if (!state.selectedClass) return
       if (frame === null) frame = requestAnimationFrame(writeUrl)
     })
     // No flush on unmount: by then the address bar shows the next page.
