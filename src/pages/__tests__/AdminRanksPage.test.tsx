@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import '@/test/i18n.ts'
+import { useAuthStore } from '@/store/authStore.ts'
+import { AdminRanksPage } from '../AdminRanksPage.tsx'
+
+type Call = { table: string; method: string; args: unknown[] }
+type Result = { data?: unknown; error?: { message: string; code?: string } | null }
+const db = vi.hoisted(() => ({ calls: [] as Call[], answer: (_table: string, _methods: Call[]): Result => ({ data: [] }) }))
+vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
+vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
+vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
+vi.mock('@/lib/supabase.ts', async original => ({
+  ...await original<object>(),
+  getSupabase: async () => ({
+    from(table: string) {
+      const own: Call[] = []
+      const query: unknown = new Proxy({}, {
+        get(_target, method: string) {
+          if (method === 'then') return (resolve: (value: Result) => void) => resolve({ data: null, error: null, ...db.answer(table, own) })
+          return (...args: unknown[]) => { const call = { table, method, args }; own.push(call); db.calls.push(call); return query }
+        },
+      })
+      return query
+    },
+  }),
+}))
+
+const rank = { id: 'rank-1', slug: 'founder', name: 'Founder', description: '', icon: 'sparkles', color: '#C9A24B', is_public: true, is_active: true, sort_order: 1, created_at: '2026-01-01T00:00:00Z' }
+const assignment = { id: 'a-1', user_id: 'member', rank_id: 'rank-1', starts_at: '2026-01-01T00:00:00Z', expires_at: null as string | null, revoked_at: null as string | null, internal_note: '', created_at: '2026-01-01T00:00:00Z' }
+let tables: Record<string, unknown[]>
+const writes = (table: string, method: string) => db.calls.filter(call => call.table === table && call.method === method)
+
+beforeEach(() => {
+  db.calls = []
+  tables = { custom_rank_definitions: [rank], custom_rank_benefits: [], custom_rank_assignments: [assignment], profiles: [{ id: 'member', username: 'foo_bar', display_name: null, avatar_url: null }] }
+  db.answer = (table, methods) => methods.some(call => call.method === 'single') ? { data: rank } : { data: tables[table] }
+  useAuthStore.setState({ session: { user: { id: 'admin' } } as never, profile: { id: 'admin', role: 'admin' } as never, loading: false })
+})
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
+const show = async () => {
+  render(<MemoryRouter><AdminRanksPage /></MemoryRouter>)
+  await screen.findByRole('button', { name: 'admin_ranks_edit' })
+}
+
+describe('AdminRanksPage', () => {
+  it('finds an account by a full username with an underscore', async () => {
+    await show()
+    fireEvent.click(screen.getByRole('button', { name: 'admin_ranks_assign' }))
+    fireEvent.change(screen.getByPlaceholderText('admin_ranks_search_user_placeholder'), { target: { value: 'foo_bar' } })
+    expect(await screen.findByRole('button', { name: /@foo_bar/ })).toBeTruthy()
+    expect(writes('profiles', 'ilike')[0].args).toEqual(['username', '%foo\\_bar%'])
+    expect(writes('profiles', 'order')[0].args).toEqual(['username'])
+  })
+})

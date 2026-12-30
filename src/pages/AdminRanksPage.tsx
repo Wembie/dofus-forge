@@ -175,14 +175,14 @@ export function AdminRanksPage() {
     }
     setUserMatches([])
     let cancelled = false
-    const query = userQuery.trim().replace(/[%_\\]/g, '')
-    if (!query) return
+    const query = userQuery.trim().replace(/[%_\\]/g, '\\$&')
     const timer = window.setTimeout(async () => {
       const supabase = await getSupabase()
       const { data } = await supabase
         .from('profiles')
         .select('id, username, display_name, avatar_url, exclusive_avatar_slug')
         .ilike('username', `%${query}%`)
+        .order('username')
         .limit(8)
       if (!cancelled) setUserMatches(((data ?? []) as UserOption[]).map(resolveProfileAvatar))
     }, 180)
