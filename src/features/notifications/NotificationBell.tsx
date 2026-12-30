@@ -186,7 +186,7 @@ export function NotificationBell() {
                     <button type="button" onClick={() => openItem(n)} className={n.read ? undefined : 'is-unread'}>
                       <span className={`site-notif-icon is-${n.type}`}><Icon size={15} aria-hidden="true" /></span>
                       <span>
-                        <span>{t(`notif_${n.type}`, { user: n.actor?.username ?? t('notif_someone'), build: n.build?.name ?? '' })}</span>
+                        <span>{t(`notif_${n.type}`, { user: n.actor?.username ?? t('notif_someone'), build: n.build?.name ?? '', context: n.build ? undefined : 'unnamed' })}</span>
                         <time dateTime={n.created_at}>{timeAgo(n.created_at, i18n.language)}</time>
                       </span>
                       {!n.read && <span className="sr-only">{t('notif_unread_item')}</span>}
