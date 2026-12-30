@@ -19,7 +19,7 @@ import { buildSnapshotFromState } from '@/features/share/codec.ts'
 import { forgePassiveState, forgePassiveEffects, passiveStateFor, petBonusWire, withOverrides } from './forgePassives.ts'
 import { track } from '@/lib/analytics.ts'
 import { playForgeDone } from '@/lib/sound.ts'
-import { CANDIDATE_CHOICES, FORGE_CANDIDATES } from './forgeCompare.ts'
+import { CANDIDATE_CHOICES, FORGE_CANDIDATES, pieceKey } from './forgeCompare.ts'
 import { RECENT_RUNS, forgeResolvable, readRecentForges, recentEffort, restoreForge, snapshotForge, withForge, writeRecentForges, type RecentForge } from './recentForges.ts'
 
 // The Forge's search and order, shared by every presentation: phases, the
@@ -158,11 +158,17 @@ const PLATEAU_GAIN = 0.002
 // seconds without a significant gain until it shows as settled.
 const ETERNAL_HEAT_SCALE = 60
 
-// Rings and Dofus slots are interchangeable, so they compare as sets.
-export function fingerprint(r: BuildResult): string {
-  const rings = [r.equipped.ring1 ?? 0, r.equipped.ring2 ?? 0].sort((a, b) => a - b)
-  const dofus = (['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6'] as SlotId[]).map(s => r.equipped[s] ?? 0).sort((a, b) => a - b)
-  const rest = ALL_SLOTS.filter(s => !s.startsWith('ring') && !s.startsWith('dofus')).map(s => r.equipped[s] ?? 0)
+// Rings and Dofus slots are interchangeable, so they compare as sets. The
+// search gives every Dracorune conversion an item id of its own; in a result
+// mapped back to real items (a reopened forge) the conversion tells them apart.
+export function fingerprint(r: DracoBuildResult): string {
+  const part = (s: SlotId): string => {
+    const id = String(r.equipped[s] ?? 0)
+    return r.dracorunes?.[s] ? pieceKey(r, s) ?? id : id
+  }
+  const rings = [part('ring1'), part('ring2')].sort()
+  const dofus = (['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6'] as SlotId[]).map(part).sort()
+  const rest = ALL_SLOTS.filter(s => !s.startsWith('ring') && !s.startsWith('dofus')).map(part)
   return [...rest, ...rings, ...dofus].join(',')
 }
 

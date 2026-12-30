@@ -143,6 +143,18 @@ describe('The Forger keeps its recent forges', () => {
     expect(readRecentForges()[0].ap).toBe(2)
   })
 
+  it('keeps candidates that differ only by a Dracorune, and marks the one that was loaded', () => {
+    const converted = (to: 'air' | 'fire', score: number): DracoBuildResult => ({ ...candidate(MASTER.equipped, score, 12), dracorunes: { hat: { itemId: 1, rune: { kind: 'element', from: 'earth', to } } } })
+    openWith([converted('air', 50), converted('fire', 40), SECOND, THIRD])
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(pickedQualities()).toEqual(['50', '40', '40', '30'])
+    fireEvent.click(screen.getAllByRole('radio')[2])
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
+    expect(useBuildStore.getState().equipped).toMatchObject(SECOND.equipped)
+    flushRecentForges()
+    expect(readRecentForges()[0].ap).toBe(2)
+  })
+
   it('moves the choice with the arrow keys on the numbered plates, like a radio group', () => {
     openWith([MASTER, SECOND, THIRD])
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
