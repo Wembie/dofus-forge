@@ -45,7 +45,7 @@ export function ResetPasswordModal() {
   }
 
   return (
-    <Modal open={open} onClose={close} size="4xl" labelledBy={titleId} className="auth-dialog">
+    <Modal open={open || busy || done} onClose={close} size="4xl" labelledBy={titleId} className="auth-dialog">
       <AccessLayout onClose={close}>
         <h2 id={titleId}>{t(done ? 'auth_password_updated' : 'auth_reset_password_title')}</h2>
         {done ? (
