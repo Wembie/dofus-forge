@@ -77,8 +77,10 @@ export function parseEventReport(data: unknown): EventReport {
   const raw = isRecord(data) ? data : {}
   const list: EventReportList = raw.list === 'pending' ? 'pending' : 'claimed'
   const rows = (Array.isArray(raw.rows) ? raw.rows : []).filter(isRecord).filter(r => typeof r.username === 'string' && r.username)
+  const claimed = count(raw.claimed), pending = count(raw.pending)
   return {
-    eligible: count(raw.eligible), claimed: count(raw.claimed), pending: count(raw.pending),
+    // The server counts today's audience, which can leave out players who claimed before it was narrowed.
+    eligible: Math.max(count(raw.eligible), claimed + pending), claimed, pending,
     firstClaim: isoOrNull(raw.first_claim), lastClaim: isoOrNull(raw.last_claim),
     choices: (Array.isArray(raw.choices) ? raw.choices : []).filter(isRecord)
       .filter(c => typeof c.group === 'string' && typeof c.option === 'string')
