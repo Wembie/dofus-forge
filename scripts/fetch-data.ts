@@ -27,7 +27,7 @@
 
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'fs'
 import { join } from 'path'
-import { checkedVersion } from './lib/safety.ts'
+import { assertAtLeast, checkedVersion } from './lib/safety.ts'
 import {
   normalizeItem, normalizeSet, normalizeMount, slotFromType,
   type AppItem, type RawItem, type RawSet, type RawMount,
@@ -75,7 +75,7 @@ function buildSearchIndex(items: AppItem[]) {
     .sort((a, b) => a.id - b.id)
 }
 
-async function main() {
+export async function main() {
   console.log('Fetching game version...')
   const meta = await get<{ version: string }>(`/${GAME}/${VER}/meta/version`)
   const gameVersion = checkedVersion(meta.version)
@@ -85,7 +85,7 @@ async function main() {
     const existing = JSON.parse(readFileSync(versionFile, 'utf-8')) as { gameVersion: string }
     if (existing.gameVersion === gameVersion) {
       console.log(`Up to date (${gameVersion}). Pass --force to refresh.`)
-      process.exit(0)
+      return
     }
   }
 
@@ -106,11 +106,10 @@ async function main() {
   const legendaryIds = await fetchLegendaryIds()
   console.log(`  ${legendaryIds.size} legendary items found`)
 
+  // Every language is checked before the first file is written.
+  const catalogs: { lang: string; files: Record<string, unknown> }[] = []
   for (const lang of LANGS) {
     console.log(`  [${lang}] fetching...`)
-    const langDir = join(DATA_DIR, lang)
-    mkdirSync(langDir, { recursive: true })
-
     const [rawEquip, rawConsum, rawSets, rawMounts] = await Promise.all([
       get<{ items: RawItem[] }>(`/${GAME}/${VER}/${lang}/items/equipment/all`),
       get<{ items: RawItem[] }>(`/${GAME}/${VER}/${lang}/items/consumables/all`),
@@ -132,27 +131,26 @@ async function main() {
     const sets        = rawSets.sets.map(normalizeSet)
     const mounts      = rawMounts.mounts.map(normalizeMount)
 
-    if (BETA && (equipment.length < 3000 || equipment.filter(it => it.effects.length > 0).length < equipment.length * 0.9 || sets.filter(s => Object.keys(s.bonuses).length > 0).length < 400)) {
-      throw new Error(`Refusing incomplete ${GAME} catalog (${lang})`)
-    }
-
-    writeFileSync(join(langDir, 'equipment.json'),   stringify(equipment),   'utf-8')
-    writeFileSync(join(langDir, 'consumables.json'), stringify(consumables), 'utf-8')
-    writeFileSync(join(langDir, 'sets.json'),        stringify(sets),        'utf-8')
-    writeFileSync(join(langDir, 'mounts.json'),      stringify(mounts),      'utf-8')
+    assertAtLeast(`${GAME} items (${lang})`, equipment.length, 3000)
+    assertAtLeast(`${GAME} items with effects (${lang})`, equipment.filter(it => it.effects.length > 0).length, Math.ceil(equipment.length * 0.9))
+    assertAtLeast(`${GAME} sets with bonuses (${lang})`, sets.filter(s => Object.keys(s.bonuses).length > 0).length, 400)
 
     // search index: equipment only (has level + slot for filtering)
-    const index = buildSearchIndex(equipment)
-    writeFileSync(join(langDir, 'index.json'), stringify(index), 'utf-8')
+    catalogs.push({ lang, files: { equipment, consumables, sets, mounts, index: buildSearchIndex(equipment) } })
+    console.log(`  [${lang}] ok — equipment:${equipment.length} sets:${sets.length} mounts:${mounts.length}`)
+  }
 
-    console.log(`  [${lang}] done — equipment:${equipment.length} sets:${sets.length} mounts:${mounts.length}`)
+  for (const { lang, files } of catalogs) {
+    const langDir = join(DATA_DIR, lang)
+    mkdirSync(langDir, { recursive: true })
+    for (const [name, data] of Object.entries(files)) writeFileSync(join(langDir, `${name}.json`), stringify(data), 'utf-8')
   }
 
   writeFileSync(versionFile, stringify({ gameVersion, generatedAt: new Date().toISOString() }), 'utf-8')
   console.log(`Done. Version ${gameVersion} written.`)
 }
 
-main().catch(err => {
+if (process.argv[1]?.endsWith('fetch-data.ts')) main().catch(err => {
   console.error(err)
   process.exit(1)
 })

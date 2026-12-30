@@ -3,6 +3,9 @@ name: Database
 # Runs supabase/tests/database (pgTAP: cross-user isolation, RLS, server-owned
 # columns) against a throwaway local Supabase stack built from
 # supabase/schema.sql. Never touches the hosted project; needs no secrets.
+# Run by hand, it also rehearses the restore of a backup (docs/DATABASE.md,
+# "Backups"): dumps the local database like db-backup.yml does, loads the dump
+# into a second, empty one with scripts/restore-backup.ts and checks it.
 on:
   pull_request:
     branches: [main, dev]
@@ -86,6 +89,49 @@ jobs:
           mkdir -p supabase/tests/fixtures
           cp "$RUNNER_TEMP/migrations/20261203020000_backfill_build_game_origin.sql" supabase/tests/fixtures/build_game_origin_backfill.inc
           supabase test db
+
+      # Same options as db-backup.yml. The counters are written past the
+      # triggers: a restore that lets them run would set them back to 0.
+      - name: 'Restore drill: dump a database with players in it'
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          MAJOR=$(( $(psql "$DB_URL" -tAc 'show server_version_num') / 10000 ))
+          sudo apt-get install -y -qq "postgresql-client-$MAJOR" > /dev/null
+          echo "/usr/lib/postgresql/$MAJOR/bin" >> "$GITHUB_PATH"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+          insert into auth.users(id, email, raw_user_meta_data) values
+            ('00000000-0000-4000-8000-00000000d001', 'drill-a@test.invalid', '{"username":"drill_a"}'),
+            ('00000000-0000-4000-8000-00000000d002', 'drill-b@test.invalid', '{"username":"drill_b"}');
+          insert into public.builds(id, user_id, name, game_version, class_slug, visibility, snapshot) values
+            ('00000000-0000-4000-8000-00000000d003', '00000000-0000-4000-8000-00000000d001', 'Drill', '3.8.4.9', 'cra', 'public', '{"v":1}');
+          set session_replication_role = replica;
+          update public.builds set view_count = 7 where id = '00000000-0000-4000-8000-00000000d003';
+          SQL
+          "/usr/lib/postgresql/$MAJOR/bin/pg_dump" "$DB_URL" --format=custom --compress=9 \
+            --schema=public --schema=auth --schema=storage \
+            --no-owner --no-privileges --file="$RUNNER_TEMP/drill.dump"
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: 'Restore drill: load it into an empty project'
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          supabase stop --no-backup
+          supabase start -x studio,mailpit,imgproxy,edge-runtime,logflare,vector,postgres-meta,supavisor
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/schema.sql
+          node scripts/restore-backup.ts "$RUNNER_TEMP/drill.dump"
+          got=$(psql "$DB_URL" -tAc "select p.username || ' ' || b.view_count from public.builds b join public.profiles p on p.id = b.user_id join auth.users u on u.id = p.id")
+          if [ "$got" != 'drill_a 7' ]; then echo "::error::The restored build is not the one dumped: '$got'"; exit 1; fi
+          if node scripts/restore-backup.ts "$RUNNER_TEMP/drill.dump"; then echo "::error::It restored over a project that has accounts"; exit 1; fi
 
       - name: Stop local Supabase
         if: always()

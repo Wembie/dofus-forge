@@ -112,10 +112,6 @@ export type AppSet = {
   bonuses:   Record<number, AppEffect[]>
 }
 
-export async function loadVersion(): Promise<{ gameVersion: string; generatedAt: string }> {
-  return fetchJson('data/version.json')
-}
-
 export async function loadIndex(lang: string, bust: string): Promise<IndexItem[]> {
   return fetchJson<IndexItem[]>(`data/${lang}/index.json`, bust)
 }
@@ -179,8 +175,10 @@ export function prefetchLocalized(lang: string, bust: string) {
     const key = dataKey(`data/${lang}/${file}.json`, bust)
     if (cache.has(key) || prefetched.has(key)) continue
     const pending = fetchWithTimeout(`${BASE}${key}`)
-    pending.catch(() => {})
     prefetched.set(key, pending)
+    // A kept failure would be replayed by the next load, one file per retry.
+    const drop = () => { if (prefetched.get(key) === pending) prefetched.delete(key) }
+    pending.then(res => { if (!res.ok) drop() }, drop)
   }
 }
 

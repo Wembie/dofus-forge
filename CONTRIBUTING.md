@@ -108,6 +108,8 @@ node scripts/build-wasm.mjs   # the plain and the SIMD128 build, both into publi
 git diff --exit-code -- public/wasm
 ```
 
+Commit `public/wasm` together with `rust-optimizer/wasm-source.sha256`: the build writes there the hash of the Rust it compiled, and CI fails if the sources changed after it.
+
 ### What CI runs on your pull request
 
 | Workflow | Checks |

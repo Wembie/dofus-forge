@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { CHANGELOG } from '../../src/data/changelog.ts'
 import { DESCRIPTION_LIMIT, LINK_TEXT, buildDescription, buildPayload, releaseNotes, releaseNotesUrl } from '../discord-release-payload.ts'
 
@@ -6,6 +8,19 @@ const english = [
   { version: '1.0.1', date: '2026-12-27', notes: ['First note.', 'Second note.'] },
   { version: '1.0.0', date: '2026-12-20', title: 'Big one', notes: ['Only note.'] },
 ]
+
+describe('release workflow', () => {
+  it('waits for the deploy of this commit right before every Discord post', () => {
+    const workflow = readFileSync(join(__dirname, '..', '..', '.github', 'workflows', 'release.yml'), 'utf8')
+    const steps = workflow.split(/\n {6}- /).slice(1)
+    const post = steps.findIndex(s => s.startsWith('name: Post release notes to Discord'))
+    const wait = steps[post - 1]
+    expect(wait).toContain('Workers Builds: dofus-forge')
+    expect(wait).toContain('${GITHUB_SHA}')
+    const condition = (step: string) => /^\s+if: (.*)$/m.exec(step)![1]
+    expect(condition(wait)).toBe(condition(steps[post]))
+  })
+})
 
 describe('discord release payload', () => {
   it('posts the English notes and links the English site at the version, never GitHub', () => {

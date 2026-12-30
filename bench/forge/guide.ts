@@ -3,7 +3,7 @@
 // 200, run through the same native engine and Standard run as the bench, on
 // the site's current game data. Writes public/data/class-gear.json.
 //
-//   pnpm forge:guides             skips when the game version and the orders are unchanged
+//   pnpm forge:guides             skips when the game version, the items, the sets and the orders are unchanged
 //   pnpm forge:guides --force     forges again
 //   pnpm forge:guides --only fire-110,pvp-air-200
 //
@@ -127,11 +127,17 @@ function readPrevious<T>(path: string): T | null {
   }
 }
 
+/** Names what the builds were forged from. The items and sets count too: the
+ * provider corrects them without a new game version. */
+export function gearKey({ pin, equipment, sets }: Pick<Catalog, 'pin' | 'equipment' | 'sets'>, orders: Scenario[]): string {
+  return createHash('sha256').update(JSON.stringify({ SCHEMA, GENERATIONS, game: pin.gameVersion, orders, equipment, sets })).digest('hex').slice(0, 16)
+}
+
 async function main() {
   const { values } = parseArgs({ options: { force: { type: 'boolean' }, only: { type: 'string' }, jobs: { type: 'string' } } })
   const catalog = currentCatalog()
   const orders = guideOrders()
-  const key = createHash('sha256').update(JSON.stringify({ SCHEMA, GENERATIONS, game: catalog.pin.gameVersion, orders })).digest('hex').slice(0, 16)
+  const key = gearKey(catalog, orders)
   const previous = readPrevious<GearData>(OUT)
   const only = values.only?.split(',').map(s => s.trim()).filter(Boolean)
   if (!values.force && !only && previous?.key === key) {
@@ -171,4 +177,4 @@ async function main() {
   console.log(`[gear] wrote ${data.builds.length} builds to public/data/class-gear.json`)
 }
 
-await main()
+if (process.argv[1]?.endsWith('guide.ts')) await main()
