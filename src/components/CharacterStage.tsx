@@ -44,6 +44,8 @@ const RIDER_ANIM = 'AnimStatique'
 
 /** World box the canvas frames: body, hair and swinging arms, feet on the floor line. */
 const FRAME_BOX: Box = [-64, -14, 128, 222]
+/** Frames to wait for the browser to give lost graphics back before showing the portrait. */
+const LOST_FRAMES = 180
 /** Breathing room around a measured scene, for the frames after the first. */
 const FIT_MARGIN = 0.14
 
@@ -119,6 +121,8 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
   const companionRef = useRef<Companion | null>(null)
   const wornRef = useRef<Worn[]>([])
   const versionRef = useRef(0)
+  /** The pose on screen, to return to when the next one cannot load. */
+  const poseRef = useRef<{ motion: Motion; facing: number } | null>(null)
   const onErrorRef = useRef(onError)
   onErrorRef.current = onError
   const fail = (err: unknown) => {
@@ -140,6 +144,7 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
     }
     let raf = 0
     let drawn = ''
+    let lostFrames = 0
     // Off screen (a hidden mobile tab, scrolled away) the stage draws nothing;
     // back in view it repaints, since the canvas may have been cleared.
     let onScreen = true
@@ -154,9 +159,13 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
     let fitted: { version: number; box: Box } | null = null
     const start = performance.now()
     const tick = (now: number) => {
+      if (renderer.lost) {
+        drawn = ''
+        if (++lostFrames === LOST_FRAMES) fail(new Error('WebGL context lost'))
+      } else lostFrames = 0
       const look = lookRef.current
       const player = playerRef.current
-      if (look && player && onScreen && !coveredByDialog(canvas)) {
+      if (look && player && onScreen && !renderer.lost && !coveredByDialog(canvas)) {
         // rAF timestamps can predate `start`; clamp so the index never goes negative.
         // Reduced motion: hold the idle pose on its first frame.
       const elapsed = still.matches ? 0 : Math.max(0, now - start)
@@ -165,7 +174,7 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
         const lead = extra?.kind === 'mount' ? extra.figure : player
         const leadFrame = frameIndex(lead, elapsed)
         const extraFrame = extra ? frameIndex(extra.kind === 'mount' ? extra.rider : extra.figure, elapsed) : -1
-        const key = `${versionRef.current}:${leadFrame}:${extraFrame}`
+        const key = `${versionRef.current}:${leadFrame}:${extraFrame}:${window.devicePixelRatio}`
         if (key !== drawn) {
           drawn = key
           const figureEntity = (f: Figure, frame: number, rest: Partial<Entity>): Entity => ({
@@ -202,6 +211,9 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
     }
   }, [])
 
+  // The canvas only takes its new size when drawn, and a held pose is not redrawn.
+  useEffect(() => { versionRef.current++ }, [width, height])
+
   useEffect(() => {
     let cancelled = false
     setReady(false)
@@ -228,8 +240,16 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
       const figure = await loadFigure(bone, `${anim}_${FACINGS[facing].file}`)
       if (cancelled) return
       playerRef.current = figure
+      poseRef.current = { motion, facing }
       versionRef.current++
-    })().catch(err => { if (!cancelled) fail(err) })
+    })().catch(err => {
+      if (cancelled) return
+      const pose = poseRef.current
+      if (!pose) return fail(err)
+      console.warn('pose unavailable', err)
+      setMotion(pose.motion)
+      setFacing(pose.facing)
+    })
     return () => { cancelled = true }
   }, [motion, facing])
 

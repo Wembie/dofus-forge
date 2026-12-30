@@ -111,9 +111,12 @@ function rgb(c: number): Rgb {
 
 export class CharacterRenderer {
   private gl: WebGLRenderingContext
-  private program: WebGLProgram
-  private buffer: WebGLBuffer
-  private indexBuffer: WebGLBuffer
+  private program!: WebGLProgram
+  private buffer!: WebGLBuffer
+  private indexBuffer!: WebGLBuffer
+  /** The browser took the graphics away (a phone tab in the background, a driver
+   * reset): nothing draws until it gives them back. */
+  lost = false
   private textures = new Map<Skin, WebGLTexture>()
   private verts = new Float32Array(STRIDE * 4096)
   private idx = new Uint16Array(8192)
@@ -132,6 +135,25 @@ export class CharacterRenderer {
     const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true })
     if (!gl) throw new Error('WebGL unavailable')
     this.gl = gl
+    this.setup()
+    canvas.addEventListener('webglcontextlost', this.onLost)
+    canvas.addEventListener('webglcontextrestored', this.onRestored)
+  }
+
+  private onLost = (e: Event) => {
+    // Without this the browser never restores the context.
+    e.preventDefault()
+    this.lost = true
+  }
+
+  private onRestored = () => {
+    this.textures.clear()
+    this.setup()
+    this.lost = false
+  }
+
+  private setup() {
+    const gl = this.gl
     const program = gl.createProgram()!
     gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX))
     gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT))
@@ -429,6 +451,8 @@ export class CharacterRenderer {
 
   dispose() {
     const gl = this.gl
+    this.canvas.removeEventListener('webglcontextlost', this.onLost)
+    this.canvas.removeEventListener('webglcontextrestored', this.onRestored)
     for (const t of this.textures.values()) gl.deleteTexture(t)
     this.textures.clear()
     gl.deleteBuffer(this.buffer)
