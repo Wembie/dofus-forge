@@ -2,8 +2,8 @@ import { useEffect, useRef, type RefObject } from 'react'
 
 const FOCUSABLE = [
   'a[href]', 'button:not([disabled])', 'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])', 'textarea:not([disabled])', '[tabindex]:not([tabindex="-1"])',
-].join(',')
+  'select:not([disabled])', 'textarea:not([disabled])', '[tabindex]',
+].map(selector => `${selector}:not([tabindex="-1"])`).join(',')
 
 function focusableIn(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE))
@@ -28,13 +28,21 @@ export function useFocusTrap(
   const escapeRef = useRef(onEscape)
   useEffect(() => { escapeRef.current = onEscape })
 
+  // Read while rendering: by the time effects run, an autoFocus field inside
+  // the dialog has already taken the focus.
+  const before = useRef<Element | null>(null)
+  const wasActive = useRef(false)
+  if (active && !wasActive.current && typeof document !== 'undefined') before.current = document.activeElement
+  wasActive.current = active
+
   useEffect(() => {
     if (!active) return
     const token = {}
     stack.push(token)
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-
     const root = ref.current
+    const focused = root?.contains(document.activeElement) ? before.current : document.activeElement
+    const opener = focused instanceof HTMLElement ? focused : null
+
     if (root && !root.contains(document.activeElement)) {
       const target = focusableIn(root)[0] ?? root
       target.focus({ preventScroll: true })

@@ -30,7 +30,33 @@ async function flush() {
   await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
 }
 
+function AutoFocusHarness({ unmount }: { unmount: boolean }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>open</button>
+      {(open || !unmount) && (
+        <Modal open={open} onClose={() => setOpen(false)} title="Search">
+          <button>first</button>
+          <input autoFocus aria-label="search" />
+        </Modal>
+      )}
+    </>
+  )
+}
+
 describe('Modal accessibility', () => {
+  it.each([true, false])('returns focus to the opener when a field took it with autoFocus (unmounted by the page: %s)', async unmount => {
+    render(<AutoFocusHarness unmount={unmount} />)
+    const opener = screen.getByText('open')
+    opener.focus()
+    fireEvent.click(opener)
+    await flush()
+    expect(document.activeElement).toBe(screen.getByLabelText('search'))
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(document.activeElement).toBe(opener)
+  })
+
   it('is a named modal dialog that takes focus, traps Tab, closes on Escape and restores focus', async () => {
     render(<Harness />)
     const opener = screen.getByText('open')
