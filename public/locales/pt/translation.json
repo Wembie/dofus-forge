@@ -3538,6 +3538,7 @@
   "quickfix_auth_err_provider_disabled": "Esse método de login não está disponível agora. Use outro.",
   "quickfix_auth_err_not_signed_in": "Sua sessão foi encerrada. Entre de novo para continuar.",
   "quickfix_auth_err_generic": "Algo deu errado com sua conta. Tente de novo em instantes.",
+  "auth_captcha_load_failed": "A verificação de segurança não carregou. Confira sua conexão ou seu bloqueador de anúncios e tente de novo.",
   "growth_publish_save_mode_label": "O que você quer salvar?",
   "growth_publish_save_update": "Atualizar esta build",
   "growth_publish_save_update_hint": "Substitui a build publicada. O link, as curtidas e os comentários continuam.",

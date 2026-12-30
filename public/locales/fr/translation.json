@@ -3538,6 +3538,7 @@
   "quickfix_auth_err_provider_disabled": "Ce mode de connexion n’est pas disponible pour le moment. Utilisez-en un autre.",
   "quickfix_auth_err_not_signed_in": "Vous êtes déconnecté. Reconnectez-vous pour continuer.",
   "quickfix_auth_err_generic": "Un problème est survenu avec votre compte. Réessayez dans un instant.",
+  "auth_captcha_load_failed": "La vérification de sécurité ne s’est pas chargée. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez.",
   "growth_publish_save_mode_label": "Que voulez-vous enregistrer ?",
   "growth_publish_save_update": "Mettre à jour ce build",
   "growth_publish_save_update_hint": "Remplace le build publié. Le lien, les j'aime et les commentaires sont conservés.",

@@ -3538,6 +3538,7 @@
   "quickfix_auth_err_provider_disabled": "That sign-in method isn't available right now. Use another one.",
   "quickfix_auth_err_not_signed_in": "You're signed out. Sign in again to continue.",
   "quickfix_auth_err_generic": "Something went wrong with your account. Try again in a moment.",
+  "auth_captcha_load_failed": "The security check didn't load. Check your connection or ad blocker and try again.",
   "growth_publish_save_mode_label": "What do you want to save?",
   "growth_publish_save_update": "Update this build",
   "growth_publish_save_update_hint": "Replaces the published build. Its link, likes and comments stay.",
