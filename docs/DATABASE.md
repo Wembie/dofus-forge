@@ -2965,17 +2965,47 @@ los runners de GitHub no. `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` son l
 que ya usa la sincronización de iconos. Sin `SUPABASE_DB_URL` el workflow no falla:
 avisa y no hace nada.
 
-Restaurar (con un `pg_restore` de la misma versión mayor que la base o más nueva):
+### Restaurar todo en un proyecto nuevo
+
+Siempre en un proyecto de Supabase **nuevo y sin cuentas**, nunca encima del actual. Hace
+falta `psql` y `pg_restore` de la misma versión mayor que la base o más nueva, y Node 24.
 
 ```sh
 npx wrangler r2 object get dofus-forge-backups/db/<archivo>.dump --file backup.dump --remote
 pg_restore --list backup.dump | head            # revisar qué trae
-# Solo los datos de la app, encima de una base con el schema ya creado:
-pg_restore --data-only --schema=public --disable-triggers --no-owner -d "$DB_URL" backup.dump
+export DB_URL='postgresql://...'                # Session pooler del proyecto NUEVO
+# schema.sql del commit que estaba en producción el día del backup:
+psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/schema.sql
+node scripts/restore-backup.ts backup.dump
 ```
 
-Para recuperar una sola tabla: `pg_restore --data-only --table=<tabla> ...`. Restaurar `auth`
-en otro proyecto de Supabase requiere que su schema `auth` esté vacío (proyecto nuevo).
+El script carga primero las cuentas (`auth.users` y `auth.identities`) y después todo
+`public`, en una sola transacción: si algo falla, o si una tabla no termina con las mismas
+filas que el dump, no queda nada a medias. Antes vacía las tablas de `public`, porque
+`schema.sql` ya deja filas en los catálogos (clases, etiquetas, cosméticos), y pone
+`session_replication_role = replica`, porque el dump no viene ordenado por claves foráneas y
+los triggers crearían perfiles vacíos y pondrían en cero los contadores. Se niega a correr si
+el proyecto ya tiene cuentas. `pg_restore --disable-triggers` no sirve acá: pide un superusuario
+y el rol `postgres` de Supabase no lo es.
+
+Lo que no vuelve con esto:
+
+- Las sesiones abiertas: cada jugador inicia sesión otra vez.
+- Las fotos subidas al bucket `avatars`: el dump solo trae sus metadatos, no los archivos, y
+  `profiles.avatar_url` sigue apuntando al proyecto viejo.
+- La configuración del proyecto (proveedores de login, plantillas de correo, claves): se
+  carga a mano, y el sitio necesita la URL y la clave anónima nuevas.
+
+Ensayo: Actions → Database → Run workflow hace un dump de una base local de prueba con las
+mismas opciones que el backup, lo restaura con este script en otra vacía y comprueba el
+resultado. No toca producción ni usa secrets. **Falta correrlo por primera vez** (2026-12-30):
+hasta que pase, tomá este procedimiento como no probado.
+
+### Recuperar una sola tabla
+
+Con `pg_restore --data-only --schema=public --table=<tabla> --file=tabla.sql backup.dump` se
+saca el SQL de esa tabla para revisarlo. Cargarlo encima de una tabla que ya tiene filas choca
+con las claves existentes: cargalo en una tabla aparte y copiá de ahí lo que falte.
 
 
 ### Migración de versión de creación · 2026-12-03
