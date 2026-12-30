@@ -202,3 +202,24 @@ export function normalizeDracoResult(result: BuildResult, variants: Map<number, 
   }
   return { ...result, equipped, runes, dracorunes }
 }
+
+/** The other way round: what real builds wear, with every converted piece as
+ * this catalog's copy of it, so the search can start from them. */
+export function wearVariants(results: readonly DracoBuildResult[], variants: ReadonlyMap<number, Variant>): BuildResult['equipped'][] {
+  const converted = new Set(results.flatMap(r => Object.values(r.dracorunes ?? {}).map(d => d.itemId)))
+  const key = (itemId: number, rune: Dracorune, fixed?: ForgeRune) => `${itemId}|${JSON.stringify(rune)}|${fixed ? keyOf(fixed) : ''}`
+  const ids = new Map<string, number>()
+  if (converted.size) for (const [id, v] of variants) {
+    const k = converted.has(v.itemId) ? key(v.itemId, v.rune, v.fixedRune) : null
+    if (k && !ids.has(k)) ids.set(k, id)
+  }
+  return results.map(r => {
+    const equipped = { ...r.equipped }
+    for (const [slot, d] of Object.entries(r.dracorunes ?? {}) as [SlotId, DracoruneMap[string]][]) {
+      const worn = r.runes[slot]
+      const id = (worn && !worn.exotic ? ids.get(key(d.itemId, d.rune, worn)) : undefined) ?? ids.get(key(d.itemId, d.rune))
+      if (id != null) equipped[slot] = id
+    }
+    return equipped
+  })
+}

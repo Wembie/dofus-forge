@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { BuildResult, ForgeRequirement } from '../types.ts'
-import { DEFAULT_CANDIDATES, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
+import { DEFAULT_CANDIDATES, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, seedWithPins, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
 
 const req = (stat: string, over: Partial<ForgeRequirement> = {}) =>
   ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false, ...over }) as ForgeRequirement
@@ -35,6 +35,15 @@ describe('useForge helpers', () => {
     const merged = mergeResults([{ generation: 1, evaluations: 1, bestScore: 10, results: [a] }, { generation: 1, evaluations: 1, bestScore: 12, results: [b] }])
     expect(merged).toHaveLength(1)
     expect(merged[0].result.score).toBe(12)
+  })
+
+  it('moves a pinned ring or Dofus of a seed to the slot the engine gives it', () => {
+    const worn = { hat: 9, ring1: 1, ring2: 2, dofus1: 3, dofus2: 4 }
+    expect(seedWithPins(worn, [{ id: 2, slot: 'ring1' }, { id: 3, slot: 'dofus6' }, { id: 4, slot: 'dofus5' }])).toEqual({ hat: 9, ring1: 2, ring2: 1, dofus6: 3, dofus5: 4 })
+    // Already there, or not worn: the build stays as it is.
+    expect(seedWithPins(worn, [{ id: 1, slot: 'ring1' }, { id: 7, slot: 'dofus6' }])).toEqual(worn)
+    // A Dracorune copy (id 100) counts as the item it is a copy of.
+    expect(seedWithPins({ ring1: 1, ring2: 100 }, [{ id: 2, slot: 'ring1' }], id => (id === 100 ? 2 : id))).toEqual({ ring1: 100, ring2: 1 })
   })
 
   it('offers at most twenty distinct builds as candidates, skipping a repeated one', () => {

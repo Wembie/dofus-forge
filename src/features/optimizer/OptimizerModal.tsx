@@ -57,6 +57,8 @@ import {
   CUSTOM_CAPS,
   CUSTOM_STALLS,
   DOFUS_KINDS,
+  MAX_GOAL,
+  MAX_LEY,
   PRO_CAP_MAX,
   PRO_LINES,
   activatedReq,
@@ -91,6 +93,7 @@ import {
   requirementChecks,
   surplusRows,
   topCandidates,
+  buildFaults,
   TURBO_MB,
   turboAvailable,
   useForge,
@@ -101,7 +104,7 @@ import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
 import { legendaryBonusOf } from "@/engine/petLegendary.ts";
-import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
+import { CROQUETTE_ICON, STAT_META, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
 import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
 import { forgeSlotRunes } from "@/engine/runes.ts";
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
@@ -133,14 +136,17 @@ import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
 import "./forge.css";
 
-const group = (n: number, lang: string) => Math.round(n).toLocaleString(lang);
+// The engine ranks a build that cannot be worn, or goes over a strict cap,
+// below any quality (TIER_CONDITION in forge.rs): that is no number to show.
+const NO_QUALITY = -9e8;
+const group = (n: number, lang: string) => (n <= NO_QUALITY ? "—" : Math.round(n).toLocaleString(lang));
 
 /** Number typed freely and committed on blur or Enter, like the production order fields. */
 function NumberInput({
   value,
   label,
   placeholder,
-  max = 100000,
+  max = MAX_GOAL,
   onCommit,
 }: {
   value: number | null;
@@ -162,6 +168,9 @@ function NumberInput({
       onChange={(e) => setRaw(e.target.value.replace(/\D/g, ""))}
       onBlur={() => {
         const n = parseInt(raw, 10);
+        // A value the order turned down (a cap of 0) or clamped to the one it
+        // had changes nothing: show what is stored, not what was typed.
+        setRaw(shown);
         onCommit(Number.isNaN(n) ? null : Math.min(max, n));
       }}
       onKeyDown={(e) => {
@@ -200,6 +209,7 @@ function GoalRow({
       </li>
     );
   const preset = matchingPreset(meta.key, req.weight);
+  const contradiction = req.strictCap && req.cap != null && req.cap < req.minimum;
   return (
     <li className={"fg-goal" + (minimumsOnly ? " is-min-only" : "")}>
       <img src={statIconUrl(meta.icon)} alt="" />
@@ -208,6 +218,11 @@ function GoalRow({
         {!minimumsOnly && req.minimum > 0 && req.weight === 0 && (
           <AlertTriangle size={13} aria-label={t("optimizer_unpursued_hint")}>
             <title>{t("optimizer_unpursued_hint")}</title>
+          </AlertTriangle>
+        )}
+        {contradiction && (
+          <AlertTriangle size={13} aria-label={t("optimizer_cap_below_min_hint")}>
+            <title>{t("optimizer_cap_below_min_hint")}</title>
           </AlertTriangle>
         )}
         {(meta.key === "power" || meta.key === "damage") && (
@@ -250,7 +265,7 @@ function GoalRow({
           value={req.weight}
           label={t("fg_ley_of", { name })}
           placeholder="0"
-          max={10000}
+          max={MAX_LEY}
           onCommit={(v) => onChange({ ...req, weight: v ?? 0 })}
         />
       </label>
@@ -415,17 +430,20 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
   const [openNotes, setOpenNotes] = useState<Set<number>>(new Set());
   if (!forge.spellsLoaded) return <p className="fg-lead">{t("fg_damage_loading")}</p>;
   const chosen = new Set(damage.spells);
-  const set = (ids: number[]) => forge.setDamage({ spells: ids });
-  const toggle = (id: number) => set(chosen.has(id) ? damage.spells.filter((x) => x !== id) : [...damage.spells, id]);
+  const set = forge.pickSpells;
+  const own = forge.damageChosen.map((s) => s.spell.id);
+  const toggle = (id: number) => set(chosen.has(id) ? own.filter((x) => x !== id) : [...own, id]);
   const elements = DAMAGE_ELEMENTS.filter((e) => forge.damageCatalog.some((s) => s.elements.includes(e)));
   const picked = forge.damageChosen.length;
-  const pickElement = (e: ElemKey) => {
-    set(suggestedSpells(forge.damageCatalog, [e]));
-    setFilterElement((prev) => (prev === e ? null : e));
-    setShowRest(false);
-  };
   const clearFilter = () => {
     setFilterElement(null);
+    setShowRest(false);
+  };
+  // Pressing the element on show again only shows every spell: the picks stay.
+  const pickElement = (e: ElemKey) => {
+    if (filterElement === e) return clearFilter();
+    set(suggestedSpells(forge.damageCatalog, [e]));
+    setFilterElement(e);
     setShowRest(false);
   };
   const shown = filterElement ? rows.filter(({ s }) => s.elements.includes(filterElement)) : rows;
@@ -2202,10 +2220,11 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
         <p className="fg-hero-reopened" role="status">
           <History size={14} aria-hidden="true" />
           {t("fg_recent_reopened", { date: reopened })}
+          {forge.reopenedLevel != null && ` ${t("fg_recent_sets_level", { level: forge.reopenedLevel })}`}
         </p>
       )}
       <div className="fg-hero-actions" role="group" aria-label={t("fg_hero_actions")}>
-        <button type="button" title={t("optimizer_reforge_hint")} onClick={() => forge.lightForge(forge.results.map((r) => r.equipped))}>
+        <button type="button" title={t("optimizer_reforge_hint")} onClick={() => forge.lightForge(forge.results)}>
           <Flame size={15} aria-hidden="true" /> {t("optimizer_reforge")}
         </button>
         <button type="button" onClick={() => forge.lightForge()}>
@@ -2216,6 +2235,31 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
         </button>
       </div>
     </section>
+  );
+}
+
+/** Why the best piece falls short: a piece that cannot be worn, a strict cap it passes, or minimums it misses. */
+function UnmetAdvice({ forge, best }: { forge: ForgeState; best: BuildResult }) {
+  const { t } = useTranslation();
+  const pieces = Object.values(forge.realResult(best).equipped).flatMap((id) => forge.itemsById.get(id) ?? []);
+  const { conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level);
+  const [broken] = conditions,
+    [over] = caps;
+  const conditionName = (stat: string) => {
+    const key = stat === "Set bonus" ? "set_bonuses_title" : stat.startsWith("Be level") ? "level" : STAT_META[stat]?.tKey;
+    return key ? t(key) : stat;
+  };
+  return (
+    <p className="fg-note" role="status">
+      {broken
+        ? t("optimizer_condition_advice", {
+            item: broken.item.name,
+            condition: `${conditionName(broken.condition.stat)} ${broken.condition.operator} ${broken.condition.value}`,
+          })
+        : over
+          ? t("optimizer_strict_cap_advice", { stat: t(over.meta.tKey), value: over.value, cap: over.cap })
+          : t("optimizer_unmet_advice", { met: best.requirementsMet, total: best.requirementsTotal })}
+    </p>
   );
 }
 
@@ -2260,15 +2304,16 @@ function Forged({ forge }: { forge: ForgeState }) {
   return (
     <div className="fg-forged">
       <ForgedSummary forge={forge} />
+      {forge.error && (
+        <p className="fg-error" role="alert">
+          <AlertTriangle size={16} /> {forge.error}
+        </p>
+      )}
       {!masterpiece || !chosen ? (
         <p className="fg-empty">{t("optimizer_nothing_forged")}</p>
       ) : (
         <>
-          {!masterpiece.meetsRequired && (
-            <p className="fg-note" role="status">
-              {t("optimizer_unmet_advice", { met: masterpiece.requirementsMet, total: masterpiece.requirementsTotal })}
-            </p>
-          )}
+          {!masterpiece.meetsRequired && <UnmetAdvice forge={forge} best={masterpiece} />}
           <div className="fg-pick">
             {many && (
               <CandidatePager
@@ -2560,8 +2605,8 @@ function ShareOrderPanel({ forge }: { forge: ForgeState }) {
   const [withGear, setWithGear] = useState(false);
   const gear = withGear && forge.selectedClass != null;
   const code = useMemo(
-    () => encodeOrder(forge.config, { required: forge.required, banned: forge.banned }, gear ? buildSnapshotFromState(useBuildStore.getState()) : null),
-    [forge.config, forge.required, forge.banned, gear],
+    () => encodeOrder(forge.ownOrder, { required: forge.required, banned: forge.banned }, gear ? buildSnapshotFromState(useBuildStore.getState()) : null),
+    [forge.ownOrder, forge.required, forge.banned, gear],
   );
   const link = useMemo(() => {
     const url = new URL(`${import.meta.env.BASE_URL}${langPathPrefix(i18n.language)}`, window.location.origin);

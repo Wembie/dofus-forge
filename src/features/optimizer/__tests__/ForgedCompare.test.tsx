@@ -143,6 +143,67 @@ describe('The Forger keeps its recent forges', () => {
     expect(readRecentForges()[0].ap).toBe(2)
   })
 
+  it('loads the level and the kept pieces the forge was made with', () => {
+    const kept = { hat: { runes: { Vitality: 40 }, name: 'Smith' }, belt: { runes: { AP: 1 } } }
+    vi.stubGlobal('Worker', FakeWorker)
+    useDataStore.setState({ equipment: ITEMS, sets: [] })
+    // Since that forge the hat changed and the belt got other runes.
+    useBuildStore.setState({ selectedClass: 'iop', level: 120, equipped: { hat: 2, belt: 6 }, runes: { hat: { AP: 1 }, belt: { MP: 1 } }, forjamagoNames: { hat: 'Other' } })
+    writeRecentForges([snapshotForge({ results: [MASTER], config: { ...order(), lockedSlots: new Set<SlotId>(['hat', 'belt']) }, selectedClass: 'iop', level: 200, counted: [], kept })])
+    flushRecentForges()
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(screen.getByRole('status').textContent).toContain('fg_recent_sets_level')
+    fireEvent.mouseEnter(document.querySelector('.fg-result .fg-piece')!)
+    expect([...document.body.querySelectorAll('.item-card .is-runes li')].map(li => li.textContent)).toEqual(['+40stat_vitality'])
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
+    const build = useBuildStore.getState()
+    expect(build.level).toBe(200)
+    expect(build.equipped).toMatchObject(MASTER.equipped)
+    expect(build.runes.hat).toEqual({ Vitality: 40 })
+    expect(build.forjamagoNames.hat).toBe('Smith')
+    // Still the same belt: the planner's magesmithy stays.
+    expect(build.runes.belt).toEqual({ MP: 1 })
+  })
+
+  it('names the piece that cannot be worn, or the strict cap gone over, instead of blaming a minimum', () => {
+    i18n.addResources('es', 'translation', {
+      optimizer_condition_advice: '{{item}} asks for {{condition}}', optimizer_strict_cap_advice: '{{stat}} {{value}} over {{cap}}', set_bonuses_title: 'Set Bonuses', stat_ap: 'AP',
+    })
+    const illegal = { ...MASTER, score: -1000001000, meetsRequired: false }
+    const trophy = { ...item(7, 'dofus'), name: 'Minor Obstructor', conditions: [{ stat: 'AP', operator: '<', value: 13 }, { stat: 'Set bonus', operator: '<', value: 2 }] }
+    const paired = ITEMS.map(i => (i.ankama_id === 1 || i.ankama_id === 3 ? { ...i, set_id: 5 } : i))
+    const note = (results: DracoBuildResult[], equipment: AppItem[]) => {
+      openWith(results)
+      act(() => useDataStore.setState({ equipment }))
+      fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+      const text = document.querySelector('.fg-note')?.textContent
+      const quality = document.querySelector('.fg-result .fg-quality-toggle b')?.textContent
+      cleanup()
+      return [text, quality]
+    }
+    expect(note([{ ...illegal, conditionsOk: false, equipped: { ...MASTER.equipped, dofus1: 7 } }], [...paired, trophy])).toEqual(['Minor Obstructor asks for Set Bonuses < 2', '—'])
+    const strict = order()
+    vi.stubGlobal('Worker', FakeWorker)
+    writeRecentForges([snapshotForge({ results: [{ ...illegal, stats: { ...MASTER.stats, ap: 13 } }], config: { ...strict, stats: strict.stats.map(r => (r.stat === 'ap' ? { ...r, strictCap: true } : r)) }, selectedClass: 'iop', level: 200, counted: [] })])
+    useDataStore.setState({ equipment: ITEMS, sets: [] })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(document.querySelector('.fg-note')?.textContent).toBe('AP 13 over 12')
+  })
+
+  it('keeps candidates that differ only by a Dracorune, and marks the one that was loaded', () => {
+    const converted = (to: 'air' | 'fire', score: number): DracoBuildResult => ({ ...candidate(MASTER.equipped, score, 12), dracorunes: { hat: { itemId: 1, rune: { kind: 'element', from: 'earth', to } } } })
+    openWith([converted('air', 50), converted('fire', 40), SECOND, THIRD])
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
+    expect(pickedQualities()).toEqual(['50', '40', '40', '30'])
+    fireEvent.click(screen.getAllByRole('radio')[2])
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
+    expect(useBuildStore.getState().equipped).toMatchObject(SECOND.equipped)
+    flushRecentForges()
+    expect(readRecentForges()[0].ap).toBe(2)
+  })
+
   it('moves the choice with the arrow keys on the numbered plates, like a radio group', () => {
     openWith([MASTER, SECOND, THIRD])
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))

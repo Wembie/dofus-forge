@@ -14,7 +14,8 @@ import { ITEM_PASSIVES } from '@/engine/passives.ts'
 import { META_MAP, useForge } from '../useForge.ts'
 import type { BuildResult, OptimizerBuildBase } from '../types.ts'
 import { prepareDracoCatalog } from '../dracoCatalog.ts'
-import { flushRecentForges } from '../recentForges.ts'
+import { flushRecentForges, readRecentForges, snapshotForge, writeRecentForges } from '../recentForges.ts'
+import { finishForgeRun, startForgeRun } from '@/features/builds/api.ts'
 import type { DracoruneMap } from '@/engine/dracorunes.ts'
 import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
 
@@ -508,6 +509,13 @@ describe('OptimizerModal result pieces', () => {
     expect(lines).toEqual(['+30stat_vitality'])
   })
 
+  it('stores what the kept pieces carried with the forge', () => {
+    const workers = forgeResult(true)
+    const result = { equipped: { hat: HAT.ankama_id }, stats: {}, score: 10, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 }
+    act(() => { workers.forEach(w => w.onmessage?.({ data: { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 10, results: [result] } } } as MessageEvent)) })
+    expect(readRecentForges()[0].ks).toMatchObject({ hat: { runes: { Vitality: 30 } } })
+  })
+
   it('relights the running search when a piece on the anvil is pinned', async () => {
     const workers = forgeResult(false)
     const first = workers.length
@@ -538,6 +546,24 @@ describe('OptimizerModal result pieces', () => {
     await act(() => new Promise(r => setTimeout(r, 700)))
     expect(screen.getByText(/fg_log_repicked_fresh/)).toBeTruthy()
     expect(screen.queryByText(/fg_log_repicked$/)).toBeNull()
+  })
+
+  it('keeps the found builds on a relight when a kept slot wears a vetoed piece', async () => {
+    forgeResult(true)
+    act(() => useForgePicks.getState().ban(HAT.ankama_id))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(screen.getByText(/fg_log_repicked$/)).toBeTruthy()
+    expect(document.querySelector('.fg-result')).not.toBeNull()
+  })
+
+  it('counts a relight as the same use of the Forge', async () => {
+    vi.mocked(startForgeRun).mockClear()
+    const workers = forgeResult(false)
+    const first = workers.length
+    fireEvent.click(piece('Forged Amulet'))
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(workers.length).toBe(first * 2)
+    expect(startForgeRun).toHaveBeenCalledTimes(1)
   })
 
   it('leaves the furnace scene alone when a piece on the anvil is pinned', () => {
@@ -665,6 +691,78 @@ describe('OptimizerModal damage mode', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'fg_tab_minimums' }))
     expect(screen.queryByRole('textbox', { name: 'fg_ley_of' })).toBeNull()
     expect(screen.getAllByRole('textbox', { name: 'fg_min_of' }).length).toBeGreaterThan(0)
+  })
+})
+
+describe('OptimizerModal damage spell picks', () => {
+  const spell = (id: number, name: string, element: string) => ({ id, name, element, is_variant: false, image_url: null, levels: [{ grade: 6, ap: 3, minRange: 1, maxRange: 6, maxPerTurn: 3, critChance: 0, effects: [{ element, min: 20, max: 24, kind: 'damage' }], critEffects: [] }] })
+  const spells = new Map([
+    ['iop', { classSlug: 'iop', spells: [spell(1, 'Quake', 'earth'), spell(2, 'Gust', 'air'), spell(3, 'Breeze', 'air')] }],
+    ['cra', { classSlug: 'cra', spells: [spell(11, 'Squall', 'air'), spell(12, 'Draught', 'air')] }],
+    ['common', { classSlug: 'common', spells: [] }],
+  ])
+  const picked = () => (screen.getAllByRole('checkbox') as HTMLInputElement[]).filter(c => c.checked && c.hasAttribute('aria-label')).map(c => c.getAttribute('aria-label')).sort()
+  const check = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name }))
+  /** Damage mode on an order that asks for Agility: the air spells come suggested. */
+  function open() {
+    useBuildStore.setState({ selectedClass: 'iop', level: 200, equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [], spells: spells as never })
+    const base = makeDefaultConfig()
+    persistConfig({ ...base, stats: base.stats.map(r => (r.stat === 'agility' ? activatedReq('agility') : r)), damage: { on: true, hit: 'expected', spells: [] } })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    expect(picked()).toEqual(['Breeze', 'Gust'])
+  }
+  afterEach(() => useDataStore.setState({ spells: new Map() }))
+
+  it('stays empty after None or after unticking the last spell, and suggests again when the mode is turned on', () => {
+    open()
+    fireEvent.click(screen.getByRole('button', { name: 'fg_damage_pick_none' }))
+    expect(picked()).toEqual([])
+    check('Quake')
+    expect(picked()).toEqual(['Quake'])
+    check('Quake')
+    expect(picked()).toEqual([])
+    fireEvent.click(screen.getByRole('radio', { name: 'fg_mode_stats' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'fg_mode_damage' }))
+    expect(picked()).toEqual(['Breeze', 'Gust'])
+  })
+
+  it("keeps each class's own picks", () => {
+    open()
+    check('Gust')
+    act(() => useBuildStore.setState({ selectedClass: 'cra' }))
+    expect(picked()).toEqual(['Draught', 'Squall'])
+    check('Squall')
+    act(() => useBuildStore.setState({ selectedClass: 'iop' }))
+    expect(picked()).toEqual(['Breeze'])
+    act(() => useBuildStore.setState({ selectedClass: 'cra' }))
+    expect(picked()).toEqual(['Draught'])
+  })
+
+  it("reopens a forge with its own spells, even before this class's spells have loaded", () => {
+    useBuildStore.setState({ selectedClass: 'iop', level: 200, equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [], spells: new Map() })
+    const base = makeDefaultConfig()
+    const order = (picks: number[]) => ({ ...base, damage: { on: true, hit: 'expected' as const, spells: picks } })
+    const forged = { equipped: {}, stats: {}, score: 10, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 }
+    writeRecentForges([snapshotForge({ results: [forged as never], config: order([3]), selectedClass: 'iop', level: 200, counted: [] })])
+    persistConfig(order([1, 2]))
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /fg_recent_title/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'fg_recent_open_run' }))
+    act(() => useDataStore.setState({ spells: spells as never }))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_adjust_order/ }))
+    expect(picked()).toEqual(['Breeze'])
+  })
+
+  it('only clears the filter when the element on show is pressed again', () => {
+    open()
+    const air = () => screen.getAllByRole('button', { name: 'fg_damage_pick_only' }).find(b => b.textContent === 'elem_air')!
+    fireEvent.click(air())
+    check('Gust')
+    fireEvent.click(air())
+    expect(air().getAttribute('aria-pressed')).toBe('false')
+    expect(picked()).toEqual(['Breeze'])
   })
 })
 
@@ -845,6 +943,116 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
   })
 })
 
+describe('OptimizerModal order fields', () => {
+  /** An order with one goal, Strength at least 100, open on its row. */
+  function open() {
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, stats: order.stats.map(r => (r.stat === 'strength' ? { ...r, minimum: 100, weight: 1 } : r)) })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+  }
+  const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement
+  const type = (name: string, value: string) => {
+    fireEvent.change(field(name), { target: { value } })
+    fireEvent.blur(field(name))
+  }
+
+  it('shows the stored value when the typed one was not taken', () => {
+    open()
+    type('fg_cap_of', '0')
+    expect(field('fg_cap_of').value).toBe('')
+    type('optimizer_max_level_hint', '250')
+    expect(field('optimizer_max_level_hint').value).toBe('200')
+    type('optimizer_max_level_hint', '150')
+    expect(field('optimizer_max_level_hint').value).toBe('150')
+  })
+
+  it('warns on the row when a strict cap is below its minimum', () => {
+    open()
+    type('fg_cap_of', '90')
+    expect(screen.queryByLabelText('optimizer_cap_below_min_hint')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'fg_strict_of' }))
+    expect(screen.getByLabelText('optimizer_cap_below_min_hint')).toBeTruthy()
+    type('fg_cap_of', '100')
+    expect(screen.queryByLabelText('optimizer_cap_below_min_hint')).toBeNull()
+  })
+})
+
+describe('OptimizerModal reforge', () => {
+  type Msg = { type: string; seedBuilds?: unknown[]; builds?: unknown[]; config?: Parameters<typeof prepareDracoCatalog>[0] }
+  const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Msg[] }[] = []
+  class FakeWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null
+    messages: Msg[] = []
+    constructor() { workers.push(this) }
+    postMessage(message: Msg) { this.messages.push(message) }
+    terminate() {}
+  }
+  const send = (w: number, data: unknown) => act(() => { workers[w].onmessage?.({ data } as MessageEvent) })
+  const build = (equipped: object, over: object = {}) => ({
+    equipped, stats: {}, score: 50, meetsRequired: true, conditionsOk: true, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1,
+    allocated: useBuildStore.getState().allocated, scrolled: useBuildStore.getState().scrolled, ...over,
+  })
+  const CLOAK: AppItem = { ...gear(50, 'Sinistrofu Cloak', 'cape'), effects: [{ stat: 'Earth Damage', min: 11, max: 15 }] }
+  const order = (dracorunes: boolean) => {
+    const c = makeDefaultConfig()
+    return { ...c, dracorunes, stats: c.stats.map(r => (r.stat === 'airDamage' ? activatedReq('airDamage') : r)), intensity: 'custom' as const, custom: { threads: 2, capSec: 0, stallSec: 60 } }
+  }
+  function open(equipment: AppItem[]) {
+    workers.length = 0
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment, sets: [] })
+    return render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+  }
+
+  it('starts from the forged builds with the pinned ring in its slot, and keeps them on the anvil', () => {
+    persistConfig(order(false))
+    open([gear(60, 'First Ring', 'ring'), gear(61, 'Second Ring', 'ring')])
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const forged = { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 50, results: [build({ ring1: 60, ring2: 61 })] } }
+    send(0, forged)
+    send(1, forged)
+    act(() => useForgePicks.getState().require(61))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_reforge/ }))
+    expect(workers[2].messages[0].seedBuilds).toEqual([{ ring1: 61, ring2: 60 }])
+    expect(document.querySelector('.fg-result .fg-quality b')?.textContent).toBe('50')
+    // A worse report does not take its place.
+    send(2, { type: 'report', report: { generation: 1, evaluations: 1, bestScore: 20, results: [build({ ring1: 61 }, { score: 20 })] } })
+    expect(document.querySelector('.fg-result .fg-quality b')?.textContent).toBe('50')
+  })
+
+  it('says why Reforge does not start when the pinned pieces do not fit together', () => {
+    persistConfig(order(false))
+    open([gear(60, 'First Hat', 'hat'), gear(61, 'Second Hat', 'hat')])
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const forged = { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 50, results: [build({ hat: 60 })] } }
+    send(0, forged)
+    send(1, forged)
+    act(() => { useForgePicks.getState().require(60); useForgePicks.getState().require(61) })
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_reforge/ }))
+    expect(workers).toHaveLength(2)
+    expect(screen.getByRole('alert').textContent).toContain('optimizer_items_conflicts')
+  })
+
+  it('starts a reopened forge from its Dracorune pieces, not from the plain ones', () => {
+    const cape = { itemId: CLOAK.ankama_id, rune: { kind: 'element', from: 'earth', to: 'air' } as const }
+    writeRecentForges([snapshotForge({ results: [build({ cape: CLOAK.ankama_id }, { dracorunes: { cape } }) as never], config: order(true), selectedClass: 'iop', level: 200, counted: [] })])
+    open([CLOAK])
+    fireEvent.click(screen.getByRole('button', { name: /fg_recent_title/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'fg_recent_open_run' }))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_reforge/ }))
+    const init = workers[0].messages[0]
+    const base = { selectedClass: 'iop', level: 200, equipped: {}, runes: {}, allocated: {}, scrolled: {} } as unknown as OptimizerBuildBase
+    const { variants } = prepareDracoCatalog(init.config!, [CLOAK], [], base, {})
+    send(0, { type: 'prepared', catalog: '{}', variants })
+    const copy = [...variants].find(([, v]) => v.rune.kind === 'element' && v.rune.from === 'earth' && v.rune.to === 'air' && !v.fixedRune)![0]
+    expect(workers[0].messages.find(m => m.type === 'inject')?.builds).toEqual([{ cape: copy }])
+    expect(workers[1].messages.find(m => m.type === 'init')?.seedBuilds).toEqual([{ cape: copy }])
+  })
+})
+
 describe('OptimizerModal smith scale', () => {
   it('shows the ten heaviest stats and opens the rest on demand', () => {
     useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
@@ -948,6 +1156,43 @@ describe('OptimizerModal workers that stop', () => {
     light({ threads: 1 })
     act(() => { workers[0].onerror?.({ preventDefault() {} }) })
     expect(screen.getByRole('alert').textContent).toContain('fg_engine_stopped')
+  })
+
+  it('keeps the builds on the anvil when every Worker fails right after a relight', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    for (const fail of [() => act(() => { workers[1].onerror?.({ preventDefault() {} }) }), () => act(() => { vi.advanceTimersByTime(46_000) })]) {
+      vi.mocked(finishForgeRun).mockClear()
+      light({ threads: 1 })
+      send(0, { type: 'ready' })
+      act(() => { vi.advanceTimersByTime(10_000) })
+      report(0, 50)
+      act(() => useForgePicks.getState().require(DOFUS[0].ankama_id))
+      act(() => { vi.advanceTimersByTime(700) })
+      expect(workers).toHaveLength(2)
+      fail()
+      // The builds stay, and the player hears that this search never ran.
+      expect(screen.getByRole('alert').textContent).toContain('fg_engine_stopped')
+      expect(screen.getByText('optimizer_forged_title')).toBeTruthy()
+      expect(readRecentForges()[0].c[0].q).toBe(50)
+      // The time before the relight counts too.
+      expect(vi.mocked(finishForgeRun).mock.calls[0][1].seconds).toBeGreaterThan(10)
+      cleanup()
+      useForgePicks.setState({ required: [], banned: [] })
+    }
+  })
+
+  it('does not mark a candidate of the last forge when a build is loaded during the next search', () => {
+    light({ threads: 1 })
+    send(0, { type: 'ready' })
+    report(0, 50)
+    send(0, { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 50, results: [result(50)] } })
+    expect(readRecentForges()).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_forge_again/ }))
+    send(1, { type: 'ready' })
+    report(1, 60)
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
+    expect(readRecentForges()).toHaveLength(1)
+    expect(readRecentForges()[0].ap).toBeUndefined()
   })
 
   it('redraws the search at most every 250 ms, always ending on the latest report', () => {

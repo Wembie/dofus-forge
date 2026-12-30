@@ -4,7 +4,7 @@ import { emptyStatBlock } from '@/engine/stats.ts'
 import type { AllocatedCharacteristics, ScrolledCharacteristics, StatBlock, StatCaps } from '@/engine/types.ts'
 import type { DracoruneMap } from '@/engine/dracorunes.ts'
 import { whenIdle } from '@/lib/yieldToMain.ts'
-import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { ALL_SLOTS, type PieceSetup, type SlotId } from '@/store/buildStore.ts'
 import { DEFAULTS_REV, isActive, parseConfig } from './forgeConfig.ts'
 import type { DracoBuildResult } from './dracoCatalog.ts'
 import { FORGE_CANDIDATES } from './forgeCompare.ts'
@@ -56,10 +56,12 @@ export type RecentForge = {
   n?:  number
   /** Times the same order forged these same candidates (absent means once). */
   rp?: number
+  /** What each kept slot's piece carried (absent on runs saved before it was kept). */
+  ks?: Partial<Record<SlotId, PieceSetup>>
   c:   StoredCandidate[]
 }
 
-export type RestoredForge = { config: OptimizerConfig; results: DracoBuildResult[]; counted: Set<number> }
+export type RestoredForge = { config: OptimizerConfig; results: DracoBuildResult[]; counted: Set<number>; level: number; kept: Partial<Record<SlotId, PieceSetup>> }
 
 const EMPTY_STATS = emptyStatBlock() as unknown as Record<string, unknown>
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -86,6 +88,7 @@ export function snapshotForge(input: {
   selectedClass: string
   level:    number
   counted:  Iterable<number>
+  kept?:    Partial<Record<SlotId, PieceSetup>>
   now?:     number
   seconds?: number
   tried?:   number
@@ -101,6 +104,7 @@ export function snapshotForge(input: {
     lvl: input.level,
     cfg: { ...rules, stats: stats.filter(isActive), lockedSlots: [...lockedSlots], defaultsRev: DEFAULTS_REV },
     pa: [...input.counted],
+    ...(nonEmpty(input.kept) ? { ks: input.kept } : {}),
     ...(input.seconds != null && Number.isFinite(input.seconds) ? { t: Math.max(0, Math.round(input.seconds)) } : {}),
     ...(input.tried != null && Number.isFinite(input.tried) ? { n: Math.max(0, Math.round(input.tried)) } : {}),
     c: input.results.slice(0, RECENT_CANDIDATES).map(r => ({
@@ -244,7 +248,10 @@ export function restoreForge(entry: RecentForge, itemsById: ReadonlyMap<number, 
       ...(c.p ? { petBonus: c.p } : {}),
     }
   })
-  return { config: parseConfig(entry.cfg), results, counted: new Set(entry.pa.filter(n => typeof n === 'number')) }
+  return {
+    config: parseConfig(entry.cfg), results, counted: new Set(entry.pa.filter(n => typeof n === 'number')),
+    level: entry.lvl, kept: isRecord(entry.ks) ? entry.ks : {},
+  }
 }
 
 /** How a stored count reads: a finite non-negative number, or null for runs saved without it. */

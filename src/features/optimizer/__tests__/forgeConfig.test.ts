@@ -227,6 +227,18 @@ describe('migrateReq', () => {
     expect(migrateReq('ap', { minimum: 11, importance: 4 }).weight).toBe(leyPreset('ap', 3))
   })
 
+  it('keeps a minimum above 10,000 when the order is saved', () => {
+    const config = makeDefaultConfig()
+    persistConfig({ ...config, stats: config.stats.map(r => (r.stat === 'maxHp' ? { ...r, minimum: 12000 } : r)) })
+    expect(loadSavedConfig().stats.find(r => r.stat === 'maxHp')!.minimum).toBe(12000)
+  })
+
+  it("keeps every class's damage spells when the order is saved", () => {
+    const spells = Array.from({ length: 900 }, (_, i) => i + 1)
+    persistConfig({ ...makeDefaultConfig(), damage: { on: true, hit: 'expected', spells } })
+    expect(loadSavedConfig().damage.spells).toEqual(spells)
+  })
+
   it('reads a saved cap of 0 as no cap', () => {
     expect(migrateReq('ap', { minimum: 11, weight: 50, cap: 0, strictCap: true }).cap).toBeNull()
   })
@@ -292,6 +304,27 @@ describe('loadForgeResult', () => {
     loadForgeResult(result, new Set())
     expect(build().runes.hat).toEqual({ '% Earth Resistance': 5 })
     expect(build().runes.cape).toEqual({ 'exo:Vitality': 100 })
+  })
+
+  const piece = (over: Partial<BuildResult>) => ({
+    equipped: { weapon: 1, hat: 10, companion: 21 }, allocated: build().allocated, scrolled: build().scrolled, exo: {}, runes: {}, ...over,
+  }) as unknown as BuildResult
+
+  it("drops the old pet's legendary bonus with the pet, and keeps it while the pet stays", () => {
+    build().equipItem('companion', 20)
+    build().setLegendaryBonus('kwakarticho.leopena', 1)
+    loadForgeResult(piece({ equipped: { weapon: 2, hat: 10, companion: 20 } }), new Set())
+    expect(build().legendaryBonus).toEqual({ id: 'kwakarticho.leopena', value: 1 })
+    loadForgeResult(piece({}), new Set())
+    expect(build().equipped.companion).toBe(21)
+    expect(build().legendaryBonus).toBeNull()
+  })
+
+  it('loads the pet bonus the search picked in the same undo step', () => {
+    const before = history().past.length
+    loadForgeResult(piece({ petBonus: { id: 'magicrabe.kanig', value: 2 } }), new Set())
+    expect(build().legendaryBonus).toEqual({ id: 'magicrabe.kanig', value: 2 })
+    expect(history().past.length).toBe(before + 1)
   })
 
   it('leaves locked slots untouched', () => {
