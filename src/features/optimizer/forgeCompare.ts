@@ -1,5 +1,6 @@
 import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
 import type { DracoBuildResult } from './dracoCatalog.ts'
+import { dracoruneShownKind, type Dracorune } from '@/engine/dracorunes.ts'
 
 // What sets a candidate apart from the masterpiece, piece by piece. The same
 // item with another exo, rune or Dracorune is another piece. Rings and Dofus
@@ -10,7 +11,9 @@ export type PieceSwap = { slot: SlotId; fromSlot: SlotId; from: number | null; t
 export type CandidateDiff = { slots: ReadonlySet<SlotId>; swaps: PieceSwap[] }
 
 /** How many distinct builds a forge offers as candidates (and a recent forge keeps). */
-export const FORGE_CANDIDATES = 10
+export const FORGE_CANDIDATES = 20
+/** The candidate counts the player can pick. */
+export const CANDIDATE_CHOICES = [1, 3, 5, 10, 20] as const
 
 const GROUPS: SlotId[][] = [
   ['ring1', 'ring2'],
@@ -82,4 +85,12 @@ export function qualityShare(score: number, best: number, worst: number): number
   const span = best - worst
   if (!(span > 0)) return 1
   return 0.15 + 0.85 * Math.max(0, Math.min(1, (score - worst) / span))
+}
+
+type Translate = (key: string, options?: Record<string, unknown>) => string
+
+/** A Dracorune named with its conversion ("Emerald Dracorune: Earth → Air"), so two candidates with different ones read apart. */
+export function dracoruneLabel(t: Translate, rune: Dracorune): string {
+  const name = t(`beta_draco_${dracoruneShownKind(rune)}`)
+  return rune.kind === 'ebony' ? name : t('fg_swap_draco_convert', { name, from: t(`elem_${rune.from}`), to: t(`elem_${rune.to}`) })
 }

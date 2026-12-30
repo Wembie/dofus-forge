@@ -37,22 +37,23 @@ describe('useForge helpers', () => {
     expect(merged[0].result.score).toBe(12)
   })
 
-  it('offers at most ten distinct builds as candidates, skipping a repeated one', () => {
+  it('offers at most twenty distinct builds as candidates, skipping a repeated one', () => {
     const swapped = result({}, { ring1: 2, ring2: 1 }, 99)
-    const list = [result({}, { ring1: 1, ring2: 2 }, 100), swapped, ...Array.from({ length: 12 }, (_, i) => result({}, { hat: i + 10 }, 90 - i))]
+    const list = [result({}, { ring1: 1, ring2: 2 }, 100), swapped, ...Array.from({ length: 24 }, (_, i) => result({}, { hat: i + 10 }, 90 - i))]
     const top = topCandidates(list)
-    expect(top).toHaveLength(10)
+    expect(top).toHaveLength(20)
     expect(top).not.toContain(swapped)
-    expect(top.map(r => r.score)).toEqual([100, 90, 89, 88, 87, 86, 85, 84, 83, 82])
+    expect(top.slice(0, 4).map(r => r.score)).toEqual([100, 90, 89, 88])
     expect(topCandidates(list.slice(0, 3))).toHaveLength(2)
-    // The player's own count, kept within 1 to 10.
+    // The player's own count, snapped to a choice.
     expect(topCandidates(list, 5).map(r => r.score)).toEqual([100, 90, 89, 88, 87])
+    expect(topCandidates(list, 10)).toHaveLength(10)
     expect(topCandidates(list, 1)).toHaveLength(1)
     expect(topCandidates(list, 0)).toHaveLength(1)
-    expect(topCandidates(list, 40)).toHaveLength(10)
+    expect(topCandidates(list, 40)).toHaveLength(20)
   })
 
-  it('clamps the candidate count to 1-10, five by default', () => {
+  it('snaps the candidate count to 1, 3, 5, 10 or 20, five by default', () => {
     expect(DEFAULT_CANDIDATES).toBe(5)
     expect(clampCandidates(null)).toBe(5)
     expect(clampCandidates('')).toBe(5)
@@ -60,8 +61,11 @@ describe('useForge helpers', () => {
     expect(clampCandidates('3')).toBe(3)
     expect(clampCandidates(0)).toBe(1)
     expect(clampCandidates(-4)).toBe(1)
-    expect(clampCandidates(11)).toBe(10)
-    expect(clampCandidates(6.6)).toBe(7)
+    expect(clampCandidates(2)).toBe(1)
+    expect(clampCandidates(9)).toBe(10)
+    expect(clampCandidates(16)).toBe(20)
+    expect(clampCandidates(99)).toBe(20)
+    expect(clampCandidates(6.6)).toBe(5)
   })
 
   const build = (id: number, score: number, met: number, meetsRequired = false) =>

@@ -3993,7 +3993,6 @@
   "fg_swaps_none": "Mesmas peças da obra-prima",
   "fg_swap_to": "trocada por",
   "fg_swap_empty": "Vazio",
-  "fg_swap_dracorune": "Dracoruna",
   "fg_tag_diff": "diferente da obra-prima",
   "fg_cand_delta": "{{delta}} em relação à obra-prima",
   "fg_recent_latest": "Última forja",
@@ -4004,5 +4003,7 @@
   "fg_hero_actions": "Continuar forjando",
   "fg_cand_share": "{{pct}}% da qualidade da obra-prima",
   "fg_candidates_count": "Candidatas a mostrar",
-  "fg_candidates_count_hint": "Quantas builds diferentes A Forjadora mostra ao temperar. Com 1 você vê só a obra-prima."
+  "fg_candidates_count_hint": "Quantas builds diferentes A Forjadora mostra ao temperar. Com 1 você vê só a obra-prima.",
+  "fg_recent_repeat": "Você forjou esta mesma build {{count}} vezes",
+  "fg_swap_draco_convert": "{{name}}: {{from}} → {{to}}"
 }

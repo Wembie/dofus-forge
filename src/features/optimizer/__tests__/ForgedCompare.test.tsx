@@ -80,7 +80,7 @@ const recent = () => {
 }
 
 describe('The Forger keeps its recent forges', () => {
-  it('starts folded, shows how many runs it keeps and remembers being opened', () => {
+  it('starts folded every time and shows how many runs it keeps', () => {
     openWith([MASTER, SECOND, THIRD])
     const box = screen.getByRole('region', { name: /fg_recent_title/ })
     const toggle = within(box).getByRole('button', { name: /fg_recent_title/ })
@@ -90,7 +90,10 @@ describe('The Forger keeps its recent forges', () => {
     fireEvent.click(toggle)
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
     expect(within(box).getByRole('button', { name: 'fg_recent_open_run' })).toBeTruthy()
-    expect(localStorage.getItem('dofus-forge-recent-open')).toBe('1')
+    cleanup()
+    openWith([MASTER, SECOND, THIRD])
+    const again = within(screen.getByRole('region', { name: /fg_recent_title/ })).getByRole('button', { name: /fg_recent_title/ })
+    expect(again.getAttribute('aria-expanded')).toBe('false')
   })
 
 
@@ -257,11 +260,11 @@ describe('The Forger keeps its recent forges', () => {
     expect(screen.getAllByRole('radio')[0].textContent).toContain('fg_cand_applied')
   })
 
-  it('offers up to ten candidates, each with its quality gap to the masterpiece', () => {
+  it('shows the candidates the player asked for, each with its quality gap to the masterpiece', () => {
     localStorage.setItem('dofus-forge-candidates', '10')
     openWith(ELEVEN)
     flushRecentForges()
-    expect(readRecentForges()[0].c).toHaveLength(10) // a recent forge keeps ten
+    expect(readRecentForges()[0].c).toHaveLength(11) // a stored run keeps up to twenty
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     const radios = screen.getAllByRole('radio')
     expect(radios).toHaveLength(10)
@@ -353,24 +356,24 @@ describe('The Forger keeps its recent forges', () => {
     expect(screen.getAllByRole('radio')[1].textContent).toContain('fg_cand_share')
   })
 
-  it('shows five candidates by default, as many as the player sets up to ten, and only the masterpiece with one', () => {
+  it('shows five candidates by default, as many as the player picks, and only the masterpiece with one', () => {
     openWith(ELEVEN)
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(screen.getAllByRole('radio')).toHaveLength(5)
     expect(screen.getByRole('region', { name: 'optimizer_forged_title' }).textContent).toContain('5')
     fireEvent.click(screen.getByRole('button', { name: /optimizer_adjust_order/ }))
-    const select = screen.getByRole('combobox', { name: 'fg_candidates_count' }) as HTMLSelectElement
-    expect(select.value).toBe('5')
-    expect([...select.options].map(o => o.value)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'])
-    fireEvent.change(select, { target: { value: '1' } })
+    const choices = within(screen.getByRole('radiogroup', { name: 'fg_candidates_count' })).getAllByRole('radio')
+    expect(choices.map(c => c.textContent)).toEqual(['1', '3', '5', '10', '20'])
+    expect(choices.find(c => c.getAttribute('aria-checked') === 'true')?.textContent).toBe('5')
+    fireEvent.click(choices[0])
     expect(localStorage.getItem('dofus-forge-candidates')).toBe('1')
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(screen.queryByRole('radiogroup')).toBeNull()
     expect(document.querySelector('.fg-forged-single .fg-result')).not.toBeNull()
   })
 
-  it('reads a stored candidate count back within 1 to 10', () => {
-    localStorage.setItem('dofus-forge-candidates', '42')
+  it('reads a stored candidate count back as the nearest choice', () => {
+    localStorage.setItem('dofus-forge-candidates', '9')
     openWith(ELEVEN)
     fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open_run' }))
     expect(screen.getAllByRole('radio')).toHaveLength(10)

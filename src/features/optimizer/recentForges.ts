@@ -15,7 +15,7 @@ import type { BuildResult, OptimizerConfig } from './types.ts'
 // with ten candidates weighs a few KB, and is read back against the catalog
 // that is loaded, so a game update or a missing item drops it.
 export const RECENT_KEY = 'dofus-forge:recent-forges:v1'
-export const RECENT_RUNS = 5
+export const RECENT_RUNS = 3
 export const RECENT_CANDIDATES = FORGE_CANDIDATES
 
 type StoredCandidate = {
@@ -54,6 +54,8 @@ export type RecentForge = {
   t?:  number
   /** Builds the search tried (absent on runs saved before it was kept). */
   n?:  number
+  /** Times the same order forged these same candidates (absent means once). */
+  rp?: number
   c:   StoredCandidate[]
 }
 
@@ -143,7 +145,10 @@ export function readRecentForges(): RecentForge[] {
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    return parsed.filter(validForge).filter(f => f.gv === DOFUS_GAME_VERSION).slice(0, RECENT_RUNS)
+    const runs = parsed.filter(validForge).filter(f => f.gv === DOFUS_GAME_VERSION)
+      .map(f => (typeof f.rp === 'number' && f.rp > 1 ? f : withoutRepeat(f)))
+    // Copies saved before repeats were folded collapse into their newest run.
+    return runs.reduceRight<RecentForge[]>((list, f) => withForge(list, f), []).slice(0, RECENT_RUNS)
   } catch {
     return []
   }
@@ -182,7 +187,27 @@ export function writeRecentForges(list: RecentForge[]) {
   }
 }
 
-export const withForge = (list: RecentForge[], entry: RecentForge) => [entry, ...list.filter(f => f.id !== entry.id)].slice(0, RECENT_RUNS)
+function withoutRepeat(f: RecentForge): RecentForge {
+  if (!('rp' in f)) return f
+  const { rp: _rp, ...rest } = f
+  return rest
+}
+
+const runKey = (f: RecentForge) => JSON.stringify([f.gv, f.cls, f.lvl, f.cfg, f.pa, f.c])
+
+/**
+ * Puts a run first. A new run with the same order and the same candidates as a
+ * stored one replaces it instead of filling the list with copies: it keeps the
+ * new time, counts the repeat and keeps the candidate loaded from the old one.
+ */
+export function withForge(list: RecentForge[], entry: RecentForge): RecentForge[] {
+  const key = runKey(entry)
+  const twin = list.find(f => f.id !== entry.id && runKey(f) === key)
+  const first = twin
+    ? { ...entry, rp: (twin.rp ?? 1) + (entry.rp ?? 1), ...(entry.ap == null && twin.ap != null ? { ap: twin.ap } : {}) }
+    : entry
+  return [first, ...list.filter(f => f.id !== entry.id && f !== twin)].slice(0, RECENT_RUNS)
+}
 
 /** The goals (stat keys) a stored order asked for. */
 export function recentGoals(entry: RecentForge): string[] {

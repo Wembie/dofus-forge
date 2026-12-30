@@ -555,6 +555,15 @@ html.light .fg-dialog {
   color: var(--text);
   font-weight: 600;
 }
+.fg-rule h4.fg-rule-sub {
+  margin-top: 14px;
+}
+.fg-segment.is-count button {
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
 .fg-segment button.is-eternal {
   color: var(--fire);
 }
@@ -2195,6 +2204,14 @@ button.fg-piece {
 }
 .fg-recent-toggle svg.is-open {
   transform: rotate(180deg);
+}
+.fg-recent-repeat {
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 .fg-recent-count {
   color: var(--muted);

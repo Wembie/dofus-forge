@@ -3993,7 +3993,6 @@
   "fg_swaps_none": "Same pieces as the masterpiece",
   "fg_swap_to": "replaced by",
   "fg_swap_empty": "Empty",
-  "fg_swap_dracorune": "Dracorune",
   "fg_tag_diff": "differs from the masterpiece",
   "fg_cand_delta": "{{delta}} vs. the Masterpiece",
   "fg_recent_latest": "Latest forge",
@@ -4004,5 +4003,7 @@
   "fg_hero_actions": "Keep forging",
   "fg_cand_share": "{{pct}}% of the masterpiece quality",
   "fg_candidates_count": "Candidates to show",
-  "fg_candidates_count_hint": "How many different builds The Forger shows once tempered. With 1 you only see the masterpiece."
+  "fg_candidates_count_hint": "How many different builds The Forger shows once tempered. With 1 you only see the masterpiece.",
+  "fg_recent_repeat": "You forged this same build {{count}} times",
+  "fg_swap_draco_convert": "{{name}}: {{from}} → {{to}}"
 }

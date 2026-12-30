@@ -102,7 +102,7 @@ import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
 import { legendaryBonusOf } from "@/engine/petLegendary.ts";
-import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
+import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
 import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
 import { forgeSlotRunes } from "@/engine/runes.ts";
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
@@ -112,7 +112,7 @@ import { useToastStore } from "@/store/toastStore.ts";
 import { isTouchScreen, pieceGestures } from "@/features/optimizer/pieceGestures.ts";
 import { buildSnapshotFromState } from "@/features/share/codec.ts";
 import { decodeOrder, encodeOrder } from "@/features/optimizer/forgeShare.ts";
-import { FORGE_CANDIDATES, diffCandidate, qualityShare, type CandidateDiff, type PieceSwap } from "@/features/optimizer/forgeCompare.ts";
+import { CANDIDATE_CHOICES, diffCandidate, dracoruneLabel, qualityShare, type CandidateDiff, type PieceSwap } from "@/features/optimizer/forgeCompare.ts";
 import { recentGoals, relativeAge, type RecentForge } from "@/features/optimizer/recentForges.ts";
 import type { DracoBuildResult } from "@/features/optimizer/dracoCatalog.ts";
 import {
@@ -683,9 +683,25 @@ function Goals({ forge }: { forge: ForgeState }) {
   );
 }
 
-function ItemArt({ item, size = 32 }: { item?: AppItem; size?: number }) {
+/** A piece's rune: its transcendence art when it has one, and the generic rune if the art fails to load. */
+function RuneBadge({ stat, exotic }: { stat: string; exotic?: boolean }) {
+  const src = (exotic && transcendenceIconUrl(stat)) || runeIconUrl(stat) || signatureRuneUrl();
+  return (
+    <img
+      className="fg-badge"
+      src={src}
+      alt=""
+      onError={(e) => {
+        const fallback = signatureRuneUrl();
+        if (!e.currentTarget.src.endsWith(fallback)) e.currentTarget.src = fallback;
+      }}
+    />
+  );
+}
+
+function ItemArt({ item, size = 32, eager = false }: { item?: AppItem; size?: number; eager?: boolean }) {
   return item?.image_url ? (
-    <img className="fg-item-art" src={item.image_url} alt="" width={size} height={size} loading="lazy" />
+    <img className="fg-item-art" src={item.image_url} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} decoding="async" />
   ) : (
     <span className="fg-item-art" style={{ width: size, height: size }} />
   );
@@ -1259,17 +1275,13 @@ function Rules({ forge }: { forge: ForgeState }) {
           {t("fg_turbo")}
         </label>
         <p>{turboOk ? t("fg_turbo_hint", { mb: TURBO_MB }) : t("fg_turbo_unavailable")}</p>
-        <div className="fg-inline">
-          <label className="fg-num">
-            <span>{t("fg_candidates_count")}</span>
-            <select value={forge.candidateCount} onChange={(e) => forge.setCandidateCount(Number(e.target.value))}>
-              {Array.from({ length: FORGE_CANDIDATES }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
+        <h4 id="fg-candidates-count" className="fg-rule-sub">{t("fg_candidates_count")}</h4>
+        <div className="fg-segment is-count" role="radiogroup" aria-labelledby="fg-candidates-count">
+          {CANDIDATE_CHOICES.map((n) => (
+            <button key={n} type="button" role="radio" aria-checked={forge.candidateCount === n} onClick={() => forge.setCandidateCount(n)}>
+              {n}
+            </button>
+          ))}
         </div>
         <p>{t("fg_candidates_count_hint")}</p>
       </section>
@@ -1682,9 +1694,9 @@ function ResultCard({
               style={landing ? ({ "--piece-order": index } as CSSProperties) : undefined}
               {...pick}
             >
-              <ItemArt item={item} size={34} />
+              <ItemArt item={item} size={34} eager />
               {exo && <img className="fg-badge" src={statIconUrl(EXO_ICON[exo])} alt="" />}
-              {rune && <img className="fg-badge" src={runeIconUrl(rune.stat) ?? signatureRuneUrl()} alt="" />}
+              {rune && <RuneBadge stat={rune.stat} exotic={rune.exotic} />}
               {!exo && !rune && forged(slot) && <img className="fg-badge" src={signatureRuneUrl()} alt="" />}
               {pinned && <Pin size={11} className="fg-pin-mark" />}
               {banned && <Ban size={11} className="fg-pin-mark fg-ban-mark" />}
@@ -1956,7 +1968,7 @@ function useMagesmithyLabel() {
     return [
       exo && t(`optimizer_exo_${exo}`),
       rune && t(rune.exotic ? "fg_pro_badge" : "optimizer_rune_badge", { value: rune.value, stat: runeKey ? t(runeKey) : rune.stat }),
-      draco && t("fg_swap_dracorune"),
+      draco && dracoruneLabel(t, draco.rune),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -2426,6 +2438,11 @@ function RecentForgeItem({
         <span className="fg-recent-top">
           {featured && <span className="fg-recent-kicker">{t("fg_recent_latest")}</span>}
           <time dateTime={new Date(entry.at).toISOString()}>{when}</time>
+          {(entry.rp ?? 1) > 1 && (
+            <span className="fg-recent-repeat" title={t("fg_recent_repeat", { count: entry.rp })}>
+              ×{entry.rp}
+            </span>
+          )}
           <small>
             {className} · {t("fg_recent_level", { level: entry.lvl })}
           </small>
@@ -2492,25 +2509,7 @@ function RecentForgeItem({
 }
 
 /** The last forges' candidates, to reopen without forging again. */
-const RECENT_OPEN_KEY = "dofus-forge-recent-open";
-
-// Recent forges start folded so they don't push the order down; the player's choice sticks.
-function readRecentOpen(): boolean {
-  try {
-    return localStorage.getItem(RECENT_OPEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeRecentOpen(open: boolean) {
-  try {
-    localStorage.setItem(RECENT_OPEN_KEY, open ? "1" : "0");
-  } catch {
-    /* storage unavailable: the choice lasts for this window only */
-  }
-}
-
+// Recent forges start folded every time the order shows, so they never push it down.
 function RecentForges({ forge }: { forge: ForgeState }) {
   const { t } = useTranslation();
   const headingId = useId();
@@ -2518,7 +2517,7 @@ function RecentForges({ forge }: { forge: ForgeState }) {
   const [now, setNow] = useState(Date.now);
   const [undo, setUndo] = useState<{ id: string; date: string } | null>(null);
   const [held, setHeld] = useState(false);
-  const [open, setOpen] = useState(readRecentOpen);
+  const [open, setOpen] = useState(false);
   const listId = useId();
   const list = forge.recentForges;
   useEffect(() => {
@@ -2542,12 +2541,7 @@ function RecentForges({ forge }: { forge: ForgeState }) {
     setUndo(null);
     setHeld(false);
   };
-  const toggle = () => {
-    setOpen((was) => {
-      writeRecentOpen(!was);
-      return !was;
-    });
-  };
+  const toggle = () => setOpen((was) => !was);
   const [latest, ...older] = list;
   return (
     <section className={"fg-recent" + (open ? " is-open" : "")} aria-labelledby={headingId}>

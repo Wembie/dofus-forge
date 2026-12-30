@@ -7,7 +7,7 @@ import type { AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine
 import { ALL_SLOTS } from '@/store/buildStore.ts'
 import { activatedReq, makeDefaultConfig } from '../forgeConfig.ts'
 import type { DracoBuildResult } from '../dracoCatalog.ts'
-import { diffCandidate, qualityShare } from '../forgeCompare.ts'
+import { diffCandidate, dracoruneLabel, qualityShare } from '../forgeCompare.ts'
 import {
   RECENT_CANDIDATES, RECENT_KEY, RECENT_RUNS, flushRecentForges, readRecentForges, recentEffort, recentGoals, relativeAge, restoreForge, snapshotForge, withForge, writeRecentForges,
   type RecentForge,
@@ -68,19 +68,19 @@ describe('recent forges', () => {
     expect([...restored.counted]).toEqual([6])
   })
 
-  // Ten candidates per run, five runs: the whole list stays far below the
+  // Twenty candidates per run, three runs: the whole list stays far below the
   // ~5 MB localStorage quota (and the quota fallback below still applies).
-  it('weighs a few KB per run of ten candidates', () => {
+  it('weighs a few KB per run of twenty candidates', () => {
     const ten = Array.from({ length: RECENT_CANDIDATES }, (_, i) => result({ score: 400 - i }))
-    expect(RECENT_CANDIDATES).toBe(10)
+    expect(RECENT_CANDIDATES).toBe(20)
     writeRecentForges([snap(1, ten)])
     flushRecentForges()
-    expect(readRecentForges()[0].c).toHaveLength(10)
+    expect(readRecentForges()[0].c).toHaveLength(20)
     const bytes = new TextEncoder().encode(localStorage.getItem(RECENT_KEY)!).length
-    expect(bytes).toBeLessThan(10_000)
+    expect(bytes).toBeLessThan(20_000)
   })
 
-  it('keeps a worst-case run (every slot, stat, exo, rune and goal) under 60 KB', () => {
+  it('keeps a worst-case run (every slot, stat, exo, rune and goal) under 120 KB', () => {
     const stats = Object.fromEntries(Object.entries(emptyStatBlock()).map(([k, v], i) => [k, typeof v === 'number' ? 10_000 + i : v]))
     const heavy = (i: number) => result({
       score: 123_456.789 - i,
@@ -99,17 +99,41 @@ describe('recent forges', () => {
     writeRecentForges([worst])
     flushRecentForges()
     const bytes = new TextEncoder().encode(localStorage.getItem(RECENT_KEY)!).length
-    // ~46 KB measured: five such runs stay near 230 KB of the ~5 MB quota.
-    expect(bytes).toBeLessThan(60_000)
+    // ~92 KB at twenty candidates: three such runs stay near 280 KB of the ~5 MB quota.
+    expect(bytes).toBeLessThan(120_000)
   })
 
-  it('keeps the last five runs, newest first', () => {
+  it('keeps the last three runs, newest first', () => {
     let list: RecentForge[] = []
-    for (let i = 0; i < 7; i++) list = withForge(list, snap(i))
-    expect(list.map(f => f.at)).toEqual([6, 5, 4, 3, 2])
+    for (let i = 0; i < 7; i++) list = withForge(list, snap(i, [result({ score: i })]))
+    expect(list.map(f => f.at)).toEqual([6, 5, 4])
     writeRecentForges(list)
     flushRecentForges()
     expect(readRecentForges()).toHaveLength(RECENT_RUNS)
+  })
+
+  it('folds a repeat of the same order and candidates into one run', () => {
+    let list = withForge([], { ...snap(1), ap: 0 })
+    list = withForge(list, snap(2, [result({ score: 7 })]))
+    list = withForge(list, snap(3))
+    expect(list.map(f => f.at)).toEqual([3, 2])
+    expect(list[0].rp).toBe(2)
+    expect(list[0].ap).toBe(0)
+    list = withForge(list, snap(4))
+    expect(list[0].rp).toBe(3)
+    expect(list).toHaveLength(2)
+    expect(list[1].rp).toBeUndefined()
+  })
+
+  it('keeps runs apart when the order changed even if the pieces did not', () => {
+    const other = snapshotForge({ results: [result()], config: config(), selectedClass: 'iop', level: 199, counted: [6], now: 2 })
+    expect(withForge([snap(1)], other)).toHaveLength(2)
+  })
+
+  it('collapses copies saved before repeats were folded, keeping the newest', () => {
+    localStorage.setItem(RECENT_KEY, JSON.stringify([snap(5), snap(4, [result({ score: 9 })]), snap(3), snap(2)]))
+    const list = readRecentForges()
+    expect(list.map(f => [f.at, f.rp])).toEqual([[5, 3], [4, undefined]])
   })
 
   it('reads the pending list before the idle write lands', () => {
@@ -144,7 +168,7 @@ describe('recent forges', () => {
       setItem.call(this, key, value)
     }
     try {
-      writeRecentForges([snap(3), snap(2), snap(1)])
+      writeRecentForges([snap(3, [result({ score: 3 })]), snap(2, [result({ score: 2 })]), snap(1, [result({ score: 1 })])])
       flushRecentForges()
     } finally {
       Storage.prototype.setItem = setItem
@@ -154,6 +178,13 @@ describe('recent forges', () => {
 })
 
 describe('comparing a candidate with the masterpiece', () => {
+  it('names a Dracorune with its conversion, and ebony by its name alone', () => {
+    const t = (key: string, o?: Record<string, unknown>) => (o ? `${key}(${Object.values(o).join(',')})` : key)
+    expect(dracoruneLabel(t, { kind: 'element', from: 'earth', to: 'air' })).toBe('fg_swap_draco_convert(beta_draco_air,elem_earth,elem_air)')
+    expect(dracoruneLabel(t, { kind: 'ivory', from: 'neutral', to: 'fire' })).toBe('fg_swap_draco_convert(beta_draco_ivory,elem_neutral,elem_fire)')
+    expect(dracoruneLabel(t, { kind: 'ebony' })).toBe('beta_draco_ebony')
+  })
+
   it('treats rings and Dofus as interchangeable slots', () => {
     const base = result()
     const swapped = result({ equipped: { hat: 1, cape: 2, ring1: 4, ring2: 3, dofus2: 7 } })
@@ -189,7 +220,7 @@ describe('recent forge extras', () => {
     expect(kept.t).toBe(42)
     expect(kept.n).toBe(9876)
     expect(recentEffort(kept)).toEqual({ seconds: 42, tried: 9876 })
-    const old = snapshotForge({ results: [result()], config, selectedClass: 'iop', level: 200, counted: [] })
+    const old = snapshotForge({ results: [result({ score: 7 })], config, selectedClass: 'iop', level: 200, counted: [] })
     expect('t' in old).toBe(false)
     expect(recentEffort(old)).toEqual({ seconds: null, tried: null })
     // Stored and read back under the same key and version.

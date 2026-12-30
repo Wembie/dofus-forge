@@ -19,7 +19,7 @@ import { buildSnapshotFromState } from '@/features/share/codec.ts'
 import { forgePassiveState, forgePassiveEffects, passiveStateFor, petBonusWire, withOverrides } from './forgePassives.ts'
 import { track } from '@/lib/analytics.ts'
 import { playForgeDone } from '@/lib/sound.ts'
-import { FORGE_CANDIDATES } from './forgeCompare.ts'
+import { CANDIDATE_CHOICES, FORGE_CANDIDATES } from './forgeCompare.ts'
 import { RECENT_RUNS, forgeResolvable, readRecentForges, recentEffort, restoreForge, snapshotForge, withForge, writeRecentForges, type RecentForge } from './recentForges.ts'
 
 // The Forge's search and order, shared by every presentation: phases, the
@@ -92,11 +92,11 @@ export function turboAvailable(threads: number): boolean {
 // How many distinct builds the results offer (1 shows only the masterpiece).
 const CANDIDATES_KEY = 'dofus-forge-candidates'
 export const DEFAULT_CANDIDATES = 5
-/** A candidate count the results can show: a whole number from 1 to FORGE_CANDIDATES (default otherwise). */
+/** A candidate count the player can pick (CANDIDATE_CHOICES): the nearest one, five by default. */
 export function clampCandidates(n: unknown): number {
   const v = typeof n === 'string' && n.trim() !== '' ? Number(n) : n
   if (typeof v !== 'number' || !Number.isFinite(v)) return DEFAULT_CANDIDATES
-  return Math.min(FORGE_CANDIDATES, Math.max(1, Math.round(v)))
+  return CANDIDATE_CHOICES.reduce<number>((best, c) => (Math.abs(c - v) < Math.abs(best - v) ? c : best), CANDIDATE_CHOICES[0])
 }
 function loadCandidates(): number {
   try {
