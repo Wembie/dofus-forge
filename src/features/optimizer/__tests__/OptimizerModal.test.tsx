@@ -14,7 +14,7 @@ import { ITEM_PASSIVES } from '@/engine/passives.ts'
 import { META_MAP, useForge } from '../useForge.ts'
 import type { BuildResult, OptimizerBuildBase } from '../types.ts'
 import { prepareDracoCatalog } from '../dracoCatalog.ts'
-import { flushRecentForges, readRecentForges } from '../recentForges.ts'
+import { flushRecentForges, readRecentForges, snapshotForge, writeRecentForges } from '../recentForges.ts'
 import { finishForgeRun, startForgeRun } from '@/features/builds/api.ts'
 import type { DracoruneMap } from '@/engine/dracorunes.ts'
 import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
@@ -953,6 +953,67 @@ describe('OptimizerModal order fields', () => {
     expect(screen.getByLabelText('optimizer_cap_below_min_hint')).toBeTruthy()
     type('fg_cap_of', '100')
     expect(screen.queryByLabelText('optimizer_cap_below_min_hint')).toBeNull()
+  })
+})
+
+describe('OptimizerModal reforge', () => {
+  type Msg = { type: string; seedBuilds?: unknown[]; builds?: unknown[]; config?: Parameters<typeof prepareDracoCatalog>[0] }
+  const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Msg[] }[] = []
+  class FakeWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null
+    messages: Msg[] = []
+    constructor() { workers.push(this) }
+    postMessage(message: Msg) { this.messages.push(message) }
+    terminate() {}
+  }
+  const send = (w: number, data: unknown) => act(() => { workers[w].onmessage?.({ data } as MessageEvent) })
+  const build = (equipped: object, over: object = {}) => ({
+    equipped, stats: {}, score: 50, meetsRequired: true, conditionsOk: true, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1,
+    allocated: useBuildStore.getState().allocated, scrolled: useBuildStore.getState().scrolled, ...over,
+  })
+  const CLOAK: AppItem = { ...gear(50, 'Sinistrofu Cloak', 'cape'), effects: [{ stat: 'Earth Damage', min: 11, max: 15 }] }
+  const order = (dracorunes: boolean) => {
+    const c = makeDefaultConfig()
+    return { ...c, dracorunes, stats: c.stats.map(r => (r.stat === 'airDamage' ? activatedReq('airDamage') : r)), intensity: 'custom' as const, custom: { threads: 2, capSec: 0, stallSec: 60 } }
+  }
+  function open(equipment: AppItem[]) {
+    workers.length = 0
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment, sets: [] })
+    return render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+  }
+
+  it('starts from the forged builds with the pinned ring in its slot, and keeps them on the anvil', () => {
+    persistConfig(order(false))
+    open([gear(60, 'First Ring', 'ring'), gear(61, 'Second Ring', 'ring')])
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const forged = { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 50, results: [build({ ring1: 60, ring2: 61 })] } }
+    send(0, forged)
+    send(1, forged)
+    act(() => useForgePicks.getState().require(61))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_reforge/ }))
+    expect(workers[2].messages[0].seedBuilds).toEqual([{ ring1: 61, ring2: 60 }])
+    expect(document.querySelector('.fg-result .fg-quality b')?.textContent).toBe('50')
+    // A worse report does not take its place.
+    send(2, { type: 'report', report: { generation: 1, evaluations: 1, bestScore: 20, results: [build({ ring1: 61 }, { score: 20 })] } })
+    expect(document.querySelector('.fg-result .fg-quality b')?.textContent).toBe('50')
+  })
+
+  it('starts a reopened forge from its Dracorune pieces, not from the plain ones', () => {
+    const cape = { itemId: CLOAK.ankama_id, rune: { kind: 'element', from: 'earth', to: 'air' } as const }
+    writeRecentForges([snapshotForge({ results: [build({ cape: CLOAK.ankama_id }, { dracorunes: { cape } }) as never], config: order(true), selectedClass: 'iop', level: 200, counted: [] })])
+    open([CLOAK])
+    fireEvent.click(screen.getByRole('button', { name: /fg_recent_title/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'fg_recent_open_run' }))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_reforge/ }))
+    const init = workers[0].messages[0]
+    const base = { selectedClass: 'iop', level: 200, equipped: {}, runes: {}, allocated: {}, scrolled: {} } as unknown as OptimizerBuildBase
+    const { variants } = prepareDracoCatalog(init.config!, [CLOAK], [], base, {})
+    send(0, { type: 'prepared', catalog: '{}', variants })
+    const copy = [...variants].find(([, v]) => v.rune.kind === 'element' && v.rune.from === 'earth' && v.rune.to === 'air' && !v.fixedRune)![0]
+    expect(workers[0].messages.find(m => m.type === 'inject')?.builds).toEqual([{ cape: copy }])
+    expect(workers[1].messages.find(m => m.type === 'init')?.seedBuilds).toEqual([{ cape: copy }])
   })
 })
 

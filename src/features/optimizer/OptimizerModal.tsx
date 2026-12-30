@@ -2199,7 +2199,7 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
         </p>
       )}
       <div className="fg-hero-actions" role="group" aria-label={t("fg_hero_actions")}>
-        <button type="button" title={t("optimizer_reforge_hint")} onClick={() => forge.lightForge(forge.results.map((r) => r.equipped))}>
+        <button type="button" title={t("optimizer_reforge_hint")} onClick={() => forge.lightForge(forge.results)}>
           <Flame size={15} aria-hidden="true" /> {t("optimizer_reforge")}
         </button>
         <button type="button" onClick={() => forge.lightForge()}>
