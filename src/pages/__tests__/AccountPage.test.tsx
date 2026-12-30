@@ -53,6 +53,21 @@ describe('AccountPage', () => {
     expect((screen.getByLabelText('auth_bio') as HTMLTextAreaElement).value).toBe('Mi próxima aventura')
     expect(updateProfile).not.toHaveBeenCalled()
   })
+  it('keeps the typed bio and display name when the rename works and the rest fails to save', async () => {
+    updateUsername.mockImplementationOnce(async () => {
+      useAuthStore.setState(s => ({ profile: { ...s.profile!, username: 'nueva-brasa' } }))
+      return { error: null }
+    })
+    updateProfile.mockResolvedValueOnce({ error: 'timeout' } as never)
+    page(false)
+    fireEvent.change(screen.getByLabelText('auth_username'), { target: { value: 'nueva-brasa' } })
+    fireEvent.change(screen.getByLabelText('auth_display_name'), { target: { value: 'Otra Brasa' } })
+    fireEvent.change(screen.getByLabelText('auth_bio'), { target: { value: 'Mi próxima aventura' } })
+    fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('account_partial'), SLOW)
+    expect((screen.getByLabelText('auth_bio') as HTMLTextAreaElement).value).toBe('Mi próxima aventura')
+    expect((screen.getByLabelText('auth_display_name') as HTMLInputElement).value).toBe('Otra Brasa')
+  })
   it('previews a frame locally and saves it only with the profile', async () => {
     useCosmeticAssets.setState({ items: [parseCosmeticAsset({ id: 'frame_nowel_2026', kind: 'frame', asset_path: '/frames/v1/frame-nowel-2026.svg', name_i18n: { es: 'Marco del evento de la comunidad' } })!] })
     useCosmeticsStore.setState({ inventory: [{ id: 'frame_nowel_2026', kind: 'frame', appearanceSlug: null, assetPath: '/frames/v1/frame-nowel-2026.svg', selectionMode: 'included', owned: true, eligible: true, acquiredAt: '2026-12-24T12:00:00Z' }] })
