@@ -22,6 +22,12 @@ name: Forge bench
 # TypeScript that turns an order into the engine's input, the bench itself.
 # The Forge's UI (.tsx), texts, tests and docs do not.
 #
+# What it does not cover: both engines read orders built by this change's
+# TypeScript (the ORDER_INPUTS of the plan job, everything prepare.ts loads),
+# so a change there is compared with itself and cannot show a drop. The verdict
+# then says so on the PR instead of a plain green; the one figure that does
+# move is "This change vs its own committed baseline", under Controls.
+#
 # Each shard job runs about 12 order seeds, balanced by their times in the
 # newest cloud run of the tier (the committed baseline's before the first); adding orders adds shard jobs, not time. The merged
 # results of every engine are cached: when the base engine already ran with
@@ -76,6 +82,7 @@ jobs:
       shards: ${{ steps.plan.outputs.shards }}
       head_key: ${{ steps.plan.outputs.head_key }}
       base_key: ${{ steps.plan.outputs.base_key }}
+      typescript: ${{ steps.plan.outputs.typescript }}
       base_cached: ${{ steps.base-cache.outputs.cache-hit == 'true' }}
       weights_key: ${{ steps.base-cache.outputs.cache-matched-key }}
     steps:
@@ -101,6 +108,27 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           INPUT_TIER: ${{ inputs.tier }}
           INPUT_BASE: ${{ inputs.base_ref }}
+          # What bench/forge/prepare.ts loads from the site, kept complete by
+          # scripts/__tests__/forge-bench-comment.test.ts.
+          ORDER_INPUTS: >-
+            src/engine
+            src/data/classes.generated.ts
+            src/data/gameVersion.ts
+            src/data/legendaryPets.generated.ts
+            src/data/passives.generated.ts
+            src/data/versionGate.ts
+            src/features/equipment/runeRules.ts
+            src/features/equipment/slotConfig.ts
+            src/features/equipment/transcendence.ts
+            src/features/optimizer/dracoCatalog.ts
+            src/features/optimizer/forgeConfig.ts
+            src/features/optimizer/forgeDamage.ts
+            src/features/optimizer/forgePassives.ts
+            src/features/optimizer/forgePicks.ts
+            src/features/optimizer/forgeShare.ts
+            src/features/optimizer/statList.ts
+            src/features/spells/spellCalc.ts
+            src/features/spells/spellDamage.ts
         run: |
           if [ "$EVENT" = pull_request ]; then
             tier=quick
@@ -118,6 +146,13 @@ jobs:
           # harness and the engine's sources.
           engine() { git rev-parse "$1:rust-optimizer/src" "$1:rust-optimizer/Cargo.toml" "$1:rust-optimizer/Cargo.lock" | sha256sum | cut -c1-16; }
           prefix="forge-bench-v1-$tier-$(jq -r .benchKey <<<"$plan" | cut -c1-16)-$(git rev-parse HEAD:rust-optimizer/tests/forge_bench.rs | cut -c1-12)"
+          # The site's TypeScript both engines share (see the top of this file).
+          typescript=false
+          read -ra order_inputs <<<"$ORDER_INPUTS"
+          if ! git diff --quiet "$base" HEAD -- "${order_inputs[@]}" ':!*.test.ts'; then
+            typescript=true
+            echo "::warning::This change edits the TypeScript that builds the engine's input. Both engines read it, so this bench cannot show a drop it causes."
+          fi
           # The 3 seeds after the tier's own, to confirm a drop.
           extra_seeds=4,5,6
           if [ "$tier" = quick ]; then extra_seeds=2,3,4; fi
@@ -125,6 +160,7 @@ jobs:
             echo "tier=$tier"
             echo "extra_seeds=$extra_seeds"
             echo "base=$base"
+            echo "typescript=$typescript"
             echo "head=$(git rev-parse HEAD)"
             echo "shards=$(jq -c .shard <<<"$plan")"
             echo "head_key=$prefix-$(engine HEAD)"
@@ -514,19 +550,24 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           TIER: ${{ needs.plan.outputs.tier }}
           STATUS: ${{ steps.confirm.outcome }}
+          TYPESCRIPT: ${{ needs.plan.outputs.typescript }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           node --input-type=module <<'NODE'
           import { existsSync, readFileSync } from 'node:fs'
-          const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR_NUMBER, TIER, STATUS, RUN_URL } = process.env
+          const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR_NUMBER, TIER, STATUS, TYPESCRIPT, RUN_URL } = process.env
           const read = path => existsSync(path) ? readFileSync(path, 'utf8') : ''
           const work = 'bench/forge/.work'
           const report = read(`${work}/${TIER}-report.md`)
           const marker = '<!-- forge-bench -->'
           const body = [
             marker,
-            `## ${STATUS === 'success' ? '✅' : '❌'} Forge bench, ${TIER} tier`,
+            `## ${STATUS !== 'success' ? '❌' : TYPESCRIPT === 'true' ? '⚠️' : '✅'} Forge bench, ${TIER} tier`,
             '',
+            ...(TYPESCRIPT === 'true' ? [
+              "> **Not covered:** this change edits the TypeScript that builds the engine's input (ORDER_INPUTS in `forge-bench.yml`), and both sides ran with it. The comparison only covers the Rust engine: it does not prove that no order dropped. Check \"This change vs its own committed baseline\" under Controls.",
+              '',
+            ] : []),
             report.split('\n## ')[0].replace(/^# .*\n/, '').trim() || 'No report: see the run.',
             read(`${work}/rescore.md`),
             read(`${work}/confirm.md`),
