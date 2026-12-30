@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { RouterProvider, createBrowserRouter } from 'react-router'
 import '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
-import { useBuildStore } from '@/store/buildStore.ts'
+import { useBuildStore, useDracorunes } from '@/store/buildStore.ts'
 import { useHistory } from '@/store/useHistory.ts'
 import { useHistoryStore } from '@/store/historyStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
@@ -129,6 +129,23 @@ describe('opening the planner before the catalog is in', () => {
     expect(history().canUndo).toBe(false)
     expect(readDraft()).toBeNull()
     expect(new URLSearchParams(window.location.search).get('b')).toBe(b)
+  })
+
+  it('a Dracorune the catalog rejects in someone\'s link does not replace the player\'s draft', () => {
+    const own = encoded('iop', 160)
+    writeDraft({ b: own, savedAt: Date.now() })
+    const b = encodeSnapshot({ v: 1, c: 'sram', l: 90, a: [], s: 0, e: [1], dr: { hat: { i: 1, k: 'ebony' } } })
+    useBuildStore.setState({ _equipment: [] })
+    open(`/?b=${b}`)
+    expect(useDracorunes.getState().applied.hat).toBeTruthy()
+    act(() => build().setEquipment([{ ...catalog[0], effects: [{ effect_id: 539, stat: 'Dracorune impossible' }] }] as AppItem[]))
+    settle()
+    expect(useDracorunes.getState().applied.hat).toBeUndefined()
+    expect(readDraft()!.b).toBe(own)
+    expect(history().canUndo).toBe(false)
+    act(() => build().setLevel(120))
+    settle()
+    expect(decodeBuild(readDraft()!.b)).toMatchObject({ c: 'sram', l: 120 })
   })
 })
 
