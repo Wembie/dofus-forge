@@ -83,7 +83,7 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
     <div className="item-card">
       <header className="item-card-head">
         <p className="item-card-name">{item.name}</p>
-        <p className="item-card-meta">{t('level')} {item.level} · {item.type}</p>
+        <p className="item-card-meta">{t('level')} {item.level} · {t(`item_type_${item.type}`, { defaultValue: item.type })}</p>
         {set && <p className="item-card-set">{set.name} <span>{set.count}/{set.max}</span></p>}
         {dracoApplied !== undefined && (
           <p className="item-card-draco">

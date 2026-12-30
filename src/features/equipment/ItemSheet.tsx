@@ -79,7 +79,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
           <span className="item-sheet-art">{item.image_url && <img src={item.image_url} alt="" />}</span>
           <div>
             <h3>{item.name}</h3>
-            <p>{t('level')} {item.level} · {item.type}</p>
+            <p>{t('level')} {item.level} · {t(`item_type_${item.type}`, { defaultValue: item.type })}</p>
             {set && (
               <p className="item-sheet-set">
                 <Layers size={13} aria-hidden="true" />

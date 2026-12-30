@@ -1585,6 +1585,7 @@
   "item_type_Belt": "Cinto",
   "item_type_Boots": "Botas",
   "item_type_Shield": "Escudo",
+  "item_type_Sidekick": "Companheiro",
   "footer_founded": "Fundado em {{date}}",
   "footer_days_online_one": "{{count}} dia online",
   "footer_days_online_other": "{{count}} dias online",

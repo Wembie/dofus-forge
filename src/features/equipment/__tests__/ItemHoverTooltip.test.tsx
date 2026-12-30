@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import '@/test/i18n.ts'
+import i18n from '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { ItemHoverTooltip } from '../ItemHoverTooltip.tsx'
 
@@ -16,6 +16,12 @@ function placed(viewport: number, at: DOMRect) {
 }
 
 afterEach(cleanup)
+
+it('shows the item type through its translation', () => {
+  i18n.addResource('es', 'translation', 'item_type_Hat', 'Sombrero')
+  render(<ItemHoverTooltip item={item} anchor={anchor(100)} />)
+  expect(document.body.querySelector('.item-card-meta')!.textContent).toBe('level 20 · Sombrero')
+})
 
 describe('ItemHoverTooltip placement', () => {
   it('sits right of the piece on desktop, as before', () => {
