@@ -20,6 +20,23 @@ function parseHeadersFile(): Record<string, Record<string, string>> {
   return rules
 }
 
+/** A file's Cache-Control as Cloudflare builds it: every matching rule applies in
+ * order, a repeated header is joined with a comma, and "! Name" drops it first. */
+function cacheControlOf(path: string): string {
+  const text = readFileSync(resolve(__dirname, '../../../public/_headers'), 'utf8')
+  let matches = false
+  let values: string[] = []
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#')) continue
+    if (!/^\s/.test(line)) {
+      const pattern = line.trim()
+      matches = pattern.endsWith('*') ? path.startsWith(pattern.slice(0, -1)) : path === pattern
+    } else if (matches && line.trim() === '! Cache-Control') values = []
+    else if (matches && line.trim().startsWith('Cache-Control:')) values.push(line.slice(line.indexOf(':') + 1).trim())
+  }
+  return values.join(', ')
+}
+
 describe('security headers', () => {
   it('static assets (public/_headers) and Worker responses send the same set', () => {
     expect(parseHeadersFile()['/*']).toEqual(SECURITY_HEADERS)
@@ -30,6 +47,13 @@ describe('security headers', () => {
     expect(rules['/assets/*']).toEqual({ 'Cache-Control': 'public, max-age=31536000, immutable' })
     for (const [pattern, headers] of Object.entries(rules)) {
       if (pattern !== '/assets/*') expect(headers['Cache-Control'] ?? '').not.toContain('immutable')
+    }
+  })
+
+  it('gives each file one max-age, and version.json the one-minute one', () => {
+    expect(cacheControlOf('/data/version.json')).toBe('public, max-age=60, must-revalidate')
+    for (const path of ['/data/en/equipment.json', '/assets/a.js', '/fonts/a.woff2', '/brand/a.png', '/locales/en/translation.json']) {
+      expect(cacheControlOf(path).match(/max-age=/g), path).toHaveLength(1)
     }
   })
 
