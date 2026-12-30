@@ -6,7 +6,7 @@ import interRegular from './fonts/SourceSans3-Regular.ttf'
 import jetBrainsMonoBold from './fonts/IBMPlexMono-Medium.ttf'
 import type { OgFont } from './ogImage.ts'
 import { buildCardKey, interpolate, pageCardKey, renderBuildCard, renderClassCard, renderSetCard, type OgSources } from './ogRender.ts'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, SUPABASE_TIMEOUT_MS, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
+import { allBuildsPublic, fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, SUPABASE_TIMEOUT_MS, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
 import { profileCardFor, profileCardKey, profileCardVersion, renderProfileSvg, type ProfileCardInput } from './ogProfile.ts'
 import { decodeWebp } from './webpCodec.ts'
 import { getClassNames, getTranslation, type Lang } from './data.ts'
@@ -181,18 +181,32 @@ async function serveShortLink(env: Env, request: Request, langSeg: string | unde
   return new Response(null, { status: 302, headers })
 }
 
+const BUILD_LINK = /\/build\/([0-9a-f-]{36})/gi
+
+/**
+ * The profile's page from the last deploy, or undefined when there is none or
+ * it lists a build that is no longer public: the app document then loads the
+ * current list. Asked without the visitor's conditional headers, because a
+ * 304 has no list to check.
+ */
+async function currentProfilePage(env: Env, request: Request): Promise<Response | undefined> {
+  const page = await env.ASSETS.fetch(new Request(request.url, { redirect: 'manual' }))
+  if (page.status === 404) return undefined
+  if (!page.ok) return page
+  const html = await page.text()
+  const listed = [...html.matchAll(BUILD_LINK)].map(m => m[1])
+  const current = await allBuildsPublic(env, listed).catch(() => false)
+  return current ? new Response(html, { status: page.status, headers: page.headers }) : undefined
+}
+
 async function serveProfilePage(env: Env, request: Request, lang: Lang, username: string, isData: boolean): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
   }
+  // The app never asks for this file: the page's clientLoader reads the live profile.
+  if (isData) return NOT_FOUND()
   const profile = await fetchProfileMeta(env, username).catch(() => undefined)
-  if (isData) return profile ? env.ASSETS.fetch(request) : NOT_FOUND()
-  let page: Response | undefined
-  if (profile) {
-    const prerendered = await env.ASSETS.fetch(request)
-    if (prerendered.status !== 404) page = prerendered
-  }
-  page ??= await serveFallback(env, request, profile === null ? 404 : 200)
+  const page = (profile ? await currentProfilePage(env, request) : undefined) ?? await serveFallback(env, request, profile === null ? 404 : 200)
   if (!profile) return page
   // Prerendered or not, the page gets the profile's own preview: its name,
   // bio and share card (the prerender only knows the username).

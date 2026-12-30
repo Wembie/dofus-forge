@@ -400,12 +400,58 @@ describe('prerendered build and profile pages', () => {
 
   it('serves a prerendered profile only while it exists', async () => {
     expect(await (await get('/u/someone')).text()).toBe(PRERENDERED)
-    expect((await get('/u/someone.data')).status).toBe(200)
     profileRows = []
     const gone = await get('/u/someone')
     expect(gone.status).toBe(404)
     expect(await gone.text()).not.toContain('prerendered')
+  })
+
+  it('never serves the data file of a profile, which the app does not read', async () => {
     expect((await get('/u/someone.data')).status).toBe(404)
+    expect((await get('/es/u/someone.data')).status).toBe(404)
+  })
+
+  it('serves a prerendered profile only while every build it lists is public', async () => {
+    const OTHER = '11111111-2222-4333-8444-555555555555'
+    const LISTING = `<html><a href="/build/${OTHER}">One</a><a href="/es/build/${ID}">Two</a><a href="/build/${ID}">Two again</a></html>`
+    const asked: string[] = []
+    let answer = () => new Response(JSON.stringify([{ id: ID }, { id: OTHER }]))
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const u = new URL(url)
+      if (u.pathname.endsWith('/profiles')) return new Response(JSON.stringify(profileRows))
+      if (u.pathname.endsWith('/builds')) { asked.push(u.search); return answer() }
+      return upstream
+    }))
+    const listing = env({
+      ASSETS: {
+        fetch: async (req: Request) => new URL(req.url).pathname === '/u/someone'
+          ? (req.headers.has('If-None-Match') ? new Response(null, { status: 304 }) : new Response(LISTING, { headers: { 'Content-Type': 'text/html' } }))
+          : new Response(FALLBACK, { headers: { 'Content-Type': 'text/html' } }),
+      },
+    })
+    const open = async (headers?: Record<string, string>) => {
+      const res = await worker.fetch(new Request('https://dofusforge.com/u/someone', { headers }), listing)
+      return { status: res.status, html: await res.text() }
+    }
+    expect(await open()).toEqual({ status: 200, html: LISTING })
+    expect(asked).toEqual([`?id=in.(${OTHER},${ID})&visibility=eq.public&select=id`])
+
+    answer = () => new Response(JSON.stringify([{ id: ID }]))
+    for (const headers of [undefined, { 'If-None-Match': '"deploy"' }]) {
+      const page = await open(headers)
+      expect(page.status).toBe(200)
+      expect(page.html).toContain('<body>app</body>')
+      expect(page.html).not.toContain(OTHER)
+    }
+    answer = () => new Response('down', { status: 503 })
+    expect((await open()).html).toContain('<body>app</body>')
+  })
+
+  it('keeps the redirect of a profile address with a trailing slash', async () => {
+    const redirecting = env({ ASSETS: { fetch: async () => new Response(null, { status: 307, headers: { Location: '/u/someone' } }) } })
+    const res = await worker.fetch(new Request('https://dofusforge.com/u/someone/'), redirecting)
+    expect(res.status).toBe(307)
+    expect(res.headers.get('Location')).toBe('/u/someone')
   })
 
   it('never queries Supabase for an impossible username', async () => {

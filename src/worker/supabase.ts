@@ -180,6 +180,16 @@ export async function fetchPinnedBuildId(env: Env, username: string): Promise<st
   return visible ? id : null
 }
 
+/** Whether every one of these builds is public now. Throws when the lookup itself fails. */
+export async function allBuildsPublic(env: Env, ids: string[]): Promise<boolean> {
+  const wanted = [...new Set(ids.map(id => id.toLowerCase()))].filter(id => UUID.test(id)).sort()
+  if (wanted.length === 0) return true
+  const res = await anonGet(env, `builds?id=in.(${wanted.join(',')})&visibility=eq.public&select=id`)
+  if (!res.ok) throw new Error(`Supabase builds lookup failed (${res.status})`)
+  const found = new Set(((await res.json()) as { id: string }[]).map(row => row.id))
+  return wanted.every(id => found.has(id))
+}
+
 /** A short link's code (supabase/migrations/20261228030000_short_links.sql). */
 export const SHORT_CODE = /^[0-9A-Za-z]{8}$/
 
