@@ -14,10 +14,32 @@ function focusableIn(root: HTMLElement): HTMLElement[] {
 // react to Tab/Escape, otherwise the layer below yanks focus back out.
 const stack: object[] = []
 
+type CloseWatcher = { onclose: (() => void) | null; destroy: () => void }
+
+/**
+ * Android's Back gesture asks the page's newest CloseWatcher to close before
+ * it navigates (Chromium only; elsewhere this does nothing). No history entry
+ * is involved, so links and the build in the URL are untouched. Touch only:
+ * with a keyboard it would also answer an Escape meant for a menu inside.
+ */
+function onBackGesture(close: () => void): () => void {
+  const Watcher = (window as { CloseWatcher?: new () => CloseWatcher }).CloseWatcher
+  if (!Watcher || !window.matchMedia('(pointer: coarse)').matches) return () => {}
+  let watcher: CloseWatcher
+  let rearm: ReturnType<typeof setTimeout>
+  const arm = () => {
+    watcher = new Watcher()
+    // One watcher answers once: a window that stays open needs another.
+    watcher.onclose = () => { rearm = setTimeout(arm); close() }
+  }
+  arm()
+  return () => { clearTimeout(rearm); watcher.destroy() }
+}
+
 /**
  * Modal-dialog keyboard contract for any overlay: moves focus inside when
  * it activates (unless an autoFocus child already took it), keeps Tab
- * cycling within it, optionally closes on Escape, and returns focus to
+ * cycling within it, optionally closes on Escape (and Back on Android), and returns focus to
  * whatever opened it on deactivate.
  */
 export function useFocusTrap(
@@ -50,7 +72,7 @@ export function useFocusTrap(
 
     const onKey = (e: KeyboardEvent) => {
       if (stack[stack.length - 1] !== token) return
-      if (e.key === 'Escape' && escapeRef.current) { escapeRef.current(); return }
+      if (e.key === 'Escape' && escapeRef.current) { e.preventDefault(); escapeRef.current(); return }
       if (e.key !== 'Tab') return
       const panel = ref.current
       if (!panel) return
@@ -65,7 +87,9 @@ export function useFocusTrap(
     }
 
     document.addEventListener('keydown', onKey)
+    const forgetBack = onBackGesture(() => escapeRef.current?.())
     return () => {
+      forgetBack()
       document.removeEventListener('keydown', onKey)
       const i = stack.indexOf(token)
       if (i !== -1) stack.splice(i, 1)
