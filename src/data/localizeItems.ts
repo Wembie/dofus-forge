@@ -23,7 +23,7 @@ export function overlayLocalizedSpellEffects(effects: AppEffect[], localizedEffe
   })
 }
 
-/** English items with translated names, types, descriptions and special spell-effect text. */
+/** English items with translated names, types, descriptions, condition names and special spell-effect text. */
 export function localizeEquipment(equipmentEn: AppItem[], equipmentLang: AppItem[]): AppItem[] {
   const byId = new Map(equipmentLang.map(it => [it.ankama_id, it]))
   return equipmentEn.map(it => {
@@ -36,6 +36,7 @@ export function localizeEquipment(equipmentEn: AppItem[], equipmentLang: AppItem
       description: loc.description,
       ability:     loc.ability,
       effects:     overlayLocalizedSpellEffects(it.effects, loc.effects),
+      ...(it.conditions && { conditions: it.conditions.map((c, i) => ({ ...c, label: loc.conditions?.[i]?.stat })) }),
     }
   })
 }

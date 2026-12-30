@@ -79,6 +79,8 @@ export type AppCondition = {
   stat:     string   // English stat name (e.g. "Strength", "Chance")
   operator: string   // ">", "<", ">=", "<="
   value:    number
+  /** The same name in the catalog's language, for the ones with no stat label. */
+  label?:   string
 }
 
 export type AppItem = {

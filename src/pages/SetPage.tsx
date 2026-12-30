@@ -7,7 +7,7 @@ import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPa
 import { usePageSeo, pageOgImage, SITE, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { DOFUS_GAME_VERSION, DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { Breadcrumbs, JsonLd } from '@/seo/JsonLd.tsx'
-import { STAT_META, isIgnored } from '@/features/equipment/statDisplay.ts'
+import { STAT_META, conditionText, isIgnored } from '@/features/equipment/statDisplay.ts'
 import { ItemFactsList, ItemPeek } from '@/features/equipment/ItemFacts.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
@@ -59,7 +59,7 @@ export function SetPage() {
 
 function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; prefix: string; homePath: string; summary: string }) {
   const { t } = useTranslation()
-  const { set, items, tiers, totals, related } = data
+  const { set, items, tiers, totals, totalsOf, related } = data
   const builds = usePublicBuilds(data.builds)
   const element = set.elements.length === 1 ? set.elements[0] : undefined
   const classInfo = CLASS_DATA.find(c => c.id === set.classId)
@@ -132,7 +132,11 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
               <section aria-labelledby="sp-totals">
                 <div className="sp-section-head">
                   <h2 id="sp-totals">{t('set_page_totals_title')}</h2>
-                  <p>{t('set_page_totals_note', { count: set.pieces })}</p>
+                  <p>
+                    {totalsOf
+                      ? t('set_page_totals_note_choice', { names: totalsOf.join(', ') })
+                      : t('set_page_totals_note', { count: set.pieces })}
+                  </p>
                 </div>
                 <div className="sp-totals">
                   {totals.map(s => <StatLine key={s.stat} stat={s.stat} min={s.value} />)}
@@ -175,7 +179,7 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
                   {it.conditions && it.conditions.length > 0 && (
                     <p className="sp-conditions">
                       <b>{t('conditions')}</b>
-                      {it.conditions.map(c => `${STAT_META[c.stat] ? t(STAT_META[c.stat].tKey) : c.stat} ${c.operator} ${c.value}`).join(' · ')}
+                      {it.conditions.map(c => conditionText(c, t)).join(' · ')}
                     </p>
                   )}
                   {it.description && (

@@ -1,6 +1,7 @@
 import type { SyntheticEvent } from 'react'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
 import type { StatBlock } from '@/engine/types.ts'
+import type { AppCondition } from '@/data/loaders.ts'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -107,10 +108,18 @@ export function isIgnored(stat: string): boolean {
 
 /** Show value for a stat effect. Handles fixed (min=max), range, and max=0 quirk. */
 export function fmtValue(min: number, max: number, negSep = '–'): string {
+  if (min === 0 && max < 0) return `0 ${negSep} ${max}`
   if (min === max || max === 0 || max < min) return `${min >= 0 ? '+' : ''}${min}`
   // Negative range: show less-negative (smaller absolute) first → -401 a -500 / -401 to -500
   if (max < 0) return `${max} ${negSep} ${min}`
   return `+${min}–${max}`
+}
+
+/** One equip condition as text: "Strength > 300", "Set bonus < 2". */
+export function conditionText({ stat, operator, value, label }: AppCondition, t: (key: string) => string): string {
+  // The game's name for this one is a sentence with a gap: "Be level {0} or higher".
+  if (stat.includes('{0}')) return `${t('level')} ${operator} ${value}`
+  return `${STAT_META[stat] ? t(STAT_META[stat].tKey) : label ?? stat} ${operator} ${value}`
 }
 
 const PNG_ICONS = new Set(['strength_damage', 'intelligence_damage', 'chance_damage', 'agility_damage', 'neutral_damage', 'dofus', 'pull'])

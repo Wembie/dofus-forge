@@ -119,6 +119,14 @@ describe('SetPage', () => {
     expectInAllLocales(keys)
   })
 
+  it('says which pieces the totals wear when the set has more than fit at once', () => {
+    loaderData.current = { ...SET_PAGE, totalsOf: ['Gobball Hat'] }
+    render(<MemoryRouter><SetPage /></MemoryRouter>)
+    expect(screen.getByText('set_page_totals_note_choice')).toBeTruthy()
+    expect(screen.queryByText('set_page_totals_note')).toBeNull()
+    expectInAllLocales(new Set(['set_page_totals_note_choice']))
+  })
+
   it('shows a not-found state for an unknown set', () => {
     loaderData.current = null
     render(<MemoryRouter><SetPage /></MemoryRouter>)

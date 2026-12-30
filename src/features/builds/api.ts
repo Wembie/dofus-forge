@@ -53,6 +53,12 @@ export const fetchBuildById = guard(async function fetchBuildById(id: string) {
   return { data: safeRow(data as unknown as BuildDetailRow), error: null }
 }, error => ({ data: null, error }))
 
+/** The build behind a short link (/b/<code>), or null when there is none to show. */
+export const fetchBuildIdByShortCode = guard(async function fetchBuildIdByShortCode(code: string) {
+  const { data } = await (await getSupabase()).rpc('resolve_build_short_code', { p_code: code })
+  return typeof data === 'string' ? data : null
+}, () => null)
+
 export const publishBuild = guard(async function publishBuild(opts: {
   name:        string
   visibility:  BuildVisibility

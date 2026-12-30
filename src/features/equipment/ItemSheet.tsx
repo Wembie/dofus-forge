@@ -10,7 +10,7 @@ import { useDataStore } from '@/store/dataStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { ItemFactsList } from './ItemFacts.tsx'
-import { STAT_META, fmtValue, isIgnored, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
+import { STAT_META, conditionText, fmtValue, isIgnored, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
 import './item-sheet.css'
 
 interface ItemSheetProps {
@@ -147,7 +147,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
                   return (
                     <li key={i}>
                       {meta?.icon && <img src={statIconUrl(meta.icon)} alt="" width={14} height={14} />}
-                      {meta ? t(meta.tKey) : c.stat} {c.operator} {c.value}
+                      {conditionText(c, t)}
                     </li>
                   )
                 })}

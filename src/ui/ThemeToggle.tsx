@@ -1,4 +1,4 @@
-import { readLocal } from '@/lib/storage.ts'
+import { readLocal, writeLocal } from '@/lib/storage.ts'
 
 const LS_KEY      = 'dofus-forge-theme'
 const THEME_EVENT = 'forge-theme-change'
@@ -26,7 +26,7 @@ function applyTheme(theme: 'dark' | 'light') {
 export function toggleTheme() {
   const next = getInitialTheme() === 'dark' ? 'light' : 'dark'
   applyTheme(next)
-  localStorage.setItem(LS_KEY, next)
+  writeLocal(LS_KEY, next)
   window.dispatchEvent(new Event(THEME_EVENT))
 }
 

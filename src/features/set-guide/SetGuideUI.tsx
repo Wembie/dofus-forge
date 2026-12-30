@@ -40,7 +40,7 @@ function elementChips(t: TFunction, elements: readonly GuideElement[], iconOnly:
 function statLine(t: TFunction, stat: string, min: number, max = 0, key?: string | number) {
   const meta = STAT_META[stat]
   return (
-    <span key={key} className={'sp-stat' + (min < 0 ? ' is-negative' : '')}>
+    <span key={key} className={'sp-stat' + (min < 0 || max < 0 ? ' is-negative' : '')}>
       {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
       <b>{fmtValue(min, max, max < 0 ? t('range_sep_neg') : undefined)}</b>
       <span>{meta ? label(t, meta.tKey) : stat}</span>

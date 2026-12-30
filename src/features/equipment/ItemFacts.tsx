@@ -27,7 +27,7 @@ const SPELL_SPECIAL_ICONS: Record<number, LucideIcon> = { 205: EyeOff, 209: EyeO
 function EffectRow({ effect, attack }: { effect: AppEffect; attack?: boolean }) {
   const { t } = useTranslation()
   const meta = STAT_META[effect.stat]
-  const negative = !attack && effect.min < 0
+  const negative = !attack && (effect.min < 0 || effect.max < 0)
   const value = attack
     ? effect.min === effect.max || effect.max === 0 ? String(effect.min) : `${effect.min} – ${effect.max}`
     : fmtValue(effect.min, effect.max, t('range_sep_neg'))

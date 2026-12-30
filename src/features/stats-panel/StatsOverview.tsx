@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Plus, Shield } from 'lucide-react'
-import type { Characteristic, StatBlock } from '@/engine/types.ts'
+import type { Characteristic, StatBlock, StatCaps } from '@/engine/types.ts'
+import { DEFAULT_CAPS } from '@/engine/statCaps.ts'
 import type { BuildState } from '@/store/buildStore.ts'
 import { runeStat } from '@/engine/runes.ts'
 import { statIconUrl, STAT_FIELDS, STAT_META } from '../equipment/statDisplay.ts'
@@ -16,8 +17,8 @@ import { useCombatView, useHasPassives } from '@/store/useCombatView.ts'
 
 type Key = Exclude<keyof StatBlock, 'unknownStats'>
 
-// Game caps: AP 12, MP 6, range 6, and 50% for each resistance.
-const CAPS: Partial<Record<Key, [Key, number]>> = { ap: ['apRaw', 12], mp: ['mpRaw', 6], range: ['rangeRaw', 6] }
+// 50% for each resistance; AP, MP and range have their own cap, which some pieces lower.
+const RAW: Partial<Record<Key, Key>> = { ap: 'apRaw', mp: 'mpRaw', range: 'rangeRaw' }
 const RES_PCT_CAP = 50
 
 const SUMMARY: { key: Key; label: string; suffix?: string }[] = [
@@ -99,13 +100,14 @@ export function StatsOverview({ s, base, runes, inCombat, onAllocate }: {
       <div className="stats-summary">
         {SUMMARY.map(({ key, label, suffix }) => {
           const value = s[key] as number
-          const cap = CAPS[key]
-          const over = cap ? (s[cap[0]] as number) - cap[1] : 0
+          const raw = RAW[key]
+          const cap = (s.caps ?? DEFAULT_CAPS)[key as keyof StatCaps]
+          const over = raw ? (s[raw] as number) - cap : 0
           return (
             <div key={key} className={`stats-metric is-${key}${value < 0 ? ' is-negative' : ''}`}>
               <span className="stats-metric-label">
                 <img src={statIconUrl(STAT_FIELDS[key].icon)} alt="" width={14} height={14} />{t(label)}
-                {over > 0 && <span className="stats-over" title={t('stats_over_cap', { cap: cap![1] })}>▲{over}</span>}
+                {over > 0 && <span className="stats-over" title={t('stats_over_cap', { cap })}>▲{over}</span>}
               </span>
               <strong>{fmt.format(value)}{suffix && <em>{suffix}</em>}</strong>
               <DeltaChip delta={delta(key)} suffix={suffix} />

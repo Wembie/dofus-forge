@@ -1,10 +1,11 @@
 import { useSyncExternalStore, useCallback } from 'react'
+import { readLocal, writeLocal } from '@/lib/storage.ts'
 
 const LS_KEY = 'dofus-forge-favorites-v1'
 
 function loadSet(): Set<number> {
   try {
-    const arr = JSON.parse(localStorage.getItem(LS_KEY) ?? '[]') as number[]
+    const arr = JSON.parse(readLocal(LS_KEY) ?? '[]') as number[]
     return new Set(arr)
   } catch {
     return new Set()
@@ -21,6 +22,14 @@ function subscribe(fn: () => void) {
   return () => _listeners.delete(fn)
 }
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', e => {
+    if (e.key !== LS_KEY && e.key !== null) return
+    _favs = loadSet()
+    notify()
+  })
+}
+
 function getSnapshot() { return _favs }
 
 // Prerendered pages have no saved favorites; the real set applies after hydration.
@@ -33,11 +42,12 @@ export function useFavorites() {
   const isFav = useCallback((id: number) => favs.has(id), [favs])
 
   const toggle = useCallback((id: number) => {
-    const next = new Set(_favs)
+    // From storage, not from memory: another tab may have changed it since.
+    const next = loadSet()
     if (next.has(id)) next.delete(id)
     else next.add(id)
     _favs = next
-    localStorage.setItem(LS_KEY, JSON.stringify([...next]))
+    writeLocal(LS_KEY, JSON.stringify([...next]))
     notify()
   }, [])
 

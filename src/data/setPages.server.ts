@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { AppItem, AppSet } from './loaders.ts'
 import { catalog } from './buildCatalog.server.ts'
 import {
-  GUIDE_ELEMENTS, LEVEL_BRACKETS, elementScore, fullSetTotals, gearTotals, setClass, setLevel, setSlugs, statElements,
+  GUIDE_ELEMENTS, LEVEL_BRACKETS, elementScore, fullSetTotals, gearTotals, setClass, setLevel, setSlugs, statElements, wearablePieces,
   type GuideBuild, type GuideElement, type SetLink, type StatTotal,
 } from './setGuide.ts'
 import { fetchPublicBuilds, type BuildRow } from '@/features/builds/api.ts'
@@ -103,6 +103,7 @@ export async function loadSetPage(lang: PathLang, slug: string) {
   if (!entry) return null
 
   const { set, items } = entry
+  const worn = wearablePieces(items)
   const tiers = Object.entries(set.bonuses)
     .map(([pieces, effects]) => ({ pieces: Number(pieces), effects }))
     .sort((a, b) => a.pieces - b.pieces)
@@ -125,6 +126,8 @@ export async function loadSetPage(lang: PathLang, slug: string) {
     items:  items.map(({ ankama_id, name, level, type, slot, effects, image_url, description, conditions }) => ({ ankama_id, name, level, type, slot, effects, image_url, description, conditions })),
     tiers,
     totals: fullSetTotals(set, items).list() satisfies StatTotal[],
+    /** The pieces those totals wear, only when the set has more than fit at once. */
+    totalsOf: worn.length < items.length ? worn.map(it => it.name) : null,
     related,
     builds,
   }
