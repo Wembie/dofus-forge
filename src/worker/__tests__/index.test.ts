@@ -453,7 +453,7 @@ describe('pages that are all prerendered', () => {
 
   it('keeps app routes without their own page on the app document, with 200', async () => {
     notFoundBuilt = true
-    for (const path of ['/events', '/es/c/some-collection', '/admin/ranks', '/fr/community']) {
+    for (const path of ['/es/c/some-collection', '/admin/ranks', '/fr/community']) {
       const res = await get(path)
       expect(res.status, path).toBe(200)
       expect(await res.text(), path).toBe(FALLBACK)
@@ -508,7 +508,7 @@ describe('pages that are all prerendered', () => {
     }
   })
 
-  it.each(['', '/en', '/es', '/fr', '/pt'].flatMap(prefix => [`${prefix}/events`, `${prefix}/admin/cosmetics`]))('serves the cosmetic route %s with 200', async path => {
+  it.each(['', '/en', '/es', '/fr', '/pt'].map(prefix => `${prefix}/admin/cosmetics`))('serves the cosmetic route %s with 200', async path => {
     const res = await get(path)
     expect(res.status).toBe(200)
     expect(await res.text()).toBe(FALLBACK)
@@ -531,7 +531,9 @@ describe('pages that are all prerendered', () => {
     // Builds and profiles have their own Worker routes, tested above.
     const isPrerendered = (p: string) => (p.includes('/:') ? prerendered.includes(`\`${p.split('/:')[0]}/`) : prerendered.includes(`'${p}'`))
     const clientOnly = paths.filter(p => !/^(build|u)\//.test(p) && !isPrerendered(p))
-    expect(clientOnly).toContain('events')
+    expect(clientOnly).toContain('admin')
+    // The footer links it from every page: crawlers need its own title and canonical.
+    expect(clientOnly).not.toContain('events')
     for (const path of clientOnly) {
       const url = `/${path.replace(/:[a-zA-Z]+/g, 'some-id')}`
       for (const prefix of ['', '/es']) expect((await get(`${prefix}${url}`)).status, `${prefix}${url}`).toBe(200)

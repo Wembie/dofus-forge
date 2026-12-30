@@ -67,7 +67,7 @@ const FILE_EXTENSION = /\.[a-z0-9]+$/i
 // instead of a copy of the home page, while the fallback body still renders
 // the app for people. Keep it in step with routes.ts: a page added there that
 // is neither prerendered nor listed here answers 404 (tested in __tests__/index.test.ts).
-const CLIENT_ONLY = /^(?:\/(?:en|es|fr|pt))?\/(?:events|community|c\/[^/]+|admin(?:\/(?:ranks|reports|cosmetics))?)$/
+const CLIENT_ONLY = /^(?:\/(?:en|es|fr|pt))?\/(?:community|c\/[^/]+|admin(?:\/(?:ranks|reports|cosmetics))?)$/
 
 async function serveFallback(env: Env, request: Request, status = 200): Promise<Response> {
   const fallback = await env.ASSETS.fetch(new Request(new URL(SPA_FALLBACK, request.url), { method: request.method }))
