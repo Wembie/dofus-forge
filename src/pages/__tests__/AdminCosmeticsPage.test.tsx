@@ -80,6 +80,63 @@ describe('cosmetic administration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_grant' }))
     await waitFor(() => expect(mocks.grant).toHaveBeenCalledExactlyOnceWith('member', item.id, 'Ganadora del concurso'))
   })
+  describe('when someone else saved the same event', () => {
+    const group = { slug: 'group_1', title: { es: 'Premios' }, mode: 'one', items: ['custom_portrait'], bundles: [] }
+    const old = { slug: 'party', revision: 1, title: { es: 'Título viejo' }, description: { es: 'Descripción vieja' }, starts_at: '2026-12-24T00:00:00.000Z', ends_at: '2026-12-26T00:00:00.000Z',
+      status: 'draft', popup_mode: 'auto', audience: 'everyone', recipients: [], recipientNames: {}, groups: [group], claimCount: 0, updatedAt: '2026-12-24T00:00:00Z' }
+    const live = { ...old, revision: 2, title: { es: 'Título viejo', fr: 'Titre' }, description: { es: 'Descripción de otra persona' } }
+    const open = async () => {
+      mocks.workspace.mockResolvedValue({ events: [old], items: [item], history: [] })
+      show(); fireEvent.click(await screen.findByRole('button', { name: 'cosmetic_admin_edit' }))
+      fireEvent.change(screen.getByLabelText('cosmetic_admin_title_field'), { target: { value: 'Mi título nuevo' } })
+    }
+    const value = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value
+    it('keeps what was typed on top of the live version, so the next save goes through', async () => {
+      await open()
+      mocks.save.mockRejectedValueOnce(new Error('COSMETIC_EVENT_CONFLICT'))
+      mocks.workspace.mockResolvedValue({ events: [live], items: [item], history: [] })
+      fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_save' }))
+      expect(await screen.findByText('cosmetic_admin_conflict_merged')).toBeTruthy()
+      await waitFor(() => expect(value('cosmetic_admin_description')).toBe('Descripción de otra persona'))
+      expect(value('cosmetic_admin_title_field')).toBe('Mi título nuevo')
+      fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_save' }))
+      await waitFor(() => expect(mocks.save).toHaveBeenLastCalledWith(expect.objectContaining({ revision: 2, title: { es: 'Mi título nuevo', fr: 'Titre' }, description: { es: 'Descripción de otra persona' } })))
+    })
+    it('takes the live rewards when players already claimed the event', async () => {
+      await open()
+      fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_remove_group' }))
+      mocks.save.mockRejectedValueOnce(new Error('COSMETIC_EVENT_CONFLICT'))
+      mocks.workspace.mockResolvedValue({ events: [{ ...live, claimCount: 3 }], items: [item], history: [] })
+      fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_save' }))
+      expect(await screen.findByText('cosmetic_admin_conflict_claims')).toBeTruthy()
+      expect(value('cosmetic_admin_group_title')).toBe('Premios')
+      expect(value('cosmetic_admin_title_field')).toBe('Mi título nuevo')
+      expect((screen.getByRole('button', { name: 'cosmetic_admin_add_group' }) as HTMLButtonElement).disabled).toBe(true)
+    })
+    it('keeps the editor as it was when the live version cannot be loaded', async () => {
+      await open()
+      mocks.save.mockRejectedValueOnce(new Error('COSMETIC_EVENT_CONFLICT'))
+      mocks.workspace.mockRejectedValue(new Error('offline'))
+      fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_save' }))
+      expect(await screen.findByText('cosmetic_admin_conflict')).toBeTruthy()
+      expect(value('cosmetic_admin_title_field')).toBe('Mi título nuevo')
+    })
+    it('blocks Refresh while an event is being edited', async () => {
+      await open()
+      expect((screen.getByRole('button', { name: 'cosmetic_admin_refresh' }) as HTMLButtonElement).disabled).toBe(true)
+      fireEvent.click(screen.getByRole('button', { name: 'report_cancel' }))
+      expect((screen.getByRole('button', { name: 'cosmetic_admin_refresh' }) as HTMLButtonElement).disabled).toBe(false)
+    })
+    it('says the identifier is taken when a new event reuses one', async () => {
+      mocks.save.mockRejectedValueOnce(new Error('COSMETIC_EVENT_CONFLICT'))
+      show(); fireEvent.click(await screen.findByRole('button', { name: 'cosmetic_admin_new_event' }))
+      fireEvent.change(screen.getByLabelText('cosmetic_admin_slug'), { target: { value: 'party' } })
+      fireEvent.change(screen.getByLabelText('cosmetic_admin_title_field'), { target: { value: 'Otra fiesta' } })
+      fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_save' }))
+      expect(await screen.findByText('admin_ranks_slug_taken')).toBeTruthy()
+      expect(value('cosmetic_admin_title_field')).toBe('Otra fiesta')
+    })
+  })
   it('opens an event\'s analytics and comes back to the list', async () => {
     const event = { slug: 'christmas_2026', revision: 1, title: { es: 'Navidad de la comunidad' }, description: { es: '' }, starts_at: '2026-12-24T00:00:00Z', ends_at: '2026-12-26T00:00:00Z',
       status: 'published', popup_mode: 'auto', audience: 'everyone', recipients: [], groups: [], claimCount: 4, updatedAt: '2026-12-24T00:00:00Z' }

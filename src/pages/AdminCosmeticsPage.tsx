@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
-import { emptyEvent, fetchCosmeticWorkspace, grantCosmetic, registerCosmetic, saveCosmeticEvent, type AdminEvent, type CosmeticUserOption, type CosmeticWorkspace, type EventDraft } from '@/features/cosmetics/adminApi.ts'
+import { emptyEvent, fetchCosmeticWorkspace, grantCosmetic, rebaseEventDraft, registerCosmetic, saveCosmeticEvent, type AdminEvent, type CosmeticUserOption, type CosmeticWorkspace, type EventDraft } from '@/features/cosmetics/adminApi.ts'
 import { isLocalCosmeticPath, localizedText, useCosmeticAssets, type CosmeticAsset } from '@/features/cosmetics/assets.ts'
 import { EventEditor } from '@/features/cosmetics/EventEditor.tsx'
 import { EventReport } from '@/features/cosmetics/EventReport.tsx'
@@ -33,12 +33,25 @@ export function AdminCosmeticsPage() {
     catch { setError(true) } finally { setLoading(false) }
   }, [])
   useEffect(() => { if (role === 'admin' && userId) void load() }, [role, userId, load])
-  async function act(action: () => Promise<string>, after?: () => void) {
+  async function act(action: () => Promise<string>, after?: () => void, onConflict?: () => Promise<string>) {
     if (busy) return
     setBusy(true); setNotice(null)
     try { const message = await action(); setNotice(message); after?.(); await load(); await useCosmeticsStore.getState().refresh(userId ?? null, true); window.dispatchEvent(new Event(COSMETICS_CHANGED)) }
-    catch (error) { const message = error instanceof Error ? error.message : ''; setNotice(message.includes('COSMETIC_EVENT_CONFLICT') ? 'cosmetic_admin_conflict' : message.includes('COSMETIC_EVENT_RULES_LOCKED') ? 'cosmetic_admin_rules_locked' : message.includes('INVALID') ? 'cosmetic_admin_invalid' : 'cosmetic_admin_save_error') }
+    catch (error) { const message = error instanceof Error ? error.message : ''; setNotice(message.includes('COSMETIC_EVENT_CONFLICT') ? await onConflict?.() ?? 'cosmetic_admin_conflict' : message.includes('COSMETIC_EVENT_RULES_LOCKED') ? 'cosmetic_admin_rules_locked' : message.includes('INVALID') ? 'cosmetic_admin_invalid' : 'cosmetic_admin_save_error') }
     finally { setBusy(false) }
+  }
+  async function saveEvent(draft: EventDraft) {
+    let rebased: EventDraft | undefined
+    await act(async () => { await saveCosmeticEvent(draft); return 'cosmetic_admin_event_saved' }, () => setEditor(null), async () => {
+      if (!draft.revision) return 'admin_ranks_slug_taken'
+      const data = await fetchCosmeticWorkspace().catch(() => null), live = data?.events.find(e => e.slug === draft.slug)
+      if (!editor || !data || !live) return 'cosmetic_admin_conflict'
+      const result = rebaseEventDraft(editor.draft, draft, live)
+      rebased = result.draft
+      setWorkspace(data); setEditor({ ...editor, draft: live, locked: live.claimCount > 0 })
+      return result.rewardsReverted ? 'cosmetic_admin_conflict_claims' : 'cosmetic_admin_conflict_merged'
+    })
+    return rebased
   }
   function edit(event?: AdminEvent, duplicate = false) {
     const draft = event ? structuredClone(event) : emptyEvent()
@@ -49,11 +62,11 @@ export function AdminCosmeticsPage() {
   if (!authLoading && (!userId || role !== 'admin')) return <Navigate to={`/${prefix}`} replace />
   return <div className="min-h-screen bg-forge-bg text-forge-text flex flex-col"><SiteHeader /><main id="main-content" className="admin-page flex-1"><div className="admin-study">
     <nav className="admin-crumbs" aria-label={t('admin_hub_breadcrumb')}><Link to={`/${prefix}admin`}>{t('admin_nav')}</Link><span aria-hidden="true">/</span><span aria-current="page">{t('cosmetic_admin_heading')}</span></nav>
-    <header className="admin-heading"><div><p className="admin-eyebrow"><Gift size={14} aria-hidden="true" />{t('admin_hub_private')}</p><h1>{t('cosmetic_admin_heading')}</h1><p>{t('cosmetic_admin_intro')}</p></div><button type="button" onClick={() => void load()} disabled={loading || busy}><RefreshCw size={15} aria-hidden="true" />{t('cosmetic_admin_refresh')}</button></header>
+    <header className="admin-heading"><div><p className="admin-eyebrow"><Gift size={14} aria-hidden="true" />{t('admin_hub_private')}</p><h1>{t('cosmetic_admin_heading')}</h1><p>{t('cosmetic_admin_intro')}</p></div><button type="button" onClick={() => void load()} disabled={loading || busy || !!editor}><RefreshCw size={15} aria-hidden="true" />{t('cosmetic_admin_refresh')}</button></header>
     <nav className="admin-tabs" aria-label={t('cosmetic_admin_sections')}>{(['events', 'items', 'grants', 'history'] as const).map(value => <button type="button" key={value} aria-current={tab === value ? 'page' : undefined} onClick={() => { setTab(value); setEditor(null) }}>{t(`cosmetic_admin_tab_${value}`)}<span>{value === 'events' ? workspace.events.length : value === 'items' ? workspace.items.length : ''}</span></button>)}</nav>
     {notice && <p role="status" className="cosmetic-admin-notice">{t(notice)}</p>}
     {authLoading || loading ? <p role="status">{t('cosmetic_admin_loading')}</p> : error ? <div role="alert"><p>{t('cosmetic_admin_load_error')}</p><button type="button" onClick={() => void load()}>{t('cosmetic_admin_refresh')}</button></div> : <>
-      {tab === 'events' && (report ? <EventReport key={report.slug} event={report} items={workspace.items} onClose={() => setReport(null)} /> : editor ? <EventEditor key={editor.key} initial={editor.draft} locked={editor.locked} items={workspace.items} busy={busy} onClose={() => setEditor(null)} onSave={draft => void act(async () => { await saveCosmeticEvent(draft); return 'cosmetic_admin_event_saved' }, () => setEditor(null))} /> : <section>
+      {tab === 'events' && (report ? <EventReport key={report.slug} event={report} items={workspace.items} onClose={() => setReport(null)} /> : editor ? <EventEditor key={editor.key} initial={editor.draft} locked={editor.locked} items={workspace.items} busy={busy} onClose={() => setEditor(null)} onSave={saveEvent} /> : <section>
         <div className="cosmetic-admin-section-heading"><h2>{t('cosmetic_admin_tab_events')}</h2><button className="site-primary" type="button" onClick={() => edit()}><Plus size={16} aria-hidden="true" />{t('cosmetic_admin_new_event')}</button></div>
         <div className="cosmetic-admin-fields"><label>{t('cosmetic_admin_search_events')}<input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label><label>{t('cosmetic_admin_status')}<select value={status} onChange={e => setStatus(e.target.value)}><option value="all">{t('cosmetic_source_all')}</option>{(['draft', 'published', 'paused', 'archived'] as const).map(value => <option key={value} value={value}>{t(`cosmetic_admin_status_${value}`)}</option>)}</select></label></div>
         <div className="cosmetic-admin-events">{events.map(event => <article key={event.slug} className="cosmetic-admin-event"><div><span className="cosmetic-admin-state">{t(`cosmetic_admin_status_${event.status}`)}</span><h3>{localizedText(event.title, i18n.language) || event.slug}</h3><p>{localizedText(event.description, i18n.language)}</p><small>{new Date(event.starts_at).toLocaleString(i18n.language, { timeZone: 'UTC' })} — {event.ends_at ? new Date(event.ends_at).toLocaleString(i18n.language, { timeZone: 'UTC' }) + ' UTC' : t('cosmetic_drop_permanent')}</small><p>{t('cosmetic_admin_claim_count', { count: event.claimCount })} · {t('cosmetic_admin_group_count', { count: event.groups.length })}</p></div><div className="cosmetic-admin-actions"><button type="button" onClick={() => setReport(event)}><BarChart3 size={14} aria-hidden="true" />{t('cosmetic_report_open')}</button><button type="button" onClick={() => edit(event)}>{t('cosmetic_admin_edit')}</button><button type="button" onClick={() => edit(event, true)}><Copy size={14} aria-hidden="true" />{t('cosmetic_admin_duplicate')}</button></div></article>)}</div>
