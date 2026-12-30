@@ -119,11 +119,37 @@ export function exportFileName(classLabel: string, level: number) {
   return `dofus-${classLabel.toLowerCase().replace(/\s+/g, '-')}-lv${level}.png`
 }
 
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+
+async function loads(url: string): Promise<boolean> {
+  try {
+    const res = await fetch(url)
+    await res.blob()
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
 export async function downloadSheet(node: HTMLElement, fileName: string): Promise<void> {
   const { toPng } = await import('html-to-image')
   await document.fonts.ready
-  await Promise.all([...node.querySelectorAll('img')].map(img => img.decode().catch(() => {})))
-  const png = await toPng(node, { pixelRatio: 2, backgroundColor: C.bg })
+  const images = [...node.querySelectorAll('img')]
+  const urls = [...new Set(images.map(img => img.src).filter(Boolean))]
+  const loaded = await Promise.all(urls.map(loads))
+  if (!loaded.includes(true)) throw new Error('No picture of the sheet could be loaded')
+  // html-to-image remembers a picture it could not fetch until the page is
+  // reloaded, so it never gets to see one: that icon is blank in this image
+  // and the next attempt asks for it again.
+  const missing = images.flatMap(img => (img.src && !loaded[urls.indexOf(img.src)] ? [{ img, src: img.src }] : []))
+  for (const { img } of missing) img.src = BLANK
+  let png: string
+  try {
+    await Promise.all(images.map(img => img.decode().catch(() => {})))
+    png = await toPng(node, { pixelRatio: 2, backgroundColor: C.bg, onImageErrorHandler: () => {} })
+  } finally {
+    for (const { img, src } of missing) img.src = src
+  }
   const link = document.createElement('a')
   link.download = fileName
   link.href = png
