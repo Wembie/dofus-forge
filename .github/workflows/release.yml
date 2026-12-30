@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write  # required to create tags and releases
+  checks: read     # wait for Cloudflare's build before announcing
 
 concurrency:
   group: create-release-${{ github.ref }}
@@ -91,6 +92,28 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+
+      # Cloudflare builds and deploys this same commit on its own, 4-5 minutes
+      # after the merge. Posting before that sent players to the old site, and
+      # a failed build left a version announced that nobody could open. If it
+      # fails, nothing is posted: once a later deploy works, run this workflow
+      # by hand to post.
+      - name: Wait for Cloudflare to deploy this commit
+        if: steps.tag_check.outputs.exists == 'false' || github.run_attempt > 1 || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in {1..180}; do
+            # A failed API call is one missed look, not a failed release.
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" --jq '[.check_runs[] | select(.name == "Workers Builds: dofus-forge")] | sort_by(.started_at) | last // empty | "\(.status) \(.conclusion)"') || state=""
+            case "$state" in
+              "completed success") echo "The site is live."; exit 0 ;;
+              completed*) echo "::error::Cloudflare's build of ${GITHUB_SHA} ended as '${state#completed }': the release was not announced on Discord."; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Cloudflare's build of ${GITHUB_SHA} did not finish in 30 minutes: the release was not announced on Discord."
+          exit 1
 
       # Discord's own GitHub webhook integration (the one using the /github
       # URL suffix) only shows a bare one-line "new release published"
