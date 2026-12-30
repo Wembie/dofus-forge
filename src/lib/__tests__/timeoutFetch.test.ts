@@ -43,6 +43,27 @@ describe('timeoutFetch', () => {
     expect(outcome).toHaveBeenCalledWith(expect.objectContaining({ name: 'TimeoutError' }))
   })
 
+  it('lets a slow body finish while it keeps arriving', async () => {
+    vi.useFakeTimers()
+    const slow = async (_input: RequestInfo | URL, init?: RequestInit) => new Response(new ReadableStream({
+      start(controller) {
+        init?.signal?.addEventListener('abort', () => controller.error(init.signal!.reason))
+        for (const [i, piece] of ['[', '1', ']'].entries()) {
+          setTimeout(() => {
+            controller.enqueue(new TextEncoder().encode(piece))
+            if (piece === ']') controller.close()
+          }, (i + 1) * (DB_TIMEOUT_MS - 1000))
+        }
+      },
+    }), { status: 206, headers: { 'content-range': '0-0/9' } })
+    const outcome = vi.fn()
+    void timeoutFetch('https://x.supabase.co/rest/v1/builds', undefined, slow as typeof fetch)
+      .then(async res => [res.status, res.headers.get('content-range'), await res.text()]).then(outcome, outcome)
+    await vi.advanceTimersByTimeAsync(3 * DB_TIMEOUT_MS)
+    expect(outcome).toHaveBeenCalledWith([206, '0-0/9', '[1]'])
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it.each([204, 304])('returns a %i without a body', async status => {
     const res = await timeoutFetch('https://x.supabase.co/rest/v1/likes', { method: 'DELETE' },
       (async () => new Response(null, { status, headers: { 'x-a': '1' } })) as typeof fetch)
