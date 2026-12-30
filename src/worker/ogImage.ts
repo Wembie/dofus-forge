@@ -40,6 +40,8 @@ function fmt(v: number, suffix = ''): string {
 
 function buildTree(data: OgBuildData) {
   const W = 1200, H = 630
+  // Seven rows fit above the footer: past 14 items the list takes a third column.
+  const wide = data.items.length > 14
 
   const header = el('div', {
     style: {
@@ -48,13 +50,13 @@ function buildTree(data: OgBuildData) {
     },
   }, [
     el('img', { src: data.portraitUrl, width: 84, height: 84, style: { borderRadius: 12, border: `1px solid ${C.border}` } }),
-    el('div', { style: { display: 'flex', flexDirection: 'column', flex: 1 } }, [
-      el('div', { style: { fontSize: 34, fontWeight: 700, color: C.text, fontFamily: 'Alegreya', display: 'flex' } }, data.title),
+    el('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 } }, [
+      el('div', { style: { fontSize: 34, fontWeight: 700, color: C.text, fontFamily: 'Alegreya', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, data.title),
       el('div', { style: { fontSize: 18, color: C.gold, marginTop: 6, display: 'flex', fontFamily: 'Alegreya', fontWeight: 700 } }, data.classLabel),
       el('div', { style: { fontSize: 15, color: C.muted, marginTop: 4, display: 'flex' } },
         `${data.gender === 'female' ? 'F' : 'M'} · ${data.levelLabel}${data.ownerLabel ? ` · ${data.ownerLabel}` : ''}`),
     ]),
-    el('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } }, [
+    el('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 } }, [
       ...(data.logoUrl ? [el('img', { src: data.logoUrl, width: 52, height: 52 })] : []),
       el('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end' } }, [
         el('div', { style: { fontSize: 26, fontWeight: 600, color: C.gold, letterSpacing: 1, fontFamily: 'BarlowCondensed', display: 'flex' } }, 'DOFUS FORGE'),
@@ -77,13 +79,13 @@ function buildTree(data: OgBuildData) {
     el('span', { style: { color: C.dim, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, display: 'flex' } }, b.label),
   ])))
 
-  const equipCol = el('div', { style: { width: 440, padding: '20px 28px', display: 'flex', flexDirection: 'column', borderRight: `1px solid ${C.border}` } }, [
-    el('div', { style: { color: C.gold, fontSize: 12, fontFamily: 'Alegreya', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 12, display: 'flex' } }, data.equipmentTitle),
+  const equipCol = el('div', { style: { width: wide ? 640 : 440, flexShrink: 0, padding: '20px 28px', display: 'flex', flexDirection: 'column', borderRight: `1px solid ${C.border}` } }, [
+    el('div', { style: { color: C.gold, fontSize: 12, fontFamily: 'Alegreya', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 12, flexShrink: 0, display: 'flex' } }, data.equipmentTitle),
     ...(data.items.length === 0
       ? [el('div', { style: { color: C.dim, fontSize: 13, display: 'flex' } }, data.noItemsLabel)]
       : [el('div', { style: { display: 'flex', flexWrap: 'wrap' } }, data.items.map(it => el('div', {
           key: it.label,
-          style: { display: 'flex', alignItems: 'center', gap: 6, width: '50%', marginBottom: 8, paddingRight: 8, overflow: 'hidden' },
+          style: { display: 'flex', alignItems: 'center', gap: 6, width: wide ? '33.33%' : '50%', marginBottom: 8, paddingRight: 8, overflow: 'hidden' },
         }, [
           it.iconUri
             ? el('img', { src: it.iconUri, width: 20, height: 20, style: { borderRadius: 4, flexShrink: 0 } })
@@ -96,7 +98,7 @@ function buildTree(data: OgBuildData) {
   ])
 
   const charsCol = el('div', { style: { flex: 1, padding: '20px 28px', display: 'flex', flexDirection: 'column' } }, [
-    el('div', { style: { color: C.gold, fontSize: 12, fontFamily: 'Alegreya', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 12, display: 'flex' } }, data.charsTitle),
+    el('div', { style: { color: C.gold, fontSize: 12, fontFamily: 'Alegreya', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 12, flexShrink: 0, display: 'flex' } }, data.charsTitle),
     el('div', { style: { display: 'flex', flexWrap: 'wrap' } },
       (data.chars.length === 0
         ? [el('div', { style: { color: C.dim, fontSize: 13, display: 'flex' } }, '—')]
