@@ -6,8 +6,10 @@ import { RouterProvider, createBrowserRouter } from 'react-router'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { encodeBuildState } from '@/store/historyStore.ts'
 import { useCompareStore } from '@/store/compareStore.ts'
+import { useDataStore } from '@/store/dataStore.ts'
 import { decodeBuild, encodeSnapshot } from '../codec.ts'
 import { BuildUrlSync } from '../useBuildUrl.ts'
+import { useCompareUrl } from '../useCompareUrl.ts'
 
 const renders = { page: 0, child: 0 }
 
@@ -103,6 +105,25 @@ describe('useBuildUrl', () => {
       act(() => useCompareStore.getState().loadBuild(other, 'Other', [], []))
       await change(140)
       expect(compared()).toBe('Other')
+    })
+
+    it('keeps its name when the planner opens again on the same comparison', () => {
+      const Sync = () => { useCompareUrl(); return null }
+      const visit = (snap = other) => {
+        cleanup()
+        window.history.replaceState(null, '', `/es?c=${encodeSnapshot(snap)}`)
+        render(<RouterProvider router={createBrowserRouter([{ path: '/es', element: <Sync /> }])} />)
+      }
+      useDataStore.setState({ equipment: [{ ankama_id: 1 }], sets: [{ ankama_id: 1 }] } as never)
+      useCompareStore.getState().loadBuild(other, 'Published name', [], [])
+      visit()
+      expect(useCompareStore.getState().nameB).toBe('Published name')
+      visit({ ...other, n: 'Third' })
+      expect(useCompareStore.getState().nameB).toBe('Third')
+      useCompareStore.getState().toggle()
+      visit({ ...other, n: 'Third' })
+      expect(useCompareStore.getState().active).toBe(true)
+      useDataStore.setState({ equipment: null, sets: null })
     })
 
     it('follows the comparison on screen: another build, closed, none', async () => {
