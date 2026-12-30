@@ -815,6 +815,7 @@
   "optimizer_minimum_hint": "Minimum que la pièce doit atteindre",
   "optimizer_cap_soft_hint": "Plafond souple : au-delà, rien ne compte, sans écarter la pièce. Cliquez sur le cadenas pour le rendre strict. Vide = sans plafond.",
   "optimizer_cap_strict_hint": "Plafond strict : toute pièce qui le dépasse est écartée. Cliquez sur le cadenas pour le rendre souple.",
+  "optimizer_cap_below_min_hint": "Le plafond strict est inférieur au minimum : aucun build ne peut respecter les deux. La Forgeuse vise le minimum : relevez le plafond ou baissez le minimum.",
   "optimizer_intensity": "Forge",
   "optimizer_intensity_quick": "Rapide",
   "optimizer_intensity_standard": "Standard",

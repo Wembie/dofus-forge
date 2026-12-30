@@ -815,6 +815,7 @@
   "optimizer_minimum_hint": "Minimum the piece must reach",
   "optimizer_cap_soft_hint": "Soft cap: anything above it stops counting but does not discard the piece. Click the lock to make it strict. Empty = no cap.",
   "optimizer_cap_strict_hint": "Strict cap: any piece above it is discarded. Click the lock to make it soft.",
+  "optimizer_cap_below_min_hint": "The strict cap is below the minimum, so no build can meet both. The Forger aims for the minimum: raise the cap or lower the minimum.",
   "optimizer_intensity": "Forge",
   "optimizer_intensity_quick": "Quick",
   "optimizer_intensity_standard": "Standard",

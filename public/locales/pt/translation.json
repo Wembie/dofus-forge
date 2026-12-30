@@ -815,6 +815,7 @@
   "optimizer_minimum_hint": "Mínimo que a peça deve alcançar",
   "optimizer_cap_soft_hint": "Teto suave: o que passar daqui não soma, mas não descarta a peça. Clique no cadeado para torná-lo estrito. Vazio = sem teto.",
   "optimizer_cap_strict_hint": "Teto estrito: toda peça que passar dele é descartada. Clique no cadeado para torná-lo suave.",
+  "optimizer_cap_below_min_hint": "O teto estrito é menor que o mínimo, então nenhuma build cumpre os dois. A Forjadora busca o mínimo: aumente o teto ou reduza o mínimo.",
   "optimizer_intensity": "Forja",
   "optimizer_intensity_quick": "Rápida",
   "optimizer_intensity_standard": "Padrão",

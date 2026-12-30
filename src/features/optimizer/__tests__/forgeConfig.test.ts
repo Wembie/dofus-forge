@@ -227,6 +227,12 @@ describe('migrateReq', () => {
     expect(migrateReq('ap', { minimum: 11, importance: 4 }).weight).toBe(leyPreset('ap', 3))
   })
 
+  it('keeps a minimum above 10,000 when the order is saved', () => {
+    const config = makeDefaultConfig()
+    persistConfig({ ...config, stats: config.stats.map(r => (r.stat === 'maxHp' ? { ...r, minimum: 12000 } : r)) })
+    expect(loadSavedConfig().stats.find(r => r.stat === 'maxHp')!.minimum).toBe(12000)
+  })
+
   it('reads a saved cap of 0 as no cap', () => {
     expect(migrateReq('ap', { minimum: 11, weight: 50, cap: 0, strictCap: true }).cap).toBeNull()
   })

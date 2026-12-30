@@ -57,6 +57,8 @@ import {
   CUSTOM_CAPS,
   CUSTOM_STALLS,
   DOFUS_KINDS,
+  MAX_GOAL,
+  MAX_LEY,
   PRO_CAP_MAX,
   PRO_LINES,
   activatedReq,
@@ -138,7 +140,7 @@ function NumberInput({
   value,
   label,
   placeholder,
-  max = 100000,
+  max = MAX_GOAL,
   onCommit,
 }: {
   value: number | null;
@@ -160,6 +162,9 @@ function NumberInput({
       onChange={(e) => setRaw(e.target.value.replace(/\D/g, ""))}
       onBlur={() => {
         const n = parseInt(raw, 10);
+        // A value the order turned down (a cap of 0) or clamped to the one it
+        // had changes nothing: show what is stored, not what was typed.
+        setRaw(shown);
         onCommit(Number.isNaN(n) ? null : Math.min(max, n));
       }}
       onKeyDown={(e) => {
@@ -198,6 +203,7 @@ function GoalRow({
       </li>
     );
   const preset = matchingPreset(meta.key, req.weight);
+  const contradiction = req.strictCap && req.cap != null && req.cap < req.minimum;
   return (
     <li className={"fg-goal" + (minimumsOnly ? " is-min-only" : "")}>
       <img src={statIconUrl(meta.icon)} alt="" />
@@ -206,6 +212,11 @@ function GoalRow({
         {!minimumsOnly && req.minimum > 0 && req.weight === 0 && (
           <AlertTriangle size={13} aria-label={t("optimizer_unpursued_hint")}>
             <title>{t("optimizer_unpursued_hint")}</title>
+          </AlertTriangle>
+        )}
+        {contradiction && (
+          <AlertTriangle size={13} aria-label={t("optimizer_cap_below_min_hint")}>
+            <title>{t("optimizer_cap_below_min_hint")}</title>
           </AlertTriangle>
         )}
         {(meta.key === "power" || meta.key === "damage") && (
@@ -248,7 +259,7 @@ function GoalRow({
           value={req.weight}
           label={t("fg_ley_of", { name })}
           placeholder="0"
-          max={10000}
+          max={MAX_LEY}
           onCommit={(v) => onChange({ ...req, weight: v ?? 0 })}
         />
       </label>

@@ -901,6 +901,42 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
   })
 })
 
+describe('OptimizerModal order fields', () => {
+  /** An order with one goal, Strength at least 100, open on its row. */
+  function open() {
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, stats: order.stats.map(r => (r.stat === 'strength' ? { ...r, minimum: 100, weight: 1 } : r)) })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+  }
+  const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement
+  const type = (name: string, value: string) => {
+    fireEvent.change(field(name), { target: { value } })
+    fireEvent.blur(field(name))
+  }
+
+  it('shows the stored value when the typed one was not taken', () => {
+    open()
+    type('fg_cap_of', '0')
+    expect(field('fg_cap_of').value).toBe('')
+    type('optimizer_max_level_hint', '250')
+    expect(field('optimizer_max_level_hint').value).toBe('200')
+    type('optimizer_max_level_hint', '150')
+    expect(field('optimizer_max_level_hint').value).toBe('150')
+  })
+
+  it('warns on the row when a strict cap is below its minimum', () => {
+    open()
+    type('fg_cap_of', '90')
+    expect(screen.queryByLabelText('optimizer_cap_below_min_hint')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'fg_strict_of' }))
+    expect(screen.getByLabelText('optimizer_cap_below_min_hint')).toBeTruthy()
+    type('fg_cap_of', '100')
+    expect(screen.queryByLabelText('optimizer_cap_below_min_hint')).toBeNull()
+  })
+})
+
 describe('OptimizerModal smith scale', () => {
   it('shows the ten heaviest stats and opens the rest on demand', () => {
     useBuildStore.setState({ selectedClass: 'iop', equipped: {} })

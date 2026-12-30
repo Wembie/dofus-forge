@@ -6,6 +6,9 @@ import type { AppItem } from '@/data/loaders.ts'
 
 export const STORAGE_KEY = 'dofus-forge:optimizer-config'
 export const MAX_LEVEL = 200
+/** The highest minimum or cap, and the highest ley, an order takes: the fields and a saved order share them. */
+export const MAX_GOAL = 100000
+export const MAX_LEY = 10000
 const INTENSITIES: ForgeIntensity[] = ['quick', 'standard', 'master', 'eternal', 'custom']
 // Choices the Advanced settings offer (a hard limit of 0 means none).
 export const CUSTOM_CAPS = [30, 60, 90, 120, 180, 300, 480, 0] as const
@@ -203,8 +206,8 @@ export function loadSavedConfig(): OptimizerConfig {
 // A goal's numbers, whatever wrote them (an old save, a shared order).
 function boundedReq(r: ForgeRequirement): ForgeRequirement {
   const n = (v: number, max: number) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0)
-  const cap = r.cap != null && Number.isFinite(r.cap) && r.cap > 0 ? Math.min(100000, Math.round(r.cap)) : null
-  return { ...r, minimum: n(r.minimum, 10000), weight: n(r.weight, 10000), cap }
+  const cap = r.cap != null && Number.isFinite(r.cap) && r.cap > 0 ? Math.min(MAX_GOAL, Math.round(r.cap)) : null
+  return { ...r, minimum: n(r.minimum, MAX_GOAL), weight: n(r.weight, MAX_LEY), cap }
 }
 
 const EXO_KEYS = ['ap', 'mp', 'range', 'summons', 'onlyOnRing'] as const

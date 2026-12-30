@@ -815,6 +815,7 @@
   "optimizer_minimum_hint": "Mínimo que la pieza debe alcanzar",
   "optimizer_cap_soft_hint": "Tope suave: lo que pase de aquí no suma, pero no descarta la pieza. Clic en el candado para hacerlo estricto. Vacío = sin tope.",
   "optimizer_cap_strict_hint": "Tope estricto: se descarta toda pieza que lo supere. Clic en el candado para hacerlo suave.",
+  "optimizer_cap_below_min_hint": "El tope estricto es menor que el mínimo, así que ninguna build cumple los dos. La Forjadora va por el mínimo: subí el tope o bajá el mínimo.",
   "optimizer_intensity": "Fragua",
   "optimizer_intensity_quick": "Rápida",
   "optimizer_intensity_standard": "Estándar",
