@@ -388,28 +388,43 @@ function buildCardUrl(origin: string, lang: Lang, id: string, updatedAt: string)
   return `${origin}/og/${lang}/${id}.png?v=${Date.parse(updatedAt) || 0}-${VISUAL_REVISION}`
 }
 
+/** The title and description of a build's page, from its current row. */
+async function buildPageText(env: Env, origin: string, lang: Lang, build: BuildPageMeta, summary: BuildSummary | null): Promise<{ title: string; description: string }> {
+  const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
+  const vars = { class: classNames[build.class_slug]?.[lang] ?? build.class_slug, level: build.level }
+  const title = interpolate(translation.build_detail_seo_title ?? '{{class}} | Dofus Forge', vars)
+  return {
+    title: build.name ? `${build.name} | ${title}` : title,
+    description: summary
+      ? buildPreviewDescription(lang, translation, vars.class, vars.level, summary)
+      : interpolate(translation.build_detail_seo_description ?? '{{class}} build, level {{level}} | Dofus Forge', vars),
+  }
+}
+
 /**
- * A prerendered build page keeps its own tags, except the share card (the
- * prerendered one names the version of the deploy, not the current one) and
- * the description, which gains the card's numbers.
+ * A prerendered build page dates from the last deploy: its title, description
+ * and share card are rewritten from the build as it is now (it may have been
+ * renamed since). The rest of its tags don't change.
  */
 async function withBuildSummary(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, summary: BuildSummary | null, page: Response): Promise<Response> {
   try {
     const imageUrl = buildCardUrl(origin, lang, id, build.updated_at)
+    const { title, description } = await buildPageText(env, origin, lang, build, summary)
     const setImage = { element(el: Element) { el.setAttribute('content', imageUrl) } }
-    const rewriter = new HTMLRewriter()
+    const setTitle = { element(el: Element) { el.setAttribute('content', title) } }
+    const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
+    return new HTMLRewriter()
+      .on('title', { element(el) { el.setInnerContent(title) } })
+      .on('meta[property="og:title"]', setTitle)
+      .on('meta[name="twitter:title"]', setTitle)
+      .on('meta[property="og:image:alt"]', setTitle)
+      .on('meta[name="twitter:image:alt"]', setTitle)
+      .on('meta[name="description"]', setDescription)
+      .on('meta[property="og:description"]', setDescription)
+      .on('meta[name="twitter:description"]', setDescription)
       .on('meta[property="og:image"]', setImage)
       .on('meta[name="twitter:image"]', setImage)
-    if (summary) {
-      const [classNames, translation] = await Promise.all([getClassNames(env.ASSETS, origin), getTranslation(env.ASSETS, origin, lang)])
-      const description = buildPreviewDescription(lang, translation, classNames[build.class_slug]?.[lang] ?? build.class_slug, build.level, summary)
-      const setDescription = { element(el: Element) { el.setAttribute('content', description) } }
-      rewriter
-        .on('meta[name="description"]', setDescription)
-        .on('meta[property="og:description"]', setDescription)
-        .on('meta[name="twitter:description"]', setDescription)
-    }
-    return rewriter.transform(page)
+      .transform(page)
   } catch {
     return page
   }
@@ -417,21 +432,7 @@ async function withBuildSummary(env: Env, origin: string, lang: Lang, id: string
 
 // `pending` reuses the summary lookup a public build already started.
 async function rewriteBuildMeta(env: Env, origin: string, lang: Lang, id: string, build: BuildPageMeta, assetResponse: Response, pending?: Promise<BuildSummary | null>): Promise<Response> {
-  const [classNames, translation, summary] = await Promise.all([
-    getClassNames(env.ASSETS, origin),
-    getTranslation(env.ASSETS, origin, lang),
-    pending ?? storedSummary(env, id, lang, build),
-  ])
-  const classLabel = classNames[build.class_slug]?.[lang] ?? build.class_slug
-
-  const titleTpl = translation.build_detail_seo_title ?? '{{class}} | Dofus Forge'
-  const descTpl = translation.build_detail_seo_description ?? '{{class}} build, level {{level}} | Dofus Forge'
-  const title = build.name
-    ? `${build.name} | ${interpolate(titleTpl, { class: classLabel, level: build.level })}`
-    : interpolate(titleTpl, { class: classLabel, level: build.level })
-  const description = summary
-    ? buildPreviewDescription(lang, translation, classLabel, build.level, summary)
-    : interpolate(descTpl, { class: classLabel, level: build.level })
+  const { title, description } = await buildPageText(env, origin, lang, build, await (pending ?? storedSummary(env, id, lang, build)))
 
   const langPrefix = lang === 'en' ? '' : `/${lang}`
   const canonicalUrl = `${origin}${langPrefix}/build/${id}`

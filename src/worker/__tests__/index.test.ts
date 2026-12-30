@@ -740,13 +740,21 @@ describe('build preview text from the stored card', () => {
     expect(tags['meta[name="twitter:description"]']).toBe(description)
   })
 
-  it('gives a prerendered public page the numbers in its description and the current card only', async () => {
+  it('gives a prerendered public page the numbers in its description, and keeps its canonical', async () => {
     heads.set(KEY('es'), { summary: JSON.stringify(SUMMARY) })
     const res = await get(`/es/build/${ID}`)
     expect(await res.text()).toBe('<html>prerendered build</html>')
     expect(tags['meta[property="og:description"]']).toContain('12 PA')
-    expect(tags['title']).toBeUndefined()
     expect(tags['link[rel="canonical"]']).toBeUndefined()
+  })
+
+  it('names a prerendered build as it is now, not as it was at deploy time', async () => {
+    vi.mocked(getTranslation).mockResolvedValue({ build_detail_seo_title: 'Build de {{class}} (nivel {{level}})', build_detail_seo_description: '{{class}} de nivel {{level}}' })
+    Object.assign(buildRow!, { name: 'Ocra aire v2', class_slug: 'cra', level: 199 })
+    await get(`/es/build/${ID}`)
+    const title = 'Ocra aire v2 | Build de Cra (nivel 199)'
+    for (const tag of ['title', 'meta[property="og:title"]', 'meta[name="twitter:title"]', 'meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) expect(tags[tag], tag).toBe(title)
+    for (const tag of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) expect(tags[tag], tag).toBe('Cra de nivel 199')
   })
 
   it('points a prerendered page at the card of the build as it is now, not as it was at deploy time', async () => {
@@ -755,7 +763,6 @@ describe('build preview text from the stored card', () => {
     const image = tags['meta[property="og:image"]']
     expect(image).toMatch(new RegExp(`^https://dofusforge\\.com/og/es/${ID}\\.png\\?v=${Date.parse('2026-10-05T00:00:00Z')}-`))
     expect(tags['meta[name="twitter:image"]']).toBe(image)
-    expect(tags['meta[property="og:description"]']).toBeUndefined()
   })
 
   it('names the same card version on the page and on the image route', async () => {
@@ -780,11 +787,12 @@ describe('build preview text from the stored card', () => {
     expect(tags['meta[property="og:description"]']).not.toContain('script')
   })
 
-  it('serves the page untouched when the bucket fails', async () => {
+  it('serves the page with the generic text when the bucket fails', async () => {
     const res = await get(`/es/build/${ID}`, { OG_BUCKET: { head: async () => { throw new Error('R2 down') } } })
     expect(res.status).toBe(200)
     expect(await res.text()).toBe('<html>prerendered build</html>')
-    expect(Object.keys(tags).sort()).toEqual(['meta[name="twitter:image"]', 'meta[property="og:image"]'])
+    expect(tags['meta[property="og:description"]']).not.toContain('PA')
+    expect(tags['meta[property="og:image"]']).toContain(`/og/es/${ID}.png?v=`)
   })
 
   it('reads the bucket while the page file is fetched, not after it', async () => {
