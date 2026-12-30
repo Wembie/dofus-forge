@@ -1896,7 +1896,7 @@
   "spells_grades": "Grade des sorts",
   "spells_grade": "Grade",
   "spells_grade_n": "Grade {{grade}}",
-  "spells_grade_yours": "(celui de votre niveau)",
+  "spells_learnt_at": "Appris au niveau {{level}}",
   "spells_grade_reset": "Revenir au grade de votre niveau",
   "spells_hint_stats": "Dommages calculés avec vos stats et vos passifs actifs. Survolez une valeur pour voir comment elle est obtenue.",
   "spells_hint_base": "Valeurs de base de chaque sort : choisissez une classe pour calculer les dommages de votre équipement.",

@@ -1896,7 +1896,7 @@
   "spells_grades": "Grau dos feitiços",
   "spells_grade": "Grau",
   "spells_grade_n": "Grau {{grade}}",
-  "spells_grade_yours": "(o do seu nível)",
+  "spells_learnt_at": "Aprendido no nível {{level}}",
   "spells_grade_reset": "Voltar ao grau do seu nível",
   "spells_hint_stats": "Dano calculado com suas estatísticas e seus passivos ativos. Passe o cursor sobre um valor para ver como é obtido.",
   "spells_hint_base": "Valores base de cada feitiço: escolha uma classe para calcular o dano da sua build.",

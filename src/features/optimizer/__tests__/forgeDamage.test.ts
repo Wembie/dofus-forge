@@ -83,6 +83,17 @@ describe('damage mode: the sure hit of a spell', () => {
     expect([s.crit, s.critChance]).toEqual([[], 0])
   })
 
+  it('takes the grade learnt at the level and leaves out locked spells', () => {
+    const base = spell(12, 'fire', {}).levels[0]
+    const s: AppSpell = {
+      ...spell(12, 'fire', {}),
+      levels: [{ ...base, grade: 1, minLevel: 70, effects: [hit('fire', 10, 12)] }, { ...base, grade: 2, minLevel: 137, effects: [hit('fire', 20, 22)] }],
+    }
+    expect(damageSpell(s, 69)).toBeNull()
+    expect(damageSpell(s, 136)!.normal[0].min).toBe(10)
+    expect(damageSpell(s, 137)!.normal[0].min).toBe(20)
+  })
+
   it('leaves out support spells and random-element ones', () => {
     expect(damageSpell(spell(10, 'neutral', { effects: [{ element: 'neutral', min: 2, max: 0, kind: 'push' }] }), 200)).toBeNull()
     expect(damageSpell(spell(11, 'mixed', { effects: [hit('fire', 10, 12)] }), 200)).toBeNull()

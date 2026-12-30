@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { RotateCcw, Sword } from "lucide-react";
+import { Sword } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { ALL_SLOTS, useBuildStore } from "@/store/buildStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
@@ -11,7 +11,7 @@ import type { StatBlock } from "@/engine/types.ts";
 import { SPELL_ITEM_EFFECT_IDS } from "@/data/effectIds.ts";
 import { bellaphoneGateOpen } from "@/data/versionGate.ts";
 import { DamageHover, DamageHoverGroup } from "@/features/spells/DamageHover.tsx";
-import { fmtRange, spellGrade, conditionKey } from "@/features/spells/spellCalc.ts";
+import { fmtRange, learntLevel, conditionKey } from "@/features/spells/spellCalc.ts";
 import {
   rollOf,
   spellView,
@@ -262,6 +262,7 @@ const Spell = memo(function Spell({
     [spell, grade, stats, itemEffects, level],
   );
   const [base, ...conditions] = view.groups;
+  const learntAt = spell.levels[0]?.minLevel ?? 1;
   return (
     <DamageHoverGroup label={spell.name}>
     <article className={"sp-spell " + spell.element} aria-label={spell.name} data-dmg-group="">
@@ -293,6 +294,7 @@ const Spell = memo(function Spell({
                 </span>
               )}
               {view.maxPerTurn > 0 && <span>{t("spells_per_turn", { n: view.maxPerTurn })}</span>}
+              {learntAt > level && <span className="sp-locked">{t("spells_learnt_at", { level: learntAt })}</span>}
             </p>
           )}
         </div>
@@ -555,9 +557,7 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
     lang = useDataStore((s) => s.lang),
     loadSpells = useDataStore((s) => s.loadSpells),
     items = useBuildStore((s) => s._equipment);
-  const auto = spellGrade(b.level),
-    [manual, setManual] = useState<number | null>(null),
-    grade = manual ?? auto,
+  const [manual, setManual] = useState<number | null>(null),
     [filter, setFilter] = useState<Filter>("all");
   useEffect(() => setManual(null), [b.selectedClass]);
   useEffect(() => {
@@ -579,6 +579,9 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
   }, [spells]);
   const own = b.selectedClass ? spells.get(b.selectedClass) : null,
     common = spells.get("common");
+  const grades = Math.max(1, ...(((own ?? common)?.spells) ?? []).flatMap((sp) => sp.levels.map((l) => l.grade)));
+  // A locked spell shows the grade it is learnt at.
+  const gradeOf = (sp: AppSpell) => manual ?? learntLevel(sp, b.level)?.grade ?? 1;
   const keep = (sp: AppSpell | null) => sp && (filter === "all" || sp.element === filter) ? sp : null;
   const section = (title: string, list: AppSpell[]) => {
     const shown = pairs(list)
@@ -593,8 +596,8 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
         {!shown.length && <p className="sp-empty">{t("spells_none_element")}</p>}
         {shown.map(([a, z], i) => (
           <div className="sp-pair" key={(a ?? z)!.id + "-" + i}>
-            {a ? <Spell spell={a} grade={grade} stats={stats} itemEffects={itemEffects} names={names} /> : <div />}
-            {z ? <Spell spell={z} grade={grade} stats={stats} itemEffects={itemEffects} names={names} /> : <div />}
+            {a ? <Spell spell={a} grade={gradeOf(a)} stats={stats} itemEffects={itemEffects} names={names} /> : <div />}
+            {z ? <Spell spell={z} grade={gradeOf(z)} stats={stats} itemEffects={itemEffects} names={names} /> : <div />}
           </div>
         ))}
       </section>
@@ -606,25 +609,14 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
       <div className="sp-controls">
         <div role="group" aria-label={t("spells_grades")} className="sp-grades">
           <span>{t("spells_grade")}</span>
-          {[1, 2, 3, 4, 5, 6].map((g) => (
-            <button
-              key={g}
-              aria-pressed={g === grade}
-              className={g === auto ? "is-auto" : ""}
-              aria-label={
-                t("spells_grade_n", { grade: g }) +
-                (g === auto ? " " + t("spells_grade_yours") : "")
-              }
-              onClick={() => setManual(g === auto ? null : g)}
-            >
+          <button className="is-auto" aria-pressed={manual == null} title={t("spells_grade_reset")} onClick={() => setManual(null)}>
+            {t("class_guide_unlock", { level: b.level })}
+          </button>
+          {Array.from({ length: grades }, (_, i) => i + 1).map((g) => (
+            <button key={g} aria-pressed={g === manual} aria-label={t("spells_grade_n", { grade: g })} onClick={() => setManual(g)}>
               {g}
             </button>
           ))}
-          {manual != null && (
-            <button className="sp-reset" aria-label={t("spells_grade_reset")} onClick={() => setManual(null)}>
-              <RotateCcw size={14} />
-            </button>
-          )}
         </div>
         <div role="radiogroup" aria-label={t("element_header")} className="sp-filters">
           {FILTERS.map(([key, labelKey]) => (

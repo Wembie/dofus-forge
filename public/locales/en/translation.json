@@ -1896,7 +1896,7 @@
   "spells_grades": "Spell grade",
   "spells_grade": "Grade",
   "spells_grade_n": "Grade {{grade}}",
-  "spells_grade_yours": "(your level’s)",
+  "spells_learnt_at": "Learnt at level {{level}}",
   "spells_grade_reset": "Back to your level’s grade",
   "spells_hint_stats": "Damage worked out with your stats and active passives. Hover over a value to see how it’s reached.",
   "spells_hint_base": "Base values for each spell: choose a class to work out your build’s damage.",

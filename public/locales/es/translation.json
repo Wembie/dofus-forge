@@ -1896,7 +1896,7 @@
   "spells_grades": "Grado de los hechizos",
   "spells_grade": "Grado",
   "spells_grade_n": "Grado {{grade}}",
-  "spells_grade_yours": "(el de tu nivel)",
+  "spells_learnt_at": "Se aprende al nivel {{level}}",
   "spells_grade_reset": "Volver al grado de tu nivel",
   "spells_hint_stats": "Daño calculado con tus estadísticas y tus pasivos activos. Pasa el cursor por un valor para ver cómo se obtiene.",
   "spells_hint_base": "Valores base de cada hechizo: elige una clase para calcular el daño de tu build.",

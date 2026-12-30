@@ -1,17 +1,16 @@
 // Pure spell/weapon damage helpers shared between SpellsPanel.tsx (the
 // normal spell/weapon cards) and the PvP arena (pvp/PvpArena.tsx). Kept
 // dependency-free (no React) so both can import it without a cycle.
-import type { AppSpellElement, AppSpellEffect, AppSpellEffectKind, AppSpellCondition } from '@/data/spellLoaders.ts'
+import type { AppSpell, AppSpellElement, AppSpellEffect, AppSpellEffectKind, AppSpellCondition, AppSpellLevel } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import type { DamageMods } from './spellDamage.ts'
 
-export function spellGrade(level: number): number {
-  if (level >= 200) return 6
-  if (level >= 150) return 5
-  if (level >= 125) return 4
-  if (level >= 100) return 3
-  if (level >= 50)  return 2
-  return 1
+/**
+ * The highest grade of a spell a character of this level has learnt; null while it is
+ * still locked. Each spell has its own levels (spell data without them counts as learnt).
+ */
+export function learntLevel(spell: AppSpell, characterLevel: number): AppSpellLevel | null {
+  return spell.levels.filter(l => (l.minLevel ?? 1) <= characterLevel).at(-1) ?? null
 }
 
 export const ELEM_COLOR: Record<AppSpellElement, string> = {

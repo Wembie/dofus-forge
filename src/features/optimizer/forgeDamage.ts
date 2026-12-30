@@ -2,7 +2,7 @@ import type { AppSpell, AppSpellEffect, AppSpellLevel } from '@/data/spellLoader
 import type { StatBlock } from '@/engine/types.ts'
 import { calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  collapseTieredOutcomes, dedupEffects, hasDescargaPattern, hasTieredOutcomes, rangeKind, spellGrade, spellMods,
+  collapseTieredOutcomes, dedupEffects, hasDescargaPattern, hasTieredOutcomes, learntLevel, rangeKind, spellMods,
 } from '@/features/spells/spellCalc.ts'
 import type { DamageHit, ForgeDamage } from './types.ts'
 
@@ -81,11 +81,10 @@ function shares(hits: Pair[]): number[] {
   return hits.map(p => (p.e.chance && odds > 0 ? p.e.chance / odds : 1))
 }
 
-/** A spell at the character's grade as damage mode counts it; null when it deals no damage. */
+/** A spell at the character's grade as damage mode counts it; null when it is locked or deals no damage. */
 export function damageSpell(spell: AppSpell, level: number): DamageSpell | null {
   if (spell.element === 'mixed') return null
-  const grade = spellGrade(level)
-  const lvl = spell.levels.find(l => l.grade === grade) ?? spell.levels.at(-1)
+  const lvl = learntLevel(spell, level)
   if (!lvl) return null
   const effects = dedupEffects(lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id)))
   // A critical line answers the normal line at the same place among the hits (as on the sheet).
