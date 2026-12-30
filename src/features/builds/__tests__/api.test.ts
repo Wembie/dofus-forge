@@ -415,17 +415,48 @@ describe('round trips saved on the detail and profile pages', () => {
   })
 })
 
+describe('publishing a remix', () => {
+  const opts = { name: 'N', visibility: 'public' as const, classSlug: 'iop', gender: 'male' as const, level: 200, gameVersion: '3.8.0.0', snapshot: snap(), forkOf: 'gone' }
+  const forks = () => mock.callsTo('builds').map(c => (opArgs(c, 'insert')?.[0] as { fork_of: unknown }).fork_of)
+  beforeEach(() => mock.client.auth.getSession.mockResolvedValue({ data: { session: { user: { id: 'u1' } } } } as never))
+
+  it('publishes without the link when the original was deleted', async () => {
+    mock.on('builds', call => ((opArgs(call, 'insert')?.[0] as { fork_of: unknown }).fork_of
+      ? { error: { code: '23503', message: 'violates foreign key constraint "builds_fork_of_fkey"' } }
+      : { data: { id: 'b1', slug: null } }), 'insert')
+    await expect(publishBuild(opts)).resolves.toEqual({ data: { id: 'b1', slug: null }, error: null })
+    expect(forks()).toEqual(['gone', null])
+  })
+
+  it('does not try again after any other error', async () => {
+    mock.on('builds', { error: { code: 'P0001', message: 'BUILD_LIMIT_REACHED' } }, 'insert')
+    await expect(publishBuild(opts)).resolves.toEqual({ data: null, error: 'BUILD_LIMIT_REACHED' })
+    expect(forks()).toEqual(['gone'])
+  })
+})
+
 describe('setBuildTags', () => {
   it('replaces the tags and caps them at MAX_BUILD_TAGS', async () => {
     await setBuildTags('b1', [1, 2, 3, 4, 5, 6, 7])
     expect(mock.callsTo('build_tags', 'delete')).toHaveLength(1)
-    const rows = opArgs(mock.callsTo('build_tags', 'insert')[0], 'insert')?.[0] as unknown[]
+    const rows = opArgs(mock.callsTo('build_tags', 'upsert')[0], 'upsert')?.[0] as unknown[]
     expect(rows).toHaveLength(MAX_BUILD_TAGS)
   })
 
-  it('skips the insert when clearing all tags', async () => {
+  it('leaves the old tags alone when the new ones cannot be saved', async () => {
+    mock.on('build_tags', { error: { message: 'offline' } }, 'upsert')
+    await expect(setBuildTags('b1', [1, 2])).resolves.toEqual({ error: 'offline' })
+    expect(mock.callsTo('build_tags', 'delete')).toHaveLength(0)
+  })
+
+  it('removes only the tags that are no longer chosen', async () => {
+    await expect(setBuildTags('b1', [1, 2])).resolves.toEqual({ error: null })
+    expect(mock.callsTo('build_tags', 'delete')[0].ops).toContainEqual(['not', ['tag_id', 'in', '(1,2)']])
+  })
+
+  it('only deletes when clearing all tags', async () => {
     await setBuildTags('b1', [])
-    expect(mock.callsTo('build_tags', 'insert')).toHaveLength(0)
+    expect(mock.callsTo('build_tags').map(c => c.ops)).toEqual([[['delete', []], ['eq', ['build_id', 'b1']]]])
   })
 })
 

@@ -65,7 +65,7 @@ export const publishBuild = guard(async function publishBuild(opts: {
 
   const { data: slug } = await supabase.rpc('generate_slug', { p_name: opts.name })
 
-  const { data, error } = await withBuildLanguage({
+  const insert = (forkOf: string | null) => withBuildLanguage({
     user_id:      session.user.id,
     name:         opts.name,
     slug:         (slug as string | null) ?? null,
@@ -75,22 +75,29 @@ export const publishBuild = guard(async function publishBuild(opts: {
     level:        opts.level,
     visibility:   opts.visibility,
     snapshot:     opts.snapshot,
-    fork_of:      opts.forkOf ?? null,
+    fork_of:      forkOf,
     ...(opts.language !== undefined ? { language: opts.language } : {}),
   }, row => supabase.from('builds').insert(row).select('id, slug, updated_at').single())
+  let { data, error } = await insert(opts.forkOf ?? null)
+  // 23503 (foreign key): the original was deleted meanwhile, so there is nothing to link to.
+  if (opts.forkOf && error?.code === '23503') ({ data, error } = await insert(null))
   if (error) return { data: null, error: error.message }
   return { data: data as { id: string; slug: string | null; updated_at?: string }, error: null }
 }, error => ({ data: null, error }))
 
 
-/** Replaces a build's tags (owner only, enforced by RLS on build_tags). */
+/** Replaces a build's tags (owner only, enforced by RLS on build_tags). The new
+ * ones go in before the old ones go out, so a failure never leaves it without tags. */
 export const setBuildTags = guard(async function setBuildTags(buildId: string, tagIds: number[]) {
   const supabase = await getSupabase()
-  const { error: delError } = await supabase.from('build_tags').delete().eq('build_id', buildId)
-  if (delError) return { error: delError.message }
-  if (tagIds.length === 0) return { error: null }
-  const rows = tagIds.slice(0, MAX_BUILD_TAGS).map(tag_id => ({ build_id: buildId, tag_id }))
-  const { error } = await supabase.from('build_tags').insert(rows)
+  const kept = tagIds.slice(0, MAX_BUILD_TAGS)
+  if (kept.length) {
+    const { error } = await supabase.from('build_tags')
+      .upsert(kept.map(tag_id => ({ build_id: buildId, tag_id })), { onConflict: 'build_id,tag_id', ignoreDuplicates: true })
+    if (error) return { error: error.message }
+  }
+  const stale = supabase.from('build_tags').delete().eq('build_id', buildId)
+  const { error } = await (kept.length ? stale.not('tag_id', 'in', `(${kept.join(',')})`) : stale)
   return { error: error?.message ?? null }
 }, error => ({ error }))
 
