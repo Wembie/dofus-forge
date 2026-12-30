@@ -75,7 +75,8 @@ const CLIENT = 'dist/client'
 // 207.6 kB.
 //
 // Raised 2026-12-30 (0.4.70, about 140 audit fixes): / 2 kB, /explore and
-// /classes/iop 1 kB, /about CSS 1 kB. Undo keeps each build with its own link,
+// /classes/iop 1 kB, /about CSS 1 kB, set pages 1 kB (they refresh their
+// community builds; 157.0 kB with a local .env). Undo keeps each build with its own link,
 // windows answer Android's Back, the request timeout covers the whole body and
 // weapon lines show their transform; the spell code left the startup of / in
 // exchange. Measured 209.2 / 176.2 / 160.2 kB of JS and 16.0 kB of CSS.
@@ -85,7 +86,7 @@ const BUDGETS = {
   '/about':            { js: 148, css: 17 },
   '/classes/iop':      { js: 161, css: 20 },
   '/sets':             { js: 156, css: 16 },
-  '/sets/gobball-set': { js: 157, css: 16 },
+  '/sets/gobball-set': { js: 158, css: 16 },
 }
 
 const sizeCache = new Map()

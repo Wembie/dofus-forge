@@ -65,7 +65,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
 
   useEffect(() => {
     setActive(0)
-    const scroller = listRef.current?.parentElement
+    const scroller = listRef.current
     if (scroller) scroller.scrollTop = 0
   }, [query])
 
@@ -123,11 +123,11 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ background: 'var(--surface-void)', border: '1px solid var(--metal-edge)', color: 'var(--ink-faint)' }}>Esc</kbd>
         </div>
 
-        <div className="max-h-[50vh] overflow-y-auto py-1.5">
+        <div className="py-1.5">
           {filtered.length === 0 && (
             <p className="text-xs text-center py-6" style={{ color: 'var(--ink-faint)' }}>{t('command_palette_empty')}</p>
           )}
-          <div ref={listRef} id={listId} role="listbox" aria-label={t('command_palette_title')}>
+          <div ref={listRef} id={listId} role="listbox" className="max-h-[50vh] overflow-y-auto" aria-label={t('command_palette_title')}>
             {filtered.map((cmd, i) => (
               <button
                 key={cmd.key}

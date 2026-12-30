@@ -82,7 +82,7 @@ describe('CommandPalette', () => {
   it('shows the first match when typing after scrolling down', async () => {
     render(<CommandPalette commands={commands} />)
     const input = await open()
-    const scroller = screen.getByRole('listbox').parentElement!
+    const scroller = screen.getByRole('listbox')
     scroller.scrollTop = 300
     fireEvent.change(input, { target: { value: 'command' } })
     expect(scroller.scrollTop).toBe(0)
