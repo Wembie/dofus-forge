@@ -419,6 +419,7 @@ export const fetchBuildHistory = guard(async function fetchBuildHistory(buildId:
 const versionSnapshots = new Map<string, Promise<BuildSnapshot | null>>()
 const loadVersionSnapshot = guard(async function loadVersionSnapshot(buildId: string, versionId: string) {
   const supabase = await getSupabase()
+    .eq('build_id', buildId)
   const { data } = await supabase
     .from('build_snapshots')
     .select('snapshot')
@@ -429,11 +430,12 @@ const loadVersionSnapshot = guard(async function loadVersionSnapshot(buildId: st
 }, () => null)
 
 export function fetchVersionSnapshot(buildId: string, versionId: string): Promise<BuildSnapshot | null> {
-  let pending = versionSnapshots.get(versionId)
+  const key = `${buildId}/${versionId}`
+  let pending = versionSnapshots.get(key)
   if (!pending) {
     pending = loadVersionSnapshot(buildId, versionId)
-    versionSnapshots.set(versionId, pending)
-    void pending.then(snap => { if (!snap) versionSnapshots.delete(versionId) })
+    versionSnapshots.set(key, pending)
+    void pending.then(snap => { if (!snap) versionSnapshots.delete(key) })
   }
   return pending
 }

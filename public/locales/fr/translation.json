@@ -1172,7 +1172,7 @@
   "explore_tag_all": "Toutes",
   "comment_like": "J'aime",
   "build_history_title": "Versions précédentes ({{count}})",
-  "build_history_hint": "À chaque mise à jour du build, la version précédente est conservée (les 20 dernières).",
+  "build_history_hint": "À chaque mise à jour du build, la version précédente est conservée (les {{max}} dernières).",
   "build_history_open": "Ouvrir",
   "build_history_restore": "Restaurer",
   "build_history_restore_confirm": "Restaurer le build à cette version ? La version actuelle sera conservée dans l'historique.",

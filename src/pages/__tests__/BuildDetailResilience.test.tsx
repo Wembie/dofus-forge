@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { createRoutesStub } from 'react-router'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { createRoutesStub, useNavigate } from 'react-router'
 import '@/test/i18n.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 
@@ -70,6 +70,56 @@ describe('catalog load', () => {
     renderPage()
     await screen.findByText('Fire Iop')
     expect(loadGameData).toHaveBeenCalledWith({ idle: false })
+  })
+})
+
+describe('moving between builds', () => {
+  it('closes the restore window of the build left behind', async () => {
+    let go: (to: string) => void = () => {}
+    const Page = () => { go = useNavigate(); return <BuildDetailPage /> }
+    useAuthStore.setState({ session: { user: { id: 'author' } } as never, loading: false })
+    api.fetchBuildById.mockImplementation(async (id: string) => ({ data: { ...build, id, name: `Build ${id}` }, error: null }))
+    api.fetchBuildHistory.mockImplementation(async (id: string) => ({ data: [{ id: `v-${id}`, label: `Old ${id}`, created_at: '2026-12-01T00:00:00Z', level: 200 }], error: null }))
+    const Stub = createRoutesStub([{ path: '/build/:id', Component: Page, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/build/a']} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'build_history_restore' }))
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    await act(async () => go('/build/b'))
+    await screen.findByRole('heading', { name: 'Build b' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+})
+
+describe('changing account on the page', () => {
+  const account = (id: string | null) => act(async () => useAuthStore.setState({ session: id ? { user: { id } } as never : null, loading: false }))
+  const ownPrivate = () => api.fetchBuildById.mockImplementation(async () => (
+    { data: useAuthStore.getState().session ? { ...build, user_id: 'me', visibility: 'private' } : null, error: null }))
+
+  it('shows your private build once you sign in, and hides it when you sign out', async () => {
+    ownPrivate()
+    renderPage()
+    await screen.findByText('build_missing_title')
+    await account('me')
+    expect(await screen.findByRole('heading', { name: 'Fire Iop' })).toBeTruthy()
+    await account(null)
+    expect(await screen.findByText('build_missing_title')).toBeTruthy()
+    expect(screen.queryByText('Fire Iop')).toBeNull()
+  })
+
+  it('does not load a public build again', async () => {
+    renderPage()
+    await screen.findByText('Fire Iop')
+    await account('me')
+    expect(api.fetchBuildById).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not load a private build again when the first session check ends', async () => {
+    useAuthStore.setState({ session: null, loading: true })
+    api.fetchBuildById.mockResolvedValue({ data: { ...build, user_id: 'me', visibility: 'private' }, error: null })
+    renderPage()
+    await screen.findByText('Fire Iop')
+    await account('me')
+    expect(api.fetchBuildById).toHaveBeenCalledTimes(1)
   })
 })
 

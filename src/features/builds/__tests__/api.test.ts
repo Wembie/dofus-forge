@@ -12,6 +12,7 @@ import {
   rateBuild, fetchMyRating, fetchRatingSummary,
   publishBuild, fetchMyBuilds, fetchMyBookmarkedBuilds, fetchForks, fetchPinnedBuild, fetchProfileByUsername,
 } from '../api.ts'
+import { readFileSync } from 'node:fs'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
 
 let mock: ReturnType<typeof createSupabaseMock>
@@ -199,6 +200,14 @@ describe('build history', () => {
     expect(opArgs(mock.callsTo('build_snapshots')[0], 'setHeader')).toEqual(['x-build-id', 'b1'])
   })
 
+  it('reads a version only as part of its own build', async () => {
+    mock.on('build_snapshots', { data: { snapshot: { v: 1, c: 'iop', l: 10, a: [], s: 0, e: [] } } })
+    await fetchVersionSnapshot('build-a', 'v-of-a')
+    await fetchVersionSnapshot('build-b', 'v-of-a')
+    expect(mock.callsTo('build_snapshots').map(c => c.ops.filter(([op]) => op === 'eq').map(([, args]) => args)))
+      .toEqual(['build-a', 'build-b'].map(id => [['id', 'v-of-a'], ['build_id', id]]))
+  })
+
   it('retries a version snapshot that failed to load', async () => {
     await expect(fetchVersionSnapshot('b1', 'missing-v')).resolves.toBeNull()
     await new Promise(r => setTimeout(r, 0))
@@ -267,6 +276,14 @@ describe('collections: visible builds only', () => {
 })
 
 describe('updateBuild', () => {
+it('the history hint takes its number from HISTORY_LIMIT, in every language', () => {
+  for (const lang of ['en', 'es', 'fr', 'pt']) {
+    const hint = JSON.parse(readFileSync(`public/locales/${lang}/translation.json`, 'utf8')).build_history_hint as string
+    expect(hint).toContain('{{max}}')
+    expect(hint).not.toMatch(/\d/)
+  }
+})
+
   const opts = (snapshot: BuildSnapshot) => ({ name: 'N', visibility: 'public' as const, classSlug: 'iop', gender: 'male' as const, level: 200, gameVersion: 'x', snapshot })
 
   it('is a single request: the database archives the replaced version', async () => {
