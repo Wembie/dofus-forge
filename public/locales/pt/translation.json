@@ -846,6 +846,8 @@
   "optimizer_adjust_order": "Ajustar encomenda",
   "optimizer_nothing_forged": "A forja não produziu nenhuma peça.",
   "optimizer_unmet_advice": "A melhor peça cumpre {{met}} de {{total}} mínimos. Tente a forja Mestra, reduza algum mínimo ou desbloqueie mais slots.",
+  "optimizer_condition_advice": "Você não pode usar {{item}} nesta build: ele pede {{condition}}. Deixe de fixar esse item ou as peças que o impedem, ou desbloqueie mais slots.",
+  "optimizer_strict_cap_advice": "A melhor peça passa de um teto estrito: {{stat}} {{value}}, com teto {{cap}}. Aumente o teto, abra o cadeado ou desbloqueie mais slots.",
   "optimizer_other_pieces": "Outras peças",
   "optimizer_quality": "Qualidade",
   "optimizer_quality_hint": "Negativa: o que falta para os mínimos. Positiva: tudo cumprido, maior quanto mais sobra do que importa.",

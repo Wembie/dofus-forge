@@ -846,6 +846,8 @@
   "optimizer_adjust_order": "Ajuster la commande",
   "optimizer_nothing_forged": "La forge n’a produit aucune pièce.",
   "optimizer_unmet_advice": "La meilleure pièce remplit {{met}} minimums sur {{total}}. Essayez la forge Maître, baissez un minimum ou débloquez plus d’emplacements.",
+  "optimizer_condition_advice": "Vous ne pouvez pas porter {{item}} dans ce build : condition requise {{condition}}. Ne fixez plus cet objet ou les pièces qui le bloquent, ou débloquez plus d’emplacements.",
+  "optimizer_strict_cap_advice": "La meilleure pièce dépasse un plafond strict : {{stat}} {{value}}, pour un plafond de {{cap}}. Relevez le plafond, ouvrez son cadenas ou débloquez plus d’emplacements.",
   "optimizer_other_pieces": "Autres pièces",
   "optimizer_quality": "Qualité",
   "optimizer_quality_hint": "Négative : ce qui manque aux minimums. Positive : tout est rempli, plus élevée quand ce qui compte est en surplus.",

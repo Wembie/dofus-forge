@@ -9,6 +9,8 @@ import { damageSpells, damageWire, orderSpells, playedElements, suggestedSpells 
 import { useCombatStats } from '@/store/useCombatStats.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
 import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
+import type { AppItem } from '@/data/loaders.ts'
+import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
 import { isActive, loadSavedConfig, persistConfig, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
@@ -275,6 +277,33 @@ export function requirementChecks(reqs: ForgeRequirement[], result: BuildResult)
       const value = targetValue(result, r.stat)
       return [{ requirement: r, meta, value, ok: value >= r.minimum }]
     })
+}
+
+/**
+ * Why a build cannot be worn or breaks the order, whatever its minimums: the
+ * worn pieces whose own condition it fails, read as the engine reads them,
+ * and the strict caps it goes over.
+ */
+export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, pieces: readonly AppItem[], level: number) {
+  const setSizes = new Map<number, number>()
+  for (const { set_id } of pieces) if (set_id != null) setSizes.set(set_id, (setSizes.get(set_id) ?? 0) + 1)
+  const actual = (stat: string): number | null => {
+    if (stat === 'Be level {0} or higher') return level
+    if (stat === 'Set bonus') return Math.max(0, ...setSizes.values())
+    const key = STAT_MAP[stat]
+    return key ? (result.stats as unknown as Record<string, number>)[key] ?? 0 : null
+  }
+  const conditions = result.conditionsOk ? [] : pieces.flatMap(item => (item.conditions ?? []).flatMap(condition => {
+    const value = actual(condition.stat), { operator, value: limit } = condition
+    if (value == null) return []
+    const holds = operator === '>' ? value > limit : operator === '<' ? value < limit : operator === '>=' ? value >= limit : operator === '<=' ? value <= limit : value === limit
+    return holds ? [] : [{ item, condition }]
+  }))
+  const caps = reqs.flatMap(r => {
+    const meta = META_MAP.get(r.stat), value = targetValue(result, r.stat)
+    return meta && r.strictCap && r.cap != null && value > Math.max(r.cap, r.minimum) ? [{ meta, value, cap: r.cap }] : []
+  })
+  return { conditions, caps }
 }
 
 /**

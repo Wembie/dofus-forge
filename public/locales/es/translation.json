@@ -846,6 +846,8 @@
   "optimizer_adjust_order": "Ajustar encargo",
   "optimizer_nothing_forged": "La fragua no produjo ninguna pieza.",
   "optimizer_unmet_advice": "La mejor pieza cumple {{met}} de {{total}} mínimos. Probá la fragua Maestra, bajá algún mínimo o desbloqueá más slots.",
+  "optimizer_condition_advice": "No podés llevar {{item}} en esta build: pide {{condition}}. Dejá de fijar ese ítem o las piezas con las que choca, o desbloqueá más slots.",
+  "optimizer_strict_cap_advice": "La mejor pieza pasa un tope estricto: {{stat}} {{value}}, con tope {{cap}}. Subí el tope, abrí su candado o desbloqueá más slots.",
   "optimizer_other_pieces": "Otras piezas",
   "optimizer_quality": "Calidad",
   "optimizer_quality_hint": "Negativa: lo que falta para los mínimos. Positiva: todo cumplido, más alta cuanto más sobra de lo importante.",

@@ -846,6 +846,8 @@
   "optimizer_adjust_order": "Adjust order",
   "optimizer_nothing_forged": "The forge produced no piece.",
   "optimizer_unmet_advice": "The best piece meets {{met}} of {{total}} minimums. Try the Master forge, lower a minimum or unlock more slots.",
+  "optimizer_condition_advice": "You can't wear {{item}} in this build: it asks for {{condition}}. Unpin it or the pieces it clashes with, or unlock more slots.",
+  "optimizer_strict_cap_advice": "The best piece goes over a strict cap: {{stat}} {{value}}, with a cap of {{cap}}. Raise the cap, open its lock or unlock more slots.",
   "optimizer_other_pieces": "Other pieces",
   "optimizer_quality": "Quality",
   "optimizer_quality_hint": "Negative: what is missing from the minimums. Positive: all met, higher the more you get of what matters.",

@@ -93,6 +93,7 @@ import {
   requirementChecks,
   surplusRows,
   topCandidates,
+  buildFaults,
   TURBO_MB,
   turboAvailable,
   useForge,
@@ -103,7 +104,7 @@ import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
 import { legendaryBonusOf } from "@/engine/petLegendary.ts";
-import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
+import { CROQUETTE_ICON, STAT_META, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
 import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
 import { forgeSlotRunes } from "@/engine/runes.ts";
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
@@ -133,7 +134,10 @@ import { fmtRange } from "@/features/spells/spellCalc.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
 import "./forge.css";
 
-const group = (n: number, lang: string) => Math.round(n).toLocaleString(lang);
+// The engine ranks a build that cannot be worn, or goes over a strict cap,
+// below any quality (TIER_CONDITION in forge.rs): that is no number to show.
+const NO_QUALITY = -9e8;
+const group = (n: number, lang: string) => (n <= NO_QUALITY ? "—" : Math.round(n).toLocaleString(lang));
 
 /** Number typed freely and committed on blur or Enter, like the production order fields. */
 function NumberInput({
@@ -2214,6 +2218,31 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
   );
 }
 
+/** Why the best piece falls short: a piece that cannot be worn, a strict cap it passes, or minimums it misses. */
+function UnmetAdvice({ forge, best }: { forge: ForgeState; best: BuildResult }) {
+  const { t } = useTranslation();
+  const pieces = Object.values(forge.realResult(best).equipped).flatMap((id) => forge.itemsById.get(id) ?? []);
+  const { conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level);
+  const [broken] = conditions,
+    [over] = caps;
+  const conditionName = (stat: string) => {
+    const key = stat === "Set bonus" ? "set_bonuses_title" : stat.startsWith("Be level") ? "level" : STAT_META[stat]?.tKey;
+    return key ? t(key) : stat;
+  };
+  return (
+    <p className="fg-note" role="status">
+      {broken
+        ? t("optimizer_condition_advice", {
+            item: broken.item.name,
+            condition: `${conditionName(broken.condition.stat)} ${broken.condition.operator} ${broken.condition.value}`,
+          })
+        : over
+          ? t("optimizer_strict_cap_advice", { stat: t(over.meta.tKey), value: over.value, cap: over.cap })
+          : t("optimizer_unmet_advice", { met: best.requirementsMet, total: best.requirementsTotal })}
+    </p>
+  );
+}
+
 /** How far a horizontal swipe must travel on the card to change candidate. */
 const SWIPE_PX = 60;
 
@@ -2258,11 +2287,7 @@ function Forged({ forge }: { forge: ForgeState }) {
         <p className="fg-empty">{t("optimizer_nothing_forged")}</p>
       ) : (
         <>
-          {!masterpiece.meetsRequired && (
-            <p className="fg-note" role="status">
-              {t("optimizer_unmet_advice", { met: masterpiece.requirementsMet, total: masterpiece.requirementsTotal })}
-            </p>
-          )}
+          {!masterpiece.meetsRequired && <UnmetAdvice forge={forge} best={masterpiece} />}
           <div className="fg-pick">
             {many && (
               <CandidatePager
