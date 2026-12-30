@@ -2,15 +2,15 @@ import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Sword } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
-import { ALL_SLOTS, useBuildStore } from "@/store/buildStore.ts";
+import { useBuildStore } from "@/store/buildStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { useCombatStats } from "@/store/useCombatStats.ts";
 import type { AppSpell, AppSpellCondition, AppSpellElement } from "@/data/spellLoaders.ts";
 import type { AppEffect } from "@/data/loaders.ts";
 import type { StatBlock } from "@/engine/types.ts";
-import { SPELL_ITEM_EFFECT_IDS } from "@/data/effectIds.ts";
 import { bellaphoneGateOpen } from "@/data/versionGate.ts";
 import { DamageHover, DamageHoverGroup } from "@/features/spells/DamageHover.tsx";
+import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
 import { fmtRange, learntLevel, conditionKey } from "@/features/spells/spellCalc.ts";
 import {
   rollOf,
@@ -574,12 +574,7 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
     if (b.selectedClass) loadSpells(lang, b.selectedClass);
   }, [loadSpells, lang, b.selectedClass]);
   const itemEffects = useMemo(
-    () =>
-      ALL_SLOTS.flatMap((slot) =>
-        ((items ?? []).find((it) => it.ankama_id === b.equipped[slot])?.effects ?? []).filter(
-          (e) => e.formatted && SPELL_ITEM_EFFECT_IDS.has(e.effect_id ?? -1),
-        ),
-      ),
+    () => equippedSpellEffects(b.equipped, (id) => (items ?? []).find((it) => it.ankama_id === id)),
     [b.equipped, items],
   );
   const names = useMemo(() => {

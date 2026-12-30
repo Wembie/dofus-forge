@@ -123,11 +123,13 @@ import {
   extraHits,
   spellHits,
   suggestedSpells,
+  withItems,
   type DamageSpell,
 } from "@/features/optimizer/forgeDamage.ts";
 import type { ElemKey } from "@/features/spells/spellDamage.ts";
 import type { StatBlock } from "@/engine/types.ts";
 import { fmtRange } from "@/features/spells/spellCalc.ts";
+import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
 import "./forge.css";
 
@@ -343,6 +345,17 @@ function SearchMode({ forge }: { forge: ForgeState }) {
 
 const hitRange = (r: [number, number]) => fmtRange(r[0], r[1]);
 
+/** Reads the order's spells as a set of worn items leaves them. */
+function useWornSpells({ itemsById, level }: ForgeState) {
+  return useCallback(
+    (equipped: ForgeState["equipped"]) => {
+      const effects = equippedSpellEffects(equipped, (id) => itemsById.get(id));
+      return (s: DamageSpell) => withItems(s, level, effects);
+    },
+    [itemsById, level],
+  );
+}
+
 /** What a spell deals outside the hit damage mode counts, as short notes. */
 function useSpellNotes() {
   const { t } = useTranslation();
@@ -388,12 +401,14 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
   const { damage } = forge.config;
   const stats = forge.currentStats ?? NO_STATS;
   const notesOf = useSpellNotes();
+  const worn = useWornSpells(forge);
   const rows = useMemo(
     () =>
       forge.damageCatalog
+        .map(worn(forge.equipped))
         .map((s) => ({ s, h: spellHits(s, stats, damage.hit) }))
         .sort((a, b) => b.h.average - a.h.average),
-    [forge.damageCatalog, stats, damage.hit],
+    [forge.damageCatalog, forge.equipped, worn, stats, damage.hit],
   );
   const [filterElement, setFilterElement] = useState<ElemKey | null>(null);
   const [showRest, setShowRest] = useState(false);
@@ -540,13 +555,14 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
   const { t } = useTranslation();
   const hit = forge.config.damage.hit;
   const before = forge.currentStats ?? NO_STATS;
-  const rows = useMemo(
-    () =>
-      forge.damageChosen
-        .map((s) => ({ s, now: spellHits(s, sheetOf(result), hit), was: spellHits(s, before, hit) }))
-        .sort((a, b) => b.now.average - a.now.average),
-    [forge.damageChosen, result, before, hit],
-  );
+  const worn = useWornSpells(forge);
+  const rows = useMemo(() => {
+    const forged = worn(forge.realResult(result).equipped);
+    const current = worn(forge.equipped);
+    return forge.damageChosen
+      .map((s) => ({ s, now: spellHits(forged(s), sheetOf(result), hit), was: spellHits(current(s), before, hit) }))
+      .sort((a, b) => b.now.average - a.now.average);
+  }, [forge.damageChosen, forge.equipped, worn, result, before, hit]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!rows.length) return null;
   const shown = limit ? rows.slice(0, limit) : rows;
   return (
@@ -577,13 +593,16 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
 }
 
 /** Average hit of the order's spells with a piece, and how far it is from the build as it stands. */
-function damageGain(forge: ForgeState, result: BuildResult): { now: number; pct: number | null } {
+function damageGain(forge: ForgeState, worn: ReturnType<typeof useWornSpells>, result: BuildResult): { now: number; pct: number | null } {
   const hit = forge.config.damage.hit;
   const spells = forge.damageChosen;
   if (!spells.length) return { now: result.score, pct: null };
-  const mean = (stats: StatBlock) => spells.reduce((t, s) => t + spellHits(s, stats, hit).average, 0) / spells.length;
-  const now = mean(sheetOf(result));
-  const was = forge.currentStats ? mean(forge.currentStats) : 0;
+  const mean = (equipped: ForgeState["equipped"], stats: StatBlock) => {
+    const cast = worn(equipped);
+    return spells.reduce((t, s) => t + spellHits(cast(s), stats, hit).average, 0) / spells.length;
+  };
+  const now = mean(forge.realResult(result).equipped, sheetOf(result));
+  const was = forge.currentStats ? mean(forge.equipped, forge.currentStats) : 0;
   return { now, pct: was > 0 ? Math.round(((now - was) / was) * 100) : null };
 }
 
@@ -1596,7 +1615,8 @@ function ResultCard({
   // Minimums always show; ley-only stats fill the rest up to six (not in
   // damage mode, where the ley earns nothing).
   const damageOn = forge.config.damage.on;
-  const gain = damageOn ? damageGain(forge, result) : { now: 0, pct: null };
+  const worn = useWornSpells(forge);
+  const gain = damageOn ? damageGain(forge, worn, result) : { now: 0, pct: null };
   const goals = forge.config.stats.filter((r) => r.minimum > 0).sort((a, b) => b.weight - a.weight),
     leyOnly = damageOn ? [] : forge.config.stats.filter((r) => r.minimum <= 0 && r.weight > 0).sort((a, b) => b.weight - a.weight),
     shown = [...goals, ...leyOnly].slice(0, Math.max(6, goals.length)),
@@ -2212,9 +2232,10 @@ function Forged({ forge }: { forge: ForgeState }) {
     return top.map((c, i) => ({ ...c, diff: i === 0 ? null : diffCandidate(top[0].real, c.real) }));
   }, [forge.results, forge.candidateCount]); // eslint-disable-line react-hooks/exhaustive-deps
   const damageOn = forge.config.damage.on;
+  const worn = useWornSpells(forge);
   const shown = useMemo(
-    () => candidates.map(({ result }) => (damageOn && result.score >= 0 ? damageGain(forge, result).now : result.score)),
-    [candidates, damageOn, forge.damageChosen, forge.config.damage.hit, forge.currentStats], // eslint-disable-line react-hooks/exhaustive-deps
+    () => candidates.map(({ result }) => (damageOn && result.score >= 0 ? damageGain(forge, worn, result).now : result.score)),
+    [candidates, damageOn, forge.damageChosen, forge.config.damage.hit, forge.currentStats, forge.equipped, worn], // eslint-disable-line react-hooks/exhaustive-deps
   );
   // `from`: the side the shown card slides in from (1 the right, -1 the left, 0 no slide).
   const [pick, setPick] = useState<{ list: Candidate[]; index: number; from: number }>({ list: candidates, index: 0, from: 0 });

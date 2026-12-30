@@ -1,9 +1,11 @@
+import type { AppEffect } from '@/data/loaders.ts'
 import type { AppSpell, AppSpellEffect } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { attackElement, calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  chargeBonuses, collapseTieredOutcomes, dropStealTwins, effectPairs, hasDescargaPattern, hasTieredOutcomes, learntLevel, rangeKind, spellMods, type EffectPair,
+  chargeBonuses, collapseTieredOutcomes, dropStealTwins, effectPairs, hasDescargaPattern, hasTieredOutcomes, rangeKind, spellMods, type EffectPair,
 } from '@/features/spells/spellCalc.ts'
+import { castLevel } from '@/features/spells/itemSpellModifiers.ts'
 import type { DamageHit, ForgeDamage } from './types.ts'
 
 // Damage mode: the class's spells reduced to the hit each cast surely deals
@@ -70,9 +72,9 @@ function shares(hits: EffectPair[]): number[] {
 }
 
 /** A spell at the character's grade as damage mode counts it; null when it is locked or deals no damage. */
-export function damageSpell(spell: AppSpell, level: number): DamageSpell | null {
+export function damageSpell(spell: AppSpell, level: number, itemEffects: AppEffect[] = []): DamageSpell | null {
   if (spell.element === 'mixed') return null
-  const lvl = learntLevel(spell, level)
+  const lvl = castLevel(spell, level, itemEffects)
   if (!lvl) return null
   // Each line with its critical twin, as on the sheet.
   const pairs = effectPairs(lvl.effects, lvl.critEffects).filter(p => counted(p.e))
@@ -130,6 +132,14 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
 /** Every spell of the class that deals damage, in the class's own order. */
 export function damageSpells(spells: AppSpell[], level: number): DamageSpell[] {
   return spells.map(s => damageSpell(s, level)).filter((s): s is DamageSpell => s != null)
+}
+
+/**
+ * The same spell with the bonuses of the items worn, for the figures shown. The search
+ * itself averages the plain spells: each candidate wears other items.
+ */
+export function withItems(s: DamageSpell, level: number, itemEffects: AppEffect[]): DamageSpell {
+  return itemEffects.some(e => e.min === s.spell.id) ? damageSpell(s.spell, level, itemEffects) ?? s : s
 }
 
 /** The spells an order averages, in catalog order. */

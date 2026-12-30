@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import '@/test/i18n.ts'
+import type { AppItem } from '@/data/loaders.ts'
 import type { ClassSpells } from '@/data/spellLoaders.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
@@ -36,6 +37,16 @@ describe('PvpArena attacks', () => {
     useDataStore.setState({ lang: 'en', spells: new Map([['cra', cra]]), loadSpells: vi.fn() })
     render(<PvpArena />)
   }
+
+  it('adds the spell bonuses of the items worn, as the spells sheet does', () => {
+    const equipment = JSON.parse(readFileSync('public/data/en/equipment.json', 'utf8')) as AppItem[]
+    show({})
+    expect(screen.getByRole('row', { name: /Slow-Down Arrow/ }).textContent).toContain('31 – 33')
+    cleanup()
+    // Robbie Hoodie Cap: "Slow-Down Arrow: +6 base damage".
+    show({ equipped: { hat: 8636 }, _equipment: equipment.filter(it => it.ankama_id === 8636) })
+    expect(screen.getByRole('row', { name: /Slow-Down Arrow/ }).textContent).toContain('37 – 39')
+  })
 
   it('lists only the spells learnt at the level, at their real grade', () => {
     show({ level: 100 })

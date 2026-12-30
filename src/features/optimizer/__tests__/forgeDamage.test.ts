@@ -1,11 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { AppItem } from '@/data/loaders.ts'
 import type { AppSpell, AppSpellEffect, AppSpellLevel, ClassSpells } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
+import { equippedSpellEffects } from '@/features/spells/itemSpellModifiers.ts'
 import { calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  DAMAGE_HITS, NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells,
+  DAMAGE_HITS, NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells, withItems,
 } from '../forgeDamage.ts'
 import { makeDefaultConfig, parseConfig, sanitizeDamage, toWireConfig } from '../forgeConfig.ts'
 import { decodeOrder, encodeOrder } from '../forgeShare.ts'
@@ -212,6 +214,15 @@ describe('damage mode on the real spells', () => {
     const s = at200(32446)
     expect(s.normal).toEqual([{ element: 'fire', min: 11, max: 13, share: 1 }])
     expect(s.extras.map(x => (x.kind === 'delayed' ? x.min : x.kind))).toEqual([34, 52, 70])
+  })
+
+  it('Slow-Down Arrow gains the +6 of a Robbie Hoodie Cap in the figures of a build wearing it', () => {
+    const cap = (JSON.parse(readFileSync(join(process.cwd(), 'public/data/en/equipment.json'), 'utf8')) as AppItem[]).find(it => it.ankama_id === 8636)!
+    const [plain] = classes.flatMap(c => c.spells).filter(s => s.name === 'Slow-Down Arrow').map(s => at200(s.id))
+    const worn = withItems(plain, 200, equippedSpellEffects({ hat: 8636 }, id => (id === 8636 ? cap : undefined)))
+    expect(spellHits(plain, NO_STATS, 'normal').normal).toEqual([31, 33])
+    expect(spellHits(worn, NO_STATS, 'normal').normal).toEqual([37, 39])
+    expect(withItems(plain, 200, [])).toBe(plain)
   })
 
   it('Topkaj averages its three draws; Plotter counts its delayed blast', () => {

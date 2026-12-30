@@ -1,5 +1,8 @@
-import type { AppEffect } from '@/data/loaders.ts'
-import type { AppSpellLevel } from '@/data/spellLoaders.ts'
+import { SPELL_ITEM_EFFECT_IDS } from '@/data/effectIds.ts'
+import type { AppEffect, AppItem } from '@/data/loaders.ts'
+import type { AppSpell, AppSpellLevel } from '@/data/spellLoaders.ts'
+import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
+import { learntLevel } from './spellCalc.ts'
 
 export type ItemSpellModifiers = {
   ap: number
@@ -19,6 +22,17 @@ const EMPTY_MODIFIERS: ItemSpellModifiers = {
   maxPerTurn: 0,
   baseDamage: 0,
   modifiableRange: false,
+}
+
+/** Every spell effect of the items worn ("Slow-Down Arrow: +6 base damage"). */
+export function equippedSpellEffects(
+  equipped: Partial<Record<SlotId, number | null>>,
+  itemOf: (ankamaId: number) => AppItem | undefined,
+): AppEffect[] {
+  return ALL_SLOTS.flatMap(slot => {
+    const id = equipped[slot]
+    return (id == null ? undefined : itemOf(id))?.effects.filter(e => e.formatted && SPELL_ITEM_EFFECT_IDS.has(e.effect_id ?? -1)) ?? []
+  })
 }
 
 function formattedAmount(formatted: string | undefined): number | null {
@@ -88,4 +102,10 @@ export function applyItemSpellModifiers(level: AppSpellLevel, modifiers: ItemSpe
     effects: addDamage(level.effects),
     ...(level.critEffects ? { critEffects: addDamage(level.critEffects) } : {}),
   }
+}
+
+/** A spell as this character casts it: the grade learnt at the level, with what the items worn change. */
+export function castLevel(spell: AppSpell, characterLevel: number, itemEffects: AppEffect[]): AppSpellLevel | null {
+  const level = learntLevel(spell, characterLevel)
+  return level && applyItemSpellModifiers(level, getItemSpellModifiers(itemEffects, spell.id))
 }
