@@ -184,6 +184,12 @@ describe('damage mode on the real spells', () => {
     expect(at200(14606).crit.map(l => [l.min, l.max])).toEqual([[28, 31]])
   })
 
+  it('Devouring Arrow counts its first steal, 11–13; the discharge comes later', () => {
+    const s = at200(32446)
+    expect(s.normal).toEqual([{ element: 'fire', min: 11, max: 13, share: 1 }])
+    expect(s.extras.map(x => (x.kind === 'delayed' ? x.min : x.kind))).toEqual([34, 52, 70])
+  })
+
   it('Topkaj averages its three draws; Plotter counts its delayed blast', () => {
     expect(spellHits(at200(12846), NO_STATS, 'normal').average).toBeCloseTo(19)
     expect(at200(12936).source).toBe('delayed')

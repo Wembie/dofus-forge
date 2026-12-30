@@ -97,7 +97,8 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
   if (!main.length && shown.length) [main, source] = [shown, 'secondary']
   if (!main.length && delayed.length) [main, source] = [delayed, 'delayed']
   if (!main.length) return null
-  main = hasDescargaPattern(main.map(p => p.e)) ? main.filter(p => p.e.kind === 'damage') : dropStealTwins(main, p => p.e)
+  // A charge and its discharge (Devouring Arrow): the first cast is the first steal.
+  main = hasDescargaPattern(main.map(p => p.e)) ? main.filter(p => p.e.kind === 'steal') : dropStealTwins(main, p => p.e)
   if (!main.some(p => p.e.chance) && hasTieredOutcomes(main.map(p => p.e))) {
     const kept = new Set(collapseTieredOutcomes(main.map(p => p.e)))
     main = main.filter(p => kept.has(p.e))
