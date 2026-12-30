@@ -2144,4 +2144,3 @@ Numeración y orden de trabajo en el [plan](README.md). «Cómo se reproduce» e
 - **Arreglo:** Incluir el tamaño del canvas y la densidad de píxeles en la clave de redibujo.
 - **Dónde:** `src/components/CharacterStage.tsx:168`
 - **Cómo se reproduce:** System 'reduce motion' is on, and the window is resized or a tablet rotated across the breakpoint with a character on screen (700 px on build pages, the desktop query in the workshop).
-
