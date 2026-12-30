@@ -113,6 +113,7 @@ jobs:
           ORDER_INPUTS: >-
             src/engine
             src/data/classes.generated.ts
+            src/data/effectIds.ts
             src/data/gameVersion.ts
             src/data/legendaryPets.generated.ts
             src/data/passives.generated.ts
@@ -127,8 +128,10 @@ jobs:
             src/features/optimizer/forgePicks.ts
             src/features/optimizer/forgeShare.ts
             src/features/optimizer/statList.ts
+            src/features/spells/itemSpellModifiers.ts
             src/features/spells/spellCalc.ts
             src/features/spells/spellDamage.ts
+            src/ui/normalize.ts
         run: |
           if [ "$EVENT" = pull_request ]; then
             tier=quick

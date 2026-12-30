@@ -28,7 +28,7 @@ export const FILTER_LAYOUT: FilterGroup[] = [
   },
   { key: 'damage', titleKey: 'stat_group_damage',      sections: sectionsOf('damage') },
   { key: 'res',    titleKey: 'stat_group_resistance',  sections: sectionsOf('res', { 1: ['stat_spell_res', 'stat_weapon_res'] }) },
-  { key: 'combat', titleKey: 'optimizer_group_combat', sections: sectionsOf('combat') },
+  { key: 'combat', titleKey: 'optimizer_group_combat', sections: sectionsOf('combat', { 0: ['stat_fire_heal', 'stat_neutral_heal'] }) },
 ]
 
 const POSITION = new Map<string, { group: number; section: number; order: number }>()
