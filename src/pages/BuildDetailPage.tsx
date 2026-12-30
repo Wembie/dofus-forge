@@ -51,6 +51,7 @@ import { equippedCatalog } from '@/data/buildCatalog.server.ts'
 import './build-detail.css'
 import { useToastStore } from '@/store/toastStore.ts'
 import { safeLazy } from '@/ui/safeLazy.ts'
+import { useDateFormatter } from '@/ui/useDateFormatter.ts'
 import { ChunkError } from '@/ui/ChunkError.tsx'
 import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 
@@ -107,12 +108,12 @@ function Section({ id, title, aside, children, className = '' }: { id: string; t
   )
 }
 
+const WHEN_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+const CREATED_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
+
 function useWhen() {
-  const { i18n } = useTranslation()
-  return useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    return (iso: string) => fmt.format(new Date(iso))
-  }, [i18n.language])
+  const formatDate = useDateFormatter()
+  return useCallback((iso: string) => formatDate(iso, WHEN_FORMAT), [formatDate])
 }
 
 /** The build's sets under its gear: pieces worn or missing, each tier, the one in force. */
@@ -303,7 +304,7 @@ export function BuildDetailPage() {
   const nf = useMemo(() => new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language), [i18n.language])
   const ratingFmt = useMemo(() => new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [i18n.language])
   const myRatingFmt = useMemo(() => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }), [i18n.language])
-  const createdFmt = useMemo(() => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }), [i18n.language])
+  const formatDate = useDateFormatter()
 
   const baseSeoTitle = build ? t('build_detail_seo_title', { class: resolvedClassLabel, level: build.level }) : undefined
 
@@ -670,7 +671,7 @@ export function BuildDetailPage() {
   const own        = session?.user.id === build.user_id
   const nonPublic  = build.visibility !== 'public'
   const tags       = buildTags(build)
-  const created    = createdFmt.format(new Date(build.created_at))
+  const created    = formatDate(build.created_at, CREATED_FORMAT)
   // Actions that need an account ask for it instead of doing nothing.
   const gated = (action: () => void) => (session ? action() : requestSignIn())
 

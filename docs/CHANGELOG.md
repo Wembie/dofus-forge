@@ -12,6 +12,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 - Draft: the build loaded from the address is recorded as the planner encodes it (`noteOpenedBuild`) instead of being guessed from whether the player touched the page, so a tap while a link loads no longer replaces the draft. `?class=` is not saved until something changes and still offers the draft. A reset only drops the draft of the build being reset.
 - LibraryCard: your own build is fetched whole before editing; collection lists carry a light snapshot, and updating from it dropped passives, weapon element, signatures and the companion bonus.
 - Profile: the prerendered builds stay on screen while the current first page loads, once per visit. The seed from the last deploy skipped that load (regression of 0.4.69).
+- Hydration: build dates (Explore cards through `BuildActivity`, build page published, version and comment dates through `useWhen`) were formatted in the visitor's time zone while the prerender runs in UTC. A build published late at night UTC showed another day, React hit #418 and threw the prerendered page away. They now go through `useDateFormatter`: UTC while hydrating, local time right after.
 
 ## [0.4.69] · 2026-12-28
 - Stoke the fire to squeeze the bellows, bend the flame toward the anvil and brighten the coals. A copper reflection fades from the anvil as the tongs lift the billet. With reduced motion, the bellows stay still and the reflection clears immediately.

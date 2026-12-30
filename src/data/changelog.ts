@@ -14,6 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "Undo after opening another build no longer brings the previous one back under the new build's link, where Update could overwrite the wrong published build. The first change to a build you open can now be undone too.",
     "Editing one of your builds from a collection opens it complete. Before, its passives, weapon element, signatures and pet bonus were left out, and updating it lost them.",
     "Player profiles opened from a link show their current public builds again. They were showing the ones from the last site update.",
+    "Explore and build pages open more smoothly: a build published near midnight no longer forces the whole page to redraw from scratch while it loads, so it no longer flickers.",
   ] },
   { version: '0.4.69', date: '2026-12-28', notes: [
     "Stoke the fire to squeeze the bellows, bend the flame toward the anvil and brighten the coals. A copper reflection fades from the anvil as the tongs lift the billet. With reduced motion, the bellows stay still and the reflection clears immediately.",
