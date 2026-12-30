@@ -282,7 +282,8 @@ export function ExplorePage() {
   const [shownKey, setShownKey] = useState(seed?.builds.length ? JSON.stringify(EMPTY_FILTERS) : '')
 
   const tagId = tagList?.find(tag => tag.name === filters.tag)?.id ?? null
-  const unknownTag = !!filters.tag && tagList != null && tagList.length > 0 && tagId == null
+  // Also when the tag list failed to load ([]): the builds shown are not that tag's, and the page says so.
+  const unknownTag = !!filters.tag && tagList != null && tagId == null
   // A ?tag= link waits for the tag catalog, so it doesn't first list everything.
   const tagPending = !hydrated || (!!filters.tag && tagList == null)
 

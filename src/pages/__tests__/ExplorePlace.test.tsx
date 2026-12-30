@@ -286,6 +286,20 @@ describe('Explore build language filter', () => {
 })
 
 describe('Explore when a load fails', () => {
+  it('says the tag filter is off when the tag list could not be loaded', async () => {
+    renderExplore('/explore?tag=pvp')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+    expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ tagId: null }))
+    expect(screen.getByText('explore_unknown_tag')).toBeTruthy()
+  })
+
+  it('applies a known tag without a notice', async () => {
+    api.fetchTags.mockResolvedValue([{ id: 7, name: 'pvp', category: 'playstyle' }])
+    renderExplore('/explore?tag=pvp')
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ tagId: 7 })))
+    expect(screen.queryByText('explore_unknown_tag')).toBeNull()
+  })
+
   const offline = { data: [], error: 'Failed to fetch', count: null }
 
   it('keeps the builds of the previous search, says so, and retries the new one', async () => {
