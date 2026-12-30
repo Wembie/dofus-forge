@@ -210,6 +210,10 @@ export function UserProfilePage() {
     if (error) setIsFollowing(!next)
     // Already followed from another tab: the counts included it.
     if (error || already) setFollowerCount(c => c + (next ? -1 : 1))
+    else {
+      useAuthStore.setState(({ profile: me }) => me?.id === session.user.id
+        ? { profile: { ...me, following_count: Math.max(0, me.following_count + (next ? 1 : -1)) } } : {})
+    }
     followInFlight.current = false
     setFollowPending(false)
   }, [session, profile, isFollowing, setIsFollowing])

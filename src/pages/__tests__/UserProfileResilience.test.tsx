@@ -49,7 +49,7 @@ beforeEach(() => {
   api.fetchProfileSummary.mockResolvedValue(summary(1))
   api.fetchPublicBuilds.mockResolvedValue({ data: [], count: 0, error: null })
   api.fetchUserCollections.mockResolvedValue({ data: [] })
-  useAuthStore.setState({ session: null, loading: false })
+  useAuthStore.setState({ session: null, profile: null, loading: false })
 })
 afterEach(cleanup)
 
@@ -163,6 +163,27 @@ describe('follow button', () => {
     expect((button as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(button)
     expect(api.followUser).not.toHaveBeenCalled()
+  })
+
+  it.each([[false, 4], [true, 2]])('updates your own following count (already following: %s)', async (following, expected) => {
+    useAuthStore.setState({ session: { user: { id: 'visitor' } } as never, profile: { id: 'visitor', following_count: 3 } as never, loading: false })
+    follow.value = following
+    api.followUser.mockResolvedValue({ error: null, already: false })
+    api.unfollowUser.mockResolvedValue({ error: null, already: false })
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    fireEvent.click(await screen.findByRole('button', { name: /profile_(un)?follow/ }))
+    await waitFor(() => expect(useAuthStore.getState().profile?.following_count).toBe(expected))
+  })
+
+  it('leaves your own following count alone when the follow fails', async () => {
+    useAuthStore.setState({ session: { user: { id: 'visitor' } } as never, profile: { id: 'visitor', following_count: 3 } as never, loading: false })
+    api.followUser.mockResolvedValue({ error: 'offline', already: false })
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    fireEvent.click(await screen.findByRole('button', { name: /profile_follow/ }))
+    await waitFor(() => expect(follow.set).toHaveBeenLastCalledWith(false))
+    expect(useAuthStore.getState().profile?.following_count).toBe(3)
   })
 
   it('does not count twice a follow that was already saved', async () => {
