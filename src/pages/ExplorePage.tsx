@@ -281,6 +281,8 @@ export function ExplorePage() {
   // Only the latest request may update the list: changing filters quickly
   // must not leave an older, slower result set on screen.
   const requestRef = useRef(0)
+  const buildsRef = useRef(builds)
+  buildsRef.current = builds
   const firstNew = useRef<string | null>(null)
   const [scrollPending, setScrollPending] = useState(false)
   // setParams changes identity with every URL change; "Load more" writing
@@ -317,8 +319,11 @@ export function ExplorePage() {
     }
     if (count != null) setTotal(count)
     setPage(nextPage)
-    firstNew.current = !restore && nextPage > 0 ? data[0]?.id ?? null : null
-    setBuilds(prev => (restore || nextPage === 0 ? data : [...prev, ...data]))
+    // A build published meanwhile pushes the pages down: the next one starts with cards already shown.
+    const append = !restore && nextPage > 0
+    const fresh = append ? data.filter(b => !buildsRef.current.some(shown => shown.id === b.id)) : data
+    firstNew.current = append ? fresh[0]?.id ?? null : null
+    setBuilds(prev => (append ? [...prev, ...fresh] : data))
     setShownKey(filterKey)
     if (restore && restoreScroll.current != null) setScrollPending(true)
     if (!restore && nextPage > 0) {
@@ -369,6 +374,7 @@ export function ExplorePage() {
   const searchPending = search !== filters.search
   // A failed refresh keeps the builds already on screen.
   const stale = error === 'initial' && builds.length > 0
+  const hasMore = (page + 1) * PAGE_SIZE < total
   const showing = t('explore_showing', { shown: nf.format(builds.length), total: nf.format(total) })
   // Switching between all builds and the followed feed never shows one list under the other's tab.
   const feedSwitching = !error && (feedPending || following !== shownKey.includes('"feed":"following"'))
@@ -515,7 +521,7 @@ export function ExplorePage() {
               <BuildGrid className="build-grid explore-grid" builds={builds} activeTag={filters.tag || null} onTag={tag => setFilters({ tag })} />
             )}
           </div>
-          {!stale && !waiting && !signedOutFeed && builds.length > 0 && builds.length < total && (
+          {!stale && !waiting && !signedOutFeed && builds.length > 0 && hasMore && (
             <div className="explore-pagination">
               {error === 'more' && <p role="alert">{t('explore_more_error')}</p>}
               <button type="button" className="explore-more" disabled={loading} onClick={() => load(page + 1)}>
@@ -525,7 +531,7 @@ export function ExplorePage() {
               <span>{showing}</span>
             </div>
           )}
-          {!stale && !waiting && !signedOutFeed && builds.length > 0 && builds.length >= total && !loading && <p className="explore-end">{t('explore_end')}</p>}
+          {!stale && !waiting && !signedOutFeed && builds.length > 0 && !hasMore && !loading && <p className="explore-end">{t('explore_end')}</p>}
         </div>
       </main>
       {filtersOpen && (

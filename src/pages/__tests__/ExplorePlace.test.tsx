@@ -71,6 +71,17 @@ describe('Explore keeps your place', () => {
     expect(screen.getAllByRole('article')).toHaveLength(48)
   })
 
+  it('shows each build once when one is published between two pages', async () => {
+    api.fetchPublicBuilds.mockImplementation(async (opts: { page: number }) => opts.page === 0
+      ? { data: rows(24), error: null, count: 30 }
+      : { data: rows(7, 23), error: null, count: null })
+    renderExplore('/explore')
+    fireEvent.click(await screen.findByRole('button', { name: /explore_load_more/ }, { timeout: 5000 }))
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(30))
+    expect(new Set(screen.getAllByRole('article').map(el => el.textContent)).size).toBe(30)
+    expect(screen.queryByRole('button', { name: /explore_load_more/ })).toBeNull()
+  })
+
   it('brings back every page in the URL with one request', async () => {
     renderExplore('/explore?page=3')
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(72))
