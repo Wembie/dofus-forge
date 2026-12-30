@@ -12,11 +12,13 @@
   --forge-spark-travel: calc(.75 + var(--forge-heat, 1) * .25);
 }
 /* The bellows occupy the left 48px. The anvil and its item overlay share the
-   original 240 × 140 area and scale together on narrower phones. */
+   original 240 × 140 area and scale together on narrower phones. The whole
+   drawing sits 8% left so the anvil and hammer, its visual weight, read as
+   centered rather than the bellows-to-trough span. */
 .forge-scene > svg, .forge-loot {
   position: absolute;
   top: 0;
-  right: 0;
+  right: 8%;
   width: 83.333333%;
   height: 100%;
 }
