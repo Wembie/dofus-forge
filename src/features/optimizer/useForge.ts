@@ -441,8 +441,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       const secs = (performance.now() - startRef.current) / 1000
       setElapsed(Math.floor(secs))
       if (!searchingRef.current && !finishingRef.current && performance.now() - signalRef.current > ENGINE_START_STALL_MS) {
-        if (keptRef.current.size) return completeForging()
         setError(t('fg_engine_stopped'))
+        if (keptRef.current.size) return completeForging()
         terminateWorkers()
         setPhase('order')
         return
@@ -862,15 +862,15 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     }
     const live = searchWorkers().length
     // A relight that fails before its first report still has the builds it kept.
-    const found = keptRef.current.size > 0 || reportsRef.current.some(r => r?.results.length)
+    const reported = reportsRef.current.some(r => r?.results.length)
     if (!live || (!searchingRef.current && index === 0 && catalogPendingRef.current)) {
-      if (found) {
+      if (!reported) setError(t(reason === 'wasm-unavailable' ? 'optimizer_wasm_unavailable' : 'fg_engine_stopped'))
+      if (reported || keptRef.current.size > 0) {
         finishingRef.current = true
         setTempering(false)
         completeForging()
         return
       }
-      setError(t(reason === 'wasm-unavailable' ? 'optimizer_wasm_unavailable' : 'fg_engine_stopped'))
       terminateWorkers()
       setPhase('order')
       return

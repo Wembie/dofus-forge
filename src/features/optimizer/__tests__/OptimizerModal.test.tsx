@@ -1023,6 +1023,19 @@ describe('OptimizerModal reforge', () => {
     expect(document.querySelector('.fg-result .fg-quality b')?.textContent).toBe('50')
   })
 
+  it('says why Reforge does not start when the pinned pieces do not fit together', () => {
+    persistConfig(order(false))
+    open([gear(60, 'First Hat', 'hat'), gear(61, 'Second Hat', 'hat')])
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const forged = { type: 'tempered', report: { generation: 1, evaluations: 1, bestScore: 50, results: [build({ hat: 60 })] } }
+    send(0, forged)
+    send(1, forged)
+    act(() => { useForgePicks.getState().require(60); useForgePicks.getState().require(61) })
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_reforge/ }))
+    expect(workers).toHaveLength(2)
+    expect(screen.getByRole('alert').textContent).toContain('optimizer_items_conflicts')
+  })
+
   it('starts a reopened forge from its Dracorune pieces, not from the plain ones', () => {
     const cape = { itemId: CLOAK.ankama_id, rune: { kind: 'element', from: 'earth', to: 'air' } as const }
     writeRecentForges([snapshotForge({ results: [build({ cape: CLOAK.ankama_id }, { dracorunes: { cape } }) as never], config: order(true), selectedClass: 'iop', level: 200, counted: [] })])
@@ -1157,7 +1170,8 @@ describe('OptimizerModal workers that stop', () => {
       act(() => { vi.advanceTimersByTime(700) })
       expect(workers).toHaveLength(2)
       fail()
-      expect(screen.queryByRole('alert')).toBeNull()
+      // The builds stay, and the player hears that this search never ran.
+      expect(screen.getByRole('alert').textContent).toContain('fg_engine_stopped')
       expect(screen.getByText('optimizer_forged_title')).toBeTruthy()
       expect(readRecentForges()[0].c[0].q).toBe(50)
       // The time before the relight counts too.

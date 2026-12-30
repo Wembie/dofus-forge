@@ -2283,6 +2283,11 @@ function Forged({ forge }: { forge: ForgeState }) {
   return (
     <div className="fg-forged">
       <ForgedSummary forge={forge} />
+      {forge.error && (
+        <p className="fg-error" role="alert">
+          <AlertTriangle size={16} /> {forge.error}
+        </p>
+      )}
       {!masterpiece || !chosen ? (
         <p className="fg-empty">{t("optimizer_nothing_forged")}</p>
       ) : (
