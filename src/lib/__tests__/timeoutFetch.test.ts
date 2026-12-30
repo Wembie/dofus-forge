@@ -26,6 +26,31 @@ describe('timeoutFetch', () => {
     expect(ok.mock.calls.map(c => (c[1] as RequestInit | undefined)?.signal)).toEqual([undefined, undefined, own.signal])
   })
 
+  it('aborts a response that sends its headers and then stalls', async () => {
+    vi.useFakeTimers()
+    const stalled = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('['))
+        init?.signal?.addEventListener('abort', () => controller.error(init.signal!.reason))
+      },
+    })))
+    const outcome = vi.fn()
+    void timeoutFetch('https://x.supabase.co/rest/v1/builds', undefined, stalled as typeof fetch)
+      .then(res => res.text()).then(outcome, outcome)
+    await vi.advanceTimersByTimeAsync(DB_TIMEOUT_MS - 1)
+    expect(outcome).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(outcome).toHaveBeenCalledWith(expect.objectContaining({ name: 'TimeoutError' }))
+  })
+
+  it.each([204, 304])('returns a %i without a body', async status => {
+    const res = await timeoutFetch('https://x.supabase.co/rest/v1/likes', { method: 'DELETE' },
+      (async () => new Response(null, { status, headers: { 'x-a': '1' } })) as typeof fetch)
+    expect(res.status).toBe(status)
+    expect(res.headers.get('x-a')).toBe('1')
+    expect(await res.text()).toBe('')
+  })
+
   it('passes a database response through and clears its timer', async () => {
     vi.useFakeTimers()
     const ok = vi.fn(async () => new Response('[1]'))
