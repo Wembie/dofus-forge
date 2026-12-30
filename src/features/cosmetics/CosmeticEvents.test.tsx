@@ -53,7 +53,19 @@ describe('site-wide cosmetic announcements', () => {
     show(); await waitFor(() => expect(useCosmeticsStore.getState().loadedAt).toBeGreaterThan(0))
     expect(screen.queryByRole('dialog', { name: 'Evento activo' })).toBeNull()
     act(() => blocker.remove())
-    expect(await screen.findByRole('dialog', { name: 'Evento activo' })).toBeTruthy()
+    // Checked about once a second, not on every DOM change.
+    expect(await screen.findByRole('dialog', { name: 'Evento activo' }, { timeout: 2500 })).toBeTruthy()
+  })
+  it('waits for another dialog without watching every DOM change on the page', async () => {
+    const observe = vi.spyOn(MutationObserver.prototype, 'observe')
+    const blocker = document.createElement('div'); blocker.setAttribute('role', 'dialog'); document.body.append(blocker)
+    show(); await waitFor(() => expect(useCosmeticsStore.getState().loadedAt).toBeGreaterThan(0))
+    await act(async () => { await new Promise(r => setTimeout(r, 20)) })
+    expect(observe.mock.calls.some(([target, options]) => target === document.body && options?.subtree)).toBe(false)
+    expect(screen.queryByRole('dialog', { name: 'Evento activo' })).toBeNull()
+    act(() => blocker.remove())
+    expect(await screen.findByRole('dialog', { name: 'Evento activo' }, { timeout: 2500 })).toBeTruthy()
+    observe.mockRestore()
   })
   it('allows manual reopening after dismissal in the same session', async () => {
     show(); await screen.findByRole('dialog', { name: 'Evento activo' })

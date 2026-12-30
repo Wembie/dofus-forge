@@ -1,6 +1,8 @@
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { CHARACTERISTICS, type AllocatedCharacteristics, type DofusClass, type ScrolledCharacteristics, type StatBlock } from '@/engine/types.ts'
-import { ALL_SLOTS, recompute, type BuildSnapshot, type RuneMap, type SlotId } from '@/store/buildStore.ts'
+import type { BuildSnapshot, RuneMap } from '@/store/buildStore.ts'
+import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
+import { buildStats } from '@/engine/buildStats.ts'
 import { savedDracorunes } from '@/engine/dracorunes.ts'
 
 // One result per snapshot object and catalogue: a grid of cards renders often.
@@ -19,7 +21,7 @@ export function snapshotStats(snap: BuildSnapshot, equipment: AppItem[] | null, 
   const runes = (snap.r ?? {}) as Partial<Record<SlotId, RuneMap>>
   const byId = new Map(equipment.map(it => [it.ankama_id, it]))
   const dracorunes = savedDracorunes(snap.dr, equipped, id => byId.get(id))
-  const stats = recompute(snap.c as DofusClass, snap.l, allocated, scrolled, equipped, equipment, sets, runes, dracorunes)
+  const stats = buildStats(snap.c as DofusClass, snap.l, allocated, scrolled, equipped, equipment, sets, runes, dracorunes)
   cache.set(snap, { equipment, sets, stats })
   return stats
 }

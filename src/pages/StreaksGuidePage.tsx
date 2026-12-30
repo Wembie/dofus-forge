@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { LinksFunction } from 'react-router'
 import { CalendarCheck, ChevronDown, Flame, FolderOpen, Gift, HelpCircle, ShieldCheck, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
@@ -35,7 +36,14 @@ const KEEP_ROWS = [
   ['slots', 'slots_after'],
 ] as const
 const REWARDS = [...EXCLUSIVE_REWARDS].sort((a, b) => a.threshold - b.threshold)
+const DAY_CHANGE_SAMPLE = '00:00 GMT+00'
 const chapterName = new Map<string, string>(EXCLUSIVE_CHAPTERS.map(c => [c.id, c.nameKey]))
+
+// The page's h1 is set in Alegreya: start the font with the HTML instead of after
+// layout (scoped to this route, not a site-wide preload).
+export const links: LinksFunction = () => [
+  { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/alegreya/Alegreya-v04.woff2', crossOrigin: 'anonymous' },
+]
 
 export function StreaksGuidePage() {
   const { t, i18n } = useTranslation()
@@ -99,7 +107,12 @@ export function StreaksGuidePage() {
             <li key={n}>
               <h3>{t(`streaks_guide_earn_${n}_title`)}</h3>
               <p>{t(`streaks_guide_earn_${n}_body`)}</p>
-              {n === 2 && localDayChange && <p className="rd-streaks-local">{t('streaks_guide_earn_local', { time: localDayChange })}</p>}
+              {n === 2 && (
+                // Same line reserved in the prerender (hidden UTC sample) so the visitor's hour swaps in without a layout shift.
+                <p className="rd-streaks-local" style={localDayChange ? undefined : { visibility: 'hidden' }} aria-hidden={localDayChange ? undefined : true}>
+                  {t('streaks_guide_earn_local', { time: localDayChange ?? DAY_CHANGE_SAMPLE })}
+                </p>
+              )}
             </li>
           ))}
         </ol>

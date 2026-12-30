@@ -215,3 +215,16 @@ describe('ProfileAppearancePicker — progressive gallery', () => {
     expect(cards()).toBe(2 * GALLERY_PAGE)
   })
 })
+
+describe('ProfileAppearancePicker — banner thumbnails', () => {
+  it('lists banners with thumbnails but previews the chosen one at full size', () => {
+    render(<ProfileAppearancePicker {...baseProps} banner="/banners/locations/v1/pandala.webp" />)
+    fireEvent.click(screen.getByRole('button', { name: /appearance_open/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /appearance_tab_banners/ }))
+    const cards = [...document.querySelectorAll('.appearance-art-inspect > img')] as HTMLImageElement[]
+    expect(cards.length).toBeGreaterThan(0)
+    for (const img of cards) expect(img.getAttribute('src')).toMatch(/\/banners\/(locations|exclusive)\/v1\/thumbs\/[a-z0-9-]+\.webp$/)
+    const preview = [...document.querySelectorAll('img')].find(img => img.getAttribute('src') === '/banners/locations/v1/pandala.webp')
+    expect(preview).toBeTruthy()
+  })
+})

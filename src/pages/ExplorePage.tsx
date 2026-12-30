@@ -1,11 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useLoaderData, useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight, ChevronDown, Compass, LogIn, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
-import { BuildCard } from '@/features/builds/BuildCard.tsx'
+import { BuildGrid } from '@/features/builds/BuildGrid.tsx'
 import { fetchPublicBuilds, fetchCommunityStats, fetchTags, type BuildRow, type ExploreSort, type CommunityStats } from '@/features/builds/publicBuilds.ts'
 import { ClassChoice } from '@/features/builds/ExploreClassChoice.tsx'
 import type { BuildLanguage } from '@/features/builds/buildLanguage.ts'
@@ -22,9 +22,12 @@ import {
 } from '@/features/builds/exploreReturn.ts'
 import './explore.css'
 import './explore-level.css'
+import { safeLazy } from '@/ui/safeLazy.ts'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 
 // Only opens on a click, so its form (level, language, tags) stays out of the page's startup code.
-const ExploreFilterDialog = lazy(() => import('@/features/builds/ExploreFilterDialog.tsx'))
+const ExploreFilterDialog = safeLazy(() => import('@/features/builds/ExploreFilterDialog.tsx'), m => m.default, ChunkError)
 
 // Runs while prerendering: crawlers get the community builds (first page,
 // default order) and the stats in the HTML. The tag catalog and the catalog
@@ -116,7 +119,9 @@ function CommunitySummary({ initial, catalog }: { initial: CommunityStats | null
   useEffect(load, [load])
 
   return (
-    <section className="explore-community" aria-label={t('explore_community')}>
+    // Prerendered open; on phones CSS keeps it closed until hydration decides,
+    // so the feed below does not jump up on a slow network (CLS).
+    <section className="explore-community" aria-label={t('explore_community')} data-auto-collapse={open === null && !hydrated ? '' : undefined}>
       <button type="button" className="explore-community-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => setOpen(!expanded)}>
         <span>
           <b>{t('explore_community')}</b>
@@ -173,7 +178,7 @@ function ActiveClass({ id }: { id: string }) {
 export function ExplorePage() {
   const { t, i18n } = useTranslation()
   const seed = useLoaderData<typeof loader | typeof clientLoader>()
-  useLoadGameData()
+  useLoadGameData({ idle: true })
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, 'explore', {
     title: t('explore_seo_title'),
     description: t('explore_seo_description'),
@@ -507,11 +512,7 @@ export function ExplorePage() {
                   : <Link className="site-primary" to={`/${prefix}`}>{t('lib_workshop')}<ArrowRight size={16} aria-hidden="true" /></Link>}
               </ExploreEmpty>
             ) : (
-              <div className="build-grid explore-grid">
-                {builds.map(build => (
-                  <BuildCard key={build.id} build={build} activeTag={filters.tag || null} onTag={tag => setFilters({ tag })} />
-                ))}
-              </div>
+              <BuildGrid className="build-grid explore-grid" builds={builds} activeTag={filters.tag || null} onTag={tag => setFilters({ tag })} />
             )}
           </div>
           {!stale && !waiting && !signedOutFeed && builds.length > 0 && builds.length < total && (
@@ -528,7 +529,7 @@ export function ExplorePage() {
         </div>
       </main>
       {filtersOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<WindowLoading />}>
           <ExploreFilterDialog filters={filters} tags={tagList} onApply={setFilters} onClose={() => setFiltersOpen(false)} />
         </Suspense>
       )}

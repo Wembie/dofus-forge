@@ -61,10 +61,11 @@ export function CosmeticEvents() {
   }, [events, userId, authLoading, failed, visible])
   useEffect(() => {
     if (!requested || visible) return
+    // A one-second check instead of watching every DOM change on the page while
+    // another dialog (any kind, not only <Modal>) stays open.
     const attempt = () => { if (!document.querySelector('[role="dialog"]')) { setVisible(requested); setRequested(null) } }
-    const observer = new MutationObserver(attempt), timer = window.setTimeout(attempt, 0)
-    observer.observe(document.body, { childList: true, subtree: true })
-    return () => { observer.disconnect(); clearTimeout(timer) }
+    const timer = window.setTimeout(attempt, 0), poll = window.setInterval(attempt, 1000)
+    return () => { clearTimeout(timer); clearInterval(poll) }
   }, [requested, visible])
   const event = events.find(e => e.slug === visible)
   return event && useCosmeticsStore.getState().userId === userId ? <DropModal key={`${userId}:${event.slug}`} event={event} onClose={() => { rememberDismissed(userId, event.slug); setVisible(null) }} /> : null

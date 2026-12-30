@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import stylesheet from './index.css?url'
 import { Toaster } from './components/Toaster.tsx'
 import { UpdateBanner } from './components/UpdateBanner.tsx'
-import { ConsentGate } from './features/auth/ConsentGate.tsx'
 import { useAuthStore, mayHaveSession } from './store/authStore.ts'
+import { needsUsername, pendingLegalDocs } from './features/auth/legal.ts'
 import { langFromPath, langPathRootSegment } from './i18n/langPath.ts'
 import { SeoTagsContext, seoTags, readSeoTags, OG_IMAGE_SIZE, OG_LOCALE, ogImageType, serialize, siteJsonLd } from './seo/useSeoMeta.ts'
 import { BRAND } from './data/brand.ts'
@@ -17,6 +17,15 @@ const Nothing = () => null
 const CosmeticEvents = lazy(() => import('./features/cosmetics/CosmeticEvents.tsx').then(m => ({ default: m?.CosmeticEvents ?? Nothing })).catch(() => ({ default: Nothing })))
 const EventTeaser = lazy(() => import('./features/cosmetics/EventTeaser.tsx').then(m => ({ default: m?.EventTeaser ?? Nothing })).catch(() => ({ default: Nothing })))
 const LangSuggestion = lazy(() => import('./ui/LangSuggestion.tsx').then(m => ({ default: m?.LangSuggestion ?? Nothing })).catch(() => ({ default: Nothing })))
+// The consent window (and the planner store its layout reads) loads only for
+// an account that still has something to accept or a username to choose.
+const ConsentGate = lazy<() => ReactNode>(() => import('./features/auth/ConsentGate.tsx').then(m => ({ default: m?.ConsentGate ?? Nothing })).catch(() => ({ default: Nothing })))
+
+export function ConsentGateWhenDue() {
+  const user = useAuthStore(s => s.session?.user)
+  if (!pendingLegalDocs(user).length && !needsUsername(user)) return null
+  return <Suspense fallback={null}><ConsentGate /></Suspense>
+}
 
 export const links = () => [{ rel: 'stylesheet', href: stylesheet }]
 
@@ -42,17 +51,38 @@ export const links = () => [{ rel: 'stylesheet', href: stylesheet }]
 // 5. The font stylesheet loads as media="print" (never render-blocking) and
 //    switches to its data-swap-media once loaded. Load events don't bubble,
 //    but a capturing listener on the document still sees them.
-const BOOT_SCRIPT = `
+export const BOOT_SCRIPT = `
 (function() {
   var KEY = 'df-stale-asset-reload'
+  var TEXT = { en: ['The page could not finish loading.', 'Reload'], es: ['La página no terminó de cargar.', 'Recargar'],
+    fr: ["La page n'a pas fini de se charger.", 'Recharger'], pt: ['A página não terminou de carregar.', 'Recarregar'] }
+  // Already reloaded once: say so instead of leaving a page that looks ready
+  // but never answers.
+  function stuck() {
+    if (!document.body) return document.addEventListener('DOMContentLoaded', stuck)
+    if (document.getElementById('df-stuck')) return
+    var text = TEXT[(document.documentElement.lang || 'en').slice(0, 2)] || TEXT.en
+    var box = document.createElement('div')
+    box.id = 'df-stuck'
+    box.className = 'site-update'
+    box.setAttribute('role', 'alert')
+    box.appendChild(document.createTextNode(text[0] + ' '))
+    var button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'site-primary'
+    button.textContent = text[1]
+    button.onclick = function() { location.reload() }
+    box.appendChild(button)
+    document.body.appendChild(box)
+  }
   function onError(e) {
     var el = e.target
     if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return
     if ((el.src || el.href || '').indexOf('/assets/') === -1) return
     try {
-      if (Date.now() - Number(sessionStorage.getItem(KEY) || 0) < 30000) return
+      if (Date.now() - Number(sessionStorage.getItem(KEY) || 0) < 30000) return stuck()
       sessionStorage.setItem(KEY, String(Date.now()))
-    } catch (_) { return }
+    } catch (_) { return stuck() }
     location.reload()
   }
   window.addEventListener('error', onError, true)
@@ -240,7 +270,7 @@ export default function App() {
       <Outlet />
       <Toaster />
       <UpdateBanner />
-      <ConsentGate />
+      <ConsentGateWhenDue />
       <Suspense fallback={null}><CosmeticEvents /></Suspense>
       <Suspense fallback={null}><EventTeaser /></Suspense>
       <Suspense fallback={null}><LangSuggestion /></Suspense>

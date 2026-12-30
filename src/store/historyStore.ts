@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { encodeBuild, decodeBuild } from '@/features/share/codec.ts'
-import { useBuildStore, type BuildState } from './buildStore.ts'
+import { useBuildStore, useDracorunes, type BuildState } from './buildStore.ts'
 import type { BuildSnapshot } from './buildStore.ts'
 
 const MAX_HISTORY = 40
@@ -24,6 +24,21 @@ interface HistoryState {
 type ResetBackup = { encoded: string; linkedBuildId: string | null; forkOf: string | null }
 let resetBackup: ResetBackup | null = null
 
+// Every build change is encoded by several subscribers (history, address bar,
+// brand link); they share one encoding per state. Staged Dracorunes live in
+// their own store and are part of the code, so they are part of the key.
+const encodings = new WeakMap<BuildState, { applied: unknown; value: string }>()
+
+/** encodeBuild() of a build state, computed once per state object. */
+export function encodeBuildState(state: BuildState): string {
+  const applied = useDracorunes.getState().applied
+  const hit = encodings.get(state)
+  if (hit && hit.applied === applied) return hit.value
+  const value = encodeBuild(state)
+  encodings.set(state, { applied, value })
+  return value
+}
+
 // Undo/redo apply a snapshot to the build store, which notifies the history
 // tracker like any other change. `applying` keeps that change from being
 // recorded as new history (it would wipe the redo stack), and `lastEncoded`
@@ -34,7 +49,7 @@ let lastEncoded = ''
 /** Records a build change in the history (called on every build store update). */
 export function trackBuildChange(state: BuildState) {
   if (applying || !state.selectedClass) return
-  const encoded = encodeBuild(state)
+  const encoded = encodeBuildState(state)
   if (encoded === lastEncoded) return
   lastEncoded = encoded
   useHistoryStore.getState().push(state)
@@ -54,7 +69,7 @@ function applyFromHistory(snap: BuildSnapshot, links?: Pick<ResetBackup, 'linked
   } finally {
     applying = false
   }
-  lastEncoded = encodeBuild(useBuildStore.getState())
+  lastEncoded = encodeBuildState(useBuildStore.getState())
 }
 
 export const useHistoryStore = create<HistoryState>((set, get) => ({
@@ -66,7 +81,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
   push: (state) => {
     if (!state.selectedClass) return
     resetBackup = null
-    const encoded = encodeBuild(state)
+    const encoded = encodeBuildState(state)
     set(s => {
       const past = [...s.past, encoded].slice(-MAX_HISTORY)
       return { past, future: [], canUndo: past.length > 1, canRedo: false }
@@ -125,7 +140,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
   clearForReset: (state) => {
     get().clear()
     if (!state.selectedClass) return
-    resetBackup = { encoded: encodeBuild(state), linkedBuildId: state.linkedBuildId, forkOf: state.forkOf }
+    resetBackup = { encoded: encodeBuildState(state), linkedBuildId: state.linkedBuildId, forkOf: state.forkOf }
     set({ canUndo: true })
   },
 }))

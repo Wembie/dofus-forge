@@ -7,14 +7,16 @@ import { langPathPrefix } from '@/i18n/langPath.ts'
 import { BRAND } from '@/data/brand.ts'
 import { itemImageUrl } from '@/data/loaders.ts'
 import type { LegalDoc } from './legal.ts'
+import type { SignInReason } from './requestSignIn.ts'
 import './auth.css'
 
 const PAGE: Record<LegalDoc, string> = { terms: 'terms', privacy: 'privacy' }
 /** Crimson, Emerald and Turquoise Dofus icons, the story column's ornament. */
 const DOFUS = ['/img/item/23001-128.png', '/img/item/23002-128.png', '/img/item/23003-128.png'].map(url => itemImageUrl(url) ?? url)
 
-/** The access window: why an account helps on the left, the form on the right. */
-export function AccessLayout({ onClose, children }: { onClose?: () => void; children: ReactNode }) {
+/** The access window: why an account helps on the left, the form on the right.
+ * `hideBuild` drops the story's build line when the form already names the build. */
+export function AccessLayout({ onClose, hideBuild = false, children }: { onClose?: () => void; hideBuild?: boolean; children: ReactNode }) {
   const { t } = useTranslation()
   const selectedClass = useBuildStore(s => s.selectedClass)
   const level = useBuildStore(s => s.level)
@@ -37,7 +39,7 @@ export function AccessLayout({ onClose, children }: { onClose?: () => void; chil
             <h3>{t('auth_story_title')}</h3>
             <p>{t('auth_story_body')}</p>
           </div>
-          {selectedClass && (
+          {selectedClass && !hideBuild && (
             <div className="access-build">
               <span className="access-dot" />
               <div>
@@ -51,6 +53,27 @@ export function AccessLayout({ onClose, children }: { onClose?: () => void; chil
           </div>
         </aside>
         <section className="access-main" aria-label={t('auth_eyebrow')}>{children}</section>
+      </div>
+    </div>
+  )
+}
+
+/** The build left open in the planner, named above the form with what needs the account. */
+export function AccessDraft({ id, reason }: { id: string; reason: SignInReason }) {
+  const { t } = useTranslation()
+  const selectedClass = useBuildStore(s => s.selectedClass)
+  const buildName = useBuildStore(s => s.buildName.trim())
+  const level = useBuildStore(s => s.level)
+  const className = useClassName(selectedClass)
+  if (!selectedClass) return null
+  const levelText = t('level_short', { level })
+  return (
+    <div className="access-draft" id={id}>
+      <span className="access-dot" aria-hidden="true" />
+      <div>
+        <b>{buildName || className}</b>
+        <span>{buildName ? `${className} · ${levelText}` : levelText}</span>
+        <p>{t(reason === 'publish' ? 'auth_draft_publish' : 'auth_draft_save')}</p>
       </div>
     </div>
   )

@@ -657,6 +657,10 @@
   .site-nav-extra { display: none !important; }
   .site-menu { display: inline-grid; }
 }
+/* Sets follows them below 940px, where it started to overlap the actions. */
+@media (max-width: 940px) {
+  .site-nav-late { display: none !important; }
+}
 @media (max-width: 1000px) {
   .site-footer-top {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -888,18 +892,56 @@
     padding: 8px 10px;
   }
 }
+/* Below lg, Forge, Compare and Publish live only in the bottom bar. */
+@media (max-width: 1023px) {
+  .workshop-bar .in-mobile-nav,
+  .workshop-tools .in-mobile-nav {
+    display: none;
+  }
+}
+/* Narrow and short screens: edit/share actions share the breadcrumb row, so
+ * the equipment starts higher. */
 @media (max-width: 860px) {
   .workshop-bar {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 14px 16px 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "crumb actions" "title title";
+    align-items: center;
+    gap: 0 8px;
+    padding: 4px 12px 8px 16px;
+  }
+  .workshop-identity {
+    display: contents;
+  }
+  .workshop-breadcrumb {
+    grid-area: crumb;
+  }
+  .workshop-title {
+    grid-area: title;
+    margin-top: 0;
   }
   .workshop-title h1 {
-    font-size: 26px;
+    font-size: 24px;
   }
   .workshop-actions {
-    justify-content: flex-start;
-    gap: 6px;
+    grid-area: actions;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .workshop-actions .site-icon,
+  .workshop-actions .workshop-action {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-color: transparent;
+  }
+  .stats-quick {
+    margin-top: 8px;
+    padding: 8px 12px;
+  }
+  .stats-quick dd {
+    font-size: 18px;
   }
   .workshop-forge > span {
     display: none;
@@ -917,6 +959,23 @@
   }
   .workshop-status-end {
     margin-left: 0;
+  }
+}
+
+/* Ultrawide: cap the equipment + stats pair so a stat's name and number stay close (DF-14). */
+@media (min-width: 1600px) {
+  .workshop-desktop {
+    max-width: 1720px;
+    margin-inline: auto;
+  }
+  /* The heading, tools and notices line up with the capped pair. `html` outranks the lazily loaded notice CSS. */
+  html .workshop-bar,
+  html .workshop-tools {
+    padding-inline: max(28px, calc((100% - 1720px) / 2));
+  }
+  html .workshop-resume,
+  html .recbuild {
+    margin-inline: max(28px, calc((100% - 1720px) / 2));
   }
 }
 

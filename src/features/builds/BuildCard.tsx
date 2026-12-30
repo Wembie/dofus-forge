@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ArrowUpRight, Award, FolderPlus } from 'lucide-react'
@@ -25,8 +25,11 @@ const VITALS = [
  * a way to keep it in a collection and its activity. `onTag` makes the tags filters. */
 export function BuildCard({ build, onTag, activeTag }: { build: BuildRow; onTag?: (name: string) => void; activeTag?: string | null }) {
   const { t, i18n } = useTranslation()
-  const equipment  = useDataStore(s => s.equipment)
-  const sets       = useDataStore(s => s.sets)
+  // The catalog lands as one store update; read through useDeferredValue, every
+  // card's stats are worked out in a concurrent render that React splits
+  // between cards, instead of one long task for the whole page.
+  const equipment  = useDeferredValue(useDataStore(s => s.equipment))
+  const sets       = useDeferredValue(useDataStore(s => s.sets))
   const session    = useAuthStore(s => s.session)
   const classLabel = useClassName(build.class_slug)
   const prefix     = langPathPrefix(i18n.language)

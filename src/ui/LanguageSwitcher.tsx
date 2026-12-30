@@ -36,7 +36,10 @@ export function useLanguageChange() {
 
   const change = (code: string) => {
     if (code === lang) return
-    navigate(`${languagePath(code, lang, location.pathname)}${location.search}`, { state: { explicit: true } })
+    // The planner writes the build to the address bar first and tells the
+    // router a moment later; read the bar so a quick switch keeps the build.
+    const search = typeof window === 'undefined' ? location.search : window.location.search
+    navigate(`${languagePath(code, lang, location.pathname)}${search}`, { state: { explicit: true } })
   }
 
   return [lang, change] as const

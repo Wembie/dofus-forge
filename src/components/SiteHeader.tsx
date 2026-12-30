@@ -1,17 +1,44 @@
-import { Suspense, lazy, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { BookOpen, CalendarDays, Compass, FolderOpen, Gift, Hammer, Home, Info, Keyboard, Library, Menu, Search, Settings, ShieldCheck, SunMoon, Volume2, Users } from 'lucide-react'
 import { toggleTheme } from '@/ui/ThemeToggle.tsx'
-import { BrandMark } from '@/ui'
+import { BrandMark } from '@/ui/BrandMark.tsx'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
-import { CommandPalette, openCommandPalette, type Command } from '@/components/CommandPalette.tsx'
-import { SiteNavSheet } from '@/components/SiteNavSheet.tsx'
+import type { Command } from '@/components/CommandPalette.tsx'
 import { toggleSound } from '@/lib/sound.ts'
 import { useAuthStore } from '@/store/authStore.ts'
+import { safeLazy } from '@/ui/safeLazy.ts'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 
-// Loaded on first open, then kept mounted so closing still animates.
-const SettingsModal = lazy(() => import('@/components/SettingsModal.tsx').then(m => ({ default: m.SettingsModal })))
+// Loaded on first open, then kept mounted so closing still animates. The
+// chunk is fetched early when the pointer or focus reaches the button (or the
+// menu opens), so the first open no longer waits for the download.
+const loadSettings = () => import('@/components/SettingsModal.tsx')
+const SettingsModal = safeLazy(loadSettings, m => m.SettingsModal, ChunkError)
+const preloadSettings = () => { void loadSettings().catch(() => {}) }
+// The palette and the menu sheet are not part of the first paint either: they
+// load on first use (pointer/focus on their button prefetches) and then stay
+// mounted. Until the palette is loaded the header itself answers Ctrl/Cmd+K
+// and the open event (CommandPalette's OPEN_EVENT, also sent by NotFoundPage),
+// mounts it, and the mounted copy opens itself once its listeners exist.
+const OPEN_PALETTE_EVENT = 'forge:open-palette'
+const requestPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))
+const loadPalette = () => import('@/components/CommandPalette.tsx')
+const preloadPalette = () => { void loadPalette().catch(() => {}) }
+const CommandPalette = safeLazy(loadPalette, m => {
+  const Palette = m.CommandPalette
+  if (!Palette) return undefined
+  return function OpenedPalette(props: { commands: Command[] }) {
+    // Runs after the palette's own effects, so its open listener is in place.
+    useEffect(() => { m.openCommandPalette() }, [])
+    return <Palette {...props} />
+  }
+}, ChunkError)
+const loadNavSheet = () => import('@/components/SiteNavSheet.tsx')
+const preloadNavSheet = () => { void loadNavSheet().catch(() => {}) }
+const SiteNavSheet = safeLazy(loadNavSheet, m => m.SiteNavSheet, ChunkError)
 // Header extras: if one of their chunks cannot load, that button is left out
 // instead of taking the whole page down with it.
 const Nothing = () => null
@@ -39,16 +66,37 @@ export function SiteHeader({ brand, commands, workshop = false }: {
   const [settingsLoaded, setSettingsLoaded] = useState(false)
   if (showSettings && !settingsLoaded) setSettingsLoaded(true)
   const [showNav, setShowNav] = useState(false)
+  const [navLoaded, setNavLoaded] = useState(false)
+  if (showNav && !navLoaded) setNavLoaded(true)
+  const [paletteLoaded, setPaletteLoaded] = useState(false)
+  useEffect(() => {
+    if (paletteLoaded) return
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteLoaded(true)
+      }
+    }
+    const onOpen = () => setPaletteLoaded(true)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener(OPEN_PALETTE_EVENT, onOpen)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener(OPEN_PALETTE_EVENT, onOpen)
+    }
+  }, [paletteLoaded])
 
-  // The last field marks links that move to the menu on mid-size screens.
-  const links: [string, string, typeof Compass, boolean?][] = [
+  // The last field marks links that move to the menu on mid-size screens:
+  // 'extra' at 1180px and below, 'late' (Sets) at 940px and below.
+  type Tier = 'extra' | 'late'
+  const links: [string, string, typeof Compass, Tier?][] = [
     ['explore', 'explore_open', Compass],
     ['community', 'nav_community', Users],
     ['my-builds', 'my_builds', FolderOpen],
-    ['sets', 'nav_sets', Library],
-    ['almanax', 'almanax_nav', CalendarDays, true],
-    ['events', 'events_page_title', Gift, true],
-    ...(isAdmin ? [['admin', 'admin_nav', ShieldCheck, true] as [string, string, typeof Compass, boolean]] : []),
+    ['sets', 'nav_sets', Library, 'late'],
+    ['almanax', 'almanax_nav', CalendarDays, 'extra'],
+    ['events', 'events_page_title', Gift, 'extra'],
+    ...(isAdmin ? [['admin', 'admin_nav', ShieldCheck, 'extra'] as [string, string, typeof Compass, Tier]] : []),
   ]
 
   return (
@@ -67,8 +115,8 @@ export function SiteHeader({ brand, commands, workshop = false }: {
           <Hammer size={15} aria-hidden="true" />
           {t('nav_workshop')}
         </Link>
-        {links.map(([segment, label, , extra]) => (
-          <Link key={segment} to={`/${prefix}${segment}`} aria-current={at(segment) ? 'page' : undefined} className={extra ? 'site-nav-extra' : undefined}>
+        {links.map(([segment, label, , tier]) => (
+          <Link key={segment} to={`/${prefix}${segment}`} aria-current={at(segment) ? 'page' : undefined} className={tier ? `site-nav-${tier}` : undefined}>
             {t(label)}
           </Link>
         ))}
@@ -76,21 +124,22 @@ export function SiteHeader({ brand, commands, workshop = false }: {
 
       <div className="site-actions">
         <Suspense fallback={null}><CosmeticDropEntry /></Suspense>
-        <button type="button" className="site-icon site-wide" onClick={openCommandPalette}
+        <button type="button" className="site-icon site-wide" onClick={requestPalette} onPointerEnter={preloadPalette} onFocus={preloadPalette}
           aria-label={`${t('palette_open')} (Ctrl K)`} title={`${t('palette_open')} · Ctrl K`}>
           <Search size={18} />
         </button>
-        <button type="button" className="site-icon site-wide" onClick={() => setShowSettings(true)} aria-label={t('settings_title')} title={t('settings_title')}>
+        <button type="button" className="site-icon site-wide" onClick={() => setShowSettings(true)} onPointerEnter={preloadSettings} onFocus={preloadSettings}
+          aria-label={t('settings_title')} title={t('settings_title')}>
           <Settings size={18} />
         </button>
         <Suspense fallback={null}><NotificationBell /></Suspense>
         <Suspense fallback={null}><AuthButton /></Suspense>
-        <button type="button" className="site-icon site-menu" onClick={() => setShowNav(true)} aria-label={t('open_menu')}>
+        <button type="button" className="site-icon site-menu" onClick={() => { preloadSettings(); setShowNav(true) }} onPointerEnter={preloadNavSheet} onFocus={preloadNavSheet} aria-label={t('open_menu')}>
           <Menu size={22} />
         </button>
       </div>
 
-      <CommandPalette
+      {paletteLoaded && <Suspense fallback={<WindowLoading />}><CommandPalette
         commands={commands ? [...commands(() => setShowSettings(true)), { key: 'events', label: t('events_page_title'), Icon: Gift, onRun: () => navigate(`/${prefix}events`) }] : [
           { key: 'home',       label: t('app_title'),      Icon: Home,       onRun: () => navigate(homePath) },
           { key: 'explore',    label: t('explore_open'),   Icon: Compass,    onRun: () => navigate(`/${prefix}explore`) },
@@ -107,9 +156,9 @@ export function SiteHeader({ brand, commands, workshop = false }: {
           { key: 'theme',     label: t('theme_label_dark') + ' / ' + t('theme_label_light'), Icon: SunMoon, onRun: toggleTheme },
           { key: 'sound',     label: t('sound_mute') + ' / ' + t('sound_unmute'), Icon: Volume2, onRun: toggleSound },
         ]}
-      />
-      {settingsLoaded && <Suspense fallback={null}><SettingsModal open={showSettings} onClose={() => setShowSettings(false)} /></Suspense>}
-      <SiteNavSheet open={showNav} onClose={() => setShowNav(false)} isAdmin={isAdmin} onSettings={() => setShowSettings(true)} />
+      /></Suspense>}
+      {settingsLoaded && <Suspense fallback={showSettings ? <WindowLoading /> : null}><SettingsModal open={showSettings} onClose={() => setShowSettings(false)} /></Suspense>}
+      {navLoaded && <Suspense fallback={showNav ? <WindowLoading /> : null}><SiteNavSheet open={showNav} onClose={() => setShowNav(false)} isAdmin={isAdmin} onSettings={() => setShowSettings(true)} /></Suspense>}
     </header>
   )
 }

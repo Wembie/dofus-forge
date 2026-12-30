@@ -1,9 +1,9 @@
+import { yieldToMain } from '@/lib/yieldToMain.ts'
 import { create } from 'zustand'
-import { loadVersion, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
+import { loadVersion, pruneDataCache, prefetchLocalized, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
 import { fetchSpells, localizeSpells, type ClassSpells } from '@/data/spellLoaders.ts'
-import { useBuildStore } from './buildStore.ts'
 import { localizeEquipment, localizeSets } from '@/data/localizeItems.ts'
-import { setSlugs } from '@/data/setGuide.ts'
+import { setSlugs } from '@/data/setSlugs.ts'
 
 interface DataState {
   lang:        string
@@ -51,6 +51,11 @@ export const useDataStore = create<DataState>((set, get) => ({
       const { gameVersion } = await loadVersion()
       const v = gameVersion
 
+      // The overlay for the player's language downloads with the English base
+      // instead of after it, but is parsed only once the base is in, one file
+      // per task: two multi-MB JSON parses back to back blocked hydration.
+      if (lang !== 'en') prefetchLocalized(lang, v)
+
       // Base data always English — STAT_META/STAT_MAP keys must match stat names.
       // Non-English stat strings (e.g. "fuerza", "vitalidad") are not in STAT_MAP
       // so they'd produce no icons, colors, or engine values.
@@ -64,6 +69,9 @@ export const useDataStore = create<DataState>((set, get) => ({
         loadDracorunes(lang, v).catch(() => loadDracorunes('en', v)).catch(() => new Map<number, AppItem>()),
       ])
 
+      // Each step below is heavy on a phone (two 5 MB catalogs, the overlay,
+      // the slugs): yielding between them keeps any one task short.
+      await yieldToMain()
       let index     = indexEn
       let equipment = equipmentEn
       let sets      = setsEn
@@ -71,24 +79,28 @@ export const useDataStore = create<DataState>((set, get) => ({
       // For non-English: keep English stat identifiers for the engine while
       // overlaying translated item names and special spell-effect descriptions.
       if (lang !== 'en') {
-        const [indexLang, equipLang, setsLang] = await Promise.all([
-          loadIndex(lang, v),
-          loadEquipment(lang, v),
-          loadSets(lang, v),
-        ])
+        await yieldToMain()
+        const indexLang = await loadIndex(lang, v)
+        await yieldToMain()
+        const equipLang = await loadEquipment(lang, v)
+        await yieldToMain()
+        const setsLang = await loadSets(lang, v)
 
+        await yieldToMain()
         const indexNames = new Map(indexLang.map(it => [it.id, it.name]))
         index     = indexEn.map(it => ({ ...it, name: indexNames.get(it.id) ?? it.name }))
+        await yieldToMain()
         equipment = localizeEquipment(equipmentEn, equipLang)
         sets      = localizeSets(setsEn, setsLang)
+        await yieldToMain()
       }
 
       if (seq !== loadSeq) return
       // From the English names, exactly as react-router.config.ts names the pages.
       const slugs = setSlugs(setsEn, new Set(equipmentEn.map(it => it.ankama_id)))
+      // The planner store takes the catalog from here when it loads.
       set({ index, equipment, sets, setSlugs: slugs, classNames, dracorunes, loading: false })
-      useBuildStore.getState().setEquipment(equipment)
-      useBuildStore.getState().setSetsData(sets)
+      pruneDataCache(lang, v)
     } catch (e) {
       if (seq === loadSeq) set({ loading: false, error: String(e) })
     }

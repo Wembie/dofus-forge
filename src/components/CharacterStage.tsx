@@ -6,6 +6,7 @@ import { loadAnimation, loadBone, loadLooks, loadSkin, type BoneDef } from '@/li
 import { companionProps, loadCompanionLook, loadWorn, type CompanionLook, type Worn } from '@/lib/character/dress.ts'
 import type { Animation } from '@/lib/character/anim.ts'
 import { hiddenParts } from '@/lib/character/slots.ts'
+import { coveredByDialog } from '@/lib/character/stageCover.ts'
 
 type Motion = 'idle' | 'walk' | 'run' | 'combat' | 'enter'
 type Box = [number, number, number, number]
@@ -139,12 +140,23 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
     }
     let raf = 0
     let drawn = ''
+    // Off screen (a hidden mobile tab, scrolled away) the stage draws nothing;
+    // back in view it repaints, since the canvas may have been cleared.
+    let onScreen = true
+    const seen = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(entries => {
+        const next = entries[entries.length - 1]?.isIntersecting ?? true
+        if (next && !onScreen) drawn = ''
+        onScreen = next
+      })
+      : null
+    seen?.observe(canvas)
     let fitted: { version: number; box: Box } | null = null
     const start = performance.now()
     const tick = (now: number) => {
       const look = lookRef.current
       const player = playerRef.current
-      if (look && player) {
+      if (look && player && onScreen && !coveredByDialog(canvas)) {
         // rAF timestamps can predate `start`; clamp so the index never goes negative.
         // Reduced motion: hold the idle pose on its first frame.
       const elapsed = still.matches ? 0 : Math.max(0, now - start)
@@ -185,6 +197,7 @@ export function CharacterStage({ breed, gender, companion, gear, width, height, 
     raf = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(raf)
+      seen?.disconnect()
       renderer.dispose()
     }
   }, [])

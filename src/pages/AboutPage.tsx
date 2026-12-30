@@ -7,7 +7,6 @@ import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { resolveClassName } from '@/features/class-picker/useClassName.ts'
 import { useDataStore } from '@/store/dataStore.ts'
-import { fetchTotalBuildsCount } from '@/features/builds/publicBuilds.ts'
 import { Actions, GoLink, Reading, SectionHead } from '@/features/reading/Reading.tsx'
 
 const CARDS: [string, LucideIcon][] = [['why', Sparkles], ['data', Database], ['free', Heart], ['team', Users]]
@@ -30,7 +29,12 @@ export function AboutPage() {
   const [totalBuilds, setTotalBuilds] = useState<number | null>(null)
   useEffect(() => {
     let cancelled = false
-    fetchTotalBuildsCount().then(({ count, error }) => { if (!cancelled && !error) setTotalBuilds(count) })
+    // Loaded after the page: the build module validates snapshots with the
+    // passives data, which this page never needs for one count.
+    import('@/features/builds/publicBuilds.ts')
+      .then(m => m.fetchTotalBuildsCount())
+      .then(({ count, error }) => { if (!cancelled && !error) setTotalBuilds(count) })
+      .catch(() => {})
     return () => { cancelled = true }
   }, [])
 
@@ -41,10 +45,17 @@ export function AboutPage() {
       intro={
         <>
           <p>{t('about_intro')}</p>
-          {totalBuilds !== null && totalBuilds > 0 && (
+          {/* The count arrives after the page paints; its line is held from the
+              start so the contents below don't jump when it shows. */}
+          {totalBuilds !== null && totalBuilds > 0 ? (
             <p className="rd-pill">
               <Hammer size={15} aria-hidden="true" />
               {t('about_total_builds', { count: totalBuilds, formattedCount: nf.format(totalBuilds) })}
+            </p>
+          ) : (
+            <p className="rd-pill" aria-hidden="true" data-placeholder="" style={{ visibility: 'hidden' }}>
+              <Hammer size={15} aria-hidden="true" />
+              {'\u00a0'}
             </p>
           )}
         </>

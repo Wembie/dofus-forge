@@ -6,7 +6,7 @@ import interRegular from './fonts/SourceSans3-Regular.ttf'
 import jetBrainsMonoBold from './fonts/IBMPlexMono-Medium.ttf'
 import type { OgFont } from './ogImage.ts'
 import { buildCardKey, interpolate, pageCardKey, renderBuildCard, renderClassCard, renderSetCard, type OgSources } from './ogRender.ts'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, SUPABASE_TIMEOUT_MS, type BuildPageMeta, type ProfileMeta } from './supabase.ts'
 import { profileCardFor, profileCardKey, profileCardVersion, renderProfileSvg, type ProfileCardInput } from './ogProfile.ts'
 import { decodeWebp } from './webpCodec.ts'
 import { getClassNames, getTranslation, type Lang } from './data.ts'
@@ -58,6 +58,7 @@ const ITEM_IMAGE_ROUTE = /^\/img\/item\/(\d+-(?:64|128)\.png)$/
 // profiles, admin). Served without its extension because html_handling
 // redirects /x.html to /x.
 const SPA_FALLBACK = '/__spa-fallback'
+const NO_STORE_404 = /^\/(assets|data|locales)\//
 const FILE_EXTENSION = /\.[a-z0-9]+$/i
 
 // Every indexable page is prerendered; these are the only app routes that
@@ -115,6 +116,9 @@ const NOT_FOUND = () => new Response('Not found', { status: 404 })
  * outage never tells crawlers a live build is gone.
  */
 async function serveBuildPage(env: Env, request: Request, lang: Lang, id: string, isData: boolean): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
   const build = await fetchBuildPageMeta(env, id).catch(() => undefined)
   const isPublic = build?.visibility === 'public'
   if (isData) return isPublic ? env.ASSETS.fetch(request) : NOT_FOUND()
@@ -176,6 +180,9 @@ async function serveShortLink(env: Env, request: Request, langSeg: string | unde
 }
 
 async function serveProfilePage(env: Env, request: Request, lang: Lang, username: string, isData: boolean): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
+  }
   const profile = await fetchProfileMeta(env, username).catch(() => undefined)
   if (isData) return profile ? env.ASSETS.fetch(request) : NOT_FOUND()
   let page: Response | undefined
@@ -458,18 +465,44 @@ function rewriteMeta(page: Response, lang: Lang, m: { title: string; description
     .transform(page)
 }
 
+const UNAVAILABLE = () => new Response('Temporarily unavailable', { status: 503, headers: { 'Retry-After': '30', 'Cache-Control': 'no-store' } })
+
+class BucketUnavailable extends Error {}
+
+/** An R2 read that honors the request's conditional headers. A failed read
+ * throws BucketUnavailable, so callers answer 503 instead of a cached 404. */
+async function bucketGet(bucket: R2Bucket | undefined, key: string, request: Request): Promise<R2ObjectBody | R2Object | null> {
+  if (!bucket) return null
+  try {
+    return await bucket.get(key, { onlyIf: request.headers })
+  } catch (e) {
+    console.error('R2 read failed', key, e)
+    throw new BucketUnavailable()
+  }
+}
+
+/** The object's body response, or a 304 when its precondition failed (R2
+ * then returns the object without a body). */
+function objectResponse(object: R2ObjectBody | R2Object, headers: Record<string, string>): Response {
+  const all = { ...headers, ETag: object.httpEtag }
+  if (!('body' in object)) return new Response(null, { status: 304, headers: all })
+  return new Response(object.body, { headers: all })
+}
+
 // Animated character assets (scripts/extract-characters.py) live in R2, not
 // in the static bundle: they are tens of megabytes and change only with game
 // updates.
-async function serveCharacterAsset(env: Env, key: string): Promise<Response> {
-  const object = await env.ASSETS_BUCKET?.get(`chars/${key}`)
+async function serveCharacterAsset(env: Env, request: Request, key: string): Promise<Response> {
+  let object: R2ObjectBody | R2Object | null
+  try {
+    object = await bucketGet(env.ASSETS_BUCKET, `chars/${key}`, request)
+  } catch {
+    return UNAVAILABLE()
+  }
   if (!object) return new Response('Not found', { status: 404 })
-  return new Response(object.body, {
-    headers: {
-      'Content-Type': CHAR_TYPES[key.split('.').pop() ?? ''] ?? 'application/octet-stream',
-      'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
-      'ETag': object.httpEtag,
-    },
+  return objectResponse(object, {
+    'Content-Type': CHAR_TYPES[key.split('.').pop() ?? ''] ?? 'application/octet-stream',
+    'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
   })
 }
 
@@ -484,18 +517,38 @@ function itemAssetKeys(key: string): string[] {
   return key.endsWith('-128.png') ? [key, key.slice(0, -'-128.png'.length) + '-64.png'] : [key]
 }
 
-async function serveItemAsset(key: string, bucket: R2Bucket | undefined): Promise<Response> {
+// A confirmed miss is kept briefly at the edge, so an icon missing everywhere
+// does not send every view upstream.
+const ITEM_MISS_CACHE = 'public, max-age=300'
+
+async function serveItemAsset(request: Request, ctx: ExecutionContext | undefined, key: string, bucket: R2Bucket | undefined): Promise<Response> {
+  // Upstream answers (hits and confirmed misses) are kept in this location's
+  // cache; R2 is still read first, so a newly synced icon wins over them.
+  const cache = caches.default
+  const cacheKey = new Request(new URL(`/img/item/${key}`, request.url).toString())
+  const remember = async (response: Response): Promise<Response> => {
+    const stored = cache.put(cacheKey, response.clone()).catch(() => undefined)
+    if (ctx) ctx.waitUntil(stored)
+    else await stored
+    return response
+  }
   let status = 404
+  // A timeout or an upstream error is not a confirmed miss: never cached.
+  let transient = false
+  let cacheChecked = false
   for (const candidate of itemAssetKeys(key)) {
-    const object = await bucket?.get(`items/${candidate}`)
-    if (object) {
-      return new Response(object.body, {
-        headers: {
-          'Content-Type': 'image/png',
-          'Cache-Control': 'public, max-age=604800, immutable',
-          'ETag': object.httpEtag,
-        },
-      })
+    let object: R2ObjectBody | R2Object | null
+    try {
+      object = await bucketGet(bucket, `items/${candidate}`, request)
+    } catch {
+      return UNAVAILABLE()
+    }
+    if (object) return objectResponse(object, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800, immutable' })
+
+    if (!cacheChecked) {
+      cacheChecked = true
+      const cached = await cache.match(cacheKey).catch(() => undefined)
+      if (cached) return cached
     }
 
     // A hung/slow dofusdu.de (it's been down before — this is exactly the
@@ -504,20 +557,26 @@ async function serveItemAsset(key: string, bucket: R2Bucket | undefined): Promis
     // Cloudflare's own multi-second connect timeout instead of failing fast.
     try {
       const liveResponse = await fetch(`https://api.dofusdu.de/dofus3/v1/img/item/${candidate}`, { signal: AbortSignal.timeout(5000) })
-      if (!liveResponse.ok) { status = liveResponse.status; continue }
+      if (!liveResponse.ok) {
+        status = liveResponse.status
+        if (status !== 404) transient = true
+        continue
+      }
       const type = liveResponse.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() ?? ''
-      if (!SAFE_IMAGE_TYPES.includes(type)) return new Response('Not found', { status: 404 })
-      return new Response(liveResponse.body, {
+      if (!SAFE_IMAGE_TYPES.includes(type)) return remember(new Response('Not found', { status: 404, headers: { 'Cache-Control': ITEM_MISS_CACHE } }))
+      return remember(new Response(liveResponse.body, {
         headers: {
           'Content-Type': type,
           'Cache-Control': 'public, max-age=3600',
         },
-      })
+      }))
     } catch {
       status = 404
+      transient = true
     }
   }
-  return new Response('Not found', { status })
+  if (transient) return new Response('Not found', { status, headers: { 'Cache-Control': 'no-store' } })
+  return remember(new Response('Not found', { status, headers: { 'Cache-Control': ITEM_MISS_CACHE } }))
 }
 
 // The edit time a card URL names (?v=<ms>-<revision>), or 0. A made-up
@@ -597,6 +656,7 @@ async function serveCommunityWeek(request: Request, env: Env, ctx: ExecutionCont
   let upstream: Response
   try {
     upstream = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/get_community_week`, {
+      signal: AbortSignal.timeout(SUPABASE_TIMEOUT_MS),
       headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` },
     })
   } catch {
@@ -615,80 +675,100 @@ async function serveCommunityWeek(request: Request, env: Env, ctx: ExecutionCont
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
-    const url = new URL(request.url)
-
-    const charMatch = url.pathname.match(CHAR_ROUTE)
-    if (charMatch) return withSecurityHeaders(await serveCharacterAsset(env, charMatch[1]))
-
-    const itemMatch = url.pathname.match(ITEM_IMAGE_ROUTE)
-    if (itemMatch) return withSecurityHeaders(await serveItemAsset(itemMatch[1], env.ASSETS_BUCKET))
-
-    const ogMatch = url.pathname.match(OG_IMAGE_ROUTE)
-    if (ogMatch) {
-      const [, lang, id] = ogMatch
-      try {
-        return withSecurityHeaders(await serveOgImage(request, env, ctx, url, lang as Lang, id))
-      } catch (e) {
-        console.error('OG image render failed', e)
-        return withSecurityHeaders(new Response('Internal error', { status: 500 }))
-      }
+    try {
+      return await route(request, env, ctx)
+    } catch (e) {
+      // Last resort: an uncaught error would otherwise surface as Cloudflare's
+      // own 1101 page, without our headers.
+      console.error('Worker request failed', e)
+      return withSecurityHeaders(new Response('Internal error', { status: 500, headers: { 'Cache-Control': 'no-store' } }))
     }
-
-    const pageOgMatch = url.pathname.match(PAGE_OG_ROUTE)
-    if (pageOgMatch) {
-      const [, lang, kind, slug] = pageOgMatch
-      try {
-        return withSecurityHeaders(await servePageOg(request, env, ctx, url, lang as Lang, kind as 'set' | 'class', slug))
-      } catch (e) {
-        console.error('page OG image render failed', e)
-        return withSecurityHeaders(new Response('Internal error', { status: 500 }))
-      }
-    }
-
-    const profileOgMatch = url.pathname.match(PROFILE_OG_ROUTE)
-    if (profileOgMatch) {
-      const [, lang, username] = profileOgMatch
-      try {
-        return withSecurityHeaders(await serveProfileOg(request, env, ctx, url, lang as Lang, username))
-      } catch (e) {
-        console.error('profile OG image render failed', e)
-        return withSecurityHeaders(new Response('Internal error', { status: 500 }))
-      }
-    }
-
-    if (url.pathname === '/api/community-week') return withSecurityHeaders(await serveCommunityWeek(request, env, ctx))
-    if (url.pathname === '/api/almanax') return withSecurityHeaders(await serveAlmanax(request, env, ctx))
-
-    const buildMatch = url.pathname.match(BUILD_ROUTE)
-    if (buildMatch) {
-      const [, langSeg, id, data] = buildMatch
-      const lang = (LANGS.includes(langSeg as Lang) ? langSeg : 'en') as Lang
-      return withSecurityHeaders(await serveBuildPage(env, request, lang, id, !!data))
-    }
-
-    const stuffMatch = url.pathname.match(STUFF_ROUTE)
-    if (stuffMatch) return withSecurityHeaders(await serveStuffRedirect(env, request, url, stuffMatch[1], stuffMatch[2]))
-    const shortMatch = url.pathname.match(SHORT_LINK_ROUTE)
-    if (shortMatch) return withSecurityHeaders(await serveShortLink(env, request, shortMatch[1], shortMatch[2]))
-
-    const profileMatch = url.pathname.match(PROFILE_ROUTE)
-    if (profileMatch) {
-      const [, langSeg, username, data] = profileMatch
-      const lang = (LANGS.includes(langSeg as Lang) ? langSeg : 'en') as Lang
-      return withSecurityHeaders(await serveProfilePage(env, request, lang, decodeURIComponent(username), !!data))
-    }
-
-    const assetResponse = await serveAsset(env, request)
-    if (url.pathname.startsWith('/assets/') && assetResponse.headers.get('Content-Type')?.startsWith('text/html')) {
-      return withSecurityHeaders(new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } }))
-    }
-    // A missing hashed asset (a deploy still reaching this edge) must not keep
-    // the year-long immutable header of /assets/*, or browsers keep the 404.
-    if (url.pathname.startsWith('/assets/') && assetResponse.status === 404) {
-      const headers = new Headers(assetResponse.headers)
-      headers.set('Cache-Control', 'no-store')
-      return withSecurityHeaders(new Response(assetResponse.body, { status: 404, headers }))
-    }
-    return withSecurityHeaders(assetResponse)
   },
+}
+
+async function route(request: Request, env: Env, ctx: ExecutionContext | undefined): Promise<Response> {
+  const url = new URL(request.url)
+
+  const charMatch = url.pathname.match(CHAR_ROUTE)
+  if (charMatch) return withSecurityHeaders(await serveCharacterAsset(env, request, charMatch[1]))
+
+  const itemMatch = url.pathname.match(ITEM_IMAGE_ROUTE)
+  if (itemMatch) return withSecurityHeaders(await serveItemAsset(request, ctx, itemMatch[1], env.ASSETS_BUCKET))
+
+  const ogMatch = url.pathname.match(OG_IMAGE_ROUTE)
+  if (ogMatch) {
+    const [, lang, id] = ogMatch
+    try {
+      return withSecurityHeaders(await serveOgImage(request, env, ctx, url, lang as Lang, id))
+    } catch (e) {
+      console.error('OG image render failed', e)
+      return withSecurityHeaders(new Response('Internal error', { status: 500 }))
+    }
+  }
+
+  const pageOgMatch = url.pathname.match(PAGE_OG_ROUTE)
+  if (pageOgMatch) {
+    const [, lang, kind, slug] = pageOgMatch
+    try {
+      return withSecurityHeaders(await servePageOg(request, env, ctx, url, lang as Lang, kind as 'set' | 'class', slug))
+    } catch (e) {
+      console.error('page OG image render failed', e)
+      return withSecurityHeaders(new Response('Internal error', { status: 500 }))
+    }
+  }
+
+  const profileOgMatch = url.pathname.match(PROFILE_OG_ROUTE)
+  if (profileOgMatch) {
+    const [, lang, username] = profileOgMatch
+    try {
+      return withSecurityHeaders(await serveProfileOg(request, env, ctx, url, lang as Lang, username))
+    } catch (e) {
+      console.error('profile OG image render failed', e)
+      return withSecurityHeaders(new Response('Internal error', { status: 500 }))
+    }
+  }
+
+  if (url.pathname === '/api/community-week') return withSecurityHeaders(await serveCommunityWeek(request, env, ctx))
+  if (url.pathname === '/api/almanax') return withSecurityHeaders(await serveAlmanax(request, env, ctx))
+
+  const buildMatch = url.pathname.match(BUILD_ROUTE)
+  if (buildMatch) {
+    const [, langSeg, id, data] = buildMatch
+    const lang = (LANGS.includes(langSeg as Lang) ? langSeg : 'en') as Lang
+    return withSecurityHeaders(await serveBuildPage(env, request, lang, id, !!data))
+  }
+
+  const stuffMatch = url.pathname.match(STUFF_ROUTE)
+  if (stuffMatch) return withSecurityHeaders(await serveStuffRedirect(env, request, url, stuffMatch[1], stuffMatch[2]))
+  const shortMatch = url.pathname.match(SHORT_LINK_ROUTE)
+  if (shortMatch) return withSecurityHeaders(await serveShortLink(env, request, shortMatch[1], shortMatch[2]))
+
+  const profileMatch = url.pathname.match(PROFILE_ROUTE)
+  if (profileMatch) {
+    const [, langSeg, username, data] = profileMatch
+    const lang = (LANGS.includes(langSeg as Lang) ? langSeg : 'en') as Lang
+    let decoded: string
+    try {
+      decoded = decodeURIComponent(username)
+    } catch {
+      // Malformed percent-encoding (/u/%E0) names no profile.
+      return withSecurityHeaders(await serveFallback(env, request, 404))
+    }
+    return withSecurityHeaders(await serveProfilePage(env, request, lang, decoded, !!data))
+  }
+
+  const assetResponse = await serveAsset(env, request)
+  if (url.pathname.startsWith('/assets/') && assetResponse.headers.get('Content-Type')?.startsWith('text/html')) {
+    return withSecurityHeaders(new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } }))
+  }
+  // A missing hashed asset (a deploy still reaching this edge) must not keep
+  // the year-long immutable header of /assets/*, or browsers keep the 404.
+  // Same for game data and translations (a day of cache from _headers): a
+  // file briefly missing during a deploy would stay missing for that day.
+  if (assetResponse.status === 404 && NO_STORE_404.test(url.pathname)) {
+    const headers = new Headers(assetResponse.headers)
+    headers.set('Cache-Control', 'no-store')
+    return withSecurityHeaders(new Response(assetResponse.body, { status: 404, headers }))
+  }
+  return withSecurityHeaders(assetResponse)
 }

@@ -31,6 +31,7 @@ import { LibraryCard, type LibraryItem } from '../LibraryParts.tsx'
 import { duplicateName } from '@/features/builds/defaultName.ts'
 import { CollectionPicker } from '@/features/collections/Collections.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
+import { useDataStore } from '@/store/dataStore.ts'
 import { ALL_SLOTS } from '@/store/buildStore.ts'
 
 const build: LibraryItem = {
@@ -82,7 +83,7 @@ describe('LibraryCard', () => {
     card({ owner: false, onUnbookmark })
     expect(screen.queryByRole('button', { name: 'my_builds_delete' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'lib_unbookmark' }))
-    expect(onUnbookmark).toHaveBeenCalled()
+    expect(onUnbookmark).toHaveBeenCalledWith('b1')
   })
 })
 
@@ -183,6 +184,21 @@ describe('LibraryCard activity numbers', () => {
     const spoken = [...social.querySelectorAll('.sr-only')].map(n => n.textContent)
     expect(spoken).toEqual(['build_activity_rating', 'lib_likes_count', 'lib_views_count', 'lib_comments_count'])
     social.querySelectorAll(':scope > span > span:not(.sr-only)').forEach(n => expect(n.getAttribute('aria-hidden')).toBe('true'))
+  })
+})
+
+describe('LibraryCard vitals', () => {
+  it('reserves each stat icon\'s size and loads it lazily', async () => {
+    useDataStore.setState({ equipment: [], sets: [] } as never)
+    render(<MemoryRouter><LibraryCard build={build} owner /></MemoryRouter>)
+    await waitFor(() => expect(document.querySelectorAll('.library-vitals img').length).toBe(6))
+    for (const img of document.querySelectorAll('.library-vitals img')) {
+      expect(img.getAttribute('width')).toBe('14')
+      expect(img.getAttribute('height')).toBe('14')
+      expect(img.getAttribute('loading')).toBe('lazy')
+      expect(img.getAttribute('decoding')).toBe('async')
+    }
+    useDataStore.setState({ equipment: null, sets: null } as never)
   })
 })
 

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
@@ -12,6 +12,7 @@ import {
   Copy,
   Download,
   Flame,
+  History,
   Infinity as InfinityIcon,
   Link2,
   Lock,
@@ -21,6 +22,8 @@ import {
   Search,
   Settings2,
   Share2,
+  Trash2,
+  Undo2,
   Unlock,
   Wind,
   X,
@@ -31,9 +34,15 @@ import { dracoforgeGateOpen } from "@/data/versionGate.ts";
 import type { AppItem } from "@/data/loaders.ts";
 import { CHARACTERISTICS } from "@/engine/types.ts";
 import { ClassPicker } from "@/features/class-picker/ClassPicker.tsx";
+import { useClassName } from "@/features/class-picker/useClassName.ts";
 import { ForgeScene, ScoreHistory } from "@/features/optimizer/ForgeParts.tsx";
+
+// The furnace and the chart redraw only when their own values change, not on
+// a pin, a veto or a log line (the scene's SVG is costly to reconcile on phones).
+const FurnaceScene = memo(ForgeScene);
+const ScoreChart = memo(ScoreHistory);
 import { ForgeAccountInvite } from "@/features/optimizer/ForgeAccountInvite.tsx";
-import type { BuildResult, ForgeCustom, ForgeIntensity, ForgeRequirement } from "@/features/optimizer/types.ts";
+import type { BuildResult, ForgeCustom, ForgeIntensity, ForgeRequirement, OptimizerStatKey } from "@/features/optimizer/types.ts";
 import {
   LEY_PRESETS,
   OPTIMIZER_STATS,
@@ -81,6 +90,7 @@ import {
   formatCount,
   requirementChecks,
   surplusRows,
+  topCandidates,
   TURBO_MB,
   turboAvailable,
   useForge,
@@ -91,7 +101,7 @@ import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
 import { legendaryBonusOf } from "@/engine/petLegendary.ts";
-import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
+import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
 import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
 import { forgeSlotRunes } from "@/engine/runes.ts";
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
@@ -101,6 +111,9 @@ import { useToastStore } from "@/store/toastStore.ts";
 import { isTouchScreen, pieceGestures } from "@/features/optimizer/pieceGestures.ts";
 import { buildSnapshotFromState } from "@/features/share/codec.ts";
 import { decodeOrder, encodeOrder } from "@/features/optimizer/forgeShare.ts";
+import { CANDIDATE_CHOICES, diffCandidate, dracoruneLabel, type CandidateDiff, type PieceSwap } from "@/features/optimizer/forgeCompare.ts";
+import { recentGoals, relativeAge, type RecentForge } from "@/features/optimizer/recentForges.ts";
+import type { DracoBuildResult } from "@/features/optimizer/dracoCatalog.ts";
 import {
   DAMAGE_ELEMENTS,
   DAMAGE_HITS,
@@ -669,9 +682,25 @@ function Goals({ forge }: { forge: ForgeState }) {
   );
 }
 
-function ItemArt({ item, size = 32 }: { item?: AppItem; size?: number }) {
+/** A piece's rune: its transcendence art when it has one, and the generic rune if the art fails to load. */
+function RuneBadge({ stat, exotic }: { stat: string; exotic?: boolean }) {
+  const src = (exotic && transcendenceIconUrl(stat)) || runeIconUrl(stat) || signatureRuneUrl();
+  return (
+    <img
+      className="fg-badge"
+      src={src}
+      alt=""
+      onError={(e) => {
+        const fallback = signatureRuneUrl();
+        if (!e.currentTarget.src.endsWith(fallback)) e.currentTarget.src = fallback;
+      }}
+    />
+  );
+}
+
+function ItemArt({ item, size = 32, eager = false }: { item?: AppItem; size?: number; eager?: boolean }) {
   return item?.image_url ? (
-    <img className="fg-item-art" src={item.image_url} alt="" width={size} height={size} loading="lazy" />
+    <img className="fg-item-art" src={item.image_url} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} decoding="async" />
   ) : (
     <span className="fg-item-art" style={{ width: size, height: size }} />
   );
@@ -1245,6 +1274,15 @@ function Rules({ forge }: { forge: ForgeState }) {
           {t("fg_turbo")}
         </label>
         <p>{turboOk ? t("fg_turbo_hint", { mb: TURBO_MB }) : t("fg_turbo_unavailable")}</p>
+        <h4 id="fg-candidates-count" className="fg-rule-sub">{t("fg_candidates_count")}</h4>
+        <div className="fg-segment is-count" role="radiogroup" aria-labelledby="fg-candidates-count">
+          {CANDIDATE_CHOICES.map((n) => (
+            <button key={n} type="button" role="radio" aria-checked={forge.candidateCount === n} onClick={() => forge.setCandidateCount(n)}>
+              {n}
+            </button>
+          ))}
+        </div>
+        <p>{t("fg_candidates_count_hint")}</p>
       </section>
       <section className="fg-rule" aria-label={t("fg_level_chars")}>
         <h4>{t("fg_level_chars")}</h4>
@@ -1494,6 +1532,11 @@ function ResultCard({
   ribbon,
   actions = true,
   allSpells = false,
+  landing = false,
+  diff,
+  hero = false,
+  subtitle,
+  crowned = false,
 }: {
   forge: ForgeState;
   result: BuildResult;
@@ -1502,6 +1545,16 @@ function ResultCard({
   actions?: boolean;
   /** Damage mode: every averaged spell rather than the strongest few. */
   allSpells?: boolean;
+  /** Drop the pieces into their places when the card appears. */
+  landing?: boolean;
+  /** Slots whose piece differs from the masterpiece's: highlighted, the rest muted. */
+  diff?: ReadonlySet<SlotId>;
+  /** The results view: the quality leads the card as its big number, with the goals met beside it; the pager names the candidate. */
+  hero?: boolean;
+  /** A short line under the card's name (results view). */
+  subtitle?: string;
+  /** The masterpiece: a crown by its name and an ember rule on top. */
+  crowned?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -1566,52 +1619,68 @@ function ResultCard({
           : "forger_quality_explain_surplus";
   const [explainOpen, setExplainOpen] = useState(false);
   const explainId = useId();
+  const goalStatus = goals.length > 0 && (
+    <span className={"fg-goal-status " + (result.meetsRequired ? "is-met" : "is-unmet")}>
+      {result.meetsRequired ? <Check size={13} aria-hidden="true" /> : <X size={13} aria-hidden="true" />}
+      {t(result.meetsRequired ? "forger_goals_met" : "forger_goals_unmet", { met: goalsMet, count: goalsTotal })}
+    </span>
+  );
+  const quality = (
+    <span className="fg-quality">
+      <button type="button" className="fg-quality-toggle" aria-expanded={explainOpen} aria-controls={explainId} onClick={() => setExplainOpen((o) => !o)}>
+        {t(damageOn ? "fg_damage_average" : "optimizer_quality")}
+        <b className={result.score < 0 ? "is-negative" : ""}>{group(damageOn && result.score >= 0 ? gain.now : result.score, i18n.language)}</b>
+        <ChevronDown size={13} aria-hidden="true" />
+      </button>
+      {exactFit && goals.length > 0 && <small className="fg-quality-exact">{t("forger_quality_exact")}</small>}
+      {damageOn && gain.pct != null && result.score >= 0 && (
+        <em className={gain.pct < 0 ? "is-negative" : ""} title={t("fg_damage_before_now")}>
+          {t("fg_damage_gain", { pct: `${gain.pct > 0 ? "+" : ""}${gain.pct}` })}
+        </em>
+      )}
+    </span>
+  );
   return (
     <article
-      className={"fg-result" + (goals.length && !result.meetsRequired ? " is-unmet" : "")}
+      className={"fg-result" + (goals.length && !result.meetsRequired ? " is-unmet" : "") + (crowned ? " is-masterpiece" : "")}
       aria-label={`${t("optimizer_rank", { n: rank })}${ribbon ? ` · ${ribbon}` : ""}`}
     >
-      <div className="fg-result-head">
-        <b className="fg-rank">{rank}</b>
-        <span>
-          <strong>{ribbon ?? t("optimizer_rank", { n: rank })}</strong>
-          {goals.length > 0 && (
-            <span className={"fg-goal-status " + (result.meetsRequired ? "is-met" : "is-unmet")}>
-              {result.meetsRequired ? <Check size={13} aria-hidden="true" /> : <X size={13} aria-hidden="true" />}
-              {t(result.meetsRequired ? "forger_goals_met" : "forger_goals_unmet", { met: goalsMet, count: goalsTotal })}
-            </span>
-          )}
-          {passives && <small>{t("optimizer_with_passives")}</small>}
-        </span>
-        <span className="fg-quality">
-          <button
-            type="button"
-            className="fg-quality-toggle"
-            aria-expanded={explainOpen}
-            aria-controls={explainId}
-            onClick={() => setExplainOpen((o) => !o)}
-          >
-            {t(damageOn ? "fg_damage_average" : "optimizer_quality")}
-            <b className={result.score < 0 ? "is-negative" : ""}>{group(damageOn && result.score >= 0 ? gain.now : result.score, i18n.language)}</b>
-            <ChevronDown size={13} aria-hidden="true" />
-          </button>
-          {exactFit && goals.length > 0 && <small className="fg-quality-exact">{t("forger_quality_exact")}</small>}
-          {damageOn && gain.pct != null && result.score >= 0 && (
-            <em className={gain.pct < 0 ? "is-negative" : ""} title={t("fg_damage_before_now")}>
-              {t("fg_damage_gain", { pct: `${gain.pct > 0 ? "+" : ""}${gain.pct}` })}
-            </em>
-          )}
-        </span>
-      </div>
+      {hero ? (
+        <div className="fg-result-head is-hero">
+          <span className="fg-result-name">
+            <strong>
+              {crowned && <CrownMark />}
+              {ribbon ?? t("optimizer_rank", { n: rank })}
+            </strong>
+            {subtitle && <small>{subtitle}</small>}
+            {passives && <small>{t("optimizer_with_passives")}</small>}
+          </span>
+          <span className="fg-result-score">
+            {quality}
+            {goalStatus}
+          </span>
+        </div>
+      ) : (
+        <div className="fg-result-head">
+          <b className="fg-rank">{rank}</b>
+          <span>
+            <strong>{ribbon ?? t("optimizer_rank", { n: rank })}</strong>
+            {goalStatus}
+            {passives && <small>{t("optimizer_with_passives")}</small>}
+          </span>
+          {quality}
+        </div>
+      )}
       <p id={explainId} className="fg-quality-explain" hidden={!explainOpen}>
         {t(qualityExplain)}
       </p>
-      <div className="fg-pieces" {...(actions ? { role: "group", "aria-label": t(isTouchScreen() ? "fg_worn_hint_touch" : "fg_worn_hint") } : { "aria-hidden": true })}>
-        {pieces.map(({ slot, item }) => {
+      <div className={"fg-pieces" + (landing ? " is-landing" : "")} {...(actions ? { role: "group", "aria-label": t(isTouchScreen() ? "fg_worn_hint_touch" : "fg_worn_hint") } : { "aria-hidden": true })}>
+        {pieces.map(({ slot, item }, index) => {
           const exo = real.exo[slot],
             rune = real.runes[slot],
             pinned = forge.required.includes(item.ankama_id),
             banned = forge.banned.includes(item.ankama_id),
+            differs = diff?.has(slot),
             Tag = actions && !forge.config.lockedSlots.has(slot) ? "button" : "span";
           // Like the worn pieces of the order: click pins the piece for the
           // next search, right click vetoes it (a second click undoes either).
@@ -1623,7 +1692,7 @@ function ResultCard({
                   type: "button" as const,
                   "aria-pressed": pinned,
                   "aria-label": pinned ? t("fg_unpin_item", { name: item.name }) : t("fg_pin_item", { name: item.name }),
-                  "aria-description": banned ? t("fg_worn_banned") : undefined,
+                  "aria-description": [banned && t("fg_worn_banned"), differs && t("fg_tag_diff")].filter(Boolean).join(". ") || undefined,
                   ...pieceGestures(
                     () => (pinned ? forge.releaseItem(item.ankama_id) : forge.pinItem(item.ankama_id)),
                     () => (banned ? forge.releaseItem(item.ankama_id) : forge.banItem(item.ankama_id)),
@@ -1633,14 +1702,21 @@ function ResultCard({
           return (
             <Tag
               key={slot}
-              className={"fg-piece" + (pinned ? " is-pinned" : "") + (banned ? " is-banned" : "") + (exo || rune || forged(slot) ? " is-forged" : "")}
+              className={
+                "fg-piece" +
+                (pinned ? " is-pinned" : "") +
+                (banned ? " is-banned" : "") +
+                (exo || rune || forged(slot) ? " is-forged" : "") +
+                (differs ? " is-diff" : "")
+              }
               onMouseEnter={(e) => setHovered({ slot, item, rect: e.currentTarget.getBoundingClientRect() })}
               onMouseLeave={() => setHovered(null)}
+              style={landing ? ({ "--piece-order": index } as CSSProperties) : undefined}
               {...pick}
             >
-              <ItemArt item={item} size={34} />
+              <ItemArt item={item} size={34} eager />
               {exo && <img className="fg-badge" src={statIconUrl(EXO_ICON[exo])} alt="" />}
-              {rune && <img className="fg-badge" src={runeIconUrl(rune.stat) ?? signatureRuneUrl()} alt="" />}
+              {rune && <RuneBadge stat={rune.stat} exotic={rune.exotic} />}
               {!exo && !rune && forged(slot) && <img className="fg-badge" src={signatureRuneUrl()} alt="" />}
               {pinned && <Pin size={11} className="fg-pin-mark" />}
               {banned && <Ban size={11} className="fg-pin-mark fg-ban-mark" />}
@@ -1697,14 +1773,16 @@ function ResultCard({
               pinned = forge.required.includes(item.ankama_id),
               passive = forge.countedPassivesRef.current.has(item.ankama_id),
               locked = forge.config.lockedSlots.has(slot),
-              banned = forge.banned.includes(item.ankama_id);
+              banned = forge.banned.includes(item.ankama_id),
+              differs = diff?.has(slot);
             return (
-              <li key={slot}>
+              <li key={slot} className={differs ? "is-diff" : undefined}>
                 <ItemArt item={item} size={30} />
                 <span>
                   <b>{item.name}</b>
                   <small>
                     {t("cmp_name_level", { name: t(SLOT_LABEL_KEY[slot]), level: item.level })}
+                    {differs && ` · ${t("fg_tag_diff")}`}
                     {pinned && ` · ${t("fg_tag_pinned")}`}
                     {locked && ` · ${t("fg_tag_kept")}`}
                     {forged(slot) && ` · ${t("fg_tag_runes")}`}
@@ -1807,12 +1885,25 @@ function Forging({ forge }: { forge: ForgeState }) {
           ? "optimizer_stage_shaping"
           : "optimizer_stage_cooling";
   const pct = Math.round(Math.max(0.04, Math.min(1, forge.tempering ? 0 : forge.heat)) * 100);
+  // Once the fire has cooled halfway without a better piece, tempering (which
+  // recombines every piece with every other) tends to find more than waiting.
+  const temperNudge = !!best && !forge.tempering && !forge.settled && forge.heat <= 0.5;
+  // The pieces the scene brings out of the quench. The best build holds still
+  // while the Workers temper, so they are worked out once.
+  const scenePieces = useMemo(() => {
+    if (!forge.tempering || !best) return undefined;
+    const { equipped } = forge.realResult(best);
+    return ALL_SLOTS.flatMap((slot) => {
+      const image = forge.itemsById.get(equipped[slot] ?? -1)?.image_url;
+      return image ? [{ slot, image }] : [];
+    });
+  }, [forge.tempering, best, forge.itemsById]); // eslint-disable-line react-hooks/exhaustive-deps
   // Dracorunes: the catalog is being prepared, the search has not started.
   const prep = forge.prep == null ? null : Math.round(forge.prep * 100);
   return (
     <div className="fg-forging">
       <section className="fg-furnace" aria-label={t("fg_furnace")}>
-        <ForgeScene heat={forge.tempering ? 0.2 : Math.max(0.1, forge.heat)} burst={forge.burst} tempering={forge.tempering} />
+        <FurnaceScene heat={forge.tempering ? 0.2 : Math.max(0.1, forge.heat)} burst={forge.burst} stoking={!forge.bellowsReady} tempering={forge.tempering} pieces={scenePieces} />
         <div className="fg-heat">
           <p aria-live="polite">
             <Flame size={16} />
@@ -1845,6 +1936,11 @@ function Forging({ forge }: { forge: ForgeState }) {
           </div>
         </dl>
         {forge.settled && !forge.tempering && <p className="fg-note">{t("optimizer_plateau_hint")}</p>}
+        {temperNudge && (
+          <p className="fg-note fg-temper-nudge" role="status">
+            {t("fg_temper_nudge")}
+          </p>
+        )}
         <div className="fg-actions">
           <button
             onClick={forge.stoke}
@@ -1853,12 +1949,16 @@ function Forging({ forge }: { forge: ForgeState }) {
           >
             <Wind size={15} /> {t("optimizer_bellows")}
           </button>
-          <button className="primary site-primary" onClick={() => forge.finishForging()} disabled={!best || forge.tempering}>
+          <button
+            className={"primary site-primary" + (temperNudge ? " is-nudged" : "")}
+            onClick={() => forge.finishForging()}
+            disabled={!best || forge.tempering}
+          >
             <Anvil size={15} /> {t("optimizer_temper_now")}
           </button>
           <button onClick={forge.extinguish}>{t("optimizer_extinguish")}</button>
         </div>
-        <ScoreHistory history={forge.scoreHistory} elapsed={forge.elapsed} />
+        <ScoreChart history={forge.scoreHistory} elapsed={forge.elapsed} />
       </section>
       <section className="fg-progress" aria-label={t("fg_progress")}>
         {best && <Checklist forge={forge} result={best} />}
@@ -1887,26 +1987,259 @@ function Forging({ forge }: { forge: ForgeState }) {
   );
 }
 
-function Forged({ forge }: { forge: ForgeState }) {
+/** A short name for a piece's magesmithy (exo, rune, Dracorune), so two copies of one item tell apart. */
+function useMagesmithyLabel() {
   const { t } = useTranslation();
-  const [masterpiece, ...others] = forge.results;
+  return (real: DracoBuildResult, slot: SlotId): string => {
+    const exo = real.exo[slot],
+      rune = real.runes[slot],
+      draco = real.dracorunes?.[slot];
+    const runeKey = rune ? runeStatLabelKey(rune.stat) : null;
+    return [
+      exo && t(`optimizer_exo_${exo}`),
+      rune && t(rune.exotic ? "fg_pro_badge" : "optimizer_rune_badge", { value: rune.value, stat: runeKey ? t(runeKey) : rune.stat }),
+      draco && dracoruneLabel(t, draco.rune),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
+}
+
+/** The pieces a candidate swaps against the best build, as "from → to" rows. */
+function PieceSwaps({ id, forge, base, candidate, swaps }: { id: string; forge: ForgeState; base: DracoBuildResult; candidate: DracoBuildResult; swaps: PieceSwap[] }) {
+  const { t } = useTranslation();
+  const label = useMagesmithyLabel();
+  const side = (real: DracoBuildResult, slot: SlotId, itemId: number | null, className: string) => {
+    const item = itemId == null ? undefined : forge.itemsById.get(itemId);
+    const extra = item ? label(real, slot) : "";
+    return (
+      <span className={className}>
+        <ItemArt item={item} size={26} />
+        <span>
+          <b>{item?.name ?? t("fg_swap_empty")}</b>
+          {extra && <small>{extra}</small>}
+        </span>
+      </span>
+    );
+  };
+  return (
+    <section id={id} className="fg-swaps" aria-label={t("fg_swaps_title", { count: swaps.length })}>
+      <ul>
+        {swaps.map((s, i) => (
+          <li key={`${s.slot}-${i}`}>
+            <span className="fg-swap-slot">{t(SLOT_LABEL_KEY[s.slot])}</span>
+            {side(base, s.fromSlot, s.from, "fg-swap-from")}
+            <span className="fg-swap-arrow" role="img" aria-label={t("fg_swap_to")}>
+              →
+            </span>
+            {side(candidate, s.slot, s.to, "fg-swap-to")}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+type Candidate = { result: BuildResult; real: DracoBuildResult; diff: CandidateDiff | null };
+
+/** A small flat crown, the masterpiece's mark (its plate and its card). */
+function CrownMark() {
+  return (
+    <svg className="fg-crown" viewBox="0 0 12 9" aria-hidden="true" focusable="false">
+      <path d="M1 8H11L11.5 2 8.5 4.6 6 1 3.5 4.6 0.5 2Z" />
+    </svg>
+  );
+}
+
+/**
+ * Moves between the candidates one at a time: a row of numbered plates that
+ * is the radio group (arrows, Home and End move the choice, only the chosen
+ * plate is in the tab order).
+ */
+const CandidatePager = memo(function CandidatePager({
+  names,
+  qualities,
+  selected,
+  applied,
+  onSelect,
+}: {
+  names: string[];
+  qualities: string[];
+  selected: number;
+  applied: number | null;
+  onSelect: (index: number) => void;
+}) {
+  const { t } = useTranslation();
+  const plates = useRef<(HTMLButtonElement | null)[]>([]);
+  const count = names.length;
+  const onKey = (e: ReactKeyboardEvent, index: number) => {
+    const next =
+      e.key === "ArrowRight" || e.key === "ArrowDown"
+        ? (index + 1) % count
+        : e.key === "ArrowLeft" || e.key === "ArrowUp"
+          ? (index - 1 + count) % count
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? count - 1
+              : null;
+    if (next == null) return;
+    e.preventDefault();
+    onSelect(next);
+    plates.current[next]?.focus();
+  };
+  return (
+    <div className="fg-pager">
+      <div role="radiogroup" aria-label={t("fg_pager_label")} className={"fg-plates" + (count > 10 ? " is-many" : "")}>
+        {names.map((name, i) => (
+          <button
+            key={i}
+            ref={(el) => {
+              plates.current[i] = el;
+            }}
+            type="button"
+            role="radio"
+            aria-checked={i === selected}
+            aria-label={t("fg_pager_dot", { name, quality: qualities[i] }) + (applied === i ? ` · ${t("fg_cand_applied")}` : "")}
+            tabIndex={i === selected ? 0 : -1}
+            className={"fg-plate" + (i === 0 ? " is-crowned" : "") + (applied === i ? " is-applied" : "")}
+            onClick={() => onSelect(i)}
+            onKeyDown={(e) => onKey(e, i)}
+          >
+            <span className="fg-plate-face">
+              {i === 0 && <CrownMark />}
+              {i + 1}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="fg-pager-name" aria-live="polite">
+        {names[selected]}
+        {applied === selected && <small> · {t("fg_cand_applied")}</small>}
+      </p>
+    </div>
+  );
+});
+
+/** For a runner-up: how many pieces it changes and the quality it gives up, with the swaps one click away. */
+function CandidateChange({ forge, base, candidate, gap }: { forge: ForgeState; base: DracoBuildResult; candidate: Candidate; gap: number }) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const swapsId = useId();
+  const swaps = candidate.diff?.swaps ?? [];
+  const what = t(forge.config.damage.on ? "fg_gap_damage" : "fg_gap_quality");
+  const n = Math.abs(gap).toLocaleString(i18n.language);
+  const gapText = gap < 0 ? t("fg_gap_less", { n, what }) : gap > 0 ? t("fg_gap_more", { n, what }) : t("fg_gap_same", { what });
+  return (
+    <>
+      <p className="fg-change">
+        <span>
+          {swaps.length ? t("fg_change_pieces", { count: swaps.length }) : t("fg_swaps_none")} · {gapText}
+        </span>
+        {swaps.length > 0 && (
+          <button type="button" className="fg-change-toggle" aria-expanded={open} aria-controls={swapsId} onClick={() => setOpen((o) => !o)}>
+            {t(open ? "fg_change_hide" : "fg_change_show")}
+            <ChevronDown size={13} aria-hidden="true" />
+          </button>
+        )}
+      </p>
+      {open && <PieceSwaps id={swapsId} forge={forge} base={base} candidate={candidate.real} swaps={swaps} />}
+    </>
+  );
+}
+
+/** A duration as the locale writes it: "45 s", "2 min 05 s". */
+function formatDuration(seconds: number, lang: string): string {
+  const unit = (unit: "second" | "minute", n: number) => new Intl.NumberFormat(lang, { style: "unit", unit, unitDisplay: "narrow" }).format(n);
+  const whole = Math.max(0, Math.round(seconds));
+  if (whole < 60) return unit("second", whole);
+  const s = whole % 60;
+  return s ? `${unit("minute", Math.floor(whole / 60))} ${unit("second", s)}` : unit("minute", whole / 60);
+}
+
+/**
+ * The tempered forge at a glance: what the search spent as one quiet line,
+ * and the ways to go on (reforge, start over, adjust) kept secondary to
+ * "Load this build". The quality leads the candidate's own card below.
+ */
+function ForgedSummary({ forge }: { forge: ForgeState }) {
+  const { t, i18n } = useTranslation();
+  const headingId = useId();
+  const reopened = forge.reopenedAt != null ? new Date(forge.reopenedAt).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) : null;
+  const { seconds, tried } = forge.forgeEffort;
+  const effort = [seconds != null && formatDuration(seconds, i18n.language), tried != null && tried > 0 && t("fg_hero_tried", { n: formatCount(tried) })].filter(Boolean).join(" · ");
+  return (
+    <section className="fg-hero" aria-labelledby={headingId}>
+      <div className="fg-hero-head">
+        <h3 id={headingId}>{t("optimizer_forged_title")}</h3>
+      </div>
+      {effort && (
+        <p className="fg-hero-effort" title={tried ? t("optimizer_strikes_hint") : undefined}>
+          {effort}
+        </p>
+      )}
+      {reopened && (
+        <p className="fg-hero-reopened" role="status">
+          <History size={14} aria-hidden="true" />
+          {t("fg_recent_reopened", { date: reopened })}
+        </p>
+      )}
+      <div className="fg-hero-actions" role="group" aria-label={t("fg_hero_actions")}>
+        <button type="button" title={t("optimizer_reforge_hint")} onClick={() => forge.lightForge(forge.results.map((r) => r.equipped))}>
+          <Flame size={15} aria-hidden="true" /> {t("optimizer_reforge")}
+        </button>
+        <button type="button" onClick={() => forge.lightForge()}>
+          <RotateCcw size={15} aria-hidden="true" /> {t("optimizer_forge_again")}
+        </button>
+        <button type="button" onClick={() => forge.setPhase("order")}>
+          <Settings2 size={15} aria-hidden="true" /> {t("optimizer_adjust_order")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** How far a horizontal swipe must travel on the card to change candidate. */
+const SWIPE_PX = 60;
+
+function Forged({ forge }: { forge: ForgeState }) {
+  const { t, i18n } = useTranslation();
+  const masterpiece = forge.results[0];
+  // The distinct candidates the player asked for; their differences with the
+  // best build are worked out once per result list.
+  const candidates = useMemo<Candidate[]>(() => {
+    const top = topCandidates(forge.results, forge.candidateCount).map((result) => ({ result, real: forge.realResult(result) }));
+    return top.map((c, i) => ({ ...c, diff: i === 0 ? null : diffCandidate(top[0].real, c.real) }));
+  }, [forge.results, forge.candidateCount]); // eslint-disable-line react-hooks/exhaustive-deps
+  const damageOn = forge.config.damage.on;
+  const shown = useMemo(
+    () => candidates.map(({ result }) => (damageOn && result.score >= 0 ? damageGain(forge, result).now : result.score)),
+    [candidates, damageOn, forge.damageChosen, forge.config.damage.hit, forge.currentStats], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  // `from`: the side the shown card slides in from (1 the right, -1 the left, 0 no slide).
+  const [pick, setPick] = useState<{ list: Candidate[]; index: number; from: number }>({ list: candidates, index: 0, from: 0 });
+  const current = pick.list === candidates;
+  const selected = current ? Math.min(pick.index, candidates.length - 1) : 0;
+  const from = current ? pick.from : 0;
+  // Stable across picks, so the memoized number row only re-renders for its own props.
+  const select = useCallback(
+    (index: number, side?: number) =>
+      setPick((p) => ({ list: candidates, index, from: side ?? Math.sign(index - (p.list === candidates ? p.index : 0)) })),
+    [candidates],
+  );
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const chosen = candidates[selected];
+  const many = candidates.length > 1;
+  const names = useMemo(
+    () => candidates.map((_, i) => (i === 0 ? t("fg_pager_best") : t("fg_pager_of", { n: i + 1, count: candidates.length }))),
+    [candidates, t],
+  );
+  const qualities = useMemo(() => shown.map((q) => group(q, i18n.language)), [shown, i18n.language]);
+  const ribbon = (i: number, r: BuildResult) => (i === 0 ? t(r.meetsRequired ? "optimizer_masterpiece" : "optimizer_best_piece") : t("fg_pager_option", { n: i + 1 }));
   return (
     <div className="fg-forged">
-      <div className="fg-forged-head">
-        <h3>{t("optimizer_forged_title")}</h3>
-        <div className="fg-actions">
-          <button title={t("optimizer_reforge_hint")} onClick={() => forge.lightForge(forge.results.map((r) => r.equipped))}>
-            <Flame size={15} /> {t("optimizer_reforge")}
-          </button>
-          <button onClick={() => forge.lightForge()}>
-            <RotateCcw size={15} /> {t("optimizer_forge_again")}
-          </button>
-          <button onClick={() => forge.setPhase("order")}>
-            <Settings2 size={15} /> {t("optimizer_adjust_order")}
-          </button>
-        </div>
-      </div>
-      {!masterpiece ? (
+      <ForgedSummary forge={forge} />
+      {!masterpiece || !chosen ? (
         <p className="fg-empty">{t("optimizer_nothing_forged")}</p>
       ) : (
         <>
@@ -1915,30 +2248,255 @@ function Forged({ forge }: { forge: ForgeState }) {
               {t("optimizer_unmet_advice", { met: masterpiece.requirementsMet, total: masterpiece.requirementsTotal })}
             </p>
           )}
-          <div className="fg-forged-grid">
-            <div>
+          <div className="fg-pick">
+            {many && (
+              <CandidatePager
+                names={names}
+                qualities={qualities}
+                selected={selected}
+                applied={forge.appliedIndex}
+                onSelect={select}
+              />
+            )}
+            {chosen.diff && (
+              <CandidateChange key={selected} forge={forge} base={candidates[0].real} candidate={chosen} gap={Math.round(shown[selected]) - Math.round(shown[0])} />
+            )}
+            <div
+              key={fingerprint(chosen.result)}
+              className={"fg-pick-card" + (from > 0 ? " is-from-right" : from < 0 ? " is-from-left" : "")}
+              onTouchStart={(e) => {
+                const touch = e.touches[0];
+                swipe.current = many && e.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+              }}
+              onTouchEnd={(e) => {
+                const start = swipe.current;
+                swipe.current = null;
+                const touch = e.changedTouches[0];
+                if (!start || !touch) return;
+                const dx = touch.clientX - start.x,
+                  dy = touch.clientY - start.y;
+                if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < 2 * Math.abs(dy)) return;
+                select((selected + (dx < 0 ? 1 : -1) + candidates.length) % candidates.length, dx < 0 ? 1 : -1);
+              }}
+            >
               <ResultCard
                 forge={forge}
-                result={masterpiece}
-                rank={1}
-                ribbon={masterpiece.meetsRequired ? t("optimizer_masterpiece") : t("optimizer_best_piece")}
+                result={chosen.result}
+                rank={selected + 1}
+                ribbon={ribbon(selected, chosen.result)}
                 allSpells
+                landing
+                diff={chosen.diff?.slots}
+                hero
+                crowned={selected === 0}
+                subtitle={selected === 0 ? t("fg_change_best") : undefined}
               />
-              {!forge.config.damage.on && <Surplus forge={forge} result={masterpiece} />}
-              <ForgeAccountInvite onKeep={() => forge.loadBuild(masterpiece)} />
             </div>
-            {others.length > 0 && (
-              <section aria-label={t("optimizer_other_pieces")}>
-                <h4 className="fg-subtitle">{t("optimizer_other_pieces")}</h4>
-                {others.slice(0, 4).map((r, i) => (
-                  <ResultCard key={fingerprint(r)} forge={forge} result={r} rank={i + 2} />
-                ))}
-              </section>
-            )}
+            {!damageOn && <Surplus forge={forge} result={chosen.result} />}
+            <ForgeAccountInvite onKeep={() => forge.loadBuild(chosen.result)} />
           </div>
         </>
       )}
     </div>
+  );
+}
+
+/** How long "Undo" stays offered after a recent forge is deleted. */
+const RECENT_UNDO_MS = 5000;
+
+/** One recent forge: its pieces, quality and goals; the whole card opens it. */
+function RecentForgeItem({
+  forge,
+  entry,
+  featured,
+  now,
+  className,
+  onRemove,
+}: {
+  forge: ForgeState;
+  entry: RecentForge;
+  featured: boolean;
+  now: number;
+  className: string;
+  onRemove: (entry: RecentForge, when: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const best = entry.c[0];
+  const exact = new Date(entry.at).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" });
+  const age = relativeAge(entry.at, now);
+  const when = new Intl.RelativeTimeFormat(i18n.language, { numeric: "auto" }).format(age.value, age.unit);
+  const damage = entry.cfg.damage as { on?: boolean; spells?: unknown[] } | undefined;
+  const damageOn = !!damage?.on;
+  const goals = recentGoals(entry).flatMap((k) => {
+    const meta = META_MAP.get(k as OptimizerStatKey);
+    return meta ? [{ key: k, icon: meta.icon, label: t(meta.tKey) }] : [];
+  });
+  const goalLimit = featured ? 4 : 3;
+  const summary = damageOn
+    ? t("fg_damage_summary", { count: (damage?.spells ?? []).length })
+    : goals.length
+      ? goals.map((g) => g.label).join(", ")
+      : t("fg_empty_order");
+  const items = ALL_SLOTS.flatMap((slot) => {
+    const item = forge.itemsById.get(best.e[slot] ?? -1);
+    return item ? [{ slot, item }] : [];
+  });
+  const strip = featured ? items : items.slice(0, 6);
+  const goalsText = best.rt > 0 ? t(best.m ? "forger_goals_met" : "forger_goals_unmet", { met: best.m ? best.rt : best.rm, count: best.rt }) : null;
+  return (
+    <li className={"fg-recent-item" + (featured ? " is-featured" : "")}>
+      <button
+        type="button"
+        className="fg-recent-open"
+        aria-label={t("fg_recent_open_run", { when, summary })}
+        title={exact}
+        onClick={() => forge.openRecent(entry.id)}
+      >
+        <span className="fg-recent-top">
+          {featured && <span className="fg-recent-kicker">{t("fg_recent_latest")}</span>}
+          <time dateTime={new Date(entry.at).toISOString()}>{when}</time>
+          {(entry.rp ?? 1) > 1 && (
+            <span className="fg-recent-repeat" title={t("fg_recent_repeat", { count: entry.rp })}>
+              ×{entry.rp}
+            </span>
+          )}
+          <small>
+            {className} · {t("fg_recent_level", { level: entry.lvl })}
+          </small>
+        </span>
+        <span className="fg-recent-strip" aria-hidden="true">
+          {strip.map(({ slot, item }) => (
+            <ItemArt key={slot} item={item} size={featured ? 28 : 22} />
+          ))}
+          {items.length > strip.length && <span className="fg-recent-more">+{items.length - strip.length}</span>}
+        </span>
+        <span className="fg-recent-goals">
+          {damageOn ? (
+            <span className="fg-recent-chip">{summary}</span>
+          ) : goals.length ? (
+            <>
+              {goals.slice(0, goalLimit).map((g) => (
+                <span key={g.key} className="fg-recent-chip" title={g.label}>
+                  <img src={statIconUrl(g.icon)} alt="" />
+                  <span className={featured ? undefined : "fg-sr"}>{g.label}</span>
+                </span>
+              ))}
+              {goals.length > goalLimit && <span className="fg-recent-chip is-more">+{goals.length - goalLimit}</span>}
+            </>
+          ) : (
+            <span className="fg-recent-chip">{summary}</span>
+          )}
+        </span>
+        <span className="fg-recent-score">
+          <small>{t(damageOn ? "fg_damage_average" : "optimizer_quality")}</small>
+          <b className={best.q < 0 ? "is-negative" : undefined}>{group(best.q, i18n.language)}</b>
+          {goalsText && (
+            <span className={"fg-goal-status " + (best.m ? "is-met" : "is-unmet")}>
+              {best.m ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
+              <span aria-hidden="true">
+                {best.m ? best.rt : best.rm}/{best.rt}
+              </span>
+              <span className="fg-sr">{goalsText}</span>
+            </span>
+          )}
+        </span>
+        <span className="fg-recent-foot">
+          <small>
+            {t("fg_recent_candidates", { count: entry.c.length })}
+            {entry.ap != null && ` · ${t("fg_recent_applied", { n: entry.ap + 1 })}`}
+          </small>
+          {featured && (
+            <span className="fg-recent-cta" aria-hidden="true">
+              {t("fg_recent_open")} →
+            </span>
+          )}
+        </span>
+      </button>
+      <button
+        type="button"
+        className="fg-recent-remove"
+        aria-label={t("fg_recent_remove", { date: exact })}
+        title={t("fg_recent_remove", { date: exact })}
+        onClick={() => onRemove(entry, exact)}
+      >
+        <Trash2 size={14} aria-hidden="true" />
+      </button>
+    </li>
+  );
+}
+
+/** The last forges' candidates, to reopen without forging again. */
+// Recent forges start folded every time the order shows, so they never push it down.
+function RecentForges({ forge }: { forge: ForgeState }) {
+  const { t } = useTranslation();
+  const headingId = useId();
+  const className = useClassName(forge.selectedClass);
+  const [now, setNow] = useState(Date.now);
+  const [undo, setUndo] = useState<{ id: string; date: string } | null>(null);
+  const [held, setHeld] = useState(false);
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const list = forge.recentForges;
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(tick);
+  }, []);
+  // The offer to undo fades after a few seconds, but never while the player is on it.
+  useEffect(() => {
+    if (!undo || held) return;
+    const timer = setTimeout(() => setUndo(null), RECENT_UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [undo, held]);
+  if (!list.length && !undo) return null;
+  const remove = (entry: RecentForge, date: string) => {
+    forge.removeRecent(entry.id);
+    setHeld(false);
+    setUndo({ id: entry.id, date });
+  };
+  const restore = () => {
+    forge.undoRemoveRecent();
+    setUndo(null);
+    setHeld(false);
+  };
+  const toggle = () => setOpen((was) => !was);
+  const [latest, ...older] = list;
+  return (
+    <section className={"fg-recent" + (open ? " is-open" : "")} aria-labelledby={headingId}>
+      <h4 id={headingId} className="fg-subtitle">
+        <button type="button" className="fg-recent-toggle" aria-expanded={open} aria-controls={open ? listId : undefined} onClick={toggle}>
+          <History size={14} aria-hidden="true" /> {t("fg_recent_title")}
+          {list.length > 0 && <span className="fg-recent-count">{list.length}</span>}
+          <ChevronDown size={14} className={open ? "is-open" : ""} aria-hidden="true" />
+        </button>
+        {open && <small>{t("fg_recent_hint")}</small>}
+      </h4>
+      {open && latest && (
+        <ul className="fg-recent-list" id={listId}>
+          <RecentForgeItem forge={forge} entry={latest} featured now={now} className={className} onRemove={remove} />
+          {older.map((entry) => (
+            <RecentForgeItem key={entry.id} forge={forge} entry={entry} featured={false} now={now} className={className} onRemove={remove} />
+          ))}
+        </ul>
+      )}
+      <div
+        className="fg-recent-undo"
+        role="status"
+        hidden={!undo}
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
+        {undo && (
+          <>
+            <span>{t("fg_recent_removed", { date: undo.date })}</span>
+            <button type="button" className="fg-link" onClick={restore}>
+              <Undo2 size={13} aria-hidden="true" /> {t("fg_recent_undo")}
+            </button>
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -2097,6 +2655,7 @@ function Order({ forge, share }: { forge: ForgeState; share: OrderShareState }) 
       </div>
       {sharePanel === "share" && <ShareOrderPanel forge={forge} />}
       {sharePanel === "import" && <ImportOrderPanel share={share} onDone={() => setSharePanel(null)} />}
+      <RecentForges forge={forge} />
       <SearchMode forge={forge} />
       <div className="fg-columns">
         <Goals forge={forge} />

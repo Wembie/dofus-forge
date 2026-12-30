@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode } from '../supabase.ts'
+import { fetchBuildMeta, fetchBuildPageMeta, fetchPinnedBuildId, fetchProfileMeta, resolveShortCode, SUPABASE_TIMEOUT_MS } from '../supabase.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -150,5 +150,37 @@ describe('resolveShortCode', () => {
   it('throws on a failed lookup instead of answering "no build"', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })))
     await expect(resolveShortCode(env, 'aB3dE9xQ')).rejects.toThrow()
+  })
+})
+
+describe('Supabase timeouts', () => {
+  it('every read carries an abort signal, so a hung Supabase falls into the callers\' fallback', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes('pinned_build_id')) return new Response(JSON.stringify([{ id: 'u1', pinned_build_id: ID }]))
+      if (url.includes('/builds?') && url.includes('moderation_hidden')) return new Response(JSON.stringify([{ id: ID, user_id: 'u1', visibility: 'public' }]))
+      if (url.includes('/builds?')) return new Response(JSON.stringify([{ name: 'B', visibility: 'public' }]))
+      if (url.includes('/profiles?')) return new Response(JSON.stringify([{ id: 'u1', username: 'someone' }]))
+      if (url.includes('resolve_build_short_code')) return new Response(JSON.stringify(ID))
+      return new Response('{}')
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    await fetchBuildMeta(env, ID)
+    await fetchBuildMeta(env, ID, { fresh: true })
+    await fetchBuildPageMeta(env, ID)
+    await fetchProfileMeta(env, 'someone')
+    await fetchPinnedBuildId(env, 'someone')
+    await resolveShortCode(env, 'aB3dE9xQ')
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][]
+    expect(calls.length).toBe(8)
+    expect(calls.every(([, init]) => init.signal instanceof AbortSignal)).toBe(true)
+    expect(timeout).toHaveBeenCalledWith(SUPABASE_TIMEOUT_MS)
+    expect(SUPABASE_TIMEOUT_MS).toBe(4000)
+    timeout.mockRestore()
+  })
+
+  it('a timed-out lookup rejects instead of hanging', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError') }))
+    await expect(fetchBuildPageMeta(env, ID)).rejects.toThrow('timeout')
   })
 })

@@ -14,8 +14,15 @@ import { ITEM_PASSIVES } from '@/engine/passives.ts'
 import { META_MAP, useForge } from '../useForge.ts'
 import type { BuildResult, OptimizerBuildBase } from '../types.ts'
 import { prepareDracoCatalog } from '../dracoCatalog.ts'
+import { flushRecentForges } from '../recentForges.ts'
 import type { DracoruneMap } from '@/engine/dracorunes.ts'
 import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
+
+const sceneRenders = vi.hoisted(() => ({ count: 0 }))
+vi.mock('../ForgeParts.tsx', async importOriginal => {
+  const parts = await importOriginal<typeof import('../ForgeParts.tsx')>()
+  return { ...parts, ForgeScene: (props: Parameters<typeof parts.ForgeScene>[0]) => { sceneRenders.count++; return parts.ForgeScene(props) } }
+})
 
 vi.mock('@/features/builds/api.ts', () => ({
   startForgeRun: vi.fn().mockResolvedValue(null),
@@ -24,6 +31,7 @@ vi.mock('@/features/builds/api.ts', () => ({
 
 afterEach(() => {
   cleanup()
+  flushRecentForges()
   localStorage.clear()
   useBuildStore.getState().reset()
   useDataStore.setState({ equipment: null, sets: null })
@@ -402,6 +410,42 @@ describe('OptimizerModal stop rule', () => {
     report(-100, false)
     expect(finished()).toBe(true)
   })
+
+  it('suggests tempering once the fire cools halfway, and drops it on a better piece', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    const workers: { onmessage: ((e: MessageEvent) => void) | null }[] = []
+    class FakeWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null
+      constructor() { workers.push(this) }
+      postMessage() {}
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, stats: order.stats.map(r => r.stat === 'ap' ? activatedReq('ap') : r), intensity: 'custom', custom: { threads: 1, capSec: 0, stallSec: 10 } })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const report = (score: number) => act(() => {
+      const result = { equipped: {}, stats: {}, score, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 }
+      workers.forEach(w => w.onmessage?.({ data: { type: 'report', report: { generation: 1, evaluations: 1, bestScore: score, results: [result] } } } as MessageEvent))
+    })
+    const temper = () => screen.getByRole('button', { name: /optimizer_temper_now/ })
+    report(100)
+    act(() => { vi.advanceTimersByTime(3_000) })
+    report(100)
+    expect(screen.queryByText('fg_temper_nudge')).toBeNull()
+    expect(temper().className).not.toContain('is-nudged')
+    act(() => { vi.advanceTimersByTime(3_000) })
+    report(100)
+    expect(screen.getByText('fg_temper_nudge')).toBeTruthy()
+    expect(temper().className).toContain('is-nudged')
+    report(10_000)
+    act(() => { vi.advanceTimersByTime(1_000) })
+    report(10_000)
+    expect(screen.queryByText('fg_temper_nudge')).toBeNull()
+  })
 })
 
 describe('OptimizerModal result pieces', () => {
@@ -494,6 +538,15 @@ describe('OptimizerModal result pieces', () => {
     await act(() => new Promise(r => setTimeout(r, 700)))
     expect(screen.getByText(/fg_log_repicked_fresh/)).toBeTruthy()
     expect(screen.queryByText(/fg_log_repicked$/)).toBeNull()
+  })
+
+  it('leaves the furnace scene alone when a piece on the anvil is pinned', () => {
+    forgeResult(false)
+    const before = sceneRenders.count
+    expect(before).toBeGreaterThan(0)
+    fireEvent.click(piece('Forged Amulet'))
+    expect(piece('Forged Amulet').getAttribute('aria-pressed')).toBe('true')
+    expect(sceneRenders.count).toBe(before)
   })
 
   it('pins and vetoes a piece on the anvil while the search runs', () => {
@@ -856,6 +909,37 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('50')
   })
 
+  it('gives up on an engine that never starts (a hung .wasm), but not while the catalog reports progress', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 2 })
+    act(() => { vi.advanceTimersByTime(30_000) })
+    send(0, { type: 'progress', done: 1, total: 2 })
+    act(() => { vi.advanceTimersByTime(30_000) })
+    expect(screen.queryByRole('alert')).toBeNull()
+    act(() => { vi.advanceTimersByTime(16_000) })
+    expect(screen.getByRole('alert').textContent).toContain('fg_engine_stopped')
+    expect(screen.getByRole('button', { name: /optimizer_light_forge/ })).toBeTruthy()
+  })
+
+  it('keeps waiting for a search that started, however long it runs', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    light({ threads: 1 })
+    send(0, { type: 'ready' })
+    act(() => { vi.advanceTimersByTime(120_000) })
+    expect(screen.queryByText(/fg_engine_stopped/)).toBeNull()
+  })
+
+  it('says why it cannot light when the game data has not loaded', () => {
+    light({ threads: 1 })
+    cleanup()
+    workers.length = 0
+    useDataStore.setState({ equipment: null, sets: null })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    expect(screen.getByRole('alert').textContent).toContain('fg_data_missing')
+    expect(workers).toHaveLength(0)
+  })
+
   it('stops with a message only when no Worker is left and nothing was found', () => {
     light({ threads: 1 })
     send(0, { type: 'error', message: 'wasm-unavailable' })
@@ -887,7 +971,13 @@ describe('OptimizerModal workers that stop', () => {
   })
   const reportBuilds = (w: number, ...results: ReturnType<typeof piece>[]) =>
     send(w, { type: 'report', report: { generation: 1, evaluations: 1, bestScore: results[0]?.score ?? 0, results } })
-  const shownScores = () => [...document.querySelectorAll('.fg-result .fg-quality b')].map(b => b.textContent)
+  // The results show every kept build as a candidate, one at a time: read each card's quality through the dots.
+  const candidateScores = () => {
+    const dots = screen.getAllByRole('radio')
+    const out = dots.map(dot => { fireEvent.click(dot); return document.querySelector('.fg-result .fg-quality-toggle b')?.textContent })
+    fireEvent.click(dots[0])
+    return out
+  }
   // The anvil shows only the top while forging; tempering lists every kept build.
   const temper = (...live: number[]) => {
     fireEvent.click(screen.getByRole('button', { name: /optimizer_temper_now/ }))
@@ -923,7 +1013,15 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('5')
     expect(chartPoints()).toBe(3)
     temper(0, 1)
-    expect(shownScores()).toEqual(['5', '-10', '-20', '-200', '-300'])
+    expect(candidateScores()).toEqual(['5', '-10', '-20', '-200', '-300'])
+    // The shown candidate's pieces drop into place, again on every pick (the card remounts).
+    expect([...document.querySelectorAll('.fg-pieces')].map(p => p.classList.contains('is-landing'))).toEqual([true])
+    const first = document.querySelector('.fg-pieces.is-landing')
+    fireEvent.click(screen.getAllByRole('radio')[1])
+    expect(document.querySelectorAll('.fg-pieces.is-landing')).toHaveLength(1)
+    fireEvent.click(screen.getAllByRole('radio')[0])
+    expect(document.querySelectorAll('.fg-pieces.is-landing')).toHaveLength(1)
+    expect(document.querySelector('.fg-pieces.is-landing')).not.toBe(first)
   })
 
   it('drops the kept builds with a piece vetoed during the search, for good', () => {
@@ -943,7 +1041,7 @@ describe('OptimizerModal workers that stop', () => {
     expect(shownScore()).toBe('-50')
     expect(chartPoints()).toBe(1)
     temper(1)
-    expect(shownScores()).toEqual(['-50', '-80'])
+    expect(candidateScores()).toEqual(['-50', '-80'])
   })
 
   it('counts the time limit from the search, not from the Dracorune preparation', () => {

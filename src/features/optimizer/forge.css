@@ -555,6 +555,15 @@ html.light .fg-dialog {
   color: var(--text);
   font-weight: 600;
 }
+.fg-rule h4.fg-rule-sub {
+  margin-top: 14px;
+}
+.fg-segment.is-count button {
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
 .fg-segment button.is-eternal {
   color: var(--fire);
 }
@@ -1189,6 +1198,26 @@ html.light .fg-dialog {
   font-size: 12px;
   line-height: 1.6;
 }
+/* Shown once the fire cools halfway: it fades in, and the temper button
+   breathes twice, then holds still. */
+.fg-temper-nudge {
+  animation: fg-nudge-in 260ms ease-out both;
+}
+@keyframes fg-nudge-in {
+  from { opacity: 0; transform: translateY(-3px); }
+}
+@keyframes fg-nudge-pulse {
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--fire) 30%, transparent); }
+}
+.fg-actions button.is-nudged {
+  animation: fg-nudge-pulse 1.4s ease-in-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-temper-nudge,
+  .fg-actions button.is-nudged {
+    animation: none;
+  }
+}
 .fg-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1531,6 +1560,16 @@ html.light .fg-dialog {
 .fg-piece.is-pinned {
   border-color: var(--accent);
 }
+/* The masterpiece's pieces drop into their places when the results open. */
+@media (prefers-reduced-motion: no-preference) {
+  .fg-pieces.is-landing .fg-piece {
+    animation: fg-piece-land 420ms cubic-bezier(.3, .7, .35, 1) calc(var(--piece-order) * 28ms) backwards;
+  }
+}
+@keyframes fg-piece-land {
+  0% { opacity: 0; transform: translateY(-30px) scale(1.15); }
+  60% { transform: translateY(3px) scale(.97); box-shadow: 0 0 12px var(--fire); }
+}
 button.fg-piece {
   padding: 0;
   background: none;
@@ -1657,23 +1696,728 @@ button.fg-piece {
 .fg-invite .site-primary:hover {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-.fg-forged-head {
+/* The tempered forge at a glance: dark stage, one ember rule, the numbers in
+   mono; the ways to go on stay quiet next to the card's "Load this build". */
+.fg-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head actions"
+    "effort effort"
+    "note note";
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--stage);
+}
+.fg-hero-head {
+  grid-area: head;
+  min-width: 0;
+}
+.fg-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.fg-hero-head h3 {
+  margin: 0;
+  font: 500 22px Alegreya;
+}
+.fg-hero-head small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.fg-hero-effort {
+  grid-area: effort;
+  margin: -8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fg-hero-reopened {
+  grid-area: note;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.fg-hero-reopened svg {
+  flex: none;
+  color: var(--accent);
+}
+.fg-hero-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.fg-hero-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+.fg-hero-actions button:hover {
+  background: var(--hover);
+}
+.fg-hero-actions svg {
+  color: var(--muted);
+}
+@container fg-forged (max-width: 620px) {
+  .fg-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "effort"
+      "note"
+      "actions";
+  }
+  .fg-hero-actions {
+    justify-content: stretch;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .fg-hero-actions button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 40px;
+  }
+}
+/* Results: one candidate at a time, in a centered column. A small pager
+   (previous/next around its name, a row of dots) moves between them. */
+.fg-forged {
+  container: fg-forged / inline-size;
+  max-width: 880px;
+}
+.fg-pick {
+  padding-bottom: 28px;
+}
+.fg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fg-pager {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 6px 16px;
+  margin-bottom: 10px;
+}
+/* The candidates as plain numerals; the chosen one is a plate of hot metal
+   with a notch pointing at its card. Every plate keeps one size, so the row
+   never moves when the choice does. */
+.fg-plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 2px;
+  padding: 6px 0 4px;
+}
+/* The button is the touch target; its face is the visible plate. */
+.fg-plate {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.fg-plate-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 3px;
+  color: var(--muted);
+  font: 500 14px "IBM Plex Mono";
+  transition: transform 120ms ease-out;
+}
+/* The chosen number reads like an open tab: bright numeral, ember rule
+   under it. No fills, no boxes. */
+.fg-plate:hover .fg-plate-face,
+.fg-plate:focus-visible .fg-plate-face {
+  color: var(--text);
+}
+.fg-plate:focus-visible {
+  outline: none;
+}
+.fg-plate:focus-visible .fg-plate-face {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.fg-plate[aria-checked="true"] {
+  z-index: 1;
+}
+.fg-plate[aria-checked="true"] .fg-plate-face {
+  color: var(--text);
+  font-weight: 600;
+}
+.fg-plate[aria-checked="true"] .fg-plate-face::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--fire);
+}
+.fg-plate[aria-checked="true"]:focus-visible .fg-plate-face {
+  text-decoration: none;
+}
+.fg-plate.is-applied:not([aria-checked="true"]) .fg-plate-face {
+  color: var(--success);
+}
+.fg-plate .fg-crown {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 12px;
+  margin-left: -6px;
+}
+.fg-plates.is-many .fg-plate {
+  min-width: 30px;
+}
+.fg-plates.is-many .fg-plate-face {
+  min-width: 27px;
+  height: 28px;
+  padding: 0 4px;
+  font-size: 13px;
+}
+.fg-pager-name {
+  margin: 0;
+  font: 500 16px Alegreya;
+  white-space: nowrap;
+}
+.fg-pager-name small {
+  font: 400 13px "Source Sans 3", sans-serif;
+  color: var(--success);
+}
+.fg-crown {
+  flex: none;
+  fill: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-plate-face {
+    transition: none;
+  }
+}
+.fg-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 32px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.fg-change-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.fg-change-toggle:hover {
+  text-decoration-color: currentColor;
+}
+.fg-change-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+/* Changing candidate: the card comes in from the side the player moves toward. */
+.fg-pick-card.is-from-right {
+  animation: fg-card-from-right 200ms ease-out both;
+}
+.fg-pick-card.is-from-left {
+  animation: fg-card-from-left 200ms ease-out both;
+}
+@keyframes fg-card-from-right {
+  from { opacity: 0.35; transform: translateX(14px); }
+}
+@keyframes fg-card-from-left {
+  from { opacity: 0.35; transform: translateX(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-pick-card.is-from-right,
+  .fg-pick-card.is-from-left {
+    animation: none;
+  }
+}
+/* The results card: its quality is the big number, the goals right under it. */
+.fg-result.is-masterpiece {
+  border-top: 2px solid var(--accent);
+}
+.fg-result > .fg-result-head.is-hero {
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+}
+.fg-result > .fg-result-head.is-hero > span:nth-child(2) {
+  flex: 0 1 auto;
+  flex-direction: row;
+}
+.fg-result-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fg-result > .fg-result-head .fg-result-name strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 19px;
+}
+.fg-result-name .fg-crown {
+  width: 16px;
+}
+.fg-result-name small {
+  font-size: 12px;
+}
+.fg-result-score {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 14px;
+}
+.fg-result-head.is-hero .fg-quality-toggle {
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.fg-result-head.is-hero .fg-quality b {
+  margin: 0;
+  font: 500 18px/1.2 "IBM Plex Mono";
+  color: var(--text);
+}
+.fg-result-head.is-hero .fg-quality b.is-negative {
+  color: var(--negative);
+}
+.fg-result-head.is-hero .fg-goal-status {
+  align-self: center;
+  order: -1;
+  margin-top: 0;
+}
+@container fg-forged (max-width: 520px) {
+  .fg-result > .fg-result-head.is-hero {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fg-result-name {
+    flex-basis: 100%;
+  }
+  .fg-result-score {
+    justify-content: flex-start;
+  }
+  .fg-result-head.is-hero .fg-goal-status {
+    order: 1;
+  }
+}
+.fg-swaps {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--stage);
+}
+.fg-swaps ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fg-swaps li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.fg-swap-slot {
+  color: var(--muted);
+}
+.fg-swap-from,
+.fg-swap-to {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.fg-swap-from > span,
+.fg-swap-to > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fg-swap-from b,
+.fg-swap-to b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.fg-swap-from {
+  opacity: 0.7;
+}
+.fg-swap-from small,
+.fg-swap-to small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.fg-swap-arrow {
+  color: var(--accent);
+  text-align: center;
+}
+@container fg-forged (max-width: 520px) {
+  .fg-swaps li {
+    grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+  }
+  .fg-swap-slot {
+    grid-column: 1 / -1;
+  }
+}
+.fg-piece.is-diff {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.fg-piece-list li.is-diff {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+/* Recent forges, on the order: the last one as a card, the older as rows.
+   Each card is one button that reopens it; delete sits in its corner. */
+.fg-recent {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--stage);
+}
+.fg-recent h4 {
+  margin: 0;
+}
+.fg-recent.is-open h4 {
+  margin-bottom: 6px;
+}
+.fg-recent-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.fg-recent-toggle:hover {
+  background: var(--line);
+}
+.fg-recent-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fg-recent-toggle svg.is-open {
+  transform: rotate(180deg);
+}
+.fg-recent-repeat {
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.fg-recent-count {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.fg-recent-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fg-recent-item {
+  position: relative;
+}
+.fg-recent-open {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) auto minmax(0, 1fr) auto;
+  grid-template-areas: "top strip goals score";
+  align-items: center;
+  gap: 6px 16px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 8px 48px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.fg-recent-open:hover {
+  border-color: var(--metal-edge-strong, var(--line));
+  background: var(--hover);
+}
+.fg-recent-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fg-recent-top {
+  grid-area: top;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.fg-recent-top time {
+  font: 500 12px "IBM Plex Mono";
+  color: var(--text);
+}
+.fg-recent-top small,
+.fg-recent-foot small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--muted);
+}
+.fg-recent-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.fg-recent-strip {
+  grid-area: strip;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.fg-recent-strip .fg-item-art {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--stage);
+}
+.fg-recent-more {
+  margin-left: 4px;
+  font: 500 11px "IBM Plex Mono";
+  color: var(--muted);
+}
+.fg-recent-goals {
+  grid-area: goals;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.fg-recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--stage);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.fg-recent-chip img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.fg-recent-chip.is-more {
+  font-family: "IBM Plex Mono";
+  color: var(--muted);
+}
+.fg-recent-score {
+  grid-area: score;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+.fg-recent-score small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.fg-recent-score b {
+  font: 500 14px "IBM Plex Mono";
+}
+.fg-recent-score b.is-negative {
+  color: var(--negative);
+}
+.fg-recent-score .fg-goal-status {
+  margin: 0 0 0 4px;
+  gap: 3px;
+  align-self: center;
+  font: 500 11px "IBM Plex Mono";
+}
+.fg-recent-foot {
+  display: none;
+}
+/* The latest forge: a card with its full strip and named goals. */
+.fg-recent-item.is-featured .fg-recent-open {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top score"
+    "strip strip"
+    "goals goals"
+    "foot foot";
+  gap: 10px 16px;
+  padding: 12px 52px 12px 14px;
+}
+.fg-recent-item.is-featured .fg-recent-top {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.fg-recent-item.is-featured .fg-recent-top time {
+  font-size: 13px;
+}
+.fg-recent-item.is-featured .fg-recent-strip {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fg-recent-item.is-featured .fg-recent-strip .fg-item-art {
+  width: 28px;
+  height: 28px;
+}
+.fg-recent-item.is-featured .fg-recent-score b {
+  font-size: 16px;
+}
+.fg-recent-item.is-featured .fg-recent-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
 }
-.fg-forged-head h3 {
+.fg-recent-cta {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.fg-recent-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   margin: 0;
-  font: 500 24px Alegreya;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
 }
-.fg-forged-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 28px;
-  padding-bottom: 28px;
+.fg-recent-item:not(.is-featured) .fg-recent-remove {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.fg-recent-remove:hover {
+  border-color: var(--line);
+  color: var(--negative);
+}
+.fg-recent-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 12px;
+}
+.fg-recent-undo[hidden] {
+  display: none;
+}
+.fg-recent-undo .fg-link {
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .fg-recent-open {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top score"
+      "strip strip"
+      "goals goals";
+    gap: 6px 12px;
+    padding-right: 44px;
+  }
+  .fg-recent-item.is-featured .fg-recent-open {
+    padding-right: 44px;
+  }
+  .fg-recent-item.is-featured .fg-recent-strip .fg-item-art {
+    width: 24px;
+    height: 24px;
+  }
+  .fg-recent-item:not(.is-featured) .fg-recent-remove {
+    top: 6px;
+    transform: none;
+  }
 }
 .fg-invite {
   display: flex;
@@ -1752,8 +2496,7 @@ button.fg-piece {
 }
 @media (max-width: 1079px) {
   .fg-columns,
-  .fg-forging,
-  .fg-forged-grid {
+  .fg-forging {
     grid-template-columns: 1fr;
   }
   .fg-furnace {

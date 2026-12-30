@@ -5,12 +5,12 @@ import type { StatBlock } from '@/engine/types.ts'
 import { Modal } from '@/ui'
 import { CombatViewTag } from '@/features/passives/CombatViewBar.tsx'
 import { statIconUrl, STAT_FIELDS, STAT_SHEET_GROUPS, type SheetKey } from '@/features/equipment/statDisplay.ts'
+import { statNumberFormat } from './numberFormat.ts'
 
 function StatsSheet({ stats }: { stats: StatBlock }) {
   const { t, i18n } = useTranslation()
   const [query, setQuery] = useState('')
-  // "es" alone drops the thousands separator on four-digit values.
-  const format = new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language)
+  const format = statNumberFormat(i18n.language)
   const needle = query.trim().toLocaleLowerCase()
   const label = (key: SheetKey) => (STAT_FIELDS[key] ? t(STAT_FIELDS[key].tKey) : t(`sheet_stat_${key}`))
   const groups = STAT_SHEET_GROUPS

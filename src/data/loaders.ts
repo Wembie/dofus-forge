@@ -2,14 +2,67 @@ const BASE = import.meta.env.BASE_URL  // '/dofus-forge/'
 
 const cache = new Map<string, unknown>()
 
+/** How long a download may go without receiving anything. One that stalls (a
+ * phone losing signal mid-way through 5 MB) must end as an error the page can
+ * retry; one that is only slow keeps going however long it takes. */
+export const DATA_TIMEOUT_MS = 30_000
+
+export async function fetchWithTimeout(url: string, ms = DATA_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController()
+  let timer = setTimeout(() => controller.abort(), ms)
+  try {
+    const res = await fetch(url, { signal: controller.signal })
+    const reader = res.body?.getReader()
+    const chunks: Uint8Array[] = []
+    let size = 0
+    while (reader) {
+      clearTimeout(timer)
+      timer = setTimeout(() => controller.abort(), ms)
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+      size += value.length
+    }
+    const body = new Uint8Array(size)
+    let at = 0
+    for (const chunk of chunks) { body.set(chunk, at); at += chunk.length }
+    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const dataKey = (path: string, bust?: string) => bust ? `${path}?v=${encodeURIComponent(bust)}` : path
+
+// Downloads started ahead of their parse (see prefetchLocalized), consumed once.
+const prefetched = new Map<string, Promise<Response>>()
+
 async function fetchJson<T>(path: string, bust?: string): Promise<T> {
-  const key = bust ? `${path}?v=${encodeURIComponent(bust)}` : path
+  const key = dataKey(path, bust)
   if (cache.has(key)) return cache.get(key) as T
-  const res = await fetch(`${BASE}${key}`)
+  const pending = prefetched.get(key)
+  prefetched.delete(key)
+  const res = await (pending ?? fetchWithTimeout(`${BASE}${key}`))
   if (!res.ok) throw new Error(`Failed to load ${path}: ${res.status}`)
   const data = await res.json() as T
   cache.set(key, data)
   return data
+}
+
+/** Drops parsed catalogs no longer in use: other languages than `keep` (English
+ * always stays, it is the engine's base) and older data versions. Each one is
+ * a few MB of heap on a phone. */
+export function pruneDataCache(keep: string, bust: string) {
+  const v = `?v=${encodeURIComponent(bust)}`
+  for (const key of [...cache.keys()]) {
+    const m = /^data\/([a-z]{2})\//.exec(key)
+    if (!key.includes('?v=')) continue
+    if (!key.endsWith(v) || (m && m[1] !== 'en' && m[1] !== keep)) cache.delete(key)
+  }
+  for (const key of [...prefetched.keys()]) {
+    const m = /^data\/([a-z]{2})\//.exec(key)
+    if (!key.endsWith(v) || (m && m[1] !== keep)) prefetched.delete(key)
+  }
 }
 
 export type IndexItem = {
@@ -114,6 +167,19 @@ export async function loadDracorunes(lang: string, bust: string): Promise<Map<nu
 
 export async function loadSets(lang: string, bust: string): Promise<AppSet[]> {
   return fetchJson<AppSet[]>(`data/${lang}/sets.json`, bust)
+}
+
+/** Starts downloading a language's catalog without parsing it: the network
+ * overlaps the English base, while the multi-MB JSON parses stay one at a
+ * time (loadIndex/loadEquipment/loadSets pick the buffered response up). */
+export function prefetchLocalized(lang: string, bust: string) {
+  for (const file of ['index', 'equipment', 'sets']) {
+    const key = dataKey(`data/${lang}/${file}.json`, bust)
+    if (cache.has(key) || prefetched.has(key)) continue
+    const pending = fetchWithTimeout(`${BASE}${key}`)
+    pending.catch(() => {})
+    prefetched.set(key, pending)
+  }
 }
 
 /** classSlug -> { lang -> official Ankama-localized class name }. Single

@@ -50,6 +50,17 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+describe('Explore community block on phones', () => {
+  it('is hidden by CSS on phones until hydration decides, then left to the page (no layout shift)', async () => {
+    const css = (await import('node:fs')).readFileSync('src/pages/explore.css', 'utf8')
+    expect(css).toMatch(/@media \(max-width: 999px\) \{\s*\.explore-community\[data-auto-collapse\] > \[id\] \{ display: none; \}/)
+    renderExplore('/explore')
+    const section = await screen.findByRole('region', { name: 'explore_community' })
+    expect(section.hasAttribute('data-auto-collapse')).toBe(false)
+    expect(within(section).getByRole('button', { expanded: false })).toBeTruthy()
+  })
+})
+
 describe('Explore keeps your place', () => {
   it('writes the loaded page to the URL on "Load more"', async () => {
     renderExplore('/explore?class=iop')

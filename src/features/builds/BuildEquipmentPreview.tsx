@@ -27,11 +27,28 @@ const RIGHT: SlotId[] = ['amulet', 'ring1', 'ring2', 'belt', 'boots']
 const DOFUS: SlotId[] = ['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6']
 const GEAR_SLOTS: SlotId[] = ['hat', 'cape', 'shield']
 
-export function BuildEquipmentPreview({ snapshot, equipment, classSlug, gender }: {
+/** Resolves once the page has loaded and the main thread is idle, so a
+ * preview that starts on screen does not compete with the page's own first
+ * paint for the character rig (~1.5 MB per class). */
+function afterLoadIdle(): Promise<void> {
+  return new Promise(resolve => {
+    const idle = () => {
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 2000 })
+      else setTimeout(resolve, 200)
+    }
+    if (document.readyState === 'complete') idle()
+    else window.addEventListener('load', idle, { once: true })
+  })
+}
+
+export function BuildEquipmentPreview({ snapshot, equipment, classSlug, gender, deferStill = false }: {
   snapshot: BuildSnapshot
   equipment: AppItem[] | null
   classSlug?: string
   gender?: 'male' | 'female'
+  /** Keep the class portrait until the page has loaded before drawing the
+   * dressed character (for a preview that sits above the fold). */
+  deferStill?: boolean
 }) {
   const { t } = useTranslation()
   const map = itemIndex(equipment)
@@ -49,13 +66,14 @@ export function BuildEquipmentPreview({ snapshot, equipment, classSlug, gender }
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting)) return
       observer.disconnect()
-      import('./characterStill.ts').then(m => m.characterStill(info.breed, sex, companion, gear))
+      ;(deferStill ? afterLoadIdle() : Promise.resolve())
+        .then(() => import('./characterStill.ts')).then(m => m.characterStill(info.breed, sex, companion, gear))
         .then(image => { if (live) setStill({ ...image, key }) })
         .catch(() => undefined)
     }, { rootMargin: '160px' })
     observer.observe(root.current)
     return () => { live = false; observer.disconnect() }
-  }, [info, sex, companion, key]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [info, sex, companion, key, deferStill]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const figure = still?.key === key ? still : null
   const tile = (slot: SlotId, extra = '') => {

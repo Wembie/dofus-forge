@@ -56,13 +56,30 @@ const CLIENT = 'dist/client'
 // panels the visitor turned off in Settings, and the header links the
 // Almanax; the Settings window itself moved off the page into a chunk loaded
 // on first open) at 218.3 kB actual — raised by 1 kB.
+//
+// All JS budgets lowered 2026-12-28 (0.4.69) after the startup trim: the
+// planner store and its stats engine, the consent window, tailwind-merge,
+// the browser language detector and (on /about) the build module left the
+// shared critical path. Measured 204.3 / 175.2 / 149.8 / 161.9 / 155.2 /
+// 168.8 kB, budgets set ~1.5 kB above so a regression shows up here.
+//
+// Raised 1 kB each the same day: chunks that cannot load no longer take the
+// page down (safeLazy + the ChunkError notice in the header, the time-gated
+// preload recovery, the stuck-page notice in the boot script), ~0.8 kB on
+// every page. Measured 205.2 / 176.0 / 150.6 / 162.7 / 156.0 / 169.6 kB.
+//
+// / raised 1 kB on 2026-12-29 (0.4.69 audit fixes): the stats panel values
+// that explain themselves open by keyboard and touch (shared breakdown hook),
+// lazy panels delay their loading line, the mobile heading drops duplicated
+// actions and the localized catalog is fetched alongside the base. Measured
+// 207.6 kB.
 const BUDGETS = {
-  '/':                 { js: 219, css: 16 },
-  '/explore':          { js: 190, css: 17 },
-  '/about':            { js: 180, css: 16 },
-  '/classes/iop':      { js: 187, css: 19 },
-  '/sets':             { js: 180, css: 16 },
-  '/sets/gobball-set': { js: 184, css: 16 },
+  '/':                 { js: 208, css: 16 },
+  '/explore':          { js: 176, css: 17 },
+  '/about':            { js: 148, css: 16 },
+  '/classes/iop':      { js: 160, css: 20 },
+  '/sets':             { js: 156, css: 16 },
+  '/sets/gobball-set': { js: 157, css: 16 },
 }
 
 const sizeCache = new Map()

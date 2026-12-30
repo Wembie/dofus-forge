@@ -7,7 +7,7 @@ import { langPathPrefix } from '@/i18n/langPath.ts'
 import { AuthModal } from './AuthModal.tsx'
 import type { AuthMode } from './useAuthFlow.ts'
 import { ResetPasswordModal } from './ResetPasswordModal.tsx'
-import { SIGN_IN_EVENT } from './requestSignIn.ts'
+import { SIGN_IN_EVENT, type SignInDetail, type SignInReason } from './requestSignIn.ts'
 import { effectiveAvatarUrl } from '@/features/profile/exclusiveAppearance.ts'
 import { cosmeticFrameOf } from '@/features/cosmetics/frames.ts'
 import { useCosmeticAssets } from '@/features/cosmetics/assets.ts'
@@ -26,6 +26,7 @@ export function AuthButton() {
 
   const [showAuth, setShowAuth] = useState(false)
   const [authMode, setAuthMode] = useState<AuthMode>('signin')
+  const [authReason, setAuthReason] = useState<SignInReason | undefined>()
   const [showMenu, setShowMenu] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -41,7 +42,9 @@ export function AuthButton() {
   // Actions that need an account (like, rate, comment) ask for it here.
   useEffect(() => {
     const open = (e: Event) => {
-      setAuthMode((e as CustomEvent<{ mode?: AuthMode }>).detail?.mode === 'signup' ? 'signup' : 'signin')
+      const detail = (e as CustomEvent<SignInDetail | null>).detail
+      setAuthMode(detail?.mode === 'signup' ? 'signup' : 'signin')
+      setAuthReason(detail?.reason === 'publish' || detail?.reason === 'save' ? detail.reason : undefined)
       setShowAuth(true)
     }
     window.addEventListener(SIGN_IN_EVENT, open)
@@ -53,11 +56,11 @@ export function AuthButton() {
   if (!session) {
     return (
       <>
-        <button type="button" className="site-signin" onClick={() => { setAuthMode('signin'); setShowAuth(true) }} title={t('auth_signin_title')}>
+        <button type="button" className="site-signin" onClick={() => { setAuthMode('signin'); setAuthReason(undefined); setShowAuth(true) }} title={t('auth_signin_title')}>
           <LogIn size={16} aria-hidden="true" />
           <span>{t('auth_signin_btn')}</span>
         </button>
-        <AuthModal key={authMode} open={showAuth} initialMode={authMode} onClose={() => setShowAuth(false)} />
+        <AuthModal key={authMode} open={showAuth} initialMode={authMode} reason={authReason} onClose={() => setShowAuth(false)} />
         <ResetPasswordModal />
       </>
     )

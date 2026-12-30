@@ -705,3 +705,8 @@
     font-size: 16px;
   }
 }
+
+@media (max-width: 999px) {
+  .explore-community[data-auto-collapse] > [id] { display: none; }
+  .explore-community[data-auto-collapse] .explore-community-toggle svg.is-open { transform: none; }
+}

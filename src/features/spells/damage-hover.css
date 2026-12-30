@@ -1,4 +1,25 @@
-/* How a damage value is built, step by step (hover on a damage figure). */
+/* How a damage value is built, step by step (hover, tap or Enter on a damage figure). */
+.dmg-trigger {
+  /* A slightly larger hit area for taps, without moving the text. */
+  margin: -2px -3px;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.dmg-trigger[aria-expanded='true'] {
+  text-decoration-color: currentColor;
+}
+.dmg-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .dmg-breakdown {
   position: fixed;
   z-index: 200;
@@ -10,6 +31,23 @@
   color: var(--text);
   font-size: 12px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Pinned by tap or keyboard: it can be scrolled when a short screen clips it. */
+.dmg-breakdown.is-pinned {
+  pointer-events: auto;
+}
+/* Phones in landscape: keep the card compact so it fits next to the value. */
+@media (max-height: 480px) {
+  .dmg-breakdown {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .dmg-breakdown-title { margin-bottom: 6px; }
+  .dmg-breakdown-rows { row-gap: 2px; }
+  .dmg-breakdown-note { margin-top: 6px; }
 }
 .dmg-breakdown-title {
   margin: 0 0 8px;

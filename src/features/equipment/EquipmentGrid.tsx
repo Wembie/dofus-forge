@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect, useSyncExternalStore, lazy, Suspense, type CSSProperties } from 'react'
+import { memo, useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect, useSyncExternalStore, lazy, Suspense, type CSSProperties } from 'react'
 import { ArrowLeftRight, Pin, X } from 'lucide-react'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { createPortal } from 'react-dom'
@@ -17,6 +17,7 @@ import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { FORGEABLE_SLOTS } from './transcendence.ts'
 import { slotTooltipShift } from './tooltipPlacement.ts'
+import { itemIndex } from '@/engine/itemIndex.ts'
 
 // Lazy: these only mount once the user opens them (catalog, runes, set
 // detail), so they don't need to be in the eager bundle — combined
@@ -54,6 +55,10 @@ function noRuneAction(id: SlotId, item: AppItem | null | undefined): boolean {
   return id === 'companion' && !legendaryEligible(item?.type)
 }
 
+const NO_ITEMS: AppItem[] = []
+
+type SlotSetProps = { setId: number; setName: string; setCount: number; setMax: number; nextBonus: string | undefined }
+
 const SLOT_MAP = Object.fromEntries(SLOT_CONFIGS.map(s => [s.id, s])) as Record<SlotId, SlotConfig>
 
 const DOFUS_ADVANCE: Partial<Record<SlotId, SlotId>> = {
@@ -75,16 +80,19 @@ function slotTKey(id: SlotId): string {
 }
 
 // ── Slot button ──────────────────────────────────────────────────────────────
+type SlotDragHandler = (e: React.DragEvent<HTMLDivElement>, id: SlotId) => void
+
+// Every callback takes the slot id and stays the same function across
+// renders, so memo() keeps an untouched slot from re-rendering on each edit.
 type SlotButtonProps = {
   slotId:       SlotId
   item:         AppItem | undefined
-  onOpen:       () => void
-  onUnequip:    () => void
+  onOpen:       (id: SlotId) => void
+  onUnequip:    (id: SlotId) => void
   /** Straight to the catalog (double click, C). */
-  onChangeItem?: () => void
+  onChangeItem?: (id: SlotId) => void
   /** Magesmithy (R); absent where runes don't apply. */
-  onRune?:      () => void
-  onViewSet?:   () => void
+  onRune?:      (id: SlotId) => void
   slotRunes?:   Record<string, number>
   small?:       boolean
   size?:        number   // explicit pixel override (bypasses small ? 62 : 80)
@@ -96,11 +104,20 @@ type SlotButtonProps = {
   nextBonus?:   string
   tooltipSide?: 'right' | 'left' | 'top'
   isDragOver?:  boolean
-  onDragStart?: React.DragEventHandler<HTMLDivElement>
-  onDragEnd?:   React.DragEventHandler<HTMLDivElement>
-  onDragOver?:  React.DragEventHandler<HTMLDivElement>
-  onDragLeave?: React.DragEventHandler<HTMLDivElement>
-  onDrop?:      React.DragEventHandler<HTMLDivElement>
+  /** A compatible drop target for the piece being dragged. */
+  dropTarget?:  boolean
+  onDragStart?: SlotDragHandler
+  onDragEnd?:   () => void
+  onDragOver?:  SlotDragHandler
+  onDragLeave?: (id: SlotId) => void
+  onDrop?:      SlotDragHandler
+}
+
+/** Item art that falls back to the slot's own icon when the image is missing or fails to load. */
+function SlotArt({ slotId, src, className, lazyLoad }: { slotId: SlotId; src: string | null | undefined; className?: string; lazyLoad?: boolean }) {
+  const [failed, setFailed] = useState<string | null>(null)
+  if (!src || failed === src) return <span className="slot-icon"><SlotIcon slot={slotId} /></span>
+  return <img src={src} alt="" className={className} loading={lazyLoad ? 'lazy' : undefined} onError={() => setFailed(src)} />
 }
 
 type SlotTransition = {
@@ -110,7 +127,7 @@ type SlotTransition = {
   sequence: number
 }
 
-function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slotRunes, small, size: sizeProp, wide, setName, setCount, setMax, nextBonus, tooltipSide = 'top', isDragOver, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop }: SlotButtonProps) {
+const SlotButton = memo(function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slotRunes, small, size: sizeProp, wide, setName, setCount, setMax, nextBonus, tooltipSide = 'top', isDragOver, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop }: SlotButtonProps) {
   const { t }         = useTranslation()
   const forjamagoName   = useBuildStore(s => s.forjamagoNames[slotId] ?? '')
   const weaponTransform = useBuildStore(s => s.weaponTransforms[slotId] ?? null)
@@ -173,10 +190,10 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   shortcut.current = e => {
     if (!item || e.ctrlKey || e.metaKey || e.altKey) return
     const key = e.key.toLowerCase()
-    if (key === 'c' && onChangeItem) onChangeItem()
-    else if (key === 'r' && onRune) onRune()
+    if (key === 'c' && onChangeItem) onChangeItem(slotId)
+    else if (key === 'r' && onRune) onRune(slotId)
     else if (key === 'p') useForgePicks.getState().toggleRequired(item.ankama_id)
-    else if (key === 'delete' || key === 'backspace') onUnequip()
+    else if (key === 'delete' || key === 'backspace') onUnequip(slotId)
     else return
     e.preventDefault()
   }
@@ -196,14 +213,14 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
   const clickTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(clickTimer.current), [])
   const click = () => {
-    if (!item || !onChangeItem) return onOpen()
+    if (!item || !onChangeItem) return onOpen(slotId)
     clearTimeout(clickTimer.current)
-    clickTimer.current = setTimeout(onOpen, 220)
+    clickTimer.current = setTimeout(() => onOpen(slotId), 220)
   }
   const doubleClick = () => {
     if (!item || !onChangeItem) return
     clearTimeout(clickTimer.current)
-    onChangeItem()
+    onChangeItem(slotId)
   }
   const leave = () => { clearTimeout(leaveRef.current); setHovered(false) }
   const px      = sizeProp ?? (small ? 62 : 80)
@@ -216,11 +233,11 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
       className="relative flex flex-col items-center gap-0.5"
       onMouseEnter={enter} onMouseLeave={leave}
       draggable={!!item && !!onDragStart}
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
+      onDragStart={item && onDragStart ? e => onDragStart(e, slotId) : undefined}
+      onDragEnd={item && onDragEnd ? onDragEnd : undefined}
+      onDragOver={dropTarget && onDragOver ? e => onDragOver(e, slotId) : undefined}
+      onDragLeave={dropTarget && onDragLeave ? () => onDragLeave(slotId) : undefined}
+      onDrop={dropTarget && onDrop ? e => onDrop(e, slotId) : undefined}
       style={{ cursor: item && onDragStart ? 'grab' : undefined }}
     >
       <button
@@ -241,15 +258,11 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
         <span className="slot-art" style={wide ? { width: px - 14, height: px - 14 } : undefined} aria-hidden="true">
           {transition.outgoing && (
             <span key={`out-${sequence}`} className="slot-art-layer is-leaving">
-              {transition.outgoing.image_url
-                ? <img src={transition.outgoing.image_url} alt="" className={wide ? undefined : 'p-1.5'} />
-                : <span className="slot-icon"><SlotIcon slot={slotId} /></span>}
+              <SlotArt slotId={slotId} src={transition.outgoing.image_url} className={wide ? undefined : 'p-1.5'} />
             </span>
           )}
           <span key={`in-${sequence}`} className="slot-art-layer is-current">
-            {item?.image_url
-              ? <img src={item.image_url} alt="" className={wide ? undefined : 'p-1.5'} loading="lazy" />
-              : <span className="slot-icon"><SlotIcon slot={slotId} /></span>}
+            <SlotArt slotId={slotId} src={item?.image_url} className={wide ? undefined : 'p-1.5'} lazyLoad />
           </span>
         </span>
         {wide && (
@@ -284,15 +297,16 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
             <Pin size={11} aria-hidden="true" />
           </button>}
           <button type="button" className="slot-action is-remove"
-            onClick={e => { e.stopPropagation(); onUnequip() }}
+            onClick={e => { e.stopPropagation(); onUnequip(slotId) }}
             aria-label={t('unequip', { name: item.name })} title={t('unequip', { name: item.name })}>
             <X size={12} aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {/* Tooltip — game-faithful style, side chosen per column, shifted to stay on screen */}
-      {item && (
+      {/* Tooltip — game-faithful style, side chosen per column, shifted to stay on screen.
+          Mounted only on hover: a full ItemCard per worn slot is costly to keep rendered. */}
+      {item && hovered && (
         <div
           ref={tipRef}
           data-testid="slot-tooltip"
@@ -301,8 +315,7 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
             width: 288,
             maxWidth: 'calc(100vw - 16px)',
             translate: `${tipShift.x}px ${tipShift.y}px`,
-            visibility: hovered ? 'visible' : 'hidden',
-            animation: hovered ? 'tooltip-in 140ms var(--ease-out) forwards' : 'none',
+            animation: 'tooltip-in 140ms var(--ease-out) forwards',
             ...(tooltipSide === 'right'
               ? { left: '100%', marginLeft: 8, top: 0 }
               : tooltipSide === 'left'
@@ -317,7 +330,7 @@ function SlotButton({ slotId, item, onOpen, onUnequip, onChangeItem, onRune, slo
       )}
     </div>
   )
-}
+})
 
 // ── Character center ─────────────────────────────────────────────────────────
 
@@ -388,10 +401,15 @@ function CharacterCenter({ compact }: { compact: boolean }) {
   )
 }
 
-export function EquipmentGrid() {
+/** `layout` pins the slot sizes for the copy a page renders inside a mobile- or
+ * desktop-only container. Prerendered HTML carries both copies before the
+ * width is known; without it both used the desktop sizes, so the mobile copy
+ * overflowed a phone screen by ~190 px until hydration. */
+export function EquipmentGrid({ layout }: { layout?: 'desktop' | 'mobile' } = {}) {
   const { t }       = useTranslation()
   const stageOn     = useCharacterStage().show
-  const isDesktop   = useIsDesktop()
+  const mediaDesktop = useIsDesktop()
+  const isDesktop   = layout ? layout === 'desktop' : mediaDesktop
   const equipped    = useBuildStore(s => s.equipped)
   const legendaryBonus = useBuildStore(s => s.legendaryBonus)
   const _sets       = useBuildStore(s => s._sets)
@@ -417,10 +435,7 @@ export function EquipmentGrid() {
   const [dragSlot, setDragSlot]         = useState<SlotId | null>(null)
   const [dragOverSlot, setDragOverSlot] = useState<SlotId | null>(null)
 
-  const equipMap = useMemo(
-    () => new Map((equipment ?? []).map(it => [it.ankama_id, it])),
-    [equipment],
-  )
+  const equipMap = itemIndex(equipment ?? NO_ITEMS)
 
   // Set count map: setId → number of pieces equipped
   const setCountMap = useMemo(() => {
@@ -443,23 +458,45 @@ export function EquipmentGrid() {
     return ankId != null ? equipMap.get(ankId) : undefined
   }, [equipped, equipMap])
 
-  function getSetProps(id: SlotId) {
-    const item = getItem(id)
-    if (!item?.set_id) return {}
-    const s = setDataMap.get(item.set_id)
-    if (!s) return {}
-    const count = setCountMap.get(s.ankama_id) ?? 0
-    const tiers = Object.keys(s.bonuses).map(Number).sort((a, b) => a - b)
-    const maxPieces = tiers.at(-1) ?? 0
-    const nextTier  = tiers.find(t => t > count)
-    const nextBonus = nextTier != null ? `${nextTier}pc` : undefined
-    return { setName: s.name, setCount: count, setMax: maxPieces, nextBonus, onViewSet: () => setOpenSetId(s.ankama_id) }
-  }
+  const setPropsMap = useMemo(() => {
+    const m = new Map<SlotId, SlotSetProps>()
+    for (const id of ALL_SLOTS) {
+      const ankId = equipped[id]
+      const item = ankId != null ? equipMap.get(ankId) : undefined
+      if (!item?.set_id) continue
+      const s = setDataMap.get(item.set_id)
+      if (!s) continue
+      const count = setCountMap.get(s.ankama_id) ?? 0
+      const tiers = Object.keys(s.bonuses).map(Number).sort((a, b) => a - b)
+      const nextTier = tiers.find(t => t > count)
+      m.set(id, { setId: s.ankama_id, setName: s.name, setCount: count, setMax: tiers.at(-1) ?? 0, nextBonus: nextTier != null ? `${nextTier}pc` : undefined })
+    }
+    return m
+  }, [equipped, equipMap, setDataMap, setCountMap])
 
   const openCatalog = useCallback((id: SlotId) => {
     setOpenSlot({ config: SLOT_MAP[id], id })
   }, [])
   openRef.current = id => (getItem(id) ? setSheetSlot(id) : openCatalog(id))
+
+  const dragSlotRef = useRef<SlotId | null>(null)
+  dragSlotRef.current = dragSlot
+  const slotHandlers = useMemo(() => ({
+    onOpen: (id: SlotId) => openRef.current(id),
+    onChangeItem: (id: SlotId) => openCatalog(id),
+    onRune: (id: SlotId) => setRuneSlot(id),
+    onUnequip: (id: SlotId) => { unequipItem(id); playUnequip() },
+    onDragStart: ((e, id) => { e.dataTransfer.effectAllowed = 'move'; setDragSlot(id) }) as SlotDragHandler,
+    onDragEnd: () => { setDragSlot(null); setDragOverSlot(null) },
+    onDragOver: ((e, id) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDragOverSlot(id) }) as SlotDragHandler,
+    onDragLeave: (id: SlotId) => setDragOverSlot(s => s === id ? null : s),
+    onDrop: ((e, id) => {
+      e.preventDefault()
+      const from = dragSlotRef.current
+      if (from) { swapSlots(from, id); playEquip() }
+      setDragSlot(null); setDragOverSlot(null)
+    }) as SlotDragHandler,
+  }), [openCatalog, unequipItem, swapSlots])
 
   if (loading) {
     return (
@@ -480,24 +517,29 @@ export function EquipmentGrid() {
 
   // Helper to render a SlotButton with shared handlers
   const makeSlot = (id: SlotId, extraProps: Partial<SlotButtonProps> = {}) => {
-    const hasItem = getItem(id) != null
+    const item = getItem(id)
     const isValidTarget = dragSlot !== null && dragSlot !== id && slotsCompatible(dragSlot, id)
+    const setProps = setPropsMap.get(id)
     return (
       <SlotButton
         key={id} slotId={id}
-        item={getItem(id)}
-        onOpen={() => (getItem(id) ? setSheetSlot(id) : openCatalog(id))}
-        onChangeItem={() => openCatalog(id)}
-        onRune={noRuneAction(id, getItem(id)) ? undefined : () => setRuneSlot(id)}
-        onUnequip={() => { unequipItem(id); playUnequip() }}
+        item={item}
+        onOpen={slotHandlers.onOpen}
+        onChangeItem={slotHandlers.onChangeItem}
+        onRune={noRuneAction(id, item) ? undefined : slotHandlers.onRune}
+        onUnequip={slotHandlers.onUnequip}
         slotRunes={runes[id]}
         isDragOver={dragOverSlot === id && isValidTarget}
-        onDragStart={hasItem ? (e) => { e.dataTransfer.effectAllowed = 'move'; setDragSlot(id) } : undefined}
-        onDragEnd={hasItem ? () => { setDragSlot(null); setDragOverSlot(null) } : undefined}
-        onDragOver={isValidTarget ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDragOverSlot(id) } : undefined}
-        onDragLeave={isValidTarget ? () => setDragOverSlot(s => s === id ? null : s) : undefined}
-        onDrop={isValidTarget ? (e) => { e.preventDefault(); if (dragSlot) { swapSlots(dragSlot, id); playEquip() } setDragSlot(null); setDragOverSlot(null) } : undefined}
-        {...getSetProps(id)}
+        dropTarget={isValidTarget}
+        onDragStart={slotHandlers.onDragStart}
+        onDragEnd={slotHandlers.onDragEnd}
+        onDragOver={slotHandlers.onDragOver}
+        onDragLeave={slotHandlers.onDragLeave}
+        onDrop={slotHandlers.onDrop}
+        setName={setProps?.setName}
+        setCount={setProps?.setCount}
+        setMax={setProps?.setMax}
+        nextBonus={setProps?.nextBonus}
         {...extraProps}
       />
     )
@@ -554,20 +596,20 @@ export function EquipmentGrid() {
 
       {sheetSlot && getItem(sheetSlot) && (() => {
         const id = sheetSlot
-        const set = getSetProps(id)
+        const set = setPropsMap.get(id)
         return (
           <ItemSheet
             slotId={id}
             slotLabel={t(slotTKey(id))}
             slotRunes={runes[id]}
             item={getItem(id)!}
-            set={set.setName ? { name: set.setName, count: set.setCount!, max: set.setMax! } : undefined}
+            set={set?.setName ? { name: set.setName, count: set.setCount, max: set.setMax } : undefined}
             onClose={() => setSheetSlot(null)}
             onChange={() => { setSheetSlot(null); openCatalog(id) }}
             onRunes={noRuneAction(id, getItem(id)) ? undefined : () => { setSheetSlot(null); setRuneSlot(id) }}
             isCompanion={id === 'companion' && legendaryEligible(getItem(id)?.type)}
             legendary={id === 'companion' ? legendaryAbility(t, legendaryBonus) : null}
-            onViewSet={set.onViewSet ? () => { setSheetSlot(null); set.onViewSet!() } : undefined}
+            onViewSet={set ? () => { setSheetSlot(null); setOpenSetId(set.setId) } : undefined}
             onUnequip={() => { setSheetSlot(null); unequipItem(id); playUnequip() }}
           />
         )
@@ -616,7 +658,7 @@ function BuilderPassivesPanel() {
   const legendary  = useBuildStore(s => s.legendaryBonus)
   const setLegendaryBonus = useBuildStore(s => s.setLegendaryBonus)
   const items = useMemo(() => {
-    const byId = new Map(equipment.map(it => [it.ankama_id, it]))
+    const byId = itemIndex(equipment)
     return ALL_SLOTS.flatMap(slot => {
       const item = equipped[slot] != null ? byId.get(equipped[slot]!) : undefined
       return item ? [item] : []

@@ -60,7 +60,7 @@ describe('optimizer worker', () => {
     await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledWith({ type: 'tempered', report: { generation: 0, evaluations: 0, bestScore: 0, results: [] } }))
   })
 
-  it('expands the Dracorune catalog once and the other Workers start from its JSON copy', async () => {
+  it('expands the Dracorune catalog once and the other Workers start from its copy, shared as a Blob', async () => {
     const CLOAK = { ankama_id: 50, name: 'Cloak', level: 200, type: 'Misc', slot: 'cape', set_id: null, image_url: null, effects: [{ stat: 'Earth Damage', min: 11, max: 15 }] } as AppItem
     const order = makeDefaultConfig()
     const config = toWireConfig({ ...order, stats: order.stats.map(r => r.stat === 'airDamage' ? { ...r, weight: 1 } : r) }, 1, 200, { required: [], banned: [] }, [], null)
@@ -68,7 +68,7 @@ describe('optimizer worker', () => {
     const expected = prepareDracoCatalog(config, [CLOAK], [], base, {})
     expect(expected.items.length).toBeGreaterThan(1)
 
-    type Sent = { type: string; variants?: unknown; catalog?: string; done?: number; total?: number }
+    type Sent = { type: string; variants?: unknown; catalog?: Blob; done?: number; total?: number }
     const run = async (data: unknown) => {
       vi.resetModules()
       ;(globalThis as Record<string, unknown>).__forgeGate = Promise.resolve()
@@ -91,6 +91,8 @@ describe('optimizer worker', () => {
     expect(first.sent[1].total).toBe(1)
     const prepared = first.sent.find(m => m.type === 'prepared')!
     expect(prepared.variants).toEqual(expected.variants)
+    // Passed by reference to the page and the other Workers, never copied as a string.
+    expect(prepared.catalog).toBeInstanceOf(Blob)
     // Same catalog in every Worker: migrants and the page's id map stay valid.
     const other = await run({ type: 'init', prepared: prepared.catalog, seed: 2 })
     expect(other.items).toEqual(expected.items)
@@ -115,6 +117,19 @@ describe('optimizer worker', () => {
     fake.onmessage!({ data: { type: 'init', prepared, seed: 1 } })
     await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledWith({ type: 'ready' }))
     expect((globalThis as Record<string, unknown>).__forgeCalls).toEqual([24 * 2 ** 20 + 2.2 * prepared.length, 'engine'])
+    delete (globalThis as Record<string, unknown>).__forgeCalls
+  })
+
+  it('sizes the memory from a Blob catalog the same as from its text', async () => {
+    const engine = ENGINE.replace('export class WasmForge {', 'export const reserve_memory = bytes => (globalThis.__forgeCalls ??= []).push(bytes);\nexport class WasmForge {')
+    ;(globalThis as Record<string, unknown>).__forgeGate = Promise.resolve()
+    const fake: FakeSelf = { postMessage: vi.fn(), location: { origin: `data:text/javascript,${encodeURIComponent(engine)}` }, onmessage: null }
+    vi.stubGlobal('self', fake)
+    await import('../optimizer.worker.ts')
+    const text = JSON.stringify({ config: {}, items: [{ ankama_id: 1 }], sets: [], base: {} })
+    fake.onmessage!({ data: { type: 'init', prepared: new Blob([text]), seed: 1 } })
+    await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledWith({ type: 'ready' }))
+    expect((globalThis as Record<string, unknown>).__forgeCalls).toEqual([24 * 2 ** 20 + 2.2 * text.length])
     delete (globalThis as Record<string, unknown>).__forgeCalls
   })
 })

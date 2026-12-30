@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ArrowUpRight, Search } from 'lucide-react'
@@ -14,36 +14,55 @@ type Props = {
   onClose: () => void
 }
 
+// Intrinsic size of the largest .account-avatar (70px): reserves the box before the image arrives.
 export function AccountAvatar({ username, url }: { username: string; url?: string | null }) {
   return (
     <span className="account-avatar" aria-hidden="true">
-      {isSafeImageUrl(url) ? <img src={url} alt="" /> : username.slice(0, 1).toUpperCase()}
+      {isSafeImageUrl(url) ? <img src={url} alt="" width={70} height={70} loading="lazy" decoding="async" /> : username.slice(0, 1).toUpperCase()}
     </span>
   )
 }
 
 /** The accounts behind a followers/following count, searchable; each opens its
- * profile. Opened from a public profile or the Account page; fetches only while open. */
+ * profile. Opened from a public profile or the Account page; fetches only while open,
+ * one page at a time. */
 export function FollowListModal({ userId, type, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const prefix = langPathPrefix(i18n.language)
   const [rows, setRows]       = useState<FollowProfile[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed]   = useState(false)
+  const [hasMore, setHasMore] = useState(false)
+  const [page, setPage]       = useState(0)
+  const [reloadKey, setReloadKey] = useState(0)
   const [query, setQuery]     = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const request = useRef(0)
+
+  useEffect(() => { setRows([]); setPage(0); setHasMore(false) }, [userId, type])
 
   useEffect(() => {
-    let cancelled = false
+    const id = ++request.current
     setLoading(true)
+    setFailed(false)
     const fetcher = type === 'followers' ? fetchFollowers : fetchFollowing
-    fetcher(userId).then(({ data }) => {
-      if (cancelled) return
-      setRows(data)
+    fetcher(userId, page).then(({ data, hasMore: more, error }) => {
+      if (id !== request.current) return
       setLoading(false)
+      if (error) { setFailed(true); return }
+      setRows(prev => (page === 0 ? data : [...prev, ...data.filter(p => !prev.some(r => r.id === p.id))]))
+      setHasMore(more)
     })
-    return () => { cancelled = true }
-  }, [userId, type])
+    return () => { request.current++ }
+  }, [userId, type, page, reloadKey])
 
-  const matches = rows.filter(p => normalizeSearch(`${p.username} ${p.display_name ?? ''}`).includes(normalizeSearch(query)))
+  const searchable = useMemo(() => rows.map(p => ({ p, text: normalizeSearch(`${p.username} ${p.display_name ?? ''}`) })), [rows])
+  const matches = useMemo(() => {
+    const needle = normalizeSearch(deferredQuery)
+    return needle ? searchable.filter(r => r.text.includes(needle)).map(r => r.p) : rows
+  }, [searchable, rows, deferredQuery])
+
+  const firstLoad = loading && rows.length === 0
 
   return (
     <Modal open onClose={onClose} title={t(type === 'followers' ? 'people_followers_title' : 'people_following_title')} size="md">
@@ -55,8 +74,13 @@ export function FollowListModal({ userId, type, onClose }: Props) {
             <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('account_search_people')} />
           </label>
         )}
-        {loading ? (
+        {firstLoad ? (
           <p role="status" className="account-list-state">{t('auth_loading')}</p>
+        ) : failed && rows.length === 0 ? (
+          <div className="account-list-state" role="alert">
+            <p>{t('people_load_error')}</p>
+            <button type="button" className="account-button" onClick={() => setReloadKey(k => k + 1)}>{t('explore_retry')}</button>
+          </div>
         ) : !matches.length ? (
           <p className="account-list-state">
             {t(query ? 'lib_no_matches' : type === 'followers' ? 'account_no_followers' : 'account_no_following')}
@@ -76,6 +100,17 @@ export function FollowListModal({ userId, type, onClose }: Props) {
               </li>
             ))}
           </ul>
+        )}
+        {rows.length > 0 && failed && (
+          <div className="account-list-state" role="alert">
+            <p>{t('people_load_error')}</p>
+            <button type="button" className="account-button" onClick={() => setReloadKey(k => k + 1)}>{t('explore_retry')}</button>
+          </div>
+        )}
+        {rows.length > 0 && hasMore && !failed && (
+          <button type="button" className="account-button" disabled={loading} onClick={() => setPage(p => p + 1)}>
+            {t(loading ? 'auth_loading' : 'explore_load_more')}
+          </button>
         )}
       </div>
     </Modal>

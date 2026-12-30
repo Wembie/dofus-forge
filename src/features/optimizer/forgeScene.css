@@ -2,10 +2,47 @@
    brazier and tempering. Imported by that component, so it loads only where
    the scene shows (the Forger and its guide), not with every page's index.css. */
 .forge-scene {
+  width: min(100%, 288px);
+  aspect-ratio: 288 / 140;
   --forge-cycle: 1350ms;
+  --quench-duration: 920ms;
+  --trough-water: color-mix(in srgb, var(--water) 36%, var(--stage));
   --forge-discovery: 0;
   --forge-spark-strength: calc(.35 + var(--forge-heat, 1) * .65);
   --forge-spark-travel: calc(.75 + var(--forge-heat, 1) * .25);
+}
+/* The bellows occupy the left 48px. The anvil and its item overlay share the
+   original 240 × 140 area and scale together on narrower phones. The whole
+   drawing sits 8% left so the anvil and hammer, its visual weight, read as
+   centered rather than the bellows-to-trough span. */
+.forge-scene > svg, .forge-loot {
+  position: absolute;
+  top: 0;
+  right: 8%;
+  width: 83.333333%;
+  height: 100%;
+}
+.forge-scene > svg { overflow: visible; }
+.forge-bellows-board { transform: rotate(38deg); }
+.forge-flame-draft { transform-origin: 35px 105px; }
+.forge-coal-glow { opacity: 0; }
+.forge-anvil-reflection { opacity: calc(.35 + .42 * var(--forge-heat)); }
+.is-tempering .forge-anvil-reflection { opacity: 0; }
+@keyframes forge-pump-board {
+  0%, 100% { transform: rotate(38deg); }
+  20% { transform: rotate(6deg); }
+}
+@keyframes forge-pump-leather {
+  0%, 100% { transform: none; }
+  20% { transform: scaleY(.17) skewX(18deg); }
+}
+@keyframes forge-air-draft {
+  0%, 100% { transform: none; }
+  23% { transform: skewX(-29deg) scale(1.18, 1.34); }
+}
+@keyframes forge-stoked-coals {
+  0%, 100% { opacity: 0; }
+  14% { opacity: 1; }
 }
 .forge-scene.is-discovery {
   --forge-discovery: 1;
@@ -98,22 +135,38 @@
   animation: forge-hot-air 2400ms linear infinite;
   animation-delay: var(--haze-delay);
 }
-@keyframes forge-metal-cool {
-  0% { fill: var(--fire); opacity: 1; }
-  100% { fill: var(--muted); opacity: .8; }
-}
-@keyframes forge-quench-steam {
-  0% { opacity: 0; transform: translate(0, 0) scale(.8); }
-  18% { opacity: .45; }
-  60% { opacity: .24; }
-  100% { opacity: 0; transform: translate(var(--steam-drift), -30px) scale(1.3); }
-}
+.forge-tongs,
+.forge-residual-heat,
+.forge-water-crest,
+.forge-drip,
+.forge-drip-ring,
+.forge-wet-edge,
+.forge-drop,
+.forge-ripple,
 .forge-steam {
   opacity: 0;
-  transform-box: view-box;
-  transform-origin: 0 0;
 }
-.forge-scene.is-tempering .forge-hammer,
+.forge-transfer {
+  transform-box: view-box;
+  transform-origin: 135px 74px;
+}
+.forge-steam {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.forge-ripple {
+  transform-origin: 192px 111px;
+}
+.forge-water-crest { transform-origin: 187px 111px; }
+.forge-drip-ring { transform-origin: 186.4px 111px; }
+.forge-tong-jaw { transform-origin: 143px 74px; }
+.forge-wet-edge { transform-box: fill-box; transform-origin: right center; }
+.is-tempering .forge-hammer-lift {
+  opacity: 0;
+}
+.is-tempering .forge-hammer {
+  animation-play-state: paused;
+}
 .forge-scene.is-tempering .forge-spark,
 .forge-scene.is-tempering .forge-piece-flash,
 .forge-scene.is-tempering .forge-contact-edge,
@@ -121,14 +174,188 @@
 .forge-scene.is-tempering .forge-heat-haze {
   animation: none;
 }
-.forge-scene.is-tempering .forge-piece {
-  fill: var(--muted);
-  opacity: .8;
-  animation: forge-metal-cool 900ms ease-out;
+.is-tempering .forge-transfer {
+  transform: translate(78px, 14px) rotate(-12deg);
 }
-.forge-scene.is-tempering .forge-steam {
-  animation: forge-quench-steam 850ms ease-out;
-  animation-delay: var(--steam-delay);
+.is-tempering .forge-tongs {
+  opacity: 1;
+}
+.is-tempering .forge-wet-edge {
+  opacity: .55;
+}
+.is-tempering .forge-piece {
+  fill: var(--muted);
+  opacity: 1;
+}
+/* The tip meets the water halfway through the carry. The lip hides the
+   submerged end until the tongs lift the cooled billet back into view. */
+@keyframes forge-transfer {
+  0%, 12% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .75, .55); }
+  26% { transform: translate(18px, -17px) rotate(4deg); animation-timing-function: cubic-bezier(.25, .17, .6, .94); }
+  39% { transform: translate(65px, -14px) rotate(-20deg); animation-timing-function: ease-in; }
+  50% { transform: translate(78px, 20px) rotate(-27deg); animation-timing-function: ease-out; }
+  59%, 64% { transform: translate(78px, 33px) rotate(-25deg); }
+  82% { transform: translate(78px, 11px) rotate(-14deg); }
+  88%, 100% { transform: translate(78px, 14px) rotate(-12deg); }
+}
+@keyframes forge-tongs-grip {
+  from { opacity: 0; transform: translate(10px, -3px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes forge-jaw-close {
+  0%, 35% { transform: rotate(24deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes forge-hammer-lift {
+  from { opacity: 1; transform: translate(0, -2.5px); }
+  to { opacity: 0; transform: translate(-3px, -12px); }
+}
+/* The clipped band recedes from the submerged tip toward the jaws. */
+@keyframes forge-heat-retreat {
+  0%, 49% { opacity: 1; transform: translateX(0); }
+  64%, 100% { opacity: 1; transform: translateX(43px); }
+}
+@keyframes forge-water-crest {
+  0%, 50% { opacity: 0; transform: scale(.25, .08); }
+  57% { opacity: .86; transform: scale(.92, 1); }
+  68%, 100% { opacity: 0; transform: scale(1.18, .08); }
+}
+@keyframes forge-quench-ripple {
+  0%, 50% { opacity: 0; transform: scale(.1); }
+  54% { opacity: .9; }
+  87%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes forge-wet-edge {
+  0%, 68% { opacity: 0; transform: scaleX(.12); }
+  84% { opacity: .95; transform: scaleX(1); }
+  100% { opacity: .55; transform: scaleX(1); }
+}
+/* The billet holds still from 88% so the bead can detach and fall vertically. */
+@keyframes forge-drip {
+  0%, 77% { opacity: 0; transform: scale(.35, .1); }
+  86%, 88% { opacity: .96; transform: scale(.95, .9); animation-timing-function: ease-in; }
+  95.5% { opacity: .96; transform: translateY(9px) scale(.82, 1.13); }
+  96%, 100% { opacity: 0; transform: translateY(10px); }
+}
+@keyframes forge-drip-ring {
+  from { opacity: .85; transform: scale(.15, .35); }
+  to { opacity: 0; transform: scale(1); }
+}
+@keyframes forge-quench-drop {
+  0%, 50% { opacity: 0; transform: translate(0, 0); }
+  51% { opacity: .95; animation-timing-function: ease-out; }
+  61% { opacity: .95; transform: translate(calc(var(--dx) * .55), var(--rise)); animation-timing-function: ease-in; }
+  75%, 100% { opacity: 0; transform: translate(var(--dx), 0); }
+}
+@keyframes forge-quench-steam {
+  0%, 50% { opacity: 0; transform: scale(.55, .12); }
+  62% { opacity: .65; transform: translateY(-2px) scale(.94, .76); }
+  76% { opacity: .35; }
+  100% { opacity: 0; transform: translate(var(--steam-drift), -21px) scale(1.2, 1.08); }
+}
+/* The build's pieces leave the trough once the billet is out of the water, and
+   stay on show above the anvil until the results open. The last of 16 lands at
+   about 1.4 s, within the shortest temper (1.5 s). */
+.forge-loot {
+  container-type: inline-size;
+  pointer-events: none;
+}
+.forge-loot-piece {
+  position: absolute;
+  width: 10cqw;
+  height: 10cqw;
+  margin: -5cqw 0 0 -5cqw;
+}
+.forge-loot-piece::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--fire), transparent 68%);
+  opacity: 0;
+}
+.forge-loot-piece::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background:
+    radial-gradient(circle at 50% 4%, var(--gold-bright) 1.3px, transparent 1.8px),
+    radial-gradient(circle at 92% 28%, var(--gold-bright) 1px, transparent 1.5px),
+    radial-gradient(circle at 84% 80%, var(--fire) 1.2px, transparent 1.7px),
+    radial-gradient(circle at 14% 78%, var(--gold-bright) 1px, transparent 1.5px),
+    radial-gradient(circle at 7% 26%, var(--fire) 1.3px, transparent 1.8px);
+  opacity: 0;
+}
+.forge-loot-piece img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Sideways on the piece and up on its image, so the path is an arc. */
+@keyframes forge-loot-across {
+  from { transform: translateX(var(--from-x)); }
+}
+@keyframes forge-loot-rise {
+  0% { opacity: 0; transform: translateY(var(--from-y)) scale(.3) rotate(-35deg); animation-timing-function: cubic-bezier(.15, .7, .35, 1); }
+  18% { opacity: 1; }
+  68% { opacity: 1; transform: translateY(-8px) scale(1.14) rotate(5deg); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes forge-loot-glow {
+  0%, 45% { opacity: 0; }
+  70% { opacity: .6; }
+  100% { opacity: 0; }
+}
+/* The wait for the results: one piece after another hops, shines and throws
+   sparks, and the trough keeps steaming. */
+@keyframes forge-loot-polish {
+  0%, 30%, 100% { transform: none; }
+  11% { transform: translateY(-7px) scale(1.24) rotate(-7deg); }
+  21% { transform: translateY(1px) scale(.96); }
+}
+@keyframes forge-loot-shine {
+  0%, 38%, 100% { opacity: 0; }
+  11% { opacity: .85; }
+}
+@keyframes forge-loot-sparks {
+  0%, 6% { opacity: 0; transform: translateY(-5px) scale(.25); }
+  11% { opacity: 1; }
+  34%, 100% { opacity: 0; transform: translateY(-5px) scale(1.25) rotate(30deg); }
+}
+@keyframes forge-trough-steam {
+  0%, 100% { opacity: 0; transform: scale(.6, .3); }
+  30% { opacity: .4; }
+  90% { opacity: 0; transform: translate(var(--steam-drift), -16px) scale(1.1, 1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-stoking .forge-bellows-board { animation: forge-pump-board 840ms ease-in-out; }
+  .is-stoking .forge-bellows-leather { animation: forge-pump-leather 840ms ease-in-out; }
+  .is-stoking .forge-flame-draft { animation: forge-air-draft 720ms ease-out; }
+  .is-stoking .forge-coal-glow { animation: forge-stoked-coals 1650ms ease-out; }
+  .is-tempering .forge-anvil-reflection { transition: opacity 160ms ease-out 110ms; }
+  .forge-loot-piece {
+    --rise-at: calc(680ms + var(--loot-order) * 20ms);
+    --polish: var(--polish-cycle) ease-in-out calc(1180ms + var(--loot-order) * var(--polish-step)) infinite;
+    animation: forge-loot-across 420ms cubic-bezier(.3, .3, .5, 1) var(--rise-at) backwards;
+  }
+  .forge-loot-piece::before { animation: forge-loot-glow 620ms var(--rise-at) backwards, forge-loot-shine var(--polish); }
+  .forge-loot-piece::after { animation: forge-loot-sparks var(--polish); }
+  .forge-loot-piece img { animation: forge-loot-rise 420ms linear var(--rise-at) backwards, forge-loot-polish var(--polish); }
+  .is-tempering .forge-hammer-lift { animation: forge-hammer-lift 130ms ease-out; }
+  .is-tempering .forge-tongs { animation: forge-tongs-grip 115ms ease-out; }
+  .is-tempering .forge-tong-jaw { animation: forge-jaw-close 115ms ease-in-out; }
+  .is-tempering .forge-transfer { animation: forge-transfer var(--quench-duration) ease-in-out; }
+  .is-tempering .forge-residual-heat { animation: forge-heat-retreat var(--quench-duration) linear; }
+  .is-tempering .forge-water-crest { animation: forge-water-crest var(--quench-duration) ease-out; }
+  .is-tempering .forge-drip { animation: forge-drip var(--quench-duration) ease-in-out; }
+  .is-tempering .forge-drip-ring { animation: forge-drip-ring 115ms ease-out calc(var(--quench-duration) * .955); }
+  .is-tempering .forge-wet-edge { animation: forge-wet-edge var(--quench-duration) ease-out; }
+  .is-tempering .forge-ripple { animation: forge-quench-ripple var(--quench-duration) ease-out; }
+  .is-tempering .forge-drop { animation: forge-quench-drop var(--quench-duration) linear; }
+  .is-tempering .forge-steam { animation: forge-quench-steam var(--quench-duration) ease-out var(--steam-lag, 0ms); }
+  .has-pieces .forge-steam { animation: forge-quench-steam var(--quench-duration) ease-out var(--steam-lag, 0ms), forge-trough-steam 1900ms ease-out calc(1100ms + var(--steam-lag, 0ms) * 9) infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   .forge-scene .forge-hammer,
@@ -137,9 +364,7 @@
   .forge-scene .forge-contact-edge,
   .forge-scene .forge-ambient-ember,
   .forge-scene .forge-flame,
-  .forge-scene .forge-heat-haze,
-  .forge-scene.is-tempering .forge-steam,
-  .forge-scene.is-tempering .forge-piece {
+  .forge-scene .forge-heat-haze {
     animation: none;
   }
 }

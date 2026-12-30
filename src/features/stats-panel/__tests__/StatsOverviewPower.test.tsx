@@ -30,6 +30,17 @@ describe('StatsOverview characteristics', () => {
     expect(screen.getAllByText(/stats_power_own/).length).toBeGreaterThan(0)
   })
 
+  it('opens the power split from the keyboard and closes it with Esc', () => {
+    render(<StatsPanel />)
+    const trigger = screen.getByRole('button', { name: /160/ })
+    trigger.focus()
+    fireEvent.click(trigger)
+    expect(screen.getByRole('tooltip').textContent).toContain('stats_power_own')
+    fireEvent.keyDown(trigger, { key: 'Escape' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
   it('counts unspent points and opens the window from a characteristic', () => {
     render(<StatsPanel />)
     expect(screen.getByText(/stats_points_left/)).toBeTruthy()

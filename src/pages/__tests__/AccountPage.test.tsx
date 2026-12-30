@@ -69,13 +69,13 @@ describe('AccountPage', () => {
     page()
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_change' }))
     searchBanners(location)
-    const inspect = screen.getAllByRole('button', { name: 'account_banner_view' }).find(button => button.querySelector('img')?.getAttribute('src') === `/banners/locations/v1/${location}.webp`)!
+    const inspect = screen.getAllByRole('button', { name: 'account_banner_view' }).find(button => button.querySelector('img')?.getAttribute('src') === `/banners/locations/v1/thumbs/${location}.webp`)!
     inspect.focus()
     fireEvent.click(inspect)
     expect(screen.getByRole('img', { name: `profile_banner_location_${location}` }).getAttribute('src')).toBe(`/banners/locations/v1/${location}.webp`)
     expect((screen.getByRole('button', { name: /account_save/ }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_back' }))
-    const returned = () => screen.getAllByRole('button', { name: 'account_banner_view' }).find(button => button.querySelector('img')?.getAttribute('src') === `/banners/locations/v1/${location}.webp`)!
+    const returned = () => screen.getAllByRole('button', { name: 'account_banner_view' }).find(button => button.querySelector('img')?.getAttribute('src') === `/banners/locations/v1/thumbs/${location}.webp`)!
     await waitFor(() => expect(document.activeElement).toBe(returned()), SLOW)
     fireEvent.click(returned())
     fireEvent.click(screen.getByRole('button', { name: 'account_banner_use' }))

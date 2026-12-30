@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, memo, Suspense, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { AlertCircle, ArrowUpRight, Bookmark, Check, Copy, CopyPlus, Eye, FolderOpen, Globe, Heart, Link2, Lock, MessageSquare, MoreHorizontal, Pencil, PenLine, Star, Trash2 } from 'lucide-react'
@@ -56,6 +56,15 @@ const VITALS = [
   ['range', 'badge_range', 'range'], ['critChance', 'stat_crit_chance', 'crit'], ['summons', 'stat_summons', 'summons'],
 ] as const
 
+// One formatter per locale for every card, instead of a new Intl.NumberFormat per card render.
+const numberFormats = new Map<string, Intl.NumberFormat>()
+function numberFormat(language: string) {
+  const locale = language === 'es' ? 'es-CO' : language
+  let nf = numberFormats.get(locale)
+  if (!nf) { nf = new Intl.NumberFormat(locale); numberFormats.set(locale, nf) }
+  return nf
+}
+
 export function Visibility({ value, collection = false }: { value: BuildVisibility; collection?: boolean }) {
   const { t } = useTranslation()
   const Icon = ICONS[value]
@@ -111,14 +120,14 @@ function CardMenu({ name, children }: { name: string; children: (close: () => vo
 /** A build in your library: what it is, the workshop in miniature, its main stats and
  * activity, and what you can do with it (open in the workshop, collections, link,
  * visibility, delete when it is yours, unbookmark when it is a bookmark). */
-export function LibraryCard({ build: given, owner, onChanged, onDeleted, onDuplicated, onUnbookmark, privacyNote }: {
+function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicated, onUnbookmark, privacyNote }: {
   build: LibraryItem
   owner: boolean
   onChanged?: (next: LibraryItem) => void
   onDeleted?: (id: string) => void
   /** A copy of your own build was saved (it uses a build slot). */
   onDuplicated?: (copy: LibraryItem) => void
-  onUnbookmark?: () => void
+  onUnbookmark?: (id: string) => void
   privacyNote?: boolean
 }) {
   const { t, i18n } = useTranslation()
@@ -127,12 +136,13 @@ export function LibraryCard({ build: given, owner, onChanged, onDeleted, onDupli
   const [renamed, setRenamed] = useState<string | null>(null)
   const build = renamed == null ? given : { ...given, name: renamed }
   const session = useAuthStore(s => s.session)
-  const equipment = useDataStore(s => s.equipment)
-  const sets = useDataStore(s => s.sets)
+  // Deferred like BuildCard: a page of cards works out its stats in a render React can split.
+  const equipment = useDeferredValue(useDataStore(s => s.equipment))
+  const sets = useDeferredValue(useDataStore(s => s.sets))
   const classLabel = useClassName(build.class_slug)
   const prefix = langPathPrefix(i18n.language)
   const stats = useMemo(() => snapshotStats(build.snapshot, equipment, sets), [build.snapshot, equipment, sets])
-  const nf = new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language)
+  const nf = numberFormat(i18n.language)
   const [dialog, setDialog] = useState<'visibility' | 'delete' | 'collections' | 'rename' | 'duplicate' | null>(null)
   const [copy, setCopy] = useState('')
   const detail = `/${prefix}build/${build.id}`
@@ -171,7 +181,7 @@ export function LibraryCard({ build: given, owner, onChanged, onDeleted, onDupli
         <ul className="library-vitals" aria-label={t('lib_vitals')}>
           {VITALS.map(([key, label, icon]) => (
             <li key={key}>
-              <img src={statIconUrl(icon)} alt="" />
+              <img src={statIconUrl(icon)} alt="" width={14} height={14} loading="lazy" decoding="async" />
               <b>{nf.format(stats[key])}</b>
               <span>{t(label)}</span>
             </li>
@@ -232,7 +242,7 @@ export function LibraryCard({ build: given, owner, onChanged, onDeleted, onDupli
                 </>
               )}
               {onUnbookmark && (
-                <button type="button" onClick={() => { close(); onUnbookmark() }}>
+                <button type="button" onClick={() => { close(); onUnbookmark(build.id) }}>
                   <Bookmark size={15} aria-hidden="true" />{t('lib_unbookmark')}
                 </button>
               )}
@@ -257,6 +267,10 @@ export function LibraryCard({ build: given, owner, onChanged, onDeleted, onDupli
     </article>
   )
 }
+
+/** Memoized: typing in the library search re-renders the page, not every card
+ * (the pages pass stable callbacks). */
+export const LibraryCard = memo(LibraryCardView)
 
 function Subject({ icon, kicker, name }: { icon: ReactNode; kicker: string; name: string }) {
   return (

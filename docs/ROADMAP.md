@@ -7,6 +7,15 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Fuelle y reflejo del yunque** (0.4.69, 2026-12-29). Al avivar el fuego, el fuelle se comprime, la llama se inclina hacia el yunque y se iluminan las brasas. El reflejo cobrizo se apaga al levantar la pieza para templarla. Con movimiento reducido, el cambio es inmediato.
+
+- [x] **Arranque más liviano en todas las páginas** (0.4.69, 2026-12-28). La ventana de consentimiento carga solo para cuentas con algo pendiente, el dataStore ya no importa el buildStore, los slugs de sets salen del módulo de stats y el header/footer no pasan por el barrel `@/ui`. JS de arranque: / 218,0 → 213,3 kB, /about 176,1 → 166,7, /classes/iop 185,0 → 170,9, /sets 178,6 → 164,2.
+- [x] **Forjadora: fijar/vetar sin congelar en móvil** (0.4.69, 2026-12-28). El catálogo Dracoruna preparado (~20 MB) viaja como Blob y no como string copiado por Worker: relight 519 ms → ~8 ms en el hilo principal (móvil, CPU 4x). El personaje animado detrás de un modal deja de dibujarse.
+- [x] **Planificador móvil sin desborde antes de hidratar** (0.4.69, 2026-12-28). La copia móvil del EquipmentGrid fija su layout y no usa el snapshot de escritorio del servidor.
+- [x] **Portugués: "build" en vez de "conjunto"** (0.4.69, 2026-12-28). 48 textos pt donde el inglés dice build.
+- [x] **Temple de la Forjadora en agua** (0.4.69, 2026-12-28). Las tenazas se cierran sobre la pieza y la sumergen. El agua se levanta al contacto y el rojo desaparece desde la punta hacia el agarre mientras sube el vapor. Al sacar el acero, una gota cae desde su extremo y deja una segunda onda. Con movimiento reducido se ve directamente la pieza templada.
+- [x] **Las piezas salen del temple** (0.4.69, 2026-12-28). Al enfriarse el acero, las imágenes de los objetos de la build saltan del agua, se exponen sobre el yunque (un pulido las recorre mientras termina el temple) y, al abrir los resultados, caen en su lugar en la mejor build. No retrasa los resultados.
+
 - [x] **Revisión solicitada de tres gestos del rostro 14** (0.4.63, 2026-12-22) — el usuario rechazó el brazo de Ocra y las manos de Anutrof/Uginak anteriores. Nuevas propuestas: Ocra señala hacia delante, Anutrof apoya la mano y Uginak usa una palma relajada. Hipermaga aprobada intacta. Se conservan todos los intentos y prompts; 549 retratos y 88 banners intactos. [Comparativa](brand/profile-avatars/look-14-natural-retry-preview.webp).
 
 - [x] **Primera revisión de cuatro retratos del rostro 14** (0.4.63, 2026-12-22) — brazo derecho de Ocra hombre, pulgar de Anutrof mujer y cuarto dedo largo de Hipermaga y Uginak mujer. Inspección individual nativa, detalle ampliado y círculos de 150/48 px; originales, prompts y primer retoque fallido de Uginak archivados. Hipermaga aprobada; los otros tres resultados fueron rechazados por el usuario y se revisan en la entrada anterior. Se conservan las rutas, 552 retratos y 88 banners. [Comparativa y observaciones](brand/profile-avatars/README.md).
@@ -513,7 +522,7 @@ Las etapas ordenan el trabajo; no son plazos prometidos para llegar al puesto 1.
   - [ ] Hacerlo automático. Ya existe parte: `fetch-passives` trae cada hora los efectos de los hechizos del juego y `fallback()` crea un control por efecto cuando no hay layout. Faltan tres cosas para que un objeto nuevo no pida código: (1) inferir el tipo de control desde los datos del hechizo (acumulaciones con `maxStack`, condición de vida, turnos pares/impares, una vez por combate) y dejar el layout manual solo como corrección; (2) que la prueba que exige layout a mano (`src/engine/__tests__/passives.test.ts`, `LAID_OUT_ITEMS`) acepte el control automático y solo falle si el automático no puede leer el efecto; (3) tratar efectos de ficha nuevos (como el 540) con una tabla de datos que se pueda ampliar sin tocar el motor, y que `update-data.yml` abra un aviso con los efectos que siguen sin mapear en vez de solo listarlos.
   - [ ] Pruebas: el Dofus de la Fuente en ficha, simulador y Forjadora; un objeto de prueba con pasiva nueva que entre sin layout manual; golden y banco de la Forjadora sin empeorar ningún escenario.
 
-- [ ] **Trofeos con condición «Bonus de set < 2»: confirmar qué cuenta el juego** — hallazgo de la revisión de la Forjadora (2026-12-12). 73 trofeos llevan esa condición. El motor la compara con el máximo de piezas de un mismo set (`CondKind::SetPieces => max_pieces` en `rust-optimizer/src/forge.rs`), pero el texto francés («Bonus de panoplies < 2») sugiere que cuenta los bonus de set activos. Falta la prueba en el juego del usuario: equipar un trofeo con esa condición junto a 3 piezas de un mismo set y anotar si el trofeo sigue activo. Según el resultado, corregir la condición en el motor Rust y en el planificador, con tests y una regresión del banco.
+- [ ] **Trofeos con condición «Bonus de set < 2»: confirmar qué cuenta el juego** — (M198, 2026-12-29: según los datos de Dofus 3 y la guía del parche 3.7 cuenta sets activos; `forge-next` ya lo hace así, falta traerlo.) hallazgo de la revisión de la Forjadora (2026-12-12). 73 trofeos llevan esa condición. El motor la compara con el máximo de piezas de un mismo set (`CondKind::SetPieces => max_pieces` en `rust-optimizer/src/forge.rs`), pero el texto francés («Bonus de panoplies < 2») sugiere que cuenta los bonus de set activos. Falta la prueba en el juego del usuario: equipar un trofeo con esa condición junto a 3 piezas de un mismo set y anotar si el trofeo sigue activo. Según el resultado, corregir la condición en el motor Rust y en el planificador, con tests y una regresión del banco.
 - [ ] **Avisos moderados de dependencias** — `pnpm audit` (2026-12-12) tras la 0.4.49, que dejó 0 altos o críticos: `satori` < 0.33.5 (escape impropio en el SVG generado; lo usan las tarjetas para compartir del Worker, que solo dibujan textos propios o de perfiles públicos), `i18next` < 26.3.4 (`deepExtend` recorre built-ins heredados) y `minimatch` 7–11 (dos avisos de denegación de servicio y de `escape()`, solo en herramientas de build). Actualizar en un cambio aparte: satori con verificación visual de las tarjetas de build, set, clase y perfil; i18next con la suite completa de idiomas.
 - [ ] **Banco completo de la Forjadora tras la 0.4.49** — la mejora de exos se validó con el banco rápido (15 iguales, 0 peores), el golden (232 mejores, 0 peores) y un A/B de los 78 escenarios a 150 generaciones (0 peores). Correr `pnpm bench:forge:full` (3 semillas, 300 generaciones, unas 5 h) en una máquina libre y actualizar `bench/forge/baselines/full.json`.
 - [ ] **M174 — Forjadora: valorar el daño real de los hechizos** — pedido del usuario (2026-11-21): hoy la Forjadora solo puntúa las estadísticas del pedido (cada una con su ley), así que una línea que no está en el pedido vale 0. Ejemplo: en un pedido de agilidad sin % daño nunca pone runas ni exos pro de % daño de hechizos, distancia o cuerpo a cuerpo. Objetivo nuevo "daño de hechizos": el jugador elige uno o varios hechizos de su clase (y opcionalmente un objetivo con resistencias), y la forja maximiza su daño medio con el mismo cálculo que el planner (`spellCalc.ts` / `spellDamage.ts`: características + potencia, daño fijo por elemento, % daño hechizos/distancia/cuerpo a cuerpo/arma, crítico y daño crítico), mezclado con los mínimos de siempre. Pasos: (1) portar a Rust la fórmula de daño que hace falta (o un modelo lineal por hechizo calculado en TS y enviado al motor), con tests que crucen Rust y TS sobre los mismos builds; (2) objetivo "daño" en la orden con su ley; (3) que las runas de transcendencia y los exos pro lo valoren (hoy los % daño solo cuentan si están como objetivo); (4) medir con el banco que los builds de daño mejoran sin romper los mínimos.
@@ -729,7 +738,7 @@ Pedido del usuario (2026-12-27), después de 0.4.66: qué sigue para atraer juga
 - [ ] **Portugués: «conjunto» por build** — 42 textos de pt llaman «conjunto» a la build (choca con los sets); unificar en «build».
 - [ ] **Home en celular arranca con el layout de escritorio** — a 390 px desborda 187 px entre ~1,4 s y 5,7 s hasta hidratar (tamaños elegidos en JS); pasar a media queries. Y la fila de Dofus a 320 px sobra 3 px (`.workshop-dofus-row`, `design-v04.css:212`).
 - [ ] **Forjadora: fijar/vetar tarda 1,2–1,5 s en celular** — `lightForge` hace ~830 ms síncronos antes del primer pintado; mostrar el estado primero y relanzar en el siguiente frame, cachear el pool preparado. El escenario 3D sigue dibujando detrás del diálogo (~10 % del hilo): pausarlo.
-- [ ] **Migraciones de 0.4.68 en la BD alojada** — aplicar 20261228010000 (build fijada), 20261228020000 (gente que sigo) y 20261228030000 (links cortos) antes del release; pgTAP local 27 archivos, 640 tests PASS.
+- [ ] **Migraciones de 0.4.68 en la BD alojada** — aplicar 20261228010000 (build fijada), 20261228020000 (gente que sigo) 20261228030000 (links cortos) y 20261228040000 (retención de forge_run_days) antes del release; pgTAP local 27 archivos, 640 tests PASS.
 - [ ] **Aviso al salir hacia links externos** (pedido del usuario 2026-12-27) — solo para links que salen de dofusforge.com (los links propios como `/b/<código>` y `/u/<nombre>/stuff` nunca salen del sitio y no lo necesitan). Hoy los textos de jugadores (comentarios, bio, builds) son texto plano y no generan links; aplica cuando existan links externos clicables, p. ej. redes de streamers en el perfil: lista de dominios permitidos al guardar (twitch.tv, youtube.com, kick.com, x.com, discord.gg), pantalla «Vas a salir de Dofus Forge hacia <dominio>» con Continuar / Volver (sin espera forzada), `rel="nofollow noopener noreferrer"`, reportable y moderable. Puede ir junto con un extra exclusivo para el rango YT.
 
 #### 8. Ideas nuevas (2026-12-27, segunda ronda)
@@ -762,6 +771,24 @@ Ideas propuestas después de 0.4.67 que no estaban en el roadmap. Top 4 por impa
 - [x] **Analítica de builds para admins** — en el panel de admin: total de builds y por visibilidad (públicas, no listadas, privadas), creadores, builds nuevas en 7 y 30 días, por clase, por día y una tabla de creadores con sus conteos y búsqueda. Solo métricas: nunca se muestra el nombre, contenido ni link de una build privada o no listada de otro jugador. Hecho (0.4.67): `admin_build_stats`, `BuildStats.tsx`.
 
 - [ ] **Analítica de visitas sin costo ni cookies** — por ejemplo Cloudflare Web Analytics: de dónde llega la gente y dónde se va, para saber si Comunidad y los eventos traen jugadores.
+
+### M198 — Ola 1: verdad del juego y bugs (2026-12-29)
+
+Pedido del usuario (2026-12-29): auditoría masiva con agentes. 200 problemas distintos, cada uno contrastado por un segundo agente. Plan, orden y pruebas en el juego: [auditoría de la Ola 1](audits/ola-1-2026-12/README.md); reproducción y arreglo de cada uno: [hallazgos](audits/ola-1-2026-12/hallazgos.md). Marcar cada número allí y el lote aquí al completarlo.
+
+- [ ] **L0 · Antes de fusionar el PR #544 (0.4.69)** — 2 puntos (1 P1).
+- [ ] **L1 · No perder el trabajo del jugador** — 23 puntos (5 P1).
+- [ ] **L2 · Datos del juego, caché y publicación** — 12 puntos (2 P1).
+- [ ] **L3 · Reglas del juego en la Forjadora y el planificador** — 21 puntos (9 P1).
+- [ ] **L4 · Hechizos, armas y daño** — 24 puntos (8 P1).
+- [ ] **L5 · Pantalla de la Forjadora** — 18 puntos (0 P1).
+- [ ] **L6 · Planificador, catálogo y comparador** — 25 puntos (0 P1).
+- [ ] **L7 · Cuenta, comunidad y administración** — 38 puntos (2 P1).
+- [ ] **L8 · Compartir, SEO e idiomas** — 18 puntos (2 P1).
+- [ ] **L9 · Accesibilidad y personaje** — 14 puntos (0 P1).
+- [ ] **Privacidad y abuso** — 7 puntos, con el detalle fuera del repositorio hasta corregirlos.
+- [ ] **Pruebas dentro de Dofus** — 15, a cargo del usuario; las 1, 8 y 9 deciden si se toca código.
+- [ ] **Olas 2 a 4** — jugadores simulados y rendimiento; seguridad, tests e idiomas; producto nuevo.
 
 ### UI / Polish
 
@@ -981,7 +1008,7 @@ Pedido del usuario (2026-12-19): revisar toda La Forjadora (motor, reglas del ju
 
 **1. Legalidad (primero)**
 - [ ] **Condiciones de equipo sin stats de combate.** La pasiva se suma al objeto (`forge.rs:866`) y el bonus de mascota a `pre` antes de comprobar condiciones (`forge.rs:2200-2215`): la Fuerza de combate puede desbloquear un objeto que en el juego no se puede equipar, y «PA < 12» puede fallar sin razón. Confirmar primero la regla del juego.
-- [ ] **Condiciones O/Y.** `scripts/lib/normalize.ts:71-78` descarta la relación y todo se lee como Y; 76 objetos tienen 2 o más condiciones de característica. Si alguna es O, se rechazan builds legales.
+- [ ] **Condiciones O/Y.** (Resuelto qué ítems son: 37, ver M198, punto 7.) `scripts/lib/normalize.ts:71-78` descarta la relación y todo se lee como Y; 76 objetos tienen 2 o más condiciones de característica. Si alguna es O, se rechazan builds legales.
 - [ ] **Test de paridad Forjadora ↔ planificador.** Ningún test pasa la misma build por `compute_stats` (Rust) y `computeStats` (TS). Ya difieren: piezas de set (TS cuenta distintas, `stats.ts:80-89`; Rust todas, `stats.rs:141-147`), la línea de ataque 278 «curas neutrales» (`stat_map.rs:42-51` vs `statMap.ts:22`) y el respaldo por nombre de robo.
 
 **2. Órdenes imposibles**

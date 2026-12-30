@@ -73,15 +73,16 @@ describe('AlmanaxPanel', () => {
 describe('home placement', () => {
   const builder = readFileSync(join(__dirname, '..', '..', '..', 'pages', 'BuilderPage.tsx'), 'utf8')
 
-  it('is a lazy chunk, never a static import of the home page', () => {
-    expect(builder).toContain("lazy(() => import('@/features/almanax/AlmanaxPanel.tsx'))")
+  it('is a lazy chunk, never a static import of the home page, and a chunk that cannot load leaves it out', () => {
+    expect(builder).toContain("safeLazy(() => import('@/features/almanax/AlmanaxPanel.tsx'), m => m.default, Nothing)")
     expect(builder).not.toMatch(/^import .*almanax/m)
   })
 
   it('mounts on idle, below the equipment grid in both layouts', () => {
     expect(builder).toContain('requestIdleCallback')
     expect(builder.match(/<AlmanaxSlot \/>/g)).toHaveLength(2)
-    const mobile = builder.slice(builder.indexOf("activeTab === 'equipment'"), builder.indexOf("activeTab === 'stats'"))
-    expect(mobile.indexOf('<EquipmentGrid />')).toBeLessThan(mobile.indexOf('<AlmanaxSlot />'))
+    const mobile = builder.slice(builder.indexOf("openedTabs.has('equipment')"), builder.indexOf("openedTabs.has('stats')"))
+    expect(mobile.indexOf('<EquipmentGrid layout="mobile" />')).toBeGreaterThan(-1)
+    expect(mobile.indexOf('<EquipmentGrid layout="mobile" />')).toBeLessThan(mobile.indexOf('<AlmanaxSlot />'))
   })
 })

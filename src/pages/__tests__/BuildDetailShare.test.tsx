@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRoutesStub } from 'react-router'
 import '@/test/i18n.ts'
@@ -45,6 +45,10 @@ function setNavigator(key: 'share' | 'clipboard', value: unknown) {
 }
 
 const preview = () => screen.getByLabelText('share_links_preview').textContent
+
+// The share window is a lazy chunk: compiled here, under the hook's own
+// timeout, not inside the first test's (a busy full run went over 5 s).
+beforeAll(async () => { await import('@/features/share/BuildShareOptions.tsx') })
 
 beforeEach(() => {
   for (const fn of Object.values(api)) fn.mockReset()

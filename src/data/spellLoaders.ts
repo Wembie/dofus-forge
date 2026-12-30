@@ -1,3 +1,5 @@
+import { fetchWithTimeout, loadVersion } from './loaders.ts'
+
 const BASE = import.meta.env.BASE_URL
 
 export type AppSpellElement    = 'earth' | 'fire' | 'water' | 'air' | 'neutral' | 'mixed'
@@ -65,7 +67,11 @@ export type ClassSpells = {
 }
 
 export async function fetchSpells(lang: string, classSlug: string): Promise<ClassSpells> {
-  const res = await fetch(`${BASE}data/${lang}/spells/${classSlug}.json`)
+  // Versioned like the item catalog, so a game update is not served from a
+  // day-old cached copy.
+  const version = await loadVersion().then(v => v.gameVersion, () => '')
+  const bust = version ? `?v=${encodeURIComponent(version)}` : ''
+  const res = await fetchWithTimeout(`${BASE}data/${lang}/spells/${classSlug}.json${bust}`)
   if (!res.ok) throw new Error(`Spells not found: ${classSlug} (${lang}) — ${res.status}`)
   return withSpellImageUrls(await res.json() as ClassSpells)
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link } from 'react-router'
 import { ArrowLeft, ChevronDown, Lock, Pencil, Search, Trash2, X } from 'lucide-react'
@@ -18,6 +18,7 @@ export function CollectionPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const session  = useAuthStore(s => s.session)
+  const viewerId = session?.user.id ?? null
   useLoadGameData()
   const prefix = langPathPrefix(i18n.language)
 
@@ -39,6 +40,7 @@ export function CollectionPage() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [reloadKey, setReloadKey]   = useState(0)
 
+  // Keyed on the account, not the session object: a token refresh must not reload the page.
   useEffect(() => {
     if (!id) return
     let cancelled = false
@@ -47,14 +49,14 @@ export function CollectionPage() {
     setDialog(null)
     setError(false)
     setLoadFailed(false)
-    fetchCollection(id, session?.user.id ?? null).then(({ data, error: err }) => {
+    fetchCollection(id, viewerId).then(({ data, error: err }) => {
       if (cancelled) return
       setCollection(data)
       setLoadFailed(Boolean(err))
       setLoading(false)
     })
     return () => { cancelled = true }
-  }, [id, session, reloadKey])
+  }, [id, viewerId, reloadKey])
 
   const isOwner = !!collection && session?.user.id === collection.user_id
 
@@ -68,10 +70,18 @@ export function CollectionPage() {
     setCollection({ ...collection, builds: collection.builds.filter(b => b.id !== buildId), build_count: collection.build_count - 1 })
   }
 
-  const rows = (collection?.builds ?? [])
-    .filter(b => normalizeSearch(`${b.name} ${b.profiles?.username ?? ''} ${resolveClassName(b.class_slug, i18n.language, null)} ${b.class_slug}`).includes(normalizeSearch(query))
-      && (visibility === 'all' || b.visibility === visibility))
-  const ordered = sort === 'saved' ? rows : [...rows].sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : b.created_at.localeCompare(a.created_at)))
+  // Filters against the deferred query, each build's text normalized once per list.
+  const deferredQuery = useDeferredValue(query)
+  const searchable = useMemo(() => (collection?.builds ?? []).map(b => ({
+    b, text: normalizeSearch(`${b.name} ${b.profiles?.username ?? ''} ${resolveClassName(b.class_slug, i18n.language, null)} ${b.class_slug}`),
+  })), [collection?.builds, i18n.language])
+  const ordered = useMemo(() => {
+    const needle = normalizeSearch(deferredQuery)
+    const rows = searchable
+      .filter(({ b, text }) => (!needle || text.includes(needle)) && (visibility === 'all' || b.visibility === visibility))
+      .map(({ b }) => b)
+    return sort === 'saved' ? rows : rows.sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : b.created_at.localeCompare(a.created_at)))
+  }, [searchable, deferredQuery, visibility, sort])
   const filtered = !!query || visibility !== 'all'
 
   return (

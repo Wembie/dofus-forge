@@ -5,11 +5,11 @@ import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
 import { useAuthStore } from '@/store/authStore.ts'
 import { AuthButton } from '../AuthButton.tsx'
-import { requestSignIn, requestSignUp } from '../requestSignIn.ts'
+import { requestAccessFor, requestSignIn, requestSignUp } from '../requestSignIn.ts'
 
 vi.mock('../AuthModal.tsx', () => ({
-  AuthModal: ({ open, initialMode }: { open: boolean; initialMode?: string }) =>
-    open ? <div role="dialog">{initialMode}</div> : null,
+  AuthModal: ({ open, initialMode, reason }: { open: boolean; initialMode?: string; reason?: string }) =>
+    open ? <div role="dialog" data-reason={reason ?? ''}>{initialMode}</div> : null,
 }))
 vi.mock('../ResetPasswordModal.tsx', () => ({ ResetPasswordModal: () => null }))
 
@@ -39,5 +39,20 @@ describe('AuthButton', () => {
     act(() => requestSignUp())
     fireEvent.click(screen.getByRole('button', { name: /auth_signin_btn/ }))
     expect(screen.getByRole('dialog').textContent).toBe('signin')
+  })
+
+  it('passes the build reason through, and drops it for a plain sign in', () => {
+    renderButton()
+    act(() => requestAccessFor('publish'))
+    expect(screen.getByRole('dialog').textContent).toBe('signin')
+    expect(screen.getByRole('dialog').getAttribute('data-reason')).toBe('publish')
+    act(() => requestAccessFor('save', 'signup'))
+    expect(screen.getByRole('dialog').textContent).toBe('signup')
+    expect(screen.getByRole('dialog').getAttribute('data-reason')).toBe('save')
+    act(() => requestSignIn())
+    expect(screen.getByRole('dialog').getAttribute('data-reason')).toBe('')
+    act(() => requestAccessFor('publish'))
+    fireEvent.click(screen.getByRole('button', { name: /auth_signin_btn/ }))
+    expect(screen.getByRole('dialog').getAttribute('data-reason')).toBe('')
   })
 })

@@ -1,5 +1,5 @@
 import { VISUAL_REVISION } from '../data/visual.ts'
-import { lazy, Suspense, useEffect, useState, useCallback, useId, useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, memo, useEffect, useState, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { ArrowLeft, ArrowUpRight, Award, BarChart2, Bookmark, Compass, Eye, Flag, FolderPlus, GitFork, Heart, History, MessageSquare, RotateCcw, Share2, Star, Trash2, UploadCloud, WifiOff } from 'lucide-react'
@@ -18,6 +18,7 @@ import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPa
 import { useLoadGameData } from '@/data/useLoadGameData.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { BuildCharacterView } from '@/features/builds/BuildCharacterView.tsx'
+import { CommentForm } from '@/features/builds/CommentForm.tsx'
 import { StarRating } from '@/features/builds/StarRating.tsx'
 import { PassivesPanel } from '@/features/passives/PassivesPanel.tsx'
 import { hasPassive } from '@/engine/passives.ts'
@@ -39,7 +40,7 @@ import type { AppItem, AppSet } from '@/data/loaders.ts'
 import {
   fetchBuildById, recordBuildView, fetchViewerState, toggleBuildLike,
   toggleBuildBookmark,
-  rateBuild, fetchRatingSummary, fetchComments, postComment,
+  rateBuild, fetchRatingSummary, fetchComments,
   fetchBuildSummary, fetchForks, toggleCommentLike, deleteComment,
   fetchBuildHistory, fetchVersionSnapshot, updateBuild, setBuildFeatured, type BuildVersion,
   buildTags,
@@ -49,14 +50,21 @@ import { SENTINEL_BUILD_ID } from '@/data/prerenderSentinels.ts'
 import { equippedCatalog } from '@/data/buildCatalog.server.ts'
 import './build-detail.css'
 import { useToastStore } from '@/store/toastStore.ts'
+import { safeLazy } from '@/ui/safeLazy.ts'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 
-const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
+const CollectionPicker = safeLazy(() => import('@/features/collections/Collections.tsx'), m => m.CollectionPicker, ChunkError)
 // Owners only, so visitors never download it.
-const PinnedBuildControls = lazy(() => import('@/features/profile/PinnedBuildControls.tsx'))
-const BuildShareOptions = lazy(() => import('@/features/share/BuildShareOptions.tsx').then(m => ({ default: m.BuildShareOptions })))
-const SetDetailModal = lazy(() => import('@/features/equipment/SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
+const PinnedBuildControls = safeLazy(() => import('@/features/profile/PinnedBuildControls.tsx'), m => m.default, ChunkError)
+const BuildShareOptions = safeLazy(() => import('@/features/share/BuildShareOptions.tsx'), m => m.BuildShareOptions, ChunkError)
+const SetDetailModal = safeLazy(() => import('@/features/equipment/SetDetailModal.tsx'), m => m.SetDetailModal, ChunkError)
 
-const COMMENT_MAX = 2000
+// Read-only page: these never change, so the memoized panels see stable props.
+const MemoStatsOverview = memo(StatsOverview)
+const MemoPassivesPanel = memo(PassivesPanel)
+const EMPTY_RUNES: Partial<Record<SlotId, RuneMap>> = Object.freeze({})
+const EMPTY_PASSIVE_STATE: Record<string, number> = Object.freeze({})
 
 // Runs only while prerendering public builds (react-router.config.ts), so
 // crawlers get the build and its comments in the HTML. A build that stopped
@@ -101,11 +109,14 @@ function Section({ id, title, aside, children, className = '' }: { id: string; t
 
 function useWhen() {
   const { i18n } = useTranslation()
-  return (iso: string) => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+  return useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    return (iso: string) => fmt.format(new Date(iso))
+  }, [i18n.language])
 }
 
 /** The build's sets under its gear: pieces worn or missing, each tier, the one in force. */
-function ActiveSets({ active, items, worn }: { active: { set: AppSet; count: number }[]; items: Map<number, AppItem>; worn: Set<number> }) {
+const ActiveSets = memo(function ActiveSets({ active, items, worn }: { active: { set: AppSet; count: number }[]; items: Map<number, AppItem>; worn: Set<number> }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState<AppSet | null>(null)
   if (!active.length) return null
@@ -162,10 +173,10 @@ function ActiveSets({ active, items, worn }: { active: { set: AppSet; count: num
           </article>
         )
       })}
-      {open && <Suspense fallback={null}><SetDetailModal set={open} onClose={() => setOpen(null)} /></Suspense>}
+      {open && <Suspense fallback={<WindowLoading />}><SetDetailModal set={open} onClose={() => setOpen(null)} /></Suspense>}
     </section>
   )
-}
+})
 
 /** Restoring asks first, with which version and when; the current one is kept in the history. */
 function RestoreDialog({ version, name, busy, onConfirm, onClose }: { version: BuildVersion; name: string; busy: boolean; onConfirm: () => void; onClose: () => void }) {
@@ -229,7 +240,6 @@ export function BuildDetailPage() {
   const { id }       = useParams<{ id: string }>()
   const { t, i18n }  = useTranslation()
   const navigate      = useNavigate()
-  useLoadGameData()
   const session        = useAuthStore(s => s.session)
   const isAdmin        = useAuthStore(s => s.profile?.role === 'admin')
   const [featureBusy, setFeatureBusy] = useState(false)
@@ -237,6 +247,14 @@ export function BuildDetailPage() {
   // A prerendered build carries its own items and sets until the full
   // catalog loads; both give the same stats.
   const seedCatalog    = seed?.catalog && seed.build?.id === id ? seed.catalog : null
+  // The seed already renders the build, so the ~5 MB catalog parse waits for idle time.
+  useLoadGameData({ idle: !!seedCatalog })
+  // The build on screen; an await that resolves after leaving it must not act on it.
+  const activeId = useRef<string | undefined>(id)
+  useEffect(() => {
+    activeId.current = id
+    return () => { activeId.current = undefined }
+  }, [id])
   const equipmentData  = useDataStore(s => s.equipment) ?? seedCatalog?.items ?? null
   const setsData       = useDataStore(s => s.sets) ?? seedCatalog?.sets ?? null
 
@@ -267,6 +285,7 @@ export function BuildDetailPage() {
   }, [id, session?.user.id])
 
   const [comments, setComments]         = useState<CommentRow[]>(seed?.comments ?? [])
+  const [commentsFailed, setCommentsFailed] = useState(false)
   const [likedComments, setLikedComments] = useState<Set<string>>(new Set())
   const [history, setHistory]           = useState<BuildVersion[]>([])
   const [collectOpen, setCollectOpen]   = useState(false)
@@ -276,15 +295,15 @@ export function BuildDetailPage() {
   const [restoreTarget, setRestoreTarget] = useState<BuildVersion | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<CommentRow | null>(null)
   const [deletingComment, setDeletingComment] = useState(false)
-  const commentId = useId()
   const when = useWhen()
   const prefix = langPathPrefix(i18n.language)
   // undefined = not loaded / not a remix, null = original no longer visible
   const [forkParent, setForkParent]     = useState<BuildSummary | null | undefined>(undefined)
   const [forks, setForks]               = useState<{ data: BuildRow[]; count: number }>({ data: [], count: 0 })
-  const [commentText, setCommentText]   = useState('')
-  const [commentFailed, setCommentFailed] = useState(false)
-  const [postingComment, setPostingComment] = useState(false)
+  const nf = useMemo(() => new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language), [i18n.language])
+  const ratingFmt = useMemo(() => new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [i18n.language])
+  const myRatingFmt = useMemo(() => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }), [i18n.language])
+  const createdFmt = useMemo(() => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }), [i18n.language])
 
   const baseSeoTitle = build ? t('build_detail_seo_title', { class: resolvedClassLabel, level: build.level }) : undefined
 
@@ -303,6 +322,7 @@ export function BuildDetailPage() {
     const fromSeed = seededId.current === id
     seededId.current = null
     setLoadFailed(false)
+    setCommentsFailed(false)
     if (!fromSeed) {
       setLoading(true)
       setNotFound(false)
@@ -333,9 +353,15 @@ export function BuildDetailPage() {
       recordBuildView(id, session?.user.id ?? null)
       if (data.fork_of) fetchBuildSummary(data.fork_of, session?.user.id ?? null).then(parent => { if (!cancelled) setForkParent(parent) })
     })
-    fetchComments(id).then(({ data }) => { if (!cancelled) setComments(data) })
-    fetchForks(id).then(({ data, count }) => { if (!cancelled) setForks({ data, count }) })
-    fetchBuildHistory(id).then(({ data }) => { if (!cancelled) setHistory(data) })
+    // A failed request keeps what is shown (the prerendered comments, say)
+    // instead of replacing it with an empty list.
+    fetchComments(id).then(({ data, error }) => {
+      if (cancelled) return
+      if (error) setCommentsFailed(true)
+      else setComments(data)
+    })
+    fetchForks(id).then(({ data, count, error }) => { if (!cancelled && !error) setForks({ data, count }) })
+    fetchBuildHistory(id).then(({ data, error }) => { if (!cancelled && !error) setHistory(data) })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately only re-fetch on id change (or a retry), not on every session refresh
   }, [id, reloadKey])
@@ -422,6 +448,7 @@ export function BuildDetailPage() {
   async function openVersion(version: BuildVersion) {
     if (!build) return
     const snap = await fetchVersionSnapshot(build.id, version.id)
+    if (activeId.current !== build.id) return
     if (!snap) { useToastStore.getState().addToast(t('build_version_open_error'), '!'); return }
     const lang = langPathRootSegment(i18n.language.slice(0, 2))
     const linkParam = session?.user.id === build.user_id ? `&edit=${build.id}` : build.visibility === 'public' ? `&fork=${build.id}` : ''
@@ -432,10 +459,13 @@ export function BuildDetailPage() {
   // current one first, so a restore can itself be undone from the history.
   async function restoreVersion(version: BuildVersion): Promise<boolean> {
     if (!build || session?.user.id !== build.user_id) return false
+    const buildId = build.id
+    const stillHere = () => activeId.current === buildId
     setRestoring(version.id)
-    const snap = await fetchVersionSnapshot(build.id, version.id)
+    const snap = await fetchVersionSnapshot(buildId, version.id)
+    if (!stillHere()) { setRestoring(null); return false }
     if (!snap) { setRestoring(null); useToastStore.getState().addToast(t('build_restore_error'), '!'); return false }
-    const { error } = await updateBuild(build.id, {
+    const { error } = await updateBuild(buildId, {
       name:        build.name,
       visibility:  build.visibility,
       classSlug:   snap.c || build.class_slug,
@@ -444,10 +474,14 @@ export function BuildDetailPage() {
       gameVersion: DOFUS_GAME_VERSION,
       snapshot:    snap,
     })
+    // The update itself went through even if the page has moved on; only
+    // its refresh and messages belong to this build's page.
+    if (!stillHere()) { setRestoring(null); return !error }
     if (!error) {
-      const [{ data: fresh }, { data: versions }] = await Promise.all([fetchBuildById(build.id), fetchBuildHistory(build.id)])
+      const [{ data: fresh }, { data: versions, error: historyError }] = await Promise.all([fetchBuildById(buildId), fetchBuildHistory(buildId)])
+      if (!stillHere()) { setRestoring(null); return true }
       if (fresh) setBuild(fresh)
-      setHistory(versions)
+      if (!historyError) setHistory(versions)
     }
     setRestoring(null)
     if (error) useToastStore.getState().addToast(t('build_restore_error'), '!')
@@ -474,19 +508,17 @@ export function BuildDetailPage() {
     navigate(`/${langPath}?b=${encoded}${linkParam}`)
   }
 
-  async function handlePostComment(e: React.FormEvent) {
-    e.preventDefault()
-    if (!session || !id || !commentText.trim()) return
-    setPostingComment(true)
-    setCommentFailed(false)
-    const { error } = await postComment(id, session.user.id, commentText.trim())
-    setPostingComment(false)
-    // The text stays in the box so nothing typed is lost.
-    if (error) { setCommentFailed(true); return }
-    setCommentText('')
-    const { data } = await fetchComments(id)
-    setComments(data)
-  }
+  // Used after posting and by the retry: a failed fetch keeps the list on
+  // screen and offers the retry instead of emptying it.
+  const reloadComments = useCallback(async () => {
+    if (!id) return
+    setCommentsFailed(false)
+    const { data, error } = await fetchComments(id)
+    if (activeId.current !== id) return
+    if (error) setCommentsFailed(true)
+    else setComments(data)
+  }, [id])
+  const handleCommentPosted = useCallback(() => { void reloadComments() }, [reloadComments])
 
   // Removed from the page only once the server confirms, so a failure never
   // shows a comment as gone that is still there for everyone else.
@@ -523,6 +555,8 @@ export function BuildDetailPage() {
     return Object.fromEntries(CHARACTERISTICS.map((c, i) => [c, Boolean(snap.s & (1 << i))])) as ScrolledCharacteristics
   }, [build])
 
+  const itemsById = useMemo(() => new Map((equipmentData ?? []).map(it => [it.ankama_id, it])), [equipmentData])
+
   const computedStats = useMemo(() => {
     if (!build || !equipmentData || !setsData || !scrolledMap) return null
     const snap      = build.snapshot
@@ -530,12 +564,11 @@ export function BuildDetailPage() {
     const equipped  = Object.fromEntries(
       ALL_SLOTS.map((slot, i) => [slot, snap.e[i] ?? undefined]).filter(([, v]) => v != null)
     ) as Partial<Record<SlotId, number>>
-    const runes = (snap.r ?? {}) as Partial<Record<SlotId, RuneMap>>
+    const runes = (snap.r ?? EMPTY_RUNES) as Partial<Record<SlotId, RuneMap>>
     // The build's own Dracorunes, not whatever the planner has staged.
-    const byId = new Map(equipmentData.map(it => [it.ankama_id, it]))
-    const dracorunes = savedDracorunes(snap.dr, equipped, id => byId.get(id))
+    const dracorunes = savedDracorunes(snap.dr, equipped, id => itemsById.get(id))
     return recompute(snap.c as DofusClass, snap.l, allocated, scrolledMap, equipped, equipmentData, setsData, runes, dracorunes)
-  }, [build, equipmentData, setsData, scrolledMap])
+  }, [build, equipmentData, setsData, scrolledMap, itemsById])
 
   const activeSets = useMemo(() => {
     if (!build || !equipmentData || !setsData) return []
@@ -547,10 +580,9 @@ export function BuildDetailPage() {
 
   // Equipped items with a combat passive, in slot order (read-only panel).
   const passiveItems = useMemo(() => {
-    if (!build || !equipmentData) return []
-    const byId = new Map(equipmentData.map(it => [it.ankama_id, it]))
-    return build.snapshot.e.flatMap(id => (id != null && hasPassive(id) && byId.has(id) ? [byId.get(id)!] : []))
-  }, [build, equipmentData])
+    if (!build) return []
+    return build.snapshot.e.flatMap(id => (id != null && hasPassive(id) && itemsById.has(id) ? [itemsById.get(id)!] : []))
+  }, [build, itemsById])
 
   // The companion's legendary bonus, only shown when a companion is actually equipped.
   const legendaryPick = useMemo(() => {
@@ -558,6 +590,14 @@ export function BuildDetailPage() {
     const companionEquipped = build.snapshot.e[ALL_SLOTS.indexOf('companion')] != null
     return companionEquipped && build.snapshot.lb && legendaryBonusOf(build.snapshot.lb.id) ? build.snapshot.lb : null
   }, [build])
+
+  const snapshot = build?.snapshot
+  const worn = useMemo(() => new Set((snapshot?.e ?? []).filter((id): id is number => id != null)), [snapshot])
+  const runesForDisplay = (snapshot?.r ?? EMPTY_RUNES) as Partial<Record<SlotId, RuneMap>>
+  const classInfo = useMemo(() => (build ? CLASS_DATA.find(c => c.id === build.class_slug) : undefined), [build])
+  const breed = classInfo?.breed
+  const gender = build?.gender
+  const stage = useMemo(() => (breed != null && gender ? { breed, gender } : undefined), [breed, gender])
 
 
   if (loading) {
@@ -624,19 +664,13 @@ export function BuildDetailPage() {
     )
   }
 
-  const classInfo  = CLASS_DATA.find(c => c.id === build.class_slug)
-  const portrait   = classInfo ? (build.gender === 'female' ? classInfo.imageFUrl : classInfo.imageUrl) : undefined
+  const portrait  = classInfo ? (build.gender === 'female' ? classInfo.imageFUrl : classInfo.imageUrl) : undefined
   // Always the username, never display_name — see BuildCard.tsx for why.
   const ownerLabel = build.profiles?.username || ''
   const own        = session?.user.id === build.user_id
   const nonPublic  = build.visibility !== 'public'
   const tags       = buildTags(build)
-  const nf         = new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language)
-  const ratingFmt  = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const created    = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(build.created_at))
-  const runesForDisplay = (build.snapshot.r ?? {}) as Partial<Record<SlotId, RuneMap>>
-  const itemsById  = new Map((equipmentData ?? []).map(it => [it.ankama_id, it]))
-  const worn       = new Set(build.snapshot.e.filter((id): id is number => id != null))
+  const created    = createdFmt.format(new Date(build.created_at))
   // Actions that need an account ask for it instead of doing nothing.
   const gated = (action: () => void) => (session ? action() : requestSignIn())
 
@@ -792,7 +826,7 @@ export function BuildDetailPage() {
               </div>
             </dl>
             <div className="detail-rate">
-              <span>{t('build_detail_your_rating')}{myRating != null && <b className="detail-rating-selected">{new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(myRating)}</b>}</span>
+              <span>{t('build_detail_your_rating')}{myRating != null && <b className="detail-rating-selected">{myRatingFmt.format(myRating)}</b>}</span>
               <StarRating value={myRating ?? 0} disabled={ratingBusy} onRate={n => gated(() => handleRate(n))} />
             </div>
             {ratingError && <p role="alert" className="detail-rating-error">{t('build_rating_save_error')}</p>}
@@ -815,10 +849,11 @@ export function BuildDetailPage() {
               <BuildCharacterView
                 snapshot={build.snapshot}
                 equipment={equipmentData}
+                itemsById={itemsById}
                 portrait={portrait}
                 classLabel={resolvedClassLabel}
                 level={build.level}
-                stage={classInfo ? { breed: classInfo.breed, gender: build.gender } : undefined}
+                stage={stage}
               />
               <ActiveSets active={activeSets} items={itemsById} worn={worn} />
             </div>
@@ -829,7 +864,7 @@ export function BuildDetailPage() {
                     <h2 id="detail-stats-title">{t('build_stats')}</h2>
                     <span>{t('build_stats_hint')}</span>
                   </div>
-                  <StatsOverview s={computedStats} runes={runesForDisplay} inCombat={false} />
+                  <MemoStatsOverview s={computedStats} runes={runesForDisplay} inCombat={false} />
                 </aside>
               )}
             </div>
@@ -837,30 +872,27 @@ export function BuildDetailPage() {
 
           {(passiveItems.length > 0 || legendaryPick) && (
             <div className="detail-passives-panel">
-              <PassivesPanel items={passiveItems} state={build.snapshot.p ?? {}} legendary={legendaryPick} />
+              <MemoPassivesPanel items={passiveItems} state={build.snapshot.p ?? EMPTY_PASSIVE_STATE} legendary={legendaryPick} />
             </div>
           )}
 
           <div className="detail-community">
             <Section id="comments" className="detail-comments" title={t('build_detail_comments')} aside={nf.format(comments.length)}>
               {session ? (
-                <form className="detail-comment-form" onSubmit={handlePostComment}>
-                  <label htmlFor={commentId} className="sr-only">{t('build_detail_comment_placeholder')}</label>
-                  <textarea id={commentId} rows={3} maxLength={COMMENT_MAX} value={commentText}
-                    placeholder={t('build_comment_placeholder')} onChange={e => setCommentText(e.target.value)}
-                    aria-describedby={`${commentId}-count`} />
-                  {commentFailed && <p className="detail-comment-error" role="alert">{t('build_comment_error')}</p>}
-                  <div>
-                    <small id={`${commentId}-count`} className="detail-count">{nf.format(commentText.length)} / {nf.format(COMMENT_MAX)}</small>
-                    <button type="submit" className="site-primary" disabled={postingComment || !commentText.trim()}>
-                      {postingComment ? t('build_detail_posting') : t('build_detail_comment_submit')}
-                    </button>
-                  </div>
-                </form>
+                <CommentForm key={id} buildId={build.id} userId={session.user.id} onPosted={handleCommentPosted} />
               ) : (
                 <div className="detail-comment-signin">
                   <p>{t('build_comment_signin')}</p>
                   <button type="button" onClick={requestSignIn}>{t('auth_signin_btn')}</button>
+                </div>
+              )}
+              {commentsFailed && (
+                <div className="detail-comments-failed" role="alert">
+                  <p className="detail-comment-error">{t('build_comments_load_error')}</p>
+                  <button type="button" onClick={() => void reloadComments()}>
+                    <RotateCcw size={14} aria-hidden="true" />
+                    {t('explore_retry')}
+                  </button>
                 </div>
               )}
               {comments.length ? (
@@ -905,7 +937,7 @@ export function BuildDetailPage() {
                     )
                   })}
                 </ul>
-              ) : <p className="detail-empty">{t('build_detail_no_comments')}</p>}
+              ) : !commentsFailed && <p className="detail-empty">{t('build_detail_no_comments')}</p>}
             </Section>
             <div className="detail-side">
               {history.length > 0 && (
@@ -970,7 +1002,7 @@ export function BuildDetailPage() {
 
         {session && (
           <>
-            {collectOpen && <Suspense fallback={null}><CollectionPicker open onClose={() => setCollectOpen(false)} userId={session.user.id} buildId={build.id} /></Suspense>}
+            {collectOpen && <Suspense fallback={<WindowLoading />}><CollectionPicker open onClose={() => setCollectOpen(false)} userId={session.user.id} buildId={build.id} /></Suspense>}
             <ReportModal target={reportTarget} reporterId={session.user.id} onClose={() => setReportTarget(null)} />
           </>
         )}

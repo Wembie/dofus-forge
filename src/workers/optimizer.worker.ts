@@ -12,7 +12,7 @@ type Equipped = Partial<Record<SlotId, number>>
 
 type IncomingMessage =
   | { type: 'init'; config: unknown; items: AppItem[]; sets: AppSet[]; base: OptimizerBuildBase; seed: number; seedBuilds?: Equipped[]; draco?: Draco; role?: Role }
-  | { type: 'init'; prepared: string; seed: number; seedBuilds?: Equipped[]; picks?: Picks; role?: Role }
+  | { type: 'init'; prepared: Blob | string; seed: number; seedBuilds?: Equipped[]; picks?: Picks; role?: Role }
   | { type: 'stoke' }
   | { type: 'run' }
   | { type: 'finish'; temperMs: number }
@@ -176,9 +176,10 @@ async function handleMessage(msg: IncomingMessage) {
       let engine: Prepared
       let json: number
       if ('prepared' in msg) {
-        engine = JSON.parse(msg.prepared) as Prepared
+        const text = typeof msg.prepared === 'string' ? msg.prepared : await msg.prepared.text()
+        engine = JSON.parse(text) as Prepared
         if (msg.picks) engine.config = { ...(engine.config as object), ...msg.picks }
-        json = msg.prepared.length
+        json = text.length
       } else if (msg.draco) {
         let last = -Infinity
         const draco = prepareDracoCatalog(msg.config as Parameters<typeof prepareDracoCatalog>[0], msg.items, msg.sets, msg.base, msg.draco.applied, undefined, (done, total) => {
@@ -188,9 +189,11 @@ async function handleMessage(msg: IncomingMessage) {
           self.postMessage({ type: 'progress', done, total })
         })
         engine = { config: draco.config, items: draco.items, sets: draco.sets, base: draco.base }
-        const catalog = JSON.stringify(engine)
-        json = catalog.length
-        self.postMessage({ type: 'prepared', catalog, variants: draco.variants })
+        const text = JSON.stringify(engine)
+        json = text.length
+        // A Blob crosses to the page and on to the other Workers by reference:
+        // a string of tens of MB is copied on the page's thread every time.
+        self.postMessage({ type: 'prepared', catalog: new Blob([text], { type: 'application/json' }), variants: draco.variants })
       } else {
         engine = { config: msg.config, items: msg.items, sets: msg.sets, base: msg.base }
         json = msg.items.length * PLAIN_ITEM_JSON_BYTES

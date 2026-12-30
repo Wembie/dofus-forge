@@ -20,7 +20,8 @@ export type WorkshopTool = 'characteristics' | 'passives' | 'spells' | 'pvp' | '
 const TOOLS: WorkshopTool[] = ['characteristics', 'passives', 'spells', 'pvp', 'sets', 'bonuses', 'compare', 'share']
 
 /** The workshop's heading: where the build lives, its name, class element and
- * level, that it is kept on this device, and the build-wide actions. */
+ * level, that it is kept on this device, and the build-wide actions. Actions
+ * marked `in-mobile-nav` live only in the bottom bar below lg. */
 export function WorkshopBar({ onForge, onCompare, compareActive, onPublish, publishLabel, PublishIcon, onIdentity, onShare }: {
   onForge: () => void
   onCompare: () => void
@@ -81,15 +82,15 @@ export function WorkshopBar({ onForge, onCompare, compareActive, onPublish, publ
         <button type="button" className="site-icon" onClick={redo} disabled={!canRedo} aria-label={t('redo')} title={t('redo_title')}>
           <Redo2 size={18} />
         </button>
-        <button type="button" className="workshop-forge" onClick={onForge} title={t('optimizer_open')}>
+        <button type="button" className="workshop-forge in-mobile-nav" onClick={onForge} title={t('optimizer_open')}>
           <Hammer size={16} aria-hidden="true" />
           <span>{t('optimizer_title')}</span>
         </button>
-        <button type="button" className="workshop-action" onClick={onCompare} aria-pressed={compareActive} title={t('compare_mode')}>
+        <button type="button" className="workshop-action in-mobile-nav" onClick={onCompare} aria-pressed={compareActive} title={t('compare_mode')}>
           <Columns2 size={16} aria-hidden="true" />
           <span>{t('compare')}</span>
         </button>
-        <button type="button" className="workshop-action" onClick={onPublish} disabled={!selectedClass}
+        <button type="button" className="workshop-action in-mobile-nav" onClick={onPublish} disabled={!selectedClass}
           title={t(linked ? 'publish_update_hint' : 'publish_open')}>
           <PublishIcon size={16} aria-hidden="true" />
           <span>{publishLabel}</span>
@@ -111,6 +112,7 @@ export function WorkshopTools({ onSelect, compareActive }: { onSelect: (tool: Wo
     <nav className="workshop-tools" aria-label={t('workshop_tools')}>
       {TOOLS.map(tool => (
         <button key={tool} type="button" onClick={() => onSelect(tool)}
+          className={tool === 'compare' ? 'in-mobile-nav' : undefined}
           aria-pressed={tool === 'compare' ? compareActive : undefined}>
           {t(`tool_${tool}`)}
           {tool === 'characteristics' && pointsLeft > 0 && (

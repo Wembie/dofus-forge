@@ -9,7 +9,7 @@ import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { buildSnapshotFromState } from '@/features/share/codec.ts'
-import { requestSignIn } from '@/features/auth/requestSignIn.ts'
+import { requestAccessFor } from '@/features/auth/requestSignIn.ts'
 import { publishBuild, updateBuild, fetchBuildById, fetchBuildSummary, setBuildTags, buildTags, MAX_BUILD_TAGS, type BuildVisibility, type BuildSummary } from '@/features/builds/api.ts'
 import { useTags } from '@/features/builds/TagChips.tsx'
 import { PrivacyChoices } from '@/features/builds/PrivacyChoices.tsx'
@@ -269,7 +269,7 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
           <p className="publish-muted">{t('publish_signin_hint')}</p>
           <div className="publish-actions">
             <button type="button" onClick={close}>{t('modal_close')}</button>
-            <button type="button" className="site-primary" onClick={() => { close(); requestSignIn() }}>{t('auth_signin_btn')}</button>
+            <button type="button" className="site-primary" onClick={() => { close(); requestAccessFor('publish') }}>{t('auth_signin_btn')}</button>
           </div>
         </div>
       </Modal>

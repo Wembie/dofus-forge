@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, Sword } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { ALL_SLOTS, useBuildStore } from "@/store/buildStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { useCombatStats } from "@/store/useCombatStats.ts";
@@ -9,7 +10,7 @@ import type { AppEffect } from "@/data/loaders.ts";
 import type { StatBlock } from "@/engine/types.ts";
 import { SPELL_ITEM_EFFECT_IDS } from "@/data/effectIds.ts";
 import { bellaphoneGateOpen } from "@/data/versionGate.ts";
-import { DamageHover } from "@/features/spells/DamageHover.tsx";
+import { DamageHover, DamageHoverGroup } from "@/features/spells/DamageHover.tsx";
 import { fmtRange, spellGrade, conditionKey } from "@/features/spells/spellCalc.ts";
 import {
   rollOf,
@@ -240,7 +241,8 @@ function Group({
   );
 }
 
-function Spell({
+// Memoized: the panel re-renders on every build change, most spells don't need to.
+const Spell = memo(function Spell({
   spell,
   grade,
   stats,
@@ -261,7 +263,8 @@ function Spell({
   );
   const [base, ...conditions] = view.groups;
   return (
-    <article className={"sp-spell " + spell.element} aria-label={spell.name}>
+    <DamageHoverGroup label={spell.name}>
+    <article className={"sp-spell " + spell.element} aria-label={spell.name} data-dmg-group="">
       <header>
         {spell.image_url ? <img src={spell.image_url} alt="" loading="lazy" /> : <i />}
         <div>
@@ -328,8 +331,9 @@ function Spell({
       )}
       {view.description && <p className="sp-description">{view.description}</p>}
     </article>
+    </DamageHoverGroup>
   );
-}
+});
 
 function Weapon({ stats }: { stats: StatBlock | null }) {
   const { t } = useTranslation(),
@@ -401,7 +405,8 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
     </div>
   );
   return (
-    <article className="sp-spell sp-weapon" aria-label={weapon.name}>
+    <DamageHoverGroup label={weapon.name}>
+    <article className="sp-spell sp-weapon" aria-label={weapon.name} data-dmg-group="">
       <header>
         <span className="sp-weapon-art">
           {weapon.image_url ? <img src={weapon.image_url} alt="" /> : <Sword size={20} />}
@@ -526,6 +531,7 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
         </div>
       )}
     </article>
+    </DamageHoverGroup>
   );
 }
 
@@ -543,7 +549,7 @@ function pairs(list: AppSpell[]) {
 /** The weapon attack, then each spell next to its variant, with damage for the build's stats. */
 export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
   const { t } = useTranslation(),
-    b = useBuildStore(),
+    b = useBuildStore(useShallow((s) => ({ level: s.level, selectedClass: s.selectedClass, equipped: s.equipped }))),
     stats = useCombatStats(),
     spells = useDataStore((s) => s.spells),
     lang = useDataStore((s) => s.lang),

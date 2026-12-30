@@ -1,6 +1,7 @@
 import { startTransition, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LockKeyhole, Minus, Plus, Search, X } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useBuildStore, type SlotId } from "@/store/buildStore.ts";
 import type { AppItem } from "@/data/loaders.ts";
 import {
@@ -82,8 +83,8 @@ function RuneArt({
 
 export function WeaponTransformControls({ slotId: slot, item }: { slotId: SlotId; item: AppItem }) {
   const { t } = useTranslation();
-  const b = useBuildStore();
-  const transform = b.weaponTransforms[slot] ?? null;
+  const b = useBuildStore(useShallow((s) => ({ transform: s.weaponTransforms[slot], setWeaponTransform: s.setWeaponTransform })));
+  const transform = b.transform ?? null;
   const transformable = canTransformWeapon(item);
   return (
     <div className="runes-transform" role="group" aria-label={t("runes_transform")}>
@@ -169,9 +170,20 @@ export function RuneModal({
   extraTab?: { label: string; content: ReactNode; locked?: boolean; icon?: string | null };
 }) {
   const { t } = useTranslation(),
-    b = useBuildStore(),
-    runes = b.runes[slot] ?? EMPTY,
-    signature = b.forjamagoNames[slot] ?? "";
+    b = useBuildStore(
+      useShallow((s) => ({
+        runes: s.runes[slot],
+        forjamagoName: s.forjamagoNames[slot],
+        setRune: s.setRune,
+        setExotic: s.setExotic,
+        clearAllRunes: s.clearAllRunes,
+        clearExotic: s.clearExotic,
+        clearRune: s.clearRune,
+        setForjamagoName: s.setForjamagoName,
+      })),
+    ),
+    runes = b.runes ?? EMPTY,
+    signature = b.forjamagoName ?? "";
   const isCompanion = slot === "companion" && legendaryEligible(item.type);
   const forgeable = FORGEABLE_SLOTS.has(slot),
     exotic = exoticOf(runes),

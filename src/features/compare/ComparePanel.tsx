@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { useShallow } from "zustand/react/shallow";
 import { ALL_SLOTS, useBuildStore, type BuildSnapshot } from "@/store/buildStore.ts";
+import { itemIndex } from "@/engine/itemIndex.ts";
+import type { AppItem } from "@/data/loaders.ts";
 import { useCompareStore } from "@/store/compareStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { useAuthStore } from "@/store/authStore.ts";
@@ -36,6 +39,7 @@ const SECTIONS: [string, string][] = [
   ["combat", "stats_combat"],
   ["mods", "compare_section_mods"],
 ];
+const NO_ITEMS: AppItem[] = [];
 const separators = new Map<string, string>();
 /** Thousands always grouped, with the language's own separator (es: 1.234). */
 const group = (n: number, lang: string) => {
@@ -55,9 +59,11 @@ const signed = (n: number, lang: string) =>
 /** Your build against a reference: who is ahead on each stat, by how much, and which pieces differ. */
 export function ComparePanel() {
   const { t, i18n } = useTranslation(),
-    b = useBuildStore(),
+    b = useBuildStore(
+      useShallow((s) => ({ buildName: s.buildName, selectedClass: s.selectedClass, level: s.level, equipped: s.equipped, stats: s.stats })),
+    ),
     ref = useCompareStore(),
-    data = useDataStore(),
+    data = useDataStore(useShallow((s) => ({ equipment: s.equipment, sets: s.sets }))),
     session = useAuthStore((s) => s.session),
     lang = i18n.language,
     day = useMemo(
@@ -72,8 +78,9 @@ export function ComparePanel() {
     [account, setAccount] = useState<MyBuildRow[] | null>(null);
   const mine = b.stats,
     theirs = ref.statsB,
-    local = listBuilds(),
-    byId = useMemo(() => new Map((data.equipment ?? []).map((it) => [it.ankama_id, it])), [data.equipment]);
+    // Read from storage when the picker opens, not on every render.
+    local = useMemo(() => (picking ? listBuilds() : []), [picking]),
+    byId = itemIndex(data.equipment ?? NO_ITEMS);
   useEffect(() => {
     if (!session) return;
     let live = true;

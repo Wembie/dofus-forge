@@ -46,34 +46,7 @@ export type GuideBuild = {
 /** Level brackets the class guides rank sets in, highest first. */
 export const LEVEL_BRACKETS: readonly (readonly [number, number])[] = [[200, 200], [151, 199], [101, 150], [51, 100], [1, 50]]
 
-/** ASCII, lowercase, dash-separated: "Panoplie du Bouftou Royal" -> "panoplie-du-bouftou-royal". */
-export function slugify(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
-/**
- * One URL slug per set that has at least one known item, from its English
- * name so a set keeps the same path in every language. Two sets with the
- * same name (the game has a few) are told apart by id; sets are walked in id
- * order so the older one keeps the bare slug across data updates.
- */
-export function setSlugs(sets: readonly Pick<GuideSet, 'ankama_id' | 'name' | 'items'>[], knownItemIds: ReadonlySet<number>): Map<number, string> {
-  const slugs = new Map<number, string>()
-  const taken = new Set<string>()
-  for (const set of [...sets].sort((a, b) => a.ankama_id - b.ankama_id)) {
-    if (!set.items.some(id => knownItemIds.has(id))) continue
-    const base = slugify(set.name) || 'set'
-    const slug = taken.has(base) ? `${base}-${set.ankama_id}` : base
-    taken.add(slug)
-    slugs.set(set.ankama_id, slug)
-  }
-  return slugs
-}
+export { slugify, setSlugs } from './setSlugs.ts'
 
 const effectValue = (e: Pick<ItemEffect, 'min' | 'max'>) => (e.max !== 0 && e.max > e.min ? e.max : e.min)
 

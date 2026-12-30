@@ -185,17 +185,6 @@
   box-sizing: border-box;
 }
 
-/* Arial resized to Inter's metrics: text keeps its width when the web font
-   swaps in, so lines don't rewrap and push the layout around (CLS). */
-@font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial');
-  ascent-override: 90.44%;
-  descent-override: 22.52%;
-  line-gap-override: 0%;
-  size-adjust: 107.12%;
-}
-
 body {
   background-color: var(--surface-void);
   background-image:
@@ -203,7 +192,7 @@ body {
     radial-gradient(ellipse 50% 50% at 0% 100%, rgba(47,147,216,0.04) 0%, transparent 100%),
     radial-gradient(ellipse 50% 50% at 100% 100%, rgba(201,138,43,0.04) 0%, transparent 100%);
   color: var(--ink);
-  font-family: 'Inter', 'Inter Fallback', sans-serif;
+  font-family: 'Source Sans 3', 'Source Sans 3 Fallback', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden; /* prevent horizontal scroll / zoom-out on mobile */
 }

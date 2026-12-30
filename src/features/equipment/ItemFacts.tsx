@@ -1,15 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight, Crosshair, EyeOff, Repeat2, Sparkles, Timer } from 'lucide-react'
+import { Crosshair, EyeOff, Repeat2, Sparkles, Timer } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useBuildStore } from '@/store/buildStore.ts'
 import { IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
 import { SPELL_ITEM_EFFECT_IDS } from '@/data/effectIds.ts'
-import type { StatBlock } from '@/engine/types.ts'
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import { isAttackEffect } from './catalogFilters.ts'
-import { STAT_FIELDS, STAT_META, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
+import { STAT_META, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
 import './facts.css'
 
 /** Effects an item card shows: no display-only junk, attacks apart for weapons, spell effects. */
@@ -35,7 +33,7 @@ function EffectRow({ effect, attack }: { effect: AppEffect; attack?: boolean }) 
     : fmtValue(effect.min, effect.max, t('range_sep_neg'))
   return (
     <li className={negative ? 'is-negative' : undefined}>
-      {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" loading="lazy" /> : <i />}
+      {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
       <b>{value}</b>
       <span>{meta ? t(meta.tKey) : effect.stat}</span>
     </li>
@@ -45,7 +43,7 @@ function EffectRow({ effect, attack }: { effect: AppEffect; attack?: boolean }) 
 /** Everything a piece does, so it reads without opening it: ability, weapon
  * attack, effects, spell effects and lore. `legendary` stands in for a
  * companion's chosen legendary bonus, which isn't in the fetched item data. */
-export function ItemFactsList({ item, lore = true, legendary }: { item: AppItem; lore?: boolean; legendary?: { name: string; text: string } | null }) {
+export const ItemFactsList = memo(function ItemFactsList({ item, lore = true, legendary }: { item: AppItem; lore?: boolean; legendary?: { name: string; text: string } | null }) {
   const { t } = useTranslation()
   const { attack, stats, spells } = itemFacts(item)
   const abilityLines = item.ability?.split('\n').filter(Boolean)
@@ -81,7 +79,7 @@ export function ItemFactsList({ item, lore = true, legendary }: { item: AppItem;
               return (
                 <li key={i}>
                   <span className="facts-spell-icon">
-                    {Icon ? <Icon size={13} strokeWidth={1.8} /> : <img src={statIconUrl(meta.icon)} alt="" />}
+                    {Icon ? <Icon size={13} strokeWidth={1.8} /> : <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} loading="lazy" decoding="async" />}
                   </span>
                   <span>
                     <b>{cut >= 0 ? text.slice(0, cut).trim() : text}</b>
@@ -96,7 +94,7 @@ export function ItemFactsList({ item, lore = true, legendary }: { item: AppItem;
       {lore && item.description && <p className="facts-lore">{item.description}</p>}
     </>
   )
-}
+})
 
 /** Shows a card in the side panel when the pointer rests on it, so the impact
  * reads without a click (the click equips). The short delay keeps cards
@@ -141,7 +139,7 @@ export function ItemPeek({ item, children }: { item: AppItem; children: ReactNod
       {open && createPortal(
         <div ref={card} className="item-peek" role="tooltip">
           <header>
-            {item.image_url && <img src={item.image_url} alt="" />}
+            {item.image_url && <img src={item.image_url} alt="" width={40} height={40} decoding="async" />}
             <span><b>{item.name}</b><small>{t('catalog_level_short', { level: item.level })}</small></span>
           </header>
           <ItemFactsList item={item} lore={false} />
@@ -149,32 +147,6 @@ export function ItemPeek({ item, children }: { item: AppItem; children: ReactNod
         document.body,
       )}
     </span>
-  )
-}
-
-const DELTA_KEYS = ['maxHp', 'ap', 'mp', 'range', 'strength', 'intelligence', 'chance', 'agility', 'power', 'critChance'] as const
-
-/** Current build → build with the change, the same ten totals in every picker. */
-export function ImpactDeltas({ preview }: { preview: StatBlock }) {
-  const { t } = useTranslation()
-  const stats = useBuildStore(s => s.stats)
-  return (
-    <dl className="catalog-deltas">
-      {DELTA_KEYS.map(key => {
-        const before = stats?.[key] ?? 0
-        const after = preview[key] ?? 0
-        const diff = after - before
-        return (
-          <div key={key} className={diff ? 'has-change' : undefined}>
-            <dt><img src={statIconUrl(STAT_FIELDS[key].icon)} alt="" width={14} height={14} />{t(STAT_FIELDS[key].tKey)}</dt>
-            <dd>
-              {before} <ArrowRight size={12} aria-hidden="true" /> <b>{after}</b>
-              <em className={diff < 0 ? 'negative' : diff > 0 ? 'positive' : ''}>{diff > 0 ? '+' : ''}{diff}</em>
-            </dd>
-          </div>
-        )
-      })}
-    </dl>
   )
 }
 
