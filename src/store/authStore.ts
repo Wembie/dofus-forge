@@ -349,7 +349,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signOut: async () => {
     const supabase = await getSupabase()
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
   },
 
   updateUsername: async (username) => {

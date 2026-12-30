@@ -271,6 +271,15 @@ describe('authStore password policy errors', () => {
   })
 })
 
+describe('authStore.signOut', () => {
+  it('ends only this browser\'s session, not the ones on other devices', async () => {
+    const signOut = vi.fn().mockResolvedValue({ error: null })
+    getSupabase.mockResolvedValue({ auth: { signOut } })
+    await useAuthStore.getState().signOut()
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
+  })
+})
+
 describe('authStore startup bundle', () => {
   it('imports the Supabase error tables lazily, so every page does not download them', () => {
     const source = readFileSync(resolve(__dirname, '../authStore.ts'), 'utf-8')
