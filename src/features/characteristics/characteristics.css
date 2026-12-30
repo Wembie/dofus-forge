@@ -21,6 +21,9 @@
   font: 500 26px "IBM Plex Mono";
   color: var(--accent);
 }
+.chars-budget .is-over {
+  color: var(--negative);
+}
 .chars-budget span {
   margin-left: auto;
   font-size: 12px;

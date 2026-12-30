@@ -9,6 +9,7 @@ import { calcDamage } from '@/features/spells/spellDamage.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { CharacteristicsPanel } from '../CharacteristicsPanel.tsx'
 import { StatsPanel } from '@/features/stats-panel/StatsPanel.tsx'
+import { WorkshopTools } from '@/features/workshop/WorkshopBar.tsx'
 import { CombatViewBar } from '@/features/passives/CombatViewBar.tsx'
 
 const DOFUSTEUSE = { ankama_id: 958, name: 'Dofusteuse', level: 200, type: 'Cloak', slot: 'cape', effects: [], set_id: null } as unknown as AppItem
@@ -64,6 +65,22 @@ describe('typed points', () => {
     expect(field.value).toBe('398')
     type('')
     expect(field.value).toBe('0')
+  })
+})
+
+describe('points over the level\'s budget', () => {
+  it('every panel says so after lowering the level, and the points are kept', () => {
+    act(() => { store().addPoints('vitality', 995) })
+    act(() => store().setLevel(50))
+    expect(store().allocated.vitality).toBe(995)
+    const { container } = render(<><div data-testid="chars"><CharacteristicsPanel /></div><StatsPanel /><WorkshopTools onSelect={() => {}} compareActive={false} /></>)
+    expect(container.querySelector('.stats-points')!.textContent).toContain('750 chars_over')
+    expect(screen.queryByText('stats_points_done')).toBeNull()
+    expect(container.querySelector('.chars-budget')!.textContent).toContain('750 chars_over')
+    expect(container.querySelector('.workshop-tool-badge')!.textContent).toBe('-750')
+    act(() => store().setLevel(200))
+    expect(screen.getByText('stats_points_done')).toBeTruthy()
+    expect(container.querySelector('.workshop-tool-badge')).toBeNull()
   })
 })
 

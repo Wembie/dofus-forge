@@ -115,8 +115,9 @@ export function WorkshopTools({ onSelect, compareActive }: { onSelect: (tool: Wo
           className={tool === 'compare' ? 'in-mobile-nav' : undefined}
           aria-pressed={tool === 'compare' ? compareActive : undefined}>
           {t(`tool_${tool}`)}
-          {tool === 'characteristics' && pointsLeft > 0 && (
-            <span className="workshop-tool-badge" title={t('stats_points_left', { count: pointsLeft, n: pointsLeft })}>{pointsLeft}</span>
+          {tool === 'characteristics' && pointsLeft !== 0 && (
+            <span className={'workshop-tool-badge' + (pointsLeft < 0 ? ' is-over' : '')}
+              title={pointsLeft < 0 ? `${-pointsLeft} ${t('chars_over', { count: -pointsLeft })}` : t('stats_points_left', { count: pointsLeft, n: pointsLeft })}>{pointsLeft}</span>
           )}
         </button>
       ))}

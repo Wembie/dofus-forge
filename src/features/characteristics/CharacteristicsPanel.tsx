@@ -131,8 +131,8 @@ export function CharacteristicsPanel({ focus }: { focus?: Characteristic } = {})
     <div className="chars">
       <div className="chars-budget">
         <p>
-          <strong>{fmt(left)}</strong>
-          {' ' + t('chars_left', { count: left })}
+          <strong className={left < 0 ? 'is-over' : undefined}>{fmt(Math.abs(left))}</strong>
+          {' ' + t(left < 0 ? 'chars_over' : 'chars_left', { count: Math.abs(left) })}
           <span>{t('chars_used', { spent: fmt(spent), budget: fmt(budget), level })}</span>
         </p>
         <CombatViewTag />

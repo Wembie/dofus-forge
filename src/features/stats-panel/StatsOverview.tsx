@@ -114,10 +114,12 @@ export function StatsOverview({ s, base, runes, inCombat, onAllocate }: {
       </div>
 
       {onAllocate && (
-        <div className={'stats-points' + (pointsLeft > 0 ? ' is-pending' : '')}>
+        <div className={'stats-points' + (pointsLeft > 0 ? ' is-pending' : pointsLeft < 0 ? ' is-over' : '')}>
           <h3>{t('characteristics')}</h3>
           <span className="stats-points-left">
-            {pointsLeft > 0 ? t('stats_points_left', { count: pointsLeft, n: fmt.format(pointsLeft) }) : <><Check size={13} aria-hidden="true" />{t('stats_points_done')}</>}
+            {pointsLeft > 0 ? t('stats_points_left', { count: pointsLeft, n: fmt.format(pointsLeft) })
+              : pointsLeft < 0 ? `${fmt.format(-pointsLeft)} ${t('chars_over', { count: -pointsLeft })}`
+              : <><Check size={13} aria-hidden="true" />{t('stats_points_done')}</>}
           </span>
         </div>
       )}

@@ -1408,6 +1408,9 @@ button.workshop-level:hover {
   font-weight: 600;
   color: var(--accent);
 }
+.stats-points.is-over .stats-points-left {
+  color: var(--negative);
+}
 .stats-characteristics.has-allocate {
   padding-top: 10px;
 }
@@ -1441,6 +1444,9 @@ button.workshop-level:hover {
   background: var(--accent);
   color: var(--canvas);
   font: 600 11px/16px 'IBM Plex Mono', ui-monospace, monospace;
+}
+.workshop-tool-badge.is-over {
+  background: var(--negative);
 }
 
 /* Spells and combat simulation open as windows from the tool bar. */

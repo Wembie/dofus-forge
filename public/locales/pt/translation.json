@@ -1825,6 +1825,8 @@
   "chars_step_title": "{{label}} (Shift ×5, Ctrl ×20, segure para repetir)",
   "chars_left_one": "ponto para distribuir",
   "chars_left_other": "pontos para distribuir",
+  "chars_over_one": "ponto a mais para este nível",
+  "chars_over_other": "pontos a mais para este nível",
   "chars_used": "{{spent}} de {{budget}} usados · nível {{level}}",
   "chars_meter": "{{spent}} de {{budget}} pontos usados",
   "chars_combat_note": "Visão em combate: os totais incluem seus passivos ativos.",
