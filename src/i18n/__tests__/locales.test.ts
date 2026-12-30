@@ -44,6 +44,26 @@ describe('locales', () => {
     for (const lang of LANGS) expect(Object.keys(dicts[lang]).sort(), lang).toEqual(base)
   })
 
+  it('French and Portuguese call the stats what the game calls them', () => {
+    type Item = { ankama_id: number; effects: { stat: string }[] }
+    const items = (lang: string) => JSON.parse(readFileSync(join(ROOT, 'public', 'data', lang, 'equipment.json'), 'utf8')) as Item[]
+    const english = items('en')
+    const NAMES = { 'Lock': ['stat_lock', 'combat_lock'], 'Dodge': ['stat_dodge', 'combat_dodge'], 'Power': ['stat_power'], 'Pushback Damage': ['stat_push_damage'], 'Pushback Resistance': ['stat_push_res'] }
+    for (const lang of ['fr', 'pt'] as const) {
+      const local = new Map(items(lang).map(i => [i.ankama_id, i]))
+      for (const [stat, keys] of Object.entries(NAMES)) {
+        const item = english.find(i => i.effects.some(e => e.stat === stat) && local.has(i.ankama_id))!
+        const official = local.get(item.ankama_id)!.effects[item.effects.findIndex(e => e.stat === stat)].stat.toLowerCase()
+        // "Dommage Poussée" is "Dom Poussée" here: the last word is the name.
+        for (const key of keys) expect(dicts[lang][key].toLowerCase().split(' ').at(-1), `${lang} ${key}`).toBe(official.split(' ').at(-1))
+      }
+    }
+  })
+
+  it('spells Dracorruna as the game does in Spanish and Portuguese', () => {
+    for (const lang of ['es', 'pt'] as const) expect(Object.keys(dicts[lang]).filter(k => /dracoruna/i.test(dicts[lang][k])), lang).toEqual([])
+  })
+
   it('collection build counts use singular / plural forms', async () => {
     const i18n = i18next.createInstance()
     await i18n.init({ lng: 'es', resources: { es: { translation: dicts.es }, en: { translation: dicts.en } } })
