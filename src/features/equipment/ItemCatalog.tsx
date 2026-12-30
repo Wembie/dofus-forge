@@ -9,7 +9,7 @@ import { Modal, StatFilter, normalizeSearch, slotToastIcon } from '@/ui'
 import { playEquip, playDenied } from '@/lib/sound.ts'
 import { pinSlotForForge } from '@/features/optimizer/forgeConfig.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
-import type { SlotConfig } from './slotConfig.ts'
+import { isObtainable, type SlotConfig } from './slotConfig.ts'
 import { matchesSlot, matchesStatFilter, levelCap, changeLevelRange, catalogBlock, isAttackEffect } from './catalogFilters.ts'
 import { STAT_META, isIgnored } from './statDisplay.ts'
 import { ItemFactsList, useHoverIntent } from './ItemFacts.tsx'
@@ -80,7 +80,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
 
   const byId       = useMemo(() => new Map((equipment ?? []).map(it => [it.ankama_id, it])), [equipment])
   const setById    = useMemo(() => new Map((sets ?? []).map(s => [s.ankama_id, s])), [sets])
-  const candidates = useMemo(() => (equipment ?? []).filter(it => matchesSlot(it, slot)), [equipment, slot])
+  const candidates = useMemo(() => (equipment ?? []).filter(it => matchesSlot(it, slot) && isObtainable(it)), [equipment, slot])
   const options = useMemo(() => ({
     types: [...new Set(candidates.map(it => it.type))].sort(),
     stats: [...new Set(candidates.flatMap(it => it.effects.filter(e => !isAttackEffect(e) && !isIgnored(e.stat)).map(e => e.stat)))].sort(),

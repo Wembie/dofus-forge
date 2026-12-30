@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
-import { SLOT_CONFIGS } from '@/features/equipment/slotConfig.ts'
+import { SLOT_CONFIGS, isObtainable } from '@/features/equipment/slotConfig.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { normalizeSearch } from '@/ui/normalize.ts'
 
@@ -146,7 +146,7 @@ export function searchItems(items: AppItem[], setNames: ReadonlyMap<number, stri
   const wordStart = new RegExp(`(^|[^a-z0-9])${escaped}`)
   const hits: { item: AppItem; rank: number }[] = []
   for (const item of items) {
-    if (slotsFor(item).length === 0) continue
+    if (slotsFor(item).length === 0 || !isObtainable(item)) continue
     const name = normalizeSearch(item.name)
     const set = item.set_id != null ? normalizeSearch(setNames.get(item.set_id) ?? '') : ''
     if (!words.every(w => name.includes(w) || set.includes(w))) continue

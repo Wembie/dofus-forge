@@ -124,6 +124,14 @@ describe('ItemCatalog', () => {
     expect(saved.lockedSlots).toContain('hat')
   })
 
+  it('does not offer Game Master items', () => {
+    const ring = (ankama_id: number, name: string) => ({ ankama_id, name, slot: 'ring', type: 'Ring', level: 1, effects: [], set_id: null }) as unknown as AppItem
+    useDataStore.setState({ equipment: [ring(9031, 'Anillote del Maestro Jambo'), ring(5, 'Plain Ring')], sets: [] })
+    render(<ItemCatalog slot={SLOT_CONFIGS.find(s => s.id === 'ring1')!} slotId="ring1" onClose={() => {}} />)
+    expect(screen.getByText('Plain Ring')).toBeTruthy()
+    expect(screen.queryByText('Anillote del Maestro Jambo')).toBeNull()
+  })
+
   it('marks a set ring already worn in the other ring slot', () => {
     const ring = { ankama_id: 77, name: 'Set Ring', slot: 'ring', type: 'Ring', level: 100, effects: [], set_id: 900 } as unknown as AppItem
     useDataStore.setState({ equipment: [ring], sets: [{ ...SET, items: [77] }] })
