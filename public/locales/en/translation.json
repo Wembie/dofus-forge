@@ -1826,6 +1826,8 @@
   "chars_step_title": "{{label}} (Shift ×5, Ctrl ×20, hold to repeat)",
   "chars_left_one": "point to spend",
   "chars_left_other": "points to spend",
+  "chars_over_one": "point too many for this level",
+  "chars_over_other": "points too many for this level",
   "chars_used": "{{spent}} of {{budget}} used · level {{level}}",
   "chars_meter": "{{spent}} of {{budget}} points used",
   "chars_combat_note": "Combat view: totals include your active passives.",

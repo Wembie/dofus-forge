@@ -35,6 +35,14 @@ function slotEntries<T>(raw: Record<string, unknown>, pick: (v: unknown) => T | 
   }))
 }
 
+// `e` of the share links made before 2026-08-08 23:08, still v1: 16 slots with
+// no sidekick, then for a few minutes 19 with pet, petsmount and mount apart.
+function currentSlots(e: unknown[]): unknown[] {
+  if (e.length === 16) return [...e.slice(0, 10), null, ...e.slice(10)]
+  if (e.length === 19) return [...e.slice(0, 9), e[9] ?? e[10] ?? e[11], ...e.slice(12)]
+  return e
+}
+
 /**
  * Normalizes a snapshot from an untrusted source (share link, database row):
  * missing or malformed fields get safe defaults instead of crashing the page
@@ -44,7 +52,7 @@ function slotEntries<T>(raw: Record<string, unknown>, pick: (v: unknown) => T | 
 export function sanitizeSnapshot(raw: unknown): BuildSnapshot | null {
   if (!isRecord(raw) || raw.v !== 1) return null
   const a = Array.isArray(raw.a) ? raw.a : []
-  const e = Array.isArray(raw.e) ? raw.e : []
+  const e = Array.isArray(raw.e) ? currentSlots(raw.e) : []
   const snap: BuildSnapshot = {
     v: 1,
     c: typeof raw.c === 'string' ? raw.c : '',

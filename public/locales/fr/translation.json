@@ -1826,6 +1826,8 @@
   "chars_step_title": "{{label}} (Maj ×5, Ctrl ×20, maintenir pour répéter)",
   "chars_left_one": "point à répartir",
   "chars_left_other": "points à répartir",
+  "chars_over_one": "point en trop pour ce niveau",
+  "chars_over_other": "points en trop pour ce niveau",
   "chars_used": "{{spent}} sur {{budget}} utilisés · niveau {{level}}",
   "chars_meter": "{{spent}} points utilisés sur {{budget}}",
   "chars_combat_note": "Vue en combat : les totaux incluent vos passifs actifs.",

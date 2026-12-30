@@ -4,6 +4,19 @@ import { useToastStore } from '@/store/toastStore.ts'
 
 type Labels = { done: string; undo: string }
 
+/** A toast that offers to undo what was just done. It leaves with the next
+ * change to the build, which its button would undo instead. */
+export function addUndoToast(message: string, icon: string, label: string) {
+  const { past, undo } = useHistoryStore.getState()
+  const { addToast, removeToast } = useToastStore.getState()
+  const id = addToast(message, icon, { action: { label, onRun: undo } })
+  const stop = useHistoryStore.subscribe(state => {
+    if (state.past === past) return
+    stop()
+    removeToast(id)
+  })
+}
+
 /**
  * Empties the planner (the logo and the "Reset build" command) without losing
  * the build for good: the build only lives in the URL, so a misclick used to
@@ -16,9 +29,5 @@ export function resetBuildWithUndo(labels: Labels) {
   const history = useHistoryStore.getState()
   history.clearForReset(before)
   before.reset()
-  if (hadBuild) {
-    useToastStore.getState().addToast(labels.done, '↺', {
-      action: { label: labels.undo, onRun: () => useHistoryStore.getState().undo() },
-    })
-  }
+  if (hadBuild) addUndoToast(labels.done, '↺', labels.undo)
 }

@@ -27,6 +27,14 @@ describe('sanitizeSnapshot', () => {
     expect(snap.e.slice(0, 3)).toEqual([null, null, 42])
   })
 
+  it('puts the pieces of the first share links in their slots', () => {
+    const gear = [1, 2, 3, 4, 5, 6, 7, 8, 9], dofus = [101, 102, 103, 104, 105, 106]
+    const slots = (e: unknown[]) => sanitizeSnapshot({ v: 1, e })!.e
+    expect(slots([...gear, 10, ...dofus])).toEqual([...gear, 10, null, ...dofus])
+    expect(slots([...gear, null, null, 12, 20, ...dofus])).toEqual([...gear, 12, 20, ...dofus])
+    expect(slots([...gear, 10, 20, ...dofus])).toEqual([...gear, 10, 20, ...dofus])
+  })
+
   it('keeps valid optional fields and drops junk inside them', () => {
     const snap = sanitizeSnapshot({
       v: 1, n: 'Build', g: 'f',

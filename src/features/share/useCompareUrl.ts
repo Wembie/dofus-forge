@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { useCompareStore } from '@/store/compareStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
-import { decodeBuild } from './codec.ts'
+import { decodeBuild, encodeSnapshot } from './codec.ts'
 
 export function useCompareUrl() {
   const location   = useLocation()
@@ -14,7 +14,9 @@ export function useCompareUrl() {
   useEffect(() => {
     const params = new URLSearchParams(location.search)
     const c = params.get('c')
-    if (c) pendingRef.current = c
+    // Already on screen (a language switch): loading it again would lose its name.
+    const { active, snapshotB } = useCompareStore.getState()
+    if (c && !(active && snapshotB && encodeSnapshot(snapshotB) === c)) pendingRef.current = c
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

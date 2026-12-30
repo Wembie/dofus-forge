@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import '@/test/i18n.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useHistoryStore } from '@/store/historyStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
 import { useHistory } from '@/store/useHistory.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import type { GearData } from '@/features/class-guide/gear.ts'
@@ -112,6 +113,18 @@ describe('recommended build offer', () => {
     expect(build().selectedClass).toBe('iop')
     expect(Object.keys(build().equipped)).toHaveLength(0)
     expect(build().buildName).toBe('Mine')
+  })
+
+  it('takes the toast\'s undo away with the next change', async () => {
+    build().setClass('iop')
+    render(<Harness />)
+    await screen.findByRole('region', { name: 'recbuild_title' })
+    await screen.findByRole('radio', { name: 'stat_chance' })
+    useToastStore.setState({ toasts: [] })
+    fireEvent.click(screen.getByRole('button', { name: 'recbuild_load' }))
+    expect(useToastStore.getState().toasts).toHaveLength(1)
+    act(() => build().unequipItem('hat'))
+    expect(useToastStore.getState().toasts).toHaveLength(0)
   })
 
   it('loads the PvP build and keeps a higher planner level than the bracket', async () => {

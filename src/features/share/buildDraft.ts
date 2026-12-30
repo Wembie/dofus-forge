@@ -110,6 +110,9 @@ export function useBuildDraft() {
           // The class from the address is not an edit: the draft is still on offer.
           if (byLink) { noteOpenedBuild(); return }
         }
+        // Not edited yet, and the catalog just landed: it can drop a Dracorune
+        // that is no longer allowed, which is not the player's change either.
+        if (!owned.current && !pending && state._equipment !== previous._equipment) noteOpenedBuild()
         if (timer) clearTimeout(timer)
         timer = null
         pending = null

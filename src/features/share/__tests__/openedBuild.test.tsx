@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { RouterProvider, createBrowserRouter } from 'react-router'
 import '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
-import { useBuildStore } from '@/store/buildStore.ts'
+import { useBuildStore, useDracorunes } from '@/store/buildStore.ts'
 import { useHistory } from '@/store/useHistory.ts'
 import { useHistoryStore } from '@/store/historyStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
@@ -98,6 +98,54 @@ describe('opening another build', () => {
     await act(() => router.navigate('/my-builds'))
     await act(() => router.navigate(`/${search}`))
     expect(history().canUndo).toBe(true)
+  })
+})
+
+describe('opening the planner before the catalog is in', () => {
+  it('shows the build at once, so an edit never replaces it with an empty one', async () => {
+    vi.useRealTimers()
+    build().setClass('sram')
+    build().equipItem('hat', 1)
+    const b = encodeBuild(build())
+    build().reset()
+    useBuildStore.setState({ _equipment: [] })
+    open(`/?b=${b}&edit=cloud-b`)
+    expect(build().selectedClass).toBe('sram')
+    expect(build().linkedBuildId).toBe('cloud-b')
+    act(() => build().setClass('cra'))
+    await waitFor(() => expect(readDraft()).not.toBeNull())
+    for (const code of [new URLSearchParams(window.location.search).get('b')!, readDraft()!.b]) {
+      expect(decodeBuild(code)).toMatchObject({ c: 'cra', e: expect.arrayContaining([1]) })
+    }
+  })
+
+  it('the catalog landing is not a change: nothing to undo, no draft, same address', () => {
+    const b = encoded('sram', 90)
+    useBuildStore.setState({ _equipment: [] })
+    open(`/?b=${b}`)
+    act(() => build().setEquipment(catalog))
+    settle()
+    expect(build().stats).not.toBeNull()
+    expect(history().canUndo).toBe(false)
+    expect(readDraft()).toBeNull()
+    expect(new URLSearchParams(window.location.search).get('b')).toBe(b)
+  })
+
+  it('a Dracorune the catalog rejects in someone\'s link does not replace the player\'s draft', () => {
+    const own = encoded('iop', 160)
+    writeDraft({ b: own, savedAt: Date.now() })
+    const b = encodeSnapshot({ v: 1, c: 'sram', l: 90, a: [], s: 0, e: [1], dr: { hat: { i: 1, k: 'ebony' } } })
+    useBuildStore.setState({ _equipment: [] })
+    open(`/?b=${b}`)
+    expect(useDracorunes.getState().applied.hat).toBeTruthy()
+    act(() => build().setEquipment([{ ...catalog[0], effects: [{ effect_id: 539, stat: 'Dracorune impossible' }] }] as AppItem[]))
+    settle()
+    expect(useDracorunes.getState().applied.hat).toBeUndefined()
+    expect(readDraft()!.b).toBe(own)
+    expect(history().canUndo).toBe(false)
+    act(() => build().setLevel(120))
+    settle()
+    expect(decodeBuild(readDraft()!.b)).toMatchObject({ c: 'sram', l: 120 })
   })
 })
 

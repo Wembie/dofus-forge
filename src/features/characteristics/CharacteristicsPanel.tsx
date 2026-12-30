@@ -62,8 +62,9 @@ function Step({ label, disabled, apply, children }: { label: string; disabled: b
   )
 }
 
-/** Typed points, buffered while editing and committed on blur or Enter. */
-function Points({ id, name, value, onCommit }: { id: string; name: string; value: number; onCommit: (target: number) => void }) {
+/** Typed points, buffered while editing and committed on blur or Enter.
+ * `onCommit` returns what the budget allowed, which the field then shows. */
+function Points({ id, name, value, onCommit }: { id: string; name: string; value: number; onCommit: (target: number) => number }) {
   const { t } = useTranslation()
   const [text, setText] = useState(String(value))
   const editing = useRef(false)
@@ -76,7 +77,7 @@ function Points({ id, name, value, onCommit }: { id: string; name: string; value
       value={text}
       onFocus={e => { editing.current = true; e.currentTarget.select() }}
       onChange={e => setText(e.target.value.replace(/\D/g, '').slice(0, 4))}
-      onBlur={() => { editing.current = false; onCommit(Number(text) || 0) }}
+      onBlur={() => { editing.current = false; setText(String(onCommit(Number(text) || 0))) }}
       onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
     />
   )
@@ -123,14 +124,15 @@ export function CharacteristicsPanel({ focus }: { focus?: Characteristic } = {})
     const now = allocated[char]
     if (target > now) add(char, target - now)
     else if (target < now) remove(char, now - target)
+    return useBuildStore.getState().allocated[char]
   }
 
   return (
     <div className="chars">
       <div className="chars-budget">
         <p>
-          <strong>{fmt(left)}</strong>
-          {' ' + t('chars_left', { count: left })}
+          <strong className={left < 0 ? 'is-over' : undefined}>{fmt(Math.abs(left))}</strong>
+          {' ' + t(left < 0 ? 'chars_over' : 'chars_left', { count: Math.abs(left) })}
           <span>{t('chars_used', { spent: fmt(spent), budget: fmt(budget), level })}</span>
         </p>
         <CombatViewTag />
