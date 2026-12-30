@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
+import { useEffect, useMemo, useRef, useState, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { useBuildStore, type SlotId } from '@/store/buildStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 import { playEquip, playSetBonus } from '@/lib/sound.ts'
 import { Modal, slotToastIcon } from '@/ui'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { safeLazy } from '@/ui/safeLazy.ts'
 import { SLOT_CONFIGS } from './slotConfig.ts'
 import type { AppSet, AppItem } from '@/data/loaders.ts'
 
-const SetDetailModal = lazy(() => import('./SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
+const SetDetailModal = safeLazy(() => import('./SetDetailModal.tsx'), m => m.SetDetailModal, ChunkError)
 import { isIgnored } from './statDisplay.ts'
 import { SetBonusEffects } from './ItemFacts.tsx'
 import './sets.css'

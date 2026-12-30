@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import '@/test/i18n.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
-import type { AppItem } from '@/data/loaders.ts'
+import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { ALL_SLOTS, useBuildStore } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { setCharacterMode } from '@/lib/motionSettings.ts'
@@ -12,9 +12,11 @@ import { setCharacterMode } from '@/lib/motionSettings.ts'
 const gone = vi.hoisted(() => () => { throw new Error('Failed to fetch dynamically imported module') })
 vi.mock('@/components/CharacterStage.tsx', gone)
 vi.mock('@/features/equipment/ItemCatalog.tsx', gone)
+vi.mock('@/features/equipment/SetsCatalog.tsx', gone)
 
 import { BuildCharacterView } from '@/features/builds/BuildCharacterView.tsx'
 import { EquipmentGrid } from '@/features/equipment/EquipmentGrid.tsx'
+import { SetDetailModal } from '@/features/equipment/SetDetailModal.tsx'
 import { useCharacterStage } from '../useCharacterStage.ts'
 
 beforeEach(() => {
@@ -66,6 +68,14 @@ describe('a character or window whose code cannot load', () => {
     await act(async () => { await vi.dynamicImportSettled(); await new Promise(r => setTimeout(r, 0)) })
     expect(screen.getByAltText('Iop').getAttribute('src')).toBe('/p.png')
     expect(screen.getByText('build_gear')).toBeTruthy()
+  })
+
+  it('says so when the set window cannot load, and closes', async () => {
+    const onClose = vi.fn()
+    render(<SetDetailModal set={{ ankama_id: 1 } as AppSet} onClose={onClose} />)
+    expect(await screen.findByText('chunk_error_title')).toBeTruthy()
+    fireEvent.click(screen.getByLabelText('dismiss'))
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   it('leaves the workshop with the portrait and an honest animation label', async () => {
