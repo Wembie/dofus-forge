@@ -29,6 +29,7 @@ import { ULTIMATES } from '../tools/beta/bellaphone.ts'
 import { pathToFileURL } from 'node:url'
 import { GAME_CLASSES } from '../src/data/classes.generated.ts'
 import { CLASS_SCHEMA, gameClasses, renderClasses } from './lib/classes.ts'
+import { cleanFormattedText } from './lib/normalize.ts'
 
 const LANGS    = ['en', 'es', 'fr', 'pt'] as const
 const BETA = process.argv.includes('--beta')
@@ -78,17 +79,27 @@ export type AppSpellEffect = {
   display?:   true
   /** One random outcome among the spell's others (% as the game draws it, e.g. Topkaj). */
   chance?:    number
+  /** The line repeats this many times on the same target in one cast (absent = once). */
+  hits?:       number
+  /** Dealt in the caster's best (or worst) element; `element` is then only a placeholder. */
+  best?:       'best' | 'worst'
   spellId?:    number
   stack?:      number
+  /** Most charges a spell_buff reaches, when the game says so. */
+  maxStack?:   number
   turns?:      number
   deathReset?: boolean
 }
 
 export type AppSpellLevel = {
   grade:       number
+  /** Character level this grade is learnt at. */
+  minLevel:    number
   ap:          number
   minRange:    number
   maxRange:    number   // 0 = melee
+  /** False when the caster's Range bonus does not extend the spell. */
+  rangeModifiable: boolean
   maxPerTurn:  number   // 0 = unlimited
   critChance:  number   // %
   effects:     AppSpellEffect[]
@@ -107,9 +118,9 @@ export type AppSpell = {
 }
 
 // Script-internal types (not exported to spellLoaders.ts)
-type RawBuff = { effectId: number; min: number; max: number; turns: number }
-type TrapRef = { spellId: number; grade: number }
-type AppSpellLevelInternal = AppSpellLevel & { _rawBuffs?: RawBuff[]; _trapRef?: TrapRef }
+type RawBuff = { effectId: number; min: number; max: number; turns: number; elemental?: true }
+type TrapRef = { spellId: number; grade: number; glyph: boolean }
+export type AppSpellLevelInternal = AppSpellLevel & { _rawBuffs?: RawBuff[]; _trapRef?: TrapRef; _healElements?: AppSpellElement[] }
 
 export type ClassSpells = {
   classSlug: string
@@ -150,8 +161,10 @@ function t(entries: Record<string, string>, id: number | null | undefined): stri
   return entries[String(id)] ?? ''
 }
 
-function dominantElement(effects: AppSpellEffect[]): AppSpellElement {
-  const elems = new Set(effects.map(e => e.element).filter(e => e !== 'neutral'))
+// A spell that only heals is filed under the element it heals in.
+export function dominantElement({ effects, _healElements }: AppSpellLevelInternal): AppSpellElement {
+  const deals = effects.some(e => DAMAGE_KINDS.has(e.kind))
+  const elems = new Set(deals ? effects.map(e => e.element).filter(e => e !== 'neutral') : _healElements)
   if (elems.size === 0) return 'neutral'
   if (elems.size > 1)  return 'mixed'
   return [...elems][0]
@@ -166,20 +179,30 @@ function dominantElement(effects: AppSpellEffect[]): AppSpellElement {
 //   141  = steal/modify MP (diceNum = amount)
 //   96-100 = elemental damage (elem=3,1,4,2,0 → water,earth,air,fire,neutral)
 //   91-95  = elemental steal/lifesteal (same elem pattern)
+//   1013,1016 = air / earth damage weighted by the caster's remaining MP
 //   2822 = best-element damage (effectElement=-1, diceNum/diceSide = base dmg)
+//   2828 = best-element steal, same layout
 //   2832 = worst-element damage (effectElement=-1, diceNum/diceSide = base dmg)
-//   118,119,123,126 = lifesteal % modifiers (category=0, NOT actual damage — filter out)
+//   Every other effect with an effectElement is NOT a hit, and only keeps the game's own
+//   label: heals (108, 1109, 2998-3000), characteristic and resistance removals (152-157,
+//   215-219) and damage worth a % of someone's HP (89, 279, 1092, 1118), which no
+//   characteristic scales.
 const PUSH_ID   = 5
 // AP: 84=steal from enemy, 111=gain for caster
 const AP_STEAL_IDS = new Set([84])
 const AP_GAIN_IDS  = new Set([111])
-// MP: 127/169=steal from enemy, 128=gain for caster
-const MP_STEAL_IDS = new Set([127, 169])
+// MP: 77/127/169=steal from enemy, 128=gain for caster
+const MP_STEAL_IDS = new Set([77, 127, 169])
 const MP_GAIN_IDS  = new Set([128])
-// Best/worst element damage (effectElement=-1, treated as neutral for display)
-const OMNI_DMG_IDS = new Set([2822, 2832])
-// Percentage modifiers accompanying steal effects — skip these (not damage values)
-const LIFESTEAL_PCT_IDS = new Set([118, 119, 123, 126])
+// Best/worst element lines (effectElement=-1): the caster's stats decide the element
+const OMNI_DMG_IDS = new Map<number, Pick<AppSpellEffect, 'best' | 'kind'>>([
+  [2822, { best: 'best', kind: 'damage' }],
+  [2828, { best: 'best', kind: 'steal' }],
+  [2832, { best: 'worst', kind: 'damage' }],
+])
+const ELEMENT_DMG_IDS = new Set([91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 1013, 1016])
+const HEAL_ELEMENT = new Map<number, AppSpellElement>([[108, 'fire'], [2998, 'water'], [2999, 'air'], [3000, 'earth']])
+const DAMAGE_KINDS = new Set<AppSpellEffectKind>(['damage', 'steal', 'poison'])
 // Elemental steal/lifesteal effectIds (same element pattern as 96-100 damage effectIds)
 const STEAL_IDS = new Set([91, 92, 93, 94, 95])
 // Special effect IDs
@@ -191,6 +214,9 @@ const SPELL_BUFF_ID = 293   // "#1: +#3 base damage" stacking spell buff
 // that fires when the trap activates; diceSide = which grade of that trigger spell to use.
 // Resolved to real damage in a second pass below, once every spell's levels are built.
 const TRAP_PLACEMENT_ID = 400
+// Glyphs work the same way, but hit whoever stands in them at the start (401) or the end
+// (402) of their turn, never with the cast.
+const GLYPH_PLACEMENT_IDS = new Set([401, 402])
 // Internal counter/trigger — no display value (3793 = internal counter, silently ignored)
 const COUNTER_IDS = new Set([3793])
 void COUNTER_IDS
@@ -206,7 +232,7 @@ const SKIP_BUFF_IDS = new Set([
   293,                         // spell_buff (stacking charge buff)
   776,                         // erosion
   1159,                        // heal_mod
-  2822, 2832,                  // omni damage
+  2822, 2828, 2832,            // omni damage
   3793,                        // internal counter
 ])
 
@@ -214,6 +240,9 @@ type RawEffect = { effect: AppSpellEffect; mask: string }
 
 // Raw effect m_flags bit set on lines the client only displays (forClientOnly).
 const CLIENT_ONLY_FLAG = 16
+// Spell level m_flags bit set when the caster's Range extends the spell. Every spell that
+// an item makes "modifiable range" (effect 204) lacks it.
+const RANGE_MODIFIABLE_FLAG = 64
 
 /** When and how a damage line lands, as the raw effect says: delayed, display-only, random. */
 function landing(e: Record<string, unknown>): Pick<AppSpellEffect, 'delayed' | 'display' | 'chance'> {
@@ -221,7 +250,8 @@ function landing(e: Record<string, unknown>): Pick<AppSpellEffect, 'delayed' | '
   const random = Number(e.random ?? 0)
   return {
     ...(delay > 0 ? { delayed: delay } : {}),
-    ...(Number(e.m_flags ?? 0) & CLIENT_ONLY_FLAG ? { display: true as const } : {}),
+    // A hit that lasts turns is a state's reaction (Chakra Concentration), not the cast's.
+    ...(Number(e.m_flags ?? 0) & CLIENT_ONLY_FLAG || Number(e.duration ?? 0) > 0 ? { display: true as const } : {}),
     ...(random > 0 ? { chance: random } : {}),
   }
 }
@@ -233,7 +263,7 @@ function deduplicateConditional(items: RawEffect[]): AppSpellEffect[] {
   const groups = new Map<string, number[]>()
   for (let i = 0; i < items.length; i++) {
     const e = items[i].effect
-    const key = `${e.element}|${e.min}|${e.max}|${e.kind}`
+    const key = `${e.element}|${e.best ?? ''}|${e.min}|${e.max}|${e.kind}|${e.hits ?? 1}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key)!.push(i)
   }
@@ -250,15 +280,34 @@ function deduplicateConditional(items: RawEffect[]): AppSpellEffect[] {
   return items.filter((_, i) => keepIdx.has(i)).map(r => r.effect)
 }
 
+/**
+ * Counts lines repeated on the very same target, cell and moment as one line hitting N
+ * times (Cataract, Boomerang Daggers). Repeats that differ in mask, zone or trigger are
+ * alternatives or areas and stay apart; display-only copies are never another hit.
+ */
+function mergeRepeatedHits(rawEffects: Record<string, unknown>[]): { raw: Record<string, unknown>; hits: number }[] {
+  const merged = new Map<unknown, { raw: Record<string, unknown>; hits: number }>()
+  for (const e of rawEffects) {
+    const repeats = !(Number(e.m_flags ?? 0) & CLIENT_ONLY_FLAG) && !(Number(e.random ?? 0) > 0)
+    const key = repeats
+      ? JSON.stringify([e.actionId, e.diceNum, e.diceSide, e.targetMask, e.triggers, e.effectTriggerDuration, e.delay, e.zoneDescr])
+      : e
+    const held = merged.get(key)
+    if (held) held.hits++
+    else merged.set(key, { raw: e, hits: 1 })
+  }
+  return [...merged.values()]
+}
+
 function extractDamageEffects(rawEffects: Record<string, unknown>[]): AppSpellEffect[] {
   const items: RawEffect[] = []
+  const lines = mergeRepeatedHits(rawEffects)
 
-  // Elemental damage/steal effects (effectElement 0-4); skip lifesteal % modifiers
-  for (const e of rawEffects) {
+  for (const { raw: e, hits } of lines) {
     const el   = Number(e.effectElement)
     const eid  = Number(e.actionId)
     const mask = String(e.targetMask ?? '')
-    if (el >= 0 && el <= 4 && !LIFESTEAL_PCT_IDS.has(eid)) {
+    if (el >= 0 && el <= 4 && ELEMENT_DMG_IDS.has(eid)) {
       const triggerTurns = Number(e.effectTriggerDuration)
       const isDoT = !STEAL_IDS.has(eid) && triggerTurns > 0
       items.push({
@@ -269,31 +318,38 @@ function extractDamageEffects(rawEffects: Record<string, unknown>[]): AppSpellEf
           kind:    STEAL_IDS.has(eid) ? 'steal' : (isDoT ? 'poison' : 'damage'),
           ...(isDoT ? { turns: triggerTurns } : {}),
           ...landing(e),
+          ...(hits > 1 ? { hits } : {}),
         },
         mask,
       })
     }
   }
 
-  // Best/worst-element damage (effectElement=-1, displayed as neutral)
-  for (const e of rawEffects) {
-    const eid  = Number(e.actionId)
-    const mask = String(e.targetMask ?? '')
-    if (OMNI_DMG_IDS.has(eid)) {
-      const min = Number(e.diceNum)
-      if (min > 0) items.push({ effect: { element: 'neutral', min, max: Number(e.diceSide), kind: 'damage', ...landing(e) }, mask })
-    }
+  for (const { raw: e, hits } of lines) {
+    const omni = OMNI_DMG_IDS.get(Number(e.actionId))
+    const min  = Number(e.diceNum)
+    if (!omni || min <= 0) continue
+    const triggerTurns = Number(e.effectTriggerDuration)
+    items.push({
+      effect: {
+        element: 'neutral', min, max: Number(e.diceSide), ...omni,
+        ...(triggerTurns > 0 ? { kind: 'poison' as const, turns: triggerTurns } : {}),
+        ...landing(e),
+        ...(hits > 1 ? { hits } : {}),
+      },
+      mask: String(e.targetMask ?? ''),
+    })
   }
 
-  const split = detectConditionSplit(items)
-  if (split) {
-    return [
-      ...deduplicateConditional(split.falseItems),
-      ...deduplicateConditional(split.trueItems).map(e => ({ ...e, condition: split.condition })),
-    ]
+  // One split per condition: Cerberus deals something else in each of three states.
+  const branches: AppSpellEffect[] = []
+  let base = items
+  for (let split = detectConditionSplit(base); split; split = detectConditionSplit(base)) {
+    const { condition } = split
+    branches.push(...deduplicateConditional(split.trueItems).map(e => ({ ...e, condition })))
+    base = split.falseItems
   }
-
-  return deduplicateConditional(items)
+  return [...deduplicateConditional(base), ...branches]
 }
 
 /**
@@ -348,7 +404,7 @@ function detectConditionSplit(items: RawEffect[]): { trueItems: RawEffect[]; fal
     const falseItems = items.filter(x => !trueRe.test(x.mask) && falseRe.test(x.mask))
     if (trueItems.length === 0 || falseItems.length === 0) continue
     const sameValues = (a: RawEffect[], b: RawEffect[]) => {
-      const key = (x: RawEffect) => `${x.effect.element}|${x.effect.kind}|${x.effect.min}|${x.effect.max}`
+      const key = (x: RawEffect) => `${x.effect.element}|${x.effect.best ?? ''}|${x.effect.kind}|${x.effect.min}|${x.effect.max}|${x.effect.hits ?? 1}`
       const as = new Set(a.map(key)), bs = new Set(b.map(key))
       return as.size === bs.size && [...as].every(k => bs.has(k))
     }
@@ -365,7 +421,13 @@ function detectConditionSplit(items: RawEffect[]): { trueItems: RawEffect[]; fal
   return null
 }
 
-function buildLevels(raw: Record<string, unknown>): AppSpellLevelInternal {
+/** The most charges a spell's own text allows ("stackable 2 times"), read in English. */
+export function stackLimit(description: string): number | undefined {
+  const m = /stackable (\d+) times/i.exec(description)
+  return m ? Number(m[1]) : undefined
+}
+
+export function buildLevels(raw: Record<string, unknown>, textStackLimit?: number): AppSpellLevelInternal {
   const rawEffects    = ((raw.effects        as Record<string, unknown>)?.Array ?? []) as Record<string, unknown>[]
   const rawCritEffs   = ((raw.criticalEffect as Record<string, unknown>)?.Array ?? []) as Record<string, unknown>[]
 
@@ -434,8 +496,11 @@ function buildLevels(raw: Record<string, unknown>): AppSpellLevelInternal {
       const stack      = Number(e.delay)
       const turns      = Number(e.duration)
       const deathReset = Number(e.dispellable) === 2
+      // The raw field says 1 on spells whose text stacks more, so only a higher value counts.
+      const rawStack   = Number(raw.maxStack ?? 0)
+      const maxStack   = textStackLimit ?? (rawStack > 1 ? rawStack : undefined)
       if (spellId > 0 && buffAmount > 0) {
-        effects.push({ element: 'neutral', min: buffAmount, max: 0, kind: 'spell_buff', spellId, stack, turns, deathReset })
+        effects.push({ element: 'neutral', min: buffAmount, max: 0, kind: 'spell_buff', spellId, stack, ...(maxStack ? { maxStack } : {}), turns, deathReset })
       }
     }
   }
@@ -447,10 +512,13 @@ function buildLevels(raw: Record<string, unknown>): AppSpellLevelInternal {
   // alongside the real damage this adds.
   let trapRef: TrapRef | undefined
   for (const e of rawEffects) {
-    if (Number(e.actionId) === TRAP_PLACEMENT_ID) {
+    const glyph = GLYPH_PLACEMENT_IDS.has(Number(e.actionId))
+    if (Number(e.actionId) === TRAP_PLACEMENT_ID || glyph) {
+      // A glyph that needs a state is a branch of the spell, not what it always places.
+      if (glyph && /[eE]\d/.test(String(e.targetMask ?? ''))) continue
       const spellId = Number(e.diceNum)
       const grade   = Number(e.diceSide)
-      if (spellId > 0 && grade > 0) trapRef = { spellId, grade }
+      if (spellId > 0 && grade > 0) trapRef = { spellId, grade, glyph }
       break
     }
   }
@@ -460,28 +528,70 @@ function buildLevels(raw: Record<string, unknown>): AppSpellLevelInternal {
   for (const e of rawEffects) {
     const eid = Number(e.actionId)
     if (SKIP_BUFF_IDS.has(eid)) continue
+    if (ELEMENT_DMG_IDS.has(eid)) continue
     const el = Number(e.effectElement)
-    if (el >= 0 && el <= 4) continue  // caught by elemental damage extraction
+    const elemental = el >= 0 && el <= 4
     const min   = Number(e.diceNum)
     const max   = Number(e.diceSide)
     const turns = Number(e.duration)
     if (min === 0 && max === 0) continue  // empty — no display value
-    rawBuffs.push({ effectId: eid, min, max, turns })
+    rawBuffs.push({ effectId: eid, min, max, turns, ...(elemental ? { elemental } : {}) })
   }
+
+  const healElements = rawEffects.flatMap(e => HEAL_ELEMENT.get(Number(e.actionId)) ?? [])
 
   const level: AppSpellLevelInternal = {
     grade:      Number(raw.grade),
+    minLevel:   Number(raw.minPlayerLevel) || 1,
     ap:         Number(raw.apCost),
     minRange:   Number(raw.minRange) || 0,
     maxRange:   Number(raw.range)    || 0,
+    rangeModifiable: (Number(raw.m_flags ?? 0) & RANGE_MODIFIABLE_FLAG) !== 0,
     maxPerTurn: Number(raw.maxCastPerTurn) || 0,
     critChance: Number(raw.criticalHitProbability) || 0,
     effects,
     ...(trapRef ? { _trapRef: trapRef } : {}),
     ...(rawBuffs.length ? { _rawBuffs: rawBuffs } : {}),
+    ...(healElements.length ? { _healElements: healElements } : {}),
   }
   if (critEffects.length > 0) level.critEffects = critEffects
   return level
+}
+
+/**
+ * Resolves trap/glyph placement spells (see TRAP_PLACEMENT_ID) once every spell's levels
+ * exist — merges the hidden trigger spell's damage/steal/poison/etc. effects into the
+ * visible placement spell, so e.g. "Miry Trap" shows the water damage its "Piège" trigger
+ * spell actually deals instead of just a "Places a trap" badge.
+ */
+export function resolvePlacements(levelsBySpell: Map<number, AppSpellLevelInternal[]>): number {
+  let resolved = 0
+  for (const [placementSpellId, grds] of levelsBySpell.entries()) {
+    for (const lvl of grds) {
+      const ref = lvl._trapRef
+      if (!ref) continue
+      const trapLvl = levelsBySpell.get(ref.spellId)?.find(l => l.grade === ref.grade)
+      if (trapLvl) {
+        // A trap's own charge buff (spell_buff) references the hidden trigger spell's
+        // id, not the visible placement spell's — remap so SpellCard's "self-charge"
+        // detection (spellId === spell.id) recognizes it as belonging to this spell.
+        // A glyph hits at a turn start or end, so its lines land after the cast.
+        const remap = (e: AppSpellEffect): AppSpellEffect =>
+          e.kind === 'spell_buff' && e.spellId === ref.spellId ? { ...e, spellId: placementSpellId }
+            : ref.glyph && DAMAGE_KINDS.has(e.kind) && !e.delayed ? { ...e, delayed: 1 }
+              : e
+        lvl.effects = [...lvl.effects, ...trapLvl.effects.map(remap)]
+        if (trapLvl.critEffects?.length) {
+          lvl.critEffects = [...(lvl.critEffects ?? []), ...trapLvl.critEffects.map(remap)]
+        }
+        const labels = trapLvl._rawBuffs?.filter(b => b.elemental) ?? []
+        if (labels.length) lvl._rawBuffs = [...(lvl._rawBuffs ?? []), ...labels]
+        resolved++
+      }
+      delete lvl._trapRef
+    }
+  }
+  return resolved
 }
 
 // Decompress gzip buffer using Node's built-in zlib
@@ -577,15 +687,16 @@ function resolveStateLabels(
   }
 }
 
-function renderEffectLabel(
+export function renderEffectLabel(
   rb: RawBuff,
   entries: Record<string, string>,
   effectDescMap: Map<number, number>,
 ): string | null {
   const descId = effectDescMap.get(rb.effectId)
   if (!descId) return null
-  const template = entries[String(descId)]
-  if (!template) return null
+  const raw = entries[String(descId)]
+  if (!raw) return null
+  const template = raw.replace(/<sprite[^<>]*>/g, '')
 
   const { min, max, turns } = rb
   const isRange = max > 0 && max !== min
@@ -687,47 +798,25 @@ async function main() {
     if (iconId > 0) iconIdMap.set(spellId, iconId)
   }
 
+  // English names resolve the class slugs; English texts give the stack limits
+  const enRaw     = await download(`${base}/en.json`)
+  const enEntries = (enRaw as Record<string, unknown>).entries as Record<string, string>
+
   // Pre-index: spellId -> sorted AppSpellLevelInternal[]
   const levelsBySpell = new Map<number, AppSpellLevelInternal[]>()
   for (const [, sl] of levels) {
     const spellId = Number(sl.spellId)
     if (!levelsBySpell.has(spellId)) levelsBySpell.set(spellId, [])
-    levelsBySpell.get(spellId)!.push(buildLevels(sl))
+    levelsBySpell.get(spellId)!.push(buildLevels(sl, stackLimit(t(enEntries, Number(spells.get(spellId)?.descriptionId)))))
   }
   for (const grds of levelsBySpell.values()) {
     grds.sort((a, b) => a.grade - b.grade)
   }
 
-  // Resolve trap/glyph placement spells (see TRAP_PLACEMENT_ID above) now that every
-  // spell's levels exist — merge the hidden trigger spell's damage/steal/poison/etc.
-  // effects into the visible placement spell, so e.g. "Miry Trap" shows the water
-  // damage its "Piège" trigger spell actually deals instead of just a "Places a trap" badge.
-  let trapsResolved = 0
-  for (const [placementSpellId, grds] of levelsBySpell.entries()) {
-    for (const lvl of grds) {
-      const ref = lvl._trapRef
-      if (!ref) continue
-      const trapLvl = levelsBySpell.get(ref.spellId)?.find(l => l.grade === ref.grade)
-      if (trapLvl) {
-        // A trap's own charge buff (spell_buff) references the hidden trigger spell's
-        // id, not the visible placement spell's — remap so SpellCard's "self-charge"
-        // detection (spellId === spell.id) recognizes it as belonging to this spell.
-        const remap = (e: AppSpellEffect) =>
-          e.kind === 'spell_buff' && e.spellId === ref.spellId ? { ...e, spellId: placementSpellId } : e
-        lvl.effects = [...lvl.effects, ...trapLvl.effects.map(remap)]
-        if (trapLvl.critEffects?.length) {
-          lvl.critEffects = [...(lvl.critEffects ?? []), ...trapLvl.critEffects.map(remap)]
-        }
-        trapsResolved++
-      }
-      delete lvl._trapRef
-    }
-  }
+  const trapsResolved = resolvePlacements(levelsBySpell)
   console.log(`  ${trapsResolved} trap/glyph placement levels resolved to real damage`)
 
   // Resolve breed -> classSlug using English names
-  const enRaw     = await download(`${base}/en.json`)
-  const enEntries = (enRaw as Record<string, unknown>).entries as Record<string, string>
   const previousClasses = BETA && existsSync(classCatalogFile) ? (await import(pathToFileURL(classCatalogFile).href)).GAME_CLASSES : GAME_CLASSES
   const classes = gameClasses(breeds, enEntries, previousClasses)
   const breedSlugMap = new Map(classes.map(row => [row.breed, row.id]))
@@ -750,7 +839,7 @@ async function main() {
       if (normalSpell) {
         const lvls    = levelsBySpell.get(normalId) ?? []
         const grade1  = lvls.find(l => l.grade === 1) ?? lvls[0]
-        const elem    = grade1 ? dominantElement(grade1.effects) : 'neutral'
+        const elem    = grade1 ? dominantElement(grade1) : 'neutral'
         const iconId  = iconIdMap.get(normalId) ?? 0
         if (iconId > 0) neededIconIds.add(iconId)
         classSpells.push({
@@ -767,7 +856,7 @@ async function main() {
         if (variantSpell) {
           const lvls   = levelsBySpell.get(variantId) ?? []
           const grade1 = lvls.find(l => l.grade === 1) ?? lvls[0]
-          const elem   = grade1 ? dominantElement(grade1.effects) : 'neutral'
+          const elem   = grade1 ? dominantElement(grade1) : 'neutral'
           const iconId = iconIdMap.get(variantId) ?? 0
           if (iconId > 0) neededIconIds.add(iconId)
           classSpells.push({
@@ -806,7 +895,7 @@ async function main() {
       if (!spell) continue
       const lvls   = levelsBySpell.get(spellId) ?? []
       const grade1 = lvls.find(l => l.grade === 1) ?? lvls[0]
-      const elem   = grade1 ? dominantElement(grade1.effects) : 'neutral'
+      const elem   = grade1 ? dominantElement(grade1) : 'neutral'
       const iconId = iconIdMap.get(spellId) ?? 0
       if (iconId > 0) neededIconIds.add(iconId)
       commonSpells.push({
@@ -854,10 +943,10 @@ async function main() {
         if (!spell) continue
         const spellName = t(entries, Number(spell.nameId))
         if (!spellName) continue
-        const spellDesc = t(entries, Number(spell.descriptionId)) || undefined
+        const spellDesc = cleanFormattedText(t(entries, Number(spell.descriptionId))) || undefined
 
         const namedLevels: AppSpellLevel[] = (sp.levels as AppSpellLevelInternal[]).map(lvl => {
-          const { _rawBuffs, ...rest } = lvl
+          const { _rawBuffs, _healElements: _, ...rest } = lvl
           const resolved = resolveStateLabels(rest, entries, stateNameIdMap)
           if (!_rawBuffs?.length) return resolved
           const seen = new Set<string>()
@@ -889,10 +978,10 @@ async function main() {
       if (!spell) continue
       const spellName = t(entries, Number(spell.nameId))
       if (!spellName) continue
-      const spellDesc = t(entries, Number(spell.descriptionId)) || undefined
+      const spellDesc = cleanFormattedText(t(entries, Number(spell.descriptionId))) || undefined
 
       const namedLevels: AppSpellLevel[] = (sp.levels as AppSpellLevelInternal[]).map(lvl => {
-        const { _rawBuffs, ...rest } = lvl
+        const { _rawBuffs, _healElements: _, ...rest } = lvl
         const resolved = resolveStateLabels(rest, entries, stateNameIdMap)
         if (!_rawBuffs?.length) return resolved
         const seen = new Set<string>()
@@ -920,7 +1009,9 @@ async function main() {
   console.log(`Done. Spell data ${gameVersion} written.`)
 }
 
-main().catch(err => {
-  console.error(err)
-  process.exit(1)
-})
+if (process.argv[1]?.endsWith('fetch-spells.ts')) {
+  main().catch(err => {
+    console.error(err)
+    process.exit(1)
+  })
+}

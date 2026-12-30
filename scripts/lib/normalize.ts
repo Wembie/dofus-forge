@@ -164,10 +164,17 @@ function normalizeRawEffect(e: RawEffect): { stat: string; min: number; max: num
 // "{{spell,31858,1::Clarividencia de Meriana}}" (a clickable in-game link to
 // a spell/effect popup) — our plain-text rendering has nowhere to resolve
 // that link, so just keep the display name after "::" and drop the rest.
-function cleanFormattedText(text: string): string {
-  return text
+// Spell texts carry the same links plus inline tags (<b>, <color>, <sprite>).
+export function cleanFormattedText(text: string): string {
+  let clean = text
     .replace(/\{\{[^{}]*?::([^{}]*)\}\}/g, '$1')
     .replace(/\{\{([^{}]*)\}\}/g, '$1')
+  // To a fixed point: removing one tag can join the pieces of another.
+  for (let next = ''; next !== clean;) {
+    next = clean
+    clean = clean.replace(/<\/?(?:sprite|color|b|i|u|size)\b[^<>]*>/g, '')
+  }
+  return clean
 }
 
 // Item icons are mirrored into our own R2 bucket (scripts/upload-items.mjs)
