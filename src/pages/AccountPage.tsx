@@ -98,6 +98,13 @@ export function AccountPage() {
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [passwordDone, setPasswordDone]   = useState(false)
   const [signout, setSignout] = useState(false)
+  const userId = session?.user.id
+  useEffect(() => {
+    setPassword('')
+    setConfirm('')
+    setPasswordError(null)
+    setPasswordDone(false)
+  }, [userId])
   useEffect(() => {
     if (!['#appearance', '#cosmetics'].includes(location.hash)) return
     setTab('appearance')
