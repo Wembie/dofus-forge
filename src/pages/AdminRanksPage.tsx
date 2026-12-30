@@ -18,6 +18,7 @@ import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { RANK_BADGE_STYLES, RANK_COLORS, RANK_ICONS, isRankColor, type CustomRankColor, type CustomRankIcon, type RankBadgeStyle } from '@/features/ranks/catalog.tsx'
 import { CustomRankBadge } from '@/features/ranks/CustomRankBadge.tsx'
 import { langPathPrefix } from '@/i18n/langPath.ts'
+import { BASE_BUILD_LIMIT } from '@/features/profile/streakRules.ts'
 
 type RankDefinition = {
   id: string
@@ -66,6 +67,7 @@ const EMPTY_DRAFT: RankDraft = {
   build_limit_enabled: false, build_limit_unlimited: false, build_limit: '',
 }
 
+const MIN_RANK_BUILD_LIMIT = BASE_BUILD_LIMIT + 1
 const MAX_RANK_BUILD_LIMIT = 100_000
 
 function slugFromName(value: string) {
@@ -247,7 +249,7 @@ export function AdminRanksPage() {
       setNotice('admin_ranks_invalid_color')
       return
     }
-    if (draft.build_limit_enabled && !draft.build_limit_unlimited && (!Number.isInteger(buildLimit) || buildLimit < 1 || buildLimit > MAX_RANK_BUILD_LIMIT)) {
+    if (draft.build_limit_enabled && !draft.build_limit_unlimited && (!Number.isInteger(buildLimit) || buildLimit < MIN_RANK_BUILD_LIMIT || buildLimit > MAX_RANK_BUILD_LIMIT)) {
       setNotice('admin_ranks_build_limit_invalid')
       return
     }
@@ -455,7 +457,7 @@ export function AdminRanksPage() {
                         key={rank.id}
                         rank={rank}
                         badgeStyle={(benefits.find(row => row.rank_id === rank.id && row.benefit_key === 'profile_badge_style')?.benefit_value ?? 'standard') as RankBadgeStyle}
-                        buildLimit={buildLimitValue === 'unlimited' ? 'unlimited' : Number(buildLimitValue) || null}
+                        buildLimit={buildLimitValue === 'unlimited' ? 'unlimited' : buildLimitValue ? Math.max(BASE_BUILD_LIMIT, Number(buildLimitValue)) : null}
                         assignmentCount={assignments.filter(row => row.rank_id === rank.id && assignmentState(row, now) === 'active').length}
                         onEdit={() => openRankModal(rank)}
                         onAssign={() => openAssignModal(rank)}
@@ -652,7 +654,7 @@ export function AdminRanksPage() {
                   {draft.build_limit_enabled && <div className="ranks-nested">
                     <ToggleRow icon={InfinityIcon} title={t('admin_ranks_build_limit_unlimited')} description={t('admin_ranks_build_limit_unlimited_hint')} checked={draft.build_limit_unlimited} onChange={value => setDraft(current => ({ ...current, build_limit_unlimited: value }))} />
                     {!draft.build_limit_unlimited && <Field label={t('admin_ranks_build_limit')} hint={t('admin_ranks_build_limit_quota_hint')}>
-                      <input type="number" min={1} max={MAX_RANK_BUILD_LIMIT} step={1} required className="ranks-input" value={draft.build_limit} onChange={event => setDraft(current => ({ ...current, build_limit: event.target.value }))} />
+                      <input type="number" min={MIN_RANK_BUILD_LIMIT} max={MAX_RANK_BUILD_LIMIT} step={1} required className="ranks-input" value={draft.build_limit} onChange={event => setDraft(current => ({ ...current, build_limit: event.target.value }))} />
                     </Field>}
                   </div>}
                 </div>

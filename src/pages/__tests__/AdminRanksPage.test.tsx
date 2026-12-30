@@ -54,4 +54,21 @@ describe('AdminRanksPage', () => {
     expect(writes('profiles', 'ilike')[0].args).toEqual(['username', '%foo\\_bar%'])
     expect(writes('profiles', 'order')[0].args).toEqual(['username'])
   })
+
+  it('refuses a build limit that the base allowance already covers', async () => {
+    tables.custom_rank_benefits = [{ rank_id: 'rank-1', benefit_key: 'build_limit', benefit_value: '30' }]
+    await show()
+    expect(screen.getByText('admin_ranks_builds').textContent).toBe('50 admin_ranks_builds')
+    fireEvent.click(screen.getByRole('button', { name: 'admin_ranks_edit' }))
+    const dialog = screen.getByRole('dialog')
+    const input = within(dialog).getByDisplayValue('30') as HTMLInputElement
+    expect(input.min).toBe('51')
+    fireEvent.submit(input.form!)
+    expect((await within(dialog).findByRole('alert')).textContent).toBe('admin_ranks_build_limit_invalid')
+    expect(writes('custom_rank_definitions', 'update')).toHaveLength(0)
+    fireEvent.change(input, { target: { value: '51' } })
+    fireEvent.submit(input.form!)
+    await waitFor(() => expect(writes('custom_rank_benefits', 'upsert')).toHaveLength(2))
+    expect(writes('custom_rank_benefits', 'upsert')[1].args[0]).toMatchObject({ benefit_key: 'build_limit', benefit_value: '51' })
+  })
 })
