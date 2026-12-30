@@ -106,7 +106,7 @@ export function GuideBuildCard({ build }: { build: GuideBuild }) {
           <small>
             <span>{t('sets_card_level', { level: build.level })}</span>
             {build.author && <span><User size={12} aria-hidden="true" />{build.author}</span>}
-            {build.rating > 0 && <span className="is-rating"><Star size={12} aria-hidden="true" />{build.rating.toFixed(1)}</span>}
+            {build.rating > 0 && <span className="is-rating"><Star size={12} aria-hidden="true" />{build.rating.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>}
             {build.likes > 0 && <span><Heart size={12} aria-hidden="true" />{build.likes}</span>}
             <ElementChips elements={build.elements} iconOnly />
           </small>

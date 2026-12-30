@@ -232,10 +232,11 @@ export function targetValue(result: BuildResult, stat: OptimizerStatKey): number
   return POWER_BOOSTED.has(stat) ? own + result.stats.power : own
 }
 
-export function formatCount(n: number): string {
-  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`
-  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}k`
+export function formatCount(n: number, lang: string): string {
+  const short = (v: number) => v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  if (n >= 1e9) return `${short(n / 1e9)}B`
+  if (n >= 1e6) return `${short(n / 1e6)}M`
+  if (n >= 1e3) return `${short(n / 1e3)}k`
   return String(n)
 }
 
@@ -271,7 +272,7 @@ export function surplusRows(reqs: ForgeRequirement[], result: BuildResult) {
 
 /** State and actions of La Forjadora while its dialog is open. */
 export function useForge({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const selectedClass = useBuildStore(s => s.selectedClass)
 
@@ -526,10 +527,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const prev = prevBestRef.current
     prevBestRef.current = next
     if (!prev) {
-      addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString() }), 'gold')
+      addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString(i18n.language) }), 'gold')
       return null
     }
-    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(), d: Math.round(next.score - prev.score).toLocaleString() }), 'gold')
+    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(i18n.language), d: Math.round(next.score - prev.score).toLocaleString(i18n.language) }), 'gold')
     let milestone: string | null = null
     for (const r of config.stats.filter(x => x.minimum > 0)) {
       const before = targetValue(prev, r.stat) >= r.minimum
@@ -537,7 +538,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       const meta = META_MAP.get(r.stat)
       if (!before && now && meta) {
         addLog(t('optimizer_log_minimum', { stat: t(meta.tKey), value: targetValue(next, r.stat) }), 'good')
-        if (!milestone) milestone = `${t(meta.tKey)} ${targetValue(next, r.stat).toLocaleString()}`
+        if (!milestone) milestone = `${t(meta.tKey)} ${targetValue(next, r.stat).toLocaleString(i18n.language)}`
       }
     }
     let runesLogged = 0
@@ -888,7 +889,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')
     if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
     if (petBonuses.length) addLog(t('fg_log_pet_bonuses', { count: config.companionBonusCandidates.length }), 'muted')
-    if (cached) addLog(t('fg_log_dracorunes_ready', { n: cached.variants.size.toLocaleString() }), 'muted')
+    if (cached) addLog(t('fg_log_dracorunes_ready', { n: cached.variants.size.toLocaleString(i18n.language) }), 'muted')
     else if (draco) addLog(t('fg_log_preparing_dracorunes'), 'muted')
     const seeds = Array.from({ length: total }, () => crypto.getRandomValues(new Uint32Array(1))[0])
     const team: Worker[] = []
@@ -905,7 +906,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
           preparedRef.current = { key: dracoKey, equipment, sets, catalog: msg.catalog, variants: msg.variants }
           dracoVariantsRef.current = msg.variants
           setPrep(1)
-          addLog(t('fg_log_dracorunes_ready', { n: msg.variants.size.toLocaleString() }), 'muted')
+          addLog(t('fg_log_dracorunes_ready', { n: msg.variants.size.toLocaleString(i18n.language) }), 'muted')
           addLog(t('fg_log_engine_starting'), 'muted')
           catalogPendingRef.current = false
           team.slice(1).forEach((w, j) => { if (!deadRef.current.has(j + 1)) w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds, picks: enginePicks, role: roleOf(j + 1) }) })

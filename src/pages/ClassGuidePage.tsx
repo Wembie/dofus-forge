@@ -177,8 +177,8 @@ export function ClassGuidePage() {
             {guide.official.roles.map(r => (
               <li key={r.id} title={r.description}>
                 <span>{r.name}</span>
-                <em><i style={{ width: `${Math.min(100, r.value * 10)}%` }} /></em>
-                <b>{r.value}/10</b>
+                <em><i style={{ width: `${r.value / guide.official!.roleMax * 100}%` }} /></em>
+                <b>{r.value}</b>
               </li>
             ))}
           </ol>
@@ -356,7 +356,7 @@ export function ClassGuidePage() {
                     <small>
                       <span>{t('sets_card_level', { level: b.level })}</span>
                       {b.author && <span><User size={12} aria-hidden="true" />{b.author}</span>}
-                      {b.rating > 0 && <span className="is-rating"><Star size={12} aria-hidden="true" />{b.rating.toFixed(1)}</span>}
+                      {b.rating > 0 && <span className="is-rating"><Star size={12} aria-hidden="true" />{b.rating.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>}
                       {b.likes > 0 && <span><Heart size={12} aria-hidden="true" />{b.likes}</span>}
                       {b.elements.map(el => <span key={el} className="rd-element" data-element={el}>{t(ELEMENT_STAT_KEY[el])}</span>)}
                     </small>
@@ -580,7 +580,7 @@ function faqItems({ t, guide, className, own, and, elName, buildElements, counte
     })
   }
   if (guide.official) {
-    const featured = guide.official.roles.slice(0, 3).map(r => `${r.name} (${r.value}/10)`)
+    const featured = guide.official.roles.slice(0, 3).map(r => `${r.name} (${r.value})`)
     out.push({
       q: t('class_guide_faq_role_q', { class: className }),
       a: t('class_guide_faq_role_a', { class: className, title: guide.official.title, roles: and(featured) }),

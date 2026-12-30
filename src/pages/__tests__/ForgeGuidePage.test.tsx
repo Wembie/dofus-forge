@@ -108,7 +108,7 @@ describe('ForgeGuidePage Dracorunes section (Dofus 3.8)', () => {
   })
 
   it('names the six runes and quotes the real labels of the planner and the Forger in every language', () => {
-    const word = (name: string) => name.split(' ').find(w => !/^dracorun/i.test(w))!.toLowerCase()
+    const word = (name: string) => name.split(' ').find(w => !/^dracorr?un/i.test(w))!.toLowerCase()
     for (const lang of ['es', 'en', 'fr', 'pt']) {
       const json = locale(lang)
       const elemental = json.forgeguide_dracorunes_1_title.toLowerCase()

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import '@/test/i18n.ts'
 import { loadClassGuide } from '@/data/classGuide.server.ts'
+import type { DofusClass } from '@/engine/types.ts'
 
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
@@ -32,8 +33,8 @@ const NOTES = {
   sections: { en: [{ title: 'Leveling', body: ['Fire first.'] }] },
 }
 
-async function renderGuide(withNotes = false, patch?: unknown, builds: unknown[] = []) {
-  const guide = await loadClassGuide('en', 'cra')
+async function renderGuide(withNotes = false, patch?: unknown, builds: unknown[] = [], classId: DofusClass = 'cra') {
+  const guide = await loadClassGuide('en', classId)
   loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS, builds, ...(patch !== undefined ? { patch } : {}) }
   return render(<MemoryRouter><ClassGuidePage /></MemoryRouter>)
 }
@@ -71,6 +72,18 @@ describe('ClassGuidePage', () => {
     expect(container.querySelectorAll('.cg-levels tbody tr')).toHaveLength(7)
     expect(container.querySelectorAll('.cg-levels .is-lead').length).toBeGreaterThanOrEqual(7)
     expect(container.querySelectorAll('ol.cg-pairs > li')).toHaveLength(22)
+  })
+
+  it('shows the role values as the game has them, against the highest of all classes', async () => {
+    const roles = (container: HTMLElement) => [...container.querySelectorAll('.cg-roles li')].map(li => [li.querySelector('b')!.textContent, li.querySelector('i')!.style.width])
+    const iop = (await renderGuide(false, undefined, [], 'iop')).container
+    expect(roles(iop)[0]).toEqual(['12', '100%'])
+    expect(iop.textContent).not.toMatch(/\d\/10/)
+    expect(JSON.stringify(jsonLd(iop))).not.toMatch(/\d\/10/)
+    cleanup()
+    const [value, width] = roles((await renderGuide()).container)[0]
+    expect(value).toBe('10')
+    expect(parseFloat(width!)).toBeCloseTo(83.3, 1)
   })
 
   it('shows the Forger gear one element at a time, each build linking to the planner', async () => {

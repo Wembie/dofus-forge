@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import '@/test/i18n.ts'
+import i18n from '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
 import { ItemSheet } from '../ItemSheet.tsx'
@@ -30,6 +30,12 @@ describe('ItemSheet', () => {
     expect(h.onRunes).toHaveBeenCalled()
     expect(h.onViewSet).toHaveBeenCalled()
     expect(h.onUnequip).toHaveBeenCalled()
+  })
+
+  it('shows the item type through its translation', () => {
+    i18n.addResource('es', 'translation', 'item_type_Dagger', 'Daga')
+    setup()
+    expect(screen.getByText('level 200 · Daga')).toBeTruthy()
   })
 
   it('pins the piece for The Forger', () => {

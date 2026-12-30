@@ -58,6 +58,11 @@ function card(extra: Partial<Parameters<typeof LibraryCard>[0]> = {}) {
 }
 
 describe('LibraryCard', () => {
+  it('writes the rating with the decimal mark of the language', () => {
+    render(<MemoryRouter><LibraryCard build={{ ...build, avg_rating: 4.5 }} owner onChanged={vi.fn()} onDeleted={vi.fn()} /></MemoryRouter>)
+    expect(document.querySelector('.library-social')!.textContent).toContain('4,5')
+  })
+
   it('changes visibility in a dialog, only once the choice differs', async () => {
     const { onChanged } = card()
     fireEvent.click(screen.getByRole('button', { name: 'publish_visibility_label' }))

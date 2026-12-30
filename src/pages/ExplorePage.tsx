@@ -209,19 +209,25 @@ export function ExplorePage() {
   const authLoading = useAuthStore(s => s.loading)
   const followingCount = useAuthStore(s => s.profile?.following_count ?? null)
   const urlPage = hydrated ? pageFromParam(params.get('page')) : 0
+  // The last text the search box sent to the URL; any other `q` came from a link.
+  const sentSearch = useRef('')
+  // The filters asked for last: the router can take a moment to apply them,
+  // and a second change made meanwhile must add to the first, not undo it.
+  const latestParams = useRef(params)
+  useEffect(() => { latestParams.current = params }, [params, location])
   // Any filter change starts the list over, so it drops the page too.
   const setFilters = useCallback((next: Partial<Filters>) => {
-    setParams(prev => {
-      const out = new URLSearchParams(prev)
-      for (const [key, param] of FILTER_PARAMS) {
-        if (!(key in next)) continue
-        const value = next[key]
-        if (value && !(key === 'sort' && value === 'recent')) out.set(param, value)
-        else out.delete(param)
-      }
-      out.delete('page')
-      return out
-    }, { replace: true, preventScrollReset: true })
+    if (next.search != null) sentSearch.current = next.search
+    const out = new URLSearchParams(latestParams.current)
+    for (const [key, param] of FILTER_PARAMS) {
+      if (!(key in next)) continue
+      const value = next[key]
+      if (value && !(key === 'sort' && value === 'recent')) out.set(param, value)
+      else out.delete(param)
+    }
+    out.delete('page')
+    latestParams.current = out
+    setParams(out, { replace: true, preventScrollReset: true })
   }, [setParams])
 
   const searchKey = params.toString()
@@ -254,12 +260,16 @@ export function ExplorePage() {
   }, [hydrated])
 
   const [search, setSearch] = useState('')
-  useEffect(() => { if (hydrated) setSearch(params.get('q') ?? '') }, [hydrated]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (filters.search === sentSearch.current) return
+    sentSearch.current = filters.search
+    setSearch(filters.search)
+  }, [filters.search])
   useEffect(() => {
     if (search === filters.search) return
     const timer = setTimeout(() => setFilters({ search }), 350)
     return () => clearTimeout(timer)
-  }, [search]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [search, filters.search, setFilters])
 
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [builds, setBuilds] = useState<BuildRow[]>(seed?.builds ?? [])
@@ -274,7 +284,8 @@ export function ExplorePage() {
   const [shownKey, setShownKey] = useState(seed?.builds.length ? JSON.stringify(EMPTY_FILTERS) : '')
 
   const tagId = tagList?.find(tag => tag.name === filters.tag)?.id ?? null
-  const unknownTag = !!filters.tag && tagList != null && tagList.length > 0 && tagId == null
+  // Also when the tag list failed to load ([]): the builds shown are not that tag's, and the page says so.
+  const unknownTag = !!filters.tag && tagList != null && tagId == null
   // A ?tag= link waits for the tag catalog, so it doesn't first list everything.
   const tagPending = !hydrated || (!!filters.tag && tagList == null)
 

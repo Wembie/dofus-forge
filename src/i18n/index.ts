@@ -3,17 +3,14 @@ import { initReactI18next } from 'react-i18next'
 import { fetchBackend } from './fetchBackend.ts'
 import { captureSavedLang } from './langSuggestion.ts'
 
-export const LANG_KEY = 'dofus-forge-lang'
-
 /**
  * Starts the browser's i18n instance in the URL's language. Resolves once
  * that language's strings are loaded, so the first client render produces
- * the same text as the prerendered HTML it hydrates. The language in use is
- * saved (localStorage) for the bare-URL language redirect; nothing is
- * detected here, the URL always names the language.
+ * the same text as the prerendered HTML it hydrates. Nothing is detected
+ * here, the URL always names the language.
  */
 export function initI18n(lng: string) {
-  captureSavedLang()
+  captureSavedLang(lng)
   return i18n
     .use(fetchBackend)
     .use(initReactI18next)
@@ -35,10 +32,6 @@ export function initI18n(lng: string) {
 // route change (or a page that skips usePageSeo) would leave it stale.
 i18n.on('languageChanged', lng => {
   if (typeof document !== 'undefined') document.documentElement.lang = lng.slice(0, 2)
-  if (lng === 'cimode') return
-  try {
-    localStorage.setItem(LANG_KEY, lng)
-  } catch { /* private mode: the redirect falls back to the browser language */ }
 })
 
 export default i18n
