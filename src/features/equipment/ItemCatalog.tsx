@@ -11,7 +11,7 @@ import { pinSlotForForge } from '@/features/optimizer/forgeConfig.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { isObtainable, type SlotConfig } from './slotConfig.ts'
 import { matchesSlot, matchesStatFilter, levelCap, changeLevelRange, catalogBlock, isAttackEffect } from './catalogFilters.ts'
-import { STAT_META, isIgnored } from './statDisplay.ts'
+import { conditionText, isIgnored } from './statDisplay.ts'
 import { ItemFactsList, useHoverIntent } from './ItemFacts.tsx'
 import { ImpactDeltas, ImpactSummary } from './ImpactDeltas.tsx'
 import { useInfiniteList } from './useInfiniteList.ts'
@@ -342,7 +342,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
                 <div className="catalog-conditions">
                   <h4>{t('catalog_conditions')}</h4>
                   {selected.conditions.map((c, i) => (
-                    <p key={i}>{STAT_META[c.stat] ? t(STAT_META[c.stat].tKey) : c.stat} {c.operator} {c.value}</p>
+                    <p key={i}>{conditionText(c, t)}</p>
                   ))}
                 </div>
               )}

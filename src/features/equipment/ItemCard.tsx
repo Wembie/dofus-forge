@@ -4,7 +4,7 @@ import type { AppEffect, AppItem, AppCondition } from '@/data/loaders.ts'
 import { WEAPON_ATTACK_IDS, IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
 import { WEAPON_ATTACK_STAT, IS_STEAL } from '@/features/spells/spellCalc.ts'
-import { STAT_META, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
+import { STAT_META, conditionText, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
 import { ItemSpellEffects } from './ItemSpellEffects.tsx'
 import './item-card.css'
 
@@ -167,7 +167,7 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
               return (
                 <li key={i}>
                   {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} /> : <i />}
-                  <span>{meta ? t(meta.tKey) : c.stat} {c.operator} {c.value}</span>
+                  <span>{conditionText(c, t)}</span>
                 </li>
               )
             })}
