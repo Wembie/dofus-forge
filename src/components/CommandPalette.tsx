@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ElementType } from 'react'
+import { useEffect, useId, useRef, useState, type ElementType } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Search, CornerDownLeft } from 'lucide-react'
@@ -31,7 +31,9 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  useFocusTrap(panelRef, open)
+  const listRef  = useRef<HTMLDivElement>(null)
+  const listId   = useId()
+  useFocusTrap(panelRef, open, () => setOpen(false))
 
   const filtered = query.trim() === ''
     ? commands
@@ -71,10 +73,15 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     cmd.onRun()
   }
 
+  function select(i: number) {
+    const next = Math.max(0, Math.min(i, filtered.length - 1))
+    setActive(next)
+    listRef.current?.children[next]?.scrollIntoView({ block: 'nearest' })
+  }
+
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Escape') { setOpen(false); return }
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(i => Math.min(i + 1, filtered.length - 1)); return }
-    if (e.key === 'ArrowUp')   { e.preventDefault(); setActive(i => Math.max(i - 1, 0)); return }
+    if (e.key === 'ArrowDown') { e.preventDefault(); select(active + 1); return }
+    if (e.key === 'ArrowUp')   { e.preventDefault(); select(active - 1); return }
     if (e.key === 'Enter' && filtered[active]) { e.preventDefault(); run(filtered[active]) }
   }
 
@@ -89,7 +96,8 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
         role="dialog"
         aria-modal="true"
         aria-label={t('command_palette_title')}
-        className="w-full max-w-lg rounded-frame overflow-hidden flex flex-col"
+        tabIndex={-1}
+        className="w-full max-w-lg rounded-frame overflow-hidden flex flex-col focus:outline-none"
         style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: '0 12px 40px rgb(0 0 0 / 0.3)' }}
         onKeyDown={onKeyDown}
       >
@@ -101,6 +109,10 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
             onChange={e => setQuery(e.target.value)}
             placeholder={t('command_palette_placeholder')}
             aria-label={t('command_palette_placeholder')}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listId}
+            aria-activedescendant={filtered[active] ? `${listId}-${active}` : undefined}
             className="flex-1 bg-transparent text-sm focus:outline-none"
             style={{ color: 'var(--ink)' }}
           />
@@ -111,22 +123,28 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           {filtered.length === 0 && (
             <p className="text-xs text-center py-6" style={{ color: 'var(--ink-faint)' }}>{t('command_palette_empty')}</p>
           )}
-          {filtered.map((cmd, i) => (
-            <button
-              key={cmd.key}
-              disabled={cmd.disabled}
-              onClick={() => run(cmd)}
-              onMouseEnter={() => setActive(i)}
-              className="w-full flex items-center gap-2.5 px-4 py-2 text-left text-[14px] transition-colors disabled:opacity-30"
-              style={i === active
-                ? { background: 'var(--hover)', color: 'var(--text)' }
-                : { color: 'var(--muted)' }}
-            >
-              <cmd.Icon size={14} />
-              <span className="flex-1">{cmd.label}</span>
-              {i === active && <CornerDownLeft size={12} style={{ color: 'var(--muted)' }} />}
-            </button>
-          ))}
+          <div ref={listRef} id={listId} role="listbox" aria-label={t('command_palette_title')}>
+            {filtered.map((cmd, i) => (
+              <button
+                key={cmd.key}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                tabIndex={-1}
+                disabled={cmd.disabled}
+                onClick={() => run(cmd)}
+                onMouseMove={() => setActive(i)}
+                className="w-full flex items-center gap-2.5 px-4 py-2 text-left text-[14px] transition-colors disabled:opacity-30"
+                style={i === active
+                  ? { background: 'var(--hover)', color: 'var(--text)' }
+                  : { color: 'var(--muted)' }}
+              >
+                <cmd.Icon size={14} />
+                <span className="flex-1">{cmd.label}</span>
+                {i === active && <CornerDownLeft size={12} style={{ color: 'var(--muted)' }} />}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>,
