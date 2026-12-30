@@ -776,8 +776,8 @@ Ideas propuestas después de 0.4.67 que no estaban en el roadmap. Top 4 por impa
 
 Pedido del usuario (2026-12-29): auditoría masiva con agentes. 200 problemas distintos, cada uno contrastado por un segundo agente. Plan, orden y pruebas en el juego: [auditoría de la Ola 1](audits/ola-1-2026-12/README.md); reproducción y arreglo de cada uno: [hallazgos](audits/ola-1-2026-12/hallazgos.md). Marcar cada número allí y el lote aquí al completarlo.
 
-- [ ] **L0 · Antes de fusionar el PR #544 (0.4.69)** — 2 puntos (1 P1).
-- [ ] **L1 · No perder el trabajo del jugador** — 23 puntos (5 P1).
+- [ ] **L0 · Antes de fusionar el PR #544 (0.4.69)** — 2 puntos (1 P1). Hecho el P1 en 0.4.70 (el PR ya se había fusionado); falta comprobar la migración 20261228040000 en la base alojada.
+- [ ] **L1 · No perder el trabajo del jugador** — 23 puntos (5 P1). Hechos los 5 P1 (12 a 16) en 0.4.70; faltan 18.
 - [ ] **L2 · Datos del juego, caché y publicación** — 12 puntos (2 P1).
 - [ ] **L3 · Reglas del juego en la Forjadora y el planificador** — 21 puntos (9 P1).
 - [ ] **L4 · Hechizos, armas y daño** — 24 puntos (8 P1).

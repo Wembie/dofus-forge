@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import '@/test/i18n.ts'
 
 const api = vi.hoisted(() => ({
@@ -33,6 +33,7 @@ import { CollectionPicker } from '@/features/collections/Collections.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { ALL_SLOTS } from '@/store/buildStore.ts'
+import { decodeBuild } from '@/features/share/codec.ts'
 
 const build: LibraryItem = {
   id: 'b1', name: 'Mi Yopuka', class_slug: 'iop', gender: 'male', level: 200, visibility: 'private',
@@ -84,6 +85,22 @@ describe('LibraryCard', () => {
     expect(screen.queryByRole('button', { name: 'my_builds_delete' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'lib_unbookmark' }))
     expect(onUnbookmark).toHaveBeenCalledWith('b1')
+  })
+})
+
+describe('LibraryCard edit', () => {
+  it('opens your own build whole, even from a list that carries a light snapshot', async () => {
+    const full = { ...build.snapshot!, lb: 'crit', fn: { hat: 'Tinta' } }
+    api.fetchBuildById.mockResolvedValueOnce({ data: { ...storedBuild(), snapshot: full } as never, error: null })
+    const seen = { search: '' }
+    const Where = () => { seen.search = useLocation().search; return null }
+    render(<MemoryRouter><LibraryCard build={build} owner /><Where /></MemoryRouter>)
+    fireEvent.click(screen.getByText('my_builds_edit'))
+    await waitFor(() => expect(seen.search).toContain('b='))
+    const params = new URLSearchParams(seen.search)
+    expect(params.get('edit')).toBe('b1')
+    expect(params.has('fork')).toBe(false)
+    expect(decodeBuild(params.get('b')!)).toMatchObject({ n: 'Mi Yopuka', fn: { hat: 'Tinta' } })
   })
 })
 

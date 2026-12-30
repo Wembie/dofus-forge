@@ -148,17 +148,14 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
   const detail = `/${prefix}build/${build.id}`
   const ownerName = build.profiles?.username ?? ''
 
-  // Your own build opens with its edit link, so publishing updates it; someone
-  // else's is fetched whole (lists carry a light snapshot) and opens as a remix.
+  // Always fetched whole: some lists carry a light snapshot, and updating from
+  // it would drop the rest of the stored build. Your own build opens with its
+  // edit link, so publishing updates it; someone else's opens as a remix.
   async function openInWorkshop() {
     const lang = langPathRootSegment(i18n.language.slice(0, 2))
-    if (owner) {
-      navigate(`/${lang}?b=${encodeSnapshot({ ...build.snapshot, n: build.name || undefined })}&edit=${build.id}`)
-      return
-    }
     const { data } = await fetchBuildById(build.id)
     if (!data) { navigate(detail); return }
-    const link = data.visibility === 'public' ? `&fork=${data.id}` : ''
+    const link = owner ? `&edit=${data.id}` : data.visibility === 'public' ? `&fork=${data.id}` : ''
     navigate(`/${lang}?b=${encodeSnapshot({ ...data.snapshot, n: data.name || undefined })}${link}`)
   }
 

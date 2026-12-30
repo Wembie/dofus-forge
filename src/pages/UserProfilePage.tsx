@@ -117,8 +117,6 @@ export function UserProfilePage() {
   const [buildsLoading, setBuildsLoading] = useState(false)
   const [buildSort, setBuildSort] = useState<ExploreSort>(PROFILE_BUILD_SORT)
   const buildsRequest = useRef(0)
-  // The prerendered first page is already on screen: the first builds load skips it.
-  const seededBuildsFor = useRef(seed?.profile && seed.builds ? seed.profile.id : null)
   const sortId = useId()
   const [tab, setTab]         = useState<'builds' | 'collections'>('builds')
   const [people, setPeople]   = useState<'followers' | 'following' | null>(null)
@@ -225,13 +223,12 @@ export function UserProfilePage() {
     setBuilds(prev => reset ? data : [...prev, ...data])
   }, [])
 
-  // Keyed on the id: refreshing the same profile in place must not fetch its builds again.
+  // The prerendered first page dates from the last deploy: it stays on screen
+  // while the current one loads. Keyed on the id, so refreshing the same profile
+  // in place does not fetch its builds twice.
   const profileId = profile?.id ?? null
   useEffect(() => {
     if (!profileId) return
-    const seeded = seededBuildsFor.current === profileId && buildSort === PROFILE_BUILD_SORT
-    seededBuildsFor.current = null
-    if (seeded) return
     setPage(0)
     loadBuilds(profileId, 0, true, buildSort)
   }, [profileId, buildSort, loadBuilds])

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useBuildStore } from '@/store/buildStore.ts'
-import { encodeBuildState } from '@/store/historyStore.ts'
+import { encodeBuildState, openBuild } from '@/store/historyStore.ts'
+import { noteOpenedBuild } from './buildDraft.ts'
 import { decodeBuild } from './codec.ts'
 
 /** How long the build has to stay unchanged before the router is told about the new address. */
@@ -82,11 +83,15 @@ export function useBuildUrl() {
 
   // 2. Apply pending snapshot (and linked build id) when equipment loads
   useEffect(() => {
-    if (!pendingSnap.current || equipment.length === 0) return
+    const snap = pendingSnap.current
+    if (!snap || equipment.length === 0) return
     syncingRef.current = true
-    applySnapshot(pendingSnap.current)
-    if (pendingEditId.current) setLinkedBuildId(pendingEditId.current)
-    else if (pendingForkOf.current) setForkOf(pendingForkOf.current)
+    openBuild(() => {
+      applySnapshot(snap)
+      if (pendingEditId.current) setLinkedBuildId(pendingEditId.current)
+      else if (pendingForkOf.current) setForkOf(pendingForkOf.current)
+    })
+    noteOpenedBuild()
     pendingSnap.current = null
     pendingEditId.current = null
     pendingForkOf.current = null

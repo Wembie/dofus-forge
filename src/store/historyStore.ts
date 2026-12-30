@@ -55,6 +55,28 @@ export function trackBuildChange(state: BuildState) {
   useHistoryStore.getState().push(state)
 }
 
+/** Loads another build into the planner (a link, a saved draft) and starts the
+ * history at it. Entries of the build that was there before must not survive:
+ * undo keeps the current published link, so it would put the old build under
+ * the new one's link and the next Update would overwrite the wrong build.
+ * Opening what is already on screen (a language switch) keeps the history. */
+export function openBuild(load: () => void) {
+  const identity = (s: BuildState) => s.selectedClass && [encodeBuildState(s), s.linkedBuildId, s.forkOf].join('|')
+  const before = identity(useBuildStore.getState())
+  applying = true
+  try {
+    load()
+  } finally {
+    applying = false
+  }
+  const state = useBuildStore.getState()
+  if (!state.selectedClass) return
+  lastEncoded = encodeBuildState(state)
+  if (identity(state) === before && useHistoryStore.getState().past.length > 0) return
+  resetBackup = null
+  useHistoryStore.setState({ past: [lastEncoded], future: [], canUndo: false, canRedo: false })
+}
+
 // Undoing an edit must not unlink the build from its published row (or its
 // remix origin): those aren't part of the snapshot, so carry them over.
 function applyFromHistory(snap: BuildSnapshot, links?: Pick<ResetBackup, 'linkedBuildId' | 'forkOf'>) {
@@ -138,8 +160,9 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
   },
 
   clearForReset: (state) => {
-    get().clear()
+    // Nothing to reset: a second click must not drop the first one's backup.
     if (!state.selectedClass) return
+    get().clear()
     resetBackup = { encoded: encodeBuildState(state), linkedBuildId: state.linkedBuildId, forkOf: state.forkOf }
     set({ canUndo: true })
   },

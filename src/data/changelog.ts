@@ -9,6 +9,12 @@ export type ChangelogEntry = {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  { version: '0.4.70', date: '2026-12-30', notes: [
+    "Your unsaved build is safer. Clicking the logo twice no longer loses it: Undo still brings it back. Opening a shared link or a class guide's planner button no longer replaces or deletes the draft saved on your device, and a class link now offers to resume it.",
+    "Undo after opening another build no longer brings the previous one back under the new build's link, where Update could overwrite the wrong published build. The first change to a build you open can now be undone too.",
+    "Editing one of your builds from a collection opens it complete. Before, its passives, weapon element, signatures and pet bonus were left out, and updating it lost them.",
+    "Player profiles opened from a link show their current public builds again. They were showing the ones from the last site update.",
+  ] },
   { version: '0.4.69', date: '2026-12-28', notes: [
     "Stoke the fire to squeeze the bellows, bend the flame toward the anvil and brighten the coals. A copper reflection fades from the anvil as the tongs lift the billet. With reduced motion, the bellows stay still and the reflection clears immediately.",
     "In under a second, the tongs grip the hot metal, dip it in water and lift it out again. The glow recedes from the submerged tip as water and steam rise. One last drop falls from the cooled steel and leaves a small ripple. With reduced motion, you see the finished piece right away.",

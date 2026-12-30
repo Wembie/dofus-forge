@@ -1,6 +1,6 @@
 # Ola 1 · Verdad del juego y cacería de bugs
 
-**29 de diciembre de 2026 · revisión `4aa15c63` (la segunda revisión de los P1, sobre `65625f8d` o posterior) · Forge 0.4.69 pendiente, juego 3.8.4.9.** Auditoría de solo lectura. Nada de esta lista está arreglado todavía.
+**29 de diciembre de 2026 · revisión `4aa15c63` (la segunda revisión de los P1, sobre `65625f8d` o posterior) · Forge 0.4.69 pendiente, juego 3.8.4.9.** Auditoría de solo lectura. Lo marcado con `[x]` está arreglado (0.4.70: 1 y 12 a 16).
 
 88 agentes: 40 revisores, 40 refutadores que intentaron tumbar cada hallazgo, una búsqueda de huecos, 6 segundas revisiones de los P1 y una consolidación. De 298 hallazgos, 3 se refutaron y los otros 295 quedaron en **200 problemas distintos**. Aquí están 193; 7 de privacidad o abuso se guardan aparte, fuera del repositorio, hasta corregirlos.
 
@@ -41,9 +41,9 @@ Los lotes van en ese orden, pero L5 a L9 no dependen entre sí. Dentro de cada l
 
 ## L0 · Antes de fusionar el PR #544 (0.4.69)
 
-La 1 es una regresión que está en `dev` y no en `main`. La 106 es comprobar una migración en la base alojada.
+La 1 entró en `main` con la 0.4.69 y se corrige en la 0.4.70. La 106 es comprobar una migración en la base alojada.
 
-- [ ] **[1](hallazgos.md#h1)** · P1 · S · El perfil abierto por enlace muestra las builds del último deploy y no las refresca (regresión pendiente en 0.4.69)
+- [x] **[1](hallazgos.md#h1)** · P1 · S · El perfil abierto por enlace muestra las builds del último deploy y no las refresca (regresión pendiente en 0.4.69)
 - [ ] **[106](hallazgos.md#h106)** · P3 · S · La lista de migraciones para la base alojada omite 20261228040000
 
 <a id="l1"></a>
@@ -52,11 +52,11 @@ La 1 es una regresión que está en `dev` y no en `main`. La 106 es comprobar un
 
 Casi todo es esfuerzo S. Tocan los mismos archivos (historial, borrador, enlace con la build publicada): hacerlo en serie, no en paralelo.
 
-- [ ] **[12](hallazgos.md#h12)** · P1 · S · Deshacer después de abrir otra build mezcla las dos y Actualizar puede sobrescribir la publicada equivocada
-- [ ] **[13](hallazgos.md#h13)** · P1 · S · Pulsar dos veces el logo o Reiniciar destruye la build sin guardar
-- [ ] **[14](hallazgos.md#h14)** · P1 · S · Abrir el enlace de otra persona y pulsar el logo borra tu borrador propio
-- [ ] **[15](hallazgos.md#h15)** · P1 · S · Entrar con ?class= o tocar la pantalla mientras carga un enlace reemplaza tu borrador
-- [ ] **[16](hallazgos.md#h16)** · P1 · S · Editar una build propia desde una colección pierde pasivas, transformación del arma, firmas y bono de mascota
+- [x] **[12](hallazgos.md#h12)** · P1 · S · Deshacer después de abrir otra build mezcla las dos y Actualizar puede sobrescribir la publicada equivocada
+- [x] **[13](hallazgos.md#h13)** · P1 · S · Pulsar dos veces el logo o Reiniciar destruye la build sin guardar
+- [x] **[14](hallazgos.md#h14)** · P1 · S · Abrir el enlace de otra persona y pulsar el logo borra tu borrador propio
+- [x] **[15](hallazgos.md#h15)** · P1 · S · Entrar con ?class= o tocar la pantalla mientras carga un enlace reemplaza tu borrador
+- [x] **[16](hallazgos.md#h16)** · P1 · S · Editar una build propia desde una colección pierde pasivas, transformación del arma, firmas y bono de mascota
 - [ ] **[61](hallazgos.md#h61)** · P2 · S · Importar una orden con build y deshacer pierde el enlace a tu build publicada
 - [ ] **[62](hallazgos.md#h62)** · P2 · S · Ctrl+Shift+Z no rehace y Ctrl+Z falla con Bloq Mayús
 - [ ] **[63](hallazgos.md#h63)** · P2 · S · Con dos pestañas abiertas se borran favoritos

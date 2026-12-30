@@ -52,6 +52,17 @@ describe('resetBuildWithUndo', () => {
     expect(useHistoryStore.getState().canUndo).toBe(false)
   })
 
+  it('a second reset in a row keeps the build one undo away', () => {
+    build().setClass('iop')
+    build().setLevel(140)
+    resetBuildWithUndo(labels)
+    resetBuildWithUndo(labels)
+    expect(useHistoryStore.getState().canUndo).toBe(true)
+    toasts()[0].action!.onRun()
+    expect(build().selectedClass).toBe('iop')
+    expect(build().level).toBe(140)
+  })
+
   it('the toast button does nothing once a new build was started', () => {
     build().setClass('iop')
     resetBuildWithUndo(labels)

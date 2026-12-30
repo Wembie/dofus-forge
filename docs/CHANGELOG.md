@@ -5,6 +5,14 @@ Game version is read automatically from `public/data/version.json` (currently **
 
 ---
 
+## [0.4.70] · 2026-12-30
+- Wave 1 audit, items 1 and 12 to 16 (docs/audits/ola-1-2026-12).
+- Opening a build (`openBuild` in historyStore: `?b=` links, draft resume) starts the history at it. Entries of the previous build used to survive while undo kept the current `linkedBuildId`, so Update could write build A over published build B; the first change to an opened build was not undoable either. Opening what is already on screen keeps the history.
+- A second reset in a row (logo, Reset build) keeps the first one's undo backup.
+- Draft: the build loaded from the address is recorded as the planner encodes it (`noteOpenedBuild`) instead of being guessed from whether the player touched the page, so a tap while a link loads no longer replaces the draft. `?class=` is not saved until something changes and still offers the draft. A reset only drops the draft of the build being reset.
+- LibraryCard: your own build is fetched whole before editing; collection lists carry a light snapshot, and updating from it dropped passives, weapon element, signatures and the companion bonus.
+- Profile: the prerendered builds stay on screen while the current first page loads, once per visit. The seed from the last deploy skipped that load (regression of 0.4.69).
+
 ## [0.4.69] · 2026-12-28
 - Stoke the fire to squeeze the bellows, bend the flame toward the anvil and brighten the coals. A copper reflection fades from the anvil as the tongs lift the billet. With reduced motion, the bellows stay still and the reflection clears immediately.
 - The tongs grip, dip and lift the billet in under a second. Its glow recedes from the submerged tip as the surface rises and steam escapes. One last drop from the cooled steel sends a ripple across the water. Reduced motion shows the finished piece immediately.

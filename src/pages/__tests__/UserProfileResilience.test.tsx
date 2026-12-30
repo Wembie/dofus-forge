@@ -54,7 +54,9 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('prerendered profile', () => {
-  it('refreshes the profile in place without fetching its builds again', async () => {
+  it('replaces the builds of the last deploy with the current ones, once', async () => {
+    let answer: (v: unknown) => void = () => {}
+    api.fetchPublicBuilds.mockReturnValue(new Promise(r => { answer = r }))
     const seed = {
       profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, collections: [], pinned: null,
     }
@@ -65,7 +67,23 @@ describe('prerendered profile', () => {
     await waitFor(() => expect(api.fetchProfileByUsername).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(api.fetchProfileSummary).toHaveBeenCalled())
     await act(async () => { await new Promise(r => setTimeout(r, 20)) })
-    expect(api.fetchPublicBuilds).not.toHaveBeenCalled()
+    // The old cards stay on screen until the answer arrives.
+    expect(screen.getByText('Seeded build')).toBeTruthy()
+    await act(async () => { answer({ data: [card('b2', 'New build', 'owner')], count: 1, error: null }) })
+    expect(await screen.findByText('New build')).toBeTruthy()
+    expect(screen.queryByText('Seeded build')).toBeNull()
+    expect(api.fetchPublicBuilds).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the builds of the last deploy when the refresh fails', async () => {
+    api.fetchPublicBuilds.mockResolvedValue({ data: [], count: null, error: 'offline' })
+    const seed = {
+      profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, collections: [], pinned: null,
+    }
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => seed }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenCalled())
+    await act(async () => { await new Promise(r => setTimeout(r, 20)) })
     expect(screen.getByText('Seeded build')).toBeTruthy()
   })
 })
