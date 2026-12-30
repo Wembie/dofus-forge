@@ -42,6 +42,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
   const dracoApplied = useDracorunes(s => slotId ? s.applied[slotId] : undefined)
   const dracoActive = slotId != null && dracoforgeGateOpen() && dracoApplied?.itemId === item.ankama_id
   const runesForSlot = useBuildStore(s => (slotId && s.runes[slotId]) || NO_RUNES)
+  const weaponTransform = useBuildStore(s => slotId && s.weaponTransforms[slotId])
   const dracoEffects = dracoActive ? transformDracorune(item, runesForSlot, dracoApplied!.rune) : null
   const effectiveItem = dracoEffects ? { ...item, effects: dracoDisplayEffects(item, runesForSlot, dracoEffects) } : item
   const dracorunes = useDataStore(s => s.dracorunes)
@@ -97,7 +98,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
         </div>
 
         <div className="item-sheet-body">
-          <ItemFactsList item={effectiveItem} lore={false} legendary={legendary} />
+          <ItemFactsList item={effectiveItem} lore={false} legendary={legendary} weaponTransform={weaponTransform} />
 
           {runes.length > 0 && (
             <div role="group" className="item-sheet-section" aria-label={t('magesmithy')}>

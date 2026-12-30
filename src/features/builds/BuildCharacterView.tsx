@@ -132,12 +132,14 @@ export const BuildCharacterView = memo(function BuildCharacterView({ snapshot, e
         const effectiveItem = effects ? { ...hovered.item, effects: dracoDisplayEffects(hovered.item, snapshot.r?.[hovered.slot] ?? {}, effects) } : hovered.item
         const dracoIcon = rune ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(rune)])?.image_url : undefined
         const dracoOriginal = effects ? combinedEffects(hovered.item, snapshot.r?.[hovered.slot] ?? {}) : undefined
+        const transform = snapshot.wt?.[hovered.slot]
         return (
           <ItemHoverTooltip
             item={effectiveItem}
             anchor={hovered.rect}
             runes={snapshot.r?.[hovered.slot]}
             forjamagoName={snapshot.fn?.[hovered.slot]}
+            weaponTransform={transform ? { element: transform.el, ratio: transform.r } : null}
             dracoApplied={rune ? (dracoIcon ?? null) : undefined}
             dracoOriginal={dracoOriginal}
             dracoTransformed={effects ?? undefined}

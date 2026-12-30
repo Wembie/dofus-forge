@@ -3,19 +3,17 @@ import { ArrowRight, LockKeyhole } from 'lucide-react'
 import type { AppEffect, AppItem, AppCondition } from '@/data/loaders.ts'
 import { WEAPON_ATTACK_IDS, IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
-import { WEAPON_ATTACK_STAT, IS_STEAL } from '@/features/spells/spellCalc.ts'
+import { transformAttackLine, type AttackTransform } from '@/features/spells/weaponRows.ts'
 import { STAT_META, WEAPON_MOVES, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
 import { ItemSpellEffects } from './ItemSpellEffects.tsx'
 import './item-card.css'
-
-type Line = { stat: string; min: number; max: number; transformed?: boolean }
 
 export interface ItemCardProps {
   item: AppItem
   runes?: Record<string, number>
   forjamagoName?: string
   /** A transformed weapon's neutral attack, shown in the chosen element. */
-  weaponTransform?: { element: string; ratio: number } | null
+  weaponTransform?: AttackTransform | null
   set?: { name: string; count: number; max: number; nextBonus?: string }
   /** The companion's chosen legendary bonus: shown as the item's own ability
    * (it isn't one — fetched item data never carries it), same spot the game
@@ -51,20 +49,12 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
   const isAttack = (e: (typeof all)[number]) => e.effect_id != null && WEAPON_ATTACK_IDS.has(e.effect_id)
   const rawAttack = isWeapon ? all.filter(isAttack) : []
   const stats = isWeapon ? all.filter(e => !isAttack(e)) : all
-  const attack: Line[] = weaponTransform && isWeapon
-    ? rawAttack.map(e => {
-        if (WEAPON_ATTACK_STAT[e.stat] !== 'neutral') return e
-        const element = weaponTransform.element.charAt(0).toUpperCase() + weaponTransform.element.slice(1)
-        const r = weaponTransform.ratio / 100
-        // Neutral damage or steal alike; the game rounds transformed damage down.
-        return { ...e, stat: `${element} ${IS_STEAL(e.stat) ? 'steal' : 'damage'}`, min: Math.floor(e.min * r), max: e.max > 0 ? Math.floor(e.max * r) : 0, transformed: true }
-      })
-    : rawAttack
+  const attack = rawAttack.map(e => transformAttackLine(e, weaponTransform))
   const activeRunes = Object.entries(runes ?? {}).filter(([, v]) => v > 0).sort(([a], [b]) => Number(isExoticKey(b)) - Number(isExoticKey(a)))
   const ability = item.ability?.split('\n').filter(Boolean)
     ?? (legendary ? [legendary.name, legendary.text] : [])
 
-  const line = (e: Line, i: number, kind: 'attack' | 'stat') => {
+  const line = (e: AppEffect & { transformed?: true }, i: number, kind: 'attack' | 'stat') => {
     const move = WEAPON_MOVES[e.stat]
     const meta = STAT_META[e.stat]
     const icon = (move ?? meta)?.icon

@@ -19,12 +19,26 @@ export type WeaponRow = {
   low: number; high: number; critLow: number; critHigh: number
 }
 
+export type AttackTransform = { element: string; ratio: number }
+
+/** A weapon attack line with the transform applied; only Neutral lines change. */
+export function transformAttackLine<T extends { stat: string; min: number; max: number }>(e: T, transform: AttackTransform | null | undefined): T & { transformed?: true } {
+  // A weapon's neutral attack can be a plain damage line or a steal line (Pandamonium
+  // Wand only has "Neutral steal"); a steal stays a steal.
+  if (!transform || WEAPON_ATTACK_STAT[e.stat] !== 'neutral') return e
+  const element = transform.element.charAt(0).toUpperCase() + transform.element.slice(1)
+  // Dofus rounds transformed weapon damage DOWN, not up.
+  const scale = (n: number) => Math.floor(n * transform.ratio / 100)
+  const min = scale(e.min)
+  return { ...e, stat: `${element} ${IS_STEAL(e.stat) ? 'steal' : 'damage'}`, min, max: e.max > 0 ? scale(e.max) : min, transformed: true }
+}
+
 const MOVE_IDS = new Set([225, 255, 258])
 
 /** Attack lines of a weapon (push, pull and advance excluded), with an optional Neutral → element transform applied. */
 export function weaponAttackEffects(
   weapon:    AppItem,
-  transform: { element: string; ratio: number } | null,
+  transform: AttackTransform | null,
 ): AppEffect[] {
   // Use effect_id when available (same as tooltip) to exclude passive +AirDmg bonuses
   // that share the same stat name as weapon attack effects (e.g. id=47 passive vs id=189 attack).
@@ -33,22 +47,7 @@ export function weaponAttackEffects(
       ? WEAPON_ATTACK_IDS.has(e.effect_id) && !MOVE_IDS.has(e.effect_id)
       : Object.prototype.hasOwnProperty.call(WEAPON_ATTACK_STAT, e.stat),
   )
-  // A weapon's neutral attack can be a plain damage line or a steal line
-  // (e.g. Pandamonium Wand only has "Neutral steal") — WEAPON_ATTACK_STAT
-  // already classifies both as 'neutral'; checking just the literal
-  // 'Neutral damage' string missed every steal-only weapon.
-  if (!transform || !weapon.effects.some(e => WEAPON_ATTACK_STAT[e.stat] === 'neutral')) return base
-  const cap = `${transform.element.charAt(0).toUpperCase()}${transform.element.slice(1)}`
-  const r = transform.ratio / 100
-  return base.map(e => {
-    if (WEAPON_ATTACK_STAT[e.stat] !== 'neutral') return e
-    // Dofus rounds transformed weapon damage DOWN, not up (see EquipmentGrid.tsx).
-    const newMin = Math.floor(e.min * r)
-    const newMax = e.max > 0 ? Math.floor(e.max * r) : newMin
-    // Keep "damage" vs "steal" matching the source line, not hardcoded —
-    // transforming a steal line must stay a steal line.
-    return { ...e, stat: `${cap} ${IS_STEAL(e.stat) ? 'steal' : 'damage'}`, min: newMin, max: newMax }
-  })
+  return base.map(e => transformAttackLine(e, transform))
 }
 
 /** True for attack lines that deal elemental damage (AP and MP removal, heals, etc. are not). */
