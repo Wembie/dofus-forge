@@ -74,7 +74,7 @@ describe('catalog load', () => {
 })
 
 describe('moving between builds', () => {
-  it('closes the restore window of the build left behind', async () => {
+  it.each(['build_history_restore', 'build_share'])('closes the window of the build left behind (%s)', async opener => {
     let go: (to: string) => void = () => {}
     const Page = () => { go = useNavigate(); return <BuildDetailPage /> }
     useAuthStore.setState({ session: { user: { id: 'author' } } as never, loading: false })
@@ -82,7 +82,7 @@ describe('moving between builds', () => {
     api.fetchBuildHistory.mockImplementation(async (id: string) => ({ data: [{ id: `v-${id}`, label: `Old ${id}`, created_at: '2026-12-01T00:00:00Z', level: 200 }], error: null }))
     const Stub = createRoutesStub([{ path: '/build/:id', Component: Page, HydrateFallback: () => null, loader: () => null }])
     render(<Stub initialEntries={['/build/a']} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'build_history_restore' }))
+    fireEvent.click(await screen.findByRole('button', { name: opener }))
     expect(await screen.findByRole('dialog')).toBeTruthy()
     await act(async () => go('/build/b'))
     await screen.findByRole('heading', { name: 'Build b' })

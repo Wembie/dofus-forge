@@ -1259,7 +1259,7 @@
   "admin_reports_restore_comment": "Restaurar comentario",
   "admin_reports_restore_hint": "El build sigue privado: su dueño decide si lo vuelve a publicar.",
   "collection_unlisted_build_hint": "Build no listado de otra persona: solo tú lo ves en esta colección.",
-  "collection_unlisted_own_hint": "Esta build es no listada: no aparece para quienes visitan esta colección pública. Necesitan su link.",
+  "collection_unlisted_own_hint": "Esta build no está listada: quienes visitan esta colección pública no la ven. Necesitan su link.",
   "stat_final_dmg": "% Daño final",
   "passive_res_all": "% Resistencia (todas)",
   "passives_title": "Pasivas de combate",
