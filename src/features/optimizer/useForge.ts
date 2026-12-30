@@ -1082,6 +1082,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides),
       Object.values(result.equipped),
       new Set(config.passiveExcluded),
+      sets ?? [],
     )
     loadForgeResult(result, config.lockedSlots, passives, reopened)
     // Marks which candidate went into the planner, for when the player comes back.

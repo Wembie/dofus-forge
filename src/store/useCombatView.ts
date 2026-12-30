@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { ITEM_PASSIVES } from '@/engine/passives.ts'
+import { ITEM_PASSIVES, grantedPassiveIds } from '@/engine/passives.ts'
 import { legendaryBonusOf } from '@/engine/petLegendary.ts'
 import { useBuildStore } from './buildStore.ts'
 
@@ -37,11 +37,12 @@ export function useCombatView(): boolean {
   return useSyncExternalStore(subscribe, () => on, () => false)
 }
 
-/** An equipped item, or the companion's legendary bonus, has a combat passive
+/** An equipped item, a Dofus granted by a set, or the companion's legendary bonus, has a combat passive
  * with stats (the switch only makes sense then). */
 export function useHasPassives(): boolean {
   return useBuildStore(s => {
-    if (Object.values(s.equipped).some(id => id != null && ITEM_PASSIVES.has(id))) return true
+    const ids = Object.values(s.equipped)
+    if ([...ids, ...grantedPassiveIds(ids, s._sets)].some(id => id != null && ITEM_PASSIVES.has(id))) return true
     if (!s.equipped.companion || !s.legendaryBonus) return false
     return !!legendaryBonusOf(s.legendaryBonus.id)?.control
   })

@@ -271,6 +271,15 @@ export function controlBonus(control: PassiveControl, value: number): PassiveBon
   return out
 }
 
+type SetMembers = { ankama_id: SetData['ankama_id']; items: SetData['items'] }
+
+/** Dofus not worn whose passive a worn primordial set grants anyway (none before 3.8). */
+export function grantedPassiveIds(equippedIds: Iterable<number | null | undefined>, equippedSets: readonly SetMembers[]): number[] {
+  if (!primordialPassiveGateOpen()) return []
+  const worn = new Set(equippedIds)
+  return grantedDofusIds(worn, equippedSets).filter(id => !worn.has(id))
+}
+
 /**
  * Total bonus of the passives of the equipped items (unequipped items count
  * nothing). From 3.8, a worn primordial set (≥2 pieces) also grants its
@@ -281,14 +290,13 @@ export function controlBonus(control: PassiveControl, value: number): PassiveBon
 export function passiveBonus(
   equippedIds: Iterable<number | null | undefined>,
   rawState: PassiveState,
-  equippedSets: readonly { ankama_id: SetData['ankama_id']; items: SetData['items'] }[] = [],
+  equippedSets: readonly SetMembers[] = [],
 ): PassiveBonus {
   const state = sanitizePassiveState(rawState)
   const ids = [...equippedIds]
-  const allIds = primordialPassiveGateOpen() ? [...ids, ...grantedDofusIds(ids, equippedSets)] : ids
   const out: PassiveBonus = {}
   const seen = new Set<number>()
-  for (const id of allIds) {
+  for (const id of [...ids, ...grantedPassiveIds(ids, equippedSets)]) {
     if (id == null || seen.has(id)) continue
     seen.add(id)
     for (const control of ITEM_PASSIVES.get(id) ?? []) addBonus(out, controlBonus(control, state[control.id] ?? 0))

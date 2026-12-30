@@ -179,6 +179,12 @@ describe('forgePassiveEffects', () => {
     expect(Object.keys(kept).every(k => k.startsWith(`${ABYSSAL}.`))).toBe(true)
     expect(Object.keys(kept).length).toBe(ITEM_PASSIVES.get(ABYSSAL)!.length)
   })
+
+  it('passiveStateFor also carries the Dofus a primordial set grants, as the engine counts it', () => {
+    const ninma = [{ ankama_id: 1121, items: [34743, 34744] }]
+    expect(passiveStateFor(maxPassiveState(), [34743, 34744], new Set(), ninma)).toEqual({ '7754.0': 1 })
+    expect(passiveStateFor(maxPassiveState(), [34743], new Set(), ninma)).toEqual({})
+  })
 })
 
 describe('passives in the order config', () => {

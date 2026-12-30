@@ -1,4 +1,4 @@
-import { ITEM_PASSIVES, clampControl, controlBonus, controlMax, controlRoom, sanitizePassiveState, type PassiveBonus, type PassiveStat, type PassiveState } from '@/engine/passives.ts'
+import { ITEM_PASSIVES, clampControl, controlBonus, controlMax, controlRoom, grantedPassiveIds, sanitizePassiveState, type PassiveBonus, type PassiveStat, type PassiveState } from '@/engine/passives.ts'
 import { LEGENDARY_BONUSES, legendaryBonusOf, legendaryStatBonus, type LegendaryBonus } from '@/engine/petLegendary.ts'
 import type { AppItem } from '@/data/loaders.ts'
 
@@ -145,9 +145,13 @@ export function sanitizeLegendaryCandidates(raw: unknown): string[] {
   return [...new Set(raw.filter((id): id is string => typeof id === "string" && !!legendaryBonusOf(id)?.control))]
 }
 
-/** The settings of the given items' passives, to carry into the planner with a loaded build. */
-export function passiveStateFor(state: PassiveState, itemIds: Iterable<number>, excluded: ReadonlySet<number> = new Set()): PassiveState {
-  return Object.fromEntries([...new Set(itemIds)].flatMap(id =>
+/** The settings of the given items' passives (and of the Dofus their sets grant), to carry into the planner with a loaded build. */
+export function passiveStateFor(
+  state: PassiveState, itemIds: Iterable<number>, excluded: ReadonlySet<number> = new Set(),
+  sets: Parameters<typeof grantedPassiveIds>[1] = [],
+): PassiveState {
+  const ids = [...new Set(itemIds)]
+  return Object.fromEntries([...ids, ...grantedPassiveIds(ids, sets)].flatMap(id =>
     (ITEM_PASSIVES.get(id) ?? []).map(control => [control.id, excluded.has(id) ? 0 : state[control.id] ?? 0]),
   ))
 }
