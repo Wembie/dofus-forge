@@ -61,11 +61,6 @@ type SlotSetProps = { setId: number; setName: string; setCount: number; setMax: 
 
 const SLOT_MAP = Object.fromEntries(SLOT_CONFIGS.map(s => [s.id, s])) as Record<SlotId, SlotConfig>
 
-const DOFUS_ADVANCE: Partial<Record<SlotId, SlotId>> = {
-  dofus1: 'dofus2', dofus2: 'dofus3', dofus3: 'dofus4',
-  dofus4: 'dofus5', dofus5: 'dofus6',
-}
-
 /** The companion's picked legendary bonus, resolved to display text — stands
  * in for `item.ability`, which fetched companion data never carries. */
 function legendaryAbility(t: (key: string) => string, pick: { id: string; value: number } | null): { name: string; text: string } | null {
@@ -585,7 +580,8 @@ export function EquipmentGrid({ layout }: { layout?: 'desktop' | 'mobile' } = {}
             slotId={openSlot.id}
             onClose={() => setOpenSlot(null)}
             onAfterEquip={(slotId) => {
-              const next = DOFUS_ADVANCE[slotId]
+              const at = DOFUS_SLOTS.indexOf(slotId)
+              const next = at < 0 ? undefined : DOFUS_SLOTS.slice(at + 1).find(id => equipped[id] == null)
               if (next) setOpenSlot({ config: SLOT_MAP[next], id: next })
               else setOpenSlot(null)
             }}
