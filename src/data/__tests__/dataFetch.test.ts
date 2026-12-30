@@ -93,7 +93,7 @@ describe('game data fetches', () => {
     expect(urls).toHaveLength(3)
   })
 
-  it('surfaces a failed prefetch only when its file is loaded, then fetches it again on retry', async () => {
+  it('forgets a failed prefetch without an unhandled rejection, and fetches the file when it is loaded', async () => {
     const unhandled = vi.fn()
     process.on('unhandledRejection', unhandled)
     try {
@@ -102,13 +102,29 @@ describe('game data fetches', () => {
       const { prefetchLocalized, loadIndex } = await import('../loaders.ts')
       prefetchLocalized('pt', 'v1')
       await new Promise(r => setTimeout(r, 0))
-      await expect(loadIndex('pt', 'v1')).rejects.toThrow('offline')
       expect(await loadIndex('pt', 'v1')).toEqual([])
       await new Promise(r => setTimeout(r, 0))
       expect(unhandled).not.toHaveBeenCalled()
     } finally {
       process.off('unhandledRejection', unhandled)
     }
+  })
+
+  it.each([
+    ['the connection drops', () => { throw new TypeError('Failed to fetch') }],
+    ['the localized files answer 503', () => new Response('', { status: 503 })],
+  ])('recovers with a single retry after %s', async (_, broken) => {
+    let down = true
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (down && url.includes('/es/')) return broken()
+      return json(url.includes('dracorunes') ? { items: [] } : [])
+    }))
+    const { useDataStore } = await import('../../store/dataStore.ts')
+    await useDataStore.getState().load('es')
+    expect(useDataStore.getState().error).not.toBeNull()
+    down = false
+    await useDataStore.getState().retry()
+    expect(useDataStore.getState().error).toBeNull()
   })
 
   it('drops prefetched downloads for another language or version', async () => {
