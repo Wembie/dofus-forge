@@ -99,4 +99,41 @@ describe('AdminRanksPage', () => {
     expect(writes('custom_rank_definitions', 'insert')).toHaveLength(1)
     expect(writes('custom_rank_definitions', 'eq')[0].args).toEqual(['id', 'rank-2'])
   })
+
+  it('warns that archiving a rank takes it away from its holders', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await show()
+    fireEvent.click(screen.getByRole('button', { name: 'admin_ranks_edit' }))
+    const dialog = screen.getByRole('dialog')
+    const save = within(dialog).getByRole('button', { name: 'admin_ranks_save' })
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /admin_ranks_enabled/ }))
+    fireEvent.click(save)
+    expect(confirm).toHaveBeenCalledExactlyOnceWith('admin_ranks_archive_confirm')
+    expect(writes('custom_rank_definitions', 'update')).toHaveLength(0)
+    confirm.mockReturnValue(true)
+    fireEvent.click(save)
+    await waitFor(() => expect(writes('custom_rank_definitions', 'update')[0].args[0]).toMatchObject({ is_active: false }))
+  })
+
+  it('does not ask when the archived rank has no current holder', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    tables.custom_rank_assignments = [{ ...assignment, revoked_at: '2026-01-02T00:00:00Z' }]
+    await show()
+    fireEvent.click(screen.getByRole('button', { name: 'admin_ranks_edit' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /admin_ranks_enabled/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin_ranks_save' }))
+    await waitFor(() => expect(writes('custom_rank_definitions', 'update')).toHaveLength(1))
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('shows the holders of an archived rank as inactive', async () => {
+    tables.custom_rank_definitions = [{ ...rank, is_active: false }]
+    await show()
+    expect(screen.getByText('admin_ranks_metric_assigned').previousElementSibling?.textContent).toBe('0')
+    fireEvent.click(screen.getByRole('button', { name: /admin_ranks_tab_assignments/ }))
+    expect(screen.getByText('admin_ranks_status_inactive')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'admin_ranks_filter_current' }))
+    expect(screen.getByRole('button', { name: 'admin_ranks_revoke' })).toBeTruthy()
+  })
 })

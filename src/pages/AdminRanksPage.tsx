@@ -80,11 +80,11 @@ function localDateTimeValue(date = new Date()) {
   return local.toISOString().slice(0, 16)
 }
 
-function assignmentState(row: RankAssignment, now: number) {
+function assignmentState(row: RankAssignment, now: number, archivedRanks: Set<string>) {
   if (row.revoked_at && new Date(row.revoked_at).getTime() <= now) return 'revoked'
-  if (new Date(row.starts_at).getTime() > now) return 'scheduled'
   if (row.expires_at && new Date(row.expires_at).getTime() <= now) return 'expired'
-  if (row.revoked_at && new Date(row.revoked_at).getTime() > now) return 'active'
+  if (archivedRanks.has(row.rank_id)) return 'inactive'
+  if (new Date(row.starts_at).getTime() > now) return 'scheduled'
   return 'active'
 }
 
@@ -198,7 +198,8 @@ export function AdminRanksPage() {
 
   const activeRankCount = ranks.filter(rank => rank.is_active).length
   const publicRankCount = ranks.filter(rank => rank.is_active && rank.is_public).length
-  const activeAssignmentCount = assignments.filter(row => assignmentState(row, now) === 'active').length
+  const archivedRanks = useMemo(() => new Set(ranks.filter(rank => !rank.is_active).map(rank => rank.id)), [ranks])
+  const activeAssignments = assignments.filter(row => assignmentState(row, now, archivedRanks) === 'active')
   const filteredRanks = useMemo(() => {
     const query = rankSearch.trim().toLocaleLowerCase()
     return ranks.filter(rank => !query || `${rank.name} ${rank.slug} ${rank.description}`.toLocaleLowerCase().includes(query))
@@ -206,13 +207,13 @@ export function AdminRanksPage() {
   const filteredAssignments = useMemo(() => {
     const query = assignmentSearch.trim().toLocaleLowerCase()
     return assignments.filter(row => {
-      const state = assignmentState(row, now)
-      const matchesFilter = assignmentFilter === 'all' || (assignmentFilter === 'current' ? state === 'active' || state === 'scheduled' : state === 'expired' || state === 'revoked')
+      const state = assignmentState(row, now, archivedRanks)
+      const matchesFilter = assignmentFilter === 'all' || (assignmentFilter === 'history') === (state === 'expired' || state === 'revoked')
       const username = users[row.user_id]?.username ?? ''
       const rankName = ranks.find(rank => rank.id === row.rank_id)?.name ?? ''
       return matchesFilter && (!query || `${username} ${rankName} ${row.internal_note}`.toLocaleLowerCase().includes(query))
     })
-  }, [assignments, assignmentSearch, assignmentFilter, now, users, ranks])
+  }, [assignments, assignmentSearch, assignmentFilter, now, users, ranks, archivedRanks])
 
   const openRankModal = (rank?: RankDefinition) => {
     const badgeBenefit = rank && benefits.find(row => row.rank_id === rank.id && row.benefit_key === 'profile_badge_style')
@@ -253,6 +254,8 @@ export function AdminRanksPage() {
       setNotice('admin_ranks_build_limit_invalid')
       return
     }
+    const holders = editingRank?.is_active && !draft.is_active ? activeAssignments.filter(row => row.rank_id === editingRank.id).length : 0
+    if (holders && !window.confirm(t('admin_ranks_archive_confirm', { count: holders }))) return
     setSavingRank(true)
     setNotice('')
     const supabase = await getSupabase()
@@ -419,7 +422,7 @@ export function AdminRanksPage() {
               <Metric icon={Award} value={ranks.length} label={t('admin_ranks_metric_total')} />
               <Metric icon={Sparkles} value={activeRankCount} label={t('admin_ranks_metric_active')} />
               <Metric icon={Eye} value={publicRankCount} label={t('admin_ranks_metric_public')} />
-              <Metric icon={Users} value={activeAssignmentCount} label={t('admin_ranks_metric_assigned')} />
+              <Metric icon={Users} value={activeAssignments.length} label={t('admin_ranks_metric_assigned')} />
             </section>
 
             <div className="admin-tabs">
@@ -461,7 +464,7 @@ export function AdminRanksPage() {
                         rank={rank}
                         badgeStyle={(benefits.find(row => row.rank_id === rank.id && row.benefit_key === 'profile_badge_style')?.benefit_value ?? 'standard') as RankBadgeStyle}
                         buildLimit={buildLimitValue === 'unlimited' ? 'unlimited' : buildLimitValue ? Math.max(BASE_BUILD_LIMIT, Number(buildLimitValue)) : null}
-                        assignmentCount={assignments.filter(row => row.rank_id === rank.id && assignmentState(row, now) === 'active').length}
+                        assignmentCount={activeAssignments.filter(row => row.rank_id === rank.id).length}
                         onEdit={() => openRankModal(rank)}
                         onAssign={() => openAssignModal(rank)}
                         t={t}
@@ -493,10 +496,10 @@ export function AdminRanksPage() {
                 ) : (
                   <div className="ranks-assignments">
                     {filteredAssignments.map(row => {
-                      const state = assignmentState(row, now)
+                      const state = assignmentState(row, now, archivedRanks)
                       const user = users[row.user_id]
                       const rank = ranks.find(item => item.id === row.rank_id)
-                      const active = state === 'active' || state === 'scheduled'
+                      const active = state !== 'expired' && state !== 'revoked'
                       const badgeStyle = (benefits.find(item => item.rank_id === row.rank_id && item.benefit_key === 'profile_badge_style')?.benefit_value ?? 'standard') as RankBadgeStyle
                       const profilePath = user ? `/${langPathPrefix(i18n.language)}u/${encodeURIComponent(user.username)}` : null
                       return (
@@ -769,7 +772,7 @@ function RankCard({ rank, badgeStyle, buildLimit, assignmentCount, onEdit, onAss
 }
 
 function AssignmentState({ state, t }: { state: string; t: (key: string) => string }) {
-  const icon = state === 'scheduled' ? <CalendarClock size={11} /> : state === 'revoked' ? <Archive size={11} /> : null
+  const icon = state === 'scheduled' ? <CalendarClock size={11} /> : state === 'revoked' || state === 'inactive' ? <Archive size={11} /> : null
   return <span className={`ranks-chip${state === 'active' ? ' is-on' : ''}`}>{icon}{t(`admin_ranks_status_${state}`)}</span>
 }
 
