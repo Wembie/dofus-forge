@@ -1977,13 +1977,6 @@ button.fg-piece {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
-.fg-piece.is-same {
-  opacity: 0.5;
-}
-.fg-piece.is-same:hover,
-.fg-piece.is-same:focus-visible {
-  opacity: 1;
-}
 .fg-piece-list li.is-diff {
   box-shadow: inset 2px 0 0 var(--accent);
 }

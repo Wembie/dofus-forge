@@ -973,11 +973,14 @@ describe('OptimizerModal workers that stop', () => {
     expect(chartPoints()).toBe(3)
     temper(0, 1)
     expect(candidateScores()).toEqual(['5', '-10', '-20', '-200', '-300'])
-    // Only the masterpiece's pieces drop into place, the first time it shows.
+    // The shown candidate's pieces drop into place, again on every pick (the card remounts).
     expect([...document.querySelectorAll('.fg-pieces')].map(p => p.classList.contains('is-landing'))).toEqual([true])
+    const first = document.querySelector('.fg-pieces.is-landing')
     fireEvent.click(screen.getAllByRole('radio')[1])
+    expect(document.querySelectorAll('.fg-pieces.is-landing')).toHaveLength(1)
     fireEvent.click(screen.getAllByRole('radio')[0])
-    expect(document.querySelector('.fg-pieces.is-landing')).toBeNull()
+    expect(document.querySelectorAll('.fg-pieces.is-landing')).toHaveLength(1)
+    expect(document.querySelector('.fg-pieces.is-landing')).not.toBe(first)
   })
 
   it('drops the kept builds with a piece vetoed during the search, for good', () => {

@@ -1661,7 +1661,7 @@ function ResultCard({
                 (pinned ? " is-pinned" : "") +
                 (banned ? " is-banned" : "") +
                 (exo || rune || forged(slot) ? " is-forged" : "") +
-                (diff ? (differs ? " is-diff" : " is-same") : "")
+                (differs ? " is-diff" : "")
               }
               onMouseEnter={(e) => setHovered({ slot, item, rect: e.currentTarget.getBoundingClientRect() })}
               onMouseLeave={() => setHovered(null)}
@@ -2194,13 +2194,12 @@ function Forged({ forge }: { forge: ForgeState }) {
     const top = topCandidates(forge.results).map((result) => ({ result, real: forge.realResult(result) }));
     return top.map((c, i) => ({ ...c, diff: i === 0 ? null : diffCandidate(top[0].real, c.real) }));
   }, [forge.results]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [pick, setPick] = useState<{ list: Candidate[]; index: number; touched: boolean }>({ list: candidates, index: 0, touched: false });
+  const [pick, setPick] = useState<{ list: Candidate[]; index: number }>({ list: candidates, index: 0 });
   const selected = pick.list === candidates ? Math.min(pick.index, candidates.length - 1) : 0;
-  const touched = pick.list === candidates && pick.touched;
   const detailRef = useRef<HTMLElement>(null);
   const select = useCallback(
     (index: number, viaKeyboard: boolean) => {
-      setPick({ list: candidates, index, touched: true });
+      setPick({ list: candidates, index });
       // The detail sits right below the narrow strip; only bring it up when its start is out of sight.
       const detail = detailRef.current;
       if (viaKeyboard || !detail) return;
@@ -2270,7 +2269,7 @@ function Forged({ forge }: { forge: ForgeState }) {
                   rank={selected + 1}
                   ribbon={ribbon(selected, chosen.result)}
                   allSpells
-                  landing={selected === 0 && !touched}
+                  landing
                   diff={chosen.diff?.slots}
                   baseline={selected > 0 ? masterpiece : undefined}
                 />

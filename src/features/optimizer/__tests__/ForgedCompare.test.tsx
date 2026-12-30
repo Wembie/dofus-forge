@@ -102,7 +102,9 @@ describe('The Forger keeps its recent forges', () => {
     // Every piece stays on the card, the changed ones highlighted.
     expect(document.querySelectorAll('.fg-result .fg-piece')).toHaveLength(4)
     expect(document.querySelectorAll('.fg-result .fg-piece.is-diff')).toHaveLength(2)
-    expect(document.querySelectorAll('.fg-result .fg-piece.is-same')).toHaveLength(2)
+    // Unchanged pieces stay fully visible: the swap list above already names what changed.
+    expect(document.querySelectorAll('.fg-result .fg-piece:not(.is-diff)')).toHaveLength(2)
+    expect(document.querySelectorAll('.fg-result .fg-piece.is-same')).toHaveLength(0)
     fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
     expect(useBuildStore.getState().equipped).toMatchObject(THIRD.equipped)
     flushRecentForges()
