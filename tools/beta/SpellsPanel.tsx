@@ -18,7 +18,7 @@ import {
   type SpellHit,
   type SpellView,
 } from "@/features/spells/spellView.ts";
-import { runeIconUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
+import { STAT_META, runeIconUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import "../../src/features/spells/spells.css";
 
 type Filter = AppSpellElement | "all";
@@ -135,7 +135,11 @@ function Group({
           <p className="sp-sub" key={entry.section}>
             {entry.section === "discharge"
               ? t("spell_discharge")
-              : t("spell_poison", { turns: entry.turns })}
+              : entry.section === "indirect"
+                ? t("spell_indirect")
+              : entry.section === "delayed"
+                ? t("spell_delayed", { turns: entry.turns })
+                : t("spell_poison", { turns: entry.turns })}
           </p>,
         );
         break;
@@ -346,7 +350,7 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
             <h3>{t("weapon_fist")}</h3>
             <p className="sp-meta">
               <span>
-                <b>1</b> {t("badge_ap")}
+                <b>3</b> {t("badge_ap")}
               </span>
               <span>{t("spell_melee")}</span>
             </p>
@@ -470,7 +474,7 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
           </>
         )}
       </div>
-      {(view.damage.length > 0 || view.mpRemoval.length > 0 || view.steal.length > 0) && (
+      {(view.damage.length > 0 || view.effects.length > 0 || view.steal.length > 0) && (
         <div className={"sp-group" + (showCrit ? " has-crit" : "")}>
           <div className="sp-line is-head" aria-hidden="true">
             <span />
@@ -486,10 +490,10 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
               row,
             ),
           )}
-          {view.mpRemoval.map((r, i) => (
-            <div key={`mp${i}`} className="sp-line">
-              <img src={statIconUrl("mp_reduction")} alt="" />
-              <span className="sp-label">{t("stat_mp_removal")}</span>
+          {view.effects.map(({ stat, range: r }, i) => (
+            <div key={`fx${i}`} className="sp-line">
+              <img src={statIconUrl(STAT_META[stat].icon)} alt="" />
+              <span className="sp-label">{t(STAT_META[stat].tKey)}</span>
               <span className="sp-normal">{range(r)}</span>
               {showCrit && <span className="sp-crit" />}
             </div>

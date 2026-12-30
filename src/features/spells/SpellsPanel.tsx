@@ -13,6 +13,7 @@ import { DamageHover, DamageHoverGroup } from "@/features/spells/DamageHover.tsx
 import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
 import { fmtRange, learntLevel, conditionKey } from "@/features/spells/spellCalc.ts";
 import {
+  FIST,
   rollOf,
   spellView,
   weaponView,
@@ -20,7 +21,7 @@ import {
   type SpellHit,
   type SpellView,
 } from "@/features/spells/spellView.ts";
-import { runeIconUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
+import { STAT_META, runeIconUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import "./spells.css";
 
 type Filter = AppSpellElement | "all";
@@ -352,27 +353,9 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
     equipped = useBuildStore((s) => s.equipped.weapon),
     transform = useBuildStore((s) => s.weaponTransforms.weapon ?? null),
     items = useBuildStore((s) => s._equipment),
-    weapon = (items ?? []).find((it) => it.ankama_id === equipped) ?? null;
+    weapon = (items ?? []).find((it) => it.ankama_id === equipped) ?? FIST,
+    name = weapon === FIST ? t("weapon_fist") : weapon.name;
   const [mastery, setMastery] = useState({ active: false, normal: 300, crit: 360 });
-  if (!weapon)
-    return (
-      <article className="sp-spell sp-weapon">
-        <header>
-          <i className="sp-fist">
-            <Sword size={20} />
-          </i>
-          <div>
-            <h3>{t("weapon_fist")}</h3>
-            <p className="sp-meta">
-              <span>
-                <b>1</b> {t("badge_ap")}
-              </span>
-              <span>{t("spell_melee")}</span>
-            </p>
-          </div>
-        </header>
-      </article>
-    );
   const view = weaponView({ weapon, stats, transform, mastery });
   const showCrit = view.hasCrit;
   const line = (
@@ -417,10 +400,10 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
     </div>
   );
   return (
-    <DamageHoverGroup label={weapon.name}>
-    <article className="sp-spell sp-weapon" aria-label={weapon.name} data-dmg-group="">
+    <DamageHoverGroup label={name}>
+    <article className="sp-spell sp-weapon" aria-label={name} data-dmg-group="">
       <header>
-        <span className="sp-weapon-art">
+        <span className={"sp-weapon-art" + (weapon.image_url ? "" : " sp-fist")}>
           {weapon.image_url ? <img src={weapon.image_url} alt="" /> : <Sword size={20} />}
           {view.transform && (
             <img className="sp-potion" src={runeIconUrl(`transform_${view.transform.element}`) ?? ""} alt="" />
@@ -428,7 +411,7 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
         </span>
         <div>
           <h3>
-            {weapon.name}
+            {name}
             {view.level > 0 && <small>{t("level")} {view.level}</small>}
           </h3>
           <p className="sp-meta">
@@ -490,7 +473,7 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
           </>
         )}
       </div>
-      {(view.damage.length > 0 || view.mpRemoval.length > 0 || view.steal.length > 0) && (
+      {(view.damage.length > 0 || view.effects.length > 0 || view.steal.length > 0) && (
         <div className={"sp-group" + (showCrit ? " has-crit" : "")}>
           <div className="sp-line is-head" aria-hidden="true">
             <span />
@@ -506,10 +489,10 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
               row,
             ),
           )}
-          {view.mpRemoval.map((r, i) => (
-            <div key={`mp${i}`} className="sp-line">
-              <img src={statIconUrl("mp_reduction")} alt="" />
-              <span className="sp-label">{t("stat_mp_removal")}</span>
+          {view.effects.map(({ stat, range: r }, i) => (
+            <div key={`fx${i}`} className="sp-line">
+              <img src={statIconUrl(STAT_META[stat].icon)} alt="" />
+              <span className="sp-label">{t(STAT_META[stat].tKey)}</span>
               <span className="sp-normal">{range(r)}</span>
               {showCrit && <span className="sp-crit" />}
             </div>

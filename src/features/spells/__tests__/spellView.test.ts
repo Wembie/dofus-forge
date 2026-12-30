@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import type { AppItem } from '@/data/loaders.ts'
 import type { ClassSpells } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { spellBuffIcon, spellView, weaponView, type SpellGroup } from '../spellView.ts'
+import { FIST, spellBuffIcon, spellView, weaponView, type SpellGroup } from '../spellView.ts'
 
 function stats(over: Partial<StatBlock> = {}): StatBlock {
   return {
@@ -45,6 +45,23 @@ describe('weaponView', () => {
     expect(neutral.transform).toEqual(transform)
     const fireOnly = { ...VAMPIRE, effects: [VAMPIRE.effects[1]] } as AppItem
     expect(weaponView({ weapon: fireOnly, stats: null, transform, mastery: { active: false, normal: 0, crit: 0 } }).transform).toBeNull()
+  })
+
+  it('lists the AP and MP a hit takes and its base heals', () => {
+    const equipment = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/en/equipment.json'), 'utf8')) as AppItem[]
+    const effectsOf = (id: number) => weaponView({ weapon: equipment.find(it => it.ankama_id === id)!, stats: stats({ intelligence: 500 }), transform: null, mastery: { active: false, normal: 0, crit: 0 } }).effects
+    expect(effectsOf(7172)).toEqual([{ stat: 'Fire heals', range: [1, 100] }]) // Boogey Wand
+    expect(effectsOf(15216)).toEqual(Array(2).fill({ stat: 'Neutral heals', range: [26, 30] })) // Brutatax Wand
+    expect(effectsOf(233)).toEqual([{ stat: 'AP Reduction', range: [1, 1] }]) // Kaiser
+    expect(effectsOf(7110)).toContainEqual({ stat: 'AP Reduction', range: [1, 2] }) // Larval Wand
+    expect(effectsOf(30855)).toEqual([{ stat: 'Steals MP', range: [1, 1] }]) // Captain Chafer's Daggers
+    expect(effectsOf(24028)).toEqual([{ stat: 'MP Reduction', range: [1, 1] }]) // Phonemenal Scythe
+  })
+
+  it('hits with bare hands for 3 AP: 6–7, or 9–10 on a critical', () => {
+    const fist = weaponView({ weapon: FIST, stats: stats(), transform: null, mastery: { active: false, normal: 0, crit: 0 } })
+    expect([fist.ap, fist.crit, fist.damage[0].elem]).toEqual([3, 5, 'neutral'])
+    expect([fist.damage[0].low, fist.damage[0].high, fist.damage[0].critLow, fist.damage[0].critHigh]).toEqual([6, 7, 9, 10])
   })
 
   it('adds weapon mastery as power, with its own value on critical hits', () => {

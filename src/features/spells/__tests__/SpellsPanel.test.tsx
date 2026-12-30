@@ -75,6 +75,21 @@ describe('SpellsPanel item modifiers', () => {
   })
 })
 
+describe('SpellsPanel weapon', () => {
+  it('shows the bare hands when no weapon is worn, and what a weapon does besides damage', () => {
+    const equipment = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/en/equipment.json'), 'utf8')) as AppItem[]
+    useBuildStore.setState({ selectedClass: 'cra', level: 200, equipped: {}, _equipment: equipment, stats: null })
+    const view = render(<SpellsPanel />)
+    const fist = screen.getByRole('article', { name: 'weapon_fist' })
+    expect(fist.textContent).toContain('3 badge_ap')
+    expect(fist.textContent).toContain('6–7')
+    view.unmount()
+    useBuildStore.setState({ equipped: { weapon: 7172 } })
+    render(<SpellsPanel />)
+    expect(screen.getByRole('article', { name: 'Boogey Wand' }).textContent).toContain('stat_fire_heal1–100')
+  })
+})
+
 describe('SpellsPanel grades', () => {
   it("shows the grade the character has, flags locked spells and offers only the grades that exist", () => {
     const cra = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/en/spells/cra.json'), 'utf8')) as ClassSpells

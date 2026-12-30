@@ -335,6 +335,18 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
 
 export type WeaponRowView = ReturnType<typeof weaponDamageRows>[number] & { heal: Range | null; critHeal: Range | null }
 
+export type WeaponEffectStat = 'AP Reduction' | 'MP Reduction' | 'Steals MP' | 'Fire heals' | 'Neutral heals'
+const WEAPON_EFFECT_STAT: Record<number, WeaponEffectStat> = {
+  179: 'AP Reduction', 238: 'MP Reduction', 233: 'Steals MP', 261: 'Fire heals', 278: 'Neutral heals',
+}
+
+/** Bare hands, as the game's Punch: 6–7 neutral, 9–10 on a critical. */
+export const FIST: AppItem = {
+  ankama_id: 0, name: '', level: 0, type: '', slot: 'weapon', set_id: null, image_url: null,
+  ap_cost: 3, min_range: 1, max_range: 1, crit_chance: 5, crit_bonus: 3,
+  effects: [{ stat: 'Neutral damage', min: 6, max: 7, effect_id: 195 }],
+}
+
 export type WeaponView = {
   ap: number
   range: { melee: true } | { melee: false; min: number; max: number }
@@ -350,8 +362,8 @@ export type WeaponView = {
   critMods: DamageMods
   damage: WeaponRowView[]
   steal: WeaponRowView[]
-  /** MP removed on hit (effect_id 238): a flat value, not elemental damage. */
-  mpRemoval: Range[]
+  /** What a hit does besides damage: AP or MP taken from the target, base heals. */
+  effects: { stat: WeaponEffectStat; range: Range }[]
   total: { normal: Range; crit: Range; heal: { normal: Range; crit: Range } | null } | null
 }
 
@@ -373,7 +385,7 @@ export function weaponView({ weapon, stats, transform, mastery }: {
   const baseMods   = stats ? weaponMods(stats, maxR) : NO_MODS
   const normalMods = { ...baseMods, power: mastery.active ? mastery.normal : 0 }
   const critMods   = { ...baseMods, power: mastery.active ? mastery.crit : 0 }
-  // AP cost (179), heals (261) and "Steals MP" (233) never become damage rows.
+  // AP and MP lines and heals never become damage rows: they are listed as they are.
   const rows = weaponDamageRows(attackEffects, stats, critBonus, normalMods, critMods).map(r => ({
     ...r,
     heal: r.steal ? half(r.low, r.high) : null,
@@ -393,7 +405,12 @@ export function weaponView({ weapon, stats, transform, mastery }: {
     critMods,
     damage: rows.filter(r => !r.steal),
     steal,
-    mpRemoval: attackEffects.filter(e => e.stat === 'MP').map(e => [e.min, e.max !== 0 ? e.max : e.min] as Range),
+    effects: attackEffects.flatMap(e => {
+      const stat = WEAPON_EFFECT_STAT[e.effect_id ?? -1]
+      // The data counts AP and MP removed as negative.
+      const [a, b] = [Math.abs(e.min), Math.abs(e.max !== 0 ? e.max : e.min)]
+      return stat ? [{ stat, range: [Math.min(a, b), Math.max(a, b)] as Range }] : []
+    }),
     total: rows.length >= 2
       ? {
         normal: [rows.reduce((s, e) => s + e.low, 0), rows.reduce((s, e) => s + e.high, 0)],
