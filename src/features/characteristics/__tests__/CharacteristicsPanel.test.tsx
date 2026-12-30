@@ -52,6 +52,21 @@ describe('CharacteristicsPanel combat view', () => {
   })
 })
 
+describe('typed points', () => {
+  it('the field always ends on the points actually assigned', () => {
+    render(<CharacteristicsPanel />)
+    const field = within(row('stat_strength') as HTMLElement).getByRole('textbox') as HTMLInputElement
+    const type = (value: string) => { fireEvent.focus(field); fireEvent.change(field, { target: { value } }); fireEvent.blur(field) }
+    type('900')
+    expect(store().allocated.strength).toBe(398)
+    expect(field.value).toBe('398')
+    type('900')
+    expect(field.value).toBe('398')
+    type('')
+    expect(field.value).toBe('0')
+  })
+})
+
 describe('passives count once, wherever they are shown', () => {
   it('spell damage uses gear + passives once, and the view switch does not change it', () => {
     const { result } = renderHook(() => useCombatStats())
