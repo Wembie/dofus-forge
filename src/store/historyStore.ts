@@ -10,7 +10,8 @@ interface HistoryState {
   future: string[]   // encoded snapshots for redo, most-recent first
   canUndo: boolean
   canRedo: boolean
-  push:   (state: BuildState) => void
+  /** `merge` replaces the last entry instead of adding one. */
+  push:   (state: BuildState, merge?: boolean) => void
   undo:   () => void
   redo:   () => void
   clear:  () => void
@@ -21,7 +22,7 @@ interface HistoryState {
 }
 
 // The build wiped by the last reset, if undo can still restore it.
-type ResetBackup = { encoded: string; linkedBuildId: string | null; forkOf: string | null }
+type ResetBackup = Links & { encoded: string }
 let resetBackup: ResetBackup | null = null
 
 // Every build change is encoded by several subscribers (history, address bar,
@@ -45,14 +46,36 @@ export function encodeBuildState(state: BuildState): string {
 // always reflects what is on screen so the next real edit is recorded.
 let applying    = false
 let lastEncoded = ''
+// The text field the last entry comes from: typing on in it stays one step.
+let typing: string | null = null
 
 /** Records a build change in the history (called on every build store update). */
-export function trackBuildChange(state: BuildState) {
+export function trackBuildChange(state: BuildState, previous = state) {
   if (applying || !state.selectedClass) return
   const encoded = encodeBuildState(state)
   if (encoded === lastEncoded) return
   lastEncoded = encoded
-  useHistoryStore.getState().push(state)
+  const changed = (Object.keys(state) as (keyof BuildState)[]).filter(k => state[k] !== previous[k]).join()
+  const field = changed === 'buildName' || changed === 'forjamagoNames' ? changed : null
+  useHistoryStore.getState().push(state, field !== null && field === typing)
+  typing = field
+}
+
+type Links = Pick<BuildState, 'linkedBuildId' | 'forkOf'>
+const linksOf = ({ linkedBuildId, forkOf }: BuildState): Links => ({ linkedBuildId, forkOf })
+
+// Undo steps that go from one build to another, newest first: each side has its own links.
+type Swap = { from: string; to: string; before: Links; after: Links }
+let swaps: Swap[] = []
+
+/** Loads another build over the current one as a single undo step. Going back
+ * brings the build that was there with its published link or remix origin. */
+export function replaceBuild(load: () => void) {
+  const from = useBuildStore.getState()
+  const swap = { from: encodeBuildState(from), before: linksOf(from) }
+  load()
+  const to = useBuildStore.getState()
+  swaps.unshift({ ...swap, to: encodeBuildState(to), after: linksOf(to) })
 }
 
 /** Loads another build into the planner (a link, a saved draft) and starts the
@@ -73,16 +96,18 @@ export function openBuild(load: () => void) {
   if (!state.selectedClass) return
   lastEncoded = encodeBuildState(state)
   if (identity(state) === before && useHistoryStore.getState().past.length > 0) return
-  resetBackup = null
+  resetBackup = typing = null
+  swaps = []
   useHistoryStore.setState({ past: [lastEncoded], future: [], canUndo: false, canRedo: false })
 }
 
 // Undoing an edit must not unlink the build from its published row (or its
 // remix origin): those aren't part of the snapshot, so carry them over.
-function applyFromHistory(snap: BuildSnapshot, links?: Pick<ResetBackup, 'linkedBuildId' | 'forkOf'>) {
+function applyFromHistory(snap: BuildSnapshot, links?: Links) {
   const store = useBuildStore.getState()
   const { linkedBuildId, forkOf } = links ?? store
   applying = true
+  typing = null
   try {
     store.applySnapshot(snap)
     const after = useBuildStore.getState()
@@ -100,12 +125,12 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
   canUndo: false,
   canRedo: false,
 
-  push: (state) => {
+  push: (state, merge) => {
     if (!state.selectedClass) return
     resetBackup = null
     const encoded = encodeBuildState(state)
     set(s => {
-      const past = [...s.past, encoded].slice(-MAX_HISTORY)
+      const past = [...(merge ? s.past.slice(0, -1) : s.past), encoded].slice(-MAX_HISTORY)
       return { past, future: [], canUndo: past.length > 1, canRedo: false }
     })
   },
@@ -127,7 +152,10 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     const snap    = decodeBuild(prev)
     if (!snap) return
 
-    applyFromHistory(snap)
+    const swap = swaps.find(s => s.from === prev && s.to === current)
+    // Publishing since then linked this side to its own row; redo needs it.
+    if (swap) swap.after = linksOf(useBuildStore.getState())
+    applyFromHistory(snap, swap?.before)
     set({
       past:    past.slice(0, -1),
       future:  [current, ...future].slice(0, MAX_HISTORY),
@@ -144,7 +172,8 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     const snap = decodeBuild(next)
     if (!snap) return
 
-    applyFromHistory(snap)
+    const swap = swaps.find(s => s.from === past.at(-1) && s.to === next)
+    applyFromHistory(snap, swap?.after)
     set({
       past:    [...past, next].slice(-MAX_HISTORY),
       future:  future.slice(1),
@@ -155,7 +184,8 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
 
   clear: () => {
     lastEncoded = ''
-    resetBackup = null
+    resetBackup = typing = null
+    swaps = []
     set({ past: [], future: [], canUndo: false, canRedo: false })
   },
 
@@ -163,7 +193,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     // Nothing to reset: a second click must not drop the first one's backup.
     if (!state.selectedClass) return
     get().clear()
-    resetBackup = { encoded: encodeBuildState(state), linkedBuildId: state.linkedBuildId, forkOf: state.forkOf }
+    resetBackup = { encoded: encodeBuildState(state), ...linksOf(state) }
     set({ canUndo: true })
   },
 }))

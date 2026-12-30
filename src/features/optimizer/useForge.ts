@@ -7,6 +7,7 @@ import { useDataStore } from '@/store/dataStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
 import { damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
 import { useCombatStats } from '@/store/useCombatStats.ts'
+import { replaceBuild } from '@/store/historyStore.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
 import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
@@ -985,13 +986,17 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const next = order.build ? order.config : { ...order.config, lockedSlots: prevConfig.lockedSlots }
     setConfig(next)
     useForgePicks.setState(order.picks)
-    if (order.build) build.applySnapshot(order.build)
+    if (order.build) replaceBuild(() => build.applySnapshot(order.build!))
     const active = new Set(next.stats.filter(isActive).map(s => s.stat))
     setExpandedGroups(open => new Set([...open, ...STAT_GROUPS.filter(g => g.statKeys.some(k => active.has(k))).map(g => g.key)]))
     return () => {
       setConfig(prevConfig)
       useForgePicks.setState({ required: prevRequired, banned: prevBanned })
-      if (prevBuild) useBuildStore.getState().applySnapshot(prevBuild)
+      if (prevBuild) replaceBuild(() => {
+        build.applySnapshot(prevBuild)
+        build.setLinkedBuildId(build.linkedBuildId)
+        build.setForkOf(build.forkOf)
+      })
     }
   }
 
