@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
+import { decodeBuild, encodeBuild } from '@/features/share/codec.ts'
 import { useBuildStore } from '../buildStore.ts'
 import { replaceBuild, useHistoryStore, trackBuildChange } from '../historyStore.ts'
 
@@ -131,6 +132,24 @@ describe('history: another build loaded over this one', () => {
     expect(build().linkedBuildId).toBeNull()
     history().redo()
     expect(build().linkedBuildId).toBe('cloud-2')
+  })
+
+  it('keeps the link the first build got when it was published after going back to it', () => {
+    loadFriend()
+    history().undo()
+    build().setLinkedBuildId('cloud-1')
+    history().redo()
+    expect(build().linkedBuildId).toBeNull()
+    history().undo()
+    expect(build().selectedClass).toBe('iop')
+    expect(build().linkedBuildId).toBe('cloud-1')
+  })
+
+  it('loading the very build on screen keeps its published link', () => {
+    build().setLinkedBuildId('cloud-1')
+    const same = decodeBuild(encodeBuild(build()))!
+    replaceBuild(() => build().applySnapshot(same))
+    expect(build().linkedBuildId).toBe('cloud-1')
   })
 })
 

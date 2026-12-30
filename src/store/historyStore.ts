@@ -57,7 +57,8 @@ export function trackBuildChange(state: BuildState, previous = state) {
   lastEncoded = encoded
   const changed = (Object.keys(state) as (keyof BuildState)[]).filter(k => state[k] !== previous[k]).join()
   const field = changed === 'buildName' || changed === 'forjamagoNames' ? changed : null
-  useHistoryStore.getState().push(state, field !== null && field === typing)
+  // The catalog landing can drop a Dracorune that is no longer allowed: not a step to undo.
+  useHistoryStore.getState().push(state, state._equipment !== previous._equipment || (field !== null && field === typing))
   typing = field
 }
 
@@ -69,13 +70,17 @@ type Swap = { from: string; to: string; before: Links; after: Links }
 let swaps: Swap[] = []
 
 /** Loads another build over the current one as a single undo step. Going back
- * brings the build that was there with its published link or remix origin. */
+ * brings the build that was there with its published link or remix origin.
+ * Loading what is already on screen keeps that link: it is the same build. */
 export function replaceBuild(load: () => void) {
-  const from = useBuildStore.getState()
-  const swap = { from: encodeBuildState(from), before: linksOf(from) }
+  const state = useBuildStore.getState()
+  const from = encodeBuildState(state)
+  const before = linksOf(state)
   load()
-  const to = useBuildStore.getState()
-  swaps.unshift({ ...swap, to: encodeBuildState(to), after: linksOf(to) })
+  const next = useBuildStore.getState()
+  const to = encodeBuildState(next)
+  if (from === to) useBuildStore.setState(before)
+  else swaps.unshift({ from, to, before, after: linksOf(next) })
 }
 
 /** Loads another build into the planner (a link, a saved draft) and starts the
@@ -153,7 +158,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     if (!snap) return
 
     const swap = swaps.find(s => s.from === prev && s.to === current)
-    // Publishing since then linked this side to its own row; redo needs it.
+    // Publishing since then linked this side to its own row; coming back needs it.
     if (swap) swap.after = linksOf(useBuildStore.getState())
     applyFromHistory(snap, swap?.before)
     set({
@@ -173,6 +178,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     if (!snap) return
 
     const swap = swaps.find(s => s.from === past.at(-1) && s.to === next)
+    if (swap) swap.before = linksOf(useBuildStore.getState())
     applyFromHistory(snap, swap?.after)
     set({
       past:    [...past, next].slice(-MAX_HISTORY),
