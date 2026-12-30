@@ -187,6 +187,21 @@ describe('Explore search box', () => {
     expect(box().value).toBe('agi')
   })
 
+  it('keeps that filter when the page is still applying it as the text is sent', async () => {
+    let delay = 0
+    const Stub = createRoutesStub([{
+      Component: Probe,
+      children: [{ path: '/explore', Component: ExplorePage, HydrateFallback: () => null, loader: () => new Promise(resolve => setTimeout(() => resolve(null), delay)) }],
+    }])
+    render(<Stub initialEntries={['/explore']} />)
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+    delay = 600
+    fireEvent.change(box(), { target: { value: 'agi' } })
+    fireEvent.change(screen.getAllByLabelText('lib_sort')[0], { target: { value: 'likes' } })
+    await waitFor(() => expect(url().get('q')).toBe('agi'), { timeout: 4000 })
+    expect(url().get('sort')).toBe('likes')
+  })
+
   it('follows the URL when a link to Explore drops the search', async () => {
     function WithHeaderLink() {
       return <><Link to="/explore">header link</Link><ExplorePage /></>

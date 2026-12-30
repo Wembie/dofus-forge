@@ -209,22 +209,25 @@ export function ExplorePage() {
   const authLoading = useAuthStore(s => s.loading)
   const followingCount = useAuthStore(s => s.profile?.following_count ?? null)
   const urlPage = hydrated ? pageFromParam(params.get('page')) : 0
-  // Any filter change starts the list over, so it drops the page too.
   // The last text the search box sent to the URL; any other `q` came from a link.
   const sentSearch = useRef('')
+  // The filters asked for last: the router can take a moment to apply them,
+  // and a second change made meanwhile must add to the first, not undo it.
+  const latestParams = useRef(params)
+  useEffect(() => { latestParams.current = params }, [params, location])
+  // Any filter change starts the list over, so it drops the page too.
   const setFilters = useCallback((next: Partial<Filters>) => {
     if (next.search != null) sentSearch.current = next.search
-    setParams(prev => {
-      const out = new URLSearchParams(prev)
-      for (const [key, param] of FILTER_PARAMS) {
-        if (!(key in next)) continue
-        const value = next[key]
-        if (value && !(key === 'sort' && value === 'recent')) out.set(param, value)
-        else out.delete(param)
-      }
-      out.delete('page')
-      return out
-    }, { replace: true, preventScrollReset: true })
+    const out = new URLSearchParams(latestParams.current)
+    for (const [key, param] of FILTER_PARAMS) {
+      if (!(key in next)) continue
+      const value = next[key]
+      if (value && !(key === 'sort' && value === 'recent')) out.set(param, value)
+      else out.delete(param)
+    }
+    out.delete('page')
+    latestParams.current = out
+    setParams(out, { replace: true, preventScrollReset: true })
   }, [setParams])
 
   const searchKey = params.toString()
@@ -262,7 +265,6 @@ export function ExplorePage() {
     sentSearch.current = filters.search
     setSearch(filters.search)
   }, [filters.search])
-  // setFilters changes with the URL, so the timer never writes over newer filters.
   useEffect(() => {
     if (search === filters.search) return
     const timer = setTimeout(() => setFilters({ search }), 350)

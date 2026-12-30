@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, act, waitFor } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { createElement } from 'react'
-import { Link, MemoryRouter, useLocation } from 'react-router'
+import { Link, MemoryRouter, createRoutesStub, useLocation } from 'react-router'
 import { renderToString } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -143,6 +143,22 @@ describe('SetsPage filters', () => {
     await wait(450)
     expect(search()).toBe('?element=fire&q=set')
     expect(box().value).toBe('set ')
+  })
+
+  it('keeps that filter when the page is still applying it as the text is sent', async () => {
+    loaderData.current = { sets: [{ ...link(2, 'b-set', 200), elements: ['fire'] }] }
+    let delay = 0
+    const Stub = createRoutesStub([{
+      path: '/sets', Component: () => <><Url /><SetsPage /></>, HydrateFallback: () => null,
+      loader: () => new Promise(resolve => setTimeout(() => resolve(null), delay)),
+    }])
+    const { container } = render(<Stub initialEntries={['/sets']} />)
+    await screen.findByRole('searchbox')
+    delay = 600
+    fireEvent.change(box(), { target: { value: 'set' } })
+    fireEvent.click(container.querySelector('button[data-element="fire"]')!)
+    await waitFor(() => expect(search()).toContain('q=set'), { timeout: 4000 })
+    expect(search()).toContain('element=fire')
   })
 
   it('follows the URL when a link to Sets drops the search', async () => {
