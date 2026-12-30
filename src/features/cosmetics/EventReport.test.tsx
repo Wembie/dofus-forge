@@ -52,6 +52,10 @@ describe('event report parsing', () => {
     expect(parsed.days).toEqual([{ day: '2026-12-24', count: 4 }])
     expect(parsed.rows).toEqual([{ username: 'alba', at: '2026-12-24T10:00:00Z', choices: { avatar: 'kerubim_avatar' } }])
   })
+  it('counts claimers who no longer match the audience as eligible, so the rate stays within 100%', () => {
+    expect(parseEventReport({ eligible: 5, claimed: 40, pending: 5 })).toMatchObject({ eligible: 45, claimed: 40, pending: 5 })
+    expect(parseEventReport({ eligible: 9, claimed: 4, pending: 5 }).eligible).toBe(9)
+  })
   it('reads the join date for the pending list and survives an empty answer', () => {
     expect(parseEventReport({ list: 'pending', rows: [{ username: 'carla', joined: '2026-01-01T00:00:00Z' }] }).rows[0].at).toBe('2026-01-01T00:00:00Z')
     expect(parseEventReport(null)).toMatchObject({ eligible: 0, list: 'claimed', rows: [], choices: [], days: [] })
