@@ -127,6 +127,21 @@ describe('cosmetic administration', () => {
       fireEvent.click(screen.getByRole('button', { name: 'report_cancel' }))
       expect((screen.getByRole('button', { name: 'cosmetic_admin_refresh' }) as HTMLButtonElement).disabled).toBe(false)
     })
+    it('keeps the editor open until the save answers, so a conflict cannot drop the edits', async () => {
+      await open()
+      let fail = (_error: Error) => {}
+      mocks.save.mockReturnValueOnce(new Promise((_resolve, reject) => { fail = reject }))
+      mocks.workspace.mockResolvedValue({ events: [live], items: [item], history: [] })
+      fireEvent.click(screen.getByRole('button', { name: 'cosmetic_admin_save' }))
+      const tab = screen.getByRole('button', { name: /cosmetic_admin_tab_items/ }) as HTMLButtonElement
+      fireEvent.click(tab)
+      expect(value('cosmetic_admin_title_field')).toBe('Mi título nuevo')
+      await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce())
+      fail(new Error('COSMETIC_EVENT_CONFLICT'))
+      expect(await screen.findByText('cosmetic_admin_conflict_merged')).toBeTruthy()
+      expect(value('cosmetic_admin_title_field')).toBe('Mi título nuevo')
+      expect(tab.disabled).toBe(false)
+    })
     it('says the identifier is taken when a new event reuses one', async () => {
       mocks.save.mockRejectedValueOnce(new Error('COSMETIC_EVENT_CONFLICT'))
       show(); fireEvent.click(await screen.findByRole('button', { name: 'cosmetic_admin_new_event' }))
