@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
 import { SLOT_CONFIGS } from '@/features/equipment/slotConfig.ts'
 import type { AppItem } from '@/data/loaders.ts'
+import { normalizeSearch } from '@/ui/normalize.ts'
 
 // Items La Forjadora must wear (required) or must never pick (banned). A
 // store of its own, not part of the order config, because the planner sets
@@ -130,8 +131,6 @@ export function slotNameKey(slot: SlotId): string {
   return `slot_${slot}`
 }
 
-const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-
 /**
  * Items whose name (or set name) contains every word of the query. Best
  * first: the query as a whole word ("wand" → "Brutatax Wand"), then names
@@ -139,17 +138,17 @@ const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
  * rest; highest level first within each.
  */
 export function searchItems(items: AppItem[], setNames: ReadonlyMap<number, string>, query: string, limit = MAX_RESULTS): AppItem[] {
-  const q = fold(query.trim())
+  const q = normalizeSearch(query)
   if (q.length < 2) return []
-  const words = q.split(/\s+/)
+  const words = q.split(' ')
   const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const wholeWord = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`)
   const wordStart = new RegExp(`(^|[^a-z0-9])${escaped}`)
   const hits: { item: AppItem; rank: number }[] = []
   for (const item of items) {
     if (slotsFor(item).length === 0) continue
-    const name = fold(item.name)
-    const set = item.set_id != null ? fold(setNames.get(item.set_id) ?? '') : ''
+    const name = normalizeSearch(item.name)
+    const set = item.set_id != null ? normalizeSearch(setNames.get(item.set_id) ?? '') : ''
     if (!words.every(w => name.includes(w) || set.includes(w))) continue
     hits.push({ item, rank: wholeWord.test(name) ? 0 : name.startsWith(q) ? 1 : wordStart.test(name) ? 2 : 3 })
   }
