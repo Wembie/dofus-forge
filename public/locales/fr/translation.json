@@ -1217,6 +1217,7 @@
   "admin_reports_status_dismissed": "Rejetés",
   "admin_reports_status_reviewed": "Examinés",
   "admin_reports_empty": "Aucun signalement dans cette liste.",
+  "admin_reports_load_error": "Certains signalements n’ont pas pu être chargés. Il peut en manquer dans cette liste.",
   "admin_reports_by": "signalé par {{user}}",
   "admin_reports_target_gone": "Le contenu n'existe plus.",
   "admin_reports_open": "Ouvrir le build",

@@ -1217,6 +1217,7 @@
   "admin_reports_status_dismissed": "Descartadas",
   "admin_reports_status_reviewed": "Revisadas",
   "admin_reports_empty": "Não há denúncias nesta lista.",
+  "admin_reports_load_error": "Não foi possível carregar todas as denúncias. Pode haver pendentes que não aparecem nesta lista.",
   "admin_reports_by": "denunciado por {{user}}",
   "admin_reports_target_gone": "O conteúdo não existe mais.",
   "admin_reports_open": "Abrir build",

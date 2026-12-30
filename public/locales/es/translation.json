@@ -1217,6 +1217,7 @@
   "admin_reports_status_dismissed": "Descartados",
   "admin_reports_status_reviewed": "Revisados",
   "admin_reports_empty": "No hay reportes en esta lista.",
+  "admin_reports_load_error": "No se pudieron cargar todos los reportes. Puede haber pendientes que no aparecen en esta lista.",
   "admin_reports_by": "reportado por {{user}}",
   "admin_reports_target_gone": "El contenido ya no existe.",
   "admin_reports_open": "Abrir build",

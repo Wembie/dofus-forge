@@ -34,6 +34,8 @@ export function AdminReportsPage() {
   const [status, setStatus]   = useState<ReportStatus>('pending')
   const [reports, setReports] = useState<ReportRow[] | null>(null)
   const [commentsMissing, setCommentsMissing] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [busy, setBusy]       = useState<string | null>(null)
   const [error, setError]     = useState(false)
   const [confirmDelete, setConfirmDelete] = useState<ReportRow | null>(null)
@@ -44,13 +46,15 @@ export function AdminReportsPage() {
     if (!canModerate) return
     let cancelled = false
     setReports(null)
-    fetchReports(status).then(({ data, commentsError }) => {
+    setLoadFailed(false)
+    fetchReports(status).then(({ data, error: loadError, commentsError }) => {
       if (cancelled) return
       setReports(data)
+      setLoadFailed(loadError != null)
       setCommentsMissing(commentsError != null)
     })
     return () => { cancelled = true }
-  }, [canModerate, status])
+  }, [canModerate, status, attempt])
 
   if (authLoading) return null
   if (!session || !canModerate) {
@@ -118,13 +122,19 @@ export function AdminReportsPage() {
             ))}
           </nav>
 
-          {commentsMissing && <p className="admin-alert">{t('admin_reports_comments_missing')}</p>}
+          {loadFailed && (
+            <div className="admin-alert is-error" role="alert">
+              <span>{t('admin_reports_load_error')}</span>
+              <button type="button" onClick={() => setAttempt(a => a + 1)}>{t('admin_insights_retry')}</button>
+            </div>
+          )}
+          {commentsMissing && !loadFailed && <p className="admin-alert">{t('admin_reports_comments_missing')}</p>}
           {error && <p className="admin-alert is-error" role="alert">{t('admin_reports_error')}</p>}
 
           {reports == null ? (
             <p className="admin-state" role="status">{t('auth_loading')}</p>
           ) : reports.length === 0 ? (
-            <p className="admin-state">{t('admin_reports_empty')}</p>
+            !loadFailed && <p className="admin-state">{t('admin_reports_empty')}</p>
           ) : (
             <ul className="admin-reports">
               {reports.map(r => {

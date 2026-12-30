@@ -34,6 +34,23 @@ describe('AdminReportsPage', () => {
     await waitFor(() => expect(screen.queryByText(/Spam build/)).toBeNull())
   })
 
+  it('says the reports failed to load instead of showing an empty queue, and retries', async () => {
+    api.fetchReports.mockResolvedValueOnce({ data: [], error: 'timeout', commentsError: null } as never)
+    render(<MemoryRouter><AdminReportsPage /></MemoryRouter>)
+    expect((await screen.findByRole('alert')).textContent).toContain('admin_reports_load_error')
+    expect(screen.queryByText('admin_reports_empty')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'admin_insights_retry' }))
+    expect(await screen.findByText(/Spam build/)).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('keeps the comment reports it could load next to the warning', async () => {
+    api.fetchReports.mockResolvedValueOnce({ data: [{ id: 'c1', kind: 'comment', reason: 'spam', detail: null, created_at: '2026-11-01T00:00:00Z', reporter: null, comment: { id: 'k1', content: 'Buy kamas', build_id: 'b1', deleted_at: null } }], error: 'timeout', commentsError: null } as never)
+    render(<MemoryRouter><AdminReportsPage /></MemoryRouter>)
+    expect(await screen.findByText(/Buy kamas/)).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toContain('admin_reports_load_error')
+  })
+
   it('switches status tabs', async () => {
     render(<MemoryRouter><AdminReportsPage /></MemoryRouter>)
     await screen.findByText(/Spam build/)

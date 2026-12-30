@@ -1217,6 +1217,7 @@
   "admin_reports_status_dismissed": "Dismissed",
   "admin_reports_status_reviewed": "Reviewed",
   "admin_reports_empty": "No reports in this list.",
+  "admin_reports_load_error": "Some reports could not be loaded. There may be pending ones missing from this list.",
   "admin_reports_by": "reported by {{user}}",
   "admin_reports_target_gone": "The content no longer exists.",
   "admin_reports_open": "Open build",
