@@ -179,6 +179,28 @@ export function collapseTieredOutcomes<T extends { kind: AppSpellEffectKind; ele
   })
 }
 
+/**
+ * What each charge level of a self-charging spell adds to its base hit, ascending; empty
+ * for a spell that does not charge itself.
+ */
+export function chargeBonuses(effects: AppSpellEffect[], spellId: number): number[] {
+  const buffs = effects.filter(e => e.kind === 'spell_buff' && e.spellId === spellId).sort((a, b) => (a.stack ?? 0) - (b.stack ?? 0))
+  if (!buffs.length) return []
+  // Explicit stack levels (Punitive Arrow: stack 1, stack 2). When they all share the same
+  // value it is a bonus per stack (Atonement Arrow: 36 per 2 stacks, so 72 at 4).
+  const explicit = buffs.filter(b => (b.stack ?? 0) >= 1)
+  if (explicit.length) {
+    const allSame = explicit.every(b => b.min === explicit[0].min)
+    const baseStack = allSame ? Math.min(...explicit.map(b => b.stack ?? 1)) : 1
+    return explicit.map(b => (allSame ? b.min * ((b.stack ?? 1) / baseStack) : b.min))
+  }
+  // One charge per cast (Frozen Arrow), up to the limit the game states; without one, the
+  // turns the charge lasts, three at most.
+  const [{ min, turns = 0, maxStack }] = buffs
+  const levels = maxStack ?? (turns > 0 ? Math.min(turns, 3) : 3)
+  return Array.from({ length: levels }, (_, i) => min * (i + 1))
+}
+
 /** % Spell Damage plus % Ranged / % Melee for a spell cast at this range. */
 export function spellMods(stats: StatBlock, maxRange: number): DamageMods {
   return { kindPct: stats.spellDamagePercent, rangePct: rangePct(maxRange, stats), range: rangeKind(maxRange) ?? undefined }

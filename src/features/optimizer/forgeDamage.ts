@@ -1,8 +1,8 @@
-import type { AppSpell, AppSpellEffect, AppSpellLevel } from '@/data/spellLoaders.ts'
+import type { AppSpell, AppSpellEffect } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { attackElement, calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  collapseTieredOutcomes, dropStealTwins, effectPairs, hasDescargaPattern, hasTieredOutcomes, learntLevel, rangeKind, spellMods, type EffectPair,
+  chargeBonuses, collapseTieredOutcomes, dropStealTwins, effectPairs, hasDescargaPattern, hasTieredOutcomes, learntLevel, rangeKind, spellMods, type EffectPair,
 } from '@/features/spells/spellCalc.ts'
 import type { DamageHit, ForgeDamage } from './types.ts'
 
@@ -63,20 +63,6 @@ const top = (e: AppSpellEffect) => (e.max > 0 ? e.max : e.min)
 const scaled = (e: AppSpellEffect) => (e.best ? { best: e.best } : {})
 const same = (a: AppSpellEffect, b: AppSpellEffect) => a.element === b.element && a.best === b.best && a.min === b.min && top(a) === top(b)
 
-// Every charge tier a self-charging spell adds, ascending (the sheet's charge rows).
-function chargeBonuses(lvl: AppSpellLevel, spellId: number): number[] {
-  const buffs = lvl.effects.filter(e => e.kind === 'spell_buff' && e.spellId === spellId).sort((a, b) => (a.stack ?? 0) - (b.stack ?? 0))
-  if (!buffs.length) return []
-  const explicit = buffs.filter(b => (b.stack ?? 0) >= 1)
-  if (explicit.length) {
-    const allSame = explicit.every(b => b.min === explicit[0].min)
-    const baseStack = allSame ? Math.min(...explicit.map(b => b.stack ?? 1)) : 1
-    return explicit.map(b => (allSame ? b.min * ((b.stack ?? 1) / baseStack) : b.min))
-  }
-  const n = buffs[0].turns && buffs[0].turns > 0 ? Math.min(buffs[0].turns, 3) : 3
-  return Array.from({ length: n }, (_, i) => buffs[0].min * (i + 1))
-}
-
 // Random outcomes share the hit by their odds; the others count whole.
 function shares(hits: EffectPair[]): number[] {
   const odds = hits.reduce((t, p) => t + (p.e.chance ?? 0), 0)
@@ -119,7 +105,7 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
   for (const p of open.filter(q => q.e.kind === 'poison')) {
     extras.push({ kind: 'poison', element: p.e.element, ...scaled(p.e), min: p.e.min, max: top(p.e), turns: p.e.turns ?? 1 })
   }
-  const bonuses = chargeBonuses(lvl, spell.id)
+  const bonuses = chargeBonuses(lvl.effects, spell.id)
   if (bonuses.length) extras.push({ kind: 'charged', bonuses })
 
   const share = shares(main).map((odds, i) => odds * (main[i].e.hits ?? 1))

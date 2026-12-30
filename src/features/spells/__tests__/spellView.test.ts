@@ -116,6 +116,14 @@ describe('spellView', () => {
     expect(base.total!.normal[0]).toBe(47)
   })
 
+  it('shows every charge the game allows and no more', () => {
+    const charges = (cls: string, id: number) => viewOf(cls, id).groups[0].charges.map(c => c.label)
+    expect(charges('cra', 32435)).toEqual([1, 2]) // Frozen Arrow lasts 3 turns, stacks twice
+    expect(charges('pandawa', 12815)).toEqual([1, 2, 3, 4]) // Distillation
+    expect(charges('sram', 12933)).toEqual([1, 2, 3, 4, 5]) // Toxines
+    expect(charges('iop', 13138)).toEqual([1, 2, 3]) // Accumulation states no limit
+  })
+
   it('gives no collision total to a spell whose hits are alternatives (Alcoholic Breath)', () => {
     for (const id of [12784, 12794]) {
       const [base] = viewOf('pandawa', id).groups

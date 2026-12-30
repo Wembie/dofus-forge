@@ -4,7 +4,7 @@ import type { StatBlock } from '@/engine/types.ts'
 import type { WeaponTransform } from '@/store/buildStore.ts'
 import { calcEffects, NO_MODS, type CalcedEffect, type DamageMods } from './spellDamage.ts'
 import {
-  effectPairs, spellMods, weaponMods, hasDescargaPattern, hasTieredOutcomes,
+  chargeBonuses, effectPairs, spellMods, weaponMods, hasDescargaPattern, hasTieredOutcomes,
   conditionKey, dropStealTwins, sameCondition, WEAPON_ATTACK_STAT, type EffectPair,
 } from './spellCalc.ts'
 import { applyItemSpellModifiers, getItemSpellModifiers } from './itemSpellModifiers.ts'
@@ -182,13 +182,6 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
   const isMixed = spell.element === 'mixed'
   const mods = stats && lvl ? spellMods(stats, lvl.maxRange) : NO_MODS
 
-  // Self-charge buffs: spell_buff pointing to this spell itself (charge mechanic)
-  const selfChargeBuffs = lvl
-    ? lvl.effects
-      .filter(e => e.kind === 'spell_buff' && e.spellId === spell.id)
-      .sort((a, b) => (a.stack ?? 0) - (b.stack ?? 0))
-    : []
-
   const calc = (e: AppSpellEffect, critDamage = 0): CalcedEffect =>
     stats ? calcEffects([e], stats, mods, critDamage)[0] : { ...e, calcMin: e.min, calcMax: rollOf(e)[1] }
   // Every line with its critical twin; a self-charge shows as its own rows, not as a line.
@@ -198,31 +191,11 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
   const displayEffects = display.map(d => d.effect)
 
   // One entry per charge level, its bonus added to every line of the base hit.
-  const chargeSets: { label: number; hits: SpellHit[] }[] = []
-  if (lvl && selfChargeBuffs.length > 0) {
-    const calcSet = (bonus: number) => {
-      const add = (e: AppSpellEffect): AppSpellEffect => ({ ...e, min: e.min + bonus, max: (e.max > 0 ? e.max : e.min) + bonus })
-      const charged = pairs.filter(p => isDmgOrSteal(p.e)).map(p => calcPair({ e: add(p.e), crit: p.crit && add(p.crit) }))
-      return { hits: charged.map(h => hitOf(h.effect, h.crit)) }
-    }
-    if (selfChargeBuffs.some(b => (b.stack ?? 0) >= 1)) {
-      // Explicit stack levels (e.g., Punitive Arrow: stack=1, stack=2)
-      const explicitBuffs = selfChargeBuffs.filter(b => (b.stack ?? 0) >= 1)
-      // When all buffs share the same min, it's a per-stack bonus (e.g. Expiation Arrow:
-      // API stores "36 per 2-stack unit" → at stack=4 the actual bonus is 36×2=72).
-      const allSameMin = explicitBuffs.every(b => b.min === explicitBuffs[0].min)
-      const baseStack  = allSameMin ? Math.min(...explicitBuffs.map(b => b.stack ?? 1)) : 1
-      explicitBuffs.forEach((buff, i) => chargeSets.push({
-        label: i + 1,
-        ...calcSet(allSameMin ? buff.min * ((buff.stack ?? 1) / baseStack) : buff.min),
-      }))
-    } else {
-      // Cumulative per-cast (stack=0, e.g., Frozen Arrow): show up to min(turns, 3) rows
-      const buff = selfChargeBuffs[0]
-      const maxN = buff.turns && buff.turns > 0 ? Math.min(buff.turns, 3) : 3
-      for (let i = 0; i < maxN; i++) chargeSets.push({ label: i + 1, ...calcSet(buff.min * (i + 1)) })
-    }
-  }
+  const chargeSets = (lvl ? chargeBonuses(lvl.effects, spell.id) : []).map((bonus, i) => {
+    const add = (e: AppSpellEffect): AppSpellEffect => ({ ...e, min: e.min + bonus, max: rollOf(e)[1] + bonus })
+    const charged = pairs.filter(p => isDmgOrSteal(p.e)).map(p => calcPair({ e: add(p.e), crit: p.crit && add(p.crit) }))
+    return { label: i + 1, hits: charged.map(h => hitOf(h.effect, h.crit)) }
+  })
 
   // Every distinct condition present (shield, a target-HP threshold, a named combat state),
   // each its own labeled group below the base (no-condition) one.
