@@ -1,5 +1,6 @@
 import satori from 'satori'
 import { PREVIEW_COLORS as P, VISUAL_REVISION } from '../data/visual.ts'
+import { cardText } from './cardText.ts'
 import { getTranslation, toDataUri, type Lang } from './data.ts'
 import type { OgFont } from './ogImage.ts'
 import { BUILD_CARDS_PREFIX } from './ogRender.ts'
@@ -40,15 +41,6 @@ export type ProfileCardInput = {
 
 function el(type: string, props: Record<string, unknown> = {}, children?: unknown) {
   return { type, props: children === undefined ? props : { ...props, children } }
-}
-
-/** Text the card's fonts can draw: no emoji (they'd come out as empty boxes), one line, at most `max` characters. */
-export function cardText(text: string | null | undefined, max: number): string {
-  const clean = (text ?? '')
-    .replace(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|\u{FE0E}|\u{FE0F}|\u{200D}|\u{20E3}/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean
 }
 
 export function profileAvatarPath(p: Pick<ProfileMeta, 'avatar_url' | 'exclusive_avatar_slug'>): string | null {

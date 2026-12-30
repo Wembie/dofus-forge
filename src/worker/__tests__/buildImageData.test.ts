@@ -24,6 +24,12 @@ describe('OG image data', () => {
     expect((await run(meta({ gender: 'male' }))).gender).toBe('male')
   })
 
+  it('leaves out emoji the card fonts cannot draw, and uses the class when nothing is left', async () => {
+    expect((await run(meta({ name: '🔥 Ocra aire 🏹' }))).title).toBe('Ocra aire')
+    expect((await run(meta({ name: '🔥🏹' }))).title).toBe('Yopuka')
+    expect((await run(meta({ name: 'x'.repeat(200) }))).title).toHaveLength(60)
+  })
+
   it('does not crash on a malformed stored snapshot', async () => {
     const broken = meta({ snapshot: { v: 1 } as unknown as BuildSnapshot })
     await expect(run(broken)).resolves.toMatchObject({ title: 'Build' })

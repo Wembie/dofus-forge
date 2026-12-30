@@ -10,6 +10,7 @@ import type { BuildMeta } from './supabase.ts'
 import type { Lang, WorkerAppItem, WorkerAppSet } from './data.ts'
 import type { OgBadge, OgCharRow, OgItemRow } from './ogImage.ts'
 import { statIconDataUri, toDataUri } from './data.ts'
+import { cardText } from './cardText.ts'
 
 // Mirrors store/buildStore.ts's ALL_SLOTS — duplicated (not imported) so this
 // Worker bundle never has to resolve that module's own '@/engine/...' path
@@ -166,7 +167,7 @@ export async function buildOgImageData(
   )
 
   return {
-    title: truncate(build.name, TITLE_MAX) || classLabel,
+    title: cardText(build.name, TITLE_MAX) || classLabel,
     classLabel,
     level: build.level,
     gender: build.gender === 'female' ? 'female' as const : 'male' as const,

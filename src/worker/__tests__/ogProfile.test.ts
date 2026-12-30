@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import decode, { init } from '@jsquash/webp/decode.js'
-import { cardText, profileAvatarPath, profileBannerPath, profileCardInput, profileCardKey, profileCardVersion, profileFramePath, renderProfileSvg } from '../ogProfile.ts'
+import { cardText } from '../cardText.ts'
+import { profileAvatarPath, profileBannerPath, profileCardInput, profileCardKey, profileCardVersion, profileFramePath, renderProfileSvg } from '../ogProfile.ts'
 import { BUILD_CARDS_PREFIX } from '../ogRender.ts'
 import type { ProfileMeta } from '../supabase.ts'
 
@@ -57,6 +58,7 @@ describe('profile card text', () => {
     expect(cardText('⚒️ Creador 🇨🇴 de  Dofus\nForge 👨‍👩‍👧', 80)).toBe('Creador de Dofus Forge')
     expect(cardText('Pregúntame sobre forjamagia', 80)).toBe('Pregúntame sobre forjamagia')
     expect(cardText('a'.repeat(100), 10)).toBe(`${'a'.repeat(9)}…`)
+    expect(cardText('Iop 👍🏽 200', 80)).toBe('Iop 200')
     expect(cardText(null, 10)).toBe('')
   })
 
