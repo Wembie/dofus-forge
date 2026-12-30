@@ -185,6 +185,7 @@ export function SiteInsights({ fetcher = fetchSiteInsights }: { fetcher?: typeof
           </Panel>
           <Panel id={`${id}-viewed`} title={t('admin_insights_top_viewed')}>
             <TopBuilds rows={data.topViewed} countLabel={t('admin_insights_col_views_range')} prefix={prefix} lang={lang} nf={nf} dec={dec} />
+            {data.views.since && <p className="build-stats-hint">{t('admin_insights_views_since', { day: fmtDay(data.views.since) })}</p>}
           </Panel>
         </div>
 
