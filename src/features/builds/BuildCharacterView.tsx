@@ -1,16 +1,14 @@
-import { memo, useEffect, useMemo, useState, lazy, Suspense, type CSSProperties } from 'react'
+import { memo, useEffect, useMemo, useState, Suspense, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SlotId, BuildSnapshot } from '@/store/buildStore.ts'
 import { ALL_SLOTS } from '@/store/buildStore.ts'
 import { SlotIcon } from '@/ui'
 import { ItemHoverTooltip } from '@/features/equipment/ItemHoverTooltip.tsx'
 import type { AppItem } from '@/data/loaders.ts'
-import { useCharacterStage } from '@/components/useCharacterStage.ts'
+import { LazyCharacterStage, useCharacterStage } from '@/components/useCharacterStage.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
-
-const CharacterStage = lazy(() => import('@/components/CharacterStage.tsx').then(m => ({ default: m.CharacterStage })))
 
 const LEFT: SlotId[] = ['hat', 'cape', 'weapon', 'shield', 'companion']
 const GEAR_SLOTS: SlotId[] = ['hat', 'cape', 'shield']
@@ -105,7 +103,7 @@ export const BuildCharacterView = memo(function BuildCharacterView({ snapshot, e
         <div className="detail-stage" style={logoUrl ? ({ '--logo': `url(${logoUrl})` } as CSSProperties) : undefined}>
           {showStage && stage ? (
             <Suspense fallback={portraitImage}>
-              <CharacterStage
+              <LazyCharacterStage
                 breed={stage.breed}
                 gender={stage.gender}
                 companion={companionId}
