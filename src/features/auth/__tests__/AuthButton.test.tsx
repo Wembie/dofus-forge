@@ -63,6 +63,17 @@ describe('AuthButton', () => {
     addToast.mockRestore()
   })
 
+  it('says when Google or Discord sent the player back without a session, with a way to try again', () => {
+    const addToast = vi.spyOn(useToastStore.getState(), 'addToast')
+    renderButton()
+    act(() => useAuthStore.setState({ linkError: 'failed' }))
+    const [message, , options] = addToast.mock.calls[0]
+    expect(message).toBe('auth_link_failed')
+    act(() => options!.action!.onRun())
+    expect(screen.getByRole('dialog').textContent).toBe('signin')
+    addToast.mockRestore()
+  })
+
   it('passes the build reason through, and drops it for a plain sign in', () => {
     renderButton()
     act(() => requestAccessFor('publish'))

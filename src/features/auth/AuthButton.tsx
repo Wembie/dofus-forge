@@ -48,8 +48,9 @@ export function AuthButton() {
   useEffect(() => {
     if (!linkError || loading) return
     useAuthStore.setState({ linkError: null })
-    const forgot = { label: t('auth_forgot_password'), onRun: () => { setAuthMode('forgot'); setAuthReason(undefined); setShowAuth(true) } }
-    useToastStore.getState().addToast(t(linkError === 'expired' ? 'auth_link_expired' : 'auth_link_failed'), '!', linkError === 'expired' && !session ? { action: forgot } : {})
+    const expired = linkError === 'expired'
+    const action = { label: t(expired ? 'auth_forgot_password' : 'auth_signin_btn'), onRun: () => { setAuthMode(expired ? 'forgot' : 'signin'); setAuthReason(undefined); setShowAuth(true) } }
+    useToastStore.getState().addToast(t(expired ? 'auth_link_expired' : 'auth_link_failed'), '!', session ? {} : { action })
   }, [linkError, loading, session, t])
 
   // Actions that need an account (like, rate, comment) ask for it here.
