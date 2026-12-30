@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router'
 import i18n from '@/test/i18n.ts'
 import { LangSuggestion } from '../LangSuggestion.tsx'
 import { DISMISS_KEY, browserLang, captureSavedLang } from '@/i18n/langSuggestion.ts'
+import { langFromPath } from '@/i18n/langPath.ts'
 import { useLangSuggestionStore } from '@/i18n/langSuggestionStore.ts'
 import { setNoticeOn } from '@/lib/noticeSettings.ts'
 
@@ -14,7 +15,7 @@ function Where() {
 
 async function show(path: string, languages: string[]) {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(languages)
-  captureSavedLang()
+  captureSavedLang(langFromPath(path))
   render(<MemoryRouter initialEntries={[path]}><LangSuggestion /><Where /></MemoryRouter>)
   await act(async () => { await Promise.resolve() })
 }
@@ -87,10 +88,19 @@ describe('LangSuggestion', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  it('accepting opens the same page in the offered language', async () => {
+  it('is offered once, even to a visitor who ignores it', async () => {
+    await show('/es', ['fr-FR'])
+    expect(screen.getByRole('status')).toBeTruthy()
+    cleanup()
+    await show('/es', ['fr-FR'])
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('accepting opens the same page in the offered language and remembers it', async () => {
     await show('/es/sets/x', ['pt-BR'])
     fireEvent.click(screen.getByRole('button', { name: 'Mudar para português' }))
     expect(screen.getByTestId('where').textContent).toBe('/pt/sets/x')
+    expect(localStorage.getItem('dofus-forge-lang')).toBe('pt')
     expect(screen.queryByRole('status')).toBeNull()
   })
 })

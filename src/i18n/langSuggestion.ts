@@ -1,7 +1,7 @@
 import type { PathLang } from './langPath.ts'
 
 const SUPPORTED: readonly PathLang[] = ['en', 'es', 'fr', 'pt']
-const SAVED_KEY = 'dofus-forge-lang'
+export const LANG_KEY = 'dofus-forge-lang'
 export const DISMISS_KEY = 'dofus-forge-lang-suggest-dismissed'
 
 /** The first browser language the site speaks, matched by prefix (fr-CA → fr). */
@@ -13,11 +13,21 @@ export function browserLang(languages: readonly string[]): PathLang | null {
   return null
 }
 
-// i18next's detector writes the URL language to the same key on every page
-// load, so a choice saved on an earlier visit has to be read before init.
+/** Keeps the language the visitor chose; pages without a language in their URL redirect to it. */
+export function saveLang(lang: string) {
+  try { localStorage.setItem(LANG_KEY, lang) } catch { /* private mode: nothing to redirect to */ }
+}
+
 let savedAtBoot: string | null = null
-export function captureSavedLang() {
-  try { savedAtBoot = localStorage.getItem(SAVED_KEY) } catch { savedAtBoot = null }
+/**
+ * Reads the saved language at boot. Opening a page is not choosing its
+ * language (a shared /fr link must not turn the whole site French), so with
+ * nothing saved yet the URL's language is kept only when it is also the
+ * browser's.
+ */
+export function captureSavedLang(urlLang: string) {
+  try { savedAtBoot = localStorage.getItem(LANG_KEY) } catch { savedAtBoot = null }
+  if (!savedAtBoot && browserLang(navigator.languages ?? []) === urlLang) saveLang(urlLang)
 }
 
 function dismissed() {

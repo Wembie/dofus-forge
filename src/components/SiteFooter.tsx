@@ -5,6 +5,7 @@ import { Coffee, Mountain } from 'lucide-react'
 import { BrandMark } from '@/ui/BrandMark.tsx'
 import { ColombianMark } from '@/components/ColombianMark.tsx'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
+import { saveLang } from '@/i18n/langSuggestion.ts'
 import { LANGUAGES, languagePath, useLanguageChange } from '@/ui/LanguageSwitcher.tsx'
 
 // Date of the project's first commit.
@@ -113,6 +114,7 @@ export function SiteFooter() {
               to={`${languagePath(code, pathname)}${now === null ? '' : search}`}
               state={{ explicit: true }}
               onClick={e => {
+                saveLang(code)
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                 e.preventDefault()
                 changeLanguage(code)

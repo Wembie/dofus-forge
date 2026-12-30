@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useLocation } from 'react-router'
+import { saveLang } from '@/i18n/langSuggestion.ts'
 
 export const LANGUAGES = [
   { code: 'es', label: 'Español' },
@@ -32,6 +33,7 @@ export function useLanguageChange() {
   const lang = i18n.language.slice(0, 2)
 
   const change = (code: string) => {
+    saveLang(code)
     if (code === lang) return
     // The planner writes the build to the address bar first and tells the
     // router a moment later; read the bar so a quick switch keeps the build.
