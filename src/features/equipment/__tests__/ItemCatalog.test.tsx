@@ -169,6 +169,18 @@ describe('ItemCatalog', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).lockedSlots).toEqual(['dofus1'])
   })
 
+  it('returns to the list when equipping moves on to the next Dofus slot', () => {
+    const dofus = { ankama_id: 1, name: 'Turquoise', slot: 'dofus', type: 'Dofus', level: 1, effects: [], set_id: null } as unknown as AppItem
+    useDataStore.setState({ equipment: [dofus], sets: [] })
+    const of = (id: 'dofus1' | 'dofus2') => <ItemCatalog slot={SLOT_CONFIGS.find(s => s.id === id)!} slotId={id} onClose={() => {}} onAfterEquip={() => rerender(of('dofus2'))} />
+    const { rerender } = render(of('dofus1'))
+    fireEvent.click(document.querySelector('.catalog-card-inspect')!)
+    expect(document.querySelector('.has-selection')).toBeTruthy()
+    fireEvent.click(document.querySelector('.catalog-equip .site-primary')!)
+    expect(useBuildStore.getState().equipped.dofus1).toBe(1)
+    expect(document.querySelector('.has-selection')).toBeNull()
+  })
+
   it('marks a set ring already worn in the other ring slot', () => {
     const ring = { ankama_id: 77, name: 'Set Ring', slot: 'ring', type: 'Ring', level: 100, effects: [], set_id: 900 } as unknown as AppItem
     useDataStore.setState({ equipment: [ring], sets: [{ ...SET, items: [77] }] })

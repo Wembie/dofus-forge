@@ -65,6 +65,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   const detailRef = useRef<HTMLHeadingElement>(null)
   const lastItem  = useRef<HTMLButtonElement | null>(null)
   const scroller  = useRef<HTMLDivElement>(null)
+  const aside     = useRef<HTMLElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   // "/" jumps back to the search box from anywhere in the catalog.
   useEffect(() => {
@@ -153,8 +154,11 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
     }
     playEquip()
     addToast(t(pin ? 'toast_equipped_pinned' : 'toast_equipped', { slot: toName, item: item.name, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
-    if (onAfterEquip && (continueDofus || !slotId.startsWith('dofus'))) onAfterEquip(equipped[to] == null ? to : slotId)
-    else onClose()
+    if (onAfterEquip && (continueDofus || !slotId.startsWith('dofus'))) {
+      // The catalog may stay open on the next slot: back to the list, not on the piece just equipped.
+      back()
+      onAfterEquip(equipped[to] == null ? to : slotId)
+    } else onClose()
     // Equipping recomputes the whole build and re-renders every panel; as a
     // transition the catalog closes first instead of the click blocking on it.
     startTransition(() => { equipItem(slotId, item.ankama_id) })
@@ -165,8 +169,10 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
     setSelected(item)
   }
   function back() {
+    // Only the detail panel goes away with the selection; elsewhere the focus stays put.
+    const fromDetail = aside.current?.contains(document.activeElement)
     setSelected(null)
-    requestAnimationFrame(() => lastItem.current?.focus())
+    if (fromDetail) requestAnimationFrame(() => lastItem.current?.focus())
   }
   function clear() {
     setQuery(''); setRange({ min: 0, max: 200 }); setSetId(''); setType(''); setStats([]); setOnlyFav(false); setLegendary(false)
@@ -287,7 +293,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
           {more && <div ref={sentinel} className="catalog-sentinel" aria-hidden="true" />}
         </section>
 
-        <aside className="catalog-inspection" aria-label={t('catalog_build_change')}>
+        <aside ref={aside} className="catalog-inspection" aria-label={t('catalog_build_change')}>
           {!selected ? (
             <div className="catalog-now">
               <span className="catalog-kicker">{t('catalog_now_in', { slot: slotName.toLowerCase() })}</span>
