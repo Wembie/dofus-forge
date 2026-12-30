@@ -239,7 +239,7 @@ describe('fetchBuildSummary (remix original)', () => {
 describe('collections: visible builds only', () => {
   const b = (id: string, visibility: string, user_id: string) => ({ id, visibility, user_id })
 
-  it('counts only builds the viewer may see (public, own, or the collection owner\'s)', async () => {
+  it('counts only builds the viewer may see (public or their own)', async () => {
     mock.on('collections', {
       data: [{
         id: 'c1', user_id: 'owner', name: 'C', description: null, is_public: true, updated_at: '',
@@ -253,7 +253,7 @@ describe('collections: visible builds only', () => {
       }],
     })
     const { data } = await fetchUserCollections('owner', true, 'viewer')
-    expect(data[0].build_count).toBe(3)
+    expect(data[0].build_count).toBe(2)
     expect(data[0]).not.toHaveProperty('visible')
   })
 
@@ -272,10 +272,10 @@ describe('collections: visible builds only', () => {
     })
     const { data } = await fetchCollection('c1', 'viewer')
     expect(data?.builds.map(x => x.id)).toEqual(['a', 'b'])
+    expect((await fetchCollection('c1', 'owner')).data?.builds.map(x => x.id)).toEqual(['a', 'b', 'hidden'])
   })
 })
 
-describe('updateBuild', () => {
 it('the history hint takes its number from HISTORY_LIMIT, in every language', () => {
   for (const lang of ['en', 'es', 'fr', 'pt']) {
     const hint = JSON.parse(readFileSync(`public/locales/${lang}/translation.json`, 'utf8')).build_history_hint as string
@@ -284,6 +284,7 @@ it('the history hint takes its number from HISTORY_LIMIT, in every language', ()
   }
 })
 
+describe('updateBuild', () => {
   const opts = (snapshot: BuildSnapshot) => ({ name: 'N', visibility: 'public' as const, classSlug: 'iop', gender: 'male' as const, level: 200, gameVersion: 'x', snapshot })
 
   it('is a single request: the database archives the replaced version', async () => {

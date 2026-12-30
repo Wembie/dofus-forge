@@ -8,7 +8,7 @@ const api = vi.hoisted(() => ({
   updateBuildVisibility:     vi.fn(async () => ({ error: null })),
   deleteBuild:               vi.fn(async () => ({ error: null })),
   fetchUserCollections:      vi.fn(async () => ({ data: [{ id: 'c1', user_id: 'me', name: 'PvP', description: null, is_public: false, updated_at: '', build_count: 2 }], error: null })),
-  fetchCollectionsWithBuild: vi.fn(async () => new Set<string>()),
+  fetchCollectionsWithBuild: vi.fn(async () => ({ data: new Set<string>(), error: null as string | null })),
   setBuildInCollection:      vi.fn(async () => ({ error: null })),
   createCollection:          vi.fn(async () => ({ data: { id: 'c2', user_id: 'me', name: 'Nueva', description: null, is_public: false, updated_at: '', build_count: 0 }, error: null })),
   renameBuild:               vi.fn(async (_id: string, _name: string) => ({ error: null as string | null })),
@@ -156,6 +156,17 @@ describe('LibraryCard and the rest of the session', () => {
   })
 })
 
+describe('LibraryCard privacy note', () => {
+  it.each([
+    ['private', true, 'collection_private_build_hint'],
+    ['unlisted', true, 'collection_unlisted_own_hint'],
+    ['unlisted', false, 'collection_unlisted_build_hint'],
+  ] as const)('explains a %s build (yours: %s)', (visibility, owner, hint) => {
+    render(<MemoryRouter><LibraryCard build={{ ...build, visibility }} owner={owner} privacyNote /></MemoryRouter>)
+    expect(screen.getByText(hint)).toBeTruthy()
+  })
+})
+
 describe('LibraryCard rename', () => {
   it('renames with a trimmed name, only once it changes, and shows it at once', async () => {
     const { onChanged } = card()
@@ -283,5 +294,24 @@ describe('CollectionPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: /collections_create/ }))
     await waitFor(() => expect(api.setBuildInCollection).toHaveBeenCalledWith('c2', 'b1', true))
     expect(await screen.findByText('lib_added')).toBeTruthy()
+  })
+
+  it('tells the page when a collection changed', async () => {
+    const onChanged = vi.fn()
+    render(<MemoryRouter><CollectionPicker open onClose={() => {}} userId="me" buildId="b1" onChanged={onChanged} /></MemoryRouter>)
+    fireEvent.click(await screen.findByRole('button', { name: /PvP/ }))
+    await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1))
+  })
+
+  it.each(['lists', 'marks'])('shows a retry, not "no collections", when the %s fail to load', async which => {
+    if (which === 'lists') api.fetchUserCollections.mockResolvedValueOnce({ data: [], error: 'Failed to fetch' } as never)
+    else api.fetchCollectionsWithBuild.mockResolvedValueOnce({ data: new Set(), error: 'Failed to fetch' })
+    render(<MemoryRouter><CollectionPicker open onClose={() => {}} userId="me" buildId="b1" /></MemoryRouter>)
+    expect((await screen.findByRole('alert')).textContent).toContain('lib_load_error')
+    expect(screen.queryByText('collections_empty')).toBeNull()
+    expect(screen.queryByRole('button', { name: /PvP/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'explore_retry' }))
+    expect(await screen.findByRole('button', { name: /PvP/ })).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

@@ -4,12 +4,14 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter, Route, Routes } from 'react-router'
 import '@/test/i18n.ts'
 import { useAuthStore } from '@/store/authStore.ts'
+import type { LibraryCard } from '@/features/library/LibraryParts.tsx'
 
 const api = vi.hoisted(() => ({
   fetchCollection: vi.fn(),
   fetchMyBuilds: vi.fn(),
   fetchMyBookmarkedBuilds: vi.fn(),
   fetchUserCollections: vi.fn(),
+  setBuildInCollection: vi.fn(),
 }))
 vi.mock('@/features/builds/api.ts', async original => ({ ...await original<typeof import('@/features/builds/api.ts')>(), ...api }))
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
@@ -18,7 +20,14 @@ vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
 vi.mock('@/data/useLoadGameData.ts', () => ({ useLoadGameData: () => {} }))
 vi.mock('@/features/library/LibraryParts.tsx', async original => ({
   ...await original<typeof import('@/features/library/LibraryParts.tsx')>(),
-  LibraryCard: ({ build }: { build: { name: string } }) => <article>{build.name}</article>,
+  LibraryCard: ({ build, onChanged, onDeleted, onCollected, privacyNote }: Parameters<typeof LibraryCard>[0]) => (
+    <>
+      <article data-visibility={build.visibility} data-note={Boolean(privacyNote)}>{build.name}</article>
+      <button type="button" onClick={() => onChanged?.({ ...build, visibility: 'public' })}>publish {build.name}</button>
+      <button type="button" onClick={() => onDeleted?.(build.id)}>delete {build.name}</button>
+      <button type="button" onClick={() => onCollected?.()}>collect {build.name}</button>
+    </>
+  ),
 }))
 
 const { CollectionPage } = await import('../CollectionPage.tsx')
@@ -70,6 +79,21 @@ describe('my builds', () => {
   })
 })
 
+describe('collections tab', () => {
+  it('is read again after a card put its build in a collection', async () => {
+    const list = (name: string) => ({ id: name, user_id: 'me', name, description: null, is_public: false, updated_at: '', build_count: 1 })
+    api.fetchMyBuilds.mockResolvedValue({ data: [row('b1', 'Mine')], error: null })
+    api.fetchUserCollections.mockResolvedValueOnce({ data: [list('PvP')], error: null }).mockResolvedValue({ data: [list('Nueva'), list('PvP')], error: null })
+    render(<MemoryRouter initialEntries={['/my-builds']}><MyBuildsPage /></MemoryRouter>)
+    fireEvent.click(await screen.findByRole('button', { name: /my_builds_tab_collections/ }))
+    await screen.findByText('PvP')
+    fireEvent.click(screen.getByRole('button', { name: /my_builds_tab_mine/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'collect Mine' }))
+    fireEvent.click(screen.getByRole('button', { name: /my_builds_tab_collections/ }))
+    expect(await screen.findByText('Nueva')).toBeTruthy()
+  })
+})
+
 describe('collection page', () => {
   const collection = (builds: ReturnType<typeof row>[]) => ({
     id: 'c1', user_id: 'someone', name: 'PvP', description: null, is_public: true, updated_at: '', build_count: builds.length, builds, profiles: { username: 'tinta' },
@@ -86,6 +110,39 @@ describe('collection page', () => {
     act(() => useAuthStore.setState({ session: { user: { id: 'other' } } as never }))
     await waitFor(() => expect(api.fetchCollection).toHaveBeenCalledTimes(2))
     expect(api.fetchCollection).toHaveBeenLastCalledWith('c1', 'other')
+  })
+
+  const mine = (builds: ReturnType<typeof row>[]) => ({ ...collection(builds), user_id: 'me' })
+
+  it('shows a visibility change and a deletion at once', async () => {
+    api.fetchCollection.mockResolvedValue({ data: mine([row('b1', 'One', { user_id: 'me' }), row('b2', 'Two', { user_id: 'me' })]), error: null })
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'publish One' }))
+    expect(screen.getByText('One').dataset.visibility).toBe('public')
+    fireEvent.click(screen.getByRole('button', { name: 'delete One' }))
+    expect(names()).toEqual(['Two'])
+  })
+
+  it('keeps both removals when the second starts before the first ends', async () => {
+    api.fetchCollection.mockResolvedValue({ data: mine([row('b1', 'One'), row('b2', 'Two'), row('b3', 'Three')]), error: null })
+    const release: (() => void)[] = []
+    api.setBuildInCollection.mockImplementation(() => new Promise(r => { release.push(() => r({ error: null })) }))
+    show()
+    await screen.findByText('One')
+    const remove = screen.getAllByRole('button', { name: 'collection_remove_build' }) as HTMLButtonElement[]
+    fireEvent.click(remove[0])
+    fireEvent.click(remove[1])
+    expect(remove.map(b => b.disabled)).toEqual([true, true, false])
+    for (const done of release) await act(async () => done())
+    expect(names()).toEqual(['Three'])
+  })
+
+  it('notes every build visitors of a public collection do not see', async () => {
+    const own = (id: string, visibility: string) => row(id, visibility, { user_id: 'me', visibility })
+    api.fetchCollection.mockResolvedValue({ data: mine([own('b1', 'private'), own('b2', 'unlisted'), own('b3', 'public')]), error: null })
+    show()
+    await screen.findByText('unlisted')
+    expect(screen.getAllByRole('article').map(a => a.dataset.note)).toEqual(['true', 'true', 'false'])
   })
 
   it('filters the saved builds by the search', async () => {

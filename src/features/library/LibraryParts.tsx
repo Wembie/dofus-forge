@@ -122,7 +122,7 @@ function CardMenu({ name, children }: { name: string; children: (close: () => vo
 /** A build in your library: what it is, the workshop in miniature, its main stats and
  * activity, and what you can do with it (open in the workshop, collections, link,
  * visibility, delete when it is yours, unbookmark when it is a bookmark). */
-function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicated, onUnbookmark, privacyNote }: {
+function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicated, onUnbookmark, onCollected, privacyNote }: {
   build: LibraryItem
   owner: boolean
   onChanged?: (next: LibraryItem) => void
@@ -130,6 +130,8 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
   /** A copy of your own build was saved (it uses a build slot). */
   onDuplicated?: (copy: LibraryItem) => void
   onUnbookmark?: (id: string) => void
+  /** The build went in or out of one of your collections, or a new one was made for it. */
+  onCollected?: () => void
   privacyNote?: boolean
 }) {
   const { t, i18n } = useTranslation()
@@ -205,7 +207,7 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
       {privacyNote && (
         <p className="library-private-note">
           <Lock size={13} aria-hidden="true" />
-          {t(build.visibility === 'unlisted' ? 'collection_unlisted_build_hint' : 'collection_private_build_hint')}
+          {t(build.visibility !== 'unlisted' ? 'collection_private_build_hint' : owner ? 'collection_unlisted_own_hint' : 'collection_unlisted_build_hint')}
         </p>
       )}
       <footer>
@@ -260,7 +262,7 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
       {dialog === 'delete' && <DeleteBuildDialog build={build} onClose={() => setDialog(null)} onDeleted={() => onDeleted?.(build.id)} />}
       {dialog === 'collections' && session && (
         <Suspense fallback={null}>
-          <CollectionPicker open onClose={() => setDialog(null)} userId={session.user.id} buildId={build.id} buildName={build.name} />
+          <CollectionPicker open onClose={() => setDialog(null)} userId={session.user.id} buildId={build.id} buildName={build.name} onChanged={onCollected} />
         </Suspense>
       )}
     </article>
