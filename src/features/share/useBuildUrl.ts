@@ -1,34 +1,38 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useBuildStore } from '@/store/buildStore.ts'
+import { useCompareStore } from '@/store/compareStore.ts'
 import { encodeBuildState, openBuild } from '@/store/historyStore.ts'
 import { noteOpenedBuild } from './buildDraft.ts'
-import { decodeBuild } from './codec.ts'
+import { decodeBuild, encodeSnapshot } from './codec.ts'
 
 /** How long the build has to stay unchanged before the router is told about the new address. */
 export const ROUTER_SYNC_DELAY = 400
 
-function buildQuery(): string | null {
+/** `arriving`: the address's compared build, kept until the compare store has it. */
+function buildQuery(arriving: string | null): string | null {
   const state = useBuildStore.getState()
   if (!state.selectedClass) return null
   const query = new URLSearchParams()
   query.set('b', encodeBuildState(state))
   if (state.linkedBuildId) query.set('edit', state.linkedBuildId)
   else if (state.forkOf) query.set('fork', state.forkOf)
+  const { active, snapshotB } = useCompareStore.getState()
+  const compared = snapshotB ? active && encodeSnapshot(snapshotB) : arriving
+  if (compared) query.set('c', compared)
   return query.toString()
 }
 
 function sameBuildQuery(search: string, query: string): boolean {
   const current = new URLSearchParams(search)
   const next    = new URLSearchParams(query)
-  return current.get('b') === next.get('b')
-    && current.get('edit') === next.get('edit')
-    && current.get('fork') === next.get('fork')
+  return ['b', 'edit', 'fork', 'c'].every(key => current.get(key) === next.get(key))
 }
 
 /**
  * Syncs build state ↔ URL query params `b` (snapshot), `edit` (linked
- * build id) and `fork` (public build it was remixed from).
+ * build id) and `fork` (public build it was remixed from). `c`, the build
+ * being compared, is read by useCompareUrl and kept up to date here.
  *
  * - On mount: reads `?b=` from the URL, restores build via applySnapshot,
  *   with `?edit=` or `?fork=` alongside it. It does not wait for the catalog:
@@ -81,6 +85,7 @@ export function useBuildUrl() {
   useEffect(() => {
     let frame: number | null = null
     let routerTimer: ReturnType<typeof setTimeout> | undefined
+    let arriving = new URLSearchParams(window.location.search).get('c')
 
     const syncRouter = () => {
       const { navigate, location } = routerRef.current
@@ -92,7 +97,7 @@ export function useBuildUrl() {
 
     const writeUrl = () => {
       frame = null
-      const query = buildQuery()
+      const query = buildQuery(arriving)
       if (query === null || sameBuildQuery(window.location.search, query)) return
       // Preserve the current language path (/es, /fr, /pt) — hardcoding
       // '/' here would silently bounce the user back to English on
@@ -102,13 +107,17 @@ export function useBuildUrl() {
       routerTimer = setTimeout(syncRouter, ROUTER_SYNC_DELAY)
     }
 
-    const unsubscribe = useBuildStore.subscribe(state => {
-      if (!state.selectedClass) return
-      if (frame === null) frame = requestAnimationFrame(writeUrl)
+    const schedule = () => { frame ??= requestAnimationFrame(writeUrl) }
+    const unsubscribe = useBuildStore.subscribe(state => { if (state.selectedClass) schedule() })
+    const unsubscribeCompare = useCompareStore.subscribe((state, previous) => {
+      if (state.snapshotB === previous.snapshotB && state.active === previous.active) return
+      if (state.snapshotB) arriving = null
+      schedule()
     })
     // No flush on unmount: by then the address bar shows the next page.
     return () => {
       unsubscribe()
+      unsubscribeCompare()
       if (frame !== null) cancelAnimationFrame(frame)
       clearTimeout(routerTimer)
     }
