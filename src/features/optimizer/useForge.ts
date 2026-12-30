@@ -964,7 +964,6 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       new Set(config.passiveExcluded),
     )
     loadForgeResult(result, config.lockedSlots, passives)
-    if (result.petBonus) useBuildStore.getState().setLegendaryBonus(result.petBonus.id, result.petBonus.value)
     // Marks which candidate went into the planner, for when the player comes back.
     const index = topCandidates(results).indexOf(rawResult)
     if (runId && index >= 0) {

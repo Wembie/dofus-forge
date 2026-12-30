@@ -294,6 +294,27 @@ describe('loadForgeResult', () => {
     expect(build().runes.cape).toEqual({ 'exo:Vitality': 100 })
   })
 
+  const piece = (over: Partial<BuildResult>) => ({
+    equipped: { weapon: 1, hat: 10, companion: 21 }, allocated: build().allocated, scrolled: build().scrolled, exo: {}, runes: {}, ...over,
+  }) as unknown as BuildResult
+
+  it("drops the old pet's legendary bonus with the pet, and keeps it while the pet stays", () => {
+    build().equipItem('companion', 20)
+    build().setLegendaryBonus('kwakarticho.leopena', 1)
+    loadForgeResult(piece({ equipped: { weapon: 2, hat: 10, companion: 20 } }), new Set())
+    expect(build().legendaryBonus).toEqual({ id: 'kwakarticho.leopena', value: 1 })
+    loadForgeResult(piece({}), new Set())
+    expect(build().equipped.companion).toBe(21)
+    expect(build().legendaryBonus).toBeNull()
+  })
+
+  it('loads the pet bonus the search picked in the same undo step', () => {
+    const before = history().past.length
+    loadForgeResult(piece({ petBonus: { id: 'magicrabe.kanig', value: 2 } }), new Set())
+    expect(build().legendaryBonus).toEqual({ id: 'magicrabe.kanig', value: 2 })
+    expect(history().past.length).toBe(before + 1)
+  })
+
   it('leaves locked slots untouched', () => {
     const hatRunes = build().runes.hat
     const result = {

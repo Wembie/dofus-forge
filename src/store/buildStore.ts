@@ -85,7 +85,8 @@ export interface BuildState {
   equipMultiple: (items: { slot: SlotId; ankama_id: number }[]) => void
   /** Loads a La Forjadora result in ONE update (one undo step): gear, points,
    * scrolls and forgemagie. Unlocked slots get fresh forgemagie (runes,
-   * craftsman name, weapon transform) plus the result's runes and Dracorunes. */
+   * craftsman name, weapon transform) plus the result's runes and Dracorunes.
+   * A new companion drops the old one's legendary bonus, as equipping it does. */
   applyForgeResult: (result: {
     equipped:  Partial<Record<SlotId, number>>
     allocated: AllocatedCharacteristics
@@ -95,6 +96,8 @@ export interface BuildState {
     dracorunes?: DracoruneMap
     /** Passive settings to merge in (the ones the Forge counted). */
     passives?: PassiveState
+    /** The legendary bonus the search picked for the companion. */
+    petBonus?: LegendaryPick
   }, lockedSlots: ReadonlySet<SlotId>) => void
   unequipItem:   (slot: SlotId) => void
   swapSlots:     (slotA: SlotId, slotB: SlotId) => void
@@ -370,9 +373,11 @@ export const useBuildStore = create<BuildState>((set) => {
           weaponTransforms[slot] = null
         }
       }
+      const legendaryBonus = result.petBonus ? sanitizeLegendaryShape(result.petBonus)
+        : result.equipped.companion === s.equipped.companion ? s.legendaryBonus : null
       return update({
         equipped: result.equipped, allocated: result.allocated, scrolled: result.scrolled,
-        runes, forjamagoNames, weaponTransforms,
+        runes, forjamagoNames, weaponTransforms, legendaryBonus,
         ...(result.passives ? { passives: sanitizePassiveState({ ...s.passives, ...result.passives }) } : {}),
       }, s, dracoforgeGateOpen() ? matchingDracorunes(applied, equipped, s._equipment) : undefined)
     }),
