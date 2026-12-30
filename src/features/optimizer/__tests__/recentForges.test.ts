@@ -4,11 +4,12 @@ import type { AppItem } from '@/data/loaders.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
 import { emptyStatBlock } from '@/engine/stats.ts'
 import type { AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine/types.ts'
+import { ALL_SLOTS } from '@/store/buildStore.ts'
 import { activatedReq, makeDefaultConfig } from '../forgeConfig.ts'
 import type { DracoBuildResult } from '../dracoCatalog.ts'
 import { diffCandidate } from '../forgeCompare.ts'
 import {
-  RECENT_KEY, RECENT_RUNS, flushRecentForges, readRecentForges, recentGoals, restoreForge, snapshotForge, withForge, writeRecentForges,
+  RECENT_CANDIDATES, RECENT_KEY, RECENT_RUNS, flushRecentForges, readRecentForges, recentGoals, restoreForge, snapshotForge, withForge, writeRecentForges,
   type RecentForge,
 } from '../recentForges.ts'
 
@@ -67,12 +68,39 @@ describe('recent forges', () => {
     expect([...restored.counted]).toEqual([6])
   })
 
-  it('weighs a few KB per run of five candidates', () => {
-    const five = Array.from({ length: 5 }, (_, i) => result({ score: 400 - i }))
-    writeRecentForges([snap(1, five)])
+  // Ten candidates per run, five runs: the whole list stays far below the
+  // ~5 MB localStorage quota (and the quota fallback below still applies).
+  it('weighs a few KB per run of ten candidates', () => {
+    const ten = Array.from({ length: RECENT_CANDIDATES }, (_, i) => result({ score: 400 - i }))
+    expect(RECENT_CANDIDATES).toBe(10)
+    writeRecentForges([snap(1, ten)])
+    flushRecentForges()
+    expect(readRecentForges()[0].c).toHaveLength(10)
+    const bytes = new TextEncoder().encode(localStorage.getItem(RECENT_KEY)!).length
+    expect(bytes).toBeLessThan(10_000)
+  })
+
+  it('keeps a worst-case run (every slot, stat, exo, rune and goal) under 60 KB', () => {
+    const stats = Object.fromEntries(Object.entries(emptyStatBlock()).map(([k, v], i) => [k, typeof v === 'number' ? 10_000 + i : v]))
+    const heavy = (i: number) => result({
+      score: 123_456.789 - i,
+      equipped: Object.fromEntries(ALL_SLOTS.map((s, n) => [s, 30_000 + n * 7 + i])),
+      stats: { ...stats, unknownStats: { 'Odd line one': 3, 'Odd line two': 4 }, caps: { ap: 12, mp: 6, range: 6, summons: 8 } } as unknown as DracoBuildResult['stats'],
+      exo: Object.fromEntries(ALL_SLOTS.map(s => [s, 'range'])),
+      runes: Object.fromEntries(ALL_SLOTS.map(s => [s, { stat: 'Neutral Damage', value: 10, exotic: true }])),
+      dracorunes: Object.fromEntries(ALL_SLOTS.slice(0, 8).map((s, n) => [s, { itemId: 30_000 + n * 7 + i, rune: { kind: 'element' as const, from: 'earth' as const, to: 'fire' as const } }])),
+    })
+    const c = makeDefaultConfig()
+    const worst = snapshotForge({
+      results: Array.from({ length: RECENT_CANDIDATES }, (_, i) => heavy(i)),
+      config: { ...c, stats: c.stats.map(r => activatedReq(r.stat)) },
+      selectedClass: 'iop', level: 200, counted: ALL_SLOTS.map((_, n) => 30_000 + n), now: 1,
+    })
+    writeRecentForges([worst])
     flushRecentForges()
     const bytes = new TextEncoder().encode(localStorage.getItem(RECENT_KEY)!).length
-    expect(bytes).toBeLessThan(8000)
+    // ~46 KB measured: five such runs stay near 230 KB of the ~5 MB quota.
+    expect(bytes).toBeLessThan(60_000)
   })
 
   it('keeps the last five runs, newest first', () => {

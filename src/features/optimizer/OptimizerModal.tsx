@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
@@ -90,6 +90,7 @@ import {
   requirementChecks,
   surplusRows,
   targetValue,
+  topCandidates,
   TURBO_MB,
   turboAvailable,
   useForge,
@@ -1991,7 +1992,106 @@ function PieceSwaps({ forge, base, candidate, swaps }: { forge: ForgeState; base
 
 type Candidate = { result: BuildResult; real: DracoBuildResult; diff: CandidateDiff | null };
 
-/** The candidates as a compact, selectable list (a radio group: arrows move the choice). */
+/** What a candidate row shows, worked out once per result list. */
+type CandidateRowModel = {
+  fp: string;
+  result: BuildResult;
+  swaps: number;
+  goalsMet: number;
+  goalsTotal: number;
+  stats: { stat: OptimizerStatKey; icon: string; tKey: string; value: number }[];
+  score: number;
+  /** Rounded quality gap with the masterpiece (0 for the masterpiece). */
+  delta: number;
+};
+
+const CandidateRow = memo(function CandidateRow({
+  model,
+  index,
+  selected,
+  applied,
+  hasGoals,
+  damageOn,
+  register,
+  onSelect,
+  onKey,
+}: {
+  model: CandidateRowModel;
+  index: number;
+  selected: boolean;
+  applied: boolean;
+  hasGoals: boolean;
+  damageOn: boolean;
+  register: (index: number, el: HTMLButtonElement | null) => void;
+  onSelect: (index: number, viaKeyboard: boolean) => void;
+  onKey: (e: ReactKeyboardEvent, index: number) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const { result, goalsMet, goalsTotal } = model;
+  const goalsText = t(result.meetsRequired ? "forger_goals_met" : "forger_goals_unmet", { met: goalsMet, count: goalsTotal });
+  const delta = model.delta ? model.delta.toLocaleString(i18n.language, { signDisplay: "exceptZero" }) : "";
+  return (
+    <button
+      ref={(el) => register(index, el)}
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      tabIndex={selected ? 0 : -1}
+      className={"fg-cand" + (index === 0 ? " is-master" : "") + (selected ? " is-selected" : "") + (hasGoals && !result.meetsRequired ? " is-unmet" : "")}
+      onClick={() => onSelect(index, false)}
+      onKeyDown={(e) => onKey(e, index)}
+    >
+      <b className="fg-rank">{index + 1}</b>
+      <span className="fg-cand-main">
+        <strong className="fg-cand-label">{index === 0 ? t(result.meetsRequired ? "optimizer_masterpiece" : "optimizer_best_piece") : t("optimizer_rank", { n: index + 1 })}</strong>
+        <small className="fg-cand-sub">
+          {index === 0 ? t("fg_cand_reference") : t("fg_cand_diff", { count: model.swaps })}
+          {applied && <em className="fg-cand-applied"> · {t("fg_cand_applied")}</em>}
+        </small>
+      </span>
+      <span className="fg-cand-goals">
+        {hasGoals && (
+          <span className={"fg-goal-status " + (result.meetsRequired ? "is-met" : "is-unmet")} title={goalsText}>
+            {result.meetsRequired ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
+            <span aria-hidden="true">
+              {goalsMet}/{goalsTotal}
+            </span>
+            <span className="fg-sr">{goalsText}</span>
+          </span>
+        )}
+        {model.stats.map((s) => (
+          <span key={s.stat} className="fg-cand-stat" title={t(s.tKey)}>
+            <img src={statIconUrl(s.icon)} alt={t(s.tKey)} />
+            {s.value}
+          </span>
+        ))}
+      </span>
+      <span className="fg-cand-quality">
+        <small className="fg-sr">{t(damageOn ? "fg_damage_average" : "optimizer_quality")}</small>
+        <b className={result.score < 0 ? "is-negative" : ""}>{group(model.score, i18n.language)}</b>
+      </span>
+      {delta && (
+        <small className={"fg-cand-delta " + (model.delta < 0 ? "is-down" : "is-up")} title={t("fg_cand_delta", { delta })}>
+          <span aria-hidden="true">{delta}</span>
+          <span className="fg-sr">{t("fg_cand_delta", { delta })}</span>
+        </small>
+      )}
+    </button>
+  );
+});
+
+/** Keeps the chosen row in sight inside the scrolling column or strip, without moving the page. */
+function revealRow(row: HTMLButtonElement | null | undefined, focus: boolean) {
+  if (!row) return;
+  if (focus) row.focus({ preventScroll: true });
+  row.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
+
+/**
+ * The candidates as a selectable radio group (arrows, Home and End move the
+ * choice). One DOM, laid out by the container width: a scrolling column
+ * beside the detail when wide, a horizontal strip of cards when narrow.
+ */
 function CandidateList({
   forge,
   candidates,
@@ -2003,29 +2103,62 @@ function CandidateList({
   selected: number;
   onSelect: (index: number, viaKeyboard: boolean) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const headingId = useId();
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
   const damageOn = forge.config.damage.on;
-  const goals = forge.config.stats.filter((r) => r.minimum > 0).sort((a, b) => b.weight - a.weight);
-  const key = (goals.length ? goals : damageOn ? [] : forge.config.stats.filter((r) => r.weight > 0).sort((a, b) => b.weight - a.weight)).slice(0, 2);
-  function move(e: ReactKeyboardEvent, index: number) {
-    const last = candidates.length - 1;
-    const next =
-      e.key === "ArrowDown" || e.key === "ArrowRight"
-        ? (index + 1) % candidates.length
-        : e.key === "ArrowUp" || e.key === "ArrowLeft"
-          ? (index - 1 + candidates.length) % candidates.length
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? last
-              : null;
-    if (next == null) return;
-    e.preventDefault();
-    onSelect(next, true);
-    rows.current[next]?.focus();
-  }
+  const { stats } = forge.config;
+  const goals = useMemo(() => stats.filter((r) => r.minimum > 0).sort((a, b) => b.weight - a.weight), [stats]);
+  const models = useMemo<CandidateRowModel[]>(() => {
+    const key = (goals.length ? goals : damageOn ? [] : stats.filter((r) => r.weight > 0).sort((a, b) => b.weight - a.weight)).slice(0, 2);
+    const shown = candidates.map(({ result }) => (damageOn && result.score >= 0 ? damageGain(forge, result).now : result.score));
+    return candidates.map(({ result, diff }, i) => {
+      const goalsTotal = result.requirementsTotal || goals.length;
+      return {
+        fp: fingerprint(result),
+        result,
+        swaps: diff?.swaps.length ?? 0,
+        goalsMet: result.meetsRequired ? goalsTotal : result.requirementsMet,
+        goalsTotal,
+        stats: key.flatMap((r) => {
+          const meta = META_MAP.get(r.stat);
+          return meta ? [{ stat: r.stat, icon: meta.icon, tKey: meta.tKey, value: targetValue(result, r.stat) }] : [];
+        }),
+        score: shown[i],
+        delta: i === 0 ? 0 : Math.round(shown[i]) - Math.round(shown[0]),
+      };
+    });
+  }, [candidates, goals, stats, damageOn, forge.damageChosen, forge.config.damage.hit, forge.currentStats]); // eslint-disable-line react-hooks/exhaustive-deps
+  const register = useCallback((index: number, el: HTMLButtonElement | null) => {
+    rows.current[index] = el;
+  }, []);
+  const count = candidates.length;
+  const onKey = useCallback(
+    (e: ReactKeyboardEvent, index: number) => {
+      const next =
+        e.key === "ArrowDown" || e.key === "ArrowRight"
+          ? (index + 1) % count
+          : e.key === "ArrowUp" || e.key === "ArrowLeft"
+            ? (index - 1 + count) % count
+            : e.key === "Home"
+              ? 0
+              : e.key === "End"
+                ? count - 1
+                : null;
+      if (next == null) return;
+      e.preventDefault();
+      onSelect(next, true);
+      revealRow(rows.current[next], true);
+    },
+    [count, onSelect],
+  );
+  const onPick = useCallback(
+    (index: number, viaKeyboard: boolean) => {
+      onSelect(index, viaKeyboard);
+      revealRow(rows.current[index], false);
+    },
+    [onSelect],
+  );
   return (
     <section className="fg-candidates" aria-labelledby={headingId}>
       <h4 id={headingId} className="fg-subtitle">
@@ -2033,56 +2166,20 @@ function CandidateList({
         <small>{t("fg_candidates_hint")}</small>
       </h4>
       <div role="radiogroup" aria-labelledby={headingId} className="fg-cand-list">
-        {candidates.map(({ result, diff }, i) => {
-          const goalsTotal = result.requirementsTotal || goals.length,
-            goalsMet = result.meetsRequired ? goalsTotal : result.requirementsMet,
-            score = damageOn && result.score >= 0 ? damageGain(forge, result).now : result.score;
-          return (
-            <button
-              key={fingerprint(result)}
-              ref={(el) => {
-                rows.current[i] = el;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={i === selected}
-              tabIndex={i === selected ? 0 : -1}
-              className={"fg-cand" + (i === selected ? " is-selected" : "") + (goals.length && !result.meetsRequired ? " is-unmet" : "")}
-              onClick={() => onSelect(i, false)}
-              onKeyDown={(e) => move(e, i)}
-            >
-              <b className="fg-rank">{i + 1}</b>
-              <span className="fg-cand-main">
-                <strong>{i === 0 ? t(result.meetsRequired ? "optimizer_masterpiece" : "optimizer_best_piece") : t("optimizer_rank", { n: i + 1 })}</strong>
-                <small>
-                  {i === 0 ? t("fg_cand_reference") : t("fg_cand_diff", { count: diff?.swaps.length ?? 0 })}
-                  {forge.appliedIndex === i && <em className="fg-cand-applied"> · {t("fg_cand_applied")}</em>}
-                </small>
-              </span>
-              <span className="fg-cand-goals">
-                {goals.length > 0 && (
-                  <span className={"fg-goal-status " + (result.meetsRequired ? "is-met" : "is-unmet")}>
-                    {result.meetsRequired ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
-                    {t(result.meetsRequired ? "forger_goals_met" : "forger_goals_unmet", { met: goalsMet, count: goalsTotal })}
-                  </span>
-                )}
-                {key.map((r) => {
-                  const meta = META_MAP.get(r.stat);
-                  return meta ? (
-                    <span key={r.stat} className="fg-cand-stat" title={t(meta.tKey)}>
-                      <img src={statIconUrl(meta.icon)} alt={t(meta.tKey)} />
-                      {targetValue(result, r.stat)}
-                    </span>
-                  ) : null;
-                })}
-              </span>
-              <span className="fg-cand-quality">
-                <small>{t(damageOn ? "fg_damage_average" : "optimizer_quality")}</small>
-                <b className={result.score < 0 ? "is-negative" : ""}>{group(score, i18n.language)}</b>
-              </span>
-            </button>
-          );
-        })}
+        {models.map((model, i) => (
+          <CandidateRow
+            key={model.fp}
+            model={model}
+            index={i}
+            selected={i === selected}
+            applied={forge.appliedIndex === i}
+            hasGoals={goals.length > 0}
+            damageOn={damageOn}
+            register={register}
+            onSelect={onPick}
+            onKey={onKey}
+          />
+        ))}
       </div>
     </section>
   );
@@ -2091,28 +2188,29 @@ function CandidateList({
 function Forged({ forge }: { forge: ForgeState }) {
   const { t, i18n } = useTranslation();
   const masterpiece = forge.results[0];
-  // Up to five candidates; their differences with the masterpiece are worked
-  // out once per result list, from the results already received.
+  // Up to ten distinct candidates; their differences with the masterpiece are
+  // worked out once per result list, from the results already received.
   const candidates = useMemo<Candidate[]>(() => {
-    const top = forge.results.slice(0, 5).map((result) => ({ result, real: forge.realResult(result) }));
+    const top = topCandidates(forge.results).map((result) => ({ result, real: forge.realResult(result) }));
     return top.map((c, i) => ({ ...c, diff: i === 0 ? null : diffCandidate(top[0].real, c.real) }));
   }, [forge.results]); // eslint-disable-line react-hooks/exhaustive-deps
   const [pick, setPick] = useState<{ list: Candidate[]; index: number; touched: boolean }>({ list: candidates, index: 0, touched: false });
   const selected = pick.list === candidates ? Math.min(pick.index, candidates.length - 1) : 0;
   const touched = pick.list === candidates && pick.touched;
   const detailRef = useRef<HTMLElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  function select(index: number, viaKeyboard: boolean) {
-    setPick({ list: candidates, index, touched: true });
-    // Stacked (narrow) layout: bring the chosen candidate into view.
-    const detail = detailRef.current,
-      list = listRef.current;
-    if (viaKeyboard || !detail || !list) return;
-    if (detail.getBoundingClientRect().top >= list.getBoundingClientRect().bottom - 1) {
-      const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      detail.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
-    }
-  }
+  const select = useCallback(
+    (index: number, viaKeyboard: boolean) => {
+      setPick({ list: candidates, index, touched: true });
+      // The detail sits right below the narrow strip; only bring it up when its start is out of sight.
+      const detail = detailRef.current;
+      if (viaKeyboard || !detail) return;
+      if (detail.getBoundingClientRect().top > globalThis.innerHeight - 96) {
+        const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        detail.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      }
+    },
+    [candidates],
+  );
   const chosen = candidates[selected];
   const detailHeadingId = useId();
   const ribbon = (i: number, r: BuildResult) => (i === 0 ? t(r.meetsRequired ? "optimizer_masterpiece" : "optimizer_best_piece") : undefined);
@@ -2156,7 +2254,7 @@ function Forged({ forge }: { forge: ForgeState }) {
             </div>
           ) : (
             <div className="fg-compare">
-              <div ref={listRef} className="fg-compare-list">
+              <div className="fg-compare-list">
                 <CandidateList forge={forge} candidates={candidates} selected={selected} onSelect={select} />
               </div>
               <section ref={detailRef} className="fg-compare-detail" aria-labelledby={detailHeadingId}>

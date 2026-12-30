@@ -19,6 +19,7 @@ import { buildSnapshotFromState } from '@/features/share/codec.ts'
 import { forgePassiveState, forgePassiveEffects, passiveStateFor, petBonusWire, withOverrides } from './forgePassives.ts'
 import { track } from '@/lib/analytics.ts'
 import { playForgeDone } from '@/lib/sound.ts'
+import { FORGE_CANDIDATES } from './forgeCompare.ts'
 import { forgeResolvable, readRecentForges, restoreForge, snapshotForge, withForge, writeRecentForges, type RecentForge } from './recentForges.ts'
 
 // The Forge's search and order, shared by every presentation: phases, the
@@ -147,6 +148,20 @@ export function fingerprint(r: BuildResult): string {
   const dofus = (['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6'] as SlotId[]).map(s => r.equipped[s] ?? 0).sort((a, b) => a - b)
   const rest = ALL_SLOTS.filter(s => !s.startsWith('ring') && !s.startsWith('dofus')).map(s => r.equipped[s] ?? 0)
   return [...rest, ...rings, ...dofus].join(',')
+}
+
+/** The distinct builds (by fingerprint) offered as candidates, best first. */
+export function topCandidates<T extends BuildResult>(results: readonly T[]): T[] {
+  const seen = new Set<string>()
+  const top: T[] = []
+  for (const r of results) {
+    if (top.length === FORGE_CANDIDATES) break
+    const fp = fingerprint(r)
+    if (seen.has(fp)) continue
+    seen.add(fp)
+    top.push(r)
+  }
+  return top
 }
 
 type Ranked = Pick<BuildResult, 'meetsRequired' | 'requirementsMet' | 'score'>
@@ -640,7 +655,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       return
     }
     const entry = snapshotForge({
-      results: forged.slice(0, 5).map(realResult),
+      results: topCandidates(forged).map(realResult),
       config,
       selectedClass,
       level,
@@ -901,7 +916,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     loadForgeResult(result, config.lockedSlots, passives)
     if (result.petBonus) useBuildStore.getState().setLegendaryBonus(result.petBonus.id, result.petBonus.value)
     // Marks which candidate went into the planner, for when the player comes back.
-    const index = results.indexOf(rawResult)
+    const index = topCandidates(results).indexOf(rawResult)
     if (runId && index >= 0) {
       const next = recentRef.current.map(f => (f.id === runId ? { ...f, ap: index } : f))
       setRecent(next)

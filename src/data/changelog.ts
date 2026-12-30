@@ -38,6 +38,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "In Spanish, French and Portuguese, the item catalog is ready sooner: the translated items now download at the same time as the base data instead of after it.",
     "On very wide screens the workshop no longer stretches edge to edge: equipment and stats stay centered, so each stat's name sits close to its number.",
     "The Forger now keeps your last 5 forges: from Recent forges you can go back to their candidates without forging again, even after loading one into the planner. The results also compare better: pick a candidate and you see only the pieces that change from the masterpiece and how much each goal goes up or down.",
+    "The Forger now shows up to 10 candidates instead of 5, each with how far its quality is from the masterpiece. On phones they slide sideways above the detail, so you can compare them without scrolling down.",
   ] },
   { version: '0.4.68', date: '2026-12-27', notes: [
     "When you pin or veto a piece while The Forger is searching, the progress chart now starts from the build already on the anvil instead of saying it is waiting for the first build.",

@@ -9,6 +9,9 @@ import type { DracoBuildResult } from './dracoCatalog.ts'
 export type PieceSwap = { slot: SlotId; fromSlot: SlotId; from: number | null; to: number | null }
 export type CandidateDiff = { slots: ReadonlySet<SlotId>; swaps: PieceSwap[] }
 
+/** How many distinct builds a forge offers as candidates (and a recent forge keeps). */
+export const FORGE_CANDIDATES = 10
+
 const GROUPS: SlotId[][] = [
   ['ring1', 'ring2'],
   ['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6'],

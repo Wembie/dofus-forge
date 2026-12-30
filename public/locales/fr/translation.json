@@ -3994,5 +3994,6 @@
   "fg_swap_to": "remplacée par",
   "fg_swap_empty": "Vide",
   "fg_swap_dracorune": "Dracorune",
-  "fg_tag_diff": "différente du chef-d’œuvre"
+  "fg_tag_diff": "différente du chef-d’œuvre",
+  "fg_cand_delta": "{{delta}} par rapport au chef-d’œuvre"
 }

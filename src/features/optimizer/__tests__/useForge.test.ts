@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { BuildResult, ForgeRequirement } from '../types.ts'
-import { compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, surplusRows, targetValue, type KeptResult } from '../useForge.ts'
+import { compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
 
 const req = (stat: string, over: Partial<ForgeRequirement> = {}) =>
   ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false, ...over }) as ForgeRequirement
@@ -35,6 +35,16 @@ describe('useForge helpers', () => {
     const merged = mergeResults([{ generation: 1, evaluations: 1, bestScore: 10, results: [a] }, { generation: 1, evaluations: 1, bestScore: 12, results: [b] }])
     expect(merged).toHaveLength(1)
     expect(merged[0].result.score).toBe(12)
+  })
+
+  it('offers at most ten distinct builds as candidates, skipping a repeated one', () => {
+    const swapped = result({}, { ring1: 2, ring2: 1 }, 99)
+    const list = [result({}, { ring1: 1, ring2: 2 }, 100), swapped, ...Array.from({ length: 12 }, (_, i) => result({}, { hat: i + 10 }, 90 - i))]
+    const top = topCandidates(list)
+    expect(top).toHaveLength(10)
+    expect(top).not.toContain(swapped)
+    expect(top.map(r => r.score)).toEqual([100, 90, 89, 88, 87, 86, 85, 84, 83, 82])
+    expect(topCandidates(list.slice(0, 3))).toHaveLength(2)
   })
 
   const build = (id: number, score: number, met: number, meetsRequired = false) =>

@@ -3994,5 +3994,6 @@
   "fg_swap_to": "replaced by",
   "fg_swap_empty": "Empty",
   "fg_swap_dracorune": "Dracorune",
-  "fg_tag_diff": "differs from the masterpiece"
+  "fg_tag_diff": "differs from the masterpiece",
+  "fg_cand_delta": "{{delta}} vs. the Masterpiece"
 }

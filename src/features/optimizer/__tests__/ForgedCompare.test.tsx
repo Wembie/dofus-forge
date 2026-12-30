@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -41,7 +43,7 @@ afterEach(() => {
 })
 
 const item = (id: number, slot: string) => ({ ankama_id: id, name: `Item ${id}`, level: 200, type: 'Misc', slot, effects: [], set_id: null, image_url: null }) as unknown as AppItem
-const ITEMS = [item(1, 'hat'), item(2, 'hat'), item(3, 'cape'), item(4, 'amulet'), item(5, 'amulet'), item(6, 'belt')]
+const ITEMS = [item(1, 'hat'), item(2, 'hat'), item(3, 'cape'), item(4, 'amulet'), item(5, 'amulet'), item(6, 'belt'), ...Array.from({ length: 11 }, (_, i) => item(100 + i, 'boots'))]
 const ALLOC = { vitality: 0, wisdom: 0, strength: 0, intelligence: 0, chance: 0, agility: 0 } as AllocatedCharacteristics
 const SCROLL = { vitality: false, wisdom: false, strength: false, intelligence: false, chance: false, agility: false } as ScrolledCharacteristics
 
@@ -52,6 +54,8 @@ const candidate = (equipped: Partial<Record<SlotId, number>>, score: number, ap:
 const MASTER = candidate({ hat: 1, cape: 3, amulet: 4, belt: 6 }, 50, 12)
 const SECOND = candidate({ hat: 1, cape: 3, amulet: 5, belt: 6 }, 40, 11)
 const THIRD = candidate({ hat: 2, cape: 3, amulet: 5, belt: 6 }, 30, 11)
+// The masterpiece and ten runners-up, each with other boots (quality 50, 47, 44...).
+const ELEVEN = [MASTER, ...Array.from({ length: 10 }, (_, i) => candidate({ ...MASTER.equipped, boots: 101 + i }, 47 - i * 3, 11))]
 
 function order() {
   const c = makeDefaultConfig()
@@ -165,5 +169,61 @@ describe('The Forger keeps its recent forges', () => {
     expect(created.workers).toBe(before)
     expect(screen.getAllByRole('radio')).toHaveLength(2)
     expect(screen.getAllByRole('radio')[0].textContent).toContain('fg_cand_applied')
+  })
+
+  it('offers up to ten candidates, each with its quality gap to the masterpiece', () => {
+    openWith(ELEVEN)
+    flushRecentForges()
+    expect(readRecentForges()[0].c).toHaveLength(10) // a recent forge keeps ten
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    const radios = screen.getAllByRole('radio')
+    expect(radios).toHaveLength(10)
+    expect([...document.querySelectorAll('.fg-cand-quality b')].map(b => b.textContent)).toEqual(['50', '47', '44', '41', '38', '35', '32', '29', '26', '23'])
+    // The masterpiece shows no gap; the others theirs, signed.
+    expect(radios[0].querySelector('.fg-cand-delta')).toBeNull()
+    expect(radios[1].querySelector('.fg-cand-delta [aria-hidden]')?.textContent).toBe('-3')
+    expect(radios[9].querySelector('.fg-cand-delta [aria-hidden]')?.textContent).toBe('-27')
+    expect(radios[9].textContent).toContain('fg_cand_delta')
+    expect(radios[9].textContent).toContain('fg_cand_diff')
+  })
+
+  it('moves across all ten with the keyboard, and loads the tenth with its swaps', () => {
+    openWith(ELEVEN)
+    fireEvent.click(within(recent()).getByRole('button', { name: 'fg_recent_open' }))
+    const radios = screen.getAllByRole('radio')
+    expect(radios.filter(r => r.tabIndex === 0)).toHaveLength(1)
+    fireEvent.keyDown(radios[0], { key: 'End' })
+    expect(radios[9].getAttribute('aria-checked')).toBe('true')
+    expect(document.activeElement).toBe(radios[9])
+    expect(radios.map(r => r.tabIndex)).toEqual([-1, -1, -1, -1, -1, -1, -1, -1, -1, 0])
+    fireEvent.keyDown(radios[9], { key: 'ArrowRight' })
+    expect(radios[0].getAttribute('aria-checked')).toBe('true')
+    fireEvent.keyDown(radios[0], { key: 'ArrowLeft' })
+    expect(radios[9].getAttribute('aria-checked')).toBe('true')
+    fireEvent.keyDown(radios[9], { key: 'Home' })
+    expect(document.activeElement).toBe(radios[0])
+    fireEvent.click(radios[9])
+    const swaps = screen.getByRole('region', { name: 'fg_swaps_title' })
+    const rows = within(swaps).getAllByRole('listitem')
+    expect(rows).toHaveLength(1)
+    expect(rows[0].querySelector('.fg-swap-slot')?.textContent).toBe('slot_boots')
+    expect(rows[0].textContent).toContain('Item 109')
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
+    expect(useBuildStore.getState().equipped).toMatchObject(ELEVEN[9].equipped)
+    flushRecentForges()
+    expect(readRecentForges()[0].ap).toBe(9)
+  })
+
+  it('lays ten candidates out as a scrolling column when wide and a snapping strip when narrow', () => {
+    const forgeCss = readFileSync(join(__dirname, '..', 'forge.css'), 'utf8').replace(/\r\n/g, '\n')
+    const wide = forgeCss.slice(forgeCss.indexOf('@container fg-forged (min-width: 820px)'))
+    const list = (css: string) => css.slice(css.indexOf('.fg-cand-list {'), css.indexOf('}', css.indexOf('.fg-cand-list {')))
+    expect(list(forgeCss)).toMatch(/overflow-x: auto/)
+    expect(list(forgeCss)).toMatch(/scroll-snap-type: x mandatory/)
+    expect(forgeCss).toMatch(/\.fg-cand \{[^}]*scroll-snap-align: start/)
+    expect(forgeCss).toMatch(/\.fg-cand \{[^}]*min-height: 64px/)
+    expect(wide).toMatch(/\.fg-compare-list \{[^}]*position: sticky[^}]*max-height: calc\(100dvh - \d+px\)/)
+    expect(list(wide)).toMatch(/overflow-y: auto/)
+    expect(list(wide)).toMatch(/scroll-snap-type: none/)
   })
 })

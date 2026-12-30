@@ -3994,5 +3994,6 @@
   "fg_swap_to": "cambia por",
   "fg_swap_empty": "Vacío",
   "fg_swap_dracorune": "Dracoruna",
-  "fg_tag_diff": "distinta de la obra maestra"
+  "fg_tag_diff": "distinta de la obra maestra",
+  "fg_cand_delta": "{{delta}} frente a la obra maestra"
 }

@@ -3994,5 +3994,6 @@
   "fg_swap_to": "trocada por",
   "fg_swap_empty": "Vazio",
   "fg_swap_dracorune": "Dracoruna",
-  "fg_tag_diff": "diferente da obra-prima"
+  "fg_tag_diff": "diferente da obra-prima",
+  "fg_cand_delta": "{{delta}} em relação à obra-prima"
 }

@@ -7,15 +7,16 @@ import { whenIdle } from '@/lib/yieldToMain.ts'
 import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
 import { DEFAULTS_REV, isActive, parseConfig } from './forgeConfig.ts'
 import type { DracoBuildResult } from './dracoCatalog.ts'
+import { FORGE_CANDIDATES } from './forgeCompare.ts'
 import type { BuildResult, OptimizerConfig } from './types.ts'
 
 // The last forges' candidates, kept so the player can go back to them without
 // forging again. Only ids and numbers are stored (never item objects): a run
-// with five candidates weighs a few KB, and is read back against the catalog
+// with ten candidates weighs a few KB, and is read back against the catalog
 // that is loaded, so a game update or a missing item drops it.
 export const RECENT_KEY = 'dofus-forge:recent-forges:v1'
 export const RECENT_RUNS = 5
-export const RECENT_CANDIDATES = 5
+export const RECENT_CANDIDATES = FORGE_CANDIDATES
 
 type StoredCandidate = {
   e:  Partial<Record<SlotId, number>>
