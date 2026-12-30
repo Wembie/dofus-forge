@@ -10,7 +10,7 @@ export const ACTION_TOAST_MS = 8000
 
 type ToastStore = {
   toasts:      Toast[]
-  addToast:    (message: string, icon?: string, options?: ToastOptions) => void
+  addToast:    (message: string, icon?: string, options?: ToastOptions) => string
   removeToast: (id: string) => void
 }
 
@@ -21,6 +21,7 @@ export const useToastStore = create<ToastStore>(set => ({
     const { action } = options
     set(s => ({ toasts: [...s.toasts, { id, message, icon, ...(action ? { action } : {}) }] }))
     setTimeout(() => set(s => ({ toasts: s.toasts.filter(t => t.id !== id) })), action ? ACTION_TOAST_MS : TOAST_MS)
+    return id
   },
   removeToast: (id) => set(s => ({ toasts: s.toasts.filter(t => t.id !== id) })),
 }))
