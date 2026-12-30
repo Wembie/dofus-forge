@@ -310,6 +310,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   recentRef.current = recent
   // The last forge the player deleted, so "Undo" can put it back where it was.
   const removedRef = useRef<{ entry: RecentForge; index: number; wasRun: boolean } | null>(null)
+  // The class whose damage spells the player unticked down to none.
+  const [emptiedFor,     setEmptiedFor]     = useState<string | null>(null)
   const [showSlots,      setShowSlots]      = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
     const cfg = loadSavedConfig()
@@ -429,18 +431,34 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const goalChars     = config.stats.filter(r => r.minimum > 0 || r.weight > 0).map(r => r.stat as string)
   const played        = playedElements(goalChars, currentStats)
 
-  function setDamage(patch: Partial<ForgeDamage>) {
+  function setDamage(patch: Partial<Pick<ForgeDamage, 'on' | 'hit'>>) {
+    if (patch.on) setEmptiedFor(null)
     setConfig(c => ({ ...c, damage: { ...c.damage, ...patch } }))
   }
 
+  // Picks this class's spells. The list is one for every class (no two share
+  // a spell id), so the other classes' picks stay for when they come back.
+  function pickSpells(ids: number[]) {
+    setEmptiedFor(ids.length ? null : selectedClass)
+    const own = new Set(damageCatalog.map(s => s.spell.id))
+    setConfig(c => ({ ...c, damage: { ...c.damage, spells: [...ids, ...c.damage.spells.filter(id => !own.has(id))] } }))
+  }
+
   // Damage mode with none of this class's spells picked (just turned on, a
-  // new class, an order from another class): the ones the build plays.
-  const needsPick = config.damage.on && damageCatalog.length > 0 && !damageChosen.length
+  // new class, an order from another class): the ones the build plays. Not
+  // when the player emptied the list to start from none.
+  const needsPick = config.damage.on && damageCatalog.length > 0 && !damageChosen.length && emptiedFor !== selectedClass
   useEffect(() => {
     if (!needsPick) return
     const picked = suggestedSpells(damageCatalog, played)
-    if (picked.length) setDamage({ spells: picked })
+    if (picked.length) pickSpells(picked)
   }, [needsPick]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The order as it is shared or kept with a forge: this class's spells only.
+  const ownOrder = useMemo(
+    () => (damageCatalog.length ? { ...config, damage: { ...config.damage, spells: damageChosen.map(s => s.spell.id) } } : config),
+    [config, damageCatalog, damageChosen],
+  )
 
   // A piece pinned or vetoed on the anvil while the search runs: the search
   // relights with it, starting from the builds it had already found (those
@@ -695,7 +713,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     }
     const entry = snapshotForge({
       results: topCandidates(forged, candidateCountRef.current).map(realResult),
-      config,
+      config: ownOrder,
       selectedClass,
       level,
       counted: countedPassivesRef.current,
@@ -715,7 +733,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (!entry || !restored) return
     terminateWorkers()
     setError(null)
-    setConfig(restored.config)
+    const own = new Set(damageCatalog.map(s => s.spell.id))
+    const { damage } = restored.config
+    setConfig(c => ({ ...restored.config, damage: { ...damage, spells: [...new Set([...damage.spells, ...c.damage.spells.filter(id => !own.has(id))])] } }))
     const active = new Set(restored.config.stats.filter(isActive).map(s => s.stat))
     setExpandedGroups(open => new Set([...open, ...STAT_GROUPS.filter(g => g.statKeys.some(k => active.has(k))).map(g => g.key)]))
     countedPassivesRef.current = restored.counted
@@ -989,6 +1009,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const prevBuild = order.build && build.selectedClass ? buildSnapshotFromState(build) : null
     const next = order.build ? order.config : { ...order.config, lockedSlots: prevConfig.lockedSlots }
     setConfig(next)
+    setEmptiedFor(null)
     useForgePicks.setState(order.picks)
     if (order.build) build.applySnapshot(order.build)
     const active = new Set(next.stats.filter(isActive).map(s => s.stat))
@@ -1021,6 +1042,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setPhase,
     config,
     setConfig,
+    ownOrder,
     results,
     heat,
     tempering,
@@ -1079,6 +1101,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     damageCatalog,
     damageChosen,
     setDamage,
+    pickSpells,
     currentStats,
     playedElements: played,
     spellsLoaded: classSpells != null,

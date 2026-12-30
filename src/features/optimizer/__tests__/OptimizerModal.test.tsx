@@ -668,6 +668,62 @@ describe('OptimizerModal damage mode', () => {
   })
 })
 
+describe('OptimizerModal damage spell picks', () => {
+  const spell = (id: number, name: string, element: string) => ({ id, name, element, is_variant: false, image_url: null, levels: [{ grade: 6, ap: 3, minRange: 1, maxRange: 6, maxPerTurn: 3, critChance: 0, effects: [{ element, min: 20, max: 24, kind: 'damage' }], critEffects: [] }] })
+  const spells = new Map([
+    ['iop', { classSlug: 'iop', spells: [spell(1, 'Quake', 'earth'), spell(2, 'Gust', 'air'), spell(3, 'Breeze', 'air')] }],
+    ['cra', { classSlug: 'cra', spells: [spell(11, 'Squall', 'air'), spell(12, 'Draught', 'air')] }],
+    ['common', { classSlug: 'common', spells: [] }],
+  ])
+  const picked = () => (screen.getAllByRole('checkbox') as HTMLInputElement[]).filter(c => c.checked && c.hasAttribute('aria-label')).map(c => c.getAttribute('aria-label')).sort()
+  const check = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name }))
+  /** Damage mode on an order that asks for Agility: the air spells come suggested. */
+  function open() {
+    useBuildStore.setState({ selectedClass: 'iop', level: 200, equipped: {} })
+    useDataStore.setState({ equipment: DOFUS, sets: [], spells: spells as never })
+    const base = makeDefaultConfig()
+    persistConfig({ ...base, stats: base.stats.map(r => (r.stat === 'agility' ? activatedReq('agility') : r)), damage: { on: true, hit: 'expected', spells: [] } })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    expect(picked()).toEqual(['Breeze', 'Gust'])
+  }
+  afterEach(() => useDataStore.setState({ spells: new Map() }))
+
+  it('stays empty after None or after unticking the last spell, and suggests again when the mode is turned on', () => {
+    open()
+    fireEvent.click(screen.getByRole('button', { name: 'fg_damage_pick_none' }))
+    expect(picked()).toEqual([])
+    check('Quake')
+    expect(picked()).toEqual(['Quake'])
+    check('Quake')
+    expect(picked()).toEqual([])
+    fireEvent.click(screen.getByRole('radio', { name: 'fg_mode_stats' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'fg_mode_damage' }))
+    expect(picked()).toEqual(['Breeze', 'Gust'])
+  })
+
+  it("keeps each class's own picks", () => {
+    open()
+    check('Gust')
+    act(() => useBuildStore.setState({ selectedClass: 'cra' }))
+    expect(picked()).toEqual(['Draught', 'Squall'])
+    check('Squall')
+    act(() => useBuildStore.setState({ selectedClass: 'iop' }))
+    expect(picked()).toEqual(['Breeze'])
+    act(() => useBuildStore.setState({ selectedClass: 'cra' }))
+    expect(picked()).toEqual(['Draught'])
+  })
+
+  it('only clears the filter when the element on show is pressed again', () => {
+    open()
+    const air = () => screen.getAllByRole('button', { name: 'fg_damage_pick_only' }).find(b => b.textContent === 'elem_air')!
+    fireEvent.click(air())
+    check('Gust')
+    fireEvent.click(air())
+    expect(air().getAttribute('aria-pressed')).toBe('false')
+    expect(picked()).toEqual(['Breeze'])
+  })
+})
+
 describe('OptimizerModal pet legendary bonuses', () => {
   type Init = { type: string; config?: { passiveEffects: { id: number }[]; petBonuses: { id: string; value: number }[] } }
   const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Init[] }[] = []

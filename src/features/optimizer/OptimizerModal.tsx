@@ -400,17 +400,20 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
   const [openNotes, setOpenNotes] = useState<Set<number>>(new Set());
   if (!forge.spellsLoaded) return <p className="fg-lead">{t("fg_damage_loading")}</p>;
   const chosen = new Set(damage.spells);
-  const set = (ids: number[]) => forge.setDamage({ spells: ids });
-  const toggle = (id: number) => set(chosen.has(id) ? damage.spells.filter((x) => x !== id) : [...damage.spells, id]);
+  const set = forge.pickSpells;
+  const own = forge.damageChosen.map((s) => s.spell.id);
+  const toggle = (id: number) => set(chosen.has(id) ? own.filter((x) => x !== id) : [...own, id]);
   const elements = DAMAGE_ELEMENTS.filter((e) => forge.damageCatalog.some((s) => s.elements.includes(e)));
   const picked = forge.damageChosen.length;
-  const pickElement = (e: ElemKey) => {
-    set(suggestedSpells(forge.damageCatalog, [e]));
-    setFilterElement((prev) => (prev === e ? null : e));
-    setShowRest(false);
-  };
   const clearFilter = () => {
     setFilterElement(null);
+    setShowRest(false);
+  };
+  // Pressing the element on show again only shows every spell: the picks stay.
+  const pickElement = (e: ElemKey) => {
+    if (filterElement === e) return clearFilter();
+    set(suggestedSpells(forge.damageCatalog, [e]));
+    setFilterElement(e);
     setShowRest(false);
   };
   const shown = filterElement ? rows.filter(({ s }) => s.elements.includes(filterElement)) : rows;
@@ -2539,8 +2542,8 @@ function ShareOrderPanel({ forge }: { forge: ForgeState }) {
   const [withGear, setWithGear] = useState(false);
   const gear = withGear && forge.selectedClass != null;
   const code = useMemo(
-    () => encodeOrder(forge.config, { required: forge.required, banned: forge.banned }, gear ? buildSnapshotFromState(useBuildStore.getState()) : null),
-    [forge.config, forge.required, forge.banned, gear],
+    () => encodeOrder(forge.ownOrder, { required: forge.required, banned: forge.banned }, gear ? buildSnapshotFromState(useBuildStore.getState()) : null),
+    [forge.ownOrder, forge.required, forge.banned, gear],
   );
   const link = useMemo(() => {
     const url = new URL(`${import.meta.env.BASE_URL}${langPathPrefix(i18n.language)}`, window.location.origin);
