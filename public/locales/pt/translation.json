@@ -2358,6 +2358,8 @@
   "runes_block_line": "Impossível: a linha pesaria {{weight}} e o máximo é {{limit}}.",
   "runes_block_item": "Impossível: o item já soma {{used}} de peso em exos e overs, e o máximo é {{limit}}.",
   "runes_block_transcendence": "Impossível: um item com runa de transcendência não aceita mais forjamagia.",
+  "runes_block_fixed": "O jogo não permite forjamagia neste item.",
+  "runes_fixed_carried": "O jogo não permite forjamagia neste item, então ninguém consegue essas runas. Elas continuam contando nos seus atributos até você retirá-las.",
   "runes_transcendence_blocked": "Impossível: a transcendência não entra num item com exos ou overs. Retire antes as runas normais.",
   "runes_impossible": "impossível no jogo",
   "fg_pro_lines": "Linhas permitidas",

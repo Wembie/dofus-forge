@@ -29,6 +29,7 @@ fn item(id: i64, slot: &str, item_type: &str, vitality: i64) -> CatalogItem {
         stat_caps: None,
         restriction: None,
         only_set: None,
+        enhanceable: None,
     }
 }
 

@@ -118,6 +118,31 @@ describe('equipping follows the game rules', () => {
   })
 })
 
+describe('a piece the game does not magesmith', () => {
+  const FIXED = item(60, 'hat', { enhanceable: false, effects: DRACO_HAT.effects })
+  beforeEach(() => store().setEquipment([FIXED, HAT]))
+
+  it('takes no rune, exo, transcendence or Dracorune', () => {
+    store().equipItem('hat', FIXED.ankama_id)
+    store().setRune('hat', 'Vitality', 50)
+    store().setExotic('hat', 'Vitality', 100)
+    applyDracorune('hat', EARTH_TO_AIR)
+    expect(store().runes.hat).toEqual({})
+    expect(useDracorunes.getState().applied).toEqual({})
+  })
+
+  it('keeps the runes and Dracorune of a saved build until the player removes them', () => {
+    const saved = { v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e: [FIXED.ankama_id], r: { hat: { Vitality: 50, Strength: 5 } }, dr: { hat: { i: FIXED.ankama_id, k: 'element', f: 'earth', t: 'air' } } } as BuildSnapshot
+    store().applySnapshot(saved)
+    expect(store().runes.hat).toEqual({ Vitality: 50, Strength: 5 })
+    expect(useDracorunes.getState().applied.hat?.itemId).toBe(FIXED.ankama_id)
+    applyDracorune('hat', null)
+    store().setRune('hat', 'Vitality', 20)
+    store().clearRune('hat', 'Strength')
+    expect(store().runes.hat).toEqual({ Vitality: 20 })
+  })
+})
+
 describe('stats', () => {
   it('runes left on an empty slot add nothing', () => {
     store().equipItem('hat', HAT.ankama_id)

@@ -45,6 +45,19 @@ describe('impossible magesmithy', () => {
     expect(runeRoom(gear('hat', []), { 'exo:Vitality': 100 }, 'Strength')).toMatchObject({ room: 0, block: 'transcendence' })
   })
 
+  it('takes nothing on an item the game does not magesmith, and flags what it carries', () => {
+    const hat = { ...gear('hat', []), enhanceable: false } as AppItem
+    expect(runeRoom(hat, {}, 'Strength')).toMatchObject({ room: 0, block: 'fixed' })
+    expect(runeImpossible(hat, { Strength: 5 }, 'Strength')).toBe('fixed')
+    useBuildStore.setState({ _equipment: [hat], equipped: { hat: 1 }, runes: { hat: { Strength: 5 } } })
+    render(<RuneModal slotId="hat" item={hat} onClose={() => {}} />)
+    expect(screen.getByText('runes_fixed_carried')).toBeTruthy()
+    expect(screen.getByText('runes_block_fixed')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /runes_remove_rune/ }))
+    expect(useBuildStore.getState().runes.hat).toEqual({})
+    expect(screen.queryByText('runes_fixed_carried')).toBeNull()
+  })
+
   it('flags what a slot already carries when the game would not allow it', () => {
     expect(runeImpossible(ring, { Range: 1 }, 'Range')).toBe('line')
     expect(runeImpossible(ring, { Vitality: 100 }, 'Vitality')).toBeNull()

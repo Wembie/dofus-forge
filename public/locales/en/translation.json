@@ -2358,6 +2358,8 @@
   "runes_block_line": "Impossible: the line would weigh {{weight}} and the limit is {{limit}}.",
   "runes_block_item": "Impossible: the item already carries {{used}} weight of exos and overs, and the limit is {{limit}}.",
   "runes_block_transcendence": "Impossible: an item with a transcendence rune takes no more magesmithy.",
+  "runes_block_fixed": "The game does not allow magesmithing on this item.",
+  "runes_fixed_carried": "The game does not allow magesmithing on this item, so nobody can get these runes. They still count in your stats until you remove them.",
   "runes_transcendence_blocked": "Impossible: transcendence does not go on an item with exos or overs. Remove its regular runes first.",
   "runes_impossible": "impossible in the game",
   "fg_pro_lines": "Allowed lines",

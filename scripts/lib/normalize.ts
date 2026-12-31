@@ -41,6 +41,8 @@ export type AppItem = {
   restriction?: 'unequippable' | 'temporary'
   /** The only set whose pieces may be worn together with this one. */
   only_set?: number
+  /** false: the game takes no magesmithy on this piece of gear. */
+  enhanceable?: false
 }
 
 export type AppSet = {
@@ -252,7 +254,7 @@ export function readCriterions(criterions: string): Pick<AppItem, 'restriction' 
 // resource entries). DofusDB.fr does, as a plain `isLegendary` boolean keyed
 // by the same Ankama item id, so fetch-data.ts builds that id set separately
 // and passes it in here.
-export function normalizeItem(raw: RawItem, legendaryIds?: Set<number>, criterions?: Map<number, string>): AppItem {
+export function normalizeItem(raw: RawItem, legendaryIds?: Set<number>, criterions?: Map<number, string>, fixedIds?: Set<number>): AppItem {
   const abilityEffect = raw.effects?.find(e => e.type?.is_meta && e.formatted)
   const item: AppItem = {
     ankama_id: raw.ankama_id ?? 0,
@@ -275,6 +277,7 @@ export function normalizeItem(raw: RawItem, legendaryIds?: Set<number>, criterio
     if (conds.length > 0) item.conditions = conds
   }
   Object.assign(item, readCriterions(criterions?.get(item.ankama_id) ?? ''))
+  if (fixedIds?.has(item.ankama_id)) item.enhanceable = false
   if (raw.is_weapon) {
     item.ap_cost     = raw.ap_cost                   ?? 0
     item.crit_chance = raw.critical_hit_probability  ?? 0

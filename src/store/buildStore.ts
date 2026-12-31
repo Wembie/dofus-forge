@@ -193,7 +193,7 @@ export function applyDracorune(slot: SlotId, rune: Dracorune | null) {
   const applied = { ...useDracorunes.getState().applied }
   if (rune) {
     const item = state._equipment.find(it => it.ankama_id === itemId)
-    if (!item || !transformDracorune(item, state.runes[slot] ?? {}, rune)) return
+    if (!item || item.enhanceable === false || !transformDracorune(item, state.runes[slot] ?? {}, rune)) return
     applied[slot] = { itemId: itemId!, rune }
   } else delete applied[slot]
   useDracorunes.setState({ applied })
@@ -207,6 +207,11 @@ function dracoLocked(slot: SlotId, equipped: Partial<Record<SlotId, number>>): b
   const applied = useDracorunes.getState().applied[slot]
   return applied != null && applied.itemId === equipped[slot]
 }
+
+/** The game takes no magesmithy on what this slot wears: runes a build already
+ * has there can only go down. */
+const fixedPiece = (slot: SlotId, s: Pick<BuildState, 'equipped' | '_equipment'>) =>
+  s._equipment.find(it => it.ankama_id === s.equipped[slot])?.enhanceable === false
 
 const DOFUS_SLOTS: SlotId[] = ['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6']
 /** The only Dofus slot a Prysmaradite can be worn in. */
@@ -462,7 +467,7 @@ export const useBuildStore = create<BuildState>((set) => {
     }),
 
     setRune: (slot, stat, value) => set(s => {
-      if (dracoLocked(slot, s.equipped)) return s
+      if (dracoLocked(slot, s.equipped) || (value > (s.runes[slot]?.[stat] ?? 0) && fixedPiece(slot, s))) return s
       const slotRunes = { ...(s.runes[slot] ?? {}), [stat]: value }
       return update({ runes: { ...s.runes, [slot]: slotRunes } }, s)
     }),
@@ -479,7 +484,7 @@ export const useBuildStore = create<BuildState>((set) => {
     ),
 
     setExotic: (slot, stat, value) => set(s =>
-      dracoLocked(slot, s.equipped) ? s : update({ runes: { ...s.runes, [slot]: { ...withoutExotic(s.runes[slot]), [exoticKey(stat)]: value } } }, s)
+      dracoLocked(slot, s.equipped) || fixedPiece(slot, s) ? s : update({ runes: { ...s.runes, [slot]: { ...withoutExotic(s.runes[slot]), [exoticKey(stat)]: value } } }, s)
     ),
 
     clearExotic: (slot) => set(s =>

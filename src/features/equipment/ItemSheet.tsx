@@ -117,6 +117,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
                   )
                 })}
               </ul>
+              {item.enhanceable === false && <p className="item-sheet-warning">{t('runes_fixed_carried')}</p>}
             </div>
           )}
 

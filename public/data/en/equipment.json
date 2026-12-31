@@ -14266,7 +14266,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/9027-128.png",
-    "description": "This wedding ring will satisfy the most mercenary of fathers-in-law."
+    "description": "This wedding ring will satisfy the most mercenary of fathers-in-law.",
+    "enhanceable": false
   },
   {
     "ankama_id": 1503,
@@ -16796,7 +16797,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17020-128.png",
-    "description": "This cloak allows you to remain incognito in a cemetery, or to transform yourself at will into a female Chafer. Both these things are entirely useless to anyone but the most criminally perverse among us."
+    "description": "This cloak allows you to remain incognito in a cemetery, or to transform yourself at will into a female Chafer. Both these things are entirely useless to anyone but the most criminally perverse among us.",
+    "enhanceable": false
   },
   {
     "ankama_id": 2119,
@@ -16807,7 +16809,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17034-128.png",
-    "description": "This cloak gives you wings of a sort. The smoke it gives off when you burn it... you'll be high as a kite."
+    "description": "This cloak gives you wings of a sort. The smoke it gives off when you burn it... you'll be high as a kite.",
+    "enhanceable": false
   },
   {
     "ankama_id": 2154,
@@ -16997,6 +17000,7 @@
     "set_id": null,
     "image_url": "/img/item/2008-128.png",
     "description": "Mech Riorraw specially designed this bow. It can cross lava rivers and reach the top of Brakmar walls. No more, no less.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -17039,6 +17043,7 @@
     "set_id": null,
     "image_url": "/img/item/2010-128.png",
     "description": "This bow is a creation of the inspired Mulic Bere. Its maximum range is just incredible. The problem is the minimum range can also be as incredible.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -31108,7 +31113,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17198-128.png",
-    "description": "This cloak is made of Gobball Wool. It's neither classy nor attractive. Don't bother with it, basically."
+    "description": "This cloak is made of Gobball Wool. It's neither classy nor attractive. Don't bother with it, basically.",
+    "enhanceable": false
   },
   {
     "ankama_id": 6804,
@@ -35792,7 +35798,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "This shield is given to disciples who don't know how to correctly use a shield yet. Its durability's pretty questionable; it's a good bet that it will fly apart into splinters before long."
+    "description": "This shield is given to disciples who don't know how to correctly use a shield yet. Its durability's pretty questionable; it's a good bet that it will fly apart into splinters before long.",
+    "enhanceable": false
   },
   {
     "ankama_id": 7102,
@@ -57247,7 +57254,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/16175-128.png",
-    "description": "Thanks to this warrior hat, Iops really cut a fine figure. The only problem is that it hides some of their field of vision and prevents them from hearing their opponents' words. This hat is designed for those who like to strike before they think."
+    "description": "Thanks to this warrior hat, Iops really cut a fine figure. The only problem is that it hides some of their field of vision and prevents them from hearing their opponents' words. This hat is designed for those who like to strike before they think.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8627,
@@ -57284,6 +57292,7 @@
     "set_id": null,
     "image_url": "/img/item/3063-128.png",
     "description": "Colleague and friend of the famous Guy-Guy (close relative of the Soft Oak), Sarr Ys is a minstrel whose enchanting melodies have been engraved in Amakna's collective unconscious. Unfortunately, this brilliant artist had a tragic Quaquack accident after a particularly boozy New Year's Eve celebration.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 1,
     "crit_bonus": 10,
@@ -57357,7 +57366,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/16185-128.png",
-    "description": "This headgear bestows self confidence and temerity on whoever wears it. Thanks to it you'll always keep going thinking you can actually make exploits. Remember to take it off from time to time or it will take you into inextricable situations!"
+    "description": "This headgear bestows self confidence and temerity on whoever wears it. Thanks to it you'll always keep going thinking you can actually make exploits. Remember to take it off from time to time or it will take you into inextricable situations!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8629,
@@ -57425,7 +57435,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/16179-128.png",
-    "description": "Every time an opponent comes to face this headgear, he turns as silent as the grave. No one dares ask what it is supposed to be. But that's ok, Srams aren't known for their sensitivity."
+    "description": "Every time an opponent comes to face this headgear, he turns as silent as the grave. No one dares ask what it is supposed to be. But that's ok, Srams aren't known for their sensitivity.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8630,
@@ -57493,7 +57504,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/16177-128.png",
-    "description": "This hat looks like the Sulik and the Paperb' Hat. But since it's very comfy and Xelors never take it off - even when they sleep, it is commonly called Hatter Lily. It gives off a nice pleasant white water lily smell which helps you get to sleep. However, it also provokes snores as unbearable as the Toads' song during the mating season."
+    "description": "This hat looks like the Sulik and the Paperb' Hat. But since it's very comfy and Xelors never take it off - even when they sleep, it is commonly called Hatter Lily. It gives off a nice pleasant white water lily smell which helps you get to sleep. However, it also provokes snores as unbearable as the Toads' song during the mating season.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8631,
@@ -57561,7 +57573,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/16184-128.png",
-    "description": "Thanks to this hat, Eniripsas always know how to deal with emergencies. Indeed, all the first aid tips are discreetly written on the lining. It makes them look as if they just graduated even though no one would normally wear such a ridiculous hat even for a school ceremony!"
+    "description": "Thanks to this hat, Eniripsas always know how to deal with emergencies. Indeed, all the first aid tips are discreetly written on the lining. It makes them look as if they just graduated even though no one would normally wear such a ridiculous hat even for a school ceremony!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8632,
@@ -57629,7 +57642,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/16178-128.png",
-    "description": "You might have expected this headgear to be a handsome orange colour. It's nothing of the sort. Not only that, this fashion accessory is more of a mask than a cap... So why did the creators decide to call it a Cap Ricott? Probably just to get people talking about it!"
+    "description": "You might have expected this headgear to be a handsome orange colour. It's nothing of the sort. Not only that, this fashion accessory is more of a mask than a cap... So why did the creators decide to call it a Cap Ricott? Probably just to get people talking about it!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8633,
@@ -57697,7 +57711,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/16180-128.png",
-    "description": "The sharpened points coming out of this cap not only enable you to hurt your enemy but also increase your chances of being struck on the head by lightning during a storm. Indeed, Sacriers are a class who love to hurt others as much as themselves. A nice smell of grilled meat: nothing's better to start your day!"
+    "description": "The sharpened points coming out of this cap not only enable you to hurt your enemy but also increase your chances of being struck on the head by lightning during a storm. Indeed, Sacriers are a class who love to hurt others as much as themselves. A nice smell of grilled meat: nothing's better to start your day!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8634,
@@ -57765,7 +57780,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/16181-128.png",
-    "description": "Thanks to this headgear, you'll really look like a horny beast. People will turn round to admire the huge pair on your head. This roomy hood can also keep food fresh like hay for Gobballs or bread for Tofus."
+    "description": "Thanks to this headgear, you'll really look like a horny beast. People will turn round to admire the huge pair on your head. This roomy hood can also keep food fresh like hay for Gobballs or bread for Tofus.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8635,
@@ -57833,7 +57849,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/16176-128.png",
-    "description": "This helmet can make wearers make promises they instantly forget. Is it because it exerts pressure on the part of the brain which deals with memory or language? No one truly knows. What matters is to only take into account the less extravagant words."
+    "description": "This helmet can make wearers make promises they instantly forget. Is it because it exerts pressure on the part of the brain which deals with memory or language? No one truly knows. What matters is to only take into account the less extravagant words.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8636,
@@ -57901,7 +57918,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/16186-128.png",
-    "description": "Robbie Hood was a famous Cra who lived in the woods. This explains the camouflage green colour of the cap. He wanted to take the law into his own hands and spent all his time stealing money from the rich for a good cause: himself!"
+    "description": "Robbie Hood was a famous Cra who lived in the woods. This explains the camouflage green colour of the cap. He wanted to take the law into his own hands and spent all his time stealing money from the rich for a good cause: himself!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8637,
@@ -57969,7 +57987,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/16182-128.png",
-    "description": "Fecas increase their luck, as well as that of their allies when they wear this hat. If you've hired a Feca who's wearing the Zinda Hood, you're sure to arrive safely and almost without a scratch. The problem is, it smells so foul that it's only useful for protecting widows and orphans."
+    "description": "Fecas increase their luck, as well as that of their allies when they wear this hat. If you've hired a Feca who's wearing the Zinda Hood, you're sure to arrive safely and almost without a scratch. The problem is, it smells so foul that it's only useful for protecting widows and orphans.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8638,
@@ -58037,7 +58056,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/16183-128.png",
-    "description": "This hood can be used to fend off the bad weather, but it's also great for cooking. It allows you to regulate the strength of a flame with a tip of the head. Now you know why Enutrofs have such muscular necks."
+    "description": "This hood can be used to fend off the bad weather, but it's also great for cooking. It allows you to regulate the strength of a flame with a tip of the head. Now you know why Enutrofs have such muscular necks.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8639,
@@ -58105,7 +58125,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/17131-128.png",
-    "description": "The floating cape will give you the aura of a warrior, especially when you turn your back to your enemy. Some think it's reinforced by a metal sheet capable of staving off the slyest attacks."
+    "description": "The floating cape will give you the aura of a warrior, especially when you turn your back to your enemy. Some think it's reinforced by a metal sheet capable of staving off the slyest attacks.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8640,
@@ -58173,7 +58194,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/17133-128.png",
-    "description": "Cut from a soft and strong fabric, this cape gives the Ecaflips the impression that they're always the best, no matter what happens. When they win, they love to wear this piece of clothing and claim their reward: \"And now, gimme the cash!\""
+    "description": "Cut from a soft and strong fabric, this cape gives the Ecaflips the impression that they're always the best, no matter what happens. When they win, they love to wear this piece of clothing and claim their reward: \"And now, gimme the cash!\"",
+    "enhanceable": false
   },
   {
     "ankama_id": 8641,
@@ -58241,7 +58263,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/17140-128.png",
-    "description": "This cape is so light and thin that the slightest wind, wind of any sort, will blow it off... It's anything but discreet especially after a meal of veggies and fermented drinks."
+    "description": "This cape is so light and thin that the slightest wind, wind of any sort, will blow it off... It's anything but discreet especially after a meal of veggies and fermented drinks.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8642,
@@ -58309,7 +58332,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/17141-128.png",
-    "description": "The dark colour of this cape makes it easy to match any other cloth, of any colour. Since it's a very wide cape, it can also protect your head and nose."
+    "description": "The dark colour of this cape makes it easy to match any other cloth, of any colour. Since it's a very wide cape, it can also protect your head and nose.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8643,
@@ -58377,7 +58401,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/17134-128.png",
-    "description": "Place the cape lightly on your shoulders to prevent stiff joints, stiff upper lips and other stiffness-related problems."
+    "description": "Place the cape lightly on your shoulders to prevent stiff joints, stiff upper lips and other stiffness-related problems.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8644,
@@ -58445,7 +58470,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/17139-128.png",
-    "description": "This item is used to hide the Sadidas' weight problem. Because they spend most of their time sleeping instead of practicing sports, the characters of this class tend to become rather stout. If Sadidettes actually have anti-starvation supplies flatteringly placed in the eyes of men, Sadidas usually use this cape to hide theirs."
+    "description": "This item is used to hide the Sadidas' weight problem. Because they spend most of their time sleeping instead of practicing sports, the characters of this class tend to become rather stout. If Sadidettes actually have anti-starvation supplies flatteringly placed in the eyes of men, Sadidas usually use this cape to hide theirs.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8645,
@@ -58513,7 +58539,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/17138-128.png",
-    "description": "This piece of clothing plays an essential part in the Sacriers' style. They use it to bandage their wounds, to clean off blood, to warm their feet during the cold seasons. We cannot say it enough - this class is terrified of frozen ground!"
+    "description": "This piece of clothing plays an essential part in the Sacriers' style. They use it to bandage their wounds, to clean off blood, to warm their feet during the cold seasons. We cannot say it enough - this class is terrified of frozen ground!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8646,
@@ -58581,7 +58608,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/17137-128.png",
-    "description": "This soft cape is sometimes used by the Osamodettes as a wide-brimmed hat. Male Osamodas only use it as a cape. Thanks to the drawing which decorates this piece of clothing, this character class has inherited the reputation of being frank... they can't laugh up their sleeves since the laugh has actually been sewn onto the cape!"
+    "description": "This soft cape is sometimes used by the Osamodettes as a wide-brimmed hat. Male Osamodas only use it as a cape. Thanks to the drawing which decorates this piece of clothing, this character class has inherited the reputation of being frank... they can't laugh up their sleeves since the laugh has actually been sewn onto the cape!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8647,
@@ -58649,7 +58677,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/17142-128.png",
-    "description": "Pandawas use this cape as protection against bad weather and as a dance accessory. They put it on the floor, in the middle of a circle of tipsy dancers. Then they start their improvised choreography during which their feet can't leave the cloth."
+    "description": "Pandawas use this cape as protection against bad weather and as a dance accessory. They put it on the floor, in the middle of a circle of tipsy dancers. Then they start their improvised choreography during which their feet can't leave the cloth.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8648,
@@ -58717,7 +58746,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/17132-128.png",
-    "description": "Let me tell you about Hulco, a very strange Cra. He couldn't find his way to his own bathroom because everything he saw looked like a tropical beach at sunset. At least he never had to pay for a sun holiday."
+    "description": "Let me tell you about Hulco, a very strange Cra. He couldn't find his way to his own bathroom because everything he saw looked like a tropical beach at sunset. At least he never had to pay for a sun holiday.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8649,
@@ -58785,7 +58815,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/17136-128.png",
-    "description": "This cape's warm and comforting colours take its wearer on an imaginary journey to sunny lands, full of canyons carved by the elements, and cave paintings hidden amongst wind-blasted rocks and weathered cliffs. This is extremely useful way of forgetting the cold, grey, rainy weather."
+    "description": "This cape's warm and comforting colours take its wearer on an imaginary journey to sunny lands, full of canyons carved by the elements, and cave paintings hidden amongst wind-blasted rocks and weathered cliffs. This is extremely useful way of forgetting the cold, grey, rainy weather.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8650,
@@ -58853,7 +58884,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/17135-128.png",
-    "description": "Enutrofs have the habit of drawing a map on their cape. They live in such a mess that they can barely find the toilets and this is quite a problem, especially when nature calls urgently."
+    "description": "Enutrofs have the habit of drawing a map on their cape. They live in such a mess that they can barely find the toilets and this is quite a problem, especially when nature calls urgently.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8651,
@@ -58921,7 +58953,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/10116-128.png",
-    "description": "This beautiful belt adds to the prestige of the Iops' appearance. Some say that the central cross can become a detachable weapon when their swords aren't within reach. Obviously this is a legend. Only Srams are deceitful enough to have such things."
+    "description": "This beautiful belt adds to the prestige of the Iops' appearance. Some say that the central cross can become a detachable weapon when their swords aren't within reach. Obviously this is a legend. Only Srams are deceitful enough to have such things.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8652,
@@ -58989,7 +59022,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/10117-128.png",
-    "description": "When an Ecaflip is bored, he usually takes his cards from his belt and starts a game of solitaire. In fight, he can also use the cards as projectiles. He draws a card faster than his shadow and once victory is his, there's always time for a little game!"
+    "description": "When an Ecaflip is bored, he usually takes his cards from his belt and starts a game of solitaire. In fight, he can also use the cards as projectiles. He draws a card faster than his shadow and once victory is his, there's always time for a little game!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8653,
@@ -59057,7 +59091,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/10118-128.png",
-    "description": "This belt owes its name to the unusual noise it makes. The bones decorating the belt bang together, preventing Srams, even those who are invisible, from sneaking up on their enemies unannounced. Surprise someone wearing a Clinkin Belt? You've got a snowball in the Obsidemon's Hypogeum's chance!"
+    "description": "This belt owes its name to the unusual noise it makes. The bones decorating the belt bang together, preventing Srams, even those who are invisible, from sneaking up on their enemies unannounced. Surprise someone wearing a Clinkin Belt? You've got a snowball in the Obsidemon's Hypogeum's chance!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8654,
@@ -59125,7 +59160,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/10119-128.png",
-    "description": "The incessant ticking sound of the clock system of this belt prevents Xelors from sleeping when fights last forever. It is strongly advised that you take this belt off before going to bed."
+    "description": "The incessant ticking sound of the clock system of this belt prevents Xelors from sleeping when fights last forever. It is strongly advised that you take this belt off before going to bed.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8655,
@@ -59193,7 +59229,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/10120-128.png",
-    "description": "Though it won't stop the sobbing, this belt will hold lots of medical supplies. This is especially important for Eniripsas... when they have a sore throat, they can't cast their spells properly. And when they're voiceless ... well, they're as useful as a bear skin jacket in a heat wave."
+    "description": "Though it won't stop the sobbing, this belt will hold lots of medical supplies. This is especially important for Eniripsas... when they have a sore throat, they can't cast their spells properly. And when they're voiceless ... well, they're as useful as a bear skin jacket in a heat wave.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8656,
@@ -59261,7 +59298,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/10121-128.png",
-    "description": "The reason the designers of this fashion accessory put the doll head next to the crotch is still unknown."
+    "description": "The reason the designers of this fashion accessory put the doll head next to the crotch is still unknown.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8657,
@@ -59329,7 +59367,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/10122-128.png",
-    "description": "Warriors of an ancient tribe renowned for their love for blood, the Pados may have been the first worshippers of the goddess Sacrier. Despite its harmless appearance, this belt is a real sophisticated instrument of torture."
+    "description": "Warriors of an ancient tribe renowned for their love for blood, the Pados may have been the first worshippers of the goddess Sacrier. Despite its harmless appearance, this belt is a real sophisticated instrument of torture.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8658,
@@ -59397,7 +59436,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/10123-128.png",
-    "description": "Osamodas are known to be quite touchy, and can fly off the handle at the slightest thing. The numerous buckles and horns on this belt are there to help them rein in this anger, as touching them and counting out loud is supposed to be quite calming."
+    "description": "Osamodas are known to be quite touchy, and can fly off the handle at the slightest thing. The numerous buckles and horns on this belt are there to help them rein in this anger, as touching them and counting out loud is supposed to be quite calming.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8659,
@@ -59465,7 +59505,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/10124-128.png",
-    "description": "This belt helps Pandawas stand up straight (or almost) when they're drunk which they are, most of the time. In these moments, they tend to feel like they're stuck to the ground though gravity has no link whatsoever to this sensation. Gravity is way too busy knocking out scientists with Apis."
+    "description": "This belt helps Pandawas stand up straight (or almost) when they're drunk which they are, most of the time. In these moments, they tend to feel like they're stuck to the ground though gravity has no link whatsoever to this sensation. Gravity is way too busy knocking out scientists with Apis.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8660,
@@ -59533,7 +59574,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/10125-128.png",
-    "description": "This belt enables you to keep up baggy clothes (so as not to scare away sensitive souls) and it also offers a target to apprentice Cras. Indeed, they're taught to shoot right in the centre but never below the belt."
+    "description": "This belt enables you to keep up baggy clothes (so as not to scare away sensitive souls) and it also offers a target to apprentice Cras. Indeed, they're taught to shoot right in the centre but never below the belt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8661,
@@ -59601,7 +59643,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/10126-128.png",
-    "description": "Always prepared, Fecas keep survival supplies in a small bag. These supplies are mainly bread made from Crackrock stones. Not very tasty, but incredibly long lasting. The girdle belt firmly secures the bags around their waists. Even so, there are still way too many serious injuries caused by falling bags out of negligence or just plain stupidity."
+    "description": "Always prepared, Fecas keep survival supplies in a small bag. These supplies are mainly bread made from Crackrock stones. Not very tasty, but incredibly long lasting. The girdle belt firmly secures the bags around their waists. Even so, there are still way too many serious injuries caused by falling bags out of negligence or just plain stupidity.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8662,
@@ -59669,7 +59712,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/10127-128.png",
-    "description": "This belt is a very handy fashion accessory used by male Enutrofs. The map sewn onto it hides the little accidents they have when they get lost looking for the toilets."
+    "description": "This belt is a very handy fashion accessory used by male Enutrofs. The map sewn onto it hides the little accidents they have when they get lost looking for the toilets.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8663,
@@ -59743,7 +59787,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/11100-128.png",
-    "description": "With these boots on, the Iops are always the first to get to the battlefield and start livening the place up. It's common knowledge that this class love to amuse the crowd with their warrior exploits. But they're never taken seriously because of their intelligence, which is inversely proportional to their strength."
+    "description": "With these boots on, the Iops are always the first to get to the battlefield and start livening the place up. It's common knowledge that this class love to amuse the crowd with their warrior exploits. But they're never taken seriously because of their intelligence, which is inversely proportional to their strength.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8664,
@@ -59817,7 +59862,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/11105-128.png",
-    "description": "It is said that Sadidas never feel lonely, since they can summon lots of dolls to keep them company. Thanks to these shoes, you too can say goodbye to loneliness! Not only will you be able to talk to them, but they'll be great for hiding aces when you're playing poker. Once you're wearing them, you'll feel really good, even if you are a little ashamed to actually go out with them on."
+    "description": "It is said that Sadidas never feel lonely, since they can summon lots of dolls to keep them company. Thanks to these shoes, you too can say goodbye to loneliness! Not only will you be able to talk to them, but they'll be great for hiding aces when you're playing poker. Once you're wearing them, you'll feel really good, even if you are a little ashamed to actually go out with them on.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8665,
@@ -59891,7 +59937,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/11102-128.png",
-    "description": "Imbued with a revolutionary firming agent, these boots will perfect the curvature of your legs and fight the good fight against your death-like Sram complexion. This cream has spectacular effects on Sramettes but seems to be absolutely useless on Srams. Could it be a hormonal problem?"
+    "description": "Imbued with a revolutionary firming agent, these boots will perfect the curvature of your legs and fight the good fight against your death-like Sram complexion. This cream has spectacular effects on Sramettes but seems to be absolutely useless on Srams. Could it be a hormonal problem?",
+    "enhanceable": false
   },
   {
     "ankama_id": 8666,
@@ -59965,7 +60012,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/11103-128.png",
-    "description": "These boots were created by a Xelor artist to help him paint more quickly. And they work! However, they also tend to distort the vision, meaning the artist was incapable of drawing anything but curvy females."
+    "description": "These boots were created by a Xelor artist to help him paint more quickly. And they work! However, they also tend to distort the vision, meaning the artist was incapable of drawing anything but curvy females.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8667,
@@ -60039,7 +60087,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/11104-128.png",
-    "description": "These boots will protect you by identifying and neutralising ground-borne toxins. Well, you can never be too suspicious of microbes and other germs, can you? Some pedantic observers enjoy pointing out that they look more like slippers than boots, but that's what Eniripsas call them. I wonder if it's because they're so tiny that they see everything from a different viewpoint."
+    "description": "These boots will protect you by identifying and neutralising ground-borne toxins. Well, you can never be too suspicious of microbes and other germs, can you? Some pedantic observers enjoy pointing out that they look more like slippers than boots, but that's what Eniripsas call them. I wonder if it's because they're so tiny that they see everything from a different viewpoint.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8668,
@@ -60113,7 +60162,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/11101-128.png",
-    "description": "Thanks to their recognition system, these boots prevent Sadidas from crushing rare plants. However they won't prevent you from stepping in various sort of excrements if you don't watch where you're going."
+    "description": "Thanks to their recognition system, these boots prevent Sadidas from crushing rare plants. However they won't prevent you from stepping in various sort of excrements if you don't watch where you're going.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8669,
@@ -60187,7 +60237,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/11106-128.png",
-    "description": "Unlike the other classes, Sacriers love having thorns stuck in their feet and would rather not pull them out. The pain reminds them that they're alive and gives them the raging energy they need to slaughter their enemies. Plus, the drops of blood they leave behind make it impossible to get lost. They can always backtrack – which they wouldn't have been able to do as easily in poor quality shoes."
+    "description": "Unlike the other classes, Sacriers love having thorns stuck in their feet and would rather not pull them out. The pain reminds them that they're alive and gives them the raging energy they need to slaughter their enemies. Plus, the drops of blood they leave behind make it impossible to get lost. They can always backtrack – which they wouldn't have been able to do as easily in poor quality shoes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8670,
@@ -60261,7 +60312,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/11107-128.png",
-    "description": "Crocodyl Dandy lost many a good opportunity and many a wife through his undying urge to wander round the outback. His fame grew fast and he was even offered a sponsorship deal by the famed shoemakers of Aerdala, but when he saw what they had on offer, he threw them back and shouted \"That's not a pair of boots... THIS is a pair of boots.\""
+    "description": "Crocodyl Dandy lost many a good opportunity and many a wife through his undying urge to wander round the outback. His fame grew fast and he was even offered a sponsorship deal by the famed shoemakers of Aerdala, but when he saw what they had on offer, he threw them back and shouted \"That's not a pair of boots... THIS is a pair of boots.\"",
+    "enhanceable": false
   },
   {
     "ankama_id": 8677,
@@ -60704,7 +60756,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/11108-128.png",
-    "description": "In some countries, it seems that Geta Bernacle are thrown at the feet of enemies to propose a duel. It's a little like hitting your opponent with a pair of gloves. The advantage of using Geta Bernacle is that they add the stench factor to the actual blow. Pandawas never were famous for their foot hygiene."
+    "description": "In some countries, it seems that Geta Bernacle are thrown at the feet of enemies to propose a duel. It's a little like hitting your opponent with a pair of gloves. The advantage of using Geta Bernacle is that they add the stench factor to the actual blow. Pandawas never were famous for their foot hygiene.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8714,
@@ -60772,7 +60825,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/9126-128.png",
-    "description": "Wearing this ring is an honour. It shows that you're a faithful worshipper of the goddess Cra, the only one to reveal how to harden your muscle more quickly to be able fire more effectively."
+    "description": "Wearing this ring is an honour. It shows that you're a faithful worshipper of the goddess Cra, the only one to reveal how to harden your muscle more quickly to be able fire more effectively.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8715,
@@ -60840,7 +60894,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/9127-128.png",
-    "description": "Ecaflips have the gift of the gab. They can talk you into almost any bet you can think of. This ring celebrates their business smarts. It can also be used as a spare dice or to scratch yourself."
+    "description": "Ecaflips have the gift of the gab. They can talk you into almost any bet you can think of. This ring celebrates their business smarts. It can also be used as a spare dice or to scratch yourself.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8716,
@@ -60908,7 +60963,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/9128-128.png",
-    "description": "Osamodettes love this ring that gives an extra feline touch to their walk. Because they're always so close to monsters, they're starting to behave like true tigers. But in reality, they're as devoted and caring as mother Boowolfines."
+    "description": "Osamodettes love this ring that gives an extra feline touch to their walk. Because they're always so close to monsters, they're starting to behave like true tigers. But in reality, they're as devoted and caring as mother Boowolfines.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8717,
@@ -60976,7 +61032,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/9129-128.png",
-    "description": "Spiteful gossips claim that this ring is the least useful fashion accessory in the World. The wings attached to it are very awkward when you need to get a tissue out of your pocket. Now, as Iops have neither tissues nor pockets, they don't care. Instead, they prefer shredding their enemies' flesh with the wings during close combat. Thinking about it, you wonder why this isn't the Sacriers' ring instead."
+    "description": "Spiteful gossips claim that this ring is the least useful fashion accessory in the World. The wings attached to it are very awkward when you need to get a tissue out of your pocket. Now, as Iops have neither tissues nor pockets, they don't care. Instead, they prefer shredding their enemies' flesh with the wings during close combat. Thinking about it, you wonder why this isn't the Sacriers' ring instead.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8718,
@@ -61044,7 +61101,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/9130-128.png",
-    "description": "Fecas use the mini shields on this ring as memo boards to write love notes and to-do lists. This jewel has been nicknamed the anti-forgetfulness shield. However, it does not protect you from stammering or slips of the tongue."
+    "description": "Fecas use the mini shields on this ring as memo boards to write love notes and to-do lists. This jewel has been nicknamed the anti-forgetfulness shield. However, it does not protect you from stammering or slips of the tongue.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8719,
@@ -61112,7 +61170,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/9131-128.png",
-    "description": "Enutrofs can use this ring to evoke the memory of their happiest times whenever they want. If one removes the miniature shovel driven into the ring, it will give off a gentle aroma. To make the memory even more potent, you'd need to add a specific smell to it, and that's not the easiest thing to do, let me tell you."
+    "description": "Enutrofs can use this ring to evoke the memory of their happiest times whenever they want. If one removes the miniature shovel driven into the ring, it will give off a gentle aroma. To make the memory even more potent, you'd need to add a specific smell to it, and that's not the easiest thing to do, let me tell you.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8720,
@@ -61180,7 +61239,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/9132-128.png",
-    "description": "The goddess Eniripsa gave this item to her worshippers as a sign of their spiritual union during the class spell initiation session. Incidentally, Eniripsas can also use it as a sponge bracelet to clean off the blood of their allies."
+    "description": "The goddess Eniripsa gave this item to her worshippers as a sign of their spiritual union during the class spell initiation session. Incidentally, Eniripsas can also use it as a sponge bracelet to clean off the blood of their allies.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8721,
@@ -61248,7 +61308,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/9133-128.png",
-    "description": "This jewel tends to turn Pandawas into insulting devils after two or three beers... just remember the old proverb \"Sticks and stones may break my bones, but a drunken bear-like creature will never hurt me.\""
+    "description": "This jewel tends to turn Pandawas into insulting devils after two or three beers... just remember the old proverb \"Sticks and stones may break my bones, but a drunken bear-like creature will never hurt me.\"",
+    "enhanceable": false
   },
   {
     "ankama_id": 8722,
@@ -61316,7 +61377,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/9134-128.png",
-    "description": "This jewel with a skull on it was traditionally offered to all Sram kids to reward them for their treachery and blows below the belt. The other classes seem to discredit this practise which tends to overexcite the kids and turn them into little devils."
+    "description": "This jewel with a skull on it was traditionally offered to all Sram kids to reward them for their treachery and blows below the belt. The other classes seem to discredit this practise which tends to overexcite the kids and turn them into little devils.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8723,
@@ -61384,7 +61446,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/9135-128.png",
-    "description": "This ring is the only jewel that can tell the time and which is perfectly waterproof. Some believe that if you enlarge it a few hundred times, it'll make a submarine too. A submarine that can tell the time."
+    "description": "This ring is the only jewel that can tell the time and which is perfectly waterproof. Some believe that if you enlarge it a few hundred times, it'll make a submarine too. A submarine that can tell the time.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8724,
@@ -61452,7 +61515,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/9136-128.png",
-    "description": "Contrary to the rumour, Sadidas do not let their hair down... This hair has just been adjusted round a wonderful ring to reinforce its benefits. Never ever cut it! Thanks to the Hai Ring, you'll always be perfect!"
+    "description": "Contrary to the rumour, Sadidas do not let their hair down... This hair has just been adjusted round a wonderful ring to reinforce its benefits. Never ever cut it! Thanks to the Hai Ring, you'll always be perfect!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8725,
@@ -61520,7 +61584,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/9137-128.png",
-    "description": "If you see a character who's not a Sacrier wear the Ring Neinwonwon, take him directly to intensive care. Indeed, this jewel is extremely harmful. In general, people lose their cool when they face the pool of blood caused by this ring."
+    "description": "If you see a character who's not a Sacrier wear the Ring Neinwonwon, take him directly to intensive care. Indeed, this jewel is extremely harmful. In general, people lose their cool when they face the pool of blood caused by this ring.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8726,
@@ -61594,7 +61659,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/11109-128.png",
-    "description": "These shoes enable their wearer to dance all night long, despite blisters and corns! They dance to the rhythm of the night and make a little \"beep beep\" sound when they're next to religious artefacts. You'll be bright as a button the next day too, ready for a bit of slaughter."
+    "description": "These shoes enable their wearer to dance all night long, despite blisters and corns! They dance to the rhythm of the night and make a little \"beep beep\" sound when they're next to religious artefacts. You'll be bright as a button the next day too, ready for a bit of slaughter.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8727,
@@ -61668,7 +61734,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/11110-128.png",
-    "description": "When Fecas are embarrassed and wish to change the subject, they always mention their Relief Boots. They talk about the way you can pace up and down all sorts of landscapes with them on. When their allies are in trouble on the battlefield, these comfy boots help them recover and ward off the threat."
+    "description": "When Fecas are embarrassed and wish to change the subject, they always mention their Relief Boots. They talk about the way you can pace up and down all sorts of landscapes with them on. When their allies are in trouble on the battlefield, these comfy boots help them recover and ward off the threat.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8728,
@@ -61742,7 +61809,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/11111-128.png",
-    "description": "The numerous straps around these shoes can be used as spare bow strings. Young Craettes also use them to cook vegetables. The smell of feet doesn't seem to bother them."
+    "description": "The numerous straps around these shoes can be used as spare bow strings. Young Craettes also use them to cook vegetables. The smell of feet doesn't seem to bother them.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8818,
@@ -73398,7 +73466,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "Take on the appearance of an owl."
+    "description": "Take on the appearance of an owl.",
+    "enhanceable": false
   },
   {
     "ankama_id": 9921,
@@ -74263,7 +74332,8 @@
     "set_id": null,
     "image_url": "/img/item/82043-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Dark Vlad Slayer"
+    "ability": "Title: Dark Vlad Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10159,
@@ -74288,7 +74358,8 @@
     "set_id": null,
     "image_url": "/img/item/82044-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Moon Slayer"
+    "ability": "Title: Moon Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10160,
@@ -74313,7 +74384,8 @@
     "set_id": null,
     "image_url": "/img/item/82045-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Soft Oak Slayer"
+    "ability": "Title: Soft Oak Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10161,
@@ -74338,7 +74410,8 @@
     "set_id": null,
     "image_url": "/img/item/82046-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Dragon Pig Slayer"
+    "ability": "Title: Dragon Pig Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10162,
@@ -74363,7 +74436,8 @@
     "set_id": null,
     "image_url": "/img/item/82047-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Minotoror Slayer"
+    "ability": "Title: Minotoror Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10163,
@@ -74388,7 +74462,8 @@
     "set_id": null,
     "image_url": "/img/item/82048-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Kimbo Slayer"
+    "ability": "Title: Kimbo Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10164,
@@ -74413,7 +74488,8 @@
     "set_id": null,
     "image_url": "/img/item/82049-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Wa Wabbit Slayer"
+    "ability": "Title: Wa Wabbit Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10165,
@@ -74438,7 +74514,8 @@
     "set_id": null,
     "image_url": "/img/item/82050-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Koolich Slayer"
+    "ability": "Title: Koolich Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10166,
@@ -74463,7 +74540,8 @@
     "set_id": null,
     "image_url": "/img/item/82051-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Sphincter Cell Slayer"
+    "ability": "Title: Sphincter Cell Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10167,
@@ -74488,7 +74566,8 @@
     "set_id": null,
     "image_url": "/img/item/82052-128.png",
     "description": "Hold it high and proud, because this trophy is all that will be left of your glory when you're gone.",
-    "ability": "Title: Bworker Slayer"
+    "ability": "Title: Bworker Slayer",
+    "enhanceable": false
   },
   {
     "ankama_id": 10168,
@@ -74867,6 +74946,7 @@
     "set_id": null,
     "image_url": "/img/item/8010-128.png",
     "description": "This shovel is primarily intended for medical use, despite being used very controversially by the Enutrof known as Resat as a weapon of self defence.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -75923,7 +76003,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/16254-128.png",
-    "description": "Equipped with this golden helmet, your head will soon be up for auction and worth its weight in gold."
+    "description": "Equipped with this golden helmet, your head will soon be up for auction and worth its weight in gold.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10686,
@@ -75959,7 +76040,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/17171-128.png",
-    "description": "This fabric cloak, coated with a thin layer of gold, is magical. It attracts attention and reflects light directly into the pupils of dishonest types who try to stab you from behind. Essential if you have Sram friends."
+    "description": "This fabric cloak, coated with a thin layer of gold, is magical. It attracts attention and reflects light directly into the pupils of dishonest types who try to stab you from behind. Essential if you have Sram friends.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10687,
@@ -75995,7 +76077,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/9182-128.png",
-    "description": "This ring is so heavy that it greatly increases the inertia of your fist when you distribute blows to your opponents. When you begin punishing peasants, it will be virtually impossible to stop you."
+    "description": "This ring is so heavy that it greatly increases the inertia of your fist when you distribute blows to your opponents. When you begin punishing peasants, it will be virtually impossible to stop you.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10688,
@@ -76037,7 +76120,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/10166-128.png",
-    "description": "This belt is perfect to hang your gold bars around your waist, they'll pass unnoticed."
+    "description": "This belt is perfect to hang your gold bars around your waist, they'll pass unnoticed.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10784,
@@ -76193,7 +76277,8 @@
     ],
     "set_id": 150,
     "image_url": "/img/item/82055-128.png",
-    "description": "This shield won't protect you from your own stupidity."
+    "description": "This shield won't protect you from your own stupidity.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10799,
@@ -96846,7 +96931,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/1196-128.png",
-    "description": "Made by Isgrate Giftoyu, this amulet symbolises passionate love. When you put it on, you can make Ballotwine's Day last forever."
+    "description": "Made by Isgrate Giftoyu, this amulet symbolises passionate love. When you put it on, you can make Ballotwine's Day last forever.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12238,
@@ -97339,7 +97425,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/16311-128.png",
-    "description": "The skull drawn on Rogues' headscarves allows them to pretend to be dead in order to take dimwitted enemies such as Tofus and Iops by surprise. Be warned, though: undesirable side effects have been reported by people wearing the scarves in cemetaries during the Chafer mating season."
+    "description": "The skull drawn on Rogues' headscarves allows them to pretend to be dead in order to take dimwitted enemies such as Tofus and Iops by surprise. Be warned, though: undesirable side effects have been reported by people wearing the scarves in cemetaries during the Chafer mating season.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12386,
@@ -97407,7 +97494,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/16312-128.png",
-    "description": "The Arpone Mask, which is based on the Stinkshop Mask, smells less strong but is unfortunately less powerful as well. That's why it's best used alongside other equipment - why not try it with the Misu Tiara?"
+    "description": "The Arpone Mask, which is based on the Stinkshop Mask, smells less strong but is unfortunately less powerful as well. That's why it's best used alongside other equipment - why not try it with the Misu Tiara?",
+    "enhanceable": false
   },
   {
     "ankama_id": 12387,
@@ -97475,7 +97563,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/17228-128.png",
-    "description": "Vil Smisse was the first to use this cloak for subterfuge; in fact, it saved his life many times, including once when he was hanging by his toes. Since then, Rogues condemned to death have got used to following his example."
+    "description": "Vil Smisse was the first to use this cloak for subterfuge; in fact, it saved his life many times, including once when he was hanging by his toes. Since then, Rogues condemned to death have got used to following his example.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12388,
@@ -97543,7 +97632,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/17229-128.png",
-    "description": "Masqueraiders like to fight to music and this cloak is perfect for keeping time. They also use it to drum lessons into naughty children's heads."
+    "description": "Masqueraiders like to fight to music and this cloak is perfect for keeping time. They also use it to drum lessons into naughty children's heads.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12389,
@@ -97617,7 +97707,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/11198-128.png",
-    "description": "Rogues are so sneaky that they hide their Machiavellian plans and mission orders in their boots. I mean, who's reckless enough to brave the deadly stench just to check inside a dead Rogue's boots?"
+    "description": "Rogues are so sneaky that they hide their Machiavellian plans and mission orders in their boots. I mean, who's reckless enough to brave the deadly stench just to check inside a dead Rogue's boots?",
+    "enhanceable": false
   },
   {
     "ankama_id": 12390,
@@ -97691,7 +97782,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/11199-128.png",
-    "description": "Have you ever won a fight by darting nimbly here and there in clogs disguised as shoes? Wooden't you like to give it a go?"
+    "description": "Have you ever won a fight by darting nimbly here and there in clogs disguised as shoes? Wooden't you like to give it a go?",
+    "enhanceable": false
   },
   {
     "ankama_id": 12391,
@@ -97759,7 +97851,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/10210-128.png",
-    "description": "Useful for storing bombs, try not to dance around too much when wearing this belt, or you really will have a blast."
+    "description": "Useful for storing bombs, try not to dance around too much when wearing this belt, or you really will have a blast.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12392,
@@ -97827,7 +97920,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/10211-128.png",
-    "description": "To ascertain whether a Masqueraider was worthy of wearing its first mask, an ancient custom required that two young hopefuls be tied up and plunged head first into a barrel of bwork beer. The first one to escape earned his mask and wore the ropes around his waist as a souvenir of this rite of passage. Even if the tradition has died out, Masqueraiders still produce these belts in its memory."
+    "description": "To ascertain whether a Masqueraider was worthy of wearing its first mask, an ancient custom required that two young hopefuls be tied up and plunged head first into a barrel of bwork beer. The first one to escape earned his mask and wore the ropes around his waist as a souvenir of this rite of passage. Even if the tradition has died out, Masqueraiders still produce these belts in its memory.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12393,
@@ -97895,7 +97989,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/9234-128.png",
-    "description": "These mittens were worn for many years by the Rogue magician Lina, who enhanced her bombs using black magic in order to create explosives powerful enough to kill dragons. They remain imbued with her power to this day."
+    "description": "These mittens were worn for many years by the Rogue magician Lina, who enhanced her bombs using black magic in order to create explosives powerful enough to kill dragons. They remain imbued with her power to this day.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12394,
@@ -97963,7 +98058,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/9235-128.png",
-    "description": "It is said that this bracelet will ensure you a place in history. It is also said that it will make you the most popular of all Masqueraiders. It is even said that some numskulls believe all of this."
+    "description": "It is said that this bracelet will ensure you a place in history. It is also said that it will make you the most popular of all Masqueraiders. It is even said that some numskulls believe all of this.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12407,
@@ -103479,7 +103575,8 @@
     "set_id": null,
     "image_url": "/img/item/16336-128.png",
     "description": "The headband that you will wear as a Rokwa Pandawushuka is a multi-functional garment. Covering your forehead, it shows oncomers that you are indeed a martial artist; covering your eyes, it allows you to take an afternoon nap without anyone noticing; and covering your mouth, it makes sure you don't talk nonsense.",
-    "ability": "Title: Pandawushuka Disciple"
+    "ability": "Title: Pandawushuka Disciple",
+    "enhanceable": false
   },
   {
     "ankama_id": 13099,
@@ -105714,7 +105811,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/16338-128.png",
-    "description": "With this diving bell on your head you might look a little bit silly, to say the least. Your new friends will probably feel a little uncomfortable around you and avoid looking you in the eye."
+    "description": "With this diving bell on your head you might look a little bit silly, to say the least. Your new friends will probably feel a little uncomfortable around you and avoid looking you in the eye.",
+    "enhanceable": false
   },
   {
     "ankama_id": 13262,
@@ -105782,7 +105880,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/81064-128.png",
-    "description": "This backpack ensures your breathing tank is firmly held in place, ready for deep sea adventures. Now why did you fill it with beer again? You'll be as drunk as a fish!"
+    "description": "This backpack ensures your breathing tank is firmly held in place, ready for deep sea adventures. Now why did you fill it with beer again? You'll be as drunk as a fish!",
+    "enhanceable": false
   },
   {
     "ankama_id": 13263,
@@ -105856,7 +105955,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/11220-128.png",
-    "description": "These heavy diving boots are the fruit of pure Foggernaut technology. They are fitted with a super-duper microchip that allows them to walk themselves, reducing the fatigue that might normally encumber you. You might want to have your scuba suit on hand all the same - the boots are programmed to head towards the sea!"
+    "description": "These heavy diving boots are the fruit of pure Foggernaut technology. They are fitted with a super-duper microchip that allows them to walk themselves, reducing the fatigue that might normally encumber you. You might want to have your scuba suit on hand all the same - the boots are programmed to head towards the sea!",
+    "enhanceable": false
   },
   {
     "ankama_id": 13264,
@@ -105924,7 +106024,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/10230-128.png",
-    "description": "This diving belt is worth its weight in gold, but you still can't help feeling slightly disgusted imagining the dude who invented it. I mean, the portholes are lovely and all, but what kind of freak has eyes down there?"
+    "description": "This diving belt is worth its weight in gold, but you still can't help feeling slightly disgusted imagining the dude who invented it. I mean, the portholes are lovely and all, but what kind of freak has eyes down there?",
+    "enhanceable": false
   },
   {
     "ankama_id": 13265,
@@ -105992,7 +106093,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/9250-128.png",
-    "description": "As its name suggests, this ring is vital for Foggernauts. It allows them to keep an eye on their air pressure and gives them a better idea of how long they've been underwater. Most importantly, it ensures that any dummies who think it's a compass get lost before they start to become really annoying."
+    "description": "As its name suggests, this ring is vital for Foggernauts. It allows them to keep an eye on their air pressure and gives them a better idea of how long they've been underwater. Most importantly, it ensures that any dummies who think it's a compass get lost before they start to become really annoying.",
+    "enhanceable": false
   },
   {
     "ankama_id": 13297,
@@ -106810,7 +106912,8 @@
     "image_url": "/img/item/16005-128.png",
     "description": "Ere be th' hat of Ol' John, th' great grand sailor o' th' 107 oceans! Legend says that his parrot died 'ere yonder one stormy, stormy night. Ever since that fateful eve, any hearty who puts on this topper starts talking a little like Ol' John did himself.",
     "ability": "Title: Sailor of the 107 Oceans",
-    "restriction": "temporary"
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 13459,
@@ -113572,7 +113675,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16352-128.png",
-    "description": "After expert handling by a Fogger who appeared to know just what he was doing, this diving bell looks to be in prime condition! Now you'll be able to enter the Geofurnaces without being asphyxiated by the sulphur fumes, which is always nice. On the downside, the window barely lets any light through, so you shouldn't wear it for fighting or for any activity requiring good eyesight. And I bet your life's ambition was to wear your Magmatic Diving Bell whilst combing through your mother-in-law's hair looking for nits. Sorry about that!"
+    "description": "After expert handling by a Fogger who appeared to know just what he was doing, this diving bell looks to be in prime condition! Now you'll be able to enter the Geofurnaces without being asphyxiated by the sulphur fumes, which is always nice. On the downside, the window barely lets any light through, so you shouldn't wear it for fighting or for any activity requiring good eyesight. And I bet your life's ambition was to wear your Magmatic Diving Bell whilst combing through your mother-in-law's hair looking for nits. Sorry about that!",
+    "enhanceable": false
   },
   {
     "ankama_id": 14049,
@@ -126502,7 +126606,8 @@
     "set_id": null,
     "image_url": "/img/item/16410-128.png",
     "description": "People always put this hat on when they need help with something. They stand in the same place all day long and repeat the same tired guilt trips hundreds of times a day, just like the self-professed charitable souls you always meet in the centre of Amakna. What an exciting life they lead!",
-    "restriction": "temporary"
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 15160,
@@ -129265,6 +129370,7 @@
     "set_id": null,
     "image_url": "/img/item/20021-128.png",
     "description": "According to Gizmond, this nugget chucker can be used to train the Drhellers' reflexes. Is he planning to transform them into terrifying war beasts? You don't know. Just doin' your job.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 5,
@@ -132632,6 +132738,7 @@
     "image_url": "/img/item/5028-128.png",
     "description": "These Mini Inuit knives are not for fighting.",
     "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -137159,7 +137266,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/16462-128.png",
-    "description": "It's hard to understand the use of this mask if you haven't used an Eliotrope portal before. Even if you have used one, it's still hard to understand what the mask is for... But at least you can use it to hide your face, and that must be a godsend for someone with a face like yours."
+    "description": "It's hard to understand the use of this mask if you haven't used an Eliotrope portal before. Even if you have used one, it's still hard to understand what the mask is for... But at least you can use it to hide your face, and that must be a godsend for someone with a face like yours.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16141,
@@ -137227,7 +137335,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/17340-128.png",
-    "description": "Just like a flying carpet, this will take you around the world. Its secret power? If you gently caress it, it will open up an \"Ortal\", which you can try to use for faster travel. It's not an Eliotrope Portal, but it's something."
+    "description": "Just like a flying carpet, this will take you around the world. Its secret power? If you gently caress it, it will open up an \"Ortal\", which you can try to use for faster travel. It's not an Eliotrope Portal, but it's something.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16142,
@@ -137301,7 +137410,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/11286-128.png",
-    "description": "With these boots, you can move from A to B using the power of your own two feet. Isn't that amazing? It's so amazing that you can never reveal the secret to anyone. No, seriously! We swear!"
+    "description": "With these boots, you can move from A to B using the power of your own two feet. Isn't that amazing? It's so amazing that you can never reveal the secret to anyone. No, seriously! We swear!",
+    "enhanceable": false
   },
   {
     "ankama_id": 16143,
@@ -137369,7 +137479,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/10290-128.png",
-    "description": "If you spin around on the spot very quickly while wearing this belt, something surprising may well happen to you. Although, since no-one who's ever done it is still around to talk about it, nobody knows what this surprise actually is. Give it a try though, you'll see for yourself!"
+    "description": "If you spin around on the spot very quickly while wearing this belt, something surprising may well happen to you. Although, since no-one who's ever done it is still around to talk about it, nobody knows what this surprise actually is. Give it a try though, you'll see for yourself!",
+    "enhanceable": false
   },
   {
     "ankama_id": 16144,
@@ -137437,7 +137548,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/9305-128.png",
-    "description": "Bright like the sun and powerful like a supernova, this ring will augment your Eliotrope powers in a great and terrible way. You're not an Eliotrope? Then you could put it on your bedside table - it would make for a very nice nightlight too. Such is also the power of the Nova Ring."
+    "description": "Bright like the sun and powerful like a supernova, this ring will augment your Eliotrope powers in a great and terrible way. You're not an Eliotrope? Then you could put it on your bedside table - it would make for a very nice nightlight too. Such is also the power of the Nova Ring.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16169,
@@ -140636,6 +140748,7 @@
     "set_id": null,
     "image_url": "/img/item/21001-128.png",
     "description": "An indispensable tool for collecting minerals.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -143128,7 +143241,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/16490-128.png",
-    "description": "Emanating a chromatic light with sumptuous colours, this headdress reacts to its wearer's power by modulating the intensity of its glow."
+    "description": "Emanating a chromatic light with sumptuous colours, this headdress reacts to its wearer's power by modulating the intensity of its glow.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17449,
@@ -143196,7 +143310,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/17359-128.png",
-    "description": "Traditionally worn during ceremonies and journeys, this cape is imbued with a powerful magic that gives its wearer incredible charisma, a heroic attitude, and foolproof protection against the rain and mud chips."
+    "description": "Traditionally worn during ceremonies and journeys, this cape is imbued with a powerful magic that gives its wearer incredible charisma, a heroic attitude, and foolproof protection against the rain and mud chips.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17450,
@@ -143270,7 +143385,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/11303-128.png",
-    "description": "With these boots on your feet, you'll always be first at everything, from going off on an adventure to fleeing from a fight."
+    "description": "With these boots on your feet, you'll always be first at everything, from going off on an adventure to fleeing from a fight.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17451,
@@ -143338,7 +143454,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/10306-128.png",
-    "description": "Created to catalyse the energy of the Quadramental Breeze, this belt is the first piece of the traditional Huppermage tunic to be created. The style and colours were largely inspired by Bonta's, where its creator, The legendary Huppermage Ouatsonne, is from."
+    "description": "Created to catalyse the energy of the Quadramental Breeze, this belt is the first piece of the traditional Huppermage tunic to be created. The style and colours were largely inspired by Bonta's, where its creator, The legendary Huppermage Ouatsonne, is from.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17452,
@@ -143406,7 +143523,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/9312-128.png",
-    "description": "Forged in Huppermage fire, this ring of power is full of mystery. Inside, there's an inscription that reads: \"Fire wets, water burns, and all piwis fly in the sky.\" What does it mean? Your guess is as good as anyone's."
+    "description": "Forged in Huppermage fire, this ring of power is full of mystery. Inside, there's an inscription that reads: \"Fire wets, water burns, and all piwis fly in the sky.\" What does it mean? Your guess is as good as anyone's.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17456,
@@ -143515,6 +143633,7 @@
     "set_id": null,
     "image_url": "/img/item/3003-128.png",
     "description": "This magic wand has an enchantment which lets it open a passage to the Dark Hornbeam Wood. It would be much more popular if it opened a passage to the tavern.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 1,
@@ -146363,7 +146482,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82010-128.png",
-    "description": "Don't forget that in equipping this shield, you're supporting science. Here's hoping you don't end up regretting it."
+    "description": "Don't forget that in equipping this shield, you're supporting science. Here's hoping you don't end up regretting it.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17628,
@@ -146381,7 +146501,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82020-128.png",
-    "description": "What's white, smells really bad, and keeps you warm in winter? No, it's not a dead Wabbit wrapped around your neck. Will you ever stop saying silly things?"
+    "description": "What's white, smells really bad, and keeps you warm in winter? No, it's not a dead Wabbit wrapped around your neck. Will you ever stop saying silly things?",
+    "enhanceable": false
   },
   {
     "ankama_id": 17629,
@@ -146399,7 +146520,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "The origin of the elastic green material covering this shield is very mysterious. The only thing we know is that the Goblins consider it sacred."
+    "description": "The origin of the elastic green material covering this shield is very mysterious. The only thing we know is that the Goblins consider it sacred.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17681,
@@ -146764,7 +146886,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16366-128.png",
-    "description": "With this device on your head, you'll be able to see things that no one else can. And when they say that it causes hallucinations, well... you crossed that bridge a long time ago!"
+    "description": "With this device on your head, you'll be able to see things that no one else can. And when they say that it causes hallucinations, well... you crossed that bridge a long time ago!",
+    "enhanceable": false
   },
   {
     "ankama_id": 17700,
@@ -146915,6 +147038,7 @@
     "set_id": null,
     "image_url": "/img/item/7737-128.png",
     "description": "It's heresy to use this hammer for anything other than advancing science. Smashing enemies' skulls can be classed in this category if it's done with a scientific goal.",
+    "enhanceable": false,
     "ap_cost": 7,
     "crit_chance": 50,
     "crit_bonus": 5,
@@ -147022,7 +147146,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16250-128.png",
-    "description": "Deks has assured you that this helmet will allow you to resist the Resonance Crystals' influence. You hope it's effective: if you're going to look this ridiculous, it had better not be for nought."
+    "description": "Deks has assured you that this helmet will allow you to resist the Resonance Crystals' influence. You hope it's effective: if you're going to look this ridiculous, it had better not be for nought.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17997,
@@ -150518,6 +150643,7 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "These gloves are disposable after use, due to their side effects on the skin, caused by the synthetic material they're made from.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 10,
     "crit_bonus": 1,
@@ -153593,7 +153719,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/9325-128.png",
-    "description": "This ring is given to young Ouginaks so that they lick their paws instead of chewing their claws."
+    "description": "This ring is given to young Ouginaks so that they lick their paws instead of chewing their claws.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18616,
@@ -153667,7 +153794,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/11322-128.png",
-    "description": "Ouginaks form a big pack, until conflicts eat away at it from the inside. The pack ends up breaking apart into several independent tribes that never stop mad dogging each other."
+    "description": "Ouginaks form a big pack, until conflicts eat away at it from the inside. The pack ends up breaking apart into several independent tribes that never stop mad dogging each other.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18617,
@@ -153735,7 +153863,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/17381-128.png",
-    "description": "This is the favourite cape of Ouginak exhibitionists who like to surreptitiously show their pelt off to strangers."
+    "description": "This is the favourite cape of Ouginak exhibitionists who like to surreptitiously show their pelt off to strangers.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18621,
@@ -153803,7 +153932,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/16514-128.png",
-    "description": "It's said that once they're decked out in this hat, some old Ouginaks can predict changes in the weather – in the next ten seconds."
+    "description": "It's said that once they're decked out in this hat, some old Ouginaks can predict changes in the weather – in the next ten seconds.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18622,
@@ -153871,7 +154001,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/10321-128.png",
-    "description": "Used as a whip, this belt can make you scream with pleasure – whether you're the whipper or the whippee."
+    "description": "Used as a whip, this belt can make you scream with pleasure – whether you're the whipper or the whippee.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18626,
@@ -157492,6 +157623,7 @@
     "image_url": "/img/item/6061-128.png",
     "description": "Thanks to this sword, you won't need a torch or campfire any more. Simply roast your meat and treats by impaling them!",
     "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158968,6 +159100,7 @@
     "image_url": "/img/item/6061-128.png",
     "description": "This sword's creation sits somewhere between the invention of fire and modern torches.",
     "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -159033,7 +159166,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16324-128.png",
-    "description": "The reason this item resembles the Kwismas Nightmare Mask is because it was made by the same artisan: Jack the Sram. Sneaky skeleton, eccentric Frigostian and unlucky joker... Jack had many faces. That could explain the exceptional power held by these death masks: that of allowing a living being to enter the kingdom of the dead."
+    "description": "The reason this item resembles the Kwismas Nightmare Mask is because it was made by the same artisan: Jack the Sram. Sneaky skeleton, eccentric Frigostian and unlucky joker... Jack had many faces. That could explain the exceptional power held by these death masks: that of allowing a living being to enter the kingdom of the dead.",
+    "enhanceable": false
   },
   {
     "ankama_id": 19241,
@@ -161826,6 +161960,7 @@
     "image_url": "/img/item/20005-128.png",
     "description": "These gloves have been made to take precise samples; they aren't suitable for combat.",
     "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 1,
@@ -161856,6 +161991,7 @@
     "set_id": null,
     "image_url": "/img/item/6098-128.png",
     "description": "This sword forged by the divine hammer of Gobannus allows you to use the power of Necronyx to petrify the Veriun Dead.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -163972,6 +164108,7 @@
     "image_url": "/img/item/7748-128.png",
     "description": "This curse is more effective against your spouse than wheat.",
     "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 7,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -163996,7 +164133,8 @@
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
     "description": "You can tell an adventurer's fight history just by looking at the hits taken by this shield.",
-    "restriction": "unequippable"
+    "restriction": "unequippable",
+    "enhanceable": false
   },
   {
     "ankama_id": 19641,
@@ -164015,7 +164153,8 @@
     "set_id": null,
     "image_url": "/img/item/17356-128.png",
     "description": "Once used in religious ceremonies, nowadays this item of clothing can be worn for any occasion.",
-    "restriction": "unequippable"
+    "restriction": "unequippable",
+    "enhanceable": false
   },
   {
     "ankama_id": 19676,
@@ -164982,6 +165121,7 @@
       }
     ],
     "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -165014,6 +165154,7 @@
       }
     ],
     "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -167569,7 +167710,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/81064-128.png",
-    "description": "You'll finally be able to take a breather thanks to the air in this tank."
+    "description": "You'll finally be able to take a breather thanks to the air in this tank.",
+    "enhanceable": false
   },
   {
     "ankama_id": 21010,
@@ -167587,7 +167729,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16338-128.png",
-    "description": "When combined with a chronoxygene tank, this time-dive suit lets you travel through time and never fear working overtime."
+    "description": "When combined with a chronoxygene tank, this time-dive suit lets you travel through time and never fear working overtime.",
+    "enhanceable": false
   },
   {
     "ankama_id": 21186,
@@ -168499,6 +168642,7 @@
     "set_id": null,
     "image_url": "/img/item/61700-128.png",
     "description": "First put an adorable creature in a ball, then launch it at your opponent... Quite the recipe for a franchise. And you're responsible for it.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168535,6 +168679,7 @@
     "set_id": null,
     "image_url": "/img/item/61701-128.png",
     "description": "First put an adorable creature in a ball, then launch it at your opponent... Quite the recipe for a franchise. And you're responsible for it.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168571,6 +168716,7 @@
     "set_id": null,
     "image_url": "/img/item/61702-128.png",
     "description": "First put an adorable creature in a ball, then launch it at your opponent... Quite the recipe for a franchise. And you're responsible for it.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168607,6 +168753,7 @@
     "set_id": null,
     "image_url": "/img/item/61703-128.png",
     "description": "First put an adorable creature in a ball, then launch it at your opponent... Quite the recipe for a franchise. And you're responsible for it.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168643,6 +168790,7 @@
     "set_id": null,
     "image_url": "/img/item/61704-128.png",
     "description": "First put an adorable creature in a ball, then launch it at your opponent... Quite the recipe for a franchise. And you're responsible for it.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -171398,7 +171546,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82276-128.png",
-    "description": "You need this traditional shield to enter the Pandassembly Hall where the dignitaries who govern Pandala Island sit. Careful you don't damage it because if you do, you'll have to craft a new one."
+    "description": "You need this traditional shield to enter the Pandassembly Hall where the dignitaries who govern Pandala Island sit. Careful you don't damage it because if you do, you'll have to craft a new one.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23237,
@@ -173583,7 +173732,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/164730-128.png",
-    "description": "This shield seems way too heavy for training purposes. Your body becomes a lot heavier and your movements sluggish. No one said Pandawushuka training would be a walk in the park."
+    "description": "This shield seems way too heavy for training purposes. Your body becomes a lot heavier and your movements sluggish. No one said Pandawushuka training would be a walk in the park.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23522,
@@ -173662,6 +173812,7 @@
     "set_id": null,
     "image_url": "/img/item/4108-128.png",
     "description": "You crafted this staff from a branch from the forest's last spirit bamboo. It wasn't easy to convince Shinotake, but he ultimately agreed to give you a branch. It will make a nice staff for your future training sessions.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 6,
@@ -173691,7 +173842,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9003-128.png",
-    "description": "To get rid of this ring, wear it for one hour, then take it back to the spot where you met the sacrificial spirit."
+    "description": "To get rid of this ring, wear it for one hour, then take it back to the spot where you met the sacrificial spirit.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23578,
@@ -173710,6 +173862,7 @@
     "set_id": null,
     "image_url": "/img/item/24901-128.png",
     "description": "Nothing can resist this tool.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -177346,6 +177499,7 @@
     "image_url": "/img/item/6749-128.png",
     "description": "This blade is the property of the leader of the Slayspirits herself.",
     "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 20,
     "crit_bonus": 7,
@@ -177370,6 +177524,7 @@
     "set_id": null,
     "image_url": "/img/item/176036-128.png",
     "description": "Assembled and sculpted according to Pandawa tradition, the brush is an extension of the artist's body. Take a calligrapher's brush away, and you cut off their wings. Unable to break free from the fetters of silence, their thoughts will no longer take flight.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -177400,6 +177555,7 @@
     "set_id": null,
     "image_url": "/img/item/176037-128.png",
     "description": "Blessed by the first ever calligrapher, this brush is at one with you. To part with it would be like cutting off a finger, an arm, or any other small but important part of your body. It would probably be painful, so best keep it forever and use it only on great occasions... to save the world, for example.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -177637,6 +177793,7 @@
       }
     ],
     "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179246,6 +179403,7 @@
     "set_id": null,
     "image_url": "/img/item/21001-128.png",
     "description": "This pick isn't made for combat. It is very effective for mining even the toughest materials, but it's quite hard to handle and extremely fragile. One good hit on a hard surface and it'll break.",
+    "enhanceable": false,
     "ap_cost": 20,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179912,7 +180070,8 @@
     "set_id": 505,
     "image_url": "/img/item/1322-128.png",
     "description": "This brooch seems to be the template for the famous amulet crafted by Boulgur, blacksmith to the gods.",
-    "only_set": 505
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27266,
@@ -179937,7 +180096,8 @@
     "set_id": 505,
     "image_url": "/img/item/10352-128.png",
     "description": "This belt is delightfully light, but very fragile: keep it well away from water. If you get it wet, it won't hide anything at all. And no one wants to see that!",
-    "only_set": 505
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27267,
@@ -179962,7 +180122,8 @@
     "set_id": 505,
     "image_url": "/img/item/17553-128.png",
     "description": "Everyone knows this legendary cloak. But did you know there's a khardboard version that you can even paint blue?",
-    "only_set": 505
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27268,
@@ -180012,6 +180173,7 @@
     "image_url": "/img/item/6754-128.png",
     "description": "The Khardboard Goultard sword's been soaked in the blood of piglets so it's a bit soft and smells a bit like black pudding.",
     "only_set": 505,
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 3,
@@ -180042,7 +180204,8 @@
     "set_id": 505,
     "image_url": "/img/item/11375-128.png",
     "description": "These khardboard getas were crafted by the best khardboard makers in the World of Twelve. Be careful not to step in any puddles with them on. Getting them wet voids the warranty.",
-    "only_set": 505
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27280,
@@ -180067,7 +180230,8 @@
     "set_id": 505,
     "image_url": "/img/item/82418-128.png",
     "description": "This buckle symbolises renewal. Made entirely of recycled khardboard, it can be remade every time it's destroyed.",
-    "only_set": 505
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27282,
@@ -180092,7 +180256,8 @@
     "set_id": 505,
     "image_url": "/img/item/16739-128.png",
     "description": "What's more iconic than this headgear? Absolutely nothing. Except maybe the version not made of khardboard.",
-    "only_set": 505
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27284,
@@ -180117,7 +180282,8 @@
     "set_id": 505,
     "image_url": "/img/item/9371-128.png",
     "description": "Everyone knows certain items. And the Gelano is the best-known of them all. Often imitated, but never equalled, it is an unattainable goal for many. You've managed to get your hands on a pale imitation – and it should do for now.",
-    "only_set": 505
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27431,
@@ -182874,7 +183040,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/16753-128.png",
-    "description": "Although this helm makes you look like a villain, it's actually the hallmark of great heroes whose epic feats will make the real monsters tremble."
+    "description": "Although this helm makes you look like a villain, it's actually the hallmark of great heroes whose epic feats will make the real monsters tremble.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27552,
@@ -182942,7 +183109,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/17567-128.png",
-    "description": "When a Forgelance dies, they are buried with some of their equipment placed all around them so that it will stay by their side in death. The cloak, which bears the scars of their battles, thus serves as a shroud and bears witness to a heroic life."
+    "description": "When a Forgelance dies, they are buried with some of their equipment placed all around them so that it will stay by their side in death. The cloak, which bears the scars of their battles, thus serves as a shroud and bears witness to a heroic life.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27553,
@@ -183010,7 +183178,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/10354-128.png",
-    "description": "Contrary to what you might think, this metal harness can be adjusted as you like and adapts to every person's shape. We mustn't forget that all bodies are beautiful and that feasting all over the world is also a story worth telling."
+    "description": "Contrary to what you might think, this metal harness can be adjusted as you like and adapts to every person's shape. We mustn't forget that all bodies are beautiful and that feasting all over the world is also a story worth telling.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27554,
@@ -183084,7 +183253,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/11379-128.png",
-    "description": "As tradition dictates, during their lifetime or after death, a Forgelance can bequeath their personal belongings to a friend, a brother-in-arms or a member of their family. Unfortunately, when it comes to hosiery, there are many times when the size doesn't quite fit and – as if that weren't bad enough – you can still smell the feet of the dearly departed. Still, it's a great source of pride for whoever inherits it."
+    "description": "As tradition dictates, during their lifetime or after death, a Forgelance can bequeath their personal belongings to a friend, a brother-in-arms or a member of their family. Unfortunately, when it comes to hosiery, there are many times when the size doesn't quite fit and – as if that weren't bad enough – you can still smell the feet of the dearly departed. Still, it's a great source of pride for whoever inherits it.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27555,
@@ -183152,7 +183322,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/9381-128.png",
-    "description": "Forgelances attach particular symbolism to their gloves because they protect their hands, which are the symbol of their ability to seize their destiny and shape the world as they see fit, whether it be through battle or crafting."
+    "description": "Forgelances attach particular symbolism to their gloves because they protect their hands, which are the symbol of their ability to seize their destiny and shape the world as they see fit, whether it be through battle or crafting.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27579,
@@ -192549,7 +192720,8 @@
     "set_id": null,
     "image_url": "/img/item/82476-128.png",
     "description": "Once carried by Solar, the Menologium lets you not only deal with pressing matters, but it also manage the cycle of the seasons, which can be handy when dealing with climatic disturbances, temporal anomalies and time-consuming larvae. Oh, and it's also the best way to shield yourself from the hammer attacks of angry Protectors.",
-    "restriction": "temporary"
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 29133,
@@ -192598,7 +192770,8 @@
     "set_id": null,
     "image_url": "/img/item/82477-128.png",
     "description": "When you're preparing to confront a force of nature corrupted by an eliocalyptic power, a divine blessing is every bit as important as caramel sauce on your vanilla ice cream: strictly indispensable.",
-    "restriction": "temporary"
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 29134,
@@ -194000,6 +194173,7 @@
     "set_id": null,
     "image_url": "/img/item/20014-128.png",
     "description": "This knife is the typical hallmark of the hunter. The brighter, sharper and bigger such blades are, the better-looking the hunters are... according to them, at least... A hunter equipped with this sharpened weapon will be able to take the best cuts from the carcasses of their prey.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 10,
@@ -219281,6 +219455,7 @@
     "set_id": 1106,
     "image_url": "/img/item/183021-128.png",
     "description": "Anyone who rows with the current makes the crocodyls laugh.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 20,
     "crit_bonus": 10,
@@ -219310,7 +219485,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/17713-128.png",
-    "description": "This cloak is all that remains of a Tenian's toga. Use it wisely."
+    "description": "This cloak is all that remains of a Tenian's toga. Use it wisely.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34697,
@@ -219334,7 +219510,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/1345-128.png",
-    "description": "Only Tenian warriors owned such an item."
+    "description": "Only Tenian warriors owned such an item.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34698,
@@ -219358,7 +219535,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/16931-128.png",
-    "description": "Until you find something better, this helmet will offer you some protection for your head."
+    "description": "Until you find something better, this helmet will offer you some protection for your head.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34699,
@@ -219382,7 +219560,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/11392-128.png",
-    "description": "If you want to wear these sandals, be very careful not to stub your little toe on a stone."
+    "description": "If you want to wear these sandals, be very careful not to stub your little toe on a stone.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34700,
@@ -219406,7 +219585,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/82612-128.png",
-    "description": "You can still use this shield to defend yourself, but you can also use it to surf down rocky slopes."
+    "description": "You can still use this shield to defend yourself, but you can also use it to surf down rocky slopes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34701,
@@ -219430,7 +219610,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/10372-128.png",
-    "description": "This sarong may not be in the best condition, but its pockets are still handy for storing all sorts of things."
+    "description": "This sarong may not be in the best condition, but its pockets are still handy for storing all sorts of things.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34702,
@@ -219454,7 +219635,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/9419-128.png",
-    "description": "If you're not afraid of the risk that rust might pose to your arm, you can wear this armband and show that you're bigger than all that."
+    "description": "If you're not afraid of the risk that rust might pose to your arm, you can wear this armband and show that you're bigger than all that.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34703,
@@ -219478,7 +219660,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/9418-128.png",
-    "description": "Careful not to cut your finger when wearing this ring."
+    "description": "Careful not to cut your finger when wearing this ring.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34719,
@@ -219514,7 +219697,8 @@
     ],
     "set_id": 1107,
     "image_url": "/img/item/10375-128.png",
-    "description": "Charcosaurs are creatures with boiling blood. When they get angry, their bodies ignite. The angrier they are, the bigger the flame."
+    "description": "Charcosaurs are creatures with boiling blood. When they get angry, their bodies ignite. The angrier they are, the bigger the flame.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34720,
@@ -219550,7 +219734,8 @@
     ],
     "set_id": 1107,
     "image_url": "/img/item/9423-128.png",
-    "description": "A tiny spark is all it takes to set this seal ablaze."
+    "description": "A tiny spark is all it takes to set this seal ablaze.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34721,
@@ -219605,6 +219790,7 @@
     "set_id": 1107,
     "image_url": "/img/item/7756-128.png",
     "description": "A blow from this hammer is enough to rekindle your inner flame.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 40,
     "crit_bonus": 5,
@@ -219652,7 +219838,8 @@
     ],
     "set_id": 1114,
     "image_url": "/img/item/17720-128.png",
-    "description": "Zephyverns are creatures with big silky wings. Their feathers are inherited from the emerald dragon, Aerafal."
+    "description": "Zephyverns are creatures with big silky wings. Their feathers are inherited from the emerald dragon, Aerafal.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34723,
@@ -219688,7 +219875,8 @@
     ],
     "set_id": 1114,
     "image_url": "/img/item/82620-128.png",
-    "description": "The feather bends but does not break."
+    "description": "The feather bends but does not break.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34724,
@@ -219743,6 +219931,7 @@
     "set_id": 1114,
     "image_url": "/img/item/5113-128.png",
     "description": "Zephyverns have developed sharp feathers that they use to defend themselves.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 20,
     "crit_bonus": 10,
@@ -219796,7 +219985,8 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/1348-128.png",
-    "description": "The Bellaphones would often touch the bark of a salamandrake to protect against bad luck, so this finery should at least protect you from that."
+    "description": "The Bellaphones would often touch the bark of a salamandrake to protect against bad luck, so this finery should at least protect you from that.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34726,
@@ -219832,7 +220022,8 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/9422-128.png",
-    "description": "The Bellaphones would often use salamandrake sap to make jewellery from it."
+    "description": "The Bellaphones would often use salamandrake sap to make jewellery from it.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34727,
@@ -219881,6 +220072,7 @@
     "set_id": 1115,
     "image_url": "/img/item/19090-128.png",
     "description": "Salamandrakes were named by the first Bellaphones. Their name derives from a combination of ideas: their environment, where mangroves proliferate; their protrusions, which resemble mandrake roots; and their general appearance, which is draconic and reptilian.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 20,
@@ -219934,7 +220126,8 @@
     ],
     "set_id": 1117,
     "image_url": "/img/item/82622-128.png",
-    "description": "As creatures with hearts of stone, tortoivories are renowned for always keeping their cool. It is said that this trait dates back to the time when they were mere umbranimas."
+    "description": "As creatures with hearts of stone, tortoivories are renowned for always keeping their cool. It is said that this trait dates back to the time when they were mere umbranimas.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34729,
@@ -219988,7 +220181,8 @@
     ],
     "set_id": 1117,
     "image_url": "/img/item/16946-128.png",
-    "description": "Nothing can faze a nacremeleon. Come rain or snow or wind, whether they are threatened or being judged, they always remain unbothered."
+    "description": "Nothing can faze a nacremeleon. Come rain or snow or wind, whether they are threatened or being judged, they always remain unbothered.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34730,
@@ -220043,6 +220237,7 @@
     "set_id": 1117,
     "image_url": "/img/item/6768-128.png",
     "description": "Unlike ekotrixanimas, alabatrices are wise creatures who think before they act. They're certainly keeping a low profile until their final judgement.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 6,
@@ -220114,7 +220309,8 @@
     ],
     "set_id": 1118,
     "image_url": "/img/item/1347-128.png",
-    "description": "Drakeranimas are ferocious, bloodthirsty souls. It is said they get this trait from their lives before they turn into umbranimas."
+    "description": "Drakeranimas are ferocious, bloodthirsty souls. It is said they get this trait from their lives before they turn into umbranimas.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34732,
@@ -220174,7 +220370,8 @@
     ],
     "set_id": 1118,
     "image_url": "/img/item/16947-128.png",
-    "description": "A kameleumbranima, always lurking in the shadows, is a cunning soul who knows how to adapt to any situation."
+    "description": "A kameleumbranima, always lurking in the shadows, is a cunning soul who knows how to adapt to any situation.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34733,
@@ -220247,6 +220444,7 @@
     "set_id": 1118,
     "image_url": "/img/item/22022-128.png",
     "description": "Ekotrixanimas are souls who can't stay in one place. This unpredictability makes them all the more formidable.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -220300,7 +220498,8 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/11393-128.png",
-    "description": "These sandals are both comfortable to wear and effective for kicking enemies when they're down."
+    "description": "These sandals are both comfortable to wear and effective for kicking enemies when they're down.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34735,
@@ -220342,7 +220541,8 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/10374-128.png",
-    "description": "This sari could be used as swimwear."
+    "description": "This sari could be used as swimwear.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34736,
@@ -220385,6 +220585,7 @@
     "set_id": 1116,
     "image_url": "/img/item/183022-128.png",
     "description": "Because of the shape of hydragon scales, they are often used on weapons.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 15,

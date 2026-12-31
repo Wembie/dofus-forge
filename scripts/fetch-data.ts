@@ -17,7 +17,8 @@
  *   GET https://api.dofusdb.fr/items?isLegendary=true&$select[]=id&$sort[id]=1&$limit=50&$skip=N
  *     -> { total, limit, skip, data: { id: number }[] }  (~26 items; pages hold at most 50)
  * So do the equip criteria DofusDude leaves out (verified 2026-12-30: unequippable
- * items, quest and event items, "only this set"), as the game's own `criterions` text.
+ * items, quest and event items, "only this set"), as the game's own `criterions` text,
+ * and which gear takes no magesmithy (`enhanceable: false`).
  *
  * Confirmed field shapes:
  *   image_urls: { icon, sd }  (no "hd" field)
@@ -64,6 +65,8 @@ async function dofusDbItems(query: string): Promise<DofusDbItem[]> {
     if (!body.data.length || items.length >= body.total) return items
   }
 }
+
+const FORGEABLE = new Set(['hat', 'cape', 'amulet', 'ring', 'belt', 'boots', 'weapon', 'shield'])
 
 const anyOf = (field: string, values: Iterable<number>) => [...values].map(v => `${field}[$in][]=${v}`).join('&')
 
@@ -124,6 +127,10 @@ export async function main() {
   const criterions = new Map((await dofusDbItems(`criterions[$ne]=&${anyOf('typeId', types)}&$select[]=id&$select[]=criterions`)).map(it => [it.id, it.criterions ?? '']))
   assertAtLeast('DofusDB equip criteria', criterions.size, 300)
   console.log(`  ${criterions.size} items with criteria found`)
+  const gearTypes = await dofusDbTypes(enRaw.items.filter(it => it.is_weapon || FORGEABLE.has(slotFromType(it.type?.name ?? ''))))
+  const fixedIds = new Set((await dofusDbItems(`enhanceable=false&${anyOf('typeId', gearTypes)}&$select[]=id`)).map(it => it.id))
+  assertAtLeast('DofusDB gear without magesmithy', fixedIds.size, 100)
+  console.log(`  ${fixedIds.size} pieces of gear without magesmithy found`)
 
   // Every language is checked before the first file is written.
   const catalogs: { lang: string; files: Record<string, unknown> }[] = []
@@ -137,7 +144,7 @@ export async function main() {
     ])
 
     const equipment = rawEquip.items.map(raw => {
-      const item = normalizeItem(raw, legendaryIds, criterions)
+      const item = normalizeItem(raw, legendaryIds, criterions, fixedIds)
       if (BETA) item.image_url = raw.image_urls?.sd ?? raw.image_urls?.icon ?? null
       const cType = canonicalType.get(item.ankama_id)
       if (cType !== undefined && lang !== 'en') {

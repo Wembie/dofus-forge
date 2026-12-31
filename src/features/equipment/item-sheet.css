@@ -102,6 +102,12 @@
   font-size: 13px;
 }
 .item-sheet-runes li,
+.item-sheet-warning {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--negative);
+}
 .item-sheet-conditions li {
   display: flex;
   align-items: center;

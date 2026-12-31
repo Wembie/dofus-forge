@@ -2358,6 +2358,8 @@
   "runes_block_line": "Impossible : la ligne pèserait {{weight}} et la limite est {{limit}}.",
   "runes_block_item": "Impossible : l'objet porte déjà {{used}} de poids en exos et overs, et la limite est {{limit}}.",
   "runes_block_transcendence": "Impossible : un objet avec une rune de transcendance n'accepte plus de forgemagie.",
+  "runes_block_fixed": "Le jeu ne permet pas de forgemager cet objet.",
+  "runes_fixed_carried": "Le jeu ne permet pas de forgemager cet objet : personne ne peut obtenir ces runes. Elles comptent dans vos caractéristiques jusqu'à ce que vous les retiriez.",
   "runes_transcendence_blocked": "Impossible : la transcendance ne va pas sur un objet avec exos ou overs. Retirez d'abord ses runes normales.",
   "runes_impossible": "impossible en jeu",
   "fg_pro_lines": "Lignes autorisées",

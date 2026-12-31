@@ -902,8 +902,10 @@ impl Forge {
                 let mut vec = dense(&raw_effects_block(&it.effects, it.slot == "weapon"));
                 // A Dracorunas-forged item that opted out of further forging
                 // never takes a transcendence rune or exo, even if its own
-                // slot would normally allow one.
-                let forgeable = !it.forge_locked && ["hat", "cape", "amulet", "ring", "belt", "boots", "weapon", "shield"].contains(&it.slot.as_str());
+                // slot would normally allow one, nor does a piece the game
+                // does not let anyone magesmith.
+                let fixed = it.forge_locked || it.enhanceable == Some(false);
+                let forgeable = !fixed && ["hat", "cape", "amulet", "ring", "belt", "boots", "weapon", "shield"].contains(&it.slot.as_str());
                 // A forged item's exact rune/exo menu, when it has one
                 // (`forge_runes`/`forge_pro_runes`), replaces the generic
                 // transcendence-table/budget pick for that item specifically.
@@ -929,7 +931,7 @@ impl Forge {
                     Vec::new()
                 };
                 let lines = vec;
-                let exo_free = if it.forge_locked { 0 } else { [AP, MP, RANGE, SUMMONS].iter().enumerate().fold(0u8, |m, (k, &st)| if lines[st] == 0 { m | 1 << k } else { m }) };
+                let exo_free = if fixed { 0 } else { [AP, MP, RANGE, SUMMONS].iter().enumerate().fold(0u8, |m, (k, &st)| if lines[st] == 0 { m | 1 << k } else { m }) };
                 let pro_host = forgeable && [AP, MP, RANGE, SUMMONS].iter().any(|&st| lines[st] > 0);
                 let identity_id = it.identity_id.unwrap_or(it.ankama_id);
                 // After the runes: a passive is not a line on the item, so it
@@ -1133,7 +1135,7 @@ impl Forge {
                         && !banned_ids.contains(&item.identity_id)
                         && required_identity[s].is_none_or(|id| item.identity_id == id)
                         && !banned_types.contains(it.item_type.as_str())
-                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || rune_host || (pro_slot && item.pro_host) || (s == COMPANION && item.pet && !forge.pets.is_empty()))
+                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || (rune_host && item.exo_free != 0) || (pro_slot && item.pro_host) || (s == COMPANION && item.pet && !forge.pets.is_empty()))
                 })
                 .map(|(i, _)| i as i32)
                 .collect();
@@ -3459,7 +3461,7 @@ mod tests {
     fn item(id: i64, slot: &str, set_id: Option<i64>, effects: Vec<ItemEffect>) -> CatalogItem {
         CatalogItem {
             ankama_id: id, name: format!("Item {id}"), level: 1, item_type: "Misc".to_string(), slot: slot.to_string(), effects, conditions: None, set_id,
-            identity_id: None, forge_runes: None, forge_pro_runes: None, forge_locked: false, stat_caps: None, restriction: None, only_set: None,
+            identity_id: None, forge_runes: None, forge_pro_runes: None, forge_locked: false, stat_caps: None, restriction: None, only_set: None, enhanceable: None,
         }
     }
     fn cond(stat: &str, goal: i64, weight: i64) -> StatConfig {
@@ -4814,6 +4816,25 @@ mod tests {
         let f = Forge::new(cfg, vec![hat], vec![], base(1), 1);
         assert!(f.items[0].runes.is_empty(), "the conservative Dracorunas lock blocks the generic transcendence table too");
         assert_eq!(f.items[0].exo_free, 0);
+    }
+
+    #[test]
+    fn a_piece_the_game_does_not_magesmith_takes_no_rune_or_exo() {
+        let mut fixed = item(1, "ring", None, vec![effect("Strength", 60)]);
+        fixed.enhanceable = Some(false);
+        fixed.level = 190;
+        let mut host = item(2, "ring", None, vec![effect("Strength", 50)]);
+        host.level = 190;
+        let mut cfg = config(vec![cond("ap", 8, 1000), cond("strength", 0, 1)], &["ring1"]);
+        cfg.transcendence = true;
+        cfg.pro_exo_max = 1;
+        cfg.exo = ExoConfig { ap: true, mp: false, range: false, summons: false, only_on_ring: true, max_count: 1 };
+        let mut f = Forge::new(cfg.clone(), vec![fixed.clone(), host], vec![], base(200), 1);
+        assert!(f.items[0].runes.is_empty() && f.items[0].exo_free == 0 && !f.items[0].pro_host);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!((r.equipped.get("ring1"), r.exo.len(), r.stats.ap), (Some(&2), 1, 8));
+        let r = &run(&mut Forge::new(cfg, vec![fixed], vec![], base(200), 1), 3)[0];
+        assert!(r.exo.is_empty() && r.runes.is_empty());
     }
 
     #[test]

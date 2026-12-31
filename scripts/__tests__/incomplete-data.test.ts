@@ -13,8 +13,10 @@ let root: string
 let items: unknown[]
 let sets: unknown[]
 let criteria: { id: number; criterions: string }[]
+let fixed: { id: number }[]
 
 const effect = { type: { name: 'Vitality', id: 125 }, int_minimum: 1, int_maximum: 10 }
+const page = (rows: unknown[], url: string) => ({ total: rows.length, data: rows.slice(Number(url.split('$skip=')[1])).slice(0, 50) })
 const fullItems = () => Array.from({ length: 4000 }, (_, i) => ({ ankama_id: i + 1, name: `Item ${i}`, level: 200, type: { name: 'Hat' }, effects: [effect] }))
 const fullSets = () => Array.from({ length: 900 }, (_, i) => ({ ankama_id: i + 1, name: `Set ${i}`, equipment_ids: [1, 2], effects: { 2: [effect] } }))
 
@@ -28,11 +30,13 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   items = fullItems()
   sets = fullSets()
+  fixed = Array.from({ length: 120 }, (_, i) => ({ id: i + 1 }))
   criteria = Array.from({ length: 380 }, (_, i) => ({ id: i + 1, criterions: i ? 'CS>10' : 'BI=1' }))
   vi.stubGlobal('fetch', vi.fn(async (input: string) => {
     const url = String(input)
     const body = url.endsWith('/meta/version') ? { version: NEW }
-      : url.includes('criterions[$ne]') ? { total: criteria.length, data: criteria.slice(Number(url.split('$skip=')[1])).slice(0, 50) }
+      : url.includes('criterions[$ne]') ? page(criteria, url)
+      : url.includes('enhanceable=false') ? page(fixed, url)
       : url.includes('dofusdb') ? { total: 1, data: [{ id: 1, typeId: 16 }] }
       : url.endsWith('/equipment/all') || url.endsWith('/resources/all') ? { items }
       : url.endsWith('/consumables/all') ? { items: [] }
@@ -56,6 +60,7 @@ describe('fetch-data', () => {
     ['an empty item list', () => { items = [] }],
     ['sets without bonuses', () => { sets = [] }],
     ['a list without equip criteria', () => { criteria = [] }],
+    ['a list without the gear that takes no magesmithy', () => { fixed = [] }],
   ])('refuses %s and writes nothing', async (_, spoil) => {
     spoil()
     const { main } = await import('../fetch-data.ts')
@@ -69,9 +74,10 @@ describe('fetch-data', () => {
     await main()
     expect(version()).toBe(NEW)
     for (const lang of ['es', 'en', 'fr', 'pt', 'de']) expect(existsSync(join(root, `public/data/${lang}/equipment.json`))).toBe(true)
-    const [first, last] = [1, 380].map(id => (JSON.parse(readFileSync(join(root, 'public/data/en/equipment.json'), 'utf8')) as { ankama_id: number; restriction?: string }[]).find(it => it.ankama_id === id))
+    const [first, last] = [1, 380].map(id => (JSON.parse(readFileSync(join(root, 'public/data/en/equipment.json'), 'utf8')) as { ankama_id: number; restriction?: string; enhanceable?: false }[]).find(it => it.ankama_id === id))
     expect(first?.restriction).toBe('unequippable')
     expect(last?.restriction).toBeUndefined()
+    expect([first?.enhanceable, last?.enhanceable]).toEqual([false, undefined])
   })
 
   it('writes no language when a later one is incomplete', async () => {

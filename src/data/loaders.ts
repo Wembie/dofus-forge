@@ -110,6 +110,8 @@ export type AppItem = {
   restriction?: 'unequippable' | 'temporary'
   /** The only set whose pieces may be worn together with this one. */
   only_set?:   number
+  /** false: the game takes no magesmithy on this piece of gear. */
+  enhanceable?: false
 }
 
 export type AppSet = {

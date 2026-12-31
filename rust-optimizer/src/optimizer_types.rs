@@ -58,6 +58,9 @@ pub struct CatalogItem {
     /// The only set whose pieces may be worn together with this one.
     #[serde(default)]
     pub only_set: Option<i64>,
+    /// `Some(false)`: the game takes no magesmithy on this piece of gear.
+    #[serde(default)]
+    pub enhanceable: Option<bool>,
 }
 
 /// One transcendence rune or pro exo line a forged item variant still carries.

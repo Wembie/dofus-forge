@@ -75,7 +75,7 @@ export function rankOptions(item: AppItem, stat: string): RankOption[] {
   if (!row) return []
   const weight = lineWeight(item, stat)
   return row.ranks
-    .map((value, i) => ({ rank: (i + 1) as 1 | 2 | 3, value, allowed: weight <= RANK_WEIGHT_LIMIT[i], limit: RANK_WEIGHT_LIMIT[i] }))
+    .map((value, i) => ({ rank: (i + 1) as 1 | 2 | 3, value, allowed: item.enhanceable !== false && weight <= RANK_WEIGHT_LIMIT[i], limit: RANK_WEIGHT_LIMIT[i] }))
     .filter(o => o.value > 0)
 }
 

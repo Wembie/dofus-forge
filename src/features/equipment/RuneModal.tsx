@@ -31,6 +31,7 @@ import {
   EXOTIC_LIMIT,
   RUNE_WEIGHT,
   exoticFirst,
+  isMagesmithable,
   quickValuesFor,
   runeImpossible,
   runeRoom,
@@ -203,9 +204,12 @@ export function RuneModal({
     STAT_META[stat] ? t(STAT_META[stat].tKey) : stat;
   const n = amount === "" ? 0 : amount;
   const fits = runeRoom(item, runes, selected),
-    lockedByRunes = normal.length > 0;
+    lockedByRunes = normal.length > 0,
+    fixed = !isMagesmithable(item);
   const blockText = (block: RuneBlock, weight: number, used: number) =>
-    block === "transcendence"
+    block === "fixed"
+      ? t("runes_block_fixed")
+      : block === "transcendence"
       ? t("runes_block_transcendence")
       : block === "line"
         ? t("runes_block_line", { weight, limit: EXOTIC_LIMIT })
@@ -342,6 +346,7 @@ export function RuneModal({
           ) : (
             <section className="runes-pick" aria-label={t("runes_pick_transcendence")}>
               <p className="runes-note">{t("runes_transcendence_note")}</p>
+              {fixed && <p className="runes-error">{t("runes_block_fixed")}</p>}
               {lockedByRunes && <p className="runes-error">{t("runes_transcendence_blocked")}</p>}
               <div className="runes-grid">
                 {TRANSCENDENCE.map(({ stat }) => {
@@ -456,7 +461,7 @@ export function RuneModal({
                         </button>
                       ))}
                     </div>
-                    {options.length > 0 && !options.some((o) => o.allowed) && (
+                    {!fixed && options.length > 0 && !options.some((o) => o.allowed) && (
                       <p className="runes-error">
                         {t("runes_no_rank", {
                           weight: lineWeight(item, focus),
@@ -479,6 +484,7 @@ export function RuneModal({
                   </button>
                 )}
               </h3>
+              {fixed && entries.length > 0 && <p className="runes-error">{t("runes_fixed_carried")}</p>}
               {forgeable && (
                 <div className={"runes-exotic" + (exotic ? " is-set" : "")}>
                   {exotic ? (

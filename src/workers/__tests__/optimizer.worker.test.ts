@@ -67,6 +67,8 @@ describe('optimizer worker', () => {
     const base = { selectedClass: 'iop', level: 200, allocated: {}, scrolled: {}, equipped: {}, runes: {} } as never
     const expected = prepareDracoCatalog(config, [CLOAK], [], base, {})
     expect(expected.items.length).toBeGreaterThan(1)
+    // No magesmithy on the piece, no converted copies of it.
+    expect(prepareDracoCatalog(config, [{ ...CLOAK, enhanceable: false }], [], base, {}).items).toHaveLength(1)
 
     type Sent = { type: string; variants?: unknown; catalog?: Blob; done?: number; total?: number }
     const run = async (data: unknown) => {
