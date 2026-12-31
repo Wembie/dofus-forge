@@ -393,7 +393,7 @@ export const fetchForks = guard(async function fetchForks(buildId: string, limit
     .select(columns, { count: 'exact' })
     .eq('fork_of', buildId)
     .eq('visibility', 'public')
-    .order('created_at', { ascending: false })
+    .order(columns.includes('first_published_at') ? 'first_published_at' : 'created_at', { ascending: false })
     .limit(limit))
   return { data: cardRows(data ?? []), count: count ?? 0, error: error?.message ?? null }
 }, error => ({ data: [] as BuildRow[], count: 0, error }))

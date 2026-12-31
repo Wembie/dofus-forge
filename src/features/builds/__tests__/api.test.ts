@@ -336,6 +336,18 @@ describe('first publication date', () => {
     expect(publishedAt({ created_at: '2026-01-01', first_published_at: null })).toBe('2026-01-01')
   })
 
+  it('lists the remixes of a build by the day they were published, on both databases', async () => {
+    let migrated = true
+    mock.on('builds', call => !migrated && String(opArgs(call, 'select')?.[0]).includes('first_published_at')
+      ? { error: { code: '42703', message: 'column builds.first_published_at does not exist' } }
+      : { data: [], count: 0 })
+    await fetchForks('b1')
+    expect(orders(mock.callsTo('builds')[0])).toEqual([['first_published_at', { ascending: false }]])
+    migrated = false
+    expect((await fetchForks('b1')).error).toBeNull()
+    expect(orders(mock.callsTo('builds')[2])).toEqual([['created_at', { ascending: false }]])
+  })
+
   it('sorts by the save date while the column is missing', async () => {
     mock.on('builds', call => String(opArgs(call, 'select')?.[0]).includes('first_published_at')
       ? { error: { code: '42703', message: 'column builds.first_published_at does not exist' } }
