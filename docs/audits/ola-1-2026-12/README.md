@@ -88,7 +88,7 @@ La 2 primero: sin ella, cualquier dato corregido en L3 y L4 tarda en llegar. La 
 - [x] **[31](hallazgos.md#h31)** · P2 · S · Tras una caída de red, es/fr/pt necesitan pulsar Reintentar hasta cuatro veces
 - [x] **[103](hallazgos.md#h103)** · P2 · M · El procedimiento documentado para restaurar el respaldo no funciona. El script nuevo está sin probar: ejecutar una vez Actions > Database > Run workflow antes de confiar en él.
 - [x] **[104](hallazgos.md#h104)** · P2 · S · El anuncio de Discord sale antes de que el sitio esté desplegado
-- [ ] **[105](hallazgos.md#h105)** · P2 · M · El bench de la Forja da verde aunque un cambio de TypeScript empeore las builds. A medias: el bench avisa de que no puede ver cambios de TypeScript. Detectarlos exige correr la base desde un checkout completo.
+- [x] **[105](hallazgos.md#h105)** · P2 · M · El bench de la Forja da verde aunque un cambio de TypeScript empeore las builds
 - [x] **[191](hallazgos.md#h191)** · P3 · S · El límite de tiempo de la base no cubre una respuesta que se corta a mitad
 - [x] **[194](hallazgos.md#h194)** · P3 · S · El CI puede aceptar un motor WASM desactualizado
 - [x] **[195](hallazgos.md#h195)** · P3 · S · Una descarga fallida deja las guías de es, fr y pt en el parche anterior
@@ -101,27 +101,27 @@ La 2 primero: sin ella, cualquier dato corregido en L3 y L4 tarda en llegar. La 
 
 Exige bench. Grabar antes una línea base nueva: quitar piezas y runas ilegales bajará puntuaciones con razón, y la regla «nunca baja» lo marcaría como fallo. La 105 (L2) va antes, porque hoy el bench no detecta cambios de TypeScript. Al final, regenerar `class-gear.json` una sola vez. La prueba 1 decide parte de la 3.
 
-- [ ] **[3](hallazgos.md#h3)** · P1 · M · Con Dracorunas apagadas, la Forja ignora los topes de PA/PM, los sets primordiales y las conversiones de piezas fijadas
-- [ ] **[6](hallazgos.md#h6)** · P1 · M · La Forja y las guías recomiendan ítems que no se pueden equipar o combinar (Khardboard, Jiva Necklace, espadas de misión)
-- [ ] **[7](hallazgos.md#h7)** · P1 · M · 37 ítems con condición 'A o B' se tratan como 'A y B'
-- [ ] **[8](hallazgos.md#h8)** · P1 · M · Se permiten runas y exos en 201 ítems marcados como no forjamagueables
-- [ ] **[9](hallazgos.md#h9)** · P1 · M · Los exos de PA, PM y alcance se suman entre piezas, pero el juego cuenta uno de cada tipo
-- [ ] **[10](hallazgos.md#h10)** · P1 · M · Las pasivas de combate de PA, PM y alcance se recortan al tope 12/6/6
-- [ ] **[11](hallazgos.md#h11)** · P1 · S · Con objetivo de Daño general, la Forja pone runas sin nombre que se pierden y marca mínimos falsos
-- [ ] **[20](hallazgos.md#h20)** · P1 · S · Las builds de nivel 200 de las guías pierden 19 de sus 43 Dracorunas
-- [ ] **[21](hallazgos.md#h21)** · P1 · S · Las líneas 'Air damage' en minúscula rompen Dracorunas de armas y el Ébano
-- [ ] **[33](hallazgos.md#h33)** · P2 · S · El planificador no cuenta la pasiva de Dofus que otorga un set primordial
-- [ ] **[38](hallazgos.md#h38)** · P2 · M · Con daño elemental como objetivo, la Forja no valora runas de daño en piezas con Ébano
-- [ ] **[40](hallazgos.md#h40)** · P2 · S · Un nivel máximo de ítem bajo deja vacíos los nueve espacios de equipo
+- [x] **[3](hallazgos.md#h3)** · P1 · M · Con Dracorunas apagadas, la Forja ignora los topes de PA/PM, los sets primordiales y las conversiones de piezas fijadas
+- [x] **[6](hallazgos.md#h6)** · P1 · M · La Forja y las guías recomiendan ítems que no se pueden equipar o combinar (Khardboard, Jiva Necklace, espadas de misión)
+- [x] **[7](hallazgos.md#h7)** · P1 · M · 37 ítems con condición 'A o B' se tratan como 'A y B'
+- [x] **[8](hallazgos.md#h8)** · P1 · M · Se permiten runas y exos en 201 ítems marcados como no forjamagueables
+- [x] **[9](hallazgos.md#h9)** · P1 · M · Los exos de PA, PM y alcance se suman entre piezas, pero el juego cuenta uno de cada tipo
+- [x] **[10](hallazgos.md#h10)** · P1 · M · Las pasivas de combate de PA, PM y alcance se recortan al tope 12/6/6
+- [x] **[11](hallazgos.md#h11)** · P1 · S · Con objetivo de Daño general, la Forja pone runas sin nombre que se pierden y marca mínimos falsos
+- [x] **[20](hallazgos.md#h20)** · P1 · S · Las builds de nivel 200 de las guías pierden 19 de sus 43 Dracorunas
+- [x] **[21](hallazgos.md#h21)** · P1 · S · Las líneas 'Air damage' en minúscula rompen Dracorunas de armas y el Ébano
+- [x] **[33](hallazgos.md#h33)** · P2 · S · El planificador no cuenta la pasiva de Dofus que otorga un set primordial
+- [x] **[38](hallazgos.md#h38)** · P2 · M · Con daño elemental como objetivo, la Forja no valora runas de daño en piezas con Ébano
+- [x] **[40](hallazgos.md#h40)** · P2 · S · Un nivel máximo de ítem bajo deja vacíos los nueve espacios de equipo
 - [ ] **[107](hallazgos.md#h107)** · P3 · S · La Dofusteuse no mueve las stats derivadas en el planificador
-- [ ] **[109](hallazgos.md#h109)** · P3 · S · El mismo anillo de set en los dos espacios se cuenta distinto según la pantalla
-- [ ] **[110](hallazgos.md#h110)** · P3 · S · Runas olvidadas en un espacio vacío cuentan si se fija ese espacio
-- [ ] **[113](hallazgos.md#h113)** · P3 · S · El Ébano da 1 de Potencia menos en valores exactos como 90
-- [ ] **[114](hallazgos.md#h114)** · P3 · S · Las Botas de Mil Leguas ofrecen un '-1 PM' que el juego nunca aplica
-- [ ] **[115](hallazgos.md#h115)** · P3 · S · El modo 'Al máximo' da a Rykke Errel's Bravery su peor caso
-- [ ] **[129](hallazgos.md#h129)** · P3 · M · El bono de mascota no se revisa al final y puede fallar un mínimo alcanzable
-- [ ] **201** · P3 · S · Los límites de las runas de trascendencia son 60/40/20 y la regla da 61/41/21 (101 menos la densidad de la runa). 48 ítems rechazan un rango que el juego permite, por ejemplo Gates of Bonta con Esquiva PM. Lo encontró un refutador y no pasó por un segundo control.
-- [ ] **202** · conocido · «Bonus de set < 2» cuenta sets activos, no piezas. `dev` y `main` comparan el máximo de piezas; `forge-next` ya lo tiene bien. Traer ese arreglo.
+- [x] **[109](hallazgos.md#h109)** · P3 · S · El mismo anillo de set en los dos espacios se cuenta distinto según la pantalla
+- [x] **[110](hallazgos.md#h110)** · P3 · S · Runas olvidadas en un espacio vacío cuentan si se fija ese espacio
+- [x] **[113](hallazgos.md#h113)** · P3 · S · El Ébano da 1 de Potencia menos en valores exactos como 90
+- [x] **[114](hallazgos.md#h114)** · P3 · S · Las Botas de Mil Leguas ofrecen un '-1 PM' que el juego nunca aplica
+- [x] **[115](hallazgos.md#h115)** · P3 · S · El modo 'Al máximo' da a Rykke Errel's Bravery su peor caso
+- [x] **[129](hallazgos.md#h129)** · P3 · M · El bono de mascota no se revisa al final y puede fallar un mínimo alcanzable
+- [x] **201** · P3 · S · Los límites de las runas de trascendencia son 60/40/20 y la regla da 61/41/21 (101 menos la densidad de la runa). 48 ítems rechazan un rango que el juego permite, por ejemplo Gates of Bonta con Esquiva PM. Lo encontró un refutador y no pasó por un segundo control.
+- [x] **202** · conocido · «Bonus de set < 2» cuenta sets activos, no piezas. `dev` y `main` comparan el máximo de piezas; `forge-next` ya lo tiene bien. Traer ese arreglo.
 
 <a id="l4"></a>
 
@@ -164,12 +164,12 @@ Encargo, forjas recientes, fijar y vetar. Tras el commit 944a6610 hay que releer
 - [x] **[34](hallazgos.md#h34)** · P2 · M · Reabrir una forja reciente carga runas, piezas o nivel que no corresponden
 - [x] **[35](hallazgos.md#h35)** · P2 · S · Las forjas recientes ocultan candidatos que solo difieren en la Dracoruna y marcan otro como cargado
 - [x] **[36](hallazgos.md#h36)** · P2 · M · Fijar un anillo o Dofus y pulsar Reforjar tira las builds ya encontradas
-- [ ] **[37](hallazgos.md#h37)** · P2 · M · Una stat con pureza y sin mínimo tiene un mínimo oculto de 0. Sigue pendiente: es Rust y va con L3.
+- [x] **[37](hallazgos.md#h37)** · P2 · M · Una stat con pureza y sin mínimo tiene un mínimo oculto de 0
 - [x] **[39](hallazgos.md#h39)** · P2 · S · El botón 'Ninguno' del modo daño vuelve a marcar los hechizos sugeridos
 - [x] **[108](hallazgos.md#h108)** · P3 · M · Reforjar desde una forja reciente pierde las Dracorunas de partida
 - [x] **[126](hallazgos.md#h126)** · P3 · S · Si falla la condición de un ítem, la Forja aconseja bajar un mínimo
-- [ ] **[127](hallazgos.md#h127)** · P3 · S · Un mínimo con pureza 0 se muestra como objetivo aunque no cuenta. Decisión pendiente: que el mínimo de pureza 0 obligue (hecho en `forge-next`, a422b243) o que deje de contar como objetivo.
-- [x] **[128](hallazgos.md#h128)** · P3 · S · Un tope estricto menor que su mínimo se sube sin avisar. Falta la mitad del motor, que está en `forge-next`.
+- [x] **[127](hallazgos.md#h127)** · P3 · S · Un mínimo con pureza 0 se muestra como objetivo aunque no cuenta. Ahora obliga aunque su pureza sea 0.
+- [x] **[128](hallazgos.md#h128)** · P3 · S · Un tope estricto menor que su mínimo se sube sin avisar.
 - [x] **[130](hallazgos.md#h130)** · P3 · S · Usar el modo daño con otra clase borra tu selección de hechizos
 - [x] **[131](hallazgos.md#h131)** · P3 · S · Quitar el filtro de elemento en Hechizos repone los que habías desmarcado
 - [x] **[132](hallazgos.md#h132)** · P3 · S · Un mínimo mayor a 10 000 baja a 10 000 al guardar o compartir la orden
@@ -217,9 +217,9 @@ Independientes entre sí en su mayoría; se pueden repartir por archivo.
 
 La 18 bloquea el pendiente de «borrar cuenta» de M195. Las que llevan migración necesitan pgTAP y aplicarse en la base alojada.
 
-- [ ] **[18](hallazgos.md#h18)** · P1 · S · No se puede borrar una cuenta que tenga builds o que haya revisado reportes
+- [x] **[18](hallazgos.md#h18)** · P1 · S · No se puede borrar una cuenta que tenga builds o que haya revisado reportes. Necesita su migración (20261230*).
 - [x] **[28](hallazgos.md#h28)** · P1 · S · La racha diaria no se cuenta si la pestaña queda abierta al cambiar de día
-- [ ] **[71](hallazgos.md#h71)** · P2 · M · Explorar no encuentra nombres con barra, guion o apóstrofo
+- [x] **[71](hallazgos.md#h71)** · P2 · M · Explorar no encuentra nombres con barra, guion o apóstrofo. Necesita su migración (20261230*).
 - [x] **[73](hallazgos.md#h73)** · P2 · S · La ventana 'Guardar en colección' dice que no tienes colecciones cuando falló la carga
 - [x] **[74](hallazgos.md#h74)** · P2 · S · La cola de moderación dice 'sin reportes' cuando falló la carga
 - [x] **[75](hallazgos.md#h75)** · P2 · S · En una colección, cambiar visibilidad o borrar una build no actualiza la tarjeta
@@ -230,9 +230,9 @@ La 18 bloquea el pendiente de «borrar cuenta» de M195. Las que llevan migraci�
 - [x] **[82](hallazgos.md#h82)** · P2 · S · Un enlace de correo vencido o usado no muestra ningún mensaje
 - [x] **[83](hallazgos.md#h83)** · P2 · S · Si Turnstile falla una vez, el acceso por correo queda bloqueado hasta recargar
 - [x] **[84](hallazgos.md#h84)** · P2 · S · Un reloj del dispositivo desfasado hace perder un día de racha
-- [ ] **[85](hallazgos.md#h85)** · P2 · M · 'Días activos esta semana' cuenta la racha y no los días reales
-- [ ] **[86](hallazgos.md#h86)** · P2 · S · Asignar un segundo rango quita el primero sin avisar
-- [ ] **[87](hallazgos.md#h87)** · P2 · S · Cancelar o reemplazar un rango programado deja al anterior con fecha de fin oculta. A medias: el panel ya muestra la fecha de fin. Cancelar un rango programado sigue sin reabrir el anterior (necesita migración).
+- [x] **[85](hallazgos.md#h85)** · P2 · M · 'Días activos esta semana' cuenta la racha y no los días reales. Necesita su migración (20261230*).
+- [x] **[86](hallazgos.md#h86)** · P2 · S · Asignar un segundo rango quita el primero sin avisar. Necesita su migración (20261230*).
+- [x] **[87](hallazgos.md#h87)** · P2 · S · Cancelar o reemplazar un rango programado deja al anterior con fecha de fin oculta. Necesita su migración (20261230*).
 - [x] **[88](hallazgos.md#h88)** · P2 · M · El editor de eventos entra en un ciclo de conflicto y pierde lo escrito
 - [x] **[96](hallazgos.md#h96)** · P2 · S · Un 'Cargar más' fallido en el perfil salta una página de builds
 - [x] **[148](hallazgos.md#h148)** · P3 · S · Me gusta y guardar pueden quedar en estado equivocado
@@ -242,7 +242,7 @@ La 18 bloquea el pendiente de «borrar cuenta» de M195. Las que llevan migraci�
 - [x] **[154](hallazgos.md#h154)** · P3 · S · Una build fijada que pasó a privada y volvió a pública sigue diciendo 'fijada'
 - [x] **[155](hallazgos.md#h155)** · P3 · S · No aparece la confirmación de contraseña cambiada
 - [x] **[157](hallazgos.md#h157)** · P3 · S · La ventana de acceso se abre sola al cerrar sesión
-- [ ] **[163](hallazgos.md#h163)** · P3 · M · Una build guardada como privada y publicada después no sale como nueva
+- [x] **[163](hallazgos.md#h163)** · P3 · M · Una build guardada como privada y publicada después no sale como nueva. Necesita su migración (20261230*).
 - [x] **[166](hallazgos.md#h166)** · P3 · S · El contador de notificaciones se borra si falla su consulta
 - [x] **[167](hallazgos.md#h167)** · P3 · S · Seguir a alguien no actualiza tus propios contadores
 - [x] **[168](hallazgos.md#h168)** · P3 · S · Si falla la comprobación, un jugador que ya sigues muestra 'Seguir'
