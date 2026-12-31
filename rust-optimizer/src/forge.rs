@@ -408,7 +408,9 @@ impl Rng {
 #[derive(Clone, Copy)]
 enum CondKind {
     Level,
-    SetPieces,
+    // "Set bonus" (client criterion `pk`, "Number of equipped sets"): the sets
+    // with an active bonus, whatever their size. Trophies ask for fewer than 2.
+    ActiveSets,
     Stat(usize),
 }
 
@@ -857,7 +859,7 @@ impl Forge {
                             .filter_map(|c| {
                                 let kind = match c.stat.as_str() {
                                     "Be level {0} or higher" => CondKind::Level,
-                                    "Set bonus" => CondKind::SetPieces,
+                                    "Set bonus" => CondKind::ActiveSets,
                                     s => {
                                         stat_key(s)?;
                                         CondKind::Stat(stat_index(s)?)
@@ -2050,7 +2052,7 @@ impl Forge {
     fn evaluate_worn_as<const D: bool>(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
         lap_start!(t_eval);
         let Worn { mut pre, sets: set_counts, set_len } = worn;
-        let mut max_pieces = 0usize;
+        let mut active_sets = 0i64;
         for &(st, n) in &set_counts[..set_len] {
             add_into(&mut pre, &self.set_bonus[st][n]);
             if n >= 2 {
@@ -2065,7 +2067,7 @@ impl Forge {
                     }
                 }
             }
-            max_pieces = max_pieces.max(n);
+            active_sets += i64::from(n >= 2);
         }
         for i in ELEM_DMG_FIRST..=ELEM_DMG_LAST {
             pre[i] += pre[DAMAGE];
@@ -2347,7 +2349,7 @@ impl Forge {
             for c in &self.items[item as usize].conds {
                 let actual = match c.kind {
                     CondKind::Level => self.level,
-                    CondKind::SetPieces => max_pieces as i64,
+                    CondKind::ActiveSets => active_sets,
                     CondKind::Stat(i) => self.final_value(&pre, &ch, i),
                 };
                 if !compare(actual, c.op, c.value) {
@@ -4797,5 +4799,36 @@ mod tests {
         let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "cape"]), vec![base_item, strong_variant, cape], sets, base(1), 11);
         let best = &run(&mut f, 30)[0];
         assert_eq!(best.equipped.get("hat"), Some(&2), "the stronger forged variant should win the slot on its own merit, not just when required");
+    }
+
+    // ── Equip conditions ────────────────────────────────────────────────
+
+    fn asks(mut it: CatalogItem, conds: &[(&str, &str, i64)]) -> CatalogItem {
+        it.conditions = Some(conds.iter().map(|(stat, op, value)| CatalogCondition { stat: stat.to_string(), operator: op.to_string(), value: *value }).collect());
+        it
+    }
+
+    // Trophies' "Set bonus < 2" counts sets, not pieces: one whole set is
+    // fine, a second active set is not.
+    #[test]
+    fn a_trophy_takes_one_active_set_of_any_size_but_not_two() {
+        let set = |id: i64, items: Vec<i64>| {
+            let bonuses = HashMap::from([("2".to_string(), vec![effect("Vitality", 50)])]);
+            CatalogSet { ankama_id: id, items, bonuses, dofus_id: None }
+        };
+        let items = vec![
+            item(1, "hat", Some(9), vec![]),
+            item(2, "cape", Some(9), vec![]),
+            item(3, "boots", Some(9), vec![]),
+            item(4, "amulet", Some(8), vec![]),
+            item(5, "belt", Some(8), vec![]),
+            asks(item(6, "dofus", None, vec![effect("Vitality", 100)]), &[("Set bonus", "<", 2)]),
+        ];
+        let f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "cape", "boots", "amulet", "belt", "dofus1"]), items, vec![set(9, vec![1, 2, 3]), set(8, vec![4, 5])], base(1), 1);
+        let ok = |worn: &[(&str, i64)]| f.assess(&worn.iter().map(|(s, id)| (s.to_string(), *id)).collect()).0.unwrap().conditions_ok;
+        let one = [("dofus1", 6), ("hat", 1), ("cape", 2), ("boots", 3)];
+        assert!(ok(&one), "one set of three pieces");
+        assert!(ok(&[&one[..], &[("amulet", 4)]].concat()), "a lone piece of a second set has no bonus");
+        assert!(!ok(&[&one[..], &[("amulet", 4), ("belt", 5)]].concat()), "two active sets");
     }
 }

@@ -287,11 +287,12 @@ export function requirementChecks(reqs: ForgeRequirement[], result: BuildResult)
  * and the strict caps it goes over.
  */
 export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, pieces: readonly AppItem[], level: number) {
-  const setSizes = new Map<number, number>()
-  for (const { set_id } of pieces) if (set_id != null) setSizes.set(set_id, (setSizes.get(set_id) ?? 0) + 1)
+  const worn = new Map<number, Set<number>>()
+  for (const { set_id, ankama_id } of pieces) if (set_id != null) worn.set(set_id, (worn.get(set_id) ?? new Set()).add(ankama_id))
+  const activeSets = [...worn.values()].filter(ids => ids.size >= 2).length
   const actual = (stat: string): number | null => {
     if (stat === 'Be level {0} or higher') return level
-    if (stat === 'Set bonus') return Math.max(0, ...setSizes.values())
+    if (stat === 'Set bonus') return activeSets
     const key = STAT_MAP[stat]
     return key ? (result.stats as unknown as Record<string, number>)[key] ?? 0 : null
   }

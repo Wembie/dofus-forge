@@ -172,7 +172,7 @@ describe('The Forger keeps its recent forges', () => {
     })
     const illegal = { ...MASTER, score: -1000001000, meetsRequired: false }
     const trophy = { ...item(7, 'dofus'), name: 'Minor Obstructor', conditions: [{ stat: 'AP', operator: '<', value: 13 }, { stat: 'Set bonus', operator: '<', value: 2 }] }
-    const paired = ITEMS.map(i => (i.ankama_id === 1 || i.ankama_id === 3 ? { ...i, set_id: 5 } : i))
+    const paired = ITEMS.map(i => ({ ...i, set_id: ({ 1: 5, 3: 5, 4: 6, 6: 6 } as Record<number, number>)[i.ankama_id] ?? null }))
     const note = (results: DracoBuildResult[], equipment: AppItem[]) => {
       openWith(results)
       act(() => useDataStore.setState({ equipment }))
