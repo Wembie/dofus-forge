@@ -80,9 +80,13 @@ const CLIENT = 'dist/client'
 // windows answer Android's Back, the request timeout covers the whole body and
 // weapon lines show their transform; the spell code left the startup of / in
 // exchange. Measured 209.2 / 176.2 / 160.2 kB of JS and 16.0 kB of CSS.
+//
+// / and /explore raised 1 kB on 2026-12-31 (0.4.70): the planner counts one
+// exo of each kind, the passives primordial sets grant and gear that takes no
+// runes. Measured 210.2 / 177.0 kB.
 const BUDGETS = {
-  '/':                 { js: 210, css: 16 },
-  '/explore':          { js: 177, css: 17 },
+  '/':                 { js: 211, css: 16 },
+  '/explore':          { js: 178, css: 17 },
   '/about':            { js: 148, css: 17 },
   '/classes/iop':      { js: 161, css: 20 },
   '/sets':             { js: 156, css: 16 },
