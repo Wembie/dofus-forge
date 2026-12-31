@@ -96,6 +96,7 @@ Game version is read automatically from `public/data/version.json` (currently **
 - Database (items 18): sync_builds_count is security definer with a fixed search_path, and build_reports / comment_reports.reviewed_by are ON DELETE SET NULL (migration 20261230010000).
 - Forge bench (item 105): when the TypeScript that builds the orders changes, the base side runs from a checkout of the base commit, and builds are compared under one side's rules at a time.
 - Migrations to apply by hand, in order: 20261230010000_account_deletion, 20261230020000_week_active_days, 20261230030000_custom_ranks_together, 20261230040000_first_published_at, 20261230050000_build_name_search. The site works before and after them, but notes 18, 71, 85, 86, 87 and 163 only hold once they are applied.
+- Build page tooltips name the piece's set and how many of its pieces the build wears (e.g. "Armadutinado Set 3/3"), as the planner does: `BuildCharacterView` takes the game's sets and passes `set` through `ItemHoverTooltip` to `ItemCard`.
 
 ## [0.4.69] · 2026-12-28
 - Stoke the fire to squeeze the bellows, bend the flame toward the anvil and brighten the coals. A copper reflection fades from the anvil as the tongs lift the billet. With reduced motion, the bellows stay still and the reflection clears immediately.

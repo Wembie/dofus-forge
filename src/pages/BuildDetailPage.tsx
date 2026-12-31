@@ -896,6 +896,7 @@ export function BuildDetailPage() {
                 snapshot={build.snapshot}
                 equipment={equipmentData}
                 itemsById={itemsById}
+                sets={setsData}
                 portrait={portrait}
                 classLabel={resolvedClassLabel}
                 level={build.level}

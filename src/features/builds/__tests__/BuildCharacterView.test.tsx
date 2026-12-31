@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, act, fireEvent } from '@testing-library/react'
 import '@/test/i18n.ts'
-import type { AppItem } from '@/data/loaders.ts'
+import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
 import { ALL_SLOTS } from '@/store/buildStore.ts'
 
@@ -48,6 +48,18 @@ describe('BuildCharacterView', () => {
     render(<BuildCharacterView snapshot={{ ...snap, wt: { weapon: { el: 'fire', r: 85 } } }} equipment={[weapon]} portrait="/p.png" classLabel="Iop" level={200} stage={{ breed: 8, gender: 'female' }} />)
     fireEvent.focus(screen.getByLabelText('slot_weapon: Sword').parentElement!)
     expect(screen.getByText('stat_fire_damage').parentElement!.textContent).toBe('17 range_sep_neg 25stat_fire_damage85%')
+  })
+
+  it("names a piece's set and how many of its pieces the build wears on hover", () => {
+    motion.mode = '2d'
+    const piece = (ankama_id: number, slot: string): AppItem => ({ ankama_id, name: `Piece ${ankama_id}`, level: 200, type: 'Hat', slot, set_id: 42, image_url: null, effects: [] })
+    const set = { ankama_id: 42, name: 'Armadillo Set', items: [1, 2, 3], bonuses: { 2: [], 3: [] } } as unknown as AppSet
+    const snap = snapshot(null)
+    snap.e[ALL_SLOTS.indexOf('hat')] = 1
+    snap.e[ALL_SLOTS.indexOf('cape')] = 2
+    render(<BuildCharacterView snapshot={snap} equipment={[piece(1, 'hat'), piece(2, 'cape')]} sets={[set]} portrait="/p.png" classLabel="Iop" level={200} stage={{ breed: 8, gender: 'female' }} />)
+    fireEvent.focus(screen.getByLabelText('slot_hat: Piece 1').parentElement!)
+    expect(document.querySelector('.item-card-set')!.textContent).toBe('Armadillo Set 2/3')
   })
 
   it('keeps the portrait when the player chose 2D', () => {

@@ -95,6 +95,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     "The weekly creators board now counts every day you signed in this week. Missing a day no longer erases the earlier ones: Monday to Friday plus Sunday is 6 points, not 1.",
     "Players can now hold several special ranks at once. Getting a second one no longer takes away the first, with its badge and its extra build slots, and cancelling a scheduled rank no longer ends the current one.",
     "Deleting an account no longer fails when it has builds or has reviewed reports. Remixes that other players made of those builds are kept.",
+    "On a build's page, hovering a piece now shows which set it belongs to and how many of its pieces the build wears, like in the planner.",
   ] },
   { version: '0.4.69', date: '2026-12-28', notes: [
     "Stoke the fire to squeeze the bellows, bend the flame toward the anvil and brighten the coals. A copper reflection fades from the anvil as the tongs lift the billet. With reduced motion, the bellows stay still and the reflection clears immediately.",
