@@ -349,15 +349,15 @@ fn effect_caps(effects: &[ItemEffect]) -> [i64; 4] {
     caps
 }
 
-// Low-level items are never worth a slot at high character levels; skipping
+// Low-level items are never worth a slot when high-level ones fit; skipping
 // them keeps pools small (Dofus, trophies and companions are exempt since
 // many of the best ones are low level).
-fn level_floor(char_level: i64) -> i64 {
-    if char_level >= 180 {
+fn level_floor(max_level: i64) -> i64 {
+    if max_level >= 180 {
         60
-    } else if char_level >= 150 {
+    } else if max_level >= 150 {
         40
-    } else if char_level > 99 {
+    } else if max_level > 99 {
         20
     } else {
         0
@@ -1103,9 +1103,11 @@ impl Forge {
         // through their set's bonuses, or by hosting a useful rune) earn a gene.
         let banned_ids: HashSet<i64> = config.banned_items.iter().copied().collect();
         let banned_types: HashSet<&str> = config.banned_types.iter().map(|s| s.as_str()).collect();
-        let floor = level_floor(base.level);
-        // The character cannot wear anything above its own level.
+        // The character cannot wear anything above its own level, and the
+        // floor follows the item limit: with items capped at 50, a level-200
+        // character still needs the level-50 ones.
         let max_level = config.max_level.min(base.level);
+        let floor = level_floor(max_level);
         let relevant_set: Vec<bool> = forge.set_bonus.iter().map(|tiers| tiers.iter().any(|v| forge.useful(v))).collect();
         let exo_wanted = forge.exo_max > 0 && (forge.exo_ap || forge.exo_mp || forge.exo_range || forge.exo_summons);
         for &s in &forge.free_slots.clone() {
@@ -4419,6 +4421,16 @@ mod tests {
         let mut a = Forge::new(cfg(), items.clone(), vec![], base(1), 42);
         let mut b = Forge::new(cfg(), items, vec![], base(1), 42);
         assert_eq!(run(&mut a, 20)[0].equipped, run(&mut b, 20)[0].equipped);
+    }
+
+    #[test]
+    fn an_item_limit_below_the_level_floor_still_finds_gear() {
+        let mut hat = item(1, "hat", None, vec![effect("Vitality", 40)]);
+        hat.level = 40;
+        let mut cfg = config(vec![cond("vitality", 0, 1)], &["hat"]);
+        cfg.max_level = 50;
+        let mut f = Forge::new(cfg, vec![hat], vec![], base(200), 3);
+        assert_eq!(run(&mut f, 3)[0].equipped.get("hat"), Some(&1));
     }
 
     #[test]
