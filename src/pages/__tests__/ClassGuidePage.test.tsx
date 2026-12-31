@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { act, render, screen, cleanup, waitFor } from '@testing-library/react'
+import { render, screen, cleanup, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -27,15 +27,15 @@ const locale = (lang: string) => JSON.parse(readFileSync(join(ROOT, 'public', 'l
 
 // The set brackets and community builds come from the sets catalog and the
 // database; the guide's own data is the real Cra file.
-const BUILDS = { byElement: { earth: [], fire: [], water: [], air: [] }, classSets: [], builds: [] }
+const BUILDS = { byElement: { earth: [], fire: [], water: [], air: [] }, classSets: [], buildCount: 0, buildElements: {} }
 const NOTES = {
   author: 'Tester', patch: '3.8', updated: '2026-12-20',
   sections: { en: [{ title: 'Leveling', body: ['Fire first.'] }] },
 }
 
-async function renderGuide(withNotes = false, patch?: unknown, builds: unknown[] = [], classId: DofusClass = 'cra') {
+async function renderGuide(withNotes = false, patch?: unknown, buildCount = 0, classId: DofusClass = 'cra') {
   const guide = await loadClassGuide('en', classId)
-  loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS, builds, ...(patch !== undefined ? { patch } : {}) }
+  loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS, buildCount, ...(patch !== undefined ? { patch } : {}) }
   return render(<MemoryRouter><ClassGuidePage /></MemoryRouter>)
 }
 
@@ -76,7 +76,7 @@ describe('ClassGuidePage', () => {
 
   it('shows the role values as the game has them, against the highest of all classes', async () => {
     const roles = (container: HTMLElement) => [...container.querySelectorAll('.cg-roles li')].map(li => [li.querySelector('b')!.textContent, li.querySelector('i')!.style.width])
-    const iop = (await renderGuide(false, undefined, [], 'iop')).container
+    const iop = (await renderGuide(false, undefined, 0, 'iop')).container
     expect(roles(iop)[0]).toEqual(['12', '100%'])
     expect(iop.textContent).not.toMatch(/\d\/10/)
     expect(JSON.stringify(jsonLd(iop))).not.toMatch(/\d\/10/)
@@ -142,23 +142,28 @@ describe('ClassGuidePage', () => {
     expect(notes.textContent).toContain('Fire first.')
   })
 
-  it('drops the builds that are no longer public, and keeps the list when it cannot check', async () => {
+  it('loads its builds in the browser, in the room the deploy counted for them', async () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co')
     vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
-    const build = (id: string) => ({ id, name: `Build ${id}`, classSlug: 'cra', gender: 'male', level: 200, rating: 0, likes: 0, author: 'ana', elements: [] })
-    const fetchMock = vi.fn(async (_url: string) => new Response('[{"id":"b2"}]'))
+    const row = (id: string) => ({ id, name: `Build ${id}`, class_slug: 'cra', gender: 'male', level: 200, avg_rating: 0, like_count: 0, profiles: { username: 'ana' }, build_tags: [{ tags: { name: 'fire' } }] })
+    const fetchMock = vi.fn(async (_url: string) => Response.json([row('b2')]))
     vi.stubGlobal('fetch', fetchMock)
-    await renderGuide(false, undefined, [build('b1'), build('b2')])
-    expect(screen.getByText('Build b1')).toBeTruthy()
-    await waitFor(() => expect(screen.queryByText('Build b1')).toBeNull())
-    expect(screen.getByText('Build b2')).toBeTruthy()
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['https://x.supabase.co/rest/v1/builds?id=in.(b1,b2)&visibility=eq.public&select=id'])
+    const section = () => document.getElementById('community-builds')!
+    await renderGuide(false, undefined, 3)
+    expect(section().querySelectorAll('li[aria-hidden]')).toHaveLength(3)
+    await waitFor(() => expect(screen.getByText('Build b2')).toBeTruthy())
+    expect(section().querySelectorAll('li')).toHaveLength(1)
+    expect(section().querySelector('[data-element="fire"]')).toBeTruthy()
+    const query = new URL(fetchMock.mock.calls[0][0]).searchParams
+    expect([query.get('visibility'), query.get('class_slug')]).toEqual(['eq.public', 'eq.cra'])
 
+    // No answer: no list, and no claim that the class has no builds.
     cleanup()
     vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })))
-    await renderGuide(false, undefined, [build('b1'), build('b2')])
-    await act(async () => {})
-    expect(screen.getByText('Build b1')).toBeTruthy()
+    await renderGuide(false, undefined, 3)
+    await waitFor(() => expect(section().querySelector('li')).toBeNull())
+    expect(section().textContent).not.toContain('class_guide_builds_empty')
+    expect(section().textContent).toContain('class_guide_builds_more')
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })

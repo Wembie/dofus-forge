@@ -116,6 +116,13 @@ export function GuideBuildCard({ build }: { build: GuideBuild }) {
   )
 }
 
+/** The room `count` build cards take while they load. */
+export function GuideBuildsLoading({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, i) => (
+    <li key={i} aria-hidden="true"><a><span><b>&nbsp;</b><small>&nbsp;</small></span></a></li>
+  ))
+}
+
 /** Section heading shared by the guide pages. */
 export function GuideHeading({ title, note, id }: { title: string; note?: string; id?: string }) {
   return (

@@ -54,7 +54,7 @@ const SET_PAGE = {
   tiers: [{ pieces: 2, effects: [{ stat: 'AP', min: 1, max: 0 }] }],
   totals: [{ stat: 'AP', value: 1 }, { stat: 'Strength', value: 15 }],
   related: [link(2, 'other-set', 22)],
-  builds: [],
+  buildCount: 0,
 }
 
 /** Every translation key a render shows (the test i18n renders keys as text). */
@@ -77,24 +77,26 @@ function expectInAllLocales(keys: Set<string>) {
 }
 
 describe('SetPage', () => {
-  it('drops the builds that are no longer public, and keeps the list when it cannot check', async () => {
+  it('loads its builds in the browser, in the room the deploy counted for them', async () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co')
     vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
-    const build = (id: string) => ({ id, name: `Build ${id}`, classSlug: 'cra', gender: 'male', level: 200, rating: 0, likes: 0, author: 'ana', elements: [] })
-    const fetchMock = vi.fn(async (_url: string) => new Response('[{"id":"b2"}]'))
+    const row = (id: string) => ({ id, name: `Build ${id}`, class_slug: 'cra', gender: 'male', level: 200, avg_rating: 0, like_count: 0, profiles: { username: 'ana' }, build_tags: [{ tags: { name: 'fire' } }] })
+    const fetchMock = vi.fn(async (_url: string) => Response.json([row('b2')]))
     vi.stubGlobal('fetch', fetchMock)
-    loaderData.current = { ...SET_PAGE, builds: [build('b1'), build('b2')] }
-    render(<MemoryRouter><SetPage /></MemoryRouter>)
-    expect(screen.getByText('Build b1')).toBeTruthy()
-    await waitFor(() => expect(screen.queryByText('Build b1')).toBeNull())
-    expect(screen.getByText('Build b2')).toBeTruthy()
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['https://x.supabase.co/rest/v1/builds?id=in.(b1,b2)&visibility=eq.public&select=id'])
+    loaderData.current = { ...SET_PAGE, buildCount: 2 }
+    const { container } = render(<MemoryRouter><SetPage /></MemoryRouter>)
+    expect(container.querySelectorAll('.sp-builds li[aria-hidden]')).toHaveLength(2)
+    await waitFor(() => expect(screen.getByText('Build b2')).toBeTruthy())
+    expect(container.querySelectorAll('.sp-builds li')).toHaveLength(1)
+    expect(screen.getByText('ana')).toBeTruthy()
+    const query = new URL(fetchMock.mock.calls[0][0]).searchParams
+    expect(query.get('visibility')).toBe('eq.public')
+    expect(query.get('or')).toBe('(snapshot->e.cs.[10],snapshot->e.cs.[11])')
 
     cleanup()
     vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })))
-    render(<MemoryRouter><SetPage /></MemoryRouter>)
-    await act(async () => {})
-    expect(screen.getByText('Build b1')).toBeTruthy()
+    const failed = render(<MemoryRouter><SetPage /></MemoryRouter>).container
+    await waitFor(() => expect(failed.querySelector('.sp-builds')).toBeNull())
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })

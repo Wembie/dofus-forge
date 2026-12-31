@@ -40,6 +40,7 @@ export type GuideBuild = {
   rating:    number
   likes:     number
   author:    string | null
+  /** The elements its author tagged it with. */
   elements:  GuideElement[]
 }
 
