@@ -83,6 +83,8 @@ describe('build summary for the preview text', () => {
     const sets = [{ ankama_id: 1, name: 'Ougah Set', items: [], bonuses: {} }, { ankama_id: 2, name: 'Other Set', items: [], bonuses: {} }]
     expect(summarizeBuild(stats({}), [item(1, 1), item(2, 1), item(3, 2)], sets)?.set).toBe('Ougah Set')
     expect(summarizeBuild(stats({}), [item(1, 1), item(3, 2)], sets)?.set).toBeUndefined()
+    const ring = item(4, 1)
+    expect(summarizeBuild(stats({}), [ring, ring], sets)?.set).toBeUndefined()
   })
 
   it('comes with the card data, computed from the same stats', async () => {
