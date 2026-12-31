@@ -560,6 +560,14 @@ struct Eval {
     pet: Option<usize>, // the pet legendary bonus the worn pet takes
 }
 
+impl Eval {
+    // A tie on score goes to the one that closes more minimums (+1 MP that
+    // meets one over +1 AP that meets none).
+    fn beats(&self, other: &Eval) -> bool {
+        self.score > other.score + 1e-9 || ((self.score - other.score).abs() <= 1e-9 && self.unmet.count_ones() < other.unmet.count_ones())
+    }
+}
+
 // One pet legendary bonus at one setting.
 struct PetBonus {
     vec: Vec60,
@@ -707,11 +715,15 @@ pub struct Forge {
     // Exo kinds to place (bit k-1: AP, MP, Range, Summons) instead of the
     // search's own pick: set only while to_result tries every combination.
     exo_forced: std::cell::Cell<Option<u8>>,
+    // Pet bonus to take (or none) instead of the search's own pick: set only
+    // while the last pass tries every one of them.
+    pet_forced: std::cell::Cell<Option<Option<usize>>>,
     // Runes (stat, value, pro exo) to place instead of the search's greedy
     // pick: set only while the final rune pass tries other placements.
     rune_forced: std::cell::Cell<Option<RunePlan>>,
-    // Set by the last pass: builds handed out from then on also get their
-    // runes re-placed (refine_runes), kept only when they score more.
+    // Set by the last pass: builds handed out from then on also try every pet
+    // bonus and get their runes re-placed (refine_runes), kept only when they
+    // score more.
     deep_runes: std::cell::Cell<bool>,
     base_pre: Vec60,
     targets: Vec<Target>,
@@ -1069,6 +1081,7 @@ impl Forge {
             item_stat_caps,
             eval_caps: std::cell::Cell::new([12, 6, 6, 6]),
             exo_forced: std::cell::Cell::new(None),
+            pet_forced: std::cell::Cell::new(None),
             rune_forced: std::cell::Cell::new(None),
             deep_runes: std::cell::Cell::new(false),
             base_pre,
@@ -2063,6 +2076,10 @@ impl Forge {
         after - before + damage
     }
 
+    fn takes_pet_bonus(&self, g: &[i32; NSLOT]) -> bool {
+        !self.pets.is_empty() && g[COMPANION] >= 0 && self.items[g[COMPANION] as usize].pet
+    }
+
     // Two builds of the evaluation, picked once per call: stats mode runs
     // code with no trace of damage mode (no branch, no slope, no call).
     fn evaluate_worn(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
@@ -2138,21 +2155,27 @@ impl Forge {
         // gains most from at its own characteristics, before any point. Cheap
         // (no extra point allocation), and on the real catalog it beat picking
         // after the points: 674-677 against 661-668 over 4 seeds, twice as fast.
+        // One that only does harm (over a strict cap) is left out; the last
+        // pass scores every bonus in full, and none (evaluate_best_pet).
         let mut pet = None;
         let mut final_pct = 0i64;
-        if !self.pets.is_empty() && g[COMPANION] >= 0 && self.items[g[COMPANION] as usize].pet {
-            let ch = Self::chars_of(&pre, &[0; 6]);
-            let base_damage = if D { self.damage_value(&pre, &ch) } else { 0.0 };
-            let mut best = (f64::NEG_INFINITY, 0usize);
-            for (k, p) in self.pets.iter().enumerate() {
-                let gain = self.bonus_gain::<D>(&mut pre, &ch, p, base_damage);
-                if gain > best.0 {
-                    best = (gain, k);
+        if self.takes_pet_bonus(g) {
+            pet = self.pet_forced.get().unwrap_or_else(|| {
+                let ch = Self::chars_of(&pre, &[0; 6]);
+                let base_damage = if D { self.damage_value(&pre, &ch) } else { 0.0 };
+                let mut best = (f64::NEG_INFINITY, 0usize);
+                for (k, p) in self.pets.iter().enumerate() {
+                    let gain = self.bonus_gain::<D>(&mut pre, &ch, p, base_damage);
+                    if gain > best.0 {
+                        best = (gain, k);
+                    }
                 }
+                (best.0 >= 0.0).then_some(best.1)
+            });
+            if let Some(k) = pet {
+                self.pets[k].wear(&mut pre, 1);
+                final_pct = self.pets[k].final_pct;
             }
-            self.pets[best.1].wear(&mut pre, 1);
-            final_pct = self.pets[best.1].final_pct;
-            pet = Some(best.1);
         }
         lap!(t_eval, eval_sets_pet);
         // Exo runes first: +1 AP/MP/Range/Summons only where it closes a goal. Which
@@ -2983,8 +3006,9 @@ impl Forge {
     /// one whenever the build then scores at least as much. The search is
     /// untouched and no score goes down: it only settles ties the search
     /// left to chance (fewer maluses, then more free stats).
-    /// After the last pass: builds handed out from now on also get their
-    /// runes re-placed (refine_runes), so the final report carries them.
+    /// After the last pass: builds handed out from now on also try every pet
+    /// bonus and get their runes re-placed (refine_runes), so the final
+    /// report carries them.
     pub fn deepen_runes(&mut self) {
         self.deep_runes.set(true);
         self.reported.take();
@@ -3175,9 +3199,9 @@ impl Forge {
 
     // The search picks exos line by line to stay fast; a build it hands out
     // gets every allowed combination (up to exo_max of the enabled kinds)
-    // scored in full, points and runes included, and keeps the best.
-    fn evaluate_best_exos(&self, g: &[i32; NSLOT]) -> Eval {
-        let mut best = self.evaluate(g);
+    // scored in full, points and runes included, and keeps the best. `best` is
+    // what to beat.
+    fn evaluate_best_exos(&self, g: &[i32; NSLOT], mut best: Eval) -> Eval {
         let allowed = u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 | u8::from(self.exo_summons) << 3;
         if self.exo_max == 0 || allowed == 0 {
             return best;
@@ -3189,12 +3213,30 @@ impl Forge {
             self.exo_forced.set(Some(mask));
             let ev = self.evaluate(g);
             self.exo_forced.set(None);
-            // A tie on score goes to the combination that closes more
-            // minimums (+1 MP that meets one over +1 AP that meets none).
-            let tie = (ev.score - best.score).abs() <= 1e-9 && ev.unmet.count_ones() < best.unmet.count_ones();
-            if ev.score > best.score + 1e-9 || tie {
+            if ev.beats(&best) {
                 best = ev;
             }
+        }
+        best
+    }
+
+    // The search takes a pet bonus by what it gains before any characteristic
+    // point is spent, which can cover a goal the points alone would and leave
+    // another one missing. The last pass scores each bonus on offer, and none,
+    // with every combination of exos.
+    fn evaluate_best_pet(&self, g: &[i32; NSLOT], mut best: Eval) -> Eval {
+        if !self.takes_pet_bonus(g) {
+            return best;
+        }
+        let picked = best.pet;
+        for pet in std::iter::once(None).chain((0..self.pets.len()).map(Some)) {
+            if pet == picked {
+                continue;
+            }
+            self.pet_forced.set(Some(pet));
+            let ev = self.evaluate(g);
+            best = self.evaluate_best_exos(g, if ev.beats(&best) { ev } else { best });
+            self.pet_forced.set(None);
         }
         best
     }
@@ -3218,6 +3260,7 @@ impl Forge {
         for (s, r) in cur.iter_mut().enumerate() {
             *r = start.rune[s].map(|(i, v)| (i, v, start.pro & (1 << s) != 0));
         }
+        self.pet_forced.set(Some(start.pet));
         let mut best = start;
         self.exo_forced.set(Some(mask));
         for _ in 0..4 {
@@ -3269,14 +3312,15 @@ impl Forge {
             }
         }
         self.exo_forced.set(None);
+        self.pet_forced.set(None);
         best
     }
 
     fn to_result(&self, g: &[i32; NSLOT]) -> BuildResult {
         let g = &self.arrange(g);
-        let mut ev = probe!(results_exos, self.evaluate_best_exos(g));
+        let mut ev = probe!(results_exos, self.evaluate_best_exos(g, self.evaluate(g)));
         if self.deep_runes.get() {
-            ev = self.refine_runes(g, ev);
+            ev = self.refine_runes(g, self.evaluate_best_pet(g, ev));
         }
         let mut items = Vec::new();
         let mut exo = HashMap::new();
@@ -3749,6 +3793,33 @@ mod tests {
         assert_eq!(r.equipped.get("companion"), Some(&1));
         assert!(r.meets_required && r.stats.ap == 8);
         assert_eq!(r.pet_bonus.as_ref().map(|b| b.id.as_str()), Some("bakushana.koalak"));
+    }
+
+    #[test]
+    fn the_last_pass_takes_the_pet_bonus_that_closes_what_points_cannot() {
+        // Before any point is spent +60 Strength gains more than +1 MP, but
+        // the points reach 100 Strength alone and nothing else gives the MP.
+        let mut cfg = config(vec![cond("mp", 4, 125), cond("strength", 100, 5)], &["companion"]);
+        cfg.pet_bonuses = vec![bonus("strength", 1, vec![effect("Strength", 60)], 0), bonus("mp", 1, vec![effect("MP", 1)], 0)];
+        let mut f = Forge::new(cfg, vec![pet(1, "Pet", vec![effect("Vitality", 1)])], vec![], base(200), 3);
+        run(&mut f, 3);
+        f.deepen_runes();
+        let r = &run(&mut f, 1)[0];
+        assert_eq!(r.pet_bonus.as_ref().map(|b| b.id.as_str()), Some("mp"));
+        assert!(r.meets_required, "{}/{}", r.requirements_met, r.requirements_total);
+    }
+
+    #[test]
+    fn a_pet_goes_without_the_bonus_that_breaks_a_strict_cap() {
+        let mut mp = cond("mp", 0, 1);
+        mp.max = Some(4);
+        mp.absolute = true;
+        let mut cfg = config(vec![mp, cond("vitality", 0, 1)], &["companion"]);
+        cfg.pet_bonuses = vec![bonus("mp", 2, vec![effect("MP", 2)], 0)];
+        let mut f = Forge::new(cfg, vec![pet(1, "Pet", vec![effect("Vitality", 50)])], vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("companion"), Some(&1));
+        assert!(r.pet_bonus.is_none() && r.stats.mp == 3);
     }
 
     #[test]
