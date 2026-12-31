@@ -140,12 +140,18 @@ fn snake_to_camel(key: &str) -> String {
     out
 }
 
+// Every build meeting the order first, as the page ranks them: its score can
+// be below 0 when a stat without a minimum is.
+fn ranks_above(a: &BuildResult, b: &BuildResult) -> bool {
+    (a.meets_required, a.score) > (b.meets_required, b.score)
+}
+
 fn merged(forges: &[Forge]) -> Merged {
     let mut best: Option<BuildResult> = None;
     let mut best_valid: Option<BuildResult> = None;
     for f in forges {
         for r in f.results() {
-            if best.as_ref().is_none_or(|b| r.score > b.score) {
+            if best.as_ref().is_none_or(|b| ranks_above(&r, b)) {
                 best = Some(r.clone());
             }
             if r.meets_required && best_valid.as_ref().is_none_or(|b| r.score > b.score) {

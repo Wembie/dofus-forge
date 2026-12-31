@@ -5,7 +5,9 @@
 //   everything, then builds breaking an item condition or an absolute max,
 //   then builds with unmet goals (score = -Σ weight·deficit, always
 //   negative), and finally builds meeting every goal (score = Σ
-//   weight·surplus, always >= 0). A soft max just stops counting past it.
+//   weight·surplus). That surplus drops below 0 when a stat asked for
+//   without a minimum ends up negative, so inside the search those builds
+//   also carry TIER_MET. A soft max just stops counting past it.
 // - Characteristic points, exo runes and transcendence runes are not part of
 //   the genome: they are re-decided for every evaluated build (greedy by
 //   marginal gain), so the search only explores item combinations.
@@ -213,6 +215,10 @@ fn rune_stat_name(i: usize) -> &'static str {
 
 const TIER_ILLEGAL: f64 = -2e9;
 const TIER_CONDITION: f64 = -1e9;
+// Added in stats mode to every build that meets its goals, and taken off in
+// reports. Weights and stats are whole numbers and no order adds up to 1e11,
+// so an f64 keeps the sums exact.
+const TIER_MET: f64 = 1e13;
 const NO_MAX: i64 = i64::MAX / 4;
 const CONDITION_WEIGHT: f64 = 1e4;
 
@@ -296,6 +302,15 @@ fn obtainable(item: &CatalogItem) -> bool {
 
 fn is_companion(item: &CatalogItem) -> bool {
     item.slot == "pet" || (item.slot == "other" && ["Pet", "Petsmount", "Dragoturkey", "Seemyool", "Rhineetle"].contains(&item.item_type.as_str()))
+}
+
+// A score as the page shows it: without the search's own tier.
+fn shown_score(score: f64) -> f64 {
+    if score > TIER_MET / 2.0 {
+        score - TIER_MET
+    } else {
+        score
+    }
 }
 
 fn fits_slot(item: &CatalogItem, slot: usize) -> bool {
@@ -490,6 +505,9 @@ struct Target {
     idx: usize,
     goal: i64,
     weight: f64,
+    // What each point missing from the goal costs: the weight, but never 0,
+    // so a minimum with ley 0 ("nothing past it") still binds.
+    need: f64,
     max: i64,
     absolute: bool,
     // Strength/Intelligence/Chance/Agility goals also count Power, which
@@ -770,12 +788,13 @@ impl Forge {
                 let idx = FIELDS.iter().position(|f| *f == c.stat)?;
                 let goal = c.goal.max(0);
                 let max = c.max.map(|m| m.max(goal)).unwrap_or(NO_MAX);
+                // In damage mode a goal earns nothing past it either way.
+                let weight = if damage.is_some() { c.weight.max(1) } else { c.weight.max(0) } as f64;
                 Some(Target {
                     idx,
                     goal,
-                    // In damage mode every minimum is binding: a ley of 0 ("do not
-                    // pursue it") would let a piece skip it for more damage.
-                    weight: if damage.is_some() { c.weight.max(1) } else { c.weight.max(0) } as f64,
+                    weight,
+                    need: weight.max(1.0),
                     max,
                     absolute: c.absolute && c.max.is_some(),
                     add_power: (STR..=AGI).contains(&idx),
@@ -1541,7 +1560,7 @@ impl Forge {
 
     // Does this raw stat vector add anything a weighted target cares about?
     fn useful(&self, v: &Vec60) -> bool {
-        (0..NF).any(|i| v[i] > 0 && (self.damage_mask & 1 << i != 0 || self.stat_targets[i].iter().any(|&t| self.targets[t].weight > 0.0)))
+        (0..NF).any(|i| v[i] > 0 && (self.damage_mask & 1 << i != 0 || self.stat_targets[i].iter().any(|&t| self.targets[t].weight > 0.0 || self.targets[t].goal > 0)))
     }
 
     fn valid(&self, g: &[i32; NSLOT]) -> bool {
@@ -1724,9 +1743,9 @@ impl Forge {
             return -1e12 * (e - t.max) as f64;
         }
         let ec = e.min(t.max);
-        let deficit = (t.goal - ec).max(0) as f64;
+        let deficit = if t.goal > 0 { (t.goal - ec).max(0) as f64 } else { 0.0 };
         let surplus = if !D || t.surplus { ec as f64 } else { 0.0 };
-        t.weight * (surplus - deficit * 1000.0)
+        t.weight * surplus - t.need * deficit * 1000.0
     }
 
     // Damage-mode score of these totals (0 outside damage mode). Kept out of
@@ -2108,7 +2127,7 @@ impl Forge {
                 if let CondKind::Stat(i) = c.kind {
                     if (VIT..=AGI).contains(&i) && (c.op == b'>' || c.op == b'g') {
                         let goal = c.value + if c.op == b'>' { 1 } else { 0 };
-                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true });
+                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, need: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true });
                     }
                 }
             }
@@ -2399,11 +2418,13 @@ impl Forge {
             } else if t.goal > 0 && ti < 64 {
                 unmet |= 1 << ti;
             }
-            let d = (t.goal - ec) as f64 * t.weight;
-            if d > 0.0 {
-                deficit += d;
+            // Only a minimum can be missed: a stat asked for without one just
+            // takes points off when it ends up below 0.
+            let short = t.goal - ec;
+            if t.goal > 0 && short > 0 {
+                deficit += short as f64 * t.need;
             } else {
-                surplus -= d;
+                surplus -= short as f64 * t.weight;
             }
         }
 
@@ -2432,7 +2453,7 @@ impl Forge {
         } else if D {
             self.damage_value(&pre, &ch) * (100 + final_pct) as f64 / 100.0
         } else {
-            surplus
+            TIER_MET + surplus
         };
         Eval {
             score,
@@ -2441,9 +2462,7 @@ impl Forge {
             exo,
             rune,
             conditions_ok: conditions_ok && legal,
-            // A minimum with ley 0 costs nothing when missed, but still counts
-            // as a requirement in the checklist.
-            meets_required: legal && violation == 0.0 && deficit == 0.0 && met == goals,
+            meets_required: legal && violation == 0.0 && met == goals,
             requirements_met: met,
             unmet,
             pet,
@@ -2749,7 +2768,7 @@ impl Forge {
     }
 
     pub fn best_score(&self) -> f64 {
-        self.hall.first().map(|h| h.score).unwrap_or(f64::NEG_INFINITY)
+        self.hall.first().map_or(f64::NEG_INFINITY, |h| shown_score(h.score))
     }
 
     fn genes_from(&self, equipped: &HashMap<String, i64>) -> Option<[i32; NSLOT]> {
@@ -3352,7 +3371,7 @@ impl Forge {
         BuildResult {
             equipped: self.equipped_map(g),
             stats,
-            score: ev.score,
+            score: shown_score(ev.score),
             meets_required: ev.meets_required,
             conditions_ok: ev.conditions_ok,
             allocated,
@@ -4484,6 +4503,48 @@ mod tests {
         let r = &run(&mut f, 3)[0];
         assert_eq!((r.requirements_met, r.requirements_total), (0, 1));
         assert!(!r.meets_required);
+    }
+
+    #[test]
+    fn a_minimum_with_ley_zero_still_binds() {
+        // 500 Vitality missing the Wisdom, against 10 meeting it.
+        let items = vec![item(1, "hat", None, vec![effect("Vitality", 500)]), item(2, "hat", None, vec![effect("Vitality", 10), effect("Wisdom", 10)])];
+        let mut f = Forge::new(config(vec![cond("vitality", 0, 1), cond("wisdom", 10, 0)], &["hat"]), items, vec![], base(1), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("hat"), Some(&2));
+        assert!(r.meets_required);
+        assert_eq!(r.score, 10.0, "past it, the minimum earns nothing");
+    }
+
+    #[test]
+    fn points_cover_a_minimum_with_ley_zero() {
+        let hat = item(1, "hat", None, vec![effect("Vitality", 1)]);
+        let mut f = Forge::new(config(vec![cond("vitality", 0, 1), cond("wisdom", 30, 0)], &["hat"]), vec![hat], vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.stats.wisdom >= 30, "wisdom {}", r.stats.wisdom);
+        assert!(r.meets_required);
+    }
+
+    #[test]
+    fn a_stat_without_a_minimum_has_no_hidden_minimum_of_zero() {
+        let items = vec![item(1, "hat", None, vec![effect("Strength", 300), effect("% Fire Resistance", -3)]), item(2, "hat", None, vec![effect("Strength", 40)])];
+        let mut f = Forge::new(config(vec![cond("strength", 10, 1), cond("fireResPercent", 0, 30)], &["hat"]), items, vec![], base(1), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("hat"), Some(&1));
+        assert!(r.meets_required);
+        assert_eq!(r.score, 290.0 - 90.0);
+    }
+
+    // The negative stat takes off more than the surplus adds, yet a build
+    // meeting the order still comes before one that misses it by a point.
+    #[test]
+    fn a_build_meeting_the_order_ranks_first_even_below_zero() {
+        let items = vec![item(1, "hat", None, vec![effect("Strength", 100), effect("Dodge", -50)]), item(2, "hat", None, vec![effect("Strength", 99)])];
+        let mut f = Forge::new(config(vec![cond("strength", 100, 1), cond("dodge", 0, 100)], &["hat"]), items, vec![], base(1), 3);
+        let results = run(&mut f, 3);
+        assert_eq!((results[0].equipped.get("hat"), results[0].score, results[0].meets_required), (Some(&1), -5000.0, true));
+        assert_eq!((results[1].equipped.get("hat"), results[1].score, results[1].meets_required), (Some(&2), -1.0, false));
+        assert_eq!(f.best_score(), -5000.0);
     }
 
     #[test]
