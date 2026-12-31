@@ -321,8 +321,11 @@ describe('transcendence runes', () => {
 
   it('allows a transcendence rank only up to the weight of the item\'s own line', () => {
     const item = (effects: AppItem['effects']) => ({ slot: 'hat', effects }) as AppItem
-    // 10 Earth Damage weighs 50: only rank 1 (limit 60) fits.
+    // 10 Earth Damage weighs 50: only rank 1 (limit 61) fits.
     expect(bestRank(item([{ stat: 'Earth Damage', min: 10, max: 10 }]), 'Earth Damage')?.value).toBe(2)
+    // Up to 101 with the rune's own 80, 60 or 40: 3 MP Parry (21) still takes rank 3.
+    const mpParry = (n: number) => bestRank(item([{ stat: 'MP Parry', min: n, max: n }]), 'MP Parry')?.value ?? null
+    expect([3, 4, 5, 6, 8, 9].map(mpParry)).toEqual([6, 4, 4, 2, 2, null])
     // Bare item: the biggest rank.
     expect(bestRank(item([]), 'Strength')?.value).toBe(20)
     // 70 Strength weighs 70: no rank fits.

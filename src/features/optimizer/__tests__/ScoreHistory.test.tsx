@@ -78,4 +78,15 @@ describe('ScoreHistory', () => {
     fireEvent.keyDown(slider, { key: 'ArrowRight' })
     expect(container.querySelector('.fg-history-gain')?.textContent).toBe('optimizer_history_gain')
   })
+
+  it('shows a drop with its sign when the first build meeting every minimum scores less', () => {
+    i18n.addResource('es', 'translation', 'optimizer_history_gain', '{{value}} desde el inicio')
+    const gainOf = (score: number) => {
+      const { container, unmount } = render(<ScoreHistory history={[{ t: 1, score: -20, milestone: null }, { t: 2, score, milestone: 'All goals met' }]} elapsed={10} />)
+      const text = container.querySelector('.fg-history-gain')!.textContent
+      unmount()
+      return text
+    }
+    expect([gainOf(-750), gainOf(15)]).toEqual(['-730 desde el inicio', '+35 desde el inicio'])
+  })
 })

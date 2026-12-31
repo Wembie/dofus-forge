@@ -7,7 +7,7 @@ import type { DracoBuildResult } from './dracoCatalog.ts'
 // planner's combat view shows the same numbers. `reopened`: the level and the
 // kept pieces of a recent forge, which the planner may no longer have.
 export function loadForgeResult(
-  result: DracoBuildResult, lockedSlots: ReadonlySet<SlotId>, passives?: PassiveState,
+  result: Omit<DracoBuildResult, 'petBonus'> & { petBonus?: DracoBuildResult['petBonus'] | null }, lockedSlots: ReadonlySet<SlotId>, passives?: PassiveState,
   reopened?: { level: number; kept: Partial<Record<SlotId, PieceSetup>> } | null,
 ) {
   useBuildStore.getState().applyForgeResult({ ...result, passives, level: reopened?.level, kept: reopened?.kept }, lockedSlots)

@@ -50,6 +50,7 @@ pub struct DamageModel {
     spell_pct: usize,
     crit_chance: usize,
     crit_damage: usize,
+    damage: usize,
     /// Bit per dense stat the damage reads (generic Damage included, as it
     /// reaches every element).
     pub mask: u64,
@@ -117,10 +118,11 @@ impl DamageModel {
             spell_pct: field("spellDamagePercent"),
             crit_chance: field("critChance"),
             crit_damage: field("critDamage"),
+            damage: field("damage"),
             mask: 0,
         };
         let crits = model.hit != DamageHit::Normal && model.groups.iter().any(|g| g.base_crit > 0);
-        let mut mask = 1u64 << model.power | 1 << model.best | 1 << model.spell_pct | 1 << field("damage");
+        let mut mask = 1u64 << model.power | 1 << model.best | 1 << model.spell_pct | 1 << model.damage;
         for g in &model.groups {
             mask |= 1 << g.fixed | 1 << g.ch_field;
             if let Some(r) = g.range {
@@ -220,6 +222,7 @@ impl DamageModel {
             out[self.power] += d_scale / 100.0 * m;
             out[g.fixed] += d_fixed * m;
             out[self.best] += d_fixed * m;
+            out[self.damage] += d_fixed * m;
             out[self.crit_damage] += d_cd * m;
             out[self.crit_chance] += d_cc * m;
             if let Some(r) = g.range {
@@ -244,7 +247,6 @@ impl DamageModel {
             ch[g.ch] = 100 + crate::characteristics::stat_budget(level) / 2;
         }
         pre[self.crit_chance] = 30;
-        let damage = field("damage");
         let base = self.value(&pre, &ch);
         let step = 10i64;
         let mut out = [0.0; NF];
@@ -257,7 +259,7 @@ impl DamageModel {
             if let Some(k) = CHARS.iter().position(|n| *n == FIELDS[i]) {
                 c[k] += step;
             }
-            if i == damage {
+            if i == self.damage {
                 for (_, fixed, _) in ELEMENTS {
                     p[field(fixed)] += step;
                 }
@@ -335,12 +337,17 @@ mod tests {
             let m = DamageModel::new(&DamageConfig { hit, spells: spells.clone() }).unwrap();
             let (slopes, room) = m.slopes(&pre, &ch).unwrap();
             let now = m.value(&pre, &ch);
-            for i in (0..NF).filter(|&i| m.mask & 1 << i != 0 && FIELDS[i] != "damage") {
+            for i in (0..NF).filter(|&i| m.mask & 1 << i != 0) {
                 for amount in [1, 6, 20].into_iter().filter(|&a| i != m.crit_chance() || a <= room) {
                     let (mut p, mut c) = (pre, ch);
                     p[i] += amount;
                     if let Some(k) = CHARS.iter().position(|n| *n == FIELDS[i]) {
                         c[k] += amount;
+                    }
+                    if FIELDS[i] == "damage" {
+                        for (_, fixed, _) in ELEMENTS {
+                            p[field(fixed)] += amount;
+                        }
                     }
                     let exact = m.value(&p, &c) - now;
                     assert!((slopes[i] * amount as f64 - exact).abs() < 1e-9, "{hit:?} {} +{amount}: {} vs {exact}", FIELDS[i], slopes[i] * amount as f64);

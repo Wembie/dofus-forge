@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBuildStore, useDracorunes, ALL_SLOTS, type PieceSetup, type SlotId } from '@/store/buildStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { normalizeDracoResult, wearVariants, type DracoBuildResult, type prepareDracoCatalog } from './dracoCatalog.ts'
+import { normalizeDracoResult, prepareDracoCatalog, wearVariants, type DracoBuildResult } from './dracoCatalog.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
 import { damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
@@ -13,7 +13,7 @@ import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
-import { isActive, loadSavedConfig, persistConfig, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
+import { isActive, loadSavedConfig, persistConfig, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
 import { flattenRunes } from '@/engine/runes.ts'
 import { useForgePicks, planRequired } from './forgePicks.ts'
@@ -310,7 +310,8 @@ export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, piece
 
 /**
  * What the piece has beyond each minimum and what that is worth in ley, so
- * the player knows how much room is left to ask for more.
+ * the player knows how much room is left to ask for more. A stat asked for
+ * without a minimum that ends up below 0 takes ley off, as in the engine.
  */
 export function surplusRows(reqs: ForgeRequirement[], result: BuildResult) {
   const rows = reqs
@@ -321,7 +322,7 @@ export function surplusRows(reqs: ForgeRequirement[], result: BuildResult) {
       const extra = counted - r.minimum
       return { r, raw, extra, worth: extra * r.weight, capped: r.cap != null && raw >= r.cap }
     })
-    .filter(x => x.extra > 0)
+    .filter(x => x.extra > 0 || (x.extra < 0 && x.r.minimum <= 0))
     .sort((a, b) => b.worth - a.worth)
   return { rows, total: rows.reduce((sum, x) => sum + x.worth, 0) }
 }
@@ -412,6 +413,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // from the last lightForge() catalog expansion, consumed by loadBuild().
   const dracoVariantsRef = useRef<DracoVariants>(new Map())
   const preparedRef = useRef<PreparedCatalog | null>(null)
+  // Which catalog the ids of the last forge's converted pieces belong to.
+  const catalogKeyRef = useRef('')
   // Last message from any Worker of this forge (the start-up watchdog).
   const signalRef = useRef(0)
   // Debounced: every keystroke in a minimum / ley / cap field is a config
@@ -608,7 +611,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString(i18n.language) }), 'gold')
       return null
     }
-    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(i18n.language), d: Math.round(next.score - prev.score).toLocaleString(i18n.language) }), 'gold')
+    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(i18n.language), d: signed(next.score - prev.score, i18n.language) }), 'gold')
     let milestone: string | null = null
     for (const r of config.stats.filter(x => x.minimum > 0)) {
       const before = targetValue(prev, r.stat) >= r.minimum
@@ -935,7 +938,11 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // expands the catalog with synthetic forged variants (work kept off this
     // thread) and sends it back with which real item each is; the others
     // start from that copy. The same order forged again reuses it.
-    const draco = dracoforgeGateOpen() && config.dracorunes ? { applied: useDracorunes.getState().applied } : null
+    const applied = useDracorunes.getState().applied
+    const draco = dracoforgeGateOpen() && config.dracorunes ? { applied } : null
+    // Without Dracorunes to look for, the rest of the 3.8 rules still apply:
+    // cheap enough to work out here.
+    const plain = !draco && dracoforgeGateOpen() ? prepareDracoCatalog(wire, equipment, sets, base, applied, []) : { config: wire, items: equipment, sets, base, variants: new Map() as DracoVariants }
     // Pins and vetoes stay out of the key: the engine applies them itself, so
     // one catalog serves every pick (a pick on the anvil relights at once).
     const dracoKey = draco ? JSON.stringify({ wire: { ...wire, requiredItems: [], bannedItems: [] }, base, applied: draco.applied }) : ''
@@ -946,7 +953,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const starts = from.map(realResult)
     const pins = placements.flatMap(p => (p.status === 'placed' && p.slot ? [{ id: p.id, slot: p.slot }] : []))
     const seedsFor = (variants: DracoVariants) => wearVariants(starts, variants).map(e => seedWithPins(e, pins, id => variants.get(id)?.itemId ?? id))
-    dracoVariantsRef.current = cached?.variants ?? new Map()
+    const catalogKey = draco ? dracoKey : JSON.stringify([[...config.lockedSlots], equipped, base.runes, applied])
+    const sameIds = catalogKey === catalogKeyRef.current && (!draco || cached != null)
+    catalogKeyRef.current = catalogKey
+    dracoVariantsRef.current = draco ? cached?.variants ?? new Map() : plain.variants
     let seedBuilds = seedsFor(dracoVariantsRef.current)
     setPrep(draco && !cached ? 0 : null)
     reportsRef.current = Array(total).fill(null)
@@ -977,7 +987,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const stillFit = keeps ? from.filter((_, i) => {
       const worn = Object.entries(starts[i].equipped) as [SlotId, number][]
       // Without its catalog, a converted piece's id means nothing.
-      return (cached || !converted(starts[i])) && picks.required.every(id => worn.some(([, w]) => w === id)) && !worn.some(([slot, id]) => bannedIds.has(id) && !config.lockedSlots.has(slot))
+      return (sameIds || !converted(starts[i])) && picks.required.every(id => worn.some(([, w]) => w === id)) && !worn.some(([slot, id]) => bannedIds.has(id) && !config.lockedSlots.has(slot))
     }) : []
     setResults(stillFit)
     keptRef.current = new Map(stillFit.map(r => [fingerprint(r), { result: r, worker: -1 }]))
@@ -1050,7 +1060,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       const seed = seeds[i]
       const role = roleOf(i)
       if (cached) worker.postMessage({ type: 'init', prepared: cached.catalog, seed, seedBuilds, picks: enginePicks, role })
-      else if (!draco) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, role })
+      else if (!draco) worker.postMessage({ type: 'init', config: plain.config, items: plain.items, sets: plain.sets, base: plain.base, seed, seedBuilds, role })
       // The others wait for the first Worker's catalog ('prepared' above).
       else if (i === 0) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, draco })
       team.push(worker)
@@ -1083,7 +1093,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       Object.values(result.equipped),
       new Set(config.passiveExcluded),
     )
-    loadForgeResult(result, config.lockedSlots, passives, reopened)
+    // With bonuses to try, a build that reports none goes without: the planner
+    // must not keep the one its pet had before.
+    const triedPetBonus = config.passives !== 'off' && petBonusWire(config.companionBonusCandidates).length > 0
+    loadForgeResult(triedPetBonus ? { ...result, petBonus: result.petBonus ?? null } : result, config.lockedSlots, passives, reopened)
     // Marks which candidate went into the planner, for when the player comes back.
     const index = topCandidates(results).indexOf(rawResult)
     if (runId && index >= 0) {

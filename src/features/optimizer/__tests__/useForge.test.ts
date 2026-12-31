@@ -28,6 +28,16 @@ describe('useForge helpers', () => {
     expect(total).toBe(2500)
   })
 
+  it('takes off a stat asked for without a minimum that ends up below 0', () => {
+    const { rows, total } = surplusRows(
+      [req('ap', { minimum: 11, weight: 500 }), req('range', { weight: 250 }), req('dodge', { minimum: 40, weight: 10 })],
+      result({ ap: 12, range: -3, dodge: 20 }),
+    )
+    // A missed minimum is no surplus: the checklist shows it.
+    expect(rows.map(r => [r.r.stat, r.extra, r.worth])).toEqual([['ap', 1, 500], ['range', -3, -750]])
+    expect(total).toBe(-250)
+  })
+
   it('treats swapped rings and Dofus as the same piece and keeps the best score', () => {
     const a = result({}, { ring1: 1, ring2: 2, dofus1: 7, dofus2: 8 }, 10)
     const b = result({}, { ring1: 2, ring2: 1, dofus1: 8, dofus2: 7 }, 12)

@@ -122,8 +122,9 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
   }
   for (const slot of Object.keys(base.equipped)) if (!ALL_SLOTS.includes(slot as SlotId)) throw new Error(`${s.id}: unknown slot ${slot}`)
 
-  const draco = dracoforgeGateOpen(catalog.pin.gameVersion) && config.dracorunes
-    ? prepareDracoCatalog(wire, catalog.equipment, catalog.sets, base, {})
+  // Dracorunes off still needs the 3.8 caps and primordial sets, as in lightForge().
+  const draco = dracoforgeGateOpen(catalog.pin.gameVersion)
+    ? prepareDracoCatalog(wire, catalog.equipment, catalog.sets, base, {}, config.dracorunes ? undefined : [])
     : null
   const variants: Record<number, Variant> = {}
   for (const [id, v] of draco?.variants ?? []) variants[id] = { realId: v.itemId, rune: v.rune, ...(v.fixedRune && { fixed: `${v.fixedRune.value} ${v.fixedRune.stat}` }) }
