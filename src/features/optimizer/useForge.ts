@@ -16,6 +16,8 @@ import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from '.
 import { isActive, loadSavedConfig, persistConfig, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
 import { flattenRunes } from '@/engine/runes.ts'
+import { passiveBonus, type PassiveBonus, type PassiveStat } from '@/engine/passives.ts'
+import { legendaryStatBonus } from '@/engine/petLegendary.ts'
 import { useForgePicks, planRequired } from './forgePicks.ts'
 import type { SharedOrder } from './forgeShare.ts'
 import { buildSnapshotFromState } from '@/features/share/codec.ts'
@@ -284,16 +286,17 @@ export function requirementChecks(reqs: ForgeRequirement[], result: BuildResult)
 /**
  * Why a build cannot be worn or breaks the order, whatever its minimums: the
  * worn pieces whose own condition it fails, read as the engine reads them,
- * and the strict caps it goes over.
+ * and the strict caps it goes over. `passives`: the combat passives its sheet
+ * counts, which the game leaves out when it checks a condition.
  */
-export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, pieces: readonly AppItem[], level: number) {
+export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, pieces: readonly AppItem[], level: number, passives: PassiveBonus = {}) {
   const setSizes = new Map<number, number>()
   for (const { set_id } of pieces) if (set_id != null) setSizes.set(set_id, (setSizes.get(set_id) ?? 0) + 1)
   const actual = (stat: string): number | null => {
     if (stat === 'Be level {0} or higher') return level
     if (stat === 'Set bonus') return Math.max(0, ...setSizes.values())
     const key = STAT_MAP[stat]
-    return key ? (result.stats as unknown as Record<string, number>)[key] ?? 0 : null
+    return key ? ((result.stats as unknown as Record<string, number>)[key] ?? 0) - (passives[key as PassiveStat] ?? 0) : null
   }
   const conditions = result.conditionsOk ? [] : pieces.flatMap(item => (item.conditions ?? []).flatMap(condition => {
     const value = actual(condition.stat), { operator, value: limit } = condition
@@ -1074,16 +1077,29 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     return dracoVariantsRef.current.size ? normalizeDracoResult(rawResult, dracoVariantsRef.current) : rawResult
   }
 
-  function loadBuild(rawResult: BuildResult) {
-    const result = realResult(rawResult)
-    // Combat-only effects travel to the planner even though they do not
-    // contribute to the order's stat goals. Explicit zeros clear old settings.
-    const passives = config.passives === 'off' ? undefined : passiveStateFor(
+  /** The passive settings the order counted for a build's pieces; none when it counts no passives. */
+  function countedPassives(result: BuildResult) {
+    return config.passives === 'off' ? undefined : passiveStateFor(
       withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides),
       Object.values(result.equipped),
       new Set(config.passiveExcluded),
       sets ?? [],
     )
+  }
+
+  /** What combat passives add to a build's sheet, its pet's bonus included. */
+  function passivesOf(rawResult: BuildResult): PassiveBonus {
+    const result = realResult(rawResult)
+    const total = passiveBonus(Object.values(result.equipped), countedPassives(result) ?? {}, sets ?? [])
+    for (const [k, v] of Object.entries(legendaryStatBonus(result.petBonus ?? null)) as [PassiveStat, number][]) total[k] = (total[k] ?? 0) + v
+    return total
+  }
+
+  function loadBuild(rawResult: BuildResult) {
+    const result = realResult(rawResult)
+    // Combat-only effects travel to the planner even though they do not
+    // contribute to the order's stat goals. Explicit zeros clear old settings.
+    const passives = countedPassives(result)
     loadForgeResult(result, config.lockedSlots, passives, reopened)
     // Marks which candidate went into the planner, for when the player comes back.
     const index = topCandidates(results).indexOf(rawResult)
@@ -1175,6 +1191,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     lightForge,
     extinguish,
     loadBuild,
+    passivesOf,
     applyOrder,
     recentForges,
     openRecent,

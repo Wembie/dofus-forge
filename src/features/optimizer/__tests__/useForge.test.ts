@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
+import type { AppItem } from '@/data/loaders.ts'
 import type { BuildResult, ForgeRequirement } from '../types.ts'
-import { DEFAULT_CANDIDATES, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, seedWithPins, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
+import { DEFAULT_CANDIDATES, buildFaults, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, seedWithPins, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
 
 const req = (stat: string, over: Partial<ForgeRequirement> = {}) =>
   ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false, ...over }) as ForgeRequirement
@@ -26,6 +27,14 @@ describe('useForge helpers', () => {
     )
     expect(rows.map(r => [r.r.stat, r.extra, r.worth, r.capped])).toEqual([['vitality', 1000, 2000, true], ['ap', 1, 500, false]])
     expect(total).toBe(2500)
+  })
+
+  it('names the condition a build fails on its gear, whatever its combat passives add', () => {
+    const trophy = { name: 'Trophy', set_id: null, conditions: [{ stat: 'AP', operator: '<', value: 12 }, { stat: 'Agility', operator: '>', value: 299 }] } as unknown as AppItem
+    const r = { ...result({ ap: 12, agility: 300 }), conditionsOk: false }
+    const failed = (...args: Parameters<typeof buildFaults>) => buildFaults(...args).conditions.map(c => c.condition.stat)
+    expect(failed([], r, [trophy], 200)).toEqual(['AP'])
+    expect(failed([], r, [trophy], 200, { ap: 1, agility: 100 })).toEqual(['Agility'])
   })
 
   it('treats swapped rings and Dofus as the same piece and keeps the best score', () => {

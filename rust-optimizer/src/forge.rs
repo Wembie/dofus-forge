@@ -328,11 +328,29 @@ fn place_required(required: &[i64], catalog: &[CatalogItem], by_ankama: &HashMap
     }
 }
 
+// What equipment alone can reach: [ap, mp, range, summons].
+const GAME_CAPS: [i64; 4] = [12, 6, 6, 6];
+
+// `now` with the caps raised by what combat passives bring: the game limits
+// equipment bonuses only, and passives go past that in a fight. Whether a cap
+// an item or set lowers (`caps`, "AP Max. 7") also cuts passives has not been
+// seen in the game yet, so those stay as they are. Mirrors withPassives() in
+// src/engine/passives.ts.
+fn raise_caps(now: [i64; 4], caps: [i64; 4], passives: &Vec60) -> [i64; 4] {
+    let mut out = now;
+    for (k, stat) in [AP, MP, RANGE].into_iter().enumerate() {
+        if caps[k] == GAME_CAPS[k] {
+            out[k] += passives[stat];
+        }
+    }
+    out
+}
+
 // Dofus 3.8 hard caps an item or set-bonus tier enforces: [ap, mp, range, summons].
 // The lowest found across every worn source wins; never summed. Mirrors
 // src/engine/statCaps.ts's effectCaps() exactly.
 fn effect_caps(effects: &[ItemEffect]) -> [i64; 4] {
-    let mut caps = [12, 6, 6, 6];
+    let mut caps = GAME_CAPS;
     for effect in effects {
         let index = match effect.stat.as_str() {
             "AP Max." => 0,
@@ -450,6 +468,9 @@ struct Item {
     pro_host: bool,
     // Its own lines, without a passive: what the 101 limit is measured on.
     lines: Vec60,
+    // The part of `vec` its counted combat passive brings, if any: it goes
+    // past the equipment caps and never meets an equip condition.
+    passive: Option<Box<Vec60>>,
     // Best transcendence rune per scored stat this item may take.
     runes: Vec<(usize, i64)>,
     // Dofus 3.8 Dracorunas: a forged item's own fixed pro-exo menu (from
@@ -526,6 +547,7 @@ struct Eval {
     requirements_met: usize,
     unmet: u64, // bit per target (first 64) whose minimum is still missing
     pet: Option<usize>, // the pet legendary bonus the worn pet takes
+    caps: [i64; 4],     // what AP, MP, Range and Summons stop at, passives included
 }
 
 // One pet legendary bonus at one setting.
@@ -660,6 +682,8 @@ pub struct Forge {
     // True once any catalog item actually carries a Dofus 3.8 hard cap, so
     // the per-build cap recompute below is skipped entirely pre-gate.
     item_stat_caps: bool,
+    // What the build being evaluated stops at: its caps, raised by its
+    // combat passives (raise_caps).
     eval_caps: std::cell::Cell<[i64; 4]>,
     // Exo kinds to place (bit k-1: AP, MP, Range, Summons) instead of the
     // search's own pick: set only while to_result tries every combination.
@@ -790,7 +814,7 @@ impl Forge {
             .map(|s| {
                 let mut tiers: Vec<(i64, [i64; 4])> = s.bonuses.iter().filter_map(|(k, effs)| k.parse::<i64>().ok().map(|n| (n, effect_caps(effs)))).collect();
                 tiers.sort_by_key(|(n, _)| *n);
-                (0..=NSLOT as i64).map(|count| tiers.iter().rfind(|(n, _)| *n <= count).map(|(_, v)| *v).unwrap_or([12, 6, 6, 6])).collect()
+                (0..=NSLOT as i64).map(|count| tiers.iter().rfind(|(n, _)| *n <= count).map(|(_, v)| *v).unwrap_or(GAME_CAPS)).collect()
             })
             .collect();
 
@@ -910,8 +934,9 @@ impl Forge {
                 let identity_id = it.identity_id.unwrap_or(it.ankama_id);
                 // After the runes: a passive is not a line on the item, so it
                 // never changes which rune rank the item can take.
-                if let Some(passive) = passive_by_id.get(&identity_id) {
-                    add_into(&mut vec, &dense(&raw_effects_block(passive, false)));
+                let passive = passive_by_id.get(&identity_id).map(|effects| Box::new(dense(&raw_effects_block(effects, false))));
+                if let Some(passive) = &passive {
+                    add_into(&mut vec, passive);
                 }
                 Item {
                     ankama_id: it.ankama_id,
@@ -921,12 +946,13 @@ impl Forge {
                     conds,
                     prysmaradite: it.item_type == "Prysmaradite",
                     pet: matches!(it.item_type.as_str(), "Pet" | "Petsmount"),
+                    passive,
                     runes,
                     pro_runes: it.forge_pro_runes.as_ref().map(overrides),
                     exo_free,
                     pro_host,
                     lines,
-                    stat_caps: it.stat_caps.unwrap_or([12, 6, 6, 6]),
+                    stat_caps: it.stat_caps.unwrap_or(GAME_CAPS),
                 }
             })
             .collect();
@@ -1023,7 +1049,7 @@ impl Forge {
             locked,
             required_identity,
             item_stat_caps,
-            eval_caps: std::cell::Cell::new([12, 6, 6, 6]),
+            eval_caps: std::cell::Cell::new(GAME_CAPS),
             exo_forced: std::cell::Cell::new(None),
             rune_forced: std::cell::Cell::new(None),
             deep_runes: std::cell::Cell::new(false),
@@ -1398,6 +1424,15 @@ impl Forge {
             // A pet can take a bonus a non-pet cannot.
             if !self.pets.is_empty() && self.items[a].pet && !self.items[b].pet {
                 return false;
+            }
+            // A passive goes past the caps, so the same total from the gear is
+            // worth less to a build already at 12 AP.
+            let passive_of = |i: usize, j: usize| self.items[i].passive.as_ref().map_or(0, |p| p[j]);
+            for j in [AP, MP, RANGE] {
+                let (pb, pa) = (passive_of(b, j), passive_of(a, j));
+                if dims.contains(&j) && (pb < pa || (exact[j] && pb != pa)) {
+                    return false;
+                }
             }
             let (vb, va) = (&self.items[b].vec, &self.items[a].vec);
             let mut strictly = false;
@@ -2004,26 +2039,28 @@ impl Forge {
 
     // Gain of pet bonus `p` at these totals: the goals its stats feed, and the
     // damage (times its % final damage) in damage mode. `pre` is restored.
-    fn bonus_gain<const D: bool>(&self, pre: &mut Vec60, ch: &[i64; 6], p: &PetBonus, base_damage: f64) -> f64 {
+    fn bonus_gain<const D: bool>(&self, pre: &mut Vec60, ch: &[i64; 6], p: &PetBonus, caps: [i64; 4], base_damage: f64) -> f64 {
         let mut after_ch = *ch;
         for (c, v) in after_ch.iter_mut().enumerate() {
             *v += p.vec[VIT + c];
         }
         let before: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
         add_into(pre, &p.vec);
+        let now = self.eval_caps.replace(raise_caps(self.eval_caps.get(), caps, &p.vec));
         let after: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, &after_ch, &self.targets[ti]))).sum();
         let damage = if D { self.damage_value(pre, &after_ch) * (100 + p.final_pct) as f64 / 100.0 - base_damage } else { 0.0 };
         for (j, v) in pre.iter_mut().enumerate() {
             *v -= p.vec[j];
         }
+        self.eval_caps.set(now);
         after - before + damage
     }
 
     // Two builds of the evaluation, picked once per call: stats mode runs
     // code with no trace of damage mode (no branch, no slope, no call).
     fn evaluate_worn(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
+        let mut caps = GAME_CAPS;
         if self.item_stat_caps {
-            let mut caps = [12i64, 6, 6, 6];
             for &item in g.iter() {
                 if item >= 0 {
                     let c = self.items[item as usize].stat_caps;
@@ -2038,18 +2075,22 @@ impl Forge {
                     caps[k] = caps[k].min(c[k]);
                 }
             }
-            self.eval_caps.set(caps);
         }
         if self.damage.is_some() {
-            self.evaluate_worn_as::<true>(g, worn)
+            self.evaluate_worn_as::<true>(g, worn, caps)
         } else {
-            self.evaluate_worn_as::<false>(g, worn)
+            self.evaluate_worn_as::<false>(g, worn, caps)
         }
     }
 
-    fn evaluate_worn_as<const D: bool>(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
+    fn evaluate_worn_as<const D: bool>(&self, g: &[i32; NSLOT], worn: Worn, caps: [i64; 4]) -> Eval {
         lap_start!(t_eval);
         let Worn { mut pre, sets: set_counts, set_len } = worn;
+        // The part of `pre` that comes from combat passives.
+        let mut passives = [0i64; NF];
+        for passive in g.iter().filter(|&&i| i >= 0).filter_map(|&i| self.items[i as usize].passive.as_ref()) {
+            add_into(&mut passives, passive);
+        }
         let mut max_pieces = 0usize;
         for &(st, n) in &set_counts[..set_len] {
             add_into(&mut pre, &self.set_bonus[st][n]);
@@ -2062,6 +2103,7 @@ impl Forge {
                         }
                     } else {
                         add_into(&mut pre, &grant.passive);
+                        add_into(&mut passives, &grant.passive);
                     }
                 }
             }
@@ -2069,7 +2111,9 @@ impl Forge {
         }
         for i in ELEM_DMG_FIRST..=ELEM_DMG_LAST {
             pre[i] += pre[DAMAGE];
+            passives[i] += passives[DAMAGE];
         }
+        self.eval_caps.set(raise_caps(caps, caps, &passives));
 
         // Characteristic thresholds the equipped items themselves demand.
         let mut scratch = self.scratch.borrow_mut();
@@ -2101,14 +2145,22 @@ impl Forge {
             let base_damage = if D { self.damage_value(&pre, &ch) } else { 0.0 };
             let mut best = (f64::NEG_INFINITY, 0usize);
             for (k, p) in self.pets.iter().enumerate() {
-                let gain = self.bonus_gain::<D>(&mut pre, &ch, p, base_damage);
+                let gain = self.bonus_gain::<D>(&mut pre, &ch, p, caps, base_damage);
                 if gain > best.0 {
                     best = (gain, k);
                 }
             }
-            add_into(&mut pre, &self.pets[best.1].vec);
+            let bonus = &self.pets[best.1].vec;
+            add_into(&mut pre, bonus);
+            add_into(&mut passives, bonus);
+            self.eval_caps.set(raise_caps(caps, caps, &passives));
             final_pct = self.pets[best.1].final_pct;
             pet = Some(best.1);
+        }
+        // `pre` holds the passives too, which an equip condition ignores.
+        for t in extra.iter_mut() {
+            t.goal += passives[t.idx];
+            t.max = t.goal;
         }
         lap!(t_eval, eval_sets_pet);
         // Exo runes first: +1 AP/MP/Range/Summons only where it closes a goal. Which
@@ -2135,24 +2187,25 @@ impl Forge {
             // because it steers the search; to_result scores every allowed
             // combination in full, so a heavier minimum still gets its exo
             // in the build handed out.
-            let caps = self.eval_caps.get();
+            let raised = self.eval_caps.get();
             let mut wanted: [(u8, usize); 4] = [(0, 0); 4];
             let mut wanted_len = 0;
-            for (kind, stat, allowed, cap) in [(1u8, AP, self.exo_ap, caps[0]), (2, MP, self.exo_mp, caps[1]), (3, RANGE, self.exo_range, caps[2]), (4, SUMMONS, self.exo_summons, caps[3])] {
+            for (k, stat, allowed) in [(0usize, AP, self.exo_ap), (1, MP, self.exo_mp), (2, RANGE, self.exo_range), (3, SUMMONS, self.exo_summons)] {
                 if !allowed {
                     continue;
                 }
-                let have = pre[stat].min(cap);
+                let have = pre[stat].min(raised[k]);
+                let on_gear = (pre[stat] - passives[stat]).min(caps[k]);
                 let goal = self.targets.iter().filter(|t| t.idx == stat).map(|t| t.goal).max().unwrap_or(0);
                 let cond_short = g.iter().filter(|&&i| i >= 0).any(|&item| {
-                    self.items[item as usize].conds.iter().any(|c| matches!(c.kind, CondKind::Stat(i) if i == stat) && matches!(c.op, b'>' | b'g') && !compare(have, c.op, c.value))
+                    self.items[item as usize].conds.iter().any(|c| matches!(c.kind, CondKind::Stat(i) if i == stat) && matches!(c.op, b'>' | b'g') && !compare(on_gear, c.op, c.value))
                 });
                 // An exo that breaks an "AP < 12" condition is still placed
                 // here: the heavy penalty steers the search off such builds
                 // (skipping it measured worse on the PvP bench orders), and
                 // to_result's full check of every combination drops it.
                 if have < goal || cond_short {
-                    wanted[wanted_len] = (kind, stat);
+                    wanted[wanted_len] = (k as u8 + 1, stat);
                     wanted_len += 1;
                 }
             }
@@ -2340,6 +2393,13 @@ impl Forge {
 
         let mut violation = 0.0f64;
         let mut conditions_ok = true;
+        // Gear is put on out of combat, where no passive counts.
+        let mut gear = pre;
+        for (value, passive) in gear.iter_mut().zip(passives) {
+            *value -= passive;
+        }
+        let gear_ch = Self::chars_of(&gear, &alloc);
+        let raised = self.eval_caps.replace(caps);
         for &item in g.iter() {
             if item < 0 {
                 continue;
@@ -2348,7 +2408,7 @@ impl Forge {
                 let actual = match c.kind {
                     CondKind::Level => self.level,
                     CondKind::SetPieces => max_pieces as i64,
-                    CondKind::Stat(i) => self.final_value(&pre, &ch, i),
+                    CondKind::Stat(i) => self.final_value(&gear, &gear_ch, i),
                 };
                 if !compare(actual, c.op, c.value) {
                     conditions_ok = false;
@@ -2356,6 +2416,7 @@ impl Forge {
                 }
             }
         }
+        self.eval_caps.set(raised);
 
         let mut deficit = 0.0f64;
         let mut surplus = 0.0f64;
@@ -2422,6 +2483,7 @@ impl Forge {
             requirements_met: met,
             unmet,
             pet,
+            caps: raised,
         }
     }
 
@@ -3314,12 +3376,11 @@ impl Forge {
             sets: patched.as_deref().unwrap_or(&self.set_data),
             rune_effects,
         }));
+        stats.ap = stats.ap_raw.min(ev.caps[0]);
+        stats.mp = stats.mp_raw.min(ev.caps[1]);
+        stats.range = stats.range_raw.min(ev.caps[2]);
+        stats.summons = stats.summons.min(ev.caps[3]);
         if self.item_stat_caps {
-            let caps = self.eval_caps.get();
-            stats.ap = stats.ap_raw.min(caps[0]);
-            stats.mp = stats.mp_raw.min(caps[1]);
-            stats.range = stats.range_raw.min(caps[2]);
-            stats.summons = stats.summons.min(caps[3]);
             for stat in ["AP Max.", "MP Max.", "Range Max.", "Summons Max."] {
                 stats.unknown_stats.remove(stat);
             }
@@ -3369,7 +3430,8 @@ impl Forge {
         if spent > r.stats.points_budget {
             return Err(format!("points overspent {} > {}", spent, r.stats.points_budget));
         }
-        if r.stats.ap > 12 || r.stats.mp > 6 || r.stats.range > 6 {
+        let caps = self.genes_from(&r.equipped).map_or(GAME_CAPS, |g| self.evaluate(&g).caps);
+        if r.stats.ap > caps[0] || r.stats.mp > caps[1] || r.stats.range > caps[2] {
             return Err("game caps exceeded".into());
         }
         let forgeable_runes = r.exo.len() + r.runes.len();
@@ -4091,6 +4153,101 @@ mod tests {
         assert_eq!(r.equipped.get("dofus1"), Some(&2));
         // BASE_AP (6, level < 100) + the passive's 2: the exact recomputation agrees.
         assert_eq!(r.stats.ap, 8);
+    }
+
+    // Client 3.8.4.9: "Characters cannot have more than 12 AP with their
+    // equipment bonuses, but they can exceed this limit in fights thanks to
+    // temporary bonuses" (6 MP and 6 Range say the same).
+    #[test]
+    fn a_combat_passive_goes_past_the_equipment_caps() {
+        let items = vec![lvl(item(1, "cape", None, vec![effect("AP", 7), effect("MP", 5), effect("Range", 8)])), item(2, "dofus", None, vec![effect("Vitality", 1)])];
+        let mut cfg = config(vec![cond("ap", 13, 10), cond("mp", 8, 10), cond("range", 9, 10)], &["cape", "dofus1"]);
+        cfg.passive_effects = vec![passive(2, vec![effect("AP", 1), effect("MP", 2), effect("Range", 3)])];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 1);
+        let r = &run(&mut f, 3)[0];
+        // 7 base + 7 AP and 3 base + 5 MP are cut to 12 and 6 first.
+        assert_eq!((r.stats.ap, r.stats.mp, r.stats.range), (13, 8, 9));
+        assert_eq!((r.stats.ap_raw, r.stats.mp_raw, r.stats.range_raw), (15, 10, 11));
+        assert!(r.meets_required);
+    }
+
+    #[test]
+    fn a_passive_penalty_comes_off_the_cap_and_a_lowered_cap_still_cuts_passives() {
+        let dofus = item(2, "dofus", None, vec![effect("Vitality", 1)]);
+        let ap = |bonus: i64, caps: Option<[i64; 4]>| {
+            let mut cape = lvl(item(1, "cape", None, vec![effect("AP", 7)]));
+            cape.stat_caps = caps;
+            let mut cfg = config(vec![cond("ap", 0, 10)], &["cape", "dofus1"]);
+            cfg.passive_effects = vec![passive(2, vec![effect("AP", bonus)])];
+            let f = Forge::new(cfg, vec![cape, dofus.clone()], vec![], base(200), 1);
+            let mut g = [-1i32; NSLOT];
+            g[1] = 0;
+            g[DOFUS_FIRST] = 1;
+            f.to_result(&g).stats.ap
+        };
+        assert_eq!(ap(-1, None), 11);
+        assert_eq!(ap(2, None), 14);
+        assert_eq!(ap(2, Some([7, 6, 6, 6])), 7);
+        assert_eq!(ap(2, Some([12, 4, 6, 6])), 14);
+    }
+
+    #[test]
+    fn a_pet_bonus_goes_past_the_equipment_caps() {
+        let items = vec![lvl(item(1, "cape", None, vec![effect("AP", 5)])), pet(2, "Pet", vec![effect("Vitality", 1)])];
+        let mut cfg = config(vec![cond("ap", 13, 10), cond("vitality", 0, 1)], &["cape", "companion"]);
+        cfg.pet_bonuses = vec![bonus("vit", 1, vec![effect("Vitality", 100)], 0), bonus("ap", 1, vec![effect("AP", 1)], 0)];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 1);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.pet_bonus.as_ref().map(|p| p.id.as_str()), Some("ap"));
+        assert_eq!(r.stats.ap, 13);
+    }
+
+    #[test]
+    fn equip_conditions_ignore_combat_passives() {
+        let needs = |stat: &str, operator: &str, value: i64| {
+            let mut it = lvl(item(1, "hat", None, vec![effect("Wisdom", 10)]));
+            it.conditions = Some(vec![CatalogCondition { stat: stat.into(), operator: operator.into(), value }]);
+            it
+        };
+        let check = |hat: CatalogItem, bonus: ItemEffect, own: Vec<ItemEffect>| {
+            let mut cfg = config(vec![cond("wisdom", 0, 1)], &["hat", "dofus1"]);
+            cfg.passive_effects = vec![passive(2, vec![bonus])];
+            let f = Forge::new(cfg, vec![hat, item(2, "dofus", None, own)], vec![], base(200), 1);
+            let mut g = [-1i32; NSLOT];
+            g[0] = 0;
+            g[DOFUS_FIRST] = 1;
+            f.to_result(&g)
+        };
+        // 11 AP on the sheet, 12 in a fight: "AP < 12" holds.
+        let r = check(needs("AP", "<", 12), effect("AP", 1), vec![effect("AP", 4)]);
+        assert_eq!((r.stats.ap, r.conditions_ok), (12, true));
+        assert!(!check(needs("AP", ">", 11), effect("AP", 1), vec![effect("AP", 4)]).conditions_ok);
+        // The points reach the threshold themselves, not counting the +400.
+        let r = check(needs("Agility", ">", 150), effect("Agility", 400), vec![effect("AP", 1)]);
+        assert!(r.conditions_ok);
+        assert_eq!(r.allocated.agility, 151);
+    }
+
+    #[test]
+    fn an_exo_and_a_passive_reach_past_the_cap_together() {
+        let items = vec![lvl(item(1, "ring", None, vec![effect("Vitality", 1)])), lvl(item(2, "cape", None, vec![effect("AP", 4)])), item(3, "dofus", None, vec![effect("Vitality", 1)])];
+        let mut cfg = config(vec![cond("ap", 13, 10)], &["ring1", "cape", "dofus1"]);
+        cfg.exo = ExoConfig { ap: true, mp: false, range: false, summons: false, only_on_ring: true, max_count: 1 };
+        cfg.passive_effects = vec![passive(3, vec![effect("AP", 1)])];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 1);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.stats.ap, 13);
+        assert_eq!(r.exo.values().collect::<Vec<_>>(), ["ap"]);
+    }
+
+    #[test]
+    fn pruning_keeps_an_ap_passive_a_bigger_ap_line_would_dominate() {
+        let items = vec![lvl(item(1, "cape", None, vec![effect("AP", 5)])), lvl(item(2, "shield", None, vec![effect("AP", 2)])), lvl(item(3, "shield", None, vec![effect("Vitality", 1)]))];
+        let mut cfg = config(vec![cond("ap", 13, 10)], &["cape", "shield"]);
+        cfg.passive_effects = vec![passive(3, vec![effect("AP", 1)])];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 1);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!((r.stats.ap, r.equipped.get("shield")), (13, Some(&3)));
     }
 
     #[test]

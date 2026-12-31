@@ -82,10 +82,35 @@ struct Merged {
     best_valid: Option<BuildResult>,
 }
 
-/// Equip conditions of the worn items, read from the result's own stat sheet.
+/// What the combat passives of a build add to its sheet, by stat: the game
+/// checks equip conditions out of combat, without them.
+fn worn_passives(input: &Input, r: &BuildResult) -> HashMap<String, i64> {
+    let worn: Vec<i64> = r.equipped.values().filter_map(|id| input.items.iter().find(|it| it.ankama_id == *id)).map(|it| it.identity_id.unwrap_or(it.ankama_id)).collect();
+    let granted = input.sets.iter().filter_map(|set| {
+        let mut pieces: Vec<i64> = worn.iter().copied().filter(|id| set.items.contains(id)).collect();
+        pieces.sort_unstable();
+        pieces.dedup();
+        set.dofus_id.filter(|id| pieces.len() >= 2 && !worn.contains(id))
+    });
+    let mut ids: Vec<i64> = worn.iter().copied().chain(granted).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let items = input.config.passive_effects.iter().filter(|p| ids.contains(&p.id)).flat_map(|p| &p.effects);
+    let pet = r.pet_bonus.iter().filter_map(|c| input.config.pet_bonuses.iter().find(|p| p.id == c.id && p.value == c.value)).flat_map(|p| &p.effects);
+    let mut out = HashMap::new();
+    for e in items.chain(pet) {
+        if let Some(key) = stat_key(&e.stat) {
+            *out.entry(snake_to_camel(key)).or_default() += e.value();
+        }
+    }
+    out
+}
+
+/// Equip conditions of the worn items, read from the result's own stat sheet
+/// less its combat passives.
 /// `Forge::verify` checks minimums and caps; this covers what it does not: a
 /// build claimed wearable (`conditions_ok`) the game would refuse to equip.
-fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String, i64>, stats: &StatBlock, conditions_ok: bool) -> Vec<String> {
+fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String, i64>, stats: &StatBlock, passives: &HashMap<String, i64>, conditions_ok: bool) -> Vec<String> {
     if !conditions_ok {
         return Vec::new();
     }
@@ -105,7 +130,10 @@ fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String
                 "Set bonus" => max_pieces,
                 // stat_key names fields in snake_case, get_stat reads them in camelCase
                 s => match stat_key(s) {
-                    Some(key) => get_stat(stats, &snake_to_camel(key)),
+                    Some(key) => {
+                        let key = snake_to_camel(key);
+                        get_stat(stats, &key) - passives.get(&key).copied().unwrap_or(0)
+                    }
                     None => continue,
                 },
             };
@@ -252,7 +280,7 @@ fn run_seed(input: &Input, seed: u64) -> Value {
             if let Err(e) = f.verify(&r) {
                 errors.push(e);
             }
-            errors.extend(condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, r.conditions_ok));
+            errors.extend(condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, &worn_passives(input, &r), r.conditions_ok));
         }
     }
     let m = merged(&forges);
@@ -297,18 +325,21 @@ fn flags_a_worn_item_whose_condition_the_sheet_breaks() {
     .unwrap();
     let items = [spear];
     let equipped = HashMap::from([("weapon".to_string(), 19267)]);
+    let none = HashMap::new();
     let mut stats = StatBlock { agility: 300, crit_chance: 21, ..Default::default() };
-    assert!(condition_errors(&items, 200, &equipped, &stats, true).is_empty());
+    assert!(condition_errors(&items, 200, &equipped, &stats, &none, true).is_empty());
+    // 300 Agility of which 100 come from a passive: the game sees 200.
+    assert_eq!(condition_errors(&items, 200, &equipped, &stats, &HashMap::from([("agility".to_string(), 100)]), true).len(), 1);
     stats.agility = 299;
     stats.crit_chance = 20;
-    let errors = condition_errors(&items, 199, &equipped, &stats, true);
+    let errors = condition_errors(&items, 199, &equipped, &stats, &none, true);
     assert_eq!(errors, [
         "Corrupted Spear worn but its condition Agility > 299 fails at 299",
         "Corrupted Spear worn but its condition % Critical > 20 fails at 20",
         "Corrupted Spear worn but its condition Be level {0} or higher > 199 fails at 199",
     ]);
     // A build that never claimed to be wearable is the engine's own business
-    assert!(condition_errors(&items, 199, &equipped, &stats, false).is_empty());
+    assert!(condition_errors(&items, 199, &equipped, &stats, &none, false).is_empty());
 }
 
 #[test]
@@ -335,7 +366,7 @@ fn rescore_build() {
     let equipped: HashMap<String, i64> = serde_json::from_str(&std::env::var("BENCH_EQUIPPED").expect("BENCH_EQUIPPED")).unwrap();
     let forge = Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), 1);
     let (result, unreachable) = forge.assess(&equipped);
-    let conditions = result.as_ref().map(|r| condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, r.conditions_ok)).unwrap_or_default();
+    let conditions = result.as_ref().map(|r| condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, &worn_passives(&input, r), r.conditions_ok)).unwrap_or_default();
     println!("{}", json!({
         "result": result.as_ref().map(|r| describe(r, &input.watch)),
         "conditionsOk": result.as_ref().map(|r| r.conditions_ok),

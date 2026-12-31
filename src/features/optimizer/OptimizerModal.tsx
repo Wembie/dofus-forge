@@ -2242,7 +2242,7 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
 function UnmetAdvice({ forge, best }: { forge: ForgeState; best: BuildResult }) {
   const { t } = useTranslation();
   const pieces = Object.values(forge.realResult(best).equipped).flatMap((id) => forge.itemsById.get(id) ?? []);
-  const { conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level);
+  const { conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level, forge.passivesOf(best));
   const [broken] = conditions,
     [over] = caps;
   const conditionName = (stat: string) => {
