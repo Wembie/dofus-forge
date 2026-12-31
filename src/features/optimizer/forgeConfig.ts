@@ -77,6 +77,10 @@ export function sanitizeKinds(raw: unknown): DofusKind[] {
 
 export const emptyReq = (stat: OptimizerStatKey): ForgeRequirement => ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false })
 // A strict cap alone is an order too: "never more than X".
+/** A change in quality with its sign: the first build that meets every minimum
+ * can score below one that missed a point. */
+export const signed = (value: number, lang: string) => Math.round(value).toLocaleString(lang, { signDisplay: 'always' })
+
 export const isActive = (r: ForgeRequirement) => r.minimum > 0 || r.weight > 0 || (r.strictCap && r.cap != null)
 // An empty cap field shows "∞", so a cap of 0 means no cap.
 export const normalizeCap = (cap: number | null | undefined): number | null => (cap ? cap : null)

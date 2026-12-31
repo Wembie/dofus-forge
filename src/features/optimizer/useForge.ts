@@ -13,7 +13,7 @@ import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
-import { isActive, loadSavedConfig, persistConfig, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
+import { isActive, loadSavedConfig, persistConfig, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
 import { flattenRunes } from '@/engine/runes.ts'
 import { useForgePicks, planRequired } from './forgePicks.ts'
@@ -611,7 +611,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString(i18n.language) }), 'gold')
       return null
     }
-    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(i18n.language), d: Math.round(next.score - prev.score).toLocaleString(i18n.language) }), 'gold')
+    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(i18n.language), d: signed(next.score - prev.score, i18n.language) }), 'gold')
     let milestone: string | null = null
     for (const r of config.stats.filter(x => x.minimum > 0)) {
       const before = targetValue(prev, r.stat) >= r.minimum

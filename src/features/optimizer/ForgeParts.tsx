@@ -4,7 +4,7 @@ import { Flame } from 'lucide-react'
 import type { ForgeRequirement } from './types.ts'
 import { OPTIMIZER_STATS } from './statList.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
-import { clampLevel } from './forgeConfig.ts'
+import { clampLevel, signed } from './forgeConfig.ts'
 import './forgeScene.css'
 
 const META_MAP = new Map(OPTIMIZER_STATS.map(m => [m.key, m]))
@@ -338,7 +338,7 @@ export function ScoreHistory({ history, elapsed = 0 }: { history: ScorePoint[]; 
     <section className="fg-history" aria-labelledby={`${id}-title`}>
       <div className="fg-history-head">
         <h4 id={`${id}-title`}>{t('optimizer_history_title')}</h4>
-        {first && <span className="fg-history-gain">{t('optimizer_history_gain', { value: format(gain) })}</span>}
+        {first && <span className="fg-history-gain">{t('optimizer_history_gain', { value: signed(gain, i18n.language) })}</span>}
       </div>
         <div className="fg-history-plot" ref={plotRef}>
           <svg
