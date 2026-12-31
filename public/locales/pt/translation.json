@@ -856,6 +856,7 @@
   "optimizer_nothing_forged": "A forja não produziu nenhuma peça.",
   "optimizer_unmet_advice": "A melhor peça cumpre {{met}} de {{total}} mínimos. Tente a forja Mestra, reduza algum mínimo ou desbloqueie mais slots.",
   "optimizer_condition_advice": "Você não pode usar {{item}} nesta build: ele pede {{condition}}. Deixe de fixar esse item ou as peças que o impedem, ou desbloqueie mais slots.",
+  "optimizer_unequippable_advice": "Nenhum jogador consegue equipar {{item}}. Deixe de fixar esse item ou desbloqueie o slot dele.",
   "optimizer_only_set_advice": "{{item}} só pode ser usado com peças do próprio conjunto. Deixe de fixar esse item ou as peças de fora desse conjunto.",
   "optimizer_strict_cap_advice": "A melhor peça passa de um teto estrito: {{stat}} {{value}}, com teto {{cap}}. Aumente o teto, abra o cadeado ou desbloqueie mais slots.",
   "optimizer_other_pieces": "Outras peças",

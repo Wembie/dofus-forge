@@ -147,6 +147,11 @@ describe('why a build cannot be worn', () => {
     expect(faults([trophy, piece(1, 5), piece(2, 5), piece(3, 6), piece(3, 6)])).toEqual([])
   })
 
+  it('names the piece no player can equip', () => {
+    const named = (restriction?: AppItem['restriction']) => buildFaults([], { ...result({}), conditionsOk: false }, [piece(1), { ...piece(2), restriction }], 200).unequippable?.ankama_id
+    expect([named(), named('temporary'), named('unequippable')]).toEqual([undefined, undefined, 2])
+  })
+
   it('names the piece that only goes with its own set', () => {
     const alone = (pieces: AppItem[]) => buildFaults([], { ...result({}), conditionsOk: false }, pieces, 200).alone?.ankama_id
     const ring = { ...piece(1, 505), only_set: 505 }

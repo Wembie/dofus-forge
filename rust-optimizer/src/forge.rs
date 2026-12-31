@@ -680,8 +680,9 @@ pub struct Forge {
     // [slot] -> the identity_id a reopened required/locked slot must still
     // match, when its fixed item has forged sibling variants.
     required_identity: [Option<i64>; NSLOT],
-    // A kept or required piece refuses another one ("only this set").
-    fixed_clash: bool,
+    // A kept or required piece no player can equip, or one that refuses
+    // another ("only this set"): no result can be worn.
+    fixed_illegal: bool,
     // True once any catalog item actually carries a Dofus 3.8 hard cap, so
     // the per-build cap recompute below is skipped entirely pre-gate.
     item_stat_caps: bool,
@@ -1005,7 +1006,10 @@ impl Forge {
         // such a piece is offered only next to a kept or required one, and then
         // nothing outside its set is.
         let only_set = fixed.iter().filter(|&&i| i >= 0).find_map(|&i| catalog[i as usize].only_set);
-        let fixed_clash = only_set.is_some_and(|set| fixed.iter().any(|&i| i >= 0 && catalog[i as usize].set_id != Some(set)));
+        let fixed_illegal = fixed.iter().filter(|&&i| i >= 0).any(|&i| {
+            let it = &catalog[i as usize];
+            it.restriction.as_deref() == Some("unequippable") || only_set.is_some_and(|set| it.set_id != Some(set))
+        });
 
         let mut base_pre = [0i64; NF];
         base_pre[AP] = BASE_AP + if base.level >= 100 { 1 } else { 0 };
@@ -1054,7 +1058,7 @@ impl Forge {
             fixed,
             locked,
             required_identity,
-            fixed_clash,
+            fixed_illegal,
             item_stat_caps,
             eval_caps: std::cell::Cell::new([12, 6, 6, 6]),
             exo_forced: std::cell::Cell::new(None),
@@ -2385,7 +2389,7 @@ impl Forge {
         let ch = Self::chars_of(&pre, &alloc);
 
         let mut violation = 0.0f64;
-        let mut conditions_ok = !self.fixed_clash;
+        let mut conditions_ok = !self.fixed_illegal;
         for &item in g.iter() {
             if item < 0 {
                 continue;
@@ -2471,7 +2475,7 @@ impl Forge {
             conditions_ok: conditions_ok && legal,
             // A minimum with ley 0 costs nothing when missed, but still counts
             // as a requirement in the checklist.
-            meets_required: legal && !self.fixed_clash && violation == 0.0 && deficit == 0.0 && met == goals,
+            meets_required: legal && !self.fixed_illegal && violation == 0.0 && deficit == 0.0 && met == goals,
             requirements_met: met,
             unmet,
             pet,
@@ -3843,6 +3847,21 @@ mod tests {
             let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat"]), items, vec![], base(200), 8);
             assert_eq!(run(&mut f, 5)[0].equipped.get("hat"), Some(&2));
         }
+    }
+
+    #[test]
+    fn a_kept_piece_no_player_can_equip_is_not_called_wearable() {
+        let ok = |reason: Option<&str>| {
+            let mut amulet = item(1, "amulet", None, vec![effect("AP", 4)]);
+            amulet.restriction = reason.map(str::to_string);
+            let mut b = base(200);
+            b.equipped.insert("amulet".to_string(), 1);
+            let r = run(&mut Forge::new(config(vec![cond("ap", 11, 1)], &["hat"]), vec![amulet], vec![], b, 1), 1).remove(0);
+            (r.stats.ap, r.conditions_ok, r.meets_required)
+        };
+        assert_eq!(ok(None), (11, true, true));
+        assert_eq!(ok(Some("temporary")), (11, true, true));
+        assert_eq!(ok(Some("unequippable")), (11, false, false));
     }
 
     #[test]

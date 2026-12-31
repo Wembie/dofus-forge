@@ -856,6 +856,7 @@
   "optimizer_nothing_forged": "La fragua no produjo ninguna pieza.",
   "optimizer_unmet_advice": "La mejor pieza cumple {{met}} de {{total}} mínimos. Probá la fragua Maestra, bajá algún mínimo o desbloqueá más slots.",
   "optimizer_condition_advice": "No podés llevar {{item}} en esta build: pide {{condition}}. Dejá de fijar ese ítem o las piezas con las que choca, o desbloqueá más slots.",
+  "optimizer_unequippable_advice": "Ningún jugador puede equipar {{item}}. Dejá de fijar ese objeto o desbloqueá su slot.",
   "optimizer_only_set_advice": "{{item}} solo se puede llevar con piezas de su propio set. Dejá de fijar ese ítem o las piezas que no son de ese set.",
   "optimizer_strict_cap_advice": "La mejor pieza pasa un tope estricto: {{stat}} {{value}}, con tope {{cap}}. Subí el tope, abrí su candado o desbloqueá más slots.",
   "optimizer_other_pieces": "Otras piezas",

@@ -2242,21 +2242,23 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
 function UnmetAdvice({ forge, best }: { forge: ForgeState; best: BuildResult }) {
   const { t } = useTranslation();
   const pieces = Object.values(forge.realResult(best).equipped).flatMap((id) => forge.itemsById.get(id) ?? []);
-  const { alone, conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level);
+  const { unequippable, alone, conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level);
   const [broken] = conditions,
     [over] = caps;
   return (
     <p className="fg-note" role="status">
-      {alone
-        ? t("optimizer_only_set_advice", { item: alone.name })
-        : broken
-          ? t("optimizer_condition_advice", {
-              item: broken.item.name,
-              condition: conditionText(broken.condition, t),
-            })
-          : over
-            ? t("optimizer_strict_cap_advice", { stat: t(over.meta.tKey), value: over.value, cap: over.cap })
-            : t("optimizer_unmet_advice", { met: best.requirementsMet, total: best.requirementsTotal })}
+      {unequippable
+        ? t("optimizer_unequippable_advice", { item: unequippable.name })
+        : alone
+          ? t("optimizer_only_set_advice", { item: alone.name })
+          : broken
+            ? t("optimizer_condition_advice", {
+                item: broken.item.name,
+                condition: conditionText(broken.condition, t),
+              })
+            : over
+              ? t("optimizer_strict_cap_advice", { stat: t(over.meta.tKey), value: over.value, cap: over.cap })
+              : t("optimizer_unmet_advice", { met: best.requirementsMet, total: best.requirementsTotal })}
     </p>
   );
 }

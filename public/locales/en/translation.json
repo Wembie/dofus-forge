@@ -856,6 +856,7 @@
   "optimizer_nothing_forged": "The forge produced no piece.",
   "optimizer_unmet_advice": "The best piece meets {{met}} of {{total}} minimums. Try the Master forge, lower a minimum or unlock more slots.",
   "optimizer_condition_advice": "You can't wear {{item}} in this build: it asks for {{condition}}. Unpin it or the pieces it clashes with, or unlock more slots.",
+  "optimizer_unequippable_advice": "No player can equip {{item}}. Unpin it or unlock its slot.",
   "optimizer_only_set_advice": "{{item}} can only be worn with pieces of its own set. Unpin it or the pieces from outside that set.",
   "optimizer_strict_cap_advice": "The best piece goes over a strict cap: {{stat}} {{value}}, with a cap of {{cap}}. Raise the cap, open its lock or unlock more slots.",
   "optimizer_other_pieces": "Other pieces",
