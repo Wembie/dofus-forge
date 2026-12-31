@@ -4849,6 +4849,22 @@ mod tests {
         assert_eq!(f.pools[1], vec![0, 1], "the plain item stays, and pruning still drops what it beats");
     }
 
+    // Worn with its set, a primordial Dofus gives nothing of its own: it is no
+    // sixth better Dofus, so the weakest one still has a use.
+    #[test]
+    fn pruning_does_not_count_a_primordial_dofus_as_a_better_one() {
+        let kept = |dofus_id: Option<i64>| {
+            let mut items: Vec<CatalogItem> = (1..=6).map(|id| item(id, "dofus", None, vec![effect("Strength", 50)])).collect();
+            items.push(item(7, "dofus", None, vec![effect("Strength", 40)]));
+            let mut cfg = config(vec![cond("strength", 0, 1)], &["dofus1", "dofus2", "dofus3", "dofus4", "dofus5", "dofus6"]);
+            cfg.prune = true;
+            let sets = vec![CatalogSet { ankama_id: 1122, items: vec![], bonuses: HashMap::new(), dofus_id }];
+            Forge::new(cfg, items, sets, base(200), 1).pools[DOFUS_FIRST].contains(&6)
+        };
+        assert!(kept(Some(1)));
+        assert!(!kept(None));
+    }
+
     #[test]
     fn a_kept_converted_ring_is_not_offered_to_the_other_ring_slot() {
         let ring = item(1, "ring", None, vec![effect("Strength", 40)]);
