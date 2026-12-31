@@ -1538,14 +1538,14 @@ impl Forge {
         // Stats some item asks for at least so much of: passives do not count there.
         let asked: Vec<usize> = dims.iter().copied().filter(|&j| self.items.iter().flat_map(|it| &it.conds).any(|c| matches!(c.kind, CondKind::Stat(i) if i == j) && matches!(c.op, b'>' | b'g' | b'='))).collect();
         let rune_of = |i: usize, j: usize| -> i64 { self.items[i].runes.iter().find(|(d, _)| *d == j).map(|(_, v)| *v).unwrap_or(0) };
-        let protected = |i: usize| -> bool {
+        let protected: Vec<bool> = (0..self.items.len()).map(|i| {
             let it = &self.items[i];
             it.set.is_some()
                 || !it.conds.is_empty()
                 || it.prysmaradite
                 || it.stat_caps != GAME_CAPS
                 || self.set_grants.iter().flatten().any(|grant| grant.id == it.identity_id)
-        };
+        }).collect();
         let exo_kinds = if self.exo_max > 0 { u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 | u8::from(self.exo_summons) << 3 } else { 0 };
         // Two copies of one item (its Dracorune variants) share their set,
         // conditions, caps and passive, so what protects an item from others
@@ -1575,7 +1575,7 @@ impl Forge {
                 if !copy_serves(b, a) {
                     return false;
                 }
-            } else if protected(b) || protected(a) {
+            } else if protected[b] || protected[a] {
                 return false;
             }
             // `a` can host an exo `b` cannot (`b` already has that line).
@@ -1629,6 +1629,14 @@ impl Forge {
         for &s in &self.free_slots {
             let need = if s == RING1 || s == RING2 { 2 } else if s >= DOFUS_FIRST { NSLOT - DOFUS_FIRST } else { 1 };
             let pool = &self.pools[s];
+            // Only these can beat an item: its own copies, and for one that is
+            // not protected the others that are not. Comparing whole pools
+            // took seconds once every Dracorune variant was in them.
+            let open: Vec<i32> = pool.iter().copied().filter(|&i| !protected[i as usize]).collect();
+            let mut copies: HashMap<i64, Vec<i32>> = HashMap::new();
+            for &i in pool.iter().filter(|&&i| protected[i as usize]) {
+                copies.entry(self.items[i as usize].identity_id).or_default().push(i);
+            }
             pruned[s] = pool
                 .iter()
                 .copied()
@@ -1638,7 +1646,8 @@ impl Forge {
                     // better copy is enough to drop it.
                     let need = if self.items[a].set.is_some() { 1 } else { need };
                     let mut dominators = 0;
-                    for &b in pool {
+                    let rivals = if protected[a] { &copies[&self.items[a].identity_id] } else { &open };
+                    for &b in rivals {
                         if b as usize != a && dominates(b as usize, a) {
                             dominators += 1;
                             if dominators >= need {
@@ -1652,7 +1661,8 @@ impl Forge {
         }
         for &s in &self.free_slots.clone() {
             let kept = std::mem::take(&mut pruned[s]);
-            self.dropped[s] = self.pools[s].iter().copied().filter(|i| !kept.contains(i)).collect();
+            let mut left = kept.iter().peekable();
+            self.dropped[s] = self.pools[s].iter().copied().filter(|i| left.next_if_eq(&i).is_none()).collect();
             self.pools[s] = kept;
         }
     }
