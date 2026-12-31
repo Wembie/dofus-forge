@@ -10,7 +10,8 @@ insert into auth.users (id,email,raw_user_meta_data) values
  ('00000000-0000-4000-8000-0000000000c2','cw-old@test.invalid','{"username":"cw_old"}'),
  ('00000000-0000-4000-8000-0000000000c3','cw-admin@test.invalid','{"username":"cw_admin"}'),
  ('00000000-0000-4000-8000-0000000000c4','cw-broken@test.invalid','{"username":"cw_broken"}');
-update profiles set role='admin', login_streak_current=50, login_streak_best=50, last_active_date=(now() at time zone 'utc')::date
+update profiles set role='admin', login_streak_current=50, login_streak_best=50, last_active_date=(now() at time zone 'utc')::date,
+  active_week=(date_trunc('week', now() at time zone 'utc'))::date, active_week_days=4
  where id='00000000-0000-4000-8000-0000000000c3';
 update profiles set login_streak_current=5, login_streak_best=5, last_active_date=(now() at time zone 'utc')::date
  where id='00000000-0000-4000-8000-0000000000c1';
@@ -63,7 +64,7 @@ select is((select (e->>'active_days')::int from cw_author),0,'no active days wit
 select ok(not ((select e from cw_author) ?| array['role','last_active_date','settings','id']),
   'a board entry exposes no private profile field');
 select is((select (e->>'score')::int from cw, jsonb_array_elements(cw.p->'creators') e where e->>'username'='cw_admin'),
-  3 + least(7, (now() at time zone 'utc')::date - (date_trunc('week', now() at time zone 'utc'))::date + 1),
+  3 + 4,
   'admins take part in the creators board (a like 3 + this week''s active days)');
 select is((select (e->>'streak')::int from cw, jsonb_array_elements(cw.p->'streaks') e where e->>'username'='cw_fan'),5,
   'an active streak is on the streaks board');

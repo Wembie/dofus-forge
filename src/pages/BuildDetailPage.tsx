@@ -42,7 +42,7 @@ import {
   toggleBuildBookmark,
   rateBuild, fetchRatingSummary, fetchComments,
   fetchBuildSummary, fetchForks, toggleCommentLike, deleteComment,
-  fetchBuildHistory, fetchVersionSnapshot, HISTORY_LIMIT, updateBuild, setBuildFeatured, type BuildVersion,
+  fetchBuildHistory, fetchVersionSnapshot, publishedAt, HISTORY_LIMIT, updateBuild, setBuildFeatured, type BuildVersion,
   buildTags,
   type BuildDetailRow, type CommentRow, type BuildSummary, type BuildRow,
 } from '@/features/builds/api.ts'
@@ -711,7 +711,7 @@ export function BuildDetailPage() {
   const own        = session?.user.id === build.user_id
   const nonPublic  = build.visibility !== 'public'
   const tags       = buildTags(build)
-  const created    = formatDate(build.created_at, CREATED_FORMAT)
+  const published  = publishedAt(build)
   // Actions that need an account ask for it instead of doing nothing.
   const gated = (action: () => void) => (session ? action() : requestSignIn())
 
@@ -766,7 +766,7 @@ export function BuildDetailPage() {
                   </Link>
                 ) : <span />}
                 <span aria-hidden="true">·</span>
-                <time dateTime={build.created_at}>{t('build_published', { date: created })}</time>
+                <time dateTime={published}>{t('build_published', { date: formatDate(published, CREATED_FORMAT) })}</time>
               </p>
               <BuildGameVersion build={build} />
               {build.fork_of && forkParent !== undefined && (

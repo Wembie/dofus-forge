@@ -5,7 +5,7 @@ const supabaseState = vi.hoisted(() => ({ get: (): Promise<unknown> => Promise.r
 vi.mock('@/lib/supabase.ts', () => ({ getSupabase: () => supabaseState.get() }))
 
 import {
-  fetchPublicBuilds, fetchMyLike, fetchBuildSummary, fetchUserCollections,
+  fetchPublicBuilds, publishedAt, fetchMyLike, fetchBuildSummary, fetchUserCollections,
   fetchCollection, updateBuild, setBuildTags, submitReport, MAX_BUILD_TAGS, subscribeToNotifications,
   fetchBuildById, fetchComments, fetchBuildHistory, fetchNotifications, setBuildFeatured, moderateContent,
   BUILD_LINK_HEADER, fetchVersionSnapshot, recordBuildView, fetchViewerState, fetchProfileSummary, fetchCommunityStats,
@@ -62,6 +62,24 @@ describe('fetchPublicBuilds tag filter', () => {
     expect(open.ops.some(([name]) => name === 'gte' || name === 'lte')).toBe(false)
   })
 
+  it.each([
+    ['Iop Strength 12/6/3', 'Iop:* & Strength:* & 12:* <-> 6:* <-> 3:*'],
+    ['Cra Chance-Agility 11/6/6 · Lvl 150', 'Cra:* & Chance:* <-> Agility:* & 11:* <-> 6:* <-> 6:* & Lvl:* & 150:*'],
+    ["d'Ogrest", 'd:* <-> Ogrest:*'],
+    ['  Empu  épée 12/', 'Empu:* & épée:* & 12:*'],
+    ["a & !b | (c:*) \\'", 'a:* & b:* & c:*'],
+  ])('searches %s by its words, split at punctuation like the index', async (search, query) => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'likes', page: 0, search })
+    expect(opArgs(mock.callsTo('builds')[0], 'textSearch')).toEqual(['search_vector', query, { config: 'simple' }])
+  })
+
+  it('ignores a search without letters or digits', async () => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'likes', page: 0, search: ' /-- ' })
+    expect(opArgs(mock.callsTo('builds')[0], 'textSearch')).toBeUndefined()
+  })
+
   it('does not add the filter embed without a tag', async () => {
     mock.on('builds', { data: [], count: 0 })
     await fetchPublicBuilds({ sort: 'likes', page: 0 })
@@ -87,7 +105,7 @@ describe('fetchPublicBuilds people-I-follow feed', () => {
     expect(String(opArgs(call, 'select')?.[0])).toContain('profiles!builds_user_id_fkey')
     expect(call.ops).toContainEqual(['eq', ['visibility', 'public']])
     expect(call.ops).toContainEqual(['eq', ['class_slug', 'cra']])
-    expect(call.ops).toContainEqual(['order', ['created_at', { ascending: false }]])
+    expect(call.ops).toContainEqual(['order', ['first_published_at', { ascending: false }]])
   })
 
   it('pages with range and skips the count after the first page', async () => {
@@ -302,6 +320,44 @@ describe('updateBuild', () => {
     noRow.on('builds', { data: [] }, 'update')
     supabaseState.get = async () => noRow.client
     await expect(updateBuild('b1', opts(snap()))).resolves.toEqual({ error: 'not_updated' })
+  })
+})
+
+describe('first publication date', () => {
+  const orders = (call: { ops: [string, unknown[]][] }) => call.ops.filter(([op]) => op === 'order').map(([, args]) => args)
+
+  it('sorts Recent by the day a build was published, not the day its draft was saved', async () => {
+    mock.on('builds', { data: [{ id: 'b1', e: [], created_at: '2026-01-01', first_published_at: '2026-12-01' }], count: 1 })
+    const { data } = await fetchPublicBuilds({ sort: 'recent', page: 0 })
+    const call = mock.callsTo('builds')[0]
+    expect(String(opArgs(call, 'select')?.[0])).toContain('created_at, first_published_at')
+    expect(orders(call)).toEqual([['first_published_at', { ascending: false }], ['id', { ascending: true }]])
+    expect(publishedAt(data[0])).toBe('2026-12-01')
+    expect(publishedAt({ created_at: '2026-01-01', first_published_at: null })).toBe('2026-01-01')
+  })
+
+  it('lists the remixes of a build by the day they were published, on both databases', async () => {
+    let migrated = true
+    mock.on('builds', call => !migrated && String(opArgs(call, 'select')?.[0]).includes('first_published_at')
+      ? { error: { code: '42703', message: 'column builds.first_published_at does not exist' } }
+      : { data: [], count: 0 })
+    await fetchForks('b1')
+    expect(orders(mock.callsTo('builds')[0])).toEqual([['first_published_at', { ascending: false }]])
+    migrated = false
+    expect((await fetchForks('b1')).error).toBeNull()
+    expect(orders(mock.callsTo('builds')[2])).toEqual([['created_at', { ascending: false }]])
+  })
+
+  it('sorts by the save date while the column is missing', async () => {
+    mock.on('builds', call => String(opArgs(call, 'select')?.[0]).includes('first_published_at')
+      ? { error: { code: '42703', message: 'column builds.first_published_at does not exist' } }
+      : { data: [{ id: 'b1', e: [], created_at: '2026-01-01' }], count: 1 })
+    const { data, error } = await fetchPublicBuilds({ sort: 'recent', page: 0 })
+    expect(error).toBeNull()
+    expect(orders(mock.callsTo('builds')[1])).toEqual([['created_at', { ascending: false }], ['id', { ascending: true }]])
+    expect(publishedAt(data[0])).toBe('2026-01-01')
+    await fetchPublicBuilds({ sort: 'likes', page: 0 })
+    expect(orders(mock.callsTo('builds')[3])[0]).toEqual(['like_count', { ascending: false }])
   })
 })
 

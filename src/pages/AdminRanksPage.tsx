@@ -81,7 +81,8 @@ function localDateTimeValue(date = new Date()) {
 }
 
 function assignmentState(row: RankAssignment, now: number, archivedRanks: Set<string>) {
-  if (row.revoked_at && new Date(row.revoked_at).getTime() <= now) return 'revoked'
+  // Closed before its own start: another assignment took its place, it never begins.
+  if (row.revoked_at && new Date(row.revoked_at).getTime() <= Math.max(now, new Date(row.starts_at).getTime())) return 'revoked'
   if (row.expires_at && new Date(row.expires_at).getTime() <= now) return 'expired'
   if (archivedRanks.has(row.rank_id)) return 'inactive'
   if (new Date(row.starts_at).getTime() > now) return 'scheduled'
@@ -351,7 +352,8 @@ export function AdminRanksPage() {
 
   const revokeAssignment = async (row: RankAssignment) => {
     const username = users[row.user_id]?.username ?? t('admin_ranks_user')
-    if (!window.confirm(t('admin_ranks_revoke_confirm', { username }))) return
+    const rank = ranks.find(item => item.id === row.rank_id)?.name ?? t('admin_ranks_archived_rank')
+    if (!window.confirm(t('admin_ranks_revoke_confirm', { username, rank }))) return
     const supabase = await getSupabase()
     const { error } = await supabase.rpc('admin_revoke_custom_rank', { p_assignment_id: row.id })
     if (error) { setNotice('admin_ranks_assignment_error'); return }

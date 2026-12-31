@@ -5,6 +5,16 @@
 > **Estado:** Esquema actual; las migraciones incrementales están indicadas por función
 > **Repo:** público — este archivo no contiene credenciales, URLs de conexión ni API keys
 
+### Cuentas, rangos, días activos y Explorar · 0.4.70
+
+Cinco migraciones aditivas e idempotentes, incluidas en `schema.sql`. Se aplican en este orden, antes o después del despliegue: el sitio anterior funciona con la base nueva y el sitio nuevo con la anterior. **Pendientes de aplicar en la base alojada.**
+
+1. `20261230010000_account_deletion.sql`: borrar una cuenta con builds o con reportes revisados ya no falla. `sync_builds_count` pasa a `security definer` con `search_path` fijo y `reviewed_by` queda en NULL al borrar a quien revisó. Los remixes de otras personas siguen públicos, sin su original.
+2. `20261230020000_week_active_days.sql`: `profiles.active_week` y `active_week_days` guardan los días que la persona entró en la semana UTC. Solo los mueve `bump_login_streak()`; el tablero semanal los usa en lugar de la racha.
+3. `20261230030000_custom_ranks_together.sql`: varios rangos por persona y cancelación limpia de los programados. Reglas en [CUSTOM_RANKS_DESIGN.md](CUSTOM_RANKS_DESIGN.md).
+4. `20261230040000_first_published_at.sql`: `builds.first_published_at`, la primera vez que la build fue pública. No cambia al ocultarla y volver a publicarla. Ordena «Recientes» y es la fecha que muestra la página de la build. Los índices de `created_at` se conservan mientras haya sitios desplegados que ordenen por esa columna.
+5. `20261230050000_build_name_search.sql`: `builds.search_vector` separa las palabras en la puntuación, así que «Iop Strength 12/6/3» se encuentra por su nombre. Reescribe la tabla `builds` una vez (bloqueo breve).
+
 ### Escoge tu main: veinte conjuntos · 0.4.52
 
 La migración `20261215010000_choose_your_main_reference_sets.sql` amplía la campaña existente de 17 a 20 conjuntos y de 51 a 60 piezas. Activa Forjalanza, Hipermago y Belíade con las formas de referencia autorizadas; preserva recibos, posesiones, perfiles y textos personalizados. Usa el bloqueo del evento, incrementa su revisión solo al cambiar los conjuntos y es idempotente. No modifica permisos ni permite al cliente introducir URLs. Incluida en `schema.sql`; probada en PostgreSQL 17 local tanto como actualización con reclamaciones previas como instalación nueva. **Pendiente de aplicar en la base alojada.**
@@ -415,6 +425,7 @@ Extiende `auth.users` de Supabase. Se crea automáticamente al registrarse (trig
 | `followers_count` | int | Trigger-sync desde `follows` |
 | `following_count` | int | Trigger-sync desde `follows` |
 | `builds_count` | int | Trigger-sync desde `builds` |
+| `active_week` / `active_week_days` | date / smallint | Semana UTC (lunes) y días que entró en ella; solo `bump_login_streak()` |
 | `settings` | jsonb | Preferencias: notificaciones, UI, idioma |
 
 ---
@@ -443,7 +454,8 @@ Entidad principal. Contiene metadatos + snapshot completo.
 | `avg_rating` | numeric(3,2) | Trigger-sync |
 | `rating_count` | int | Trigger-sync |
 | `fork_of` | uuid FK self | Build origen si es fork |
-| `search_vector` | tsvector GENERATED | Full-text sobre name+description |
+| `search_vector` | tsvector GENERATED | Full-text sobre name+description, con la puntuación ASCII como espacios |
+| `first_published_at` | timestamptz | Primera vez que fue pública; NULL si nunca lo fue. La fija el trigger, no cambia |
 
 **Formato de `snapshot`** (espejo de `BuildSnapshot` en `codec.ts` — ver esa fuente para el formato compacto real que viaja en la URL; esta es la forma expandida que conviene guardar en JSONB):
 ```json

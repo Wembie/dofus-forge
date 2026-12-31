@@ -11,7 +11,7 @@ import {
 } from './publicBuilds.ts'
 
 export {
-  buildTags, fetchCommunityStats, fetchPublicBuilds, fetchTags, fetchTotalBuildsCount, MAX_BUILD_TAGS,
+  buildTags, fetchCommunityStats, fetchPublicBuilds, fetchTags, fetchTotalBuildsCount, MAX_BUILD_TAGS, publishedAt,
 } from './publicBuilds.ts'
 export type {
   BuildDetailRow, BuildGameVersions, BuildOwner, BuildRow, BuildVisibility, CommunityStats, ExploreSort, Tag, TagCategory,
@@ -393,7 +393,7 @@ export const fetchForks = guard(async function fetchForks(buildId: string, limit
     .select(columns, { count: 'exact' })
     .eq('fork_of', buildId)
     .eq('visibility', 'public')
-    .order('created_at', { ascending: false })
+    .order(columns.includes('first_published_at') ? 'first_published_at' : 'created_at', { ascending: false })
     .limit(limit))
   return { data: cardRows(data ?? []), count: count ?? 0, error: error?.message ?? null }
 }, error => ({ data: [] as BuildRow[], count: 0, error }))

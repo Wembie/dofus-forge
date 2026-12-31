@@ -590,8 +590,8 @@ create trigger on_build_slug_change
 
 
 -- ── Likes ────────────────────────────────────────────────────────────
--- security definer on every sync_* below (except sync_builds_count, which
--- only ever updates the actor's own profile) — these UPDATE builds/profiles/
+-- security definer on every sync_* below (sync_builds_count gets it at the end
+-- of this file, for account deletions) — these UPDATE builds/profiles/
 -- build_comments rows that belong to someone OTHER than the acting user
 -- (liking/rating/commenting on someone else's build), and those tables'
 -- owner-only UPDATE policies would otherwise silently block the counter
@@ -6360,5 +6360,441 @@ end;
 $$;
 revoke all on function public.admin_site_insights(int) from public, anon;
 grant execute on function public.admin_site_insights(int) to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- Deleting an account must work from every documented path (Dashboard, Auth
+-- admin API, SQL editor), whatever the account did on the site.
+--
+-- Two blockers:
+--   * sync_builds_count was the only counter trigger still running as the
+--     caller and without a fixed search_path. Supabase Auth deletes as
+--     supabase_auth_admin with search_path = auth, so the cascade over the
+--     account's builds failed there ('relation "profiles" does not exist')
+--     and the whole deletion rolled back. Same settings as the other sync_*
+--     functions now.
+--   * build_reports.reviewed_by and comment_reports.reviewed_by had no ON
+--     DELETE rule, so anyone who had reviewed a report could not be deleted.
+--     The report keeps its status and reviewed_at; only the reviewer is
+--     forgotten, like custom_rank_assignments.assigned_by.
+
+create or replace function public.sync_builds_count()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if TG_OP = 'INSERT' then
+    update profiles set builds_count = builds_count + 1 where id = NEW.user_id;
+  else
+    update profiles set builds_count = builds_count - 1 where id = OLD.user_id;
+  end if;
+  return null;
+end; $$;
+revoke all on function public.sync_builds_count() from public, anon, authenticated;
+
+alter table public.build_reports drop constraint if exists build_reports_reviewed_by_fkey;
+alter table public.build_reports add constraint build_reports_reviewed_by_fkey
+  foreign key (reviewed_by) references public.profiles(id) on delete set null;
+alter table public.comment_reports drop constraint if exists comment_reports_reviewed_by_fkey;
+alter table public.comment_reports add constraint comment_reports_reviewed_by_fkey
+  foreign key (reviewed_by) references public.profiles(id) on delete set null;
+
+-- "Days active this week" on the community board counted the current login
+-- streak, so one missed day erased the earlier days of the week: Monday to
+-- Friday plus Sunday scored 1 instead of 6. profiles now keeps the days the
+-- player really signed in during the current UTC week.
+--
+-- Only bump_login_streak() moves the two columns, once per UTC day; direct
+-- client writes are reverted like the streak ones.
+
+alter table public.profiles add column if not exists active_week date;
+alter table public.profiles add column if not exists active_week_days smallint not null default 0;
+
+-- The days already signed in this week are only known through the streak: start
+-- from what the board shows today, so nobody loses points when this is applied.
+update public.profiles p
+   set active_week = w.week_start,
+       active_week_days = least(p.login_streak_current, p.last_active_date - w.week_start + 1, 7)
+  from (select (date_trunc('week', now() at time zone 'utc'))::date as week_start) w
+ where p.last_active_date >= w.week_start and p.active_week is distinct from w.week_start;
+
+create or replace function public.protect_profile_system_fields()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if pg_trigger_depth() <= 1 and current_user in ('anon', 'authenticated') then
+    NEW.role                  := OLD.role;
+    NEW.followers_count       := OLD.followers_count;
+    NEW.following_count       := OLD.following_count;
+    NEW.builds_count          := OLD.builds_count;
+    NEW.login_streak_current  := OLD.login_streak_current;
+    NEW.login_streak_best     := OLD.login_streak_best;
+    NEW.last_active_date      := OLD.last_active_date;
+    NEW.active_week           := OLD.active_week;
+    NEW.active_week_days      := OLD.active_week_days;
+  end if;
+  return NEW;
+end;
+$$;
+
+-- Same as 20261127000000_streak_and_activity_rewards.sql, plus the week's days.
+create or replace function public.bump_login_streak() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_uid       uuid := auth.uid();
+  v_last      date;
+  v_current   int;
+  v_best      int;
+  v_week      date;
+  v_week_days int;
+  v_today     date := (now() at time zone 'utc')::date;
+  v_this_week date := (date_trunc('week', now() at time zone 'utc'))::date;
+begin
+  if v_uid is null then
+    raise exception 'NOT_AUTHENTICATED';
+  end if;
+
+  select last_active_date, login_streak_current, login_streak_best, active_week, active_week_days
+    into v_last, v_current, v_best, v_week, v_week_days
+    from public.profiles where id = v_uid for update;
+
+  if v_last is null or v_last < v_today - 1 then
+    v_current := 1;
+  elsif v_last = v_today - 1 then
+    v_current := v_current + 1;
+  end if; -- v_last = v_today: already bumped, v_current unchanged
+
+  v_best := greatest(v_best, v_current);
+
+  if v_week is distinct from v_this_week then
+    v_week_days := 1;
+  elsif v_last is distinct from v_today then
+    v_week_days := least(v_week_days + 1, 7);
+  end if;
+
+  update public.profiles set
+    last_active_date = v_today,
+    login_streak_current = v_current,
+    login_streak_best = v_best,
+    active_week = v_this_week,
+    active_week_days = v_week_days
+  where id = v_uid;
+
+  return jsonb_build_object('current', v_current, 'best', v_best);
+end; $$;
+revoke all on function public.bump_login_streak() from public, anon;
+grant execute on function public.bump_login_streak() to authenticated;
+
+-- Same as 20261227030000_public_builds_only_score.sql, with the real days.
+create or replace function public.community_week_payload()
+returns jsonb language sql stable security definer set search_path = public as $$
+  with bounds as (
+    select (date_trunc('week', now() at time zone 'utc'))::date as week_start,
+           date_trunc('week', now() at time zone 'utc') at time zone 'utc' as since,
+           (now() at time zone 'utc')::date as today
+  ),
+  pub as (
+    select b.id, b.user_id, coalesce(b.public_since, b.created_at) as public_since
+      from builds b where b.visibility = 'public' and not b.moderation_hidden
+  ),
+  acts as (
+    select p.user_id, 'view' as kind, w.public_views::numeric as pts
+      from build_view_weeks w join pub p on p.id = w.build_id cross join bounds
+     where w.week_start = bounds.week_start and w.public_views > 0
+    union all
+    select p.user_id, 'like', 3
+      from build_likes l join pub p on p.id = l.build_id cross join bounds
+     where l.created_at >= bounds.since and l.created_at >= p.public_since and l.user_id <> p.user_id
+    union all
+    select p.user_id, 'rating', 1
+      from build_ratings r join pub p on p.id = r.build_id cross join bounds
+     where r.created_at >= bounds.since and r.created_at >= p.public_since and r.user_id <> p.user_id
+    union all
+    select c.owner_id, 'comment', 2
+      from (select distinct p.user_id as owner_id, c.build_id, c.user_id
+              from build_comments c join pub p on p.id = c.build_id cross join bounds
+             where c.created_at >= bounds.since and c.created_at >= p.public_since
+               and c.deleted_at is null and c.user_id <> p.user_id) c
+    union all
+    select f.owner_id, 'remix', 5
+      from (select distinct p.user_id as owner_id, f.fork_of, f.user_id
+              from builds f join pub p on p.id = f.fork_of cross join bounds
+             where f.visibility = 'public' and not f.moderation_hidden
+               and f.public_since >= bounds.since and f.public_since >= p.public_since
+               and f.user_id <> p.user_id) f
+  ),
+  sums as (
+    select user_id,
+           coalesce(sum(pts) filter (where kind = 'view'), 0)::int  as views,
+           count(*) filter (where kind = 'like')                    as likes,
+           count(*) filter (where kind = 'rating')                  as ratings,
+           coalesce(sum(pts) filter (where kind = 'rating'), 0)::int as rating_points,
+           count(*) filter (where kind = 'comment')                 as comments,
+           count(*) filter (where kind = 'remix')                   as remixes,
+           sum(pts)::int                                            as earned
+      from acts group by user_id
+  ),
+  creators as (
+    select pr, s.*,
+           case when pr.active_week = bounds.week_start then pr.active_week_days else 0 end as active_days
+      from sums s join profiles pr on pr.id = s.user_id cross join bounds
+     where s.earned > 0
+  ),
+  top_creators as (
+    select c.*, c.earned + c.active_days as score from creators c
+     order by c.earned + c.active_days desc, (c.pr).username limit 25
+  ),
+  top_streaks as (
+    select pr from profiles pr cross join bounds
+     where pr.login_streak_current > 0 and pr.last_active_date >= bounds.today - 1
+     order by pr.login_streak_current desc, pr.login_streak_best desc, pr.username limit 25
+  )
+  select jsonb_build_object(
+    'week_start', (select week_start from bounds),
+    'generated_at', now(),
+    'creators', coalesce((select jsonb_agg(community_member_json(t.pr) || jsonb_build_object(
+        'score', t.score, 'views', t.views, 'likes', t.likes, 'ratings', t.ratings,
+        'rating_points', t.rating_points, 'comments', t.comments, 'remixes', t.remixes,
+        'active_days', t.active_days) order by t.score desc, (t.pr).username) from top_creators t), '[]'::jsonb),
+    'streaks', coalesce((select jsonb_agg(community_member_json(t.pr)
+        order by (t.pr).login_streak_current desc, (t.pr).login_streak_best desc, (t.pr).username) from top_streaks t), '[]'::jsonb)
+  )
+$$;
+revoke all on function public.community_week_payload() from public, anon, authenticated;
+
+select public.refresh_community_week();
+
+-- A player can hold several custom ranks at once (Owner + Youtuber), as M188
+-- decided: profiles, player cards and build_quota_for already read them all.
+-- Assigning still allowed a single open assignment per player, so a second
+-- rank silently took the first one away, badge and build limit included.
+--
+--   * One open assignment per player AND rank. Assigning a rank only replaces
+--     the player's assignment of that same rank.
+--   * superseded_by records which assignment closed another one ahead of time.
+--     Cancelling a replacement that has not started hands the rank back as it
+--     was; before, the closed assignment kept an end date nobody had set.
+
+alter table public.custom_rank_assignments add column if not exists superseded_by uuid
+  references public.custom_rank_assignments(id) on delete set null;
+
+drop index if exists public.custom_rank_one_open_assignment_per_user_idx;
+create unique index if not exists custom_rank_one_open_assignment_per_rank_idx
+  on public.custom_rank_assignments (user_id, rank_id)
+  where revoked_at is null;
+
+-- Assignments the previous rule closed for a replacement that has not started.
+-- While the replacement is still scheduled the end date stays, now linked to
+-- it: revoking either one is up to the admin. When the replacement was
+-- cancelled and nothing else was assigned, the player gets the rank back.
+update public.custom_rank_assignments a
+   set superseded_by = n.id
+  from public.custom_rank_assignments n
+ where a.superseded_by is null and a.revoked_at > now()
+   and n.user_id = a.user_id and n.id <> a.id and n.revoked_at is null and n.starts_at = a.revoked_at;
+update public.custom_rank_assignments a
+   set revoked_at = null, revoked_by = null
+ where a.superseded_by is null and a.revoked_at > now() and a.starts_at < a.revoked_at
+   and not exists (select 1 from public.custom_rank_assignments o
+                    where o.user_id = a.user_id and o.id <> a.id
+                      and (o.revoked_at is null or (o.revoked_at > now() and o.starts_at < o.revoked_at)));
+
+create or replace function public.admin_assign_custom_rank(
+  p_user_id uuid,
+  p_rank_id uuid,
+  p_starts_at timestamptz,
+  p_expires_at timestamptz,
+  p_internal_note text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_assignment_id uuid;
+  v_replaced uuid[];
+  v_starts_at timestamptz := coalesce(p_starts_at, now());
+begin
+  if not exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin') then
+    raise exception 'admin_required' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.profiles p where p.id = p_user_id) then
+    raise exception 'profile_not_found' using errcode = 'P0002';
+  end if;
+  if not exists (select 1 from public.custom_rank_definitions d where d.id = p_rank_id and d.is_active) then
+    raise exception 'rank_not_active' using errcode = '22023';
+  end if;
+  if p_expires_at is not null and p_expires_at <= v_starts_at then
+    raise exception 'expiry_must_follow_start' using errcode = '22023';
+  end if;
+  if char_length(coalesce(p_internal_note, '')) > 500 then
+    raise exception 'note_too_long' using errcode = '22023';
+  end if;
+
+  -- Close this rank's previous assignment at the new start, keeping history
+  -- intact. One already closed for a later start ends sooner; the assignment
+  -- scheduled for that later start is dropped (it never begins).
+  with closed as (
+    update public.custom_rank_assignments
+       set revoked_at = least(coalesce(expires_at, v_starts_at), v_starts_at),
+           revoked_by = auth.uid(),
+           superseded_by = null
+     where user_id = p_user_id and rank_id = p_rank_id
+       and (revoked_at is null or (revoked_at > v_starts_at and revoked_at > now()))
+    returning id, starts_at
+  )
+  select array_agg(id) filter (where starts_at < v_starts_at) into v_replaced from closed;
+
+  insert into public.custom_rank_assignments
+    (user_id, rank_id, assigned_by, starts_at, expires_at, internal_note)
+  values
+    (p_user_id, p_rank_id, auth.uid(), v_starts_at, p_expires_at, btrim(coalesce(p_internal_note, '')))
+  returning id into v_assignment_id;
+
+  update public.custom_rank_assignments set superseded_by = v_assignment_id where id = any(v_replaced);
+
+  return v_assignment_id;
+end;
+$$;
+revoke all on function public.admin_assign_custom_rank(uuid, uuid, timestamptz, timestamptz, text) from public;
+grant execute on function public.admin_assign_custom_rank(uuid, uuid, timestamptz, timestamptz, text) to authenticated;
+
+create or replace function public.admin_revoke_custom_rank(p_assignment_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.custom_rank_assignments;
+begin
+  if not exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin') then
+    raise exception 'admin_required' using errcode = '42501';
+  end if;
+
+  select * into v_row from public.custom_rank_assignments where id = p_assignment_id for update;
+  -- Forgetting what replaced it keeps an explicit revocation final.
+  update public.custom_rank_assignments
+     set revoked_at = now(), revoked_by = auth.uid(), superseded_by = null
+   where id = p_assignment_id and (revoked_at is null or revoked_at > now());
+  if not found then
+    raise exception 'assignment_not_revocable' using errcode = 'P0002';
+  end if;
+
+  -- A replacement that never started: what it had closed goes on as before,
+  -- up to the next scheduled replacement if there is one.
+  if v_row.starts_at > now() then
+    update public.custom_rank_assignments a
+       set revoked_at = case when v_row.revoked_at is not null then least(a.expires_at, v_row.revoked_at) end,
+           revoked_by = v_row.revoked_by,
+           superseded_by = v_row.superseded_by
+     where a.id = (select s.id from public.custom_rank_assignments s
+                    where s.superseded_by = p_assignment_id order by s.starts_at desc limit 1)
+       and (v_row.revoked_at is not null
+            or not exists (select 1 from public.custom_rank_assignments o
+                            where o.user_id = a.user_id and o.rank_id = a.rank_id and o.revoked_at is null));
+  end if;
+end;
+$$;
+revoke all on function public.admin_revoke_custom_rank(uuid) from public;
+grant execute on function public.admin_revoke_custom_rank(uuid) to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- When a build was published for the first time.
+--
+-- Explore's "Recent", the people-I-follow feed and profiles sorted by
+-- created_at, and a build's page showed it as its publication date. A build
+-- saved as private or unlisted and published weeks later was therefore listed
+-- behind everything published since, with the date of its draft.
+--
+-- public_since does not fit: it restarts every time a build becomes public
+-- again, so hiding and showing a build would bump it. first_published_at is
+-- set once and never moves. Clients cannot choose it: inserts take it from the
+-- visibility, and updates have no grant on the column.
+
+alter table public.builds add column if not exists first_published_at timestamptz;
+
+-- Dates for the builds that exist already:
+--   * public now: public_since, the only publication moment on record
+--     (created_at for builds published before it was recorded);
+--   * not public now, but known to have been (hidden by moderation, or seen
+--     while public): created_at, so publishing them again does not bump them;
+--   * the rest stay null: drafts that count as new the day they are published.
+alter table public.builds disable trigger track_build_public_since;
+update public.builds b
+   set first_published_at = case when b.visibility = 'public' and not b.moderation_hidden
+                                 then coalesce(b.public_since, b.created_at) else b.created_at end
+ where b.first_published_at is null
+   and (b.visibility = 'public' or b.moderation_hidden
+        or exists (select 1 from public.build_view_weeks w where w.build_id = b.id and w.public_views > 0));
+alter table public.builds enable trigger track_build_public_since;
+
+-- Same as 20261227030000_public_builds_only_score.sql, plus first_published_at.
+create or replace function public.track_build_public_since()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_public boolean := NEW.visibility = 'public' and not coalesce(NEW.moderation_hidden, false);
+begin
+  if TG_OP = 'INSERT' then
+    NEW.public_since := case when v_public then now() end;
+    NEW.first_published_at := NEW.public_since;
+    return NEW;
+  end if;
+  if not v_public then
+    NEW.public_since := null;
+  elsif OLD.visibility = 'public' and not OLD.moderation_hidden then
+    NEW.public_since := coalesce(OLD.public_since, OLD.created_at);
+  else
+    NEW.public_since := clock_timestamp();
+    update build_view_weeks set public_views = 0 where build_id = NEW.id and public_views > 0;
+  end if;
+  NEW.first_published_at := coalesce(OLD.first_published_at, NEW.public_since);
+  return NEW;
+end; $$;
+revoke all on function public.track_build_public_since() from public, anon, authenticated;
+
+-- The lists that sort by it: all classes, one class, one language, one or
+-- several creators. Their created_at twins stay for now, sites deployed before
+-- this migration still sort by that column.
+create index if not exists idx_builds_public_first_published
+  on public.builds(first_published_at desc, id) where visibility = 'public';
+create index if not exists idx_builds_class_first_published
+  on public.builds(class_slug, first_published_at desc, id) where visibility = 'public';
+create index if not exists idx_builds_language_first_published
+  on public.builds(language, first_published_at desc, id) where visibility = 'public' and language is not null;
+create index if not exists idx_builds_user_first_published
+  on public.builds(user_id, first_published_at desc, id) where visibility = 'public';
+
+notify pgrst, 'reload schema';
+
+-- Explore's search must find a build by its own name when the name has
+-- punctuation inside a word, like the one the site gives by default: "Iop
+-- Strength 12/6/3".
+--
+-- The text parser reads "12/6/3" or "strength/agility" as one file path and
+-- stores it as a single word, and "v1.2", URLs and emails likewise, so only
+-- their beginning could be found. ASCII punctuation is now replaced by spaces
+-- before indexing; the parser already splits on every other punctuation mark.
+-- Explore splits what the player types the same way.
+--
+-- Anything found before is still found: searches are word prefixes, and the
+-- first part of every such word is indexed on its own now.
+--
+-- A stored generated column cannot change its expression before PostgreSQL 17,
+-- so it is dropped and added again. It only holds derived data. The table is
+-- rewritten once (a brief lock) and the index is created again.
+
+do $$
+begin
+  if not exists (select 1 from pg_attribute a join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+                  where a.attrelid = 'public.builds'::regclass and a.attname = 'search_vector'
+                    and pg_get_expr(d.adbin, d.adrelid) like '%regexp_replace%') then
+    alter table public.builds drop column if exists search_vector;
+    alter table public.builds add column search_vector tsvector generated always as (
+      to_tsvector('simple', regexp_replace(coalesce(name, '') || ' ' || coalesce(description, ''), '[!-/:-@[-`{-~]+', ' ', 'g'))
+    ) stored;
+  end if;
+end;
+$$;
+create index if not exists idx_builds_search on public.builds using gin(search_vector) where visibility = 'public';
 
 notify pgrst, 'reload schema';
