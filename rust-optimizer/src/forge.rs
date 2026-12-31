@@ -175,6 +175,7 @@ fn rune_stat_name(i: usize) -> &'static str {
         "chance" => "Chance",
         "agility" => "Agility",
         "power" => "Power",
+        "damage" => "Damage",
         "earthDamage" => "Earth Damage",
         "fireDamage" => "Fire Damage",
         "waterDamage" => "Water Damage",
@@ -3379,6 +3380,9 @@ impl Forge {
         if r.runes.values().filter(|x| x.exotic).count() > self.pro_max {
             return Err("more pro exos than allowed".into());
         }
+        if let Some(slot) = r.runes.iter().find(|(_, x)| x.stat.is_empty()).map(|(slot, _)| slot) {
+            return Err(format!("the rune on {slot} has no name"));
+        }
         for (slot, kind) in &r.exo {
             let bit = match kind.as_str() {
                 "ap" => 1,
@@ -4737,6 +4741,33 @@ mod tests {
         cfg.transcendence = true;
         let f = Forge::new(cfg, vec![hat], vec![], base(1), 1);
         assert_eq!(f.items[0].runes, vec![(AGI, 20)]);
+    }
+
+    // An Ebony Dracorune turns an elemental damage rune into general Damage. A
+    // rune without a name is dropped on load, and its points with it.
+    #[test]
+    fn a_general_damage_rune_keeps_its_name() {
+        let mut hat = item(1, "hat", None, vec![effect("Damage", 7)]);
+        hat.level = 190;
+        hat.forge_runes = Some(vec![CatalogRune { stat: "Damage".to_string(), value: 4 }]);
+        let mut cfg = config(vec![cond("damage", 11, 1)], &["hat"]);
+        cfg.transcendence = true;
+        let mut f = Forge::new(cfg, vec![hat], vec![], base(200), 1);
+        let r = &run(&mut f, 5)[0];
+        let rune = r.runes.get("hat").expect("a rune");
+        assert_eq!((rune.stat.as_str(), rune.value), ("Damage", 4));
+        assert_eq!(r.stats.damage, 11, "the reported stats carry the rune the goal counted");
+        assert!(r.meets_required);
+    }
+
+    #[test]
+    fn every_rune_the_engine_can_place_has_the_name_of_its_stat() {
+        let placed = TRANSCENDENCE.iter().chain(MORE_TRANSCENDENCE.iter()).map(|(stat, _)| *stat).chain(PRO_LINES);
+        for stat in placed.chain(["damage"]) {
+            let i = FIELDS.iter().position(|f| *f == stat).unwrap();
+            let name = rune_stat_name(i);
+            assert_eq!(dense(&raw_effects_block(&[effect(name, 1)], false))[i], 1, "{stat} is reported as '{name}'");
+        }
     }
 
     #[test]
