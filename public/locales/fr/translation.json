@@ -444,6 +444,7 @@
   "rune_section_secondary": "Secondaires",
   "rune_section_pct_resistance": "% Résistances",
   "conditions": "Conditions",
+  "condition_or": "ou",
   "rune_clear_all": "Tout effacer",
   "rune_picker": "Choisir une rune",
   "sets_catalog_open": "Panoplies",

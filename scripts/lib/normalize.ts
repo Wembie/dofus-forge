@@ -12,6 +12,8 @@ export type AppCondition = {
   stat:     string   // English stat name (e.g. "Strength", "Chance")
   operator: string   // ">", "<", ">=", "<="
   value:    number
+  /** Other ways to meet this condition: any one of them is enough. */
+  or?:      AppCondition[]
 }
 
 export type AppItem = {
@@ -21,6 +23,7 @@ export type AppItem = {
   type: string
   slot: string
   effects: AppEffect[]
+  /** Every one must hold, each through itself or one of its `or`. */
   conditions?: AppCondition[]
   set_id: number | null
   image_url: string | null
@@ -68,13 +71,21 @@ type RawConditionNode = {
   }
 }
 
-function flattenConditions(node: RawConditionNode): AppCondition[] {
+/** The condition tree as groups that must all hold, each met by any of its alternatives. */
+function conditionGroups(node: RawConditionNode): AppCondition[][] {
   if (node.is_operand) {
     const c = node.condition
     if (!c || !c.element?.name || !c.operator) return []
-    return [{ stat: c.element.name, operator: c.operator, value: c.int_value ?? 0 }]
+    return [[{ stat: c.element.name, operator: c.operator, value: c.int_value ?? 0 }]]
   }
-  return (node.children ?? []).flatMap(flattenConditions)
+  const children = (node.children ?? []).map(conditionGroups).filter(groups => groups.length > 0)
+  if (node.relation !== 'or' || !children.length) return children.flat()
+  // "(A and B) or C" is "(A or C) and (B or C)".
+  return children.reduce((all, groups) => all.flatMap(a => groups.map(b => [...a, ...b])))
+}
+
+function readConditions(node: RawConditionNode): AppCondition[] {
+  return conditionGroups(node).map(([first, ...or]) => (or.length ? { ...first, or } : first))
 }
 
 export type RawItem = {
@@ -214,7 +225,7 @@ export function normalizeItem(raw: RawItem, legendaryIds?: Set<number>): AppItem
   if (abilityEffect?.formatted) item.ability = cleanFormattedText(abilityEffect.formatted)
   if (legendaryIds?.has(item.ankama_id)) item.legendary = true
   if (raw.conditions) {
-    const conds = flattenConditions(raw.conditions)
+    const conds = readConditions(raw.conditions)
     if (conds.length > 0) item.conditions = conds
   }
   if (raw.is_weapon) {

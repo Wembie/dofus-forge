@@ -53,3 +53,26 @@ describe('the passive air damage bonus', () => {
     expect(normalizeSet({ ankama_id: 1, effects: { 2: [passive] } }).bonuses[2]).toEqual([{ stat: 'Air Damage', min: 14, max: 18 }])
   })
 })
+
+describe('item conditions', () => {
+  const ask = (name: string, operator: string, int_value: number) => ({ is_operand: true, condition: { operator, int_value, element: { name } } })
+  const all = (...children: object[]) => ({ is_operand: false, relation: 'and', children })
+  const any = (...children: object[]) => ({ is_operand: false, relation: 'or', children })
+  const read = (conditions: object) => normalizeItem({ ankama_id: 1, conditions: conditions as never }).conditions
+  const S = { stat: 'Strength', operator: '>', value: 299 }, I = { ...S, stat: 'Intelligence' }, C = { ...S, stat: 'Chance' }
+  const [s, i, c] = [S, I, C].map(x => ask(x.stat, x.operator, x.value))
+
+  it('keep "and" as separate conditions and "or" as alternatives of one', () => {
+    expect(read(s)).toEqual([S])
+    expect(read(all(all(s, i), c))).toEqual([S, I, C])
+    expect(read(any(any(s, i), c))).toEqual([{ ...S, or: [I, C] }])
+    expect(read(all(s, any(i, c)))).toEqual([S, { ...I, or: [C] }])
+    expect(read(any(all(s, i), c))).toEqual([{ ...S, or: [C] }, { ...I, or: [C] }])
+  })
+
+  it('ignore the parts the source leaves empty', () => {
+    expect(read(all(s, { is_operand: true, condition: {} }))).toEqual([S])
+    expect(read(any({ is_operand: true }, s))).toEqual([S])
+    expect(read(any())).toBeUndefined()
+  })
+})

@@ -14,7 +14,7 @@
 
 use crate::characteristics::{point_cost, stat_budget, SCROLL_BONUS};
 use crate::damage::DamageModel;
-use crate::optimizer_types::{BuildResult, CatalogItem, CatalogRune, CatalogSet, OptimizerBuildBase, OptimizerConfig, PetBonusChoice, RuneChoice};
+use crate::optimizer_types::{BuildResult, CatalogCondition, CatalogItem, CatalogRune, CatalogSet, OptimizerBuildBase, OptimizerConfig, PetBonusChoice, RuneChoice};
 use crate::stat_map::stat_key;
 use crate::stats::{base_hp, compute_stats, get_stat, raw_effects_block, BASE_AP, BASE_MP, BASE_PODS};
 use crate::types::{floor_div, AllocatedCharacteristics, BuildInput, EquippedItem, ItemEffect, ScrolledCharacteristics, SetData, StatBlock};
@@ -419,6 +419,27 @@ struct Cond {
     kind: CondKind,
     op: u8, // b'>', b'<', b'g' (>=), b'l' (<=), b'='
     value: i64,
+    // The next condition of the item is an alternative to this one: meeting
+    // any of the run is enough ("AP < 12 or MP < 6").
+    or_next: bool,
+}
+
+// An item's conditions as groups that must all hold, each through any member.
+fn cond_groups(conds: &[Cond]) -> impl Iterator<Item = &[Cond]> {
+    conds.split_inclusive(|c| !c.or_next)
+}
+
+// The characteristic value this condition asks points for ("Agility > 300").
+fn char_goal(c: &Cond) -> Option<(usize, i64)> {
+    match (c.kind, c.op) {
+        (CondKind::Stat(i), b'>') if (VIT..=AGI).contains(&i) => Some((i, c.value + 1)),
+        (CondKind::Stat(i), b'g') if (VIT..=AGI).contains(&i) => Some((i, c.value)),
+        _ => None,
+    }
+}
+
+fn condition_target((idx, goal): (usize, i64)) -> Target {
+    Target { idx, goal, weight: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true }
 }
 
 fn compare(actual: i64, op: u8, value: i64) -> bool {
@@ -851,32 +872,31 @@ impl Forge {
         let items: Vec<Item> = catalog
             .iter()
             .map(|it| {
-                let conds = it
-                    .conditions
-                    .as_ref()
-                    .map(|cs| {
-                        cs.iter()
-                            .filter_map(|c| {
-                                let kind = match c.stat.as_str() {
-                                    "Be level {0} or higher" => CondKind::Level,
-                                    "Set bonus" => CondKind::ActiveSets,
-                                    s => {
-                                        stat_key(s)?;
-                                        CondKind::Stat(stat_index(s)?)
-                                    }
-                                };
-                                let op = match c.operator.as_str() {
-                                    ">" => b'>',
-                                    "<" => b'<',
-                                    ">=" => b'g',
-                                    "<=" => b'l',
-                                    _ => b'=',
-                                };
-                                Some(Cond { kind, op, value: c.value })
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default();
+                let read_condition = |c: &CatalogCondition| -> Option<Cond> {
+                    let kind = match c.stat.as_str() {
+                        "Be level {0} or higher" => CondKind::Level,
+                        "Set bonus" => CondKind::ActiveSets,
+                        s => {
+                            stat_key(s)?;
+                            CondKind::Stat(stat_index(s)?)
+                        }
+                    };
+                    let op = match c.operator.as_str() {
+                        ">" => b'>',
+                        "<" => b'<',
+                        ">=" => b'g',
+                        "<=" => b'l',
+                        _ => b'=',
+                    };
+                    Some(Cond { kind, op, value: c.value, or_next: true })
+                };
+                let mut conds: Vec<Cond> = Vec::new();
+                for c in it.conditions.iter().flatten() {
+                    conds.extend(std::iter::once(c).chain(&c.alternatives).filter_map(read_condition));
+                    if let Some(last) = conds.last_mut() {
+                        last.or_next = false;
+                    }
+                }
                 let mut vec = dense(&raw_effects_block(&it.effects, it.slot == "weapon"));
                 // A Dracorunas-forged item that opted out of further forging
                 // never takes a transcendence rune or exo, even if its own
@@ -2077,16 +2097,15 @@ impl Forge {
         let mut scratch = self.scratch.borrow_mut();
         let Scratch { extra, memo } = &mut *scratch;
         extra.clear();
+        let mut choices = false;
         for &item in g.iter() {
             if item < 0 {
                 continue;
             }
-            for c in &self.items[item as usize].conds {
-                if let CondKind::Stat(i) = c.kind {
-                    if (VIT..=AGI).contains(&i) && (c.op == b'>' || c.op == b'g') {
-                        let goal = c.value + if c.op == b'>' { 1 } else { 0 };
-                        extra.push(Target { idx: i, goal, weight: CONDITION_WEIGHT, max: goal, absolute: false, add_power: false, surplus: true });
-                    }
+            for group in cond_groups(&self.items[item as usize].conds) {
+                match group {
+                    [only] => extra.extend(char_goal(only).map(condition_target)),
+                    _ => choices |= group.iter().all(|c| char_goal(c).is_some()),
                 }
             }
         }
@@ -2146,9 +2165,9 @@ impl Forge {
                 }
                 let have = pre[stat].min(cap);
                 let goal = self.targets.iter().filter(|t| t.idx == stat).map(|t| t.goal).max().unwrap_or(0);
-                let cond_short = g.iter().filter(|&&i| i >= 0).any(|&item| {
-                    self.items[item as usize].conds.iter().any(|c| matches!(c.kind, CondKind::Stat(i) if i == stat) && matches!(c.op, b'>' | b'g') && !compare(have, c.op, c.value))
-                });
+                let short = |c: &Cond| matches!(c.kind, CondKind::Stat(i) if i == stat) && matches!(c.op, b'>' | b'g') && !compare(have, c.op, c.value);
+                // With alternatives, an exo is only worth it when all of them wait for it.
+                let cond_short = g.iter().filter(|&&i| i >= 0).any(|&item| cond_groups(&self.items[item as usize].conds).any(|group| group.iter().all(short)));
                 // An exo that breaks an "AP < 12" condition is still placed
                 // here: the heavy penalty steers the search off such builds
                 // (skipping it measured worse on the PvP bench orders), and
@@ -2191,6 +2210,19 @@ impl Forge {
         lap!(t_eval, eval_exo);
         count!(alloc_calls);
         let mut alloc = self.allocate::<D>(&pre, extra);
+        if choices {
+            // "Strength > 249 or Agility > 199": only the one the order's own
+            // points leave closest is asked for.
+            let ch = Self::chars_of(&pre, &alloc);
+            for &item in g.iter().filter(|&&i| i >= 0) {
+                for group in cond_groups(&self.items[item as usize].conds).filter(|group| group.len() > 1) {
+                    if group.iter().all(|c| char_goal(c).is_some()) {
+                        extra.extend(group.iter().filter_map(char_goal).min_by_key(|&(i, goal)| (goal - ch[i - VIT]).max(0)).map(condition_target));
+                    }
+                }
+            }
+            alloc = self.allocate::<D>(&pre, extra);
+        }
         lap!(t_eval, eval_alloc);
 
         if FORGEABLE.iter().any(|&s| g[s] >= 0 && !self.locked[s] && (pro_left > 0 || !self.items[g[s] as usize].runes.is_empty())) {
@@ -2346,16 +2378,23 @@ impl Forge {
             if item < 0 {
                 continue;
             }
+            let mut closest = f64::INFINITY;
             for c in &self.items[item as usize].conds {
                 let actual = match c.kind {
                     CondKind::Level => self.level,
                     CondKind::ActiveSets => active_sets,
                     CondKind::Stat(i) => self.final_value(&pre, &ch, i),
                 };
-                if !compare(actual, c.op, c.value) {
-                    conditions_ok = false;
-                    violation += 1000.0 + (actual - c.value).abs() as f64;
+                let miss = if compare(actual, c.op, c.value) { 0.0 } else { 1000.0 + (actual - c.value).abs() as f64 };
+                closest = closest.min(miss);
+                if c.or_next {
+                    continue;
                 }
+                if closest > 0.0 {
+                    conditions_ok = false;
+                    violation += closest;
+                }
+                closest = f64::INFINITY;
             }
         }
 
@@ -3402,7 +3441,7 @@ impl Forge {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::optimizer_types::{CatalogCondition, CatalogRune, DamageConfig, DamageHit, DamageLine, DamageSpell, ExoConfig, PassiveEffects, StatConfig};
+    use crate::optimizer_types::{DamageConfig, DamageHit, DamageLine, DamageSpell, ExoConfig, PassiveEffects, StatConfig};
 
     fn effect(stat: &str, v: i64) -> ItemEffect {
         ItemEffect { stat: stat.to_string(), min: v, max: 0, effect_id: None }
@@ -3772,7 +3811,7 @@ mod tests {
     fn spends_points_to_meet_an_items_own_condition() {
         let mut gated = item(1, "hat", None, vec![effect("Vitality", 400)]);
         gated.level = 190;
-        gated.conditions = Some(vec![CatalogCondition { stat: "Agility".to_string(), operator: ">".to_string(), value: 150 }]);
+        gated.conditions = Some(vec![CatalogCondition { stat: "Agility".to_string(), operator: ">".to_string(), value: 150, alternatives: vec![] }]);
         let mut plain = item(2, "hat", None, vec![effect("Vitality", 100)]);
         plain.level = 190;
         let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat"]), vec![gated, plain], vec![], base(200), 8);
@@ -3844,7 +3883,7 @@ mod tests {
         let items = |cond_mp: Option<i64>| {
             let mut weapon = item(3, "weapon", None, vec![effect("Strength", 50)]);
             if let Some(v) = cond_mp {
-                weapon.conditions = Some(vec![CatalogCondition { stat: "MP".to_string(), operator: ">".to_string(), value: v }]);
+                weapon.conditions = Some(vec![CatalogCondition { stat: "MP".to_string(), operator: ">".to_string(), value: v, alternatives: vec![] }]);
             }
             let mut v = vec![item(1, "ring", None, vec![effect("Strength", 1)]), weapon];
             v.iter_mut().for_each(|it| it.level = 190);
@@ -3875,7 +3914,7 @@ mod tests {
         let items = |cond_ap: Option<i64>| {
             let mut hat = item(2, "hat", None, vec![effect("Vitality", 50)]);
             if let Some(v) = cond_ap {
-                hat.conditions = Some(vec![CatalogCondition { stat: "AP".to_string(), operator: "<".to_string(), value: v }]);
+                hat.conditions = Some(vec![CatalogCondition { stat: "AP".to_string(), operator: "<".to_string(), value: v, alternatives: vec![] }]);
             }
             let mut v = vec![item(1, "ring", None, vec![effect("Strength", 1)]), hat];
             v.iter_mut().for_each(|it| it.level = 190);
@@ -4012,7 +4051,7 @@ mod tests {
     #[test]
     fn respects_item_conditions_with_multiword_stats() {
         let mut gated = item(1, "hat", None, vec![effect("Vitality", 500)]);
-        gated.conditions = Some(vec![CatalogCondition { stat: "% Critical".to_string(), operator: ">".to_string(), value: 20 }]);
+        gated.conditions = Some(vec![CatalogCondition { stat: "% Critical".to_string(), operator: ">".to_string(), value: 20, alternatives: vec![] }]);
         let items = vec![gated, item(2, "hat", None, vec![effect("Vitality", 100)])];
         let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat"]), items, vec![], base(1), 6);
         let r = &run(&mut f, 5)[0];
@@ -4804,7 +4843,7 @@ mod tests {
     // ── Equip conditions ────────────────────────────────────────────────
 
     fn asks(mut it: CatalogItem, conds: &[(&str, &str, i64)]) -> CatalogItem {
-        it.conditions = Some(conds.iter().map(|(stat, op, value)| CatalogCondition { stat: stat.to_string(), operator: op.to_string(), value: *value }).collect());
+        it.conditions = Some(conds.iter().map(|(stat, op, value)| CatalogCondition { stat: stat.to_string(), operator: op.to_string(), value: *value, alternatives: vec![] }).collect());
         it
     }
 
@@ -4830,5 +4869,65 @@ mod tests {
         assert!(ok(&one), "one set of three pieces");
         assert!(ok(&[&one[..], &[("amulet", 4)]].concat()), "a lone piece of a second set has no bonus");
         assert!(!ok(&[&one[..], &[("amulet", 4), ("belt", 5)]].concat()), "two active sets");
+    }
+
+    fn one_of(mut it: CatalogItem, options: &[(&str, &str, i64)]) -> CatalogItem {
+        let mut read = asks(it.clone(), options).conditions.unwrap();
+        let mut first = read.remove(0);
+        first.alternatives = read;
+        it.conditions.get_or_insert_default().push(first);
+        it
+    }
+
+    // "AP < 12 or MP < 6": 12/5 and 11/6 are legal, 12/6 is not.
+    #[test]
+    fn an_or_condition_holds_through_any_alternative() {
+        let hat = one_of(item(1, "hat", None, vec![effect("Vitality", 100)]), &[("AP", "<", 12), ("MP", "<", 6)]);
+        let items = vec![hat, item(2, "amulet", None, vec![effect("AP", 5)]), item(3, "boots", None, vec![effect("MP", 3)]), item(4, "boots", None, vec![effect("MP", 2)]), item(5, "amulet", None, vec![effect("AP", 4)])];
+        let f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat", "amulet", "boots"]), items, vec![], base(200), 1);
+        let ok = |amulet: i64, boots: i64| {
+            let r = f.assess(&HashMap::from([("hat".to_string(), 1), ("amulet".to_string(), amulet), ("boots".to_string(), boots)])).0.unwrap();
+            (r.stats.ap, r.stats.mp, r.conditions_ok)
+        };
+        assert_eq!(ok(2, 4), (12, 5, true));
+        assert_eq!(ok(5, 3), (11, 6, true));
+        assert_eq!(ok(2, 3), (12, 6, false));
+    }
+
+    // "Strength > 299 and (Intelligence, Chance or Agility > 299)" on an
+    // Intelligence order: the points go to Intelligence and Strength only.
+    #[test]
+    fn points_go_to_one_alternative_the_one_the_order_wants() {
+        let mut sceptre = one_of(asks(item(1, "weapon", None, vec![effect("Strength", 200), effect("Intelligence", 60)]), &[("Strength", ">", 299)]), &[("Chance", ">", 299), ("Intelligence", ">", 299), ("Agility", ">", 299)]);
+        sceptre.level = 190;
+        let mut f = Forge::new(config(vec![cond("intelligence", 0, 5)], &["weapon"]), vec![sceptre], vec![], base(200), 1);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.conditions_ok);
+        assert_eq!((r.equipped.get("weapon"), r.allocated.strength), (Some(&1), 100));
+        assert_eq!((r.allocated.chance, r.allocated.agility), (0, 0));
+        assert!(r.stats.intelligence > 299);
+    }
+
+    // Nothing in the order wants any of them: the cheapest one is covered.
+    #[test]
+    fn points_cover_the_closest_alternative() {
+        let mut bow = one_of(item(1, "weapon", None, vec![effect("Vitality", 200), effect("Agility", 150)]), &[("Intelligence", ">", 199), ("Agility", ">", 199)]);
+        bow.level = 190;
+        let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["weapon"]), vec![bow], vec![], base(200), 1);
+        let r = &run(&mut f, 3)[0];
+        assert!(r.conditions_ok);
+        assert_eq!((r.allocated.intelligence, r.allocated.agility), (0, 50));
+    }
+
+    // An older catalog has no alternatives, and an unknown one is left out.
+    #[test]
+    fn conditions_read_with_and_without_alternatives() {
+        let old: CatalogCondition = serde_json::from_str(r#"{"stat":"AP","operator":"<","value":12}"#).unwrap();
+        assert!(old.alternatives.is_empty());
+        let new: CatalogCondition = serde_json::from_str(r#"{"stat":"AP","operator":"<","value":12,"or":[{"stat":"MP","operator":"<","value":6}]}"#).unwrap();
+        assert_eq!(new.alternatives[0].stat, "MP");
+        let hat = one_of(item(1, "hat", None, vec![effect("AP", 5)]), &[("Kamas", ">", 5), ("AP", "<", 12)]);
+        let f = Forge::new(config(vec![cond("ap", 0, 1)], &["hat"]), vec![hat], vec![], base(200), 1);
+        assert!(!f.assess(&HashMap::from([("hat".to_string(), 1)])).0.unwrap().conditions_ok);
     }
 }

@@ -13,7 +13,7 @@
 // uses a simulated clock, so the same input gives the same results on every
 // machine. Wall-clock times are measured too, but only compare on one machine.
 use dofus_forge_optimizer::forge::{Forge, MIGRATION_EVERY, TIDY_MS};
-use dofus_forge_optimizer::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig};
+use dofus_forge_optimizer::optimizer_types::{BuildResult, CatalogCondition, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig};
 use dofus_forge_optimizer::stat_map::stat_key;
 use dofus_forge_optimizer::stats::get_stat;
 use dofus_forge_optimizer::types::StatBlock;
@@ -99,15 +99,13 @@ fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String
     let active_sets = per_set.values().filter(|&&n| n >= 2).count() as i64;
     let mut errors = Vec::new();
     for it in &worn {
-        for c in it.conditions.iter().flatten() {
+        // None: a condition the engine cannot read either.
+        let check = |c: &CatalogCondition| -> Option<(bool, i64)> {
             let actual = match c.stat.as_str() {
                 "Be level {0} or higher" => level,
                 "Set bonus" => active_sets,
                 // stat_key names fields in snake_case, get_stat reads them in camelCase
-                s => match stat_key(s) {
-                    Some(key) => get_stat(stats, &snake_to_camel(key)),
-                    None => continue,
-                },
+                s => get_stat(stats, &snake_to_camel(stat_key(s)?)),
             };
             let ok = match c.operator.as_str() {
                 ">" => actual > c.value,
@@ -116,8 +114,13 @@ fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String
                 "<=" => actual <= c.value,
                 _ => actual == c.value,
             };
-            if !ok {
-                errors.push(format!("{} worn but its condition {} {} {} fails at {actual}", it.name, c.stat, c.operator, c.value));
+            Some((ok, actual))
+        };
+        for c in it.conditions.iter().flatten() {
+            let known: Vec<(&CatalogCondition, (bool, i64))> = std::iter::once(c).chain(&c.alternatives).filter_map(|o| Some((o, check(o)?))).collect();
+            if !known.is_empty() && known.iter().all(|(_, (ok, _))| !ok) {
+                let failed: Vec<String> = known.iter().map(|(o, (_, actual))| format!("{} {} {} fails at {actual}", o.stat, o.operator, o.value)).collect();
+                errors.push(format!("{} worn but its condition {}", it.name, failed.join(" or ")));
             }
         }
     }
@@ -309,6 +312,18 @@ fn flags_a_worn_item_whose_condition_the_sheet_breaks() {
     ]);
     // A build that never claimed to be wearable is the engine's own business
     assert!(condition_errors(&items, 199, &equipped, &stats, false).is_empty());
+}
+
+#[test]
+fn any_alternative_of_a_condition_makes_a_worn_item_legal() {
+    let hat: CatalogItem = serde_json::from_value(json!({
+        "ankama_id": 1, "name": "Hat", "level": 200, "type": "Hat", "slot": "hat", "effects": [], "set_id": null,
+        "conditions": [{ "stat": "AP", "operator": "<", "value": 12, "or": [{ "stat": "MP", "operator": "<", "value": 6 }] }]
+    }))
+    .unwrap();
+    let errors = |ap, mp| condition_errors(std::slice::from_ref(&hat), 200, &HashMap::from([("hat".to_string(), 1)]), &StatBlock { ap, mp, ..Default::default() }, true);
+    assert!(errors(12, 5).is_empty() && errors(11, 6).is_empty());
+    assert_eq!(errors(12, 6), ["Hat worn but its condition AP < 12 fails at 12 or MP < 6 fails at 6"]);
 }
 
 #[test]

@@ -15,6 +15,9 @@ pub struct CatalogCondition {
     pub stat: String,
     pub operator: String,
     pub value: i64,
+    /// Other ways to meet this condition: any one of them is enough.
+    #[serde(default, rename = "or")]
+    pub alternatives: Vec<CatalogCondition>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

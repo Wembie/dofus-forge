@@ -34138,12 +34138,14 @@
       {
         "stat": "Agilidad",
         "operator": ">",
-        "value": 249
-      },
-      {
-        "stat": "Fuerza",
-        "operator": ">",
-        "value": 249
+        "value": 249,
+        "or": [
+          {
+            "stat": "Fuerza",
+            "operator": ">",
+            "value": 249
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -52737,12 +52739,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -60483,12 +60487,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -62464,12 +62470,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 5,
@@ -64660,12 +64668,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -66442,12 +66452,14 @@
       {
         "stat": "Fuerza",
         "operator": ">",
-        "value": 249
-      },
-      {
-        "stat": "Agilidad",
-        "operator": ">",
-        "value": 199
+        "value": 249,
+        "or": [
+          {
+            "stat": "Agilidad",
+            "operator": ">",
+            "value": 199
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -87808,12 +87820,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -95502,12 +95516,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -95952,12 +95968,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -105364,12 +105382,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -109613,12 +109633,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -109709,12 +109731,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -109811,12 +109835,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -114750,12 +114776,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -117864,12 +117892,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -118099,17 +118129,19 @@
       {
         "stat": "Fuerza",
         "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Inteligencia",
-        "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Agilidad",
-        "operator": ">",
-        "value": 399
+        "value": 399,
+        "or": [
+          {
+            "stat": "Inteligencia",
+            "operator": ">",
+            "value": 399
+          },
+          {
+            "stat": "Agilidad",
+            "operator": ">",
+            "value": 399
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -119101,17 +119133,19 @@
       {
         "stat": "Inteligencia",
         "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Suerte",
-        "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Agilidad",
-        "operator": ">",
-        "value": 399
+        "value": 399,
+        "or": [
+          {
+            "stat": "Suerte",
+            "operator": ">",
+            "value": 399
+          },
+          {
+            "stat": "Agilidad",
+            "operator": ">",
+            "value": 399
+          }
+        ]
       }
     ],
     "ap_cost": 4,
@@ -119219,17 +119253,19 @@
       {
         "stat": "Inteligencia",
         "operator": ">",
-        "value": 299
-      },
-      {
-        "stat": "Suerte",
-        "operator": ">",
-        "value": 299
-      },
-      {
-        "stat": "Agilidad",
-        "operator": ">",
-        "value": 299
+        "value": 299,
+        "or": [
+          {
+            "stat": "Suerte",
+            "operator": ">",
+            "value": 299
+          },
+          {
+            "stat": "Agilidad",
+            "operator": ">",
+            "value": 299
+          }
+        ]
       }
     ],
     "ap_cost": 4,
@@ -125009,12 +125045,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -132684,12 +132722,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -132786,12 +132826,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -132882,12 +132924,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -133302,12 +133346,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147169,12 +147215,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147319,12 +147367,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147601,12 +147651,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147805,12 +147857,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -151752,12 +151806,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -162605,12 +162661,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -162701,12 +162759,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -163583,12 +163643,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -163811,12 +163873,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -167574,12 +167638,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -170730,12 +170796,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -174556,12 +174624,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -177052,12 +177122,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -197302,12 +197374,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },

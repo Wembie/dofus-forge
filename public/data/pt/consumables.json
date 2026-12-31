@@ -30253,12 +30253,14 @@
       {
         "stat": "Nível de alinhamento",
         "operator": ">",
-        "value": 79
-      },
-      {
-        "stat": "Zona diferente de: {0}",
-        "operator": "!",
-        "value": 15000
+        "value": 79,
+        "or": [
+          {
+            "stat": "Zona diferente de: {0}",
+            "operator": "!",
+            "value": 15000
+          }
+        ]
       }
     ]
   },

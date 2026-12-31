@@ -444,6 +444,7 @@
   "rune_section_secondary": "Secondary",
   "rune_section_pct_resistance": "% Resistance",
   "conditions": "Conditions",
+  "condition_or": "or",
   "rune_clear_all": "Clear all",
   "rune_picker": "Choose rune",
   "sets_catalog_open": "Sets",

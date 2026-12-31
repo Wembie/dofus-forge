@@ -81,6 +81,8 @@ export type AppCondition = {
   value:    number
   /** The same name in the catalog's language, for the ones with no stat label. */
   label?:   string
+  /** Other ways to meet this condition: any one of them is enough. */
+  or?:      AppCondition[]
 }
 
 export type AppItem = {
@@ -90,6 +92,7 @@ export type AppItem = {
   type:        string
   slot:        string
   effects:     AppEffect[]
+  /** Every one must hold, each through itself or one of its `or`. */
   conditions?: AppCondition[]
   set_id:      number | null
   image_url:   string | null

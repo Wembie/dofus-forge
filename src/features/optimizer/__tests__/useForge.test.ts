@@ -146,4 +146,11 @@ describe('why a build cannot be worn', () => {
     // The same set ring twice is one piece.
     expect(faults([trophy, piece(1, 5), piece(2, 5), piece(3, 6), piece(3, 6)])).toEqual([])
   })
+
+  it('takes any alternative of an "or" condition', () => {
+    const hat = piece(9, null, [{ stat: 'AP', operator: '<', value: 12, or: [{ stat: 'MP', operator: '<', value: 6 }] }])
+    expect(faults([hat], { ap: 12, mp: 5 })).toEqual([])
+    expect(faults([hat], { ap: 11, mp: 6 })).toEqual([])
+    expect(faults([hat], { ap: 12, mp: 6 })).toEqual([9])
+  })
 })

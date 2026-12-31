@@ -444,6 +444,7 @@
   "rune_section_secondary": "Secundárias",
   "rune_section_pct_resistance": "% Resistências",
   "conditions": "Condições",
+  "condition_or": "ou",
   "rune_clear_all": "Limpar tudo",
   "rune_picker": "Escolher runa",
   "sets_catalog_open": "Conjuntos",
