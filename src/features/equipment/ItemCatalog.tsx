@@ -13,7 +13,7 @@ import { pinSlotForForge } from '@/features/optimizer/forgeConfig.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { isObtainable, type SlotConfig } from './slotConfig.ts'
 import { matchesSlot, matchesStatFilter, levelCap, changeLevelRange, catalogBlock, isAttackEffect } from './catalogFilters.ts'
-import { conditionText, isIgnored } from './statDisplay.ts'
+import { conditionLines, isIgnored } from './statDisplay.ts'
 import { ItemFactsList, useHoverIntent } from './ItemFacts.tsx'
 import { ImpactDeltas, ImpactSummary } from './ImpactDeltas.tsx'
 import { useInfiniteList } from './useInfiniteList.ts'
@@ -119,6 +119,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   const { visible, sentinel, more } = useInfiniteList(list, scroller, PAGE_SIZE)
 
   const worn    = byId.get(equipped[slotId] ?? -1)
+  const conditions = selected ? conditionLines(selected, t) : []
   const block   = selected ? catalogBlock(selected, slotId, equipped, byId) : null
   const current = selected != null && equipped[slotId] === selected.ankama_id
   // equipItem always wears a Prysmaradite in the first Dofus slot; the piece there moves to this one.
@@ -339,12 +340,10 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
               <h4>{t('catalog_in_build')} <span>{t('catalog_now_with_piece')}</span></h4>
               {preview && <ImpactDeltas preview={preview} />}
               <p className="catalog-footnote">{t('catalog_footnote')}</p>
-              {!!selected.conditions?.length && (
+              {conditions.length > 0 && (
                 <div className="catalog-conditions">
                   <h4>{t('catalog_conditions')}</h4>
-                  {selected.conditions.map((c, i) => (
-                    <p key={i}>{conditionText(c, t)}</p>
-                  ))}
+                  {conditions.map(c => <p key={c.text}>{c.text}</p>)}
                 </div>
               )}
               <div className="catalog-equip">

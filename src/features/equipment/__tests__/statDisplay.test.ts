@@ -8,7 +8,7 @@ import type { AppItem } from '@/data/loaders.ts'
 import { localizeEquipment } from '@/data/localizeItems.ts'
 import { ItemCard } from '../ItemCard.tsx'
 import { ItemFactsList } from '../ItemFacts.tsx'
-import { conditionText, fmtValue } from '../statDisplay.ts'
+import { conditionLines, conditionText, fmtValue } from '../statDisplay.ts'
 
 const equipment = (lang: string) => JSON.parse(readFileSync(join(__dirname, '../../../../public/data', lang, 'equipment.json'), 'utf8')) as AppItem[]
 const key = (k: string) => k
@@ -28,8 +28,30 @@ describe('conditionText', () => {
     expect(conditionText({ stat: 'Strength', operator: '>', value: 300, label: 'Fuerza' }, key)).toBe('stat_strength > 300')
   })
 
+  it.each([['en', 'or'], ['es', 'o'], ['fr', 'ou'], ['pt', 'ou']])('joins the alternatives of a condition in %s', (lang, or) => {
+    const words = JSON.parse(readFileSync(join(__dirname, '../../../../public/locales', lang, 'translation.json'), 'utf8')) as Record<string, string>
+    const hat = localizeEquipment(equipment('en'), equipment(lang)).find(it => it.ankama_id === 14063)!
+    expect(hat.conditions!.map(c => conditionText(c, k => words[k]))).toEqual([`${words.stat_ap} < 12 ${or} ${words.stat_mp} < 6`])
+  })
+
   it('never shows the raw placeholder of the level condition', () => {
     expect(conditionText({ stat: 'Be level {0} or higher', operator: '<', value: 6 }, key)).toBe('level < 6')
+  })
+})
+
+describe('conditionLines', () => {
+  const lines = (id: number) => conditionLines(equipment('en').find(it => it.ankama_id === id)!, key).map(l => l.text)
+
+  it('says when nobody can wear an item, when only for a while, and when only with its set', () => {
+    expect(lines(2155)).toEqual(['condition_unequippable'])  // Jiva Necklace
+    expect(lines(8513)).toContain('condition_temporary')     // Bworknroll's Scalpel
+    expect(lines(27284)).toEqual(['condition_only_set'])     // Khardboard Gelano
+    expect(lines(19482)).toEqual([])                         // Necronyx Sword stays after its quest
+  })
+
+  it('shows on the item card', () => {
+    const html = renderToStaticMarkup(createElement(ItemCard, { item: equipment('en').find(it => it.ankama_id === 27284)! }))
+    expect(html).toContain('condition_only_set')
   })
 })
 

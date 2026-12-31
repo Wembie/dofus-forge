@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { BuildResult, ForgeRequirement } from '../types.ts'
-import { DEFAULT_CANDIDATES, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, seedWithPins, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
+import type { AppCondition, AppItem } from '@/data/loaders.ts'
+import { DEFAULT_CANDIDATES, buildFaults, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, seedWithPins, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
 
 const req = (stat: string, over: Partial<ForgeRequirement> = {}) =>
   ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false, ...over }) as ForgeRequirement
@@ -139,5 +140,39 @@ describe('useForge helpers', () => {
   it('shortens large counts', () => {
     expect([950, 1500, 2_300_000, 4_100_000_000].map(n => formatCount(n, 'en'))).toEqual(['950', '1.5k', '2.3M', '4.1B'])
     expect(formatCount(2_300_000, 'fr')).toBe('2,3M')
+  })
+})
+
+describe('why a build cannot be worn', () => {
+  const piece = (ankama_id: number, set_id: number | null = null, conditions?: AppCondition[]) =>
+    ({ ankama_id, set_id, conditions, name: `Item ${ankama_id}`, effects: [] }) as unknown as AppItem
+  const faults = (pieces: AppItem[], stats: Record<string, number> = {}) =>
+    buildFaults([], { ...result(stats), conditionsOk: false }, pieces, 200).conditions.map(f => f.item.ankama_id)
+
+  it('counts sets with an active bonus, not pieces, for "Set bonus < 2"', () => {
+    const trophy = piece(9, null, [{ stat: 'Set bonus', operator: '<', value: 2 }])
+    expect(faults([trophy, piece(1, 5), piece(2, 5), piece(3, 5), piece(4, 6)])).toEqual([])
+    expect(faults([trophy, piece(1, 5), piece(2, 5), piece(3, 6), piece(4, 6)])).toEqual([9])
+    // The same set ring twice is one piece.
+    expect(faults([trophy, piece(1, 5), piece(2, 5), piece(3, 6), piece(3, 6)])).toEqual([])
+  })
+
+  it('names the piece no player can equip', () => {
+    const named = (restriction?: AppItem['restriction']) => buildFaults([], { ...result({}), conditionsOk: false }, [piece(1), { ...piece(2), restriction }], 200).unequippable?.ankama_id
+    expect([named(), named('temporary'), named('unequippable')]).toEqual([undefined, undefined, 2])
+  })
+
+  it('names the piece that only goes with its own set', () => {
+    const alone = (pieces: AppItem[]) => buildFaults([], { ...result({}), conditionsOk: false }, pieces, 200).alone?.ankama_id
+    const ring = { ...piece(1, 505), only_set: 505 }
+    expect(alone([ring, piece(2, 505)])).toBeUndefined()
+    expect(alone([ring, piece(3)])).toBe(1)
+  })
+
+  it('takes any alternative of an "or" condition', () => {
+    const hat = piece(9, null, [{ stat: 'AP', operator: '<', value: 12, or: [{ stat: 'MP', operator: '<', value: 6 }] }])
+    expect(faults([hat], { ap: 12, mp: 5 })).toEqual([])
+    expect(faults([hat], { ap: 11, mp: 6 })).toEqual([])
+    expect(faults([hat], { ap: 12, mp: 6 })).toEqual([9])
   })
 })

@@ -110,7 +110,7 @@ export async function loadSetPage(lang: PathLang, slug: string) {
 
   return {
     set:    toLink(entry),
-    items:  items.map(({ ankama_id, name, level, type, slot, effects, image_url, description, conditions }) => ({ ankama_id, name, level, type, slot, effects, image_url, description, conditions })),
+    items:  items.map(({ ankama_id, name, level, type, slot, effects, image_url, description, conditions, restriction, only_set }) => ({ ankama_id, name, level, type, slot, effects, image_url, description, conditions, restriction, only_set })),
     tiers,
     totals: fullSetTotals(set, items).list() satisfies StatTotal[],
     /** The pieces those totals wear, only when the set has more than fit at once. */

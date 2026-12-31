@@ -81,7 +81,7 @@ export const EXOTIC_LIMIT = 101
 /** Points of a stat that fit in the 101 weight an item can carry past its rolls. */
 export const pointsInLimit = (stat: string) => Math.floor(EXOTIC_LIMIT / (RUNE_WEIGHT[stat] ?? 1) + 1e-9)
 
-export type RuneBlock = 'transcendence' | 'line' | 'item' | null
+export type RuneBlock = 'fixed' | 'transcendence' | 'line' | 'item' | null
 export type RuneRoom = {
   /** Most that can still be added on this stat (0: the rune is impossible). */
   room:       number
@@ -100,6 +100,9 @@ export function runesWeight(runes: Record<string, number>): number {
   return round1(Object.entries(runes).reduce((sum, [k, v]) => (v > 0 && !isExoticKey(k) ? sum + v * weightOf(k) : sum), 0))
 }
 
+/** Whether the game lets anyone magesmith this item. */
+export const isMagesmithable = (item: AppItem) => item.enhanceable !== false
+
 /**
  * How much more of `stat` a normal rune can still add to the item. A line
  * never weighs more than 101 (unless the item's own roll already does, and
@@ -112,6 +115,7 @@ export function runeRoom(item: AppItem, runes: Record<string, number>, stat: str
   const carried = runes[stat] ?? 0
   const itemWeight = runesWeight(runes)
   const lineWeight = round1((native + carried + 1) * w)
+  if (!isMagesmithable(item)) return { room: 0, block: 'fixed', lineWeight, itemWeight }
   if (exoticOf(runes)) return { room: 0, block: 'transcendence', lineWeight, itemWeight }
   const lineLimit = Math.max(EXOTIC_LIMIT, native * w)
   const lineRoom = Math.max(0, Math.floor(lineLimit / w + 1e-9) - native - carried)
@@ -124,6 +128,7 @@ export function runeRoom(item: AppItem, runes: Record<string, number>, stat: str
 export function runeImpossible(item: AppItem, runes: Record<string, number>, stat: string): RuneBlock {
   const value = runes[stat] ?? 0
   if (value <= 0) return null
+  if (!isMagesmithable(item)) return 'fixed'
   if (exoticOf(runes)) return 'transcendence'
   const w = weightOf(stat)
   const native = lineValue(item, stat)

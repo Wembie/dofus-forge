@@ -168,11 +168,11 @@ describe('The Forger keeps its recent forges', () => {
 
   it('names the piece that cannot be worn, or the strict cap gone over, instead of blaming a minimum', () => {
     i18n.addResources('es', 'translation', {
-      optimizer_condition_advice: '{{item}} asks for {{condition}}', optimizer_strict_cap_advice: '{{stat}} {{value}} over {{cap}}', set_bonuses_title: 'Set Bonuses', stat_ap: 'AP',
+      optimizer_condition_advice: '{{item}} asks for {{condition}}', optimizer_strict_cap_advice: '{{stat}} {{value}} over {{cap}}', stat_ap: 'AP',
     })
     const illegal = { ...MASTER, score: -1000001000, meetsRequired: false }
-    const trophy = { ...item(7, 'dofus'), name: 'Minor Obstructor', conditions: [{ stat: 'AP', operator: '<', value: 13 }, { stat: 'Set bonus', operator: '<', value: 2 }] }
-    const paired = ITEMS.map(i => (i.ankama_id === 1 || i.ankama_id === 3 ? { ...i, set_id: 5 } : i))
+    const trophy = { ...item(7, 'dofus'), name: 'Minor Obstructor', conditions: [{ stat: 'AP', operator: '<', value: 13 }, { stat: 'Set bonus', operator: '<', value: 2, label: 'Bonus de sets' }] }
+    const paired = ITEMS.map(i => ({ ...i, set_id: ({ 1: 5, 3: 5, 4: 6, 6: 6 } as Record<number, number>)[i.ankama_id] ?? null }))
     const note = (results: DracoBuildResult[], equipment: AppItem[]) => {
       openWith(results)
       act(() => useDataStore.setState({ equipment }))
@@ -182,7 +182,7 @@ describe('The Forger keeps its recent forges', () => {
       cleanup()
       return [text, quality]
     }
-    expect(note([{ ...illegal, conditionsOk: false, equipped: { ...MASTER.equipped, dofus1: 7 } }], [...paired, trophy])).toEqual(['Minor Obstructor asks for Set Bonuses < 2', '—'])
+    expect(note([{ ...illegal, conditionsOk: false, equipped: { ...MASTER.equipped, dofus1: 7 } }], [...paired, trophy])).toEqual(['Minor Obstructor asks for Bonus de sets < 2', '—'])
     const strict = order()
     vi.stubGlobal('Worker', FakeWorker)
     writeRecentForges([snapshotForge({ results: [{ ...illegal, stats: { ...MASTER.stats, ap: 13 } }], config: { ...strict, stats: strict.stats.map(r => (r.stat === 'ap' ? { ...r, strictCap: true } : r)) }, selectedClass: 'iop', level: 200, counted: [] })])

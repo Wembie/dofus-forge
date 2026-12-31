@@ -194,7 +194,7 @@ export function applyDracorune(slot: SlotId, rune: Dracorune | null) {
   const applied = { ...useDracorunes.getState().applied }
   if (rune) {
     const item = state._equipment.find(it => it.ankama_id === itemId)
-    if (!item || !transformDracorune(item, state.runes[slot] ?? {}, rune)) return
+    if (!item || item.enhanceable === false || !transformDracorune(item, state.runes[slot] ?? {}, rune)) return
     applied[slot] = { itemId: itemId!, rune }
   } else delete applied[slot]
   useDracorunes.setState({ applied })
@@ -209,33 +209,60 @@ function dracoLocked(slot: SlotId, equipped: Partial<Record<SlotId, number>>): b
   return applied != null && applied.itemId === equipped[slot]
 }
 
+/** The game takes no magesmithy on what this slot wears: runes a build already
+ * has there can only go down. */
+const fixedPiece = (slot: SlotId, s: Pick<BuildState, 'equipped' | '_equipment'>) =>
+  s._equipment.find(it => it.ankama_id === s.equipped[slot])?.enhanceable === false
+
 const DOFUS_SLOTS: SlotId[] = ['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6']
 /** The only Dofus slot a Prysmaradite can be worn in. */
 export const PRYSMA_SLOT: SlotId = 'dofus1'
 const isPrysmaId = (id: number | undefined, equipment: AppItem[]) =>
   id != null && equipment.find(it => it.ankama_id === id)?.type === 'Prysmaradite'
 
+type Gear = Pick<BuildState, 'equipped' | 'runes' | 'forjamagoNames' | 'weaponTransforms'>
+const copyGear = (s: Gear): Gear =>
+  ({ equipped: { ...s.equipped }, runes: { ...s.runes }, forjamagoNames: { ...s.forjamagoNames }, weaponTransforms: { ...s.weaponTransforms } })
+
+/** Takes a slot's item off, with everything that was on it. Mutates `gear`. */
+function emptySlot(gear: Gear, slot: SlotId) {
+  delete gear.equipped[slot]
+  gear.runes[slot] = {}
+  gear.forjamagoNames[slot] = ''
+  gear.weaponTransforms[slot] = null
+}
+
 /**
  * Frees other slots that can't hold `id` alongside `slot`, as the game does:
  * a Dofus is unique, the same set ring can't be worn twice, and only one
- * Prysmaradite fits at a time. Mutates `eq`.
+ * Prysmaradite fits at a time. Mutates `gear`.
  */
-function releaseConflicts(eq: Partial<Record<SlotId, number>>, slot: SlotId, id: number, equipment: AppItem[]) {
+function releaseConflicts(gear: Gear, slot: SlotId, id: number, equipment: AppItem[]) {
+  const eq = gear.equipped
   if (slot.startsWith('dofus')) {
-    for (const ds of DOFUS_SLOTS) if (ds !== slot && eq[ds] === id) delete eq[ds]
+    for (const ds of DOFUS_SLOTS) if (ds !== slot && eq[ds] === id) emptySlot(gear, ds)
   }
   const item = equipment.find(it => it.ankama_id === id)
   if (!item) return
   if ((slot === 'ring1' || slot === 'ring2') && item.set_id != null) {
     const other: SlotId = slot === 'ring1' ? 'ring2' : 'ring1'
-    if (eq[other] === id) delete eq[other]
+    if (eq[other] === id) emptySlot(gear, other)
   }
   if (item.type === 'Prysmaradite') {
     for (const ds of DOFUS_SLOTS) {
       if (ds === slot || eq[ds] == null) continue
-      if (equipment.find(it => it.ankama_id === eq[ds])?.type === 'Prysmaradite') delete eq[ds]
+      if (equipment.find(it => it.ankama_id === eq[ds])?.type === 'Prysmaradite') emptySlot(gear, ds)
     }
   }
+}
+
+/** A loaded build that wears the same set ring twice keeps the first one. */
+function withoutRingCopy(gear: Gear, equipment: AppItem[]): Gear {
+  const { ring1, ring2 } = gear.equipped
+  if (ring1 == null || ring1 !== ring2) return gear
+  const next = copyGear(gear)
+  releaseConflicts(next, 'ring1', ring1, equipment)
+  return next.equipped.ring2 == null ? next : gear
 }
 
 /**
@@ -340,7 +367,8 @@ export const useBuildStore = create<BuildState>((set) => {
     }),
 
     equipItem: (requested, id) => set(s => {
-      const eq = { ...s.equipped }
+      const gear = copyGear(s)
+      const eq = gear.equipped
       // A Prysmaradite always goes to the first Dofus slot; what was there
       // takes the slot that was asked for.
       let slot = requested
@@ -351,15 +379,13 @@ export const useBuildStore = create<BuildState>((set) => {
       }
       // Re-picking the item already in the slot must not wipe its forgemagie.
       if (s.equipped[slot] === id) return s
-      releaseConflicts(eq, slot, id, s._equipment)
+      releaseConflicts(gear, slot, id, s._equipment)
+      emptySlot(gear, slot)
       eq[slot] = id
-      const runes             = { ...s.runes,            [slot]: {} }
-      const forjamagoNames    = { ...s.forjamagoNames,   [slot]: '' }
-      const weaponTransforms  = { ...s.weaponTransforms, [slot]: null }
       // The legendary bonus belongs to the companion that's leaving, not the
       // one coming in — same as how its runes don't carry over on a swap.
       const legendaryBonus = slot === 'companion' ? null : s.legendaryBonus
-      return update({ equipped: eq, runes, forjamagoNames, weaponTransforms, legendaryBonus }, s)
+      return update({ ...gear, legendaryBonus }, s)
     }),
     applyForgeResult: (forged, lockedSlots) => set(s => {
       const equipped = { ...forged.equipped }
@@ -401,31 +427,23 @@ export const useBuildStore = create<BuildState>((set) => {
     }),
 
     equipMultiple: (items) => set(s => {
-      const eq               = { ...s.equipped }
-      const runes            = { ...s.runes }
-      const forjamagoNames   = { ...s.forjamagoNames }
-      const weaponTransforms = { ...s.weaponTransforms }
+      const gear = copyGear(s)
       let legendaryBonus = s.legendaryBonus
       for (const { slot, ankama_id } of items) {
-        releaseConflicts(eq, slot, ankama_id, s._equipment)
-        eq[slot]               = ankama_id
-        runes[slot]            = {}
-        forjamagoNames[slot]   = ''
-        weaponTransforms[slot] = null
+        releaseConflicts(gear, slot, ankama_id, s._equipment)
+        emptySlot(gear, slot)
+        gear.equipped[slot] = ankama_id
         if (slot === 'companion') legendaryBonus = null
       }
-      prysmaFirst(eq, s._equipment)
-      return update({ equipped: eq, runes, forjamagoNames, weaponTransforms, legendaryBonus }, s)
+      prysmaFirst(gear.equipped, s._equipment)
+      return update({ ...gear, legendaryBonus }, s)
     }),
 
     unequipItem: (slot) => set(s => {
-      const equipped          = { ...s.equipped }
-      delete equipped[slot]
-      const runes             = { ...s.runes,            [slot]: {} }
-      const forjamagoNames    = { ...s.forjamagoNames,   [slot]: '' }
-      const weaponTransforms  = { ...s.weaponTransforms, [slot]: null }
+      const gear = copyGear(s)
+      emptySlot(gear, slot)
       const legendaryBonus = slot === 'companion' ? null : s.legendaryBonus
-      return update({ equipped, runes, forjamagoNames, weaponTransforms, legendaryBonus }, s)
+      return update({ ...gear, legendaryBonus }, s)
     }),
 
     swapSlots: (slotA, slotB) => set(s => {
@@ -463,7 +481,7 @@ export const useBuildStore = create<BuildState>((set) => {
     }),
 
     setRune: (slot, stat, value) => set(s => {
-      if (dracoLocked(slot, s.equipped)) return s
+      if (dracoLocked(slot, s.equipped) || (value > (s.runes[slot]?.[stat] ?? 0) && fixedPiece(slot, s))) return s
       const slotRunes = { ...(s.runes[slot] ?? {}), [stat]: value }
       return update({ runes: { ...s.runes, [slot]: slotRunes } }, s)
     }),
@@ -480,7 +498,7 @@ export const useBuildStore = create<BuildState>((set) => {
     ),
 
     setExotic: (slot, stat, value) => set(s =>
-      dracoLocked(slot, s.equipped) ? s : update({ runes: { ...s.runes, [slot]: { ...withoutExotic(s.runes[slot]), [exoticKey(stat)]: value } } }, s)
+      dracoLocked(slot, s.equipped) || fixedPiece(slot, s) ? s : update({ runes: { ...s.runes, [slot]: { ...withoutExotic(s.runes[slot]), [exoticKey(stat)]: value } } }, s)
     ),
 
     clearExotic: (slot) => set(s =>
@@ -500,9 +518,12 @@ export const useBuildStore = create<BuildState>((set) => {
     }),
     clearLegendaryBonus: () => set(s => update({ legendaryBonus: null }, s)),
 
-    setEquipment: (equipment) => set(s => update(
-      { _equipment: equipment }, s, matchingDracorunes(useDracorunes.getState().applied, s.equipped, equipment),
-    )),
+    setEquipment: (equipment) => set(s => {
+      const gear = withoutRingCopy(s, equipment)
+      return update(
+        { _equipment: equipment, ...(gear !== s && gear) }, s, matchingDracorunes(useDracorunes.getState().applied, gear.equipped, equipment),
+      )
+    }),
 
     setSetsData: (sets) => set(s =>
       update({ _sets: sets }, s)
@@ -549,9 +570,10 @@ export const useBuildStore = create<BuildState>((set) => {
         const rune = (entry.k === 'ebony' ? { kind: 'ebony' } : { kind: entry.k, from: entry.f, to: entry.t }) as Dracorune
         dracoApplied[slot] = { itemId: entry.i, rune }
       }
+      const gear = withoutRingCopy({ equipped, runes, forjamagoNames, weaponTransforms }, s._equipment)
       return update(
-        { selectedClass, buildName, level, gender, linkedBuildId: null, forkOf: null, allocated, scrolled, equipped, runes, forjamagoNames, weaponTransforms, passives, legendaryBonus },
-        s, matchingDracorunes(dracoApplied, equipped, s._equipment),
+        { selectedClass, buildName, level, gender, linkedBuildId: null, forkOf: null, allocated, scrolled, ...gear, passives, legendaryBonus },
+        s, matchingDracorunes(dracoApplied, gear.equipped, s._equipment),
       )
     }),
 

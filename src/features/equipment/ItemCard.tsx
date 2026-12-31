@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, LockKeyhole } from 'lucide-react'
-import type { AppEffect, AppItem, AppCondition } from '@/data/loaders.ts'
+import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import { WEAPON_ATTACK_IDS, IGNORED_EFFECT_IDS, transformAttackLine, type AttackTransform } from '@/engine/statMap.ts'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
-import { STAT_META, WEAPON_MOVES, conditionText, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
+import { STAT_META, WEAPON_MOVES, conditionLines, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
 import { ItemSpellEffects } from './ItemSpellEffects.tsx'
 import './item-card.css'
 
@@ -49,6 +49,7 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
   const rawAttack = isWeapon ? all.filter(isAttack) : []
   const stats = isWeapon ? all.filter(e => !isAttack(e)) : all
   const attack = rawAttack.map(e => transformAttackLine(e, weaponTransform))
+  const conditions = conditionLines(item, t)
   const activeRunes = Object.entries(runes ?? {}).filter(([, v]) => v > 0).sort(([a], [b]) => Number(isExoticKey(b)) - Number(isExoticKey(a)))
   const ability = item.ability?.split('\n').filter(Boolean)
     ?? (legendary ? [legendary.name, legendary.text] : [])
@@ -149,19 +150,16 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
 
       {set?.nextBonus && <p className="item-card-note is-section">{t('next_bonus')}: {set.nextBonus}</p>}
 
-      {item.conditions && item.conditions.length > 0 && (
+      {conditions.length > 0 && (
         <section>
           <h4>{t('conditions')}</h4>
           <ul className="item-card-lines">
-            {item.conditions.map((c: AppCondition, i: number) => {
-              const meta = STAT_META[c.stat]
-              return (
-                <li key={i}>
-                  {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} /> : <i />}
-                  <span>{conditionText(c, t)}</span>
-                </li>
-              )
-            })}
+            {conditions.map(({ icon, text }) => (
+              <li key={text}>
+                {icon ? <img src={statIconUrl(icon)} alt="" width={13} height={13} /> : <i />}
+                <span>{text}</span>
+              </li>
+            ))}
           </ul>
         </section>
       )}

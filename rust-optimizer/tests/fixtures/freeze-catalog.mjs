@@ -18,6 +18,9 @@ const items = equipment.map(i => ({
   effects: i.effects.map(e => ({ stat: e.stat, min: e.min, max: e.max, ...(e.effect_id == null ? {} : { effect_id: e.effect_id }) })),
   conditions: i.conditions ?? null,
   set_id: i.set_id ?? null,
+  restriction: i.restriction,
+  only_set: i.only_set,
+  enhanceable: i.enhanceable,
 }))
 const frozenSets = sets.map(s => ({ ankama_id: s.ankama_id, items: s.items, bonuses: s.bonuses }))
 

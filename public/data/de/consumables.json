@@ -30253,12 +30253,14 @@
       {
         "stat": "Gesinnungsstufe",
         "operator": ">",
-        "value": 79
-      },
-      {
-        "stat": "Anderes Gebiet als: {0}",
-        "operator": "!",
-        "value": 15000
+        "value": 79,
+        "or": [
+          {
+            "stat": "Anderes Gebiet als: {0}",
+            "operator": "!",
+            "value": 15000
+          }
+        ]
       }
     ]
   },

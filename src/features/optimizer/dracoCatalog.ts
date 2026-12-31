@@ -133,7 +133,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
     if (onProgress && index % 64 === 0) onProgress(index, items.length)
     // Vetoed items are expanded too: the engine drops them by identity, so
     // the same catalog serves any pins and vetoes.
-    if (item.level > config.maxLevel) continue
+    if (item.level > config.maxLevel || item.enhanceable === false) continue
     const present = new Set(item.effects.map(e => e.stat))
     let runes: ForgeRune[] | null = null
     for (const [o, rune] of options.entries()) {

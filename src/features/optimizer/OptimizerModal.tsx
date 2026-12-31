@@ -104,7 +104,7 @@ import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
 import { legendaryBonusOf } from "@/engine/petLegendary.ts";
-import { CROQUETTE_ICON, STAT_META, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
+import { CROQUETTE_ICON, conditionText, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
 import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
 import { forgeSlotRunes } from "@/engine/runes.ts";
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
@@ -2240,23 +2240,23 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
 function UnmetAdvice({ forge, best }: { forge: ForgeState; best: BuildResult }) {
   const { t } = useTranslation();
   const pieces = Object.values(forge.realResult(best).equipped).flatMap((id) => forge.itemsById.get(id) ?? []);
-  const { conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level);
+  const { unequippable, alone, conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level);
   const [broken] = conditions,
     [over] = caps;
-  const conditionName = (stat: string) => {
-    const key = stat === "Set bonus" ? "set_bonuses_title" : stat.startsWith("Be level") ? "level" : STAT_META[stat]?.tKey;
-    return key ? t(key) : stat;
-  };
   return (
     <p className="fg-note" role="status">
-      {broken
-        ? t("optimizer_condition_advice", {
-            item: broken.item.name,
-            condition: `${conditionName(broken.condition.stat)} ${broken.condition.operator} ${broken.condition.value}`,
-          })
-        : over
-          ? t("optimizer_strict_cap_advice", { stat: t(over.meta.tKey), value: over.value, cap: over.cap })
-          : t("optimizer_unmet_advice", { met: best.requirementsMet, total: best.requirementsTotal })}
+      {unequippable
+        ? t("optimizer_unequippable_advice", { item: unequippable.name })
+        : alone
+          ? t("optimizer_only_set_advice", { item: alone.name })
+          : broken
+            ? t("optimizer_condition_advice", {
+                item: broken.item.name,
+                condition: conditionText(broken.condition, t),
+              })
+            : over
+              ? t("optimizer_strict_cap_advice", { stat: t(over.meta.tKey), value: over.value, cap: over.cap })
+              : t("optimizer_unmet_advice", { met: best.requirementsMet, total: best.requirementsTotal })}
     </p>
   );
 }

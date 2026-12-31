@@ -8529,7 +8529,7 @@
     "set_id": null,
     "image_url": "/img/item/17251-128.png",
     "description": "Dieser Umhang gehört ohne Zweifel zu den mächtigsten der ganzen Welt. Es verstärkt alle Elementarattribute seines Trägers.",
-    "ability": "Segen der Dofus:\n• Erhöht pro Runde eine Elementareigenschaft des Trägers:\n • <sprite name=\"eau\"> 400 Glück -> <sprite name=\"terre\"> 400 Stärke -> <sprite name=\"air\"> 400 Flinkheit -> <sprite name=\"feu\"> 400 Intelligenz"
+    "ability": "Segen der Dofus:\n• Erhöht pro Runde eine Elementareigenschaft des Trägers:\n •  400 Glück ->  400 Stärke ->  400 Flinkheit ->  400 Intelligenz"
   },
   {
     "ankama_id": 967,
@@ -14266,7 +14266,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/9027-128.png",
-    "description": "Dieser Trauring wird das Bündnis mit dem Wesen eurer Träume besiegeln... Also: Schluss mit den kleinen Schäferstündchen hinter den Büschen! Dieses Mal geht es ums Ganze, was ihr mit diesem Ring auch jedermann zeigen könnt."
+    "description": "Dieser Trauring wird das Bündnis mit dem Wesen eurer Träume besiegeln... Also: Schluss mit den kleinen Schäferstündchen hinter den Büschen! Dieses Mal geht es ums Ganze, was ihr mit diesem Ring auch jedermann zeigen könnt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 1503,
@@ -16796,7 +16797,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17020-128.png",
-    "description": "Mit diesem Mantel könnt ihr unentdeckt über jeden Friedhof wandern oder euch in eine Chafine verwandeln, wenn euch wieder ein Impuls nach extremen Perversitäten überkommt."
+    "description": "Mit diesem Mantel könnt ihr unentdeckt über jeden Friedhof wandern oder euch in eine Chafine verwandeln, wenn euch wieder ein Impuls nach extremen Perversitäten überkommt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 2119,
@@ -16807,7 +16809,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17034-128.png",
-    "description": "Dieser Umhang verleiht euch Flüüügel. Der Rauch beim Verbrennen könnte euch sogar noch länger im Schwebezustand dahingleiten lassen."
+    "description": "Dieser Umhang verleiht euch Flüüügel. Der Rauch beim Verbrennen könnte euch sogar noch länger im Schwebezustand dahingleiten lassen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 2154,
@@ -16849,7 +16852,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "Dieser Ring wurde von Silaisie getragen."
+    "description": "Dieser Ring wurde von Silaisie getragen.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2155,
@@ -16873,7 +16877,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/1019-128.png",
-    "description": "Dieses Amulett wurde von Silaisie getragen."
+    "description": "Dieses Amulett wurde von Silaisie getragen.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2156,
@@ -16892,6 +16897,7 @@
     "set_id": null,
     "image_url": "/img/item/6016-128.png",
     "description": "Dieses Schwert verbreitet die Stimme der Wahrheit. Und die will bekanntlich keiner hören...",
+    "restriction": "unequippable",
     "ap_cost": 5,
     "crit_chance": 25,
     "crit_bonus": 30,
@@ -16994,6 +17000,7 @@
     "set_id": null,
     "image_url": "/img/item/2008-128.png",
     "description": "Dieser Bogen wurde von Mech Riorraw erbaut. Er ist solcherart austariert, dass man damit über den Lavafluss hinwegschießen und Ziele hoch oben auf den Zinnen der Mauern von Brâkmar treffen kann, nicht mehr und nicht weniger.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -17036,6 +17043,7 @@
     "set_id": null,
     "image_url": "/img/item/2010-128.png",
     "description": "Dieser Bogen ist eine Erfindung des genialen Erfinders Mulic Beres. Seine maximale Reichweite ist einfach nur unglaublich. Das Problem dabei ist nur, dass die minimale Reichweite beinahe genauso weit ist.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -28729,6 +28737,7 @@
     "set_id": null,
     "image_url": "/img/item/5034-128.png",
     "description": "Mit diesen Dolchen, die bereits das Blut des furchtbaren LordSoth geschmeckt haben, wurde sogar der König der Chafer beim Dolchwurfwettbewerb während des Trool Jahrmarktes besiegt. Seitdem wagte er es nie wieder, seinen Lederschlüpfer zu zeigen. Er floh sogar zusammen mit dem Chafer-Offizier in die schützende Umgebung des Friedhofes von Pandala.",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -31104,7 +31113,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17198-128.png",
-    "description": "Dieser Umhang wurde aus schwarzer Fresssackwolle gefertigt. Er ist zu nichts nutze, außer dazu, schick auszusehen... Und selbst das..."
+    "description": "Dieser Umhang wurde aus schwarzer Fresssackwolle gefertigt. Er ist zu nichts nutze, außer dazu, schick auszusehen... Und selbst das...",
+    "enhanceable": false
   },
   {
     "ankama_id": 6804,
@@ -32020,7 +32030,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Diese übermächtige Kampfmaunzmiez ist ein Ausbund an Übermächtigkeit und damit sehr beeindruckend. Leider ist sie und ihre Übermächtigkeit den Eventmeistern vorbehalten."
+    "description": "Diese übermächtige Kampfmaunzmiez ist ein Ausbund an Übermächtigkeit und damit sehr beeindruckend. Leider ist sie und ihre Übermächtigkeit den Eventmeistern vorbehalten.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6895,
@@ -32092,7 +32103,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Ein wenig weniger übermächtig als die übermächtige Kampfmaunzmiez, aber immer noch sehr übermächtig. Diese kleine Kampfmaunzmiez ist der ideale der Vertraute für jeden wahren Eventmeister. Doch ist sie leider auch sehr schmutzanziehend. Drum vergesst nicht, sie von Zeit zu Zeit mit kochenden Wasser abzuwaschen, damit sie ihren herrlichen Farbton behält."
+    "description": "Ein wenig weniger übermächtig als die übermächtige Kampfmaunzmiez, aber immer noch sehr übermächtig. Diese kleine Kampfmaunzmiez ist der ideale der Vertraute für jeden wahren Eventmeister. Doch ist sie leider auch sehr schmutzanziehend. Drum vergesst nicht, sie von Zeit zu Zeit mit kochenden Wasser abzuwaschen, damit sie ihren herrlichen Farbton behält.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6908,
@@ -34138,12 +34150,14 @@
       {
         "stat": "Flinkheit",
         "operator": ">",
-        "value": 249
-      },
-      {
-        "stat": "Stärke",
-        "operator": ">",
-        "value": 249
+        "value": 249,
+        "or": [
+          {
+            "stat": "Stärke",
+            "operator": ">",
+            "value": 249
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -35784,7 +35798,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "Dieser Schild wird jungen Schülern gegeben, die den korrekten Gebrauch eines solchen noch nicht erlernt haben. Allerdings ist es sehr wahrscheinlich, dass er gleich beim ersten Treffer auseinanderfällt..."
+    "description": "Dieser Schild wird jungen Schülern gegeben, die den korrekten Gebrauch eines solchen noch nicht erlernt haben. Allerdings ist es sehr wahrscheinlich, dass er gleich beim ersten Treffer auseinanderfällt...",
+    "enhanceable": false
   },
   {
     "ankama_id": 7102,
@@ -52737,12 +52752,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -55655,6 +55672,7 @@
     "set_id": null,
     "image_url": "/img/item/5060-128.png",
     "description": "In Sachen „Zerstückeln“ von Kreaturen geht nichts über BworknRolls Skalpell. Es macht die abgerissenen Gliedmaßen nämlich haltbar.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -56081,6 +56099,7 @@
     "set_id": null,
     "image_url": "/img/item/4071-128.png",
     "description": "Ein berühmter Féca-Krieger, der sich allein durch den ganzen Dschungel von Pandala hindurchgekämpft hatte, pflegte zu sagen: \"Willst du den Krieg gewinnen, so musst du zum Krieg werden!\"",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 13,
     "crit_bonus": 7,
@@ -57235,7 +57254,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/16175-128.png",
-    "description": "Dieser Helm ist der ganze Stolz der Iops. Wenn er ihnen nicht immerzu die Sicht versperrte und die Ohren verstopfte... Aber dennoch - er ist die ideale Ausrüstung für alle, die nicht lange herumreden wollen, damit sie sich so richtig prügeln können."
+    "description": "Dieser Helm ist der ganze Stolz der Iops. Wenn er ihnen nicht immerzu die Sicht versperrte und die Ohren verstopfte... Aber dennoch - er ist die ideale Ausrüstung für alle, die nicht lange herumreden wollen, damit sie sich so richtig prügeln können.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8627,
@@ -57272,6 +57292,7 @@
     "set_id": null,
     "image_url": "/img/item/3063-128.png",
     "description": "Sarr Ys war ein Troubadour, der mit seinen bezaubernden Melodien noch lange in Erinnerung der Bevölkerung Amaknas bleiben wird. Leider kam dieser brilliante Künstler kürzlich nach einem ausschweifenden Trinkgelage bei einem tragischen Quark-Quak - Unfall ums Leben.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 1,
     "crit_bonus": 10,
@@ -57345,7 +57366,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/16185-128.png",
-    "description": "Dieser Hut verleiht euch die Sicherheit, die ihr braucht, um all das in Angriff zu nehmen, wovon ihr immer schon geträumt habt. Mit dieser Ausstrahlung werdet ihr in den Augen eurer Feinde hundertprozentig fürchtenswert erscheinen. Vergesst aber nicht, in von Zeit zu Zeit abzunehmen, denn sonst lauft ihr Gefahr, euch permanent zu verausgaben!"
+    "description": "Dieser Hut verleiht euch die Sicherheit, die ihr braucht, um all das in Angriff zu nehmen, wovon ihr immer schon geträumt habt. Mit dieser Ausstrahlung werdet ihr in den Augen eurer Feinde hundertprozentig fürchtenswert erscheinen. Vergesst aber nicht, in von Zeit zu Zeit abzunehmen, denn sonst lauft ihr Gefahr, euch permanent zu verausgaben!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8629,
@@ -57413,7 +57435,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/16179-128.png",
-    "description": "Angesichts dieser absolut untypischen Kopfbedeckung verstummen die meisten Münder in stummem Wahnsinn."
+    "description": "Angesichts dieser absolut untypischen Kopfbedeckung verstummen die meisten Münder in stummem Wahnsinn.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8630,
@@ -57481,7 +57504,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/16177-128.png",
-    "description": "Der Schlafspitz ähnelt ein wenig dem Sulik und dem Piruk, hat aber ansonsten nichts mit diesen gemein. Im Gegenteil: er ist so komfortabel, dass ihn die Xéloren selbst im Bett aufbehalten."
+    "description": "Der Schlafspitz ähnelt ein wenig dem Sulik und dem Piruk, hat aber ansonsten nichts mit diesen gemein. Im Gegenteil: er ist so komfortabel, dass ihn die Xéloren selbst im Bett aufbehalten.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8631,
@@ -57549,7 +57573,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/16184-128.png",
-    "description": "Wer sich schon immer gefragt hat, warum die Eniripsa im Notfall stets ein Heilmittel parat haben, der erhält jetzt die Antwort auf den Kopf zugesagt. Im Saum dieses Respekt einflößenden Hutes findet sich die Liste der im Ernstfall anzuwendenden Heilmittel eingenäht. Ein Fall von wissenschaftlicher Magie, sozusagen. Hut ab!"
+    "description": "Wer sich schon immer gefragt hat, warum die Eniripsa im Notfall stets ein Heilmittel parat haben, der erhält jetzt die Antwort auf den Kopf zugesagt. Im Saum dieses Respekt einflößenden Hutes findet sich die Liste der im Ernstfall anzuwendenden Heilmittel eingenäht. Ein Fall von wissenschaftlicher Magie, sozusagen. Hut ab!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8632,
@@ -57617,7 +57642,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/16178-128.png",
-    "description": "Man würde meinen, diese Kopfbedeckung hätte einen schönen orangefarbenen Schimmer. Dem ist nicht so. Außerdem hat dieses Modeaccessoire viel mehr von einer Maske als von einer Kopfbedeckung ... Warum ihm seine Schöpfer wohl den Namen Barettich verliehen haben? Wahrscheinlich, damit die Schwätzer was zu reden haben!"
+    "description": "Man würde meinen, diese Kopfbedeckung hätte einen schönen orangefarbenen Schimmer. Dem ist nicht so. Außerdem hat dieses Modeaccessoire viel mehr von einer Maske als von einer Kopfbedeckung ... Warum ihm seine Schöpfer wohl den Namen Barettich verliehen haben? Wahrscheinlich, damit die Schwätzer was zu reden haben!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8633,
@@ -57685,7 +57711,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/16180-128.png",
-    "description": "Die Döhna-Kebkapp ist die Antwort der Sacrieurs auf die Frage, wie das Problem des kleinen Imbiss' zwischendurch zu lösen sei. Ganz einfach: Gegner in Scheiben schneiden, aufspießen und Kopf ins Feuer halten. Dabei kommen auch die Sacrieurs schmerztechnisch voll und ganz auf ihre Kosten."
+    "description": "Die Döhna-Kebkapp ist die Antwort der Sacrieurs auf die Frage, wie das Problem des kleinen Imbiss' zwischendurch zu lösen sei. Ganz einfach: Gegner in Scheiben schneiden, aufspießen und Kopf ins Feuer halten. Dabei kommen auch die Sacrieurs schmerztechnisch voll und ganz auf ihre Kosten.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8634,
@@ -57753,7 +57780,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/16181-128.png",
-    "description": "Diesen Helm könnt ihr entweder tragen oder aber zum Einlagern von Fresssackfutter verwenden."
+    "description": "Diesen Helm könnt ihr entweder tragen oder aber zum Einlagern von Fresssackfutter verwenden.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8635,
@@ -57821,7 +57849,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/16176-128.png",
-    "description": "Dieser Hut diktiert seinem Träger alle möglichen Versprechen, welche jener niemals in der Lage sein wird, einzulösen. Ungeklärt ist, ob er dabei auf das Gedächtnis- oder das Sprachzentrum des Gehirns einwirkt... Wer seinem Träger begegnet, sollte also besser alle Fremdworte und Schachtelsätze ausblenden und sich lediglich auf den übermittelten Grundwortschatz konzentrieren."
+    "description": "Dieser Hut diktiert seinem Träger alle möglichen Versprechen, welche jener niemals in der Lage sein wird, einzulösen. Ungeklärt ist, ob er dabei auf das Gedächtnis- oder das Sprachzentrum des Gehirns einwirkt... Wer seinem Träger begegnet, sollte also besser alle Fremdworte und Schachtelsätze ausblenden und sich lediglich auf den übermittelten Grundwortschatz konzentrieren.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8636,
@@ -57889,7 +57918,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/16186-128.png",
-    "description": "Robbin, ein berühmter Crâ, benutzte diesen Hut, um sich unbemerkt durch die Wälder zu schleichen und Reisende zu überfallen - all dies einer guten Sache wegen: seiner eigenen!"
+    "description": "Robbin, ein berühmter Crâ, benutzte diesen Hut, um sich unbemerkt durch die Wälder zu schleichen und Reisende zu überfallen - all dies einer guten Sache wegen: seiner eigenen!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8637,
@@ -57957,7 +57987,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/16182-128.png",
-    "description": "Mit dem Nasführer erhöht sich das Glück der Fécas und ihrer Verbündeten. Wenn ihr also einem Féca folgt, der euch naseweis mit der Nase voraus an der Nase eurer Gegner herum führt, dann könnt ihr sicher sein, dass ER einen Nasführer trägt, und dass IHR mit heiler Nase davon kommt."
+    "description": "Mit dem Nasführer erhöht sich das Glück der Fécas und ihrer Verbündeten. Wenn ihr also einem Féca folgt, der euch naseweis mit der Nase voraus an der Nase eurer Gegner herum führt, dann könnt ihr sicher sein, dass ER einen Nasführer trägt, und dass IHR mit heiler Nase davon kommt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8638,
@@ -58025,7 +58056,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/16183-128.png",
-    "description": "Nicht nur auf dem Haupt, sondern auch in der Küche ist der Bedeckel ein unabdingliches Utensil. In letztgenannter wird er hauptsächlich für die Zubereitung von Schmorgerichten verwendet, welche bekanntermaßen einige Zeit in Anspruch nimmt. Nun versteht ihr schon viel besser, warum die Handgelenke der Enutrofs einem Paket Muskelfleisch gleichen."
+    "description": "Nicht nur auf dem Haupt, sondern auch in der Küche ist der Bedeckel ein unabdingliches Utensil. In letztgenannter wird er hauptsächlich für die Zubereitung von Schmorgerichten verwendet, welche bekanntermaßen einige Zeit in Anspruch nimmt. Nun versteht ihr schon viel besser, warum die Handgelenke der Enutrofs einem Paket Muskelfleisch gleichen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8639,
@@ -58093,7 +58125,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/17131-128.png",
-    "description": "Wenn dieser Überzieher im Winde flattert, verleiht er euch eine Aura der Unantastbarkeit, vor allem, wenn ihr mit dem Rücken zu eurem Gegner steht. So manch einer wird vermuten, er sei mit einem Metallkreuz verstärkt, das euch vor hinterhältigen Projektilen schützt."
+    "description": "Wenn dieser Überzieher im Winde flattert, verleiht er euch eine Aura der Unantastbarkeit, vor allem, wenn ihr mit dem Rücken zu eurem Gegner steht. So manch einer wird vermuten, er sei mit einem Metallkreuz verstärkt, das euch vor hinterhältigen Projektilen schützt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8640,
@@ -58161,7 +58194,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/17133-128.png",
-    "description": "Aus weichem, doch festem Stoff gearbeitet, verleiht dieses Cape den Ecaflips das Gefühl, dass sie immer und überall das Ass ausspielen können."
+    "description": "Aus weichem, doch festem Stoff gearbeitet, verleiht dieses Cape den Ecaflips das Gefühl, dass sie immer und überall das Ass ausspielen können.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8641,
@@ -58229,7 +58263,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/17140-128.png",
-    "description": "Dieses Mäntelchen ist so leicht und fein, dass es nicht mal knistert, wenn sich die Srams ihren Opfern nähern."
+    "description": "Dieses Mäntelchen ist so leicht und fein, dass es nicht mal knistert, wenn sich die Srams ihren Opfern nähern.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8642,
@@ -58297,7 +58332,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/17141-128.png",
-    "description": "Die dunkle Farbe dieses Mantels passt gut zu jeder anderen Kleidung. Da er sehr weit geschnitten ist, hat er außerdem den Vorteil, euch von Kopf bis Fuß zu verhüllen, sodass ihr weder auffallt noch ein Sterbenswörtchen eurem Munde entwischt."
+    "description": "Die dunkle Farbe dieses Mantels passt gut zu jeder anderen Kleidung. Da er sehr weit geschnitten ist, hat er außerdem den Vorteil, euch von Kopf bis Fuß zu verhüllen, sodass ihr weder auffallt noch ein Sterbenswörtchen eurem Munde entwischt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8643,
@@ -58365,7 +58401,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/17134-128.png",
-    "description": "Diese wunderbar weiche und wärmende Stola habt ihr Karita zu verdanken. Keiner weiß, woher sie kam, wie lange sie blieb und wohin sie verschwand. Tatsache ist, dass sie euch diesen Umhang hinterlassen hat, der seinen Träger von der Gicht und diversen Sehnenentzündungen bewahrt - zum Neid aller Pandawas, die sich tagtäglich mit der Last ihrer Freunde und Feinde abplagen müssen."
+    "description": "Diese wunderbar weiche und wärmende Stola habt ihr Karita zu verdanken. Keiner weiß, woher sie kam, wie lange sie blieb und wohin sie verschwand. Tatsache ist, dass sie euch diesen Umhang hinterlassen hat, der seinen Träger von der Gicht und diversen Sehnenentzündungen bewahrt - zum Neid aller Pandawas, die sich tagtäglich mit der Last ihrer Freunde und Feinde abplagen müssen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8644,
@@ -58433,7 +58470,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/17139-128.png",
-    "description": "Der speckige Mantel kaschiert die Speckpölsterchen der Sadidas. Er wird mit zwei Hantelknöpfen am Unterkleid befestigt, damit der Eindruck entsteht, es handele sich bei den überschüssigen Pfunden um Muskelpakete."
+    "description": "Der speckige Mantel kaschiert die Speckpölsterchen der Sadidas. Er wird mit zwei Hantelknöpfen am Unterkleid befestigt, damit der Eindruck entsteht, es handele sich bei den überschüssigen Pfunden um Muskelpakete.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8645,
@@ -58501,7 +58539,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/17138-128.png",
-    "description": "Da seine Einsatzmöglichkeiten nahezu unbegrenzt sind, gehört das Unabdingling zur Grundaustattung der Sacrieurs. Es dient als Verband für offene Wunden, als Wischmopp nach Blutbädern, als Fußabtreter, als Zeltdach, und manchmal auch als Umhang."
+    "description": "Da seine Einsatzmöglichkeiten nahezu unbegrenzt sind, gehört das Unabdingling zur Grundaustattung der Sacrieurs. Es dient als Verband für offene Wunden, als Wischmopp nach Blutbädern, als Fußabtreter, als Zeltdach, und manchmal auch als Umhang.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8646,
@@ -58569,7 +58608,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/17137-128.png",
-    "description": "Die Osamodas tragen diesen Umhang, wenn sie ganz besonders kampfeslustig aufgelegt sind. Damit können sie ihre Gesichtsmuskeln entspannen und sich voll und ganz darauf konzentrieren, ihre Gegner zu Fall zu bringen, denn ihr hämisches Grinsen ist bereits auf diesem Umhang aufgenäht."
+    "description": "Die Osamodas tragen diesen Umhang, wenn sie ganz besonders kampfeslustig aufgelegt sind. Damit können sie ihre Gesichtsmuskeln entspannen und sich voll und ganz darauf konzentrieren, ihre Gegner zu Fall zu bringen, denn ihr hämisches Grinsen ist bereits auf diesem Umhang aufgenäht.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8647,
@@ -58637,7 +58677,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/17142-128.png",
-    "description": "Außer als Schlechtwetterschutz dient dieses Cape den Pandawas zur choreographischen Ausschmückung ihrer Tänze. In letztgenanntem Fall wird es einfach auf den Boden gelegt und es gilt die Regel, dass bestraft wird, wer mit seinem Fuß den Boden außerhalb des Stoffes berührt. Wer dies nicht schafft, muss 3 Tage lang im Regen stehen."
+    "description": "Außer als Schlechtwetterschutz dient dieses Cape den Pandawas zur choreographischen Ausschmückung ihrer Tänze. In letztgenanntem Fall wird es einfach auf den Boden gelegt und es gilt die Regel, dass bestraft wird, wer mit seinem Fuß den Boden außerhalb des Stoffes berührt. Wer dies nicht schafft, muss 3 Tage lang im Regen stehen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8648,
@@ -58705,7 +58746,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/17132-128.png",
-    "description": "Ahulco war nicht wie andere Crâs... Er hatte enorme Orientierungsschwierigkeiten und fand sich sogar in seinem eigenen Bett nicht zurecht. Dem lag offensichtlich eine funktionale Hirnstörung zu Grunde, denn nach eingehender Befragung fand man heraus, dass ihm alle Räume wie ein von der untergehenden Sonne beschienener, weiter Strand mit Kokospalmen erschienen..."
+    "description": "Ahulco war nicht wie andere Crâs... Er hatte enorme Orientierungsschwierigkeiten und fand sich sogar in seinem eigenen Bett nicht zurecht. Dem lag offensichtlich eine funktionale Hirnstörung zu Grunde, denn nach eingehender Befragung fand man heraus, dass ihm alle Räume wie ein von der untergehenden Sonne beschienener, weiter Strand mit Kokospalmen erschienen...",
+    "enhanceable": false
   },
   {
     "ankama_id": 8649,
@@ -58773,7 +58815,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/17136-128.png",
-    "description": "Die warmen, trostspendenden Farben dieses Umhangs können seinen Träger auf eine imaginäre Reise mitnehmen – in sonnendurchflutete Gegenden mit von der Erosion tief in die Erde gegrabenen Schluchten und unzähligen mit Höhlenmalereien versehenen Felswänden. Wirklich nützlich, um sich von der Kälte und grauen Eintönigkeit der Regenzeit ablenken zu lassen."
+    "description": "Die warmen, trostspendenden Farben dieses Umhangs können seinen Träger auf eine imaginäre Reise mitnehmen – in sonnendurchflutete Gegenden mit von der Erosion tief in die Erde gegrabenen Schluchten und unzähligen mit Höhlenmalereien versehenen Felswänden. Wirklich nützlich, um sich von der Kälte und grauen Eintönigkeit der Regenzeit ablenken zu lassen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8650,
@@ -58841,7 +58884,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/17135-128.png",
-    "description": "Die Enutrofs leben in einem derartigen unterirdischen Chaos, dass sie auf diverse Orientierungsmittel angewiesen sind. Zu diesen gehört der Harnumdrang, auf welchem die Position der öffentlichen Toiletten des Untergrunds verzeichnet ist."
+    "description": "Die Enutrofs leben in einem derartigen unterirdischen Chaos, dass sie auf diverse Orientierungsmittel angewiesen sind. Zu diesen gehört der Harnumdrang, auf welchem die Position der öffentlichen Toiletten des Untergrunds verzeichnet ist.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8651,
@@ -58909,7 +58953,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/10116-128.png",
-    "description": "Dieser prächtige Gurt ist eine wahre Zierde für jeden Iop. Manch einer behauptet, sein Herzstück ließe sich als Waffe einsetzen, falls das Schwert außer Reichweite gerät. Dies ist allerdings eine Legende, denn nur Srams sind clever genug, mit solchen Tricks zu arbeiten."
+    "description": "Dieser prächtige Gurt ist eine wahre Zierde für jeden Iop. Manch einer behauptet, sein Herzstück ließe sich als Waffe einsetzen, falls das Schwert außer Reichweite gerät. Dies ist allerdings eine Legende, denn nur Srams sind clever genug, mit solchen Tricks zu arbeiten.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8652,
@@ -58977,7 +59022,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/10117-128.png",
-    "description": "Dienst ist Dienst, Schnaps ist Schnaps, und Schnaps ist 66. Und wer nicht sticht, der rächt sich!\n(Kartensprüche der Ecaflips, Band 29)"
+    "description": "Dienst ist Dienst, Schnaps ist Schnaps, und Schnaps ist 66. Und wer nicht sticht, der rächt sich!\n(Kartensprüche der Ecaflips, Band 29)",
+    "enhanceable": false
   },
   {
     "ankama_id": 8653,
@@ -59045,7 +59091,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/10118-128.png",
-    "description": "Der Ton macht den Namen, so der Erfinder dieses Gegenstandes. Dank der aneinander schlagenden Schmuckknochen kommt kein Sram ungehört an seinen Opfern vorbei. Daher auch die von dieser Klasse geprägte Warnung an die kleinen Sram-Nachkömmlinge: \"Der Klackerdieklacker-Gurt in den Ohren der Opfer surrt.\""
+    "description": "Der Ton macht den Namen, so der Erfinder dieses Gegenstandes. Dank der aneinander schlagenden Schmuckknochen kommt kein Sram ungehört an seinen Opfern vorbei. Daher auch die von dieser Klasse geprägte Warnung an die kleinen Sram-Nachkömmlinge: \"Der Klackerdieklacker-Gurt in den Ohren der Opfer surrt.\"",
+    "enhanceable": false
   },
   {
     "ankama_id": 8654,
@@ -59113,7 +59160,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/10119-128.png",
-    "description": "Bei länger währenden Kämpfen sorgt der Uhr-Guhrt dafür, dass die Xéloren nicht in Trägheit verfallen. Also legt den Guhrt besser ab, bevor ihr euch Zeit für ein Nickerchen gönnt."
+    "description": "Bei länger währenden Kämpfen sorgt der Uhr-Guhrt dafür, dass die Xéloren nicht in Trägheit verfallen. Also legt den Guhrt besser ab, bevor ihr euch Zeit für ein Nickerchen gönnt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8655,
@@ -59181,7 +59229,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/10120-128.png",
-    "description": "Der Erste-Holon-Gürtel ist der Erste und Einzige seiner Art. Er transportiert jede Art von Heilmittel für jede Art von Krankheit – von Aberglaube bis Zipperlein. Er ist das Ganze, das Teil wiederum eines anderen Ganzen ist, nämlich des Eniripsa."
+    "description": "Der Erste-Holon-Gürtel ist der Erste und Einzige seiner Art. Er transportiert jede Art von Heilmittel für jede Art von Krankheit – von Aberglaube bis Zipperlein. Er ist das Ganze, das Teil wiederum eines anderen Ganzen ist, nämlich des Eniripsa.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8656,
@@ -59249,7 +59298,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/10121-128.png",
-    "description": "Dieser Gürtel wird mit dem Püppchen nach hinten zeigend angelegt. Eine wunderbare Taktik, eure Gegner zu düpieren!"
+    "description": "Dieser Gürtel wird mit dem Püppchen nach hinten zeigend angelegt. Eine wunderbare Taktik, eure Gegner zu düpieren!",
+    "enhanceable": false
   },
   {
     "ankama_id": 8657,
@@ -59317,7 +59367,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/10122-128.png",
-    "description": "Der Krawattschurz sieht schlicht und harmlos aus. Hinter dem Binder befindet sich allerdings ein mörderisches Folterinstrument, das jeder peinlichen Befragung ein schnelles Ende setzt."
+    "description": "Der Krawattschurz sieht schlicht und harmlos aus. Hinter dem Binder befindet sich allerdings ein mörderisches Folterinstrument, das jeder peinlichen Befragung ein schnelles Ende setzt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8658,
@@ -59385,7 +59436,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/10123-128.png",
-    "description": "Die Osamodas profitieren von der Weisheit Tswangs, eines weit gereisten chinesischen Mönches, der sich vor 11.111 Jahren nach Astrub begab, um die amaknischen Götter zu studieren. Er hinterließ den impulsiven Osamodas diesen Gürtel mit den Worten: \"Bevor der Zorn deine Sinne betäubt und deine Augen sich in den Gewässern der blutgetränkten Apokalypse spiegeln, berühre die Laschen von Tswangs Gürtel.\""
+    "description": "Die Osamodas profitieren von der Weisheit Tswangs, eines weit gereisten chinesischen Mönches, der sich vor 11.111 Jahren nach Astrub begab, um die amaknischen Götter zu studieren. Er hinterließ den impulsiven Osamodas diesen Gürtel mit den Worten: \"Bevor der Zorn deine Sinne betäubt und deine Augen sich in den Gewässern der blutgetränkten Apokalypse spiegeln, berühre die Laschen von Tswangs Gürtel.\"",
+    "enhanceable": false
   },
   {
     "ankama_id": 8659,
@@ -59453,7 +59505,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/10124-128.png",
-    "description": "Dieser Gurt hilft den Pandawas, sich im Rausch gerade zu halten. Er gehört damit sozusagen zur Grundausstattung dieser Klasse. Dass die Pandawas in trunkenem Zustand oft von einer unerklärlichen Erdenschwere befallen werden, führen sie gerne auf die Kraft zurück, die diesem Gurt seinen Namen verliehen hat – auch wenn ein jeder weiß, dass selbige eher damit beschäftigt ist, gewisse Wissenschaftler mit Äpfeln zu erschlagen."
+    "description": "Dieser Gurt hilft den Pandawas, sich im Rausch gerade zu halten. Er gehört damit sozusagen zur Grundausstattung dieser Klasse. Dass die Pandawas in trunkenem Zustand oft von einer unerklärlichen Erdenschwere befallen werden, führen sie gerne auf die Kraft zurück, die diesem Gurt seinen Namen verliehen hat – auch wenn ein jeder weiß, dass selbige eher damit beschäftigt ist, gewisse Wissenschaftler mit Äpfeln zu erschlagen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8660,
@@ -59521,7 +59574,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/10125-128.png",
-    "description": "Dieser Gurt dient nicht nur dazu, zu weite Kleider zu bündeln, sondern ist auch ein echter Blickfang. Nicht zuletzt erfüllt er eine nützliche didaktische Funktion als Zielscheibe: junge Crâs, die gerade mit den Grundlagen der Kampfkunst vertraut gemacht werden, lernen so, ihre Pfeile nicht unterhalb der Gürtellinie zu verteilen."
+    "description": "Dieser Gurt dient nicht nur dazu, zu weite Kleider zu bündeln, sondern ist auch ein echter Blickfang. Nicht zuletzt erfüllt er eine nützliche didaktische Funktion als Zielscheibe: junge Crâs, die gerade mit den Grundlagen der Kampfkunst vertraut gemacht werden, lernen so, ihre Pfeile nicht unterhalb der Gürtellinie zu verteilen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8661,
@@ -59589,7 +59643,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/10126-128.png",
-    "description": "Die vorausschauenden Fécas bewahrten ihre Überlebensrationen in kleinen Beuteln auf. Diese Rationen bestanden im Wesentlichen aus Brot auf Basis von Krachlklotzsteinen. Deshalb hielten sie sich auch so lange. Das Halfter befestigt den Beutel eng an der Taille, denn beim Aufprall des Lebensmittelbeutels gibt es aufgrund von Unwissenheit oder Fahrlässigkeit immer noch zu viele Verletzte."
+    "description": "Die vorausschauenden Fécas bewahrten ihre Überlebensrationen in kleinen Beuteln auf. Diese Rationen bestanden im Wesentlichen aus Brot auf Basis von Krachlklotzsteinen. Deshalb hielten sie sich auch so lange. Das Halfter befestigt den Beutel eng an der Taille, denn beim Aufprall des Lebensmittelbeutels gibt es aufgrund von Unwissenheit oder Fahrlässigkeit immer noch zu viele Verletzte.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8662,
@@ -59657,7 +59712,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/10127-128.png",
-    "description": "Immer mehr männliche Enutrofs verlassen sich auf diesen Gurt, an dem eine magische Karte befestigt ist, die nicht nur gewisse peinliche Unfälle kaschiert, sondern auch die Standorte diverser öffentlicher Toiletten aufführt."
+    "description": "Immer mehr männliche Enutrofs verlassen sich auf diesen Gurt, an dem eine magische Karte befestigt ist, die nicht nur gewisse peinliche Unfälle kaschiert, sondern auch die Standorte diverser öffentlicher Toiletten aufführt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8663,
@@ -59731,7 +59787,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/11100-128.png",
-    "description": "Mit diesen Stiefeln heizen die Iops ihren Gegnern auf dem Kampffeld tüchtig ein. Dabei sorgen sie auch noch für jede Menge Gelächter. Das stört sie  nicht besonders, da sie eh daran gewöhnt sind, nicht Ernst genommen zu werden."
+    "description": "Mit diesen Stiefeln heizen die Iops ihren Gegnern auf dem Kampffeld tüchtig ein. Dabei sorgen sie auch noch für jede Menge Gelächter. Das stört sie  nicht besonders, da sie eh daran gewöhnt sind, nicht Ernst genommen zu werden.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8664,
@@ -59805,7 +59862,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/11105-128.png",
-    "description": "Sadidas sind nie einsam, weil sie stets ihre Puppen als Begleiter beschwören können. Doch auch ihr braucht die Einsamkeit nicht mehr zu fürchten, dank dieser Schuhe. Sie sind zwar manchmal eine haarige Angelegenheit, doch fühlen sie sich gut an den Füßen an, auch wenn man sich mit ihnen so lächerlich fühlt, dass man am Liebsten vor Scham in Grund und Boden versinken will."
+    "description": "Sadidas sind nie einsam, weil sie stets ihre Puppen als Begleiter beschwören können. Doch auch ihr braucht die Einsamkeit nicht mehr zu fürchten, dank dieser Schuhe. Sie sind zwar manchmal eine haarige Angelegenheit, doch fühlen sie sich gut an den Füßen an, auch wenn man sich mit ihnen so lächerlich fühlt, dass man am Liebsten vor Scham in Grund und Boden versinken will.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8665,
@@ -59879,7 +59937,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/11102-128.png",
-    "description": "Die Botoxiner sind mit einem speziellen Wirkstoff imprägniert, der sich über einen längeren Zeitraum hinweg über die Haut bis zu den Nervenzellen ausbreitet und dort eine Muskellähmung auslöst. Dadurch erscheint so manche Sram-Dame jünger als sie ist. Bei den Herren der Sram-Schöpfung versagt der Wirkstoff allerdings gänzlich."
+    "description": "Die Botoxiner sind mit einem speziellen Wirkstoff imprägniert, der sich über einen längeren Zeitraum hinweg über die Haut bis zu den Nervenzellen ausbreitet und dort eine Muskellähmung auslöst. Dadurch erscheint so manche Sram-Dame jünger als sie ist. Bei den Herren der Sram-Schöpfung versagt der Wirkstoff allerdings gänzlich.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8666,
@@ -59953,7 +60012,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/11103-128.png",
-    "description": "Icelli war ein berühmter Maler florentinischen Ursprungs, der sich aus Liebe zu den rundlichen Fresssäcken (oder waren es die rundlichen Sadida-Damen?) in Astrub niederließ. Diese Liebe zu runden Formen hat offensichtlich auch seine Schuhe imprägniert, welche es Icelli früher gestatteten, schneller zu malen. Wer sie jetzt trägt, beginnt unter kreisrunden Wahrnehmungsstörungen zu leiden..."
+    "description": "Icelli war ein berühmter Maler florentinischen Ursprungs, der sich aus Liebe zu den rundlichen Fresssäcken (oder waren es die rundlichen Sadida-Damen?) in Astrub niederließ. Diese Liebe zu runden Formen hat offensichtlich auch seine Schuhe imprägniert, welche es Icelli früher gestatteten, schneller zu malen. Wer sie jetzt trägt, beginnt unter kreisrunden Wahrnehmungsstörungen zu leiden...",
+    "enhanceable": false
   },
   {
     "ankama_id": 8667,
@@ -60027,7 +60087,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/11104-128.png",
-    "description": "Mit diesen Tretern seid ihr immer auf der richtigen Seite, ganz gleich, wohin euch eure Wege führen, denn sie schützen euch vor schädlichen Bodenmikroorganismen. Manch Neider zieht sie allerdings durch den Schlamm mit der Behauptung, sie sähen aus wie Hauspantoffeln."
+    "description": "Mit diesen Tretern seid ihr immer auf der richtigen Seite, ganz gleich, wohin euch eure Wege führen, denn sie schützen euch vor schädlichen Bodenmikroorganismen. Manch Neider zieht sie allerdings durch den Schlamm mit der Behauptung, sie sähen aus wie Hauspantoffeln.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8668,
@@ -60101,7 +60162,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/11101-128.png",
-    "description": "Als Pflanzenliebhaber achten die Sadidas stark darauf, wo sie ihre Füße hinsetzen. Mit diesen Tretern ist es ihnen sogar möglich, seltene Gewächse zu orten und zu verschonen. Dies gilt jedoch nicht für Fresssackexkremente..."
+    "description": "Als Pflanzenliebhaber achten die Sadidas stark darauf, wo sie ihre Füße hinsetzen. Mit diesen Tretern ist es ihnen sogar möglich, seltene Gewächse zu orten und zu verschonen. Dies gilt jedoch nicht für Fresssackexkremente...",
+    "enhanceable": false
   },
   {
     "ankama_id": 8669,
@@ -60175,7 +60237,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/11106-128.png",
-    "description": "Im Gegensatz zu anderen Klassen ziehen es die Sacrieurs vor, lieber mit einem Stachel in ihrem Fuß herumzulaufen, als ihn herauszuziehen. Der Schmerz erinnert sie daran, dass sie am Leben sind, und macht sie wütend genug, um ihre Gegner zu massakrieren. Außerdem sorgen die Blutspuren auf dem Weg dafür, dass sich die Sacrieurs niemals verlaufen. Somit sind sie jederzeit in der Lage, ihren Weg wiederzufinden. Mit Schuhen von schlechter Qualität wäre dies wohl kaum möglich."
+    "description": "Im Gegensatz zu anderen Klassen ziehen es die Sacrieurs vor, lieber mit einem Stachel in ihrem Fuß herumzulaufen, als ihn herauszuziehen. Der Schmerz erinnert sie daran, dass sie am Leben sind, und macht sie wütend genug, um ihre Gegner zu massakrieren. Außerdem sorgen die Blutspuren auf dem Weg dafür, dass sich die Sacrieurs niemals verlaufen. Somit sind sie jederzeit in der Lage, ihren Weg wiederzufinden. Mit Schuhen von schlechter Qualität wäre dies wohl kaum möglich.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8670,
@@ -60249,7 +60312,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/11107-128.png",
-    "description": "Mit den Sieben-Meilen-Pantoffeln durchwandern die Osamodas ganz Amakna. Davon abgesehen, macht dieses Schuhwerk nicht viel her. Möglicherweise könnte man es als Tofu-Nest oder als Feldblumenvase verwenden, aber so richtig überzeugend ist das nicht. Es sind eben ganz einfach ein paar Pantoffeln."
+    "description": "Mit den Sieben-Meilen-Pantoffeln durchwandern die Osamodas ganz Amakna. Davon abgesehen, macht dieses Schuhwerk nicht viel her. Möglicherweise könnte man es als Tofu-Nest oder als Feldblumenvase verwenden, aber so richtig überzeugend ist das nicht. Es sind eben ganz einfach ein paar Pantoffeln.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8677,
@@ -60483,12 +60547,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -60690,7 +60756,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/11108-128.png",
-    "description": "In manchen Gegenden ist es üblich, den Kampf zu eröffnen, indem man seinen Gegnern die Spagettas vor die Füße wirft. In anderen Gegenden wiederum ist es üblich, seinen Feinden einen Handschuh ins Gesicht zu werfen, um seine Verachtung zu bezeugen. Wozu das alles gut sein soll...! Der Brauch mit den Spagettas hat allerdings den Vorteil, dass der Gegner gleich zu Kampfbeginn seinen Geruchssinn einbüßt."
+    "description": "In manchen Gegenden ist es üblich, den Kampf zu eröffnen, indem man seinen Gegnern die Spagettas vor die Füße wirft. In anderen Gegenden wiederum ist es üblich, seinen Feinden einen Handschuh ins Gesicht zu werfen, um seine Verachtung zu bezeugen. Wozu das alles gut sein soll...! Der Brauch mit den Spagettas hat allerdings den Vorteil, dass der Gegner gleich zu Kampfbeginn seinen Geruchssinn einbüßt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8714,
@@ -60758,7 +60825,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/9126-128.png",
-    "description": "Dieser Ring ist ein Geschenk der Göttin Crâ an ihre Anhänger und erinnert selbige daran, dass nur ein gespannter Bogen den Pfeil ins Ziel bringt."
+    "description": "Dieser Ring ist ein Geschenk der Göttin Crâ an ihre Anhänger und erinnert selbige daran, dass nur ein gespannter Bogen den Pfeil ins Ziel bringt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8715,
@@ -60826,7 +60894,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/9127-128.png",
-    "description": "Die Spielsucht der Ecaflips ist legendär. Jeder Vorwand ist ihnen Recht, ihr Gegenüber zum Spiel zu verleiten, wie man an diesem Ring wohl sieht. Sein Aufsatz ist außerdem leicht abnehmbar und kann als Ersatzwürfel eingesetzt werden."
+    "description": "Die Spielsucht der Ecaflips ist legendär. Jeder Vorwand ist ihnen Recht, ihr Gegenüber zum Spiel zu verleiten, wie man an diesem Ring wohl sieht. Sein Aufsatz ist außerdem leicht abnehmbar und kann als Ersatzwürfel eingesetzt werden.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8716,
@@ -60894,7 +60963,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/9128-128.png",
-    "description": "Osamoda-Damen lieben Blutrüns Tigerring, der ihrem katzenhaften Gang noch mehr Anmut verleiht. Durch ihre Berührungspunkte mit Monstern benehmen sie sich manchmal wie wahrhaftige Tigerweibchen. Dabei sind sie doch eigentlich so aufopfernd wie Wuwülfmütter."
+    "description": "Osamoda-Damen lieben Blutrüns Tigerring, der ihrem katzenhaften Gang noch mehr Anmut verleiht. Durch ihre Berührungspunkte mit Monstern benehmen sie sich manchmal wie wahrhaftige Tigerweibchen. Dabei sind sie doch eigentlich so aufopfernd wie Wuwülfmütter.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8717,
@@ -60962,7 +61032,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/9129-128.png",
-    "description": "Böse Zungen behaupten, dieser Ring gehöre zu den nutzlosesten Gegenständen in ganz Amakna. Denn wer würde sich schon gerne das kostbare Samtwams zerreißen, wenn der Schnupfen droht und ein Griff in die Tasche unabdinglich wird? Weniger böse Zungen sprechen ihm einen gewissen Nützlichkeitsgrad zu, denn immerhin bleiben kleine Hautfetzen des Gegners in seinem Geweihaufsatz hängen. Doch eines beschäftigt beide Fronten gleichermaßen, und dieses Eine ist die Frage: Wessen Ring ist dies bloß?"
+    "description": "Böse Zungen behaupten, dieser Ring gehöre zu den nutzlosesten Gegenständen in ganz Amakna. Denn wer würde sich schon gerne das kostbare Samtwams zerreißen, wenn der Schnupfen droht und ein Griff in die Tasche unabdinglich wird? Weniger böse Zungen sprechen ihm einen gewissen Nützlichkeitsgrad zu, denn immerhin bleiben kleine Hautfetzen des Gegners in seinem Geweihaufsatz hängen. Doch eines beschäftigt beide Fronten gleichermaßen, und dieses Eine ist die Frage: Wessen Ring ist dies bloß?",
+    "enhanceable": false
   },
   {
     "ankama_id": 8718,
@@ -61030,7 +61101,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/9130-128.png",
-    "description": "Die kleinen Schilde des Memo-Rings sind ideale Festplatten für die Ablage von Notizen jeder Art. Bei den Féca-Kindern ist dieses Schmuckstück auch als Eselsbrücken-Ring bekannt. Daher auch das typische Féca-Sprichwort: \"Über diese Brücke gehe ich nicht!\""
+    "description": "Die kleinen Schilde des Memo-Rings sind ideale Festplatten für die Ablage von Notizen jeder Art. Bei den Féca-Kindern ist dieses Schmuckstück auch als Eselsbrücken-Ring bekannt. Daher auch das typische Féca-Sprichwort: \"Über diese Brücke gehe ich nicht!\"",
+    "enhanceable": false
   },
   {
     "ankama_id": 8719,
@@ -61098,7 +61170,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/9131-128.png",
-    "description": "Dieser Ring ist genau das Richtige für nostalgisch veranlagte Enutrofs, die ab und zu eine Prise Vergangenheitsduft genießen wollen. Einfach die Schaufel abziehen und die Nase in die Nut halten. Die Frage ist nur: Wie kommt der Duft in die Nut hinein?"
+    "description": "Dieser Ring ist genau das Richtige für nostalgisch veranlagte Enutrofs, die ab und zu eine Prise Vergangenheitsduft genießen wollen. Einfach die Schaufel abziehen und die Nase in die Nut halten. Die Frage ist nur: Wie kommt der Duft in die Nut hinein?",
+    "enhanceable": false
   },
   {
     "ankama_id": 8720,
@@ -61166,7 +61239,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/9132-128.png",
-    "description": "Dieser Ring wurde den Eniripsa einst von ihrer Göttin überbracht, damit sie fürderhin alle für ihre Klasse in Gefahrensituationen relevanten Botschaften dekodieren. Seither wird er von Generation zu Generation weitergegeben. Fällt er in die Hände eines Nicht-Eniripsa, so dient er mit hoher Wahrscheinlichkeit jedoch eher der Dekoration."
+    "description": "Dieser Ring wurde den Eniripsa einst von ihrer Göttin überbracht, damit sie fürderhin alle für ihre Klasse in Gefahrensituationen relevanten Botschaften dekodieren. Seither wird er von Generation zu Generation weitergegeben. Fällt er in die Hände eines Nicht-Eniripsa, so dient er mit hoher Wahrscheinlichkeit jedoch eher der Dekoration.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8721,
@@ -61234,7 +61308,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/9133-128.png",
-    "description": "Dies Schmuckstück ist gar eine Zier\nVor allem nach dem 3. Bier. \nEin Pandawa stets wohlgemut \nEs gern sich an den Finger tut. \nOh Bier \nTu du\nDich öffnen\nMir!\n(Bierlein-öffne-Dich, Hauptgesang)"
+    "description": "Dies Schmuckstück ist gar eine Zier\nVor allem nach dem 3. Bier. \nEin Pandawa stets wohlgemut \nEs gern sich an den Finger tut. \nOh Bier \nTu du\nDich öffnen\nMir!\n(Bierlein-öffne-Dich, Hauptgesang)",
+    "enhanceable": false
   },
   {
     "ankama_id": 8722,
@@ -61302,7 +61377,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/9134-128.png",
-    "description": "Dieses Schmuckstück wurde den Sram-Kindern traditionellerweise anlässlich von Kinderfeiern übergeben, als Anerkennung für ihre gemein(sam)e Heimtücke. Bei anderen Klassen ist der Hallow-Reeng weniger beliebt, da er die Kinder zu sehr aufregt und alle anfangen, nach Bombons zu schreien."
+    "description": "Dieses Schmuckstück wurde den Sram-Kindern traditionellerweise anlässlich von Kinderfeiern übergeben, als Anerkennung für ihre gemein(sam)e Heimtücke. Bei anderen Klassen ist der Hallow-Reeng weniger beliebt, da er die Kinder zu sehr aufregt und alle anfangen, nach Bombons zu schreien.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8723,
@@ -61370,7 +61446,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/9135-128.png",
-    "description": "Der Subma-Ring ist der einzige Ring, der auch unter Wasser stets genau die Uhrzeit anzeigt. Ausgehend von seiner Zeichenvorlage wurden bereits mehrere Versuche unternommen, den Gegenstand im Großformat zu reproduzieren. Dieses Vorhaben scheiterte jedoch auf Grund der Patentansprüche eines gewissen Dr. Niemand."
+    "description": "Der Subma-Ring ist der einzige Ring, der auch unter Wasser stets genau die Uhrzeit anzeigt. Ausgehend von seiner Zeichenvorlage wurden bereits mehrere Versuche unternommen, den Gegenstand im Großformat zu reproduzieren. Dieses Vorhaben scheiterte jedoch auf Grund der Patentansprüche eines gewissen Dr. Niemand.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8724,
@@ -61438,7 +61515,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/9136-128.png",
-    "description": "Entgegen aller durch böse Zungen ausgestreuten Gerüchte haben die Sadidas keine Haare an den Fingern. Wirklich nicht! Ihr männlicher Charme rührt einzig und allein von diesem herrlichen Juwel her, dessen Auswüchse nicht gestutzt werden dürfen, denn andernfalls verlöre sich diese betörende, wenn auch recht lächerliche Aura der Männlichkeit."
+    "description": "Entgegen aller durch böse Zungen ausgestreuten Gerüchte haben die Sadidas keine Haare an den Fingern. Wirklich nicht! Ihr männlicher Charme rührt einzig und allein von diesem herrlichen Juwel her, dessen Auswüchse nicht gestutzt werden dürfen, denn andernfalls verlöre sich diese betörende, wenn auch recht lächerliche Aura der Männlichkeit.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8725,
@@ -61506,7 +61584,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/9137-128.png",
-    "description": "Wer einen Nicht-Sacrieur mit diesem Ring erwischt, sollte ihn sofort in die Notaufnahme bringen."
+    "description": "Wer einen Nicht-Sacrieur mit diesem Ring erwischt, sollte ihn sofort in die Notaufnahme bringen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8726,
@@ -61580,7 +61659,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/11109-128.png",
-    "description": "In der Nähe von Edelsteinadern sind diese Schuhe nicht zu bremsen und machen ihrem Namen alle Ehre. Daher ist es nicht verwunderlich, dass die Enutrofs doch weitestgehend isoliert ihrer Arbeit nachgehen, denn im historischen Gedächtnis dieser Klasse ist das im Jahre 619 nach Enutrof durch die Schall- und Trittwellen dieses Schuhwerks ausgelöste, katastrophale Geiger-Derwisch-Beben noch ausreichend gut verankert."
+    "description": "In der Nähe von Edelsteinadern sind diese Schuhe nicht zu bremsen und machen ihrem Namen alle Ehre. Daher ist es nicht verwunderlich, dass die Enutrofs doch weitestgehend isoliert ihrer Arbeit nachgehen, denn im historischen Gedächtnis dieser Klasse ist das im Jahre 619 nach Enutrof durch die Schall- und Trittwellen dieses Schuhwerks ausgelöste, katastrophale Geiger-Derwisch-Beben noch ausreichend gut verankert.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8727,
@@ -61654,7 +61734,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/11110-128.png",
-    "description": "Die Fécas beschwören diese Stiefel, sobald es eng für sie wird und sie sich aus dem Staub bzw. über alle Berge machen müssen. Tatsächlich funktioniert dieses Schuhwerk genauso effizient wie ein Allradantrieb auf schwierigem Gelände. Allerdings hat es einen Nachteil: es gestattet nicht nur zu kneifen, sondern kneift auch noch selbst."
+    "description": "Die Fécas beschwören diese Stiefel, sobald es eng für sie wird und sie sich aus dem Staub bzw. über alle Berge machen müssen. Tatsächlich funktioniert dieses Schuhwerk genauso effizient wie ein Allradantrieb auf schwierigem Gelände. Allerdings hat es einen Nachteil: es gestattet nicht nur zu kneifen, sondern kneift auch noch selbst.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8728,
@@ -61728,7 +61809,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/11111-128.png",
-    "description": "Es ist kaum zu glauben, aber diese Botten bestehen aus mumifizierten Karotten! Deren Stiele winden sich elegant um den einstigen Fruchtkörper und können jederzeit als Sehnen für die Bögen der Crâ verwendet werden."
+    "description": "Es ist kaum zu glauben, aber diese Botten bestehen aus mumifizierten Karotten! Deren Stiele winden sich elegant um den einstigen Fruchtkörper und können jederzeit als Sehnen für die Bögen der Crâ verwendet werden.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8818,
@@ -62464,12 +62546,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 5,
@@ -64660,12 +64744,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -66442,12 +66528,14 @@
       {
         "stat": "Stärke",
         "operator": ">",
-        "value": 249
-      },
-      {
-        "stat": "Flinkheit",
-        "operator": ">",
-        "value": 199
+        "value": 249,
+        "or": [
+          {
+            "stat": "Flinkheit",
+            "operator": ">",
+            "value": 199
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -68034,7 +68122,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9001-128.png",
-    "description": "Meister Knalldurch gehörte einst zu den stattlichsten und begütertsten Männern in ganz Amakna. Doch war dies nicht sein eigener Verdienst, sondern der seines Ringes. Selbiger, sein Ruhm und sein Ego lösten sich in Luft auf, als er eines schönen Tages die Straße überquerte und auf einen Igel trat. Ein wenig skrupelhafter Bürger nahm sich der Überreste des Ringes an und flickte ihn zusammen. Nicht ohne Erfolg, wie man sieht."
+    "description": "Meister Knalldurch gehörte einst zu den stattlichsten und begütertsten Männern in ganz Amakna. Doch war dies nicht sein eigener Verdienst, sondern der seines Ringes. Selbiger, sein Ruhm und sein Ego lösten sich in Luft auf, als er eines schönen Tages die Straße überquerte und auf einen Igel trat. Ein wenig skrupelhafter Bürger nahm sich der Überreste des Ringes an und flickte ihn zusammen. Nicht ohne Erfolg, wie man sieht.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9117,
@@ -72012,7 +72101,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "In der uralten Lenald-Sprache nennt er sich „Zewuan-Lang“, was „verfluchtes Siegel des Zewuan“ bedeutet."
+    "description": "In der uralten Lenald-Sprache nennt er sich „Zewuan-Lang“, was „verfluchtes Siegel des Zewuan“ bedeutet.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9402,
@@ -73376,7 +73466,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "Gibt dem Träger das Aussehen einer Eule."
+    "description": "Gibt dem Träger das Aussehen einer Eule.",
+    "enhanceable": false
   },
   {
     "ankama_id": 9921,
@@ -74241,7 +74332,8 @@
     "set_id": null,
     "image_url": "/img/item/82043-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Dark Vlad-Besieger"
+    "ability": "Titel: Dark Vlad-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10159,
@@ -74266,7 +74358,8 @@
     "set_id": null,
     "image_url": "/img/item/82044-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Moon-Besieger"
+    "ability": "Titel: Moon-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10160,
@@ -74291,7 +74384,8 @@
     "set_id": null,
     "image_url": "/img/item/82045-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Weich-Eich-Besieger"
+    "ability": "Titel: Weich-Eich-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10161,
@@ -74316,7 +74410,8 @@
     "set_id": null,
     "image_url": "/img/item/82046-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Schweinedrachen-Besieger"
+    "ability": "Titel: Schweinedrachen-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10162,
@@ -74341,7 +74436,8 @@
     "set_id": null,
     "image_url": "/img/item/82047-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Minotoror-Besieger"
+    "ability": "Titel: Minotoror-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10163,
@@ -74366,7 +74462,8 @@
     "set_id": null,
     "image_url": "/img/item/82048-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Kimbo-Besieger"
+    "ability": "Titel: Kimbo-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10164,
@@ -74391,7 +74488,8 @@
     "set_id": null,
     "image_url": "/img/item/82049-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Wa Wabbit-Besieger"
+    "ability": "Titel: Wa Wabbit-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10165,
@@ -74416,7 +74514,8 @@
     "set_id": null,
     "image_url": "/img/item/82050-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Kuhloss-Besieger"
+    "ability": "Titel: Kuhloss-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10166,
@@ -74441,7 +74540,8 @@
     "set_id": null,
     "image_url": "/img/item/82051-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Sphincter Cell-Besieger"
+    "ability": "Titel: Sphincter Cell-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10167,
@@ -74466,7 +74566,8 @@
     "set_id": null,
     "image_url": "/img/item/82052-128.png",
     "description": "Haltet diesen Schild stolz ins Licht, damit jeder ihn sehen kann. Denn wenn ihr umkommt, wird dies die letzte Erinnerung an eure großen Heldentaten bleiben.",
-    "ability": "Titel: Bworker-Besieger"
+    "ability": "Titel: Bworker-Besieger",
+    "enhanceable": false
   },
   {
     "ankama_id": 10168,
@@ -74845,6 +74946,7 @@
     "set_id": null,
     "image_url": "/img/item/8010-128.png",
     "description": "Diese Schaufel ist hauptsächlich zu medizinischen Zwecken bestimmt, auch wenn sie, was höchst kontrovers diskutiert wird, vom Enutrof Resat schon als Selbstverteidigungswaffe eingesetzt wurde.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -75901,7 +76003,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/16254-128.png",
-    "description": "Dieser Helm ist das beste Mittel, um die Höhe des auf euch ausgesetzten Kopfgeldes in schwindelerregende Höhen zu treiben!"
+    "description": "Dieser Helm ist das beste Mittel, um die Höhe des auf euch ausgesetzten Kopfgeldes in schwindelerregende Höhen zu treiben!",
+    "enhanceable": false
   },
   {
     "ankama_id": 10686,
@@ -75937,7 +76040,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/17171-128.png",
-    "description": "Dieser Mantel wurde aus feinem Stoff gewoben und mit einer dünnen Goldschicht beschichtet, und ist mit Magie imprägniert. Er zieht die Blicke nun magisch an und blendet die zwielichtigen Gestalten, die euch hinterrücks erdolchen wollen. Das kann praktisch sein, falls Srams zu eurem Umfeld gehören ..."
+    "description": "Dieser Mantel wurde aus feinem Stoff gewoben und mit einer dünnen Goldschicht beschichtet, und ist mit Magie imprägniert. Er zieht die Blicke nun magisch an und blendet die zwielichtigen Gestalten, die euch hinterrücks erdolchen wollen. Das kann praktisch sein, falls Srams zu eurem Umfeld gehören ...",
+    "enhanceable": false
   },
   {
     "ankama_id": 10687,
@@ -75973,7 +76077,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/9182-128.png",
-    "description": "Dieser Ring ist dermaßen schwer, dass er die Trägheit eures Armes erheblich erhöht, wenn ihr mal wieder Ohrfeigen austeilt. Der Nachteil: wenn ihr erst einmal angefangen habt, kann euch keiner mehr aufhalten, auch ihr selbst nicht mehr..."
+    "description": "Dieser Ring ist dermaßen schwer, dass er die Trägheit eures Armes erheblich erhöht, wenn ihr mal wieder Ohrfeigen austeilt. Der Nachteil: wenn ihr erst einmal angefangen habt, kann euch keiner mehr aufhalten, auch ihr selbst nicht mehr...",
+    "enhanceable": false
   },
   {
     "ankama_id": 10688,
@@ -76015,7 +76120,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/10166-128.png",
-    "description": "Dieser Gürtel ist das perfekte Versteck für Goldbarren. Befestigt sie einfach daran und sie sind so gut wie unsichtbar..."
+    "description": "Dieser Gürtel ist das perfekte Versteck für Goldbarren. Befestigt sie einfach daran und sie sind so gut wie unsichtbar...",
+    "enhanceable": false
   },
   {
     "ankama_id": 10784,
@@ -76171,7 +76277,8 @@
     ],
     "set_id": 150,
     "image_url": "/img/item/82055-128.png",
-    "description": "Dieser Schild schützt vor eurer Torheit nicht."
+    "description": "Dieser Schild schützt vor eurer Torheit nicht.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10799,
@@ -87431,7 +87538,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/10198-128.png",
-    "description": "Ob aus der Luft oder im Wasser. Mit diesem Riemen habt ihr nie wieder ein Energieproblem. Die Frage ist bloß: was wollt ihr mit aller dieser Energie anfangen, die ihr plötzlich verspürt? Ihr solltet ihn bei der Assistentin vom Skihersteller von Frigost eintauschen..."
+    "description": "Ob aus der Luft oder im Wasser. Mit diesem Riemen habt ihr nie wieder ein Energieproblem. Die Frage ist bloß: was wollt ihr mit aller dieser Energie anfangen, die ihr plötzlich verspürt? Ihr solltet ihn bei der Assistentin vom Skihersteller von Frigost eintauschen...",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 11734,
@@ -87808,12 +87916,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -88835,6 +88945,7 @@
     "set_id": null,
     "image_url": "/img/item/4101-128.png",
     "description": "Thanos soll Gerüchten zufolge eine ganze Palette an wenig ehrbaren Berufen ausgeübt haben, wie z.B. Feldwebel, Bankangestellter, Pfandleiher, Märchenerzähler und zeitweiliger S.L.I.P.-Prophet. Dieser Stecken soll ihm einst dazu gedient haben, seine Lehrlinge und Zuhörerschaft zu bestrafen. Ganz nebenbei blieb er dabei körperlich fit...\nDieses Exemplar hier wurde von einer ausgehungerten Rattdogge abgewetzt. Ihr solltet damit zu Nurnsch Ussrums Assistentin gehen, beim Skihersteller vom Stillen Örtchen, und den Stecken austauschen lassen!",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -95502,12 +95613,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -95952,12 +96065,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -96816,7 +96931,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/1196-128.png",
-    "description": "Dieses Amulett wurde von Nohto von Grandson hergestellt. Es ist ein Symbol der leidenschaftlichen Liebe! Also genau das Richtige für euch! Einmal Valenteeni, immer Valenteeni!"
+    "description": "Dieses Amulett wurde von Nohto von Grandson hergestellt. Es ist ein Symbol der leidenschaftlichen Liebe! Also genau das Richtige für euch! Einmal Valenteeni, immer Valenteeni!",
+    "enhanceable": false
   },
   {
     "ankama_id": 12238,
@@ -97309,7 +97425,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/16311-128.png",
-    "description": "Der \"Hut\" ist nichts anderes als ein Täuschungsmanöver - es gibt gar keinen. Ein alter Hut bei den Halsabschneidern... In Wahrheit handelt es sich um schickes Kopftuch mit Totenkopf-Design, der letzte Schrei der Wegelagerer-Mode! Ein Wort der Warnung: Damit sollte sich besser nicht zur Brunftzeit der Chafer auf die Friedhöfe von Amakna, Bonta oder Brâkmar begeben..."
+    "description": "Der \"Hut\" ist nichts anderes als ein Täuschungsmanöver - es gibt gar keinen. Ein alter Hut bei den Halsabschneidern... In Wahrheit handelt es sich um schickes Kopftuch mit Totenkopf-Design, der letzte Schrei der Wegelagerer-Mode! Ein Wort der Warnung: Damit sollte sich besser nicht zur Brunftzeit der Chafer auf die Friedhöfe von Amakna, Bonta oder Brâkmar begeben...",
+    "enhanceable": false
   },
   {
     "ankama_id": 12386,
@@ -97377,7 +97494,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/16312-128.png",
-    "description": "Die Maske \"Arpone\" ist zwar von der Stinkkäs-Maske abgeleitet, doch riecht sie viel weniger streng. Leider ist sie dadurch auch weniger mächtig. Die Maske passt perfekt zu einer Reihe anderer Gegenstandsteile, allen voran der Tiara \"Missu\"."
+    "description": "Die Maske \"Arpone\" ist zwar von der Stinkkäs-Maske abgeleitet, doch riecht sie viel weniger streng. Leider ist sie dadurch auch weniger mächtig. Die Maske passt perfekt zu einer Reihe anderer Gegenstandsteile, allen voran der Tiara \"Missu\".",
+    "enhanceable": false
   },
   {
     "ankama_id": 12387,
@@ -97445,7 +97563,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/17228-128.png",
-    "description": "Vil Smiss war einer der Ersten, die den Trick dieses Umhangs einsetzten, um sich aus brenzligen Situationen zu befreien. Beispielsweise das eine Mal, wo man ihnen mit den Füßen voran aufgehängt hatte. Seitdem wurde er oft kopiert, meistens von zum Tode verurteilten Halsabschneidern."
+    "description": "Vil Smiss war einer der Ersten, die den Trick dieses Umhangs einsetzten, um sich aus brenzligen Situationen zu befreien. Beispielsweise das eine Mal, wo man ihnen mit den Füßen voran aufgehängt hatte. Seitdem wurde er oft kopiert, meistens von zum Tode verurteilten Halsabschneidern.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12388,
@@ -97513,7 +97632,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/17229-128.png",
-    "description": "Maskeradoren haben eine Schwäche für musikalische Untermalung von Kämpfen. Darum verwenden sie diesen Umhang, um den Takt anzugeben."
+    "description": "Maskeradoren haben eine Schwäche für musikalische Untermalung von Kämpfen. Darum verwenden sie diesen Umhang, um den Takt anzugeben.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12389,
@@ -97587,7 +97707,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/11198-128.png",
-    "description": "Die Halsabschneider sind ja sowas von verschlagen! Ihre geheimsten aller Geheimpläne verstecken sie in diesen Stiefeln. Denn mal ehrlich: welcher Gegner würde je wagen, durch Ausziehen der Stiefel den darin angereicherten Pestilenz-Geruch freizusetzen und jegliches Leben im Umkreis auszulöschen?"
+    "description": "Die Halsabschneider sind ja sowas von verschlagen! Ihre geheimsten aller Geheimpläne verstecken sie in diesen Stiefeln. Denn mal ehrlich: welcher Gegner würde je wagen, durch Ausziehen der Stiefel den darin angereicherten Pestilenz-Geruch freizusetzen und jegliches Leben im Umkreis auszulöschen?",
+    "enhanceable": false
   },
   {
     "ankama_id": 12390,
@@ -97661,7 +97782,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/11199-128.png",
-    "description": "Habt ihr schon einmal gekämpft und habt eure Holzpantoffeln für akrobatische Manöver verwendet? Nein? Dann sind diese Pantoffeln genau das Richtige für euch! Das sollte man nämlich mit ihnen niemals machen..."
+    "description": "Habt ihr schon einmal gekämpft und habt eure Holzpantoffeln für akrobatische Manöver verwendet? Nein? Dann sind diese Pantoffeln genau das Richtige für euch! Das sollte man nämlich mit ihnen niemals machen...",
+    "enhanceable": false
   },
   {
     "ankama_id": 12391,
@@ -97729,7 +97851,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/10210-128.png",
-    "description": "Dieser schicke Riemen wird gern genutzt, wenn es heiß zur Sache geht. Doch solltet ihr euch mit ihm immer nur sanft rühren und niemals schütteln, sonst erlebt ihr das schönste Feenwerk eures Lebens... live!"
+    "description": "Dieser schicke Riemen wird gern genutzt, wenn es heiß zur Sache geht. Doch solltet ihr euch mit ihm immer nur sanft rühren und niemals schütteln, sonst erlebt ihr das schönste Feenwerk eures Lebens... live!",
+    "enhanceable": false
   },
   {
     "ankama_id": 12392,
@@ -97797,7 +97920,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/10211-128.png",
-    "description": "Früher war diese Schnur das Zeichen, dass ein junger Maskerador ab da an das Recht bekommt seine erste Maske zu tragen. Für ihren Erhalt musste folgende Probe bewältigt werden. Zwei Anwärter wurden mit dieser Schnur aneinandergebunden und kopfüber in ein Fass mit Bworkbier getaucht. Wer als erstes auftauchte, erhielt diese Schnur und damit das Recht auf eine Maske. Auch wenn seitdem dieses Ritual abgeschafft wurde, ist die Tradition der feierlichen Übergabe dieser Schnur geblieben."
+    "description": "Früher war diese Schnur das Zeichen, dass ein junger Maskerador ab da an das Recht bekommt seine erste Maske zu tragen. Für ihren Erhalt musste folgende Probe bewältigt werden. Zwei Anwärter wurden mit dieser Schnur aneinandergebunden und kopfüber in ein Fass mit Bworkbier getaucht. Wer als erstes auftauchte, erhielt diese Schnur und damit das Recht auf eine Maske. Auch wenn seitdem dieses Ritual abgeschafft wurde, ist die Tradition der feierlichen Übergabe dieser Schnur geblieben.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12393,
@@ -97865,7 +97989,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/9234-128.png",
-    "description": "Diese Handschuhe wurden lange Zeit über von der Halsabschneider-Magierin Lina getragen. Mit ihrer Hilfe machte sie beschworene Bomben noch stärker. Ihr oberstes Ziel: einen Drachen dadurch zu töten. Auch heute haben sie noch nichts von ihrer Macht eingebüßt."
+    "description": "Diese Handschuhe wurden lange Zeit über von der Halsabschneider-Magierin Lina getragen. Mit ihrer Hilfe machte sie beschworene Bomben noch stärker. Ihr oberstes Ziel: einen Drachen dadurch zu töten. Auch heute haben sie noch nichts von ihrer Macht eingebüßt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12394,
@@ -97933,7 +98058,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/9235-128.png",
-    "description": "Es heißt dieser Armreif könne seinen Träger Teil der Geschichte werden lassen. Es heißt sogar, der Träger würde der berühmteste Maskerador aller Zeiten werden. Es heißt weiterhin, es gäbe sogar einige Dumme, die das auch noch glauben..."
+    "description": "Es heißt dieser Armreif könne seinen Träger Teil der Geschichte werden lassen. Es heißt sogar, der Träger würde der berühmteste Maskerador aller Zeiten werden. Es heißt weiterhin, es gäbe sogar einige Dumme, die das auch noch glauben...",
+    "enhanceable": false
   },
   {
     "ankama_id": 12407,
@@ -103082,6 +103208,7 @@
     "set_id": null,
     "image_url": "/img/item/4111-128.png",
     "description": "Arty trug eine Zeitlang diese Waffe. Das eine Ende bestand aus süßlichem Zuckerrohr, um die Fresssäcke herbeizulocken, während das andere Ende aus hartem Holz bestand, um kräftige Hiebe zu verteilen. Eigentlich das ideale Instrument für Eltern mit schwierigen Kindern.\nIhr solltet damit zu Nurnsch Ussrums Assistentin gehen, beim Skihersteller vom Stillen Örtchen, und die Stange austauschen lassen!",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 6,
@@ -103448,7 +103575,8 @@
     "set_id": null,
     "image_url": "/img/item/16336-128.png",
     "description": "Das Stirnband, das ihr als Schüler des Rokwa-Ranges tragen dürft, erfüllt gleich mehrere Aufgaben auf einmal: Als Stirnband getragen beweist es, dass ihr ein Pandawushuka-Schüler seid. Über die Augen getragen könnt ihr damit am helllichten Tag ungestört ein Nickerchen halten. Über den Mund verhindert es zuverlässig das Verbreiten von Blödsinn!",
-    "ability": "Titel: Pandawushuka-Schüler"
+    "ability": "Titel: Pandawushuka-Schüler",
+    "enhanceable": false
   },
   {
     "ankama_id": 13099,
@@ -105364,12 +105492,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -105681,7 +105811,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/16338-128.png",
-    "description": "Wenn ihr vom Lärm, dem Stress und allgemein vom Leben an der Oberfläche so richtig die Nase voll habt, dann ist es Zeit für Abbs Taucheranzug... Tief unter der Wasseroberfläche herrscht Stille, Einsamkeit und Frieden... Jedenfalls so lange euch kein Riesenkrakamor zum Frühstück auswählt oder der Luftvorrat zur Neige geht!"
+    "description": "Wenn ihr vom Lärm, dem Stress und allgemein vom Leben an der Oberfläche so richtig die Nase voll habt, dann ist es Zeit für Abbs Taucheranzug... Tief unter der Wasseroberfläche herrscht Stille, Einsamkeit und Frieden... Jedenfalls so lange euch kein Riesenkrakamor zum Frühstück auswählt oder der Luftvorrat zur Neige geht!",
+    "enhanceable": false
   },
   {
     "ankama_id": 13262,
@@ -105749,7 +105880,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/81064-128.png",
-    "description": "Dieser umschnallbare Sack mit Taucherflaschen sollte eigentlich komprimierte Luft enthalten. Verrückt wie ihr seid, habt ihr ihn mit komprimiertem Bier gefüllt. Geniale Erfindung oder letzter Vertuschungsversuch eines Trinkers?"
+    "description": "Dieser umschnallbare Sack mit Taucherflaschen sollte eigentlich komprimierte Luft enthalten. Verrückt wie ihr seid, habt ihr ihn mit komprimiertem Bier gefüllt. Geniale Erfindung oder letzter Vertuschungsversuch eines Trinkers?",
+    "enhanceable": false
   },
   {
     "ankama_id": 13263,
@@ -105823,7 +105955,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/11220-128.png",
-    "description": "Diese besonderen Schuhe wollen immer den Dingen auf den Grund gehen. Drum solltet ihr darauf achten, stets den Rest eurer Taucherausrüstung parat zu haben, bevor ihr sie anzieht!"
+    "description": "Diese besonderen Schuhe wollen immer den Dingen auf den Grund gehen. Drum solltet ihr darauf achten, stets den Rest eurer Taucherausrüstung parat zu haben, bevor ihr sie anzieht!",
+    "enhanceable": false
   },
   {
     "ankama_id": 13264,
@@ -105891,7 +106024,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/10230-128.png",
-    "description": "Dieser Tauchergürtel ist zugegebenmaßen ganz nützlich. Aber dennoch fragt man sich unweigerlich, wozu daran Bullaugen angebracht sind? Womit in aller Welt sollte man denn am Anbringungsort herausschauen?! Was zur Frage führt: Wer in aller Welt hat so ein Ding erbaut?"
+    "description": "Dieser Tauchergürtel ist zugegebenmaßen ganz nützlich. Aber dennoch fragt man sich unweigerlich, wozu daran Bullaugen angebracht sind? Womit in aller Welt sollte man denn am Anbringungsort herausschauen?! Was zur Frage führt: Wer in aller Welt hat so ein Ding erbaut?",
+    "enhanceable": false
   },
   {
     "ankama_id": 13265,
@@ -105959,7 +106093,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/9250-128.png",
-    "description": "Dieser Ring ist ein Meisterwerk der Steamer-Technomagie: Damit lässt sich der Luftdruck überwachen, und damit wieviel Zeit sie noch zum Beendigen eines Tauchganges haben. Kein Wunder, dass sich der Baron nur höchst ungern von seinem Kleinod zu trennen pflegte!"
+    "description": "Dieser Ring ist ein Meisterwerk der Steamer-Technomagie: Damit lässt sich der Luftdruck überwachen, und damit wieviel Zeit sie noch zum Beendigen eines Tauchganges haben. Kein Wunder, dass sich der Baron nur höchst ungern von seinem Kleinod zu trennen pflegte!",
+    "enhanceable": false
   },
   {
     "ankama_id": 13297,
@@ -106776,7 +106911,9 @@
     "set_id": null,
     "image_url": "/img/item/16005-128.png",
     "description": "Diese Kopfbedeckung gehörte einst dem alten John, einem berühmten Freibeuter der 107 Weltmeere. Der Legende zufolge soll sein Papagei bei einem Sturm in seinem Hut verstorben sein. Und von diesem finsteren Tag an, soll derjenige, der diesen Hut trägt, ein wenig wie der alte John sprechen.",
-    "ability": "Titel: Seeräuber der 107 Weltmeere"
+    "ability": "Titel: Seeräuber der 107 Weltmeere",
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 13459,
@@ -109613,12 +109750,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -109709,12 +109848,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -109811,12 +109952,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -113532,7 +113675,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16352-128.png",
-    "description": "Nachdem er von einem Steamer repariert wurde, der sich damit auszukennen schien, dürfte euch dieser Anzug vor den giftigen Schwefelgasen der Geo-Hochöfen schützen. Allerdings ist das Bullauge des Anzugs nahezu undurchsichtig. Es wäre daher eine schlechte Idee, in diesem Anzug kämpfen zu wollen oder ähnliche Aktivitäten zu unternehmen."
+    "description": "Nachdem er von einem Steamer repariert wurde, der sich damit auszukennen schien, dürfte euch dieser Anzug vor den giftigen Schwefelgasen der Geo-Hochöfen schützen. Allerdings ist das Bullauge des Anzugs nahezu undurchsichtig. Es wäre daher eine schlechte Idee, in diesem Anzug kämpfen zu wollen oder ähnliche Aktivitäten zu unternehmen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 14049,
@@ -114750,12 +114894,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -117864,12 +118010,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -118099,17 +118247,19 @@
       {
         "stat": "Stärke",
         "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Intelligenz",
-        "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Flinkheit",
-        "operator": ">",
-        "value": 399
+        "value": 399,
+        "or": [
+          {
+            "stat": "Intelligenz",
+            "operator": ">",
+            "value": 399
+          },
+          {
+            "stat": "Flinkheit",
+            "operator": ">",
+            "value": 399
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -119101,17 +119251,19 @@
       {
         "stat": "Intelligenz",
         "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Glück",
-        "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Flinkheit",
-        "operator": ">",
-        "value": 399
+        "value": 399,
+        "or": [
+          {
+            "stat": "Glück",
+            "operator": ">",
+            "value": 399
+          },
+          {
+            "stat": "Flinkheit",
+            "operator": ">",
+            "value": 399
+          }
+        ]
       }
     ],
     "ap_cost": 4,
@@ -119219,17 +119371,19 @@
       {
         "stat": "Intelligenz",
         "operator": ">",
-        "value": 299
-      },
-      {
-        "stat": "Glück",
-        "operator": ">",
-        "value": 299
-      },
-      {
-        "stat": "Flinkheit",
-        "operator": ">",
-        "value": 299
+        "value": 299,
+        "or": [
+          {
+            "stat": "Glück",
+            "operator": ">",
+            "value": 299
+          },
+          {
+            "stat": "Flinkheit",
+            "operator": ">",
+            "value": 299
+          }
+        ]
       }
     ],
     "ap_cost": 4,
@@ -125009,12 +125163,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -126449,7 +126605,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16410-128.png",
-    "description": "Diese Kopfbedeckung wird meist von Personen getragen, die andere lautstark dazu auffordern, ihnen einen Dienst zu erweisen. Sie scheinen einen echten Kick daraus zu erleben, den ganzen Tag am selben Ort zu stehen und die Passanten mit dem immer gleichen Text zuzumüllen. Welch faszinierende Lebensweise!"
+    "description": "Diese Kopfbedeckung wird meist von Personen getragen, die andere lautstark dazu auffordern, ihnen einen Dienst zu erweisen. Sie scheinen einen echten Kick daraus zu erleben, den ganzen Tag am selben Ort zu stehen und die Passanten mit dem immer gleichen Text zuzumüllen. Welch faszinierende Lebensweise!",
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 15160,
@@ -129212,6 +129370,7 @@
     "set_id": null,
     "image_url": "/img/item/20021-128.png",
     "description": "Qyu zufolge soll diese Nuggetschleuder in der Lage sein, die Reflexe der Griesgräber zu verbessern. Hat der Major etwa vor, diese friedlichen Tiere in furchterregende Kriegsbestien zu verwandeln? Ihr habt leider nicht daran gedacht, ihm diese Frage zu stellen.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 5,
@@ -132578,6 +132737,8 @@
     "set_id": null,
     "image_url": "/img/item/5028-128.png",
     "description": "Diese Mininuit-Messer sind keine Kampfmesser.",
+    "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -132684,12 +132845,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -132786,12 +132949,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -132882,12 +133047,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -133302,12 +133469,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -137097,7 +137266,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/16462-128.png",
-    "description": "Der Gebrauch dieser Maske ist nur schwer zu verstehen, wenn ihr noch nie ein Eliotrop-Portal benutzt habt. Und selbst, wenn das der Fall sein sollte, ist nicht ganz klar, wozu sie eigentlich gut sein soll ... Doch wenigstens kann man dahinter sein Gesicht verstecken und das muss für Leute wie euch ein Segen sein."
+    "description": "Der Gebrauch dieser Maske ist nur schwer zu verstehen, wenn ihr noch nie ein Eliotrop-Portal benutzt habt. Und selbst, wenn das der Fall sein sollte, ist nicht ganz klar, wozu sie eigentlich gut sein soll ... Doch wenigstens kann man dahinter sein Gesicht verstecken und das muss für Leute wie euch ein Segen sein.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16141,
@@ -137165,7 +137335,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/17340-128.png",
-    "description": "Dieser Umhang bringt euch wie ein fliegender Teppich um die ganze Welt. Und was ist sein Geheimnis? Wenn ihr ihn liebevoll streichelt, öffnet er ein „Ortal“, das euch schnelleres Reisen ermöglicht. Es ist kein Eliotrop-Portal, aber immerhin besser als nichts."
+    "description": "Dieser Umhang bringt euch wie ein fliegender Teppich um die ganze Welt. Und was ist sein Geheimnis? Wenn ihr ihn liebevoll streichelt, öffnet er ein „Ortal“, das euch schnelleres Reisen ermöglicht. Es ist kein Eliotrop-Portal, aber immerhin besser als nichts.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16142,
@@ -137239,7 +137410,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/11286-128.png",
-    "description": "Mit diesen Stiefeln könnte ihr die Kräfte eurer eigenen zwei Beine nutzen, um von A nach B zu gelangen. Ist das nicht einfach unglaublich? Es ist so unglaublich, dass ihr dieses Geheimnis niemals jemandem verraten dürft. Nein, wirklich! Ehrenwort!"
+    "description": "Mit diesen Stiefeln könnte ihr die Kräfte eurer eigenen zwei Beine nutzen, um von A nach B zu gelangen. Ist das nicht einfach unglaublich? Es ist so unglaublich, dass ihr dieses Geheimnis niemals jemandem verraten dürft. Nein, wirklich! Ehrenwort!",
+    "enhanceable": false
   },
   {
     "ankama_id": 16143,
@@ -137307,7 +137479,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/10290-128.png",
-    "description": "Wenn ihr euch ganz schnell um die eigene Achse dreht, während ihr diesen Gürtel tragt, kann es sehr gut sein, dass euch etwas Überraschendes widerfährt. Von denen, die es ausprobiert haben, ist jedoch keiner mehr am Leben, sodass uns niemand etwas über diese Überraschung erzählen kann. Probiert es doch selber einmal aus!"
+    "description": "Wenn ihr euch ganz schnell um die eigene Achse dreht, während ihr diesen Gürtel tragt, kann es sehr gut sein, dass euch etwas Überraschendes widerfährt. Von denen, die es ausprobiert haben, ist jedoch keiner mehr am Leben, sodass uns niemand etwas über diese Überraschung erzählen kann. Probiert es doch selber einmal aus!",
+    "enhanceable": false
   },
   {
     "ankama_id": 16144,
@@ -137375,7 +137548,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/9305-128.png",
-    "description": "Dieser Ring, der grell wie die Sonne und mächtig wie eine Supernova ist, wird eure Eliotropen-Kräfte auf großartige und schreckliche Weise erhöhen. Ihr seid kein Eliotrop? Dann könnt ihr ihn einfach auf euren Nachttisch legen – er eignet sich auch sehr gut als Nachtlicht. Auch das steht in der Macht des Nova-Rings."
+    "description": "Dieser Ring, der grell wie die Sonne und mächtig wie eine Supernova ist, wird eure Eliotropen-Kräfte auf großartige und schreckliche Weise erhöhen. Ihr seid kein Eliotrop? Dann könnt ihr ihn einfach auf euren Nachttisch legen – er eignet sich auch sehr gut als Nachtlicht. Auch das steht in der Macht des Nova-Rings.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16169,
@@ -140574,6 +140748,7 @@
     "set_id": null,
     "image_url": "/img/item/21001-128.png",
     "description": "Zum Sammeln von Erzen unentbehrliches Werkzeug.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -143066,7 +143241,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/16490-128.png",
-    "description": "Diese Haube erstrahlt in einem prächtigen chromatischen Lichtspektrum. Sie reagiert auf die Macht ihres Trägers, indem sie die Intensität ihres Strahlens auf ihn abstimmt."
+    "description": "Diese Haube erstrahlt in einem prächtigen chromatischen Lichtspektrum. Sie reagiert auf die Macht ihres Trägers, indem sie die Intensität ihres Strahlens auf ihn abstimmt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17449,
@@ -143134,7 +143310,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/17359-128.png",
-    "description": "Dieser Umhang wird traditionsgemäß bei Zeremonien oder auf Reisen getragen. Er ist von einer starken Magie durchdrungen, die seinem Träger unglaubliches Charisma, eine heldenhafte Aura und absoluten Schutz gegen Regen und Schlammspritzer verleiht."
+    "description": "Dieser Umhang wird traditionsgemäß bei Zeremonien oder auf Reisen getragen. Er ist von einer starken Magie durchdrungen, die seinem Träger unglaubliches Charisma, eine heldenhafte Aura und absoluten Schutz gegen Regen und Schlammspritzer verleiht.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17450,
@@ -143208,7 +143385,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/11303-128.png",
-    "description": "Mit diesen Stiefeln an euren Füßen werdet ihr immer der Erste sein - sei es beim Aufbruch zu neuen Abenteuern oder bei der Flucht vom Schlachtfeld."
+    "description": "Mit diesen Stiefeln an euren Füßen werdet ihr immer der Erste sein - sei es beim Aufbruch zu neuen Abenteuern oder bei der Flucht vom Schlachtfeld.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17451,
@@ -143276,7 +143454,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/10306-128.png",
-    "description": "Dieser Gürtel wurde zum Katalysieren der Quadrelementarbrisenenergie entworfen und gilt als das erste Stück der traditionellen, von den Übermagiern angelegten Kleidung, das hergestellt wurde. Sein Design und seine Farben lehnen sich an denen von Bonta an, aus dem sein Erfinder stammt, der berühmte Übermagier Wotzon."
+    "description": "Dieser Gürtel wurde zum Katalysieren der Quadrelementarbrisenenergie entworfen und gilt als das erste Stück der traditionellen, von den Übermagiern angelegten Kleidung, das hergestellt wurde. Sein Design und seine Farben lehnen sich an denen von Bonta an, aus dem sein Erfinder stammt, der berühmte Übermagier Wotzon.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17452,
@@ -143344,7 +143523,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/9312-128.png",
-    "description": "Dieser Ring der Macht wurde von den Übermagiern in den Flammen geschmiedet und steckt voller Geheimnisse. In seinem Inneren erkennt man die folgende Inschrift: „Das Feuer durchnässt und das Wasser brennt, alle Piepmätze fliegen am Himmel.“, was natürlich rein gar nichts bedeutet."
+    "description": "Dieser Ring der Macht wurde von den Übermagiern in den Flammen geschmiedet und steckt voller Geheimnisse. In seinem Inneren erkennt man die folgende Inschrift: „Das Feuer durchnässt und das Wasser brennt, alle Piepmätze fliegen am Himmel.“, was natürlich rein gar nichts bedeutet.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17456,
@@ -143453,6 +143633,7 @@
     "set_id": null,
     "image_url": "/img/item/3003-128.png",
     "description": "Dieser Zauberstab besitzt einen Zauber, mit dem man einen Durchgang zum Schattenhainbuchenwäldchen öffnen kann. Der Stab wäre noch beliebter, wenn er einen Durchgang zum Wirtshaus öffnen würde.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 1,
@@ -146301,7 +146482,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82010-128.png",
-    "description": "Denkt daran, dass ihr euch beim Ausrüsten mit diesem Schild in den Dienst der Wissenschaft stellt. Wenn also was schief geht: Schwamm drüber!"
+    "description": "Denkt daran, dass ihr euch beim Ausrüsten mit diesem Schild in den Dienst der Wissenschaft stellt. Wenn also was schief geht: Schwamm drüber!",
+    "enhanceable": false
   },
   {
     "ankama_id": 17628,
@@ -146319,7 +146501,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82020-128.png",
-    "description": "Was ist weiß, riecht schlecht und hält im Winter warm? Nein, es handelt sich hierbei nicht um einen toten Wabbit, den ihr euch um den Hals gewickelt habt. Erzählt doch nicht so einen Unsinn!"
+    "description": "Was ist weiß, riecht schlecht und hält im Winter warm? Nein, es handelt sich hierbei nicht um einen toten Wabbit, den ihr euch um den Hals gewickelt habt. Erzählt doch nicht so einen Unsinn!",
+    "enhanceable": false
   },
   {
     "ankama_id": 17629,
@@ -146337,7 +146520,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "Die Herkunft dieser grünen, zähen Substanz, die diesen Schild bedeckt, bleibt ein Geheimnis. Man weiß nur, dass sie von den Goblins für heilig erachtet werden."
+    "description": "Die Herkunft dieser grünen, zähen Substanz, die diesen Schild bedeckt, bleibt ein Geheimnis. Man weiß nur, dass sie von den Goblins für heilig erachtet werden.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17681,
@@ -146702,7 +146886,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16366-128.png",
-    "description": "Mit diesem Gerät auf dem Kopf werdet ihr Dinge sehen können, die niemand sonst sehen kann. Man sagt, dass diese Lupe Halluzinationen hervorruft, aber die hattet ihr ja schon vorher."
+    "description": "Mit diesem Gerät auf dem Kopf werdet ihr Dinge sehen können, die niemand sonst sehen kann. Man sagt, dass diese Lupe Halluzinationen hervorruft, aber die hattet ihr ja schon vorher.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17700,
@@ -146853,6 +147038,7 @@
     "set_id": null,
     "image_url": "/img/item/7737-128.png",
     "description": "Diesen Hammer für einen anderen Zweck zu benutzen, als die Wissenschaft voranzubringen, wäre der reinste Frevel. Das Einschlagen feindlicher Schädel kann unter Umständen in diese Kategorie fallen, sofern es unter streng wissenschaftlichen Gesichtspunkten geschieht.",
+    "enhanceable": false,
     "ap_cost": 7,
     "crit_chance": 50,
     "crit_bonus": 5,
@@ -146960,7 +147146,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16250-128.png",
-    "description": "Dekks hat euch versichert, dass dieser Helm euch vor dem Einfluss der Resonanz-Kristalle bewahren würde. Ihr hofft, dass er wirkt: Wenn man sich schon so eine lächerliche Kopfbedeckung aufsetzt, sollte es auch zu etwas gut sein."
+    "description": "Dekks hat euch versichert, dass dieser Helm euch vor dem Einfluss der Resonanz-Kristalle bewahren würde. Ihr hofft, dass er wirkt: Wenn man sich schon so eine lächerliche Kopfbedeckung aufsetzt, sollte es auch zu etwas gut sein.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17997,
@@ -147169,12 +147356,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147319,12 +147508,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147601,12 +147792,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147805,12 +147998,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -150248,7 +150443,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/16463-128.png",
-    "description": "Dieser Hut ist nicht nur im Dunkeln unsichtbar, sondern auch in hellem Licht."
+    "description": "Dieser Hut ist nicht nur im Dunkeln unsichtbar, sondern auch in hellem Licht.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18146,
@@ -150259,7 +150455,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17341-128.png",
-    "description": "Dieser Umhang ist nicht nur im Dunkeln unsichtbar, sondern auch in hellem Licht."
+    "description": "Dieser Umhang ist nicht nur im Dunkeln unsichtbar, sondern auch in hellem Licht.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18229,
@@ -150446,6 +150643,7 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "Diese Handschuhe sollte man nach dem Tragen wegwerfen, denn das synthetische Material, aus denen sie bestehen, hat starke Nebenwirkungen für die Haut.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 10,
     "crit_bonus": 1,
@@ -151752,12 +151950,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -153519,7 +153719,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/9325-128.png",
-    "description": "Diesen Ring bekommen die jungen Ouginaks geschenkt, damit sie sich die Pfoten lecken, anstatt sich die Krallen abzukauen."
+    "description": "Diesen Ring bekommen die jungen Ouginaks geschenkt, damit sie sich die Pfoten lecken, anstatt sich die Krallen abzukauen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18616,
@@ -153593,7 +153794,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/11322-128.png",
-    "description": "Die Ouginaks bildeten einmal ein recht großes Rudel, bis dieses von inneren Konflikten zerrissen wurde. Daraufhin hat sich das Rudel in mehrere kleine Sippen aufgeteilt, die einander hundefeind geworden sind."
+    "description": "Die Ouginaks bildeten einmal ein recht großes Rudel, bis dieses von inneren Konflikten zerrissen wurde. Daraufhin hat sich das Rudel in mehrere kleine Sippen aufgeteilt, die einander hundefeind geworden sind.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18617,
@@ -153661,7 +153863,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/17381-128.png",
-    "description": "Das ist der Lieblingsumhang der exhibitionistisch veranlagten Ouginaks, die ihr Fell gern unvermittelt vor Fremden enthüllen."
+    "description": "Das ist der Lieblingsumhang der exhibitionistisch veranlagten Ouginaks, die ihr Fell gern unvermittelt vor Fremden enthüllen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18621,
@@ -153729,7 +153932,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/16514-128.png",
-    "description": "Einige der alten Ouginaks sollen, wenn sie diesen Hut aufhaben, angeblich die Evolution des Klimas in den nächsten zehn Sekunden vorhersagen können."
+    "description": "Einige der alten Ouginaks sollen, wenn sie diesen Hut aufhaben, angeblich die Evolution des Klimas in den nächsten zehn Sekunden vorhersagen können.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18622,
@@ -153797,7 +154001,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/10321-128.png",
-    "description": "Dieser Gürtel könnte euch vor Vergnügen jauchzen lassen, wenn er als Peitsche dient - egal, ob ihr selbst peitscht oder gepeitscht werdet."
+    "description": "Dieser Gürtel könnte euch vor Vergnügen jauchzen lassen, wenn er als Peitsche dient - egal, ob ihr selbst peitscht oder gepeitscht werdet.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18626,
@@ -157417,6 +157622,8 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "Mit dieser Klinge benötigt ihr keine Fackel mehr, um euren Weg zu erhellen, und auch kein Lagerfeuer. Ihr könnt euer Fleisch und andere Leckereien einfach dadurch grillen, dass ihr sie damit aufspießt.",
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158892,6 +159099,8 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "Dieses Schwert wurde irgendwann in dem Zeitraum zwischen der Erfindung der Fackel und der Erfindung der Taschenlampe geschmiedet.",
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158957,7 +159166,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16324-128.png",
-    "description": "Es kommt nicht von ungefähr, dass dieser Gegenstand der Weißnachtshorror-Maske ähnelt. Er wurde nämlich vom selben Handwerksmeister hergestellt, Jack dem Sram. Dieser hatte viele Gesichter: Er war zugleich verschlagenes Skelett, exzentrischer Frigostianer und vom Pech verfolgter Scherzkeks. Das könnte erklären, warum seine Totenmasken über eine derartige Macht verfügen: Sie ermöglichen es einem Lebenden, das Reich der Toten zu betreten."
+    "description": "Es kommt nicht von ungefähr, dass dieser Gegenstand der Weißnachtshorror-Maske ähnelt. Er wurde nämlich vom selben Handwerksmeister hergestellt, Jack dem Sram. Dieser hatte viele Gesichter: Er war zugleich verschlagenes Skelett, exzentrischer Frigostianer und vom Pech verfolgter Scherzkeks. Das könnte erklären, warum seine Totenmasken über eine derartige Macht verfügen: Sie ermöglichen es einem Lebenden, das Reich der Toten zu betreten.",
+    "enhanceable": false
   },
   {
     "ankama_id": 19241,
@@ -161749,6 +161959,8 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "Diese Handschuhe sind für die präzise Probenentnahme gedacht. Für den Kampf eignen sie sich nicht.",
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 1,
@@ -161779,6 +161991,7 @@
     "set_id": null,
     "image_url": "/img/item/6098-128.png",
     "description": "Mit seinem göttlichen Hammer schuf Gobanos dieses Schwert. Mithilfe der Macht seines Nekronyx' könnt ihr Immortalier in Stein verwandeln.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -162605,12 +162818,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -162701,12 +162916,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -163583,12 +163800,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -163811,12 +164030,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -163886,6 +164107,8 @@
     "set_id": null,
     "image_url": "/img/item/7748-128.png",
     "description": "Dieser Dreschflegel eignet sich eher für den Ehepartner als für Getreide.",
+    "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 7,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -163909,7 +164132,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "An den von diesem Schild abgewehrten Schlägen ließe sich der gesamte Verlauf aller bisherigen Kämpfe eines Abenteurers nachvollziehen."
+    "description": "An den von diesem Schild abgewehrten Schlägen ließe sich der gesamte Verlauf aller bisherigen Kämpfe eines Abenteurers nachvollziehen.",
+    "restriction": "unequippable",
+    "enhanceable": false
   },
   {
     "ankama_id": 19641,
@@ -163927,7 +164152,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17356-128.png",
-    "description": "Früher wurde er nur bei religiösen Zeremonien verwendet, doch mittlerweile nutzt man ihn für alles Mögliche."
+    "description": "Früher wurde er nur bei religiösen Zeremonien verwendet, doch mittlerweile nutzt man ihn für alles Mögliche.",
+    "restriction": "unequippable",
+    "enhanceable": false
   },
   {
     "ankama_id": 19676,
@@ -164893,6 +165120,8 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -164924,6 +165153,8 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -167479,7 +167710,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/81064-128.png",
-    "description": "Dank der Luft in dieser Flasche könnt ihr endlich in Ruhe atmen."
+    "description": "Dank der Luft in dieser Flasche könnt ihr endlich in Ruhe atmen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 21010,
@@ -167497,7 +167729,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16338-128.png",
-    "description": "Wenn ihr diesen Taucheranzug mit einer Chronoxygeniumflasche kombiniert, könnt ihr durch die Zeit reisen, ohne Überstunden machen zu müssen."
+    "description": "Wenn ihr diesen Taucheranzug mit einer Chronoxygeniumflasche kombiniert, könnt ihr durch die Zeit reisen, ohne Überstunden machen zu müssen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 21186,
@@ -167574,12 +167807,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -168407,6 +168642,7 @@
     "set_id": null,
     "image_url": "/img/item/61700-128.png",
     "description": "Ein süßes Tierchen in einer Kugel einzusperren und auf euren Gegner loszulassen? Das könnte der absolute Renner werden. Zu euren Lasten.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168443,6 +168679,7 @@
     "set_id": null,
     "image_url": "/img/item/61701-128.png",
     "description": "Ein süßes Tierchen in einer Kugel einzusperren und auf euren Gegner loszulassen? Das könnte der absolute Renner werden. Zu euren Lasten.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168479,6 +168716,7 @@
     "set_id": null,
     "image_url": "/img/item/61702-128.png",
     "description": "Ein süßes Tierchen in einer Kugel einzusperren und auf euren Gegner loszulassen? Das könnte der absolute Renner werden. Zu euren Lasten.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168515,6 +168753,7 @@
     "set_id": null,
     "image_url": "/img/item/61703-128.png",
     "description": "Ein süßes Tierchen in einer Kugel einzusperren und auf euren Gegner loszulassen? Das könnte der absolute Renner werden. Zu euren Lasten.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168551,6 +168790,7 @@
     "set_id": null,
     "image_url": "/img/item/61704-128.png",
     "description": "Ein süßes Tierchen in einer Kugel einzusperren und auf euren Gegner loszulassen? Das könnte der absolute Renner werden. Zu euren Lasten.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -169418,6 +169658,7 @@
     "set_id": null,
     "image_url": "/img/item/7001-128.png",
     "description": "Diese Waffe wurde durch den Odem eines Drachens so verstärkt, dass sie jedes beliebige Metall biegen kann. Ihr einziger Nachteil ist, dass es sich um eine Einwegwaffe handelt. Ihr solltet sie also nur einsetzen, wenn alle Stricke reißen.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 5,
@@ -170730,12 +170971,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -171303,7 +171546,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82276-128.png",
-    "description": "Dieser traditionelle Schild ist erforderlich, um den Versammlungssaal des Pandarats zu betreten, wo die Würdenträger anzutreffen sind, die über die Insel Pandala herrschen. Passt also auf, dass ihr ihn nicht beschädigt. Sonst müsst ihr euch einen neuen anfertigen."
+    "description": "Dieser traditionelle Schild ist erforderlich, um den Versammlungssaal des Pandarats zu betreten, wo die Würdenträger anzutreffen sind, die über die Insel Pandala herrschen. Passt also auf, dass ihr ihn nicht beschädigt. Sonst müsst ihr euch einen neuen anfertigen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23237,
@@ -173488,7 +173732,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/164730-128.png",
-    "description": "Dieser Schild ist viel zu schwer für einen Trainingsschutz. Euer Körper ist damit viel zu behäbig und eure Bewegungsfreiheit ziemlich eingeschränkt. Hat keiner behauptet, dass die Ausbildung zum Pandawushuka eine Kaffeefahrt ist."
+    "description": "Dieser Schild ist viel zu schwer für einen Trainingsschutz. Euer Körper ist damit viel zu behäbig und eure Bewegungsfreiheit ziemlich eingeschränkt. Hat keiner behauptet, dass die Ausbildung zum Pandawushuka eine Kaffeefahrt ist.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23522,
@@ -173567,6 +173812,7 @@
     "set_id": null,
     "image_url": "/img/item/4108-128.png",
     "description": "Dieser Stecken wurde von euch aus einem Ast des letzten spirituellen Bambus des Waldes angefertigt. Es war alles andere als einfach, Shinotake zu überzeugen, aber er hat sich letztlich bereiterklärt, euch einen Ast zu überlassen. Daraus werdet ihr euch einen hübschen Stecken für eure zukünftigen Trainingseinheiten anfertigen.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 6,
@@ -173596,7 +173842,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9003-128.png",
-    "description": "Um euch dieses Ringes zu entledigen, tragt ihn eine Stunde lang und kehrt dann dorthin zurück, wo ihr den Aufopferungsvollen Geist getroffen habt."
+    "description": "Um euch dieses Ringes zu entledigen, tragt ihn eine Stunde lang und kehrt dann dorthin zurück, wo ihr den Aufopferungsvollen Geist getroffen habt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23578,
@@ -173615,6 +173862,7 @@
     "set_id": null,
     "image_url": "/img/item/24901-128.png",
     "description": "Kein Material ist für dieses Werkzeug zu hart.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -174556,12 +174804,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -177052,12 +177302,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -177246,6 +177498,8 @@
     "set_id": null,
     "image_url": "/img/item/6749-128.png",
     "description": "Diese Klinge gehörte der Anführerin der Geistreichen höchstpersönlich.",
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 20,
     "crit_bonus": 7,
@@ -177270,6 +177524,7 @@
     "set_id": null,
     "image_url": "/img/item/176036-128.png",
     "description": "Dieser Pinsel wurde streng nach Pandawa-Tradition gefertigt und dient dem Künstler als Verlängerung seines Körpers. Nehmt einem Kalligraphen seinen Pinsel weg und ihr bringt den Quell seiner Kreativität zum Versiegen! Ohne seinen Pinsel gelingt es ihm nicht, sich vom Joch der Stille zu befreien und seine Gedankenströme zum Fließen zu bringen.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -177300,6 +177555,7 @@
     "set_id": null,
     "image_url": "/img/item/176037-128.png",
     "description": "Dieser Pinsel wurde vom obersten Kalligraphen gesegnet und bildet mit euch eine fest verwachsene Einheit. Euch von ihm trennen zu müssen, wäre so, als würde man euch einen Finger, einen Arm oder einen anderen winzigen, aber umso wichtigeren Teil eures Körpers abschneiden. Das wäre sicher äußerst schmerzhaft, daher sei euch geraten, immer gut auf ihn aufzupassen und ihn nur bei besonderen Anlässen zu verwenden. Zum Retten der Welt, zum Beispiel.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -177536,6 +177792,8 @@
         "value": 1
       }
     ],
+    "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179145,6 +179403,7 @@
     "set_id": null,
     "image_url": "/img/item/21001-128.png",
     "description": "Diese Spitzhacke ist nicht für den Kampf gemacht. Zum Abbauen besonders harter Materialien hingegen ist sie perfekt geeignet. Wenn sie nur nicht so umständlich zu schwingen und so zerbrechlich wäre ... Ein Schlag auf eine harte Oberfläche und sie zerspringt in tausend Stücke.",
+    "enhanceable": false,
     "ap_cost": 20,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179810,7 +180069,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/1322-128.png",
-    "description": "Diese Brosche scheint das Muster für das berühmte Amulett von Bulgur zu sein, dem Schmied der Götter."
+    "description": "Diese Brosche scheint das Muster für das berühmte Amulett von Bulgur zu sein, dem Schmied der Götter.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27266,
@@ -179834,7 +180095,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/10352-128.png",
-    "description": "Dieser Gürtel ist leicht, aber sehr zerbrechlich, da er große Angst vor dem Wasser hat. Achtet darauf, ihn nicht nass zu machen, wenn ihr nicht wollt, dass die Leute den MuWulf kennenlernen."
+    "description": "Dieser Gürtel ist leicht, aber sehr zerbrechlich, da er große Angst vor dem Wasser hat. Achtet darauf, ihn nicht nass zu machen, wenn ihr nicht wollt, dass die Leute den MuWulf kennenlernen.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27267,
@@ -179858,7 +180121,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/17553-128.png",
-    "description": "Dieser legendäre Umhang ist überall bekannt. Wusstest ihr aber, dass es eine Ankarton-Ausführung gab, die man sogar blau lackieren konnte?"
+    "description": "Dieser legendäre Umhang ist überall bekannt. Wusstest ihr aber, dass es eine Ankarton-Ausführung gab, die man sogar blau lackieren konnte?",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27268,
@@ -179907,6 +180172,8 @@
     "set_id": 505,
     "image_url": "/img/item/6754-128.png",
     "description": "Das Ankarton-Goultard-Schwert wurde mit dem Blut von Ferkelchen getränkt, wodurch es weich wurde und nun nach Wurst riecht.",
+    "only_set": 505,
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 3,
@@ -179936,7 +180203,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/11375-128.png",
-    "description": "Diese Getas aus Karton wurden von den besten Kartonagemachern der Welt der Zwölf hergestellt. Achtet darauf, nicht durch Pfützen zu laufen, da sonst die Garantie verwirkt wird."
+    "description": "Diese Getas aus Karton wurden von den besten Kartonagemachern der Welt der Zwölf hergestellt. Achtet darauf, nicht durch Pfützen zu laufen, da sonst die Garantie verwirkt wird.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27280,
@@ -179960,7 +180229,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/82418-128.png",
-    "description": "Dieser Schild ist ein Symbol für den Neuanfang. Er wurde vollständig aus recycelter Kartonage hergestellt und kann nach seiner Zerstörung jedes Mal wieder neu gefertigt werden."
+    "description": "Dieser Schild ist ein Symbol für den Neuanfang. Er wurde vollständig aus recycelter Kartonage hergestellt und kann nach seiner Zerstörung jedes Mal wieder neu gefertigt werden.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27282,
@@ -179984,7 +180255,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/16739-128.png",
-    "description": "Was ist denn kultiger als diese Kopfbedeckung? Mit der Karton-Version seid ihr voll der (Ver-)Knüller."
+    "description": "Was ist denn kultiger als diese Kopfbedeckung? Mit der Karton-Version seid ihr voll der (Ver-)Knüller.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27284,
@@ -180008,7 +180281,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/9371-128.png",
-    "description": "Einer jener Gegenstände, die jeder kennt. Und der Gelano ist der bekannteste davon. Häufig imitiert, doch niemals gleich, ist er für einige ein unerreichbarer Meilenstein. Ihr habt eine blasse Kopie in die Hände bekommen, was für den Moment ausreichen sollte."
+    "description": "Einer jener Gegenstände, die jeder kennt. Und der Gelano ist der bekannteste davon. Häufig imitiert, doch niemals gleich, ist er für einige ein unerreichbarer Meilenstein. Ihr habt eine blasse Kopie in die Hände bekommen, was für den Moment ausreichen sollte.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27431,
@@ -182765,7 +183040,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/16753-128.png",
-    "description": "Auch wenn dieser Helm dich wie einen Bösewicht aussehen lässt, so ist er dennoch das Vorrecht großer Helden, deren epische Taten echte Monster vor Angst erzittern lassen."
+    "description": "Auch wenn dieser Helm dich wie einen Bösewicht aussehen lässt, so ist er dennoch das Vorrecht großer Helden, deren epische Taten echte Monster vor Angst erzittern lassen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27552,
@@ -182833,7 +183109,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/17567-128.png",
-    "description": "Wenn ein Speerschmied stirbt, wird er mit einem Teil seiner Ausrüstung um sich herum bestattet, damit diese ihn im Tod begleiten. Der Umhang, der die Wunden seiner Schlachten trägt, dient ihm als Leichentuch und bezeugt sein heldenhaftes Leben."
+    "description": "Wenn ein Speerschmied stirbt, wird er mit einem Teil seiner Ausrüstung um sich herum bestattet, damit diese ihn im Tod begleiten. Der Umhang, der die Wunden seiner Schlachten trägt, dient ihm als Leichentuch und bezeugt sein heldenhaftes Leben.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27553,
@@ -182901,7 +183178,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/10354-128.png",
-    "description": "Auch wenn man dies vielleicht nicht vermuten würde, lässt dieses Wehrgehänge aus Metall sich nach Belieben anpassen, um einem jeden Träger gut zu passen. Vergessen wir nicht, dass alle Leichen schön sind und dass es auch eine würdige Heldensage ist, sich in allen vier Himmelsrichtungen der Welt den Bauch vollzuschlagen."
+    "description": "Auch wenn man dies vielleicht nicht vermuten würde, lässt dieses Wehrgehänge aus Metall sich nach Belieben anpassen, um einem jeden Träger gut zu passen. Vergessen wir nicht, dass alle Leichen schön sind und dass es auch eine würdige Heldensage ist, sich in allen vier Himmelsrichtungen der Welt den Bauch vollzuschlagen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27554,
@@ -182975,7 +183253,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/11379-128.png",
-    "description": "Die Tradition schreibt vor, dass ein Speerschmied – zu Lebzeiten oder nach seinem Tod – gewisse Gegenstände einem Freund, einem Waffenbruder oder einem Familienmitglied vermachen darf. Leider passiert es bei Fußbedeckungen oft, dass die Größe nicht passt und außerdem ein gewisser durchdringender Käsegeruch erhalten bleibt ... Dennoch ist dies für die Erben eine große Ehre."
+    "description": "Die Tradition schreibt vor, dass ein Speerschmied – zu Lebzeiten oder nach seinem Tod – gewisse Gegenstände einem Freund, einem Waffenbruder oder einem Familienmitglied vermachen darf. Leider passiert es bei Fußbedeckungen oft, dass die Größe nicht passt und außerdem ein gewisser durchdringender Käsegeruch erhalten bleibt ... Dennoch ist dies für die Erben eine große Ehre.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27555,
@@ -183043,7 +183322,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/9381-128.png",
-    "description": "Die Handschuhe der Speerschmiede haben große symbolische Bedeutung, da sie die Hände schützen, welche wiederum das Symbol dafür sind, dass die Speerschmiede ihr Schicksal am Schopf packen und die Welt nach ihren Vorstellungen gestalten, ob nun im Krieg oder im Handwerk."
+    "description": "Die Handschuhe der Speerschmiede haben große symbolische Bedeutung, da sie die Hände schützen, welche wiederum das Symbol dafür sind, dass die Speerschmiede ihr Schicksal am Schopf packen und die Welt nach ihren Vorstellungen gestalten, ob nun im Krieg oder im Handwerk.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27579,
@@ -184201,6 +184481,7 @@
     "set_id": null,
     "image_url": "/img/item/165052-128.png",
     "description": "Ein Besen, den ihr im Sägewerk gefunden habt und der genutzt wird, um die Holzspäne zu beseitigen, die überall auf dem Boden liegen.",
+    "restriction": "temporary",
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 15,
@@ -192438,7 +192719,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82476-128.png",
-    "description": "Das Menologion würde früher von Solar getragen. Es bietet nicht nur Schutz in höchster Bedrängnis, sondern ermöglicht auch die Regulierung des Kreislaufs der Jahreszeiten, was sich als unverzichtbar gegen Klimastörungen, Zeitanomalien und zeitfressende Larven erweisen könnte. Ah, und zusätzlich ist es die beste Möglichkeit, um sich gegen die Hammerschläge gereizter Beschützer zu schützen."
+    "description": "Das Menologion würde früher von Solar getragen. Es bietet nicht nur Schutz in höchster Bedrängnis, sondern ermöglicht auch die Regulierung des Kreislaufs der Jahreszeiten, was sich als unverzichtbar gegen Klimastörungen, Zeitanomalien und zeitfressende Larven erweisen könnte. Ah, und zusätzlich ist es die beste Möglichkeit, um sich gegen die Hammerschläge gereizter Beschützer zu schützen.",
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 29133,
@@ -192486,7 +192769,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82477-128.png",
-    "description": "Wenn man einer Naturgewalt entgegentreten will, die von einer Macht der Eliokalypse verderbt ist, dann ist ein göttlicher Segen ebenso wichtig wie Karamellsauce auf Vanillepudding: und zwar absolut unverzichtbar."
+    "description": "Wenn man einer Naturgewalt entgegentreten will, die von einer Macht der Eliokalypse verderbt ist, dann ist ein göttlicher Segen ebenso wichtig wie Karamellsauce auf Vanillepudding: und zwar absolut unverzichtbar.",
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 29134,
@@ -192504,7 +192789,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23036-128.png",
-    "description": "Dieser Dofus wurde vor langer Zeit aus einem Versprechen geboren, als die Jahreszeiten noch nicht den Rhythmus im Tanz der Welt vorgaben. Könnt ihr es halten?"
+    "description": "Dieser Dofus wurde vor langer Zeit aus einem Versprechen geboren, als die Jahreszeiten noch nicht den Rhythmus im Tanz der Welt vorgaben. Könnt ihr es halten?",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29135,
@@ -192540,7 +192826,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23037-128.png",
-    "description": "Um einen Unsterblichen vom Befall der Verderbnis zu heilen, gibt es nichts Besseres als die Macht einer Göttin, gebunden an die Kraft eines Dofus, in den Händen eines Eier sammelnden Abenteurers."
+    "description": "Um einen Unsterblichen vom Befall der Verderbnis zu heilen, gibt es nichts Besseres als die Macht einer Göttin, gebunden an die Kraft eines Dofus, in den Händen eines Eier sammelnden Abenteurers.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29136,
@@ -193886,6 +194173,7 @@
     "set_id": null,
     "image_url": "/img/item/20014-128.png",
     "description": "Dieses Messer hat für Jäger eine ganz besondere Bedeutung: Je länger es ist, je besser es schneidet und je mehr es glänzt, desto schöner sind sie ... zumindest laut ihren Kriterien. Ein Jäger, der diese geschärfte Waffe ausgerüstet hat, kann aus den Kadavern seiner Beute die schönsten Stücke herausschneiden.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 10,
@@ -197302,12 +197590,14 @@
       {
         "stat": "AP",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "BP",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "BP",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -219165,6 +219455,7 @@
     "set_id": 1106,
     "image_url": "/img/item/183021-128.png",
     "description": "Wer mit der Strömung rudert, bringt die Crocodylle zum Lachen.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 20,
     "crit_bonus": 10,
@@ -219194,7 +219485,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/17713-128.png",
-    "description": "Dieser Umhang ist alles, was von der Toga eines Zehnianers übrig geblieben ist. Nutzt ihn mit Bedacht."
+    "description": "Dieser Umhang ist alles, was von der Toga eines Zehnianers übrig geblieben ist. Nutzt ihn mit Bedacht.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34697,
@@ -219218,7 +219510,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/1345-128.png",
-    "description": "Nur Krieger aus der Welt der Zehn besaßen einen solchen Gegenstand."
+    "description": "Nur Krieger aus der Welt der Zehn besaßen einen solchen Gegenstand.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34698,
@@ -219242,7 +219535,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/16931-128.png",
-    "description": "Bis ihr etwas Besseres findet, bietet dieser Helm eurem Kopf zumindest ein bisschen Schutz."
+    "description": "Bis ihr etwas Besseres findet, bietet dieser Helm eurem Kopf zumindest ein bisschen Schutz.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34699,
@@ -219266,7 +219560,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/11392-128.png",
-    "description": "Wenn ihr diese Sandalen tragen wollt, passt gut auf, dass ihr euch nicht den kleinen Zeh an einem Stein stoßt."
+    "description": "Wenn ihr diese Sandalen tragen wollt, passt gut auf, dass ihr euch nicht den kleinen Zeh an einem Stein stoßt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34700,
@@ -219290,7 +219585,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/82612-128.png",
-    "description": "Mit diesem Schild könnt ihr euch immer noch verteidigen, aber auch die Felshänge hinuntersurfen."
+    "description": "Mit diesem Schild könnt ihr euch immer noch verteidigen, aber auch die Felshänge hinuntersurfen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34701,
@@ -219314,7 +219610,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/10372-128.png",
-    "description": "Dieser Lendenschurz hat schon bessere Zeiten gesehen, aber in den Taschen lässt sich immer noch allerlei verstauen."
+    "description": "Dieser Lendenschurz hat schon bessere Zeiten gesehen, aber in den Taschen lässt sich immer noch allerlei verstauen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34702,
@@ -219338,7 +219635,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/9419-128.png",
-    "description": "Der Rost an eurem Arm schreckt euch nicht ab? Dann legt diese Armschiene an und zeigt, dass ihr über solchen Dingen steht."
+    "description": "Der Rost an eurem Arm schreckt euch nicht ab? Dann legt diese Armschiene an und zeigt, dass ihr über solchen Dingen steht.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34703,
@@ -219362,7 +219660,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/9418-128.png",
-    "description": "Passt auf, dass ihr euch beim Tragen dieses Rings nicht in den Finger schneidet."
+    "description": "Passt auf, dass ihr euch beim Tragen dieses Rings nicht in den Finger schneidet.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34719,
@@ -219398,7 +219697,8 @@
     ],
     "set_id": 1107,
     "image_url": "/img/item/10375-128.png",
-    "description": "Kohlensaurier sind heißblütige Kreaturen. Wenn sie in Wut geraten, fängt ihr Körper Feuer. Und je zorniger sie sind, umso höher schlagen die Flammen."
+    "description": "Kohlensaurier sind heißblütige Kreaturen. Wenn sie in Wut geraten, fängt ihr Körper Feuer. Und je zorniger sie sind, umso höher schlagen die Flammen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34720,
@@ -219434,7 +219734,8 @@
     ],
     "set_id": 1107,
     "image_url": "/img/item/9423-128.png",
-    "description": "Ein einfacher Funke genügt, um dieses Siegel in Brand zu stecken."
+    "description": "Ein einfacher Funke genügt, um dieses Siegel in Brand zu stecken.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34721,
@@ -219489,6 +219790,7 @@
     "set_id": 1107,
     "image_url": "/img/item/7756-128.png",
     "description": "Ein Hammerschlag wird reichen, um das Feuer in eurem Inneren neu zu entfachen.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 40,
     "crit_bonus": 5,
@@ -219536,7 +219838,8 @@
     ],
     "set_id": 1114,
     "image_url": "/img/item/17720-128.png",
-    "description": "Tatzephyrwürmer sind Kreaturen mit großen, seidigen Schwingen. Ihre Federn sind das Erbe des Smaragd-Drachen, Aerafal."
+    "description": "Tatzephyrwürmer sind Kreaturen mit großen, seidigen Schwingen. Ihre Federn sind das Erbe des Smaragd-Drachen, Aerafal.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34723,
@@ -219572,7 +219875,8 @@
     ],
     "set_id": 1114,
     "image_url": "/img/item/82620-128.png",
-    "description": "Die Feder biegt sich, aber bricht nie."
+    "description": "Die Feder biegt sich, aber bricht nie.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34724,
@@ -219627,6 +219931,7 @@
     "set_id": 1114,
     "image_url": "/img/item/5113-128.png",
     "description": "Die Tatzephyrwürmer haben messerscharfe Federn entwickelt, um sich verteidigen zu können.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 20,
     "crit_bonus": 10,
@@ -219680,7 +219985,8 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/1348-128.png",
-    "description": "Die Bellaphone klopften oft auf die Rinde einer Drachaune, um Unglück abzuwenden. Dieser Kopfschmuck sollte euch zumindest davor schützen."
+    "description": "Die Bellaphone klopften oft auf die Rinde einer Drachaune, um Unglück abzuwenden. Dieser Kopfschmuck sollte euch zumindest davor schützen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34726,
@@ -219716,7 +220022,8 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/9422-128.png",
-    "description": "Die Bellaphone fertigten Schmuck aus Drachaunen-Saft."
+    "description": "Die Bellaphone fertigten Schmuck aus Drachaunen-Saft.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34727,
@@ -219765,6 +220072,7 @@
     "set_id": 1115,
     "image_url": "/img/item/19090-128.png",
     "description": "Die Drachaunen haben ihren Namen den ersten Bellaphonen zu verdanken. Der Name geht auf die über und über mit Alraunen bedeckten Landstriche und ihr drachenartiges Aussehen zurück.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 20,
@@ -219818,7 +220126,8 @@
     ],
     "set_id": 1117,
     "image_url": "/img/item/82622-128.png",
-    "description": "Ebenkröten haben ein Herz aus Stein und sind bekannt für ihre Kaltblütigkeit. Diese Eigenschaft soll angeblich ein Überbleibsel aus ihrem Dasein als Schattenseelen sein."
+    "description": "Ebenkröten haben ein Herz aus Stein und sind bekannt für ihre Kaltblütigkeit. Diese Eigenschaft soll angeblich ein Überbleibsel aus ihrem Dasein als Schattenseelen sein.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34729,
@@ -219872,7 +220181,8 @@
     ],
     "set_id": 1117,
     "image_url": "/img/item/16946-128.png",
-    "description": "Ein Perlmeleon lässt sich durch nichts aus der Ruhe bringen. Ob Regen, Schnee oder Sturm, ob bedroht oder vor Gericht gestellt: Das Perlmeleon bleibt ungerührt, als wäre es aus Marmor gemeißelt."
+    "description": "Ein Perlmeleon lässt sich durch nichts aus der Ruhe bringen. Ob Regen, Schnee oder Sturm, ob bedroht oder vor Gericht gestellt: Das Perlmeleon bleibt ungerührt, als wäre es aus Marmor gemeißelt.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34730,
@@ -219927,6 +220237,7 @@
     "set_id": 1117,
     "image_url": "/img/item/6768-128.png",
     "description": "Anders als die Echokatrizen sind die Alabastrizen besonnene Tiere, die erst überlegen und dann handeln. Bis das Urteil fällt, halten sie bestimmt die Füße still.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 6,
@@ -219998,7 +220309,8 @@
     ],
     "set_id": 1118,
     "image_url": "/img/item/1347-128.png",
-    "description": "Drachseelerone sind wilde, blutrünstige Seelen. Dieses Temperament soll angeblich ein Überbleibsel aus ihrem früheren Leben sein, bevor sie zu Schattenseelen wurden."
+    "description": "Drachseelerone sind wilde, blutrünstige Seelen. Dieses Temperament soll angeblich ein Überbleibsel aus ihrem früheren Leben sein, bevor sie zu Schattenseelen wurden.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34732,
@@ -220058,7 +220370,8 @@
     ],
     "set_id": 1118,
     "image_url": "/img/item/16947-128.png",
-    "description": "Das Chamäleseelschatten lauert stets im Dunkeln. Es ist eine gerissene Seele, die sich jeder Lage anzupassen weiß."
+    "description": "Das Chamäleseelschatten lauert stets im Dunkeln. Es ist eine gerissene Seele, die sich jeder Lage anzupassen weiß.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34733,
@@ -220131,6 +220444,7 @@
     "set_id": 1118,
     "image_url": "/img/item/22022-128.png",
     "description": "Echokatrizen sind Seelen, die es nirgendwo lange aushalten. Ihre Unberechenbarkeit macht sie umso gefährlicher.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -220184,7 +220498,8 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/11393-128.png",
-    "description": "Diese Sandalen sind nicht nur bequem, sondern eignen sich auch bestens, um jemandem einen wohlverdienten Fußtritt zu verpassen."
+    "description": "Diese Sandalen sind nicht nur bequem, sondern eignen sich auch bestens, um jemandem einen wohlverdienten Fußtritt zu verpassen.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34735,
@@ -220226,7 +220541,8 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/10374-128.png",
-    "description": "Diesen Sari könnt ihr auch als Badeanzug verwenden."
+    "description": "Diesen Sari könnt ihr auch als Badeanzug verwenden.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34736,
@@ -220269,6 +220585,7 @@
     "set_id": 1116,
     "image_url": "/img/item/183022-128.png",
     "description": "Die Schuppen der Wasserhydra haben eine besondere Form, durch die sie sich besonders gut zu Waffen verarbeiten lassen.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 15,

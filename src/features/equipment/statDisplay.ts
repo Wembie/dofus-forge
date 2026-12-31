@@ -1,7 +1,7 @@
 import type { SyntheticEvent } from 'react'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import type { AppCondition } from '@/data/loaders.ts'
+import type { AppCondition, AppItem } from '@/data/loaders.ts'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -123,11 +123,22 @@ export function fmtValue(min: number, max: number, negSep = '–'): string {
   return `+${min}–${max}`
 }
 
-/** One equip condition as text: "Strength > 300", "Set bonus < 2". */
-export function conditionText({ stat, operator, value, label }: AppCondition, t: (key: string) => string): string {
+/** One equip condition as text: "Strength > 300", "Set bonus < 2", "AP < 12 or MP < 6". */
+export function conditionText({ stat, operator, value, label, or }: AppCondition, t: (key: string) => string): string {
   // The game's name for this one is a sentence with a gap: "Be level {0} or higher".
-  if (stat.includes('{0}')) return `${t('level')} ${operator} ${value}`
-  return `${STAT_META[stat] ? t(STAT_META[stat].tKey) : label ?? stat} ${operator} ${value}`
+  const name = stat.includes('{0}') ? t('level') : STAT_META[stat] ? t(STAT_META[stat].tKey) : label ?? stat
+  return [`${name} ${operator} ${value}`, ...(or ?? []).map(o => conditionText(o, t))].join(` ${t('condition_or')} `)
+}
+
+type EquipRules = Pick<AppItem, 'conditions' | 'restriction' | 'only_set'>
+
+/** Everything the game asks to equip an item, one line each. */
+export function conditionLines(item: EquipRules, t: (key: string) => string): { icon?: string; text: string }[] {
+  return [
+    ...(item.restriction ? [{ text: t(`condition_${item.restriction}`) }] : []),
+    ...(item.only_set ? [{ text: t('condition_only_set') }] : []),
+    ...(item.conditions ?? []).map(c => ({ icon: STAT_META[c.stat]?.icon, text: conditionText(c, t) })),
+  ]
 }
 
 const PNG_ICONS = new Set(['strength_damage', 'intelligence_damage', 'chance_damage', 'agility_damage', 'neutral_damage', 'dofus', 'pull'])

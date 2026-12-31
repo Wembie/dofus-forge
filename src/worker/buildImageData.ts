@@ -106,7 +106,7 @@ export function summarizeBuild(stats: StatBlock | null, equippedItems: WorkerApp
   const elements = top > 0 ? ELEMENT_CHAR.filter(([, c]) => stats[c] >= top * MAIN_ELEMENT_SHARE).map(([e]) => e) : []
 
   const counts = new Map<number, number>()
-  for (const it of equippedItems) if (it.set_id != null) counts.set(it.set_id, (counts.get(it.set_id) ?? 0) + 1)
+  for (const it of new Set(equippedItems)) if (it.set_id != null) counts.set(it.set_id, (counts.get(it.set_id) ?? 0) + 1)
   let setId: number | undefined
   let best = 1
   for (const [id, n] of counts) if (n > best) { best = n; setId = id }

@@ -896,7 +896,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         },
@@ -943,7 +943,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         },
@@ -990,7 +990,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         },
@@ -1106,7 +1106,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         },
@@ -3182,14 +3182,14 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         }
       ],
       "4": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         },
@@ -3359,7 +3359,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         },
@@ -3396,7 +3396,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -3433,7 +3433,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -5691,7 +5691,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         }
@@ -5708,7 +5708,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -5750,7 +5750,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -6688,7 +6688,7 @@
     "bonuses": {
       "2": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         },
@@ -6705,7 +6705,7 @@
       ],
       "3": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         },
@@ -6722,7 +6722,7 @@
       ],
       "4": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 4,
           "max": 0
         },
@@ -6739,7 +6739,7 @@
       ],
       "5": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 4,
           "max": 0
         },
@@ -6761,7 +6761,7 @@
       ],
       "6": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 6,
           "max": 0
         },
@@ -6783,7 +6783,7 @@
       ],
       "7": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 7,
           "max": 0
         },
@@ -7782,7 +7782,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -7834,7 +7834,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -7876,7 +7876,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -8816,7 +8816,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 1,
           "max": 0
         },
@@ -8848,7 +8848,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         },
@@ -8885,7 +8885,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         }
@@ -8917,7 +8917,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         },
@@ -8959,7 +8959,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -10204,7 +10204,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         }
@@ -10221,7 +10221,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         }
@@ -10532,7 +10532,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 8,
           "max": 0
         },
@@ -10554,7 +10554,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 8,
           "max": 0
         },
@@ -10591,7 +10591,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 8,
           "max": 0
         },
@@ -15467,7 +15467,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -15494,7 +15494,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -15521,7 +15521,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -15919,7 +15919,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         }
@@ -15946,7 +15946,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -16370,7 +16370,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         }
@@ -16382,7 +16382,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -16431,7 +16431,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -16483,7 +16483,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -16570,7 +16570,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -17944,7 +17944,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -18542,7 +18542,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -18579,7 +18579,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -18616,7 +18616,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -18724,7 +18724,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -18869,7 +18869,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -18916,7 +18916,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -18958,7 +18958,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -19130,7 +19130,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -19202,7 +19202,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -19254,7 +19254,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -19433,7 +19433,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -19460,7 +19460,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -20475,7 +20475,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -20512,7 +20512,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -20544,7 +20544,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -20638,7 +20638,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 4,
           "max": 0
         },
@@ -20745,7 +20745,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 4,
           "max": 0
         },
@@ -20857,7 +20857,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 4,
           "max": 0
         },
@@ -21137,7 +21137,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -21184,7 +21184,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -21241,7 +21241,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -21894,7 +21894,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -21966,7 +21966,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -22841,7 +22841,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -23321,7 +23321,7 @@
     "bonuses": {
       "2": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -23581,7 +23581,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -23750,7 +23750,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -23807,7 +23807,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -23869,7 +23869,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -24182,7 +24182,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 30,
           "max": 0
         },
@@ -24239,7 +24239,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 50,
           "max": 0
         },
@@ -25007,7 +25007,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -25054,7 +25054,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -25349,7 +25349,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -25386,7 +25386,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -25927,7 +25927,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -25999,7 +25999,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -26037,7 +26037,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -26074,7 +26074,7 @@
       ],
       "3": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -26597,7 +26597,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -26644,7 +26644,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -27042,7 +27042,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -27104,7 +27104,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -27567,7 +27567,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -27614,7 +27614,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 25,
           "max": 0
         },
@@ -27702,7 +27702,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -27759,7 +27759,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -27887,7 +27887,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -27914,7 +27914,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -29008,7 +29008,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         },
@@ -29050,7 +29050,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 6,
           "max": 0
         },
@@ -29092,7 +29092,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 6,
           "max": 0
         },
@@ -29205,7 +29205,7 @@
     "bonuses": {
       "2": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -29272,7 +29272,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -30982,7 +30982,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -31005,7 +31005,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -31022,7 +31022,7 @@
       ],
       "3": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -31680,7 +31680,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -31717,7 +31717,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 25,
           "max": 0
         },
@@ -32135,7 +32135,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -32182,7 +32182,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -32352,7 +32352,7 @@
     "bonuses": {
       "2": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -32384,7 +32384,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -32991,7 +32991,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -33018,7 +33018,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -34071,7 +34071,7 @@
     "bonuses": {
       "2": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -34123,7 +34123,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         }
@@ -34480,7 +34480,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -34512,7 +34512,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -34544,7 +34544,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -34802,7 +34802,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -34844,7 +34844,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -34889,7 +34889,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -34926,7 +34926,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -34978,7 +34978,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -35055,7 +35055,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -35784,7 +35784,7 @@
       ],
       "3": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -36023,7 +36023,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         }
@@ -36075,7 +36075,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -36357,7 +36357,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -36399,7 +36399,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -36441,7 +36441,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -37467,7 +37467,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -37544,7 +37544,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -37586,7 +37586,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -37688,7 +37688,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -37770,7 +37770,7 @@
       ],
       "6": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -38006,7 +38006,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -38043,7 +38043,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -38257,7 +38257,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -38369,7 +38369,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -38481,7 +38481,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -38593,7 +38593,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -38705,7 +38705,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 40,
           "max": 0
         },
@@ -38817,7 +38817,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 60,
           "max": 0
         },
@@ -39506,7 +39506,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         }
@@ -39587,7 +39587,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -39614,7 +39614,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -39651,7 +39651,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -44067,7 +44067,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -44407,7 +44407,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         }
@@ -44802,7 +44802,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },
@@ -44957,7 +44957,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 3,
           "max": 0
         }
@@ -45043,7 +45043,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -45676,7 +45676,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 4,
           "max": 0
         },
@@ -46067,7 +46067,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -46178,7 +46178,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -46225,7 +46225,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -46677,7 +46677,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 22,
           "max": 0
         },
@@ -46757,7 +46757,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -46814,7 +46814,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -46876,7 +46876,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         }
@@ -46938,7 +46938,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         }
@@ -47126,7 +47126,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -47641,7 +47641,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 2,
           "max": 0
         },
@@ -47708,7 +47708,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 20,
           "max": 0
         },
@@ -48095,7 +48095,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -48137,7 +48137,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 22,
           "max": 0
         },
@@ -48361,7 +48361,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         }
@@ -48928,7 +48928,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -49216,7 +49216,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -50437,7 +50437,7 @@
     "bonuses": {
       "2": [
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -50514,7 +50514,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -51407,7 +51407,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -51449,7 +51449,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -51955,7 +51955,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -51982,7 +51982,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 10,
           "max": 0
         },
@@ -52890,7 +52890,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -52937,7 +52937,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 25,
           "max": 0
         },
@@ -53000,7 +53000,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -53032,7 +53032,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 15,
           "max": 0
         },
@@ -53090,7 +53090,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 30,
           "max": 0
         }
@@ -53117,7 +53117,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 60,
           "max": 0
         },
@@ -53277,7 +53277,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         }
@@ -53304,7 +53304,7 @@
           "max": 0
         },
         {
-          "stat": "Air damage",
+          "stat": "Air Damage",
           "min": 5,
           "max": 0
         },

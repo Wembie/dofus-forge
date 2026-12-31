@@ -10,7 +10,7 @@ import { useCombatStats } from '@/store/useCombatStats.ts'
 import { replaceBuild } from '@/store/historyStore.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
 import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
-import type { AppItem } from '@/data/loaders.ts'
+import type { AppCondition, AppItem } from '@/data/loaders.ts'
 import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
 import { isActive, loadSavedConfig, persistConfig, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
@@ -287,25 +287,31 @@ export function requirementChecks(reqs: ForgeRequirement[], result: BuildResult)
  * and the strict caps it goes over.
  */
 export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, pieces: readonly AppItem[], level: number) {
-  const setSizes = new Map<number, number>()
-  for (const { set_id } of pieces) if (set_id != null) setSizes.set(set_id, (setSizes.get(set_id) ?? 0) + 1)
+  const worn = new Map<number, Set<number>>()
+  for (const { set_id, ankama_id } of pieces) if (set_id != null) worn.set(set_id, (worn.get(set_id) ?? new Set()).add(ankama_id))
+  const activeSets = [...worn.values()].filter(ids => ids.size >= 2).length
   const actual = (stat: string): number | null => {
     if (stat === 'Be level {0} or higher') return level
-    if (stat === 'Set bonus') return Math.max(0, ...setSizes.values())
+    if (stat === 'Set bonus') return activeSets
     const key = STAT_MAP[stat]
     return key ? (result.stats as unknown as Record<string, number>)[key] ?? 0 : null
   }
+  const holds = ({ stat, operator, value: limit }: AppCondition): boolean | null => {
+    const value = actual(stat)
+    if (value == null) return null
+    return operator === '>' ? value > limit : operator === '<' ? value < limit : operator === '>=' ? value >= limit : operator === '<=' ? value <= limit : value === limit
+  }
   const conditions = result.conditionsOk ? [] : pieces.flatMap(item => (item.conditions ?? []).flatMap(condition => {
-    const value = actual(condition.stat), { operator, value: limit } = condition
-    if (value == null) return []
-    const holds = operator === '>' ? value > limit : operator === '<' ? value < limit : operator === '>=' ? value >= limit : operator === '<=' ? value <= limit : value === limit
-    return holds ? [] : [{ item, condition }]
+    const known = [condition, ...(condition.or ?? [])].map(holds).filter(h => h != null)
+    return !known.length || known.includes(true) ? [] : [{ item, condition }]
   }))
+  const unequippable = pieces.find(item => item.restriction === 'unequippable')
+  const alone = pieces.find(item => item.only_set && pieces.some(other => other.set_id !== item.only_set))
   const caps = reqs.flatMap(r => {
     const meta = META_MAP.get(r.stat), value = targetValue(result, r.stat)
     return meta && r.strictCap && r.cap != null && value > Math.max(r.cap, r.minimum) ? [{ meta, value, cap: r.cap }] : []
   })
-  return { conditions, caps }
+  return { unequippable, alone, conditions, caps }
 }
 
 /**

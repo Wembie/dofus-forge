@@ -81,6 +81,8 @@ export type AppCondition = {
   value:    number
   /** The same name in the catalog's language, for the ones with no stat label. */
   label?:   string
+  /** Other ways to meet this condition: any one of them is enough. */
+  or?:      AppCondition[]
 }
 
 export type AppItem = {
@@ -90,6 +92,7 @@ export type AppItem = {
   type:        string
   slot:        string
   effects:     AppEffect[]
+  /** Every one must hold, each through itself or one of its `or`. */
   conditions?: AppCondition[]
   set_id:      number | null
   image_url:   string | null
@@ -103,6 +106,12 @@ export type AppItem = {
   max_range?:   number
   max_per_turn?: number
   legendary?:  boolean
+  /** `unequippable`: no player can wear it. `temporary`: only during a quest or an event. */
+  restriction?: 'unequippable' | 'temporary'
+  /** The only set whose pieces may be worn together with this one. */
+  only_set?:   number
+  /** false: the game takes no magesmithy on this piece of gear. */
+  enhanceable?: false
 }
 
 export type AppSet = {

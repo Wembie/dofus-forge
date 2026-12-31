@@ -10,7 +10,7 @@ import { useDataStore } from '@/store/dataStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { ItemFactsList } from './ItemFacts.tsx'
-import { STAT_META, conditionText, fmtValue, isIgnored, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
+import { STAT_META, conditionLines, fmtValue, isIgnored, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
 import './item-sheet.css'
 
 interface ItemSheetProps {
@@ -71,6 +71,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const conditions = conditionLines(item, t)
   const runes = Object.entries(slotRunes ?? {}).filter(([, v]) => v > 0).sort(([a], [b]) => Number(isExoticKey(b)) - Number(isExoticKey(a)))
 
   return (
@@ -116,6 +117,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
                   )
                 })}
               </ul>
+              {item.enhanceable === false && <p className="item-sheet-warning">{t('runes_fixed_carried')}</p>}
             </div>
           )}
 
@@ -139,19 +141,16 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
             </div>
           )}
 
-          {item.conditions && item.conditions.length > 0 && (
+          {conditions.length > 0 && (
             <div role="group" className="item-sheet-section" aria-label={t('conditions')}>
               <h4>{t('conditions')}</h4>
               <ul className="item-sheet-conditions">
-                {item.conditions.map((c, i) => {
-                  const meta = STAT_META[c.stat]
-                  return (
-                    <li key={i}>
-                      {meta?.icon && <img src={statIconUrl(meta.icon)} alt="" width={14} height={14} />}
-                      {conditionText(c, t)}
-                    </li>
-                  )
-                })}
+                {conditions.map(({ icon, text }) => (
+                  <li key={text}>
+                    {icon && <img src={statIconUrl(icon)} alt="" width={14} height={14} />}
+                    {text}
+                  </li>
+                ))}
               </ul>
             </div>
           )}

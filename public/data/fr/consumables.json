@@ -30253,12 +30253,14 @@
       {
         "stat": "Niveau d'alignement",
         "operator": ">",
-        "value": 79
-      },
-      {
-        "stat": "Zone différente de : {0}",
-        "operator": "!",
-        "value": 15000
+        "value": 79,
+        "or": [
+          {
+            "stat": "Zone différente de : {0}",
+            "operator": "!",
+            "value": 15000
+          }
+        ]
       }
     ]
   },

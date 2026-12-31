@@ -23,7 +23,7 @@ export function computeActiveSets(
   const equipMap   = new Map(equipment.map(it => [it.ankama_id, it]))
   const countBySet = new Map<number, number>()
 
-  for (const id of Object.values(equipped)) {
+  for (const id of new Set(Object.values(equipped))) {
     if (id == null) continue
     const item = equipMap.get(id)
     if (item?.set_id != null) {

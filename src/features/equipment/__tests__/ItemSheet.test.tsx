@@ -33,6 +33,15 @@ describe('ItemSheet', () => {
     expect(h.onUnequip).toHaveBeenCalled()
   })
 
+  it('warns about runes on a piece the game does not magesmith', () => {
+    const sheet = (item: AppItem) => render(<ItemSheet slotLabel="Weapon" item={item} slotRunes={{ Strength: 10 }} onClose={vi.fn()} onChange={vi.fn()} onUnequip={vi.fn()} />)
+    sheet(ITEM)
+    expect(screen.queryByText('runes_fixed_carried')).toBeNull()
+    cleanup()
+    sheet({ ...ITEM, enhanceable: false })
+    expect(screen.getByText('runes_fixed_carried')).toBeTruthy()
+  })
+
   it('shows the item type through its translation', () => {
     i18n.addResource('es', 'translation', 'item_type_Dagger', 'Daga')
     setup()
