@@ -145,14 +145,18 @@ const MAX_CAP_CHAR_NAMES: Record<number, string> = {
   23: 'MP Max.',
   26: 'Summons Max.',
 }
+// The passive "+X Air damage" bonus (effect 47) is the only one of the five the
+// source spells like the weapon hit of the same name (effect 189).
+const AIR_DAMAGE_EFFECT_ID = 47
+const canonicalStat = (e: RawEffect) => (e.type?.id === AIR_DAMAGE_EFFECT_ID && e.type.name === 'Air damage' ? 'Air Damage' : e.type?.name ?? '')
+
 function normalizeRawEffect(e: RawEffect): { stat: string; min: number; max: number; formatted?: string } {
   if (e.type?.id === MAX_CAP_EFFECT_ID) {
     const charId = e.int_minimum ?? 0
     return { stat: MAX_CAP_CHAR_NAMES[charId] ?? `Characteristic #${charId} Max.`, min: e.int_maximum ?? 0, max: 0 }
   }
-  const stat = e.type?.name ?? ''
   return {
-    stat,
+    stat: canonicalStat(e),
     min: e.int_minimum ?? 0,
     max: e.int_maximum ?? 0,
     ...(SPELL_ITEM_EFFECT_IDS.has(e.type?.id ?? -1) && e.formatted ? { formatted: e.formatted } : {}),

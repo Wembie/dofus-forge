@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeItem } from '../lib/normalize.ts'
+import { normalizeItem, normalizeSet } from '../lib/normalize.ts'
 
 describe('normalizeItem special spell effects', () => {
   it('preserves localized game text for spell effects without adding it to regular stats', () => {
@@ -40,5 +40,16 @@ describe('normalizeItem special spell effects', () => {
       { stat: 'Strength', min: 10, max: 20, effect_id: 6 },
       { stat: 'Number of victims:', min: 1, max: 0, effect_id: 123 },
     ])
+  })
+})
+
+describe('the passive air damage bonus', () => {
+  const passive = { int_minimum: 14, int_maximum: 18, type: { id: 47, name: 'Air damage' } }
+  const hit = { int_minimum: 9, int_maximum: 11, type: { id: 189, name: 'Air damage' } }
+
+  it('is named like the other four, on items and set bonuses, and never like the weapon hit', () => {
+    const sword = normalizeItem({ ankama_id: 1, name: 'Sword', type: { name: 'Sword' }, is_weapon: true, effects: [hit, passive] })
+    expect(sword.effects.map(e => [e.stat, e.effect_id])).toEqual([['Air damage', 189], ['Air Damage', 47]])
+    expect(normalizeSet({ ankama_id: 1, effects: { 2: [passive] } }).bonuses[2]).toEqual([{ stat: 'Air Damage', min: 14, max: 18 }])
   })
 })

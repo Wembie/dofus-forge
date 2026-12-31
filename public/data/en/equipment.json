@@ -470,7 +470,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -608,7 +608,7 @@
         "effect_id": 22
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -1400,7 +1400,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -2344,7 +2344,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -2866,7 +2866,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -3010,7 +3010,7 @@
         "effect_id": 22
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -3755,7 +3755,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -4818,7 +4818,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -5563,7 +5563,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": -2,
         "max": 0,
         "effect_id": 47
@@ -5992,7 +5992,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -6750,7 +6750,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -8460,7 +8460,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -8529,7 +8529,7 @@
     "set_id": null,
     "image_url": "/img/item/17251-128.png",
     "description": "This cloak is certainly one of the most powerful of its kind in the World. It increases all the elemental characteristics of its wearer.",
-    "ability": "Dofus Blessing:\n• Increases one of the bearer's elemental characteristics per turn:\n• <sprite name=\"eau\"> 400 Chance > <sprite name=\"terre\"> 400 Strength > <sprite name=\"air\"> 400 Agility > <sprite name=\"feu\"> 400 Intelligence"
+    "ability": "Dofus Blessing:\n• Increases one of the bearer's elemental characteristics per turn:\n•  400 Chance >  400 Strength >  400 Agility >  400 Intelligence"
   },
   {
     "ankama_id": 967,
@@ -9046,7 +9046,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 0,
         "effect_id": 47
@@ -9094,7 +9094,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -9226,7 +9226,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -9545,7 +9545,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -10158,7 +10158,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -12482,7 +12482,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 0,
         "effect_id": 47
@@ -12596,7 +12596,7 @@
         "effect_id": 32
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -12722,7 +12722,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -13370,7 +13370,7 @@
         "effect_id": 32
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -13574,7 +13574,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -19834,7 +19834,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -20339,7 +20339,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -20441,7 +20441,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -20507,7 +20507,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -25380,7 +25380,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -25788,7 +25788,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -25968,7 +25968,7 @@
         "effect_id": 32
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -29224,7 +29224,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -30064,7 +30064,7 @@
         "effect_id": 28
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -30124,7 +30124,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -32522,7 +32522,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -32612,7 +32612,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -33722,7 +33722,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -35638,7 +35638,7 @@
         "effect_id": 0
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 25,
         "max": 0,
         "effect_id": 47
@@ -39423,7 +39423,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -41465,7 +41465,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -42095,7 +42095,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -43687,7 +43687,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 2,
         "effect_id": 47
@@ -43831,7 +43831,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -43993,7 +43993,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -44077,7 +44077,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -44161,7 +44161,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -47861,7 +47861,7 @@
         "effect_id": 9
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -48005,7 +48005,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -48437,7 +48437,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 0,
         "effect_id": 47
@@ -48689,7 +48689,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -51497,7 +51497,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -51593,7 +51593,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -52691,7 +52691,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 2,
         "effect_id": 47
@@ -53288,7 +53288,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 7,
         "effect_id": 47
@@ -53366,7 +53366,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -53450,7 +53450,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -53540,7 +53540,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 4,
         "effect_id": 47
@@ -53612,7 +53612,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -53690,7 +53690,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 5,
         "effect_id": 47
@@ -53756,7 +53756,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 5,
         "effect_id": 47
@@ -70054,7 +70054,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -70702,7 +70702,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -73314,7 +73314,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -74920,7 +74920,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -75778,7 +75778,7 @@
         "effect_id": 22
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -77027,7 +77027,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -77063,7 +77063,7 @@
         "effect_id": 32
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -78191,7 +78191,7 @@
         "effect_id": 24
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -78245,7 +78245,7 @@
         "effect_id": 28
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -78545,7 +78545,7 @@
         "effect_id": 8
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -78593,7 +78593,7 @@
         "effect_id": 24
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -79205,7 +79205,7 @@
         "effect_id": 121
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -80027,7 +80027,7 @@
         "effect_id": 31
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 0,
         "effect_id": 47
@@ -80314,7 +80314,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -80776,7 +80776,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -81430,7 +81430,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -81520,7 +81520,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -81622,7 +81622,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -81826,7 +81826,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -81970,7 +81970,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -82167,7 +82167,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -82251,7 +82251,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -82347,7 +82347,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -82449,7 +82449,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -82545,7 +82545,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -82640,7 +82640,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -82825,7 +82825,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -82921,7 +82921,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -83077,7 +83077,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -83311,7 +83311,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -83522,7 +83522,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -83894,7 +83894,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -84014,7 +84014,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -84128,7 +84128,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -84586,7 +84586,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -84886,7 +84886,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -84976,7 +84976,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -85072,7 +85072,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -85156,7 +85156,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -85258,7 +85258,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -85354,7 +85354,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -85456,7 +85456,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -85546,7 +85546,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -85624,7 +85624,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -85972,7 +85972,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -86062,7 +86062,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -86176,7 +86176,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -86266,7 +86266,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -86398,7 +86398,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -86506,7 +86506,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -86572,7 +86572,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -86890,7 +86890,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -87010,7 +87010,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -87310,7 +87310,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -87382,7 +87382,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -87567,7 +87567,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -87789,7 +87789,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -87891,7 +87891,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -87999,7 +87999,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -88107,7 +88107,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -88528,7 +88528,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -88648,7 +88648,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -88768,7 +88768,7 @@
         "effect_id": 75
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -88904,7 +88904,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -89333,7 +89333,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -89453,7 +89453,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -89682,7 +89682,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -89940,7 +89940,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -90192,7 +90192,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -90776,7 +90776,7 @@
         "effect_id": 31
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 5,
         "effect_id": 47
@@ -90895,7 +90895,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -91123,7 +91123,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -91475,7 +91475,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -91589,7 +91589,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 20,
         "max": 0,
         "effect_id": 47
@@ -91781,7 +91781,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -91823,7 +91823,7 @@
         "effect_id": 70
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -92015,7 +92015,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -92063,7 +92063,7 @@
         "effect_id": 9
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -92171,7 +92171,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -92339,7 +92339,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -92387,7 +92387,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -92711,7 +92711,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -93005,7 +93005,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -93467,7 +93467,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -93593,7 +93593,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -93683,7 +93683,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -93785,7 +93785,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -93881,7 +93881,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -93953,7 +93953,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -94055,7 +94055,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -94151,7 +94151,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -94253,7 +94253,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -94343,7 +94343,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -94433,7 +94433,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -95363,7 +95363,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -96023,7 +96023,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -96425,7 +96425,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -96533,7 +96533,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -96629,7 +96629,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -96719,7 +96719,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -98075,7 +98075,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -98279,7 +98279,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -98579,7 +98579,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -98711,7 +98711,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -98855,7 +98855,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -98951,7 +98951,7 @@
         "effect_id": 24
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -100145,7 +100145,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -100577,7 +100577,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 0,
         "effect_id": 47
@@ -100601,7 +100601,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 12,
         "max": 0,
         "effect_id": 47
@@ -100625,7 +100625,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 0,
         "effect_id": 47
@@ -101663,7 +101663,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -101963,7 +101963,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -102305,7 +102305,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 8,
         "effect_id": 47
@@ -102371,7 +102371,7 @@
         "effect_id": 46
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -102593,7 +102593,7 @@
         "effect_id": 9
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -104202,7 +104202,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -104274,7 +104274,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -104346,7 +104346,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 14,
         "max": 18,
         "effect_id": 47
@@ -104664,7 +104664,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -104760,7 +104760,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -104850,7 +104850,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -105133,7 +105133,7 @@
         "effect_id": 46
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -105423,7 +105423,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -105568,7 +105568,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -106017,7 +106017,7 @@
         "effect_id": 28
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -106275,7 +106275,7 @@
         "effect_id": 24
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -107026,7 +107026,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -107104,7 +107104,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -107248,7 +107248,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -108082,7 +108082,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -108178,7 +108178,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 25,
         "effect_id": 47
@@ -108256,7 +108256,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -108616,7 +108616,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -108718,7 +108718,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -108826,7 +108826,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -108934,7 +108934,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -109036,7 +109036,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -109150,7 +109150,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 10,
         "max": 14,
         "effect_id": 47
@@ -109246,7 +109246,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": -15,
         "max": -11,
         "effect_id": 47
@@ -109348,7 +109348,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": -15,
         "max": -11,
         "effect_id": 47
@@ -109546,7 +109546,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -109660,7 +109660,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -110782,7 +110782,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 0,
         "effect_id": 47
@@ -110806,7 +110806,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 12,
         "max": 0,
         "effect_id": 47
@@ -110830,7 +110830,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 24,
         "max": 0,
         "effect_id": 47
@@ -111946,7 +111946,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 0,
         "effect_id": 47
@@ -111994,7 +111994,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 0,
         "effect_id": 47
@@ -112042,7 +112042,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 12,
         "max": 0,
         "effect_id": 47
@@ -112234,7 +112234,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -112324,7 +112324,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -112384,7 +112384,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -112516,7 +112516,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 14,
         "max": 18,
         "effect_id": 47
@@ -112654,7 +112654,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 14,
         "max": 18,
         "effect_id": 47
@@ -113194,7 +113194,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -113464,7 +113464,7 @@
         "effect_id": 24
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -113644,7 +113644,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 25,
         "effect_id": 47
@@ -113728,7 +113728,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 14,
         "max": 18,
         "effect_id": 47
@@ -113788,7 +113788,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -113884,7 +113884,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 12,
         "max": 16,
         "effect_id": 47
@@ -113962,7 +113962,7 @@
         "effect_id": 24
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -114167,7 +114167,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -115025,7 +115025,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -115493,7 +115493,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -115589,7 +115589,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -115691,7 +115691,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -116009,7 +116009,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -116087,7 +116087,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -116249,7 +116249,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 14,
         "max": 18,
         "effect_id": 47
@@ -116333,7 +116333,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -116429,7 +116429,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 14,
         "max": 18,
         "effect_id": 47
@@ -117053,7 +117053,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -117143,7 +117143,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -117239,7 +117239,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -117419,7 +117419,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -117509,7 +117509,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 13,
         "effect_id": 47
@@ -117659,7 +117659,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -117833,7 +117833,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -118068,7 +118068,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -118566,7 +118566,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -118668,7 +118668,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -118932,7 +118932,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 14,
         "max": 18,
         "effect_id": 47
@@ -119058,7 +119058,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -120315,7 +120315,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -120417,7 +120417,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -120495,7 +120495,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -120783,7 +120783,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -121215,7 +121215,7 @@
         "effect_id": 31
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -121281,7 +121281,7 @@
         "effect_id": 12
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -121923,7 +121923,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -122199,7 +122199,7 @@
         "effect_id": 31
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -122283,7 +122283,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 2,
         "effect_id": 47
@@ -122595,7 +122595,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -122679,7 +122679,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -122763,7 +122763,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -122853,7 +122853,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -123039,7 +123039,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -123352,7 +123352,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -123466,7 +123466,7 @@
         "effect_id": 31
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -123592,7 +123592,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -123958,7 +123958,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -124066,7 +124066,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -124162,7 +124162,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -124288,7 +124288,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -124954,7 +124954,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -125232,7 +125232,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -125352,7 +125352,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -125430,7 +125430,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -126068,7 +126068,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -126140,7 +126140,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -126218,7 +126218,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -126351,7 +126351,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -126545,7 +126545,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -126629,7 +126629,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -126713,7 +126713,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -127559,7 +127559,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -127667,7 +127667,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -127751,7 +127751,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -127835,7 +127835,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -127913,7 +127913,7 @@
         "effect_id": 70
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -128525,7 +128525,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -128597,7 +128597,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -128657,7 +128657,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -128867,7 +128867,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -128975,7 +128975,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -129461,7 +129461,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -129533,7 +129533,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -129599,7 +129599,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -130314,7 +130314,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -130392,7 +130392,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -130482,7 +130482,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -130572,7 +130572,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -130662,7 +130662,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -130752,7 +130752,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -130836,7 +130836,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -130938,7 +130938,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -131160,7 +131160,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -131388,7 +131388,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -131496,7 +131496,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -131580,7 +131580,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -131658,7 +131658,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -131994,7 +131994,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -132078,7 +132078,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -132635,7 +132635,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -132935,7 +132935,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -133097,7 +133097,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -133518,7 +133518,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -133620,7 +133620,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -133710,7 +133710,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -133794,7 +133794,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -133872,7 +133872,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -133956,7 +133956,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -134046,7 +134046,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -134130,7 +134130,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -134220,7 +134220,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -134736,7 +134736,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -134820,7 +134820,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -134910,7 +134910,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -135534,7 +135534,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -136558,7 +136558,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -136624,7 +136624,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -136690,7 +136690,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -137733,7 +137733,7 @@
         "effect_id": 36
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -137805,7 +137805,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -137865,7 +137865,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -139020,7 +139020,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 0,
         "effect_id": 47
@@ -139045,7 +139045,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 12,
         "max": 0,
         "effect_id": 47
@@ -139070,7 +139070,7 @@
     "slot": "dofus",
     "effects": [
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 24,
         "max": 0,
         "effect_id": 47
@@ -140220,7 +140220,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 0,
         "effect_id": 47
@@ -140269,7 +140269,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 0,
         "effect_id": 47
@@ -140318,7 +140318,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 12,
         "max": 0,
         "effect_id": 47
@@ -141112,7 +141112,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -141220,7 +141220,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -141310,7 +141310,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -141664,7 +141664,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -141754,7 +141754,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -141844,7 +141844,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -142156,7 +142156,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -142234,7 +142234,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -142306,7 +142306,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -144494,7 +144494,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -144620,7 +144620,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -144722,7 +144722,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -144806,7 +144806,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -144890,7 +144890,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -144962,7 +144962,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -145058,7 +145058,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -145154,7 +145154,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -145280,7 +145280,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -145387,7 +145387,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -145471,7 +145471,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -145555,7 +145555,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -146119,7 +146119,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -146179,7 +146179,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -146263,7 +146263,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -147642,7 +147642,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -147708,7 +147708,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -147768,7 +147768,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -148008,7 +148008,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -148110,7 +148110,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -148320,7 +148320,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -148662,7 +148662,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -148752,7 +148752,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -148836,7 +148836,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -149208,7 +149208,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -149322,7 +149322,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -149412,7 +149412,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -150006,7 +150006,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -150090,7 +150090,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -150168,7 +150168,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -150749,7 +150749,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -150809,7 +150809,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -150959,7 +150959,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -151037,7 +151037,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -151103,7 +151103,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -151187,7 +151187,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -151289,7 +151289,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -151373,7 +151373,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -151607,7 +151607,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -151703,7 +151703,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -151883,7 +151883,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -151967,7 +151967,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -152045,7 +152045,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -152375,7 +152375,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -152459,7 +152459,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -152555,7 +152555,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -152921,7 +152921,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -153389,7 +153389,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -153867,7 +153867,7 @@
         "effect_id": 31
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -157012,7 +157012,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -157096,7 +157096,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -157180,7 +157180,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -157276,7 +157276,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -157918,7 +157918,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -157978,7 +157978,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -158032,7 +158032,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 0,
         "effect_id": 47
@@ -158440,7 +158440,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -158518,7 +158518,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -158590,7 +158590,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -158806,7 +158806,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -158997,7 +158997,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -159081,7 +159081,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -159171,7 +159171,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -159543,7 +159543,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -159639,7 +159639,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -159735,7 +159735,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -160317,7 +160317,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -160407,7 +160407,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -160497,7 +160497,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -160701,7 +160701,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -160791,7 +160791,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -160947,7 +160947,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -161037,7 +161037,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -161133,7 +161133,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -161235,7 +161235,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -162862,7 +162862,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -162946,7 +162946,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -163018,7 +163018,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -163450,7 +163450,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -164249,7 +164249,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -164333,7 +164333,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -164429,7 +164429,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -164501,7 +164501,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -164801,7 +164801,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -165018,7 +165018,7 @@
         "effect_id": 203
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -165588,7 +165588,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -166810,7 +166810,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -167074,7 +167074,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -167182,7 +167182,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -167831,7 +167831,7 @@
         "effect_id": 24
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -167963,7 +167963,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -168077,7 +168077,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -168173,7 +168173,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 8,
         "max": 12,
         "effect_id": 47
@@ -169493,7 +169493,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -169571,7 +169571,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -171007,7 +171007,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -171153,7 +171153,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -171937,7 +171937,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -172075,7 +172075,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 7,
         "effect_id": 47
@@ -172237,7 +172237,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 5,
         "effect_id": 47
@@ -172567,7 +172567,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -172723,7 +172723,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -173119,7 +173119,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -173353,7 +173353,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -174501,7 +174501,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -174621,7 +174621,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 5,
         "effect_id": 47
@@ -174753,7 +174753,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 9,
         "effect_id": 47
@@ -175215,7 +175215,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -175305,7 +175305,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -175413,7 +175413,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -175845,7 +175845,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -176019,7 +176019,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -176127,7 +176127,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 9,
         "effect_id": 47
@@ -176421,7 +176421,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -176511,7 +176511,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 6,
         "max": 8,
         "effect_id": 47
@@ -176595,7 +176595,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -177009,7 +177009,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 15,
         "max": 18,
         "effect_id": 47
@@ -177327,7 +177327,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 15,
         "max": 0,
         "effect_id": 47
@@ -177405,7 +177405,7 @@
         "effect_id": 10
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 5,
         "effect_id": 47
@@ -177581,7 +177581,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -177659,7 +177659,7 @@
         "effect_id": 22
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -177743,7 +177743,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -178247,7 +178247,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 8,
         "effect_id": 47
@@ -178379,7 +178379,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -178517,7 +178517,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -178661,7 +178661,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 4,
         "effect_id": 47
@@ -178793,7 +178793,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -178931,7 +178931,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -180115,7 +180115,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -180247,7 +180247,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -180331,7 +180331,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -180421,7 +180421,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -180505,7 +180505,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -180589,7 +180589,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -180835,7 +180835,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 8,
         "effect_id": 47
@@ -180943,7 +180943,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -181027,7 +181027,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 2,
         "max": 3,
         "effect_id": 47
@@ -181111,7 +181111,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -181213,7 +181213,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 2,
         "effect_id": 47
@@ -181267,7 +181267,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 3,
         "max": 5,
         "effect_id": 47
@@ -182335,7 +182335,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -182437,7 +182437,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -182539,7 +182539,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -193961,7 +193961,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -194171,7 +194171,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -194859,7 +194859,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -196017,7 +196017,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -196113,7 +196113,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -196197,7 +196197,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -197139,7 +197139,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -197253,7 +197253,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -197433,7 +197433,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -197583,7 +197583,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -197728,7 +197728,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -197982,7 +197982,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -199908,7 +199908,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -200052,7 +200052,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -200616,7 +200616,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 4,
         "max": 6,
         "effect_id": 47
@@ -200718,7 +200718,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 8,
         "effect_id": 47
@@ -200814,7 +200814,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 8,
         "effect_id": 47
@@ -201156,7 +201156,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -201234,7 +201234,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -202758,7 +202758,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -202842,7 +202842,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47
@@ -203562,7 +203562,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -203640,7 +203640,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -203832,7 +203832,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -212916,7 +212916,7 @@
         "effect_id": 8
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 40,
         "max": 0,
         "effect_id": 47
@@ -213420,7 +213420,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -213888,7 +213888,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214320,7 +214320,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214356,7 +214356,7 @@
         "effect_id": 32
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214392,7 +214392,7 @@
         "effect_id": 16
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214428,7 +214428,7 @@
         "effect_id": 17
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214464,7 +214464,7 @@
         "effect_id": 63
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214500,7 +214500,7 @@
         "effect_id": 37
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214536,7 +214536,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214572,7 +214572,7 @@
         "effect_id": 26
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214608,7 +214608,7 @@
         "effect_id": 75
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214644,7 +214644,7 @@
         "effect_id": 39
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214680,7 +214680,7 @@
         "effect_id": 38
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214716,7 +214716,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 30,
         "max": 0,
         "effect_id": 47
@@ -214800,7 +214800,7 @@
         "effect_id": 49
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 1,
         "max": 2,
         "effect_id": 47
@@ -216840,7 +216840,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 7,
         "effect_id": 47
@@ -216990,7 +216990,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -217308,7 +217308,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -217386,7 +217386,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -217464,7 +217464,7 @@
         "effect_id": 25
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -217566,7 +217566,7 @@
         "effect_id": 61
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -217812,7 +217812,7 @@
         "effect_id": 59
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -217866,7 +217866,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 12,
         "effect_id": 47
@@ -217956,7 +217956,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 5,
         "max": 8,
         "effect_id": 47
@@ -218034,7 +218034,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 7,
         "max": 10,
         "effect_id": 47
@@ -218472,7 +218472,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -218646,7 +218646,7 @@
         "effect_id": 48
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 9,
         "max": 13,
         "effect_id": 47
@@ -220566,7 +220566,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 15,
         "max": 18,
         "effect_id": 47
@@ -220740,7 +220740,7 @@
         "effect_id": 29
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 16,
         "max": 20,
         "effect_id": 47
@@ -221166,7 +221166,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 15,
         "max": 18,
         "effect_id": 47
@@ -221322,7 +221322,7 @@
         "effect_id": 27
       },
       {
-        "stat": "Air damage",
+        "stat": "Air Damage",
         "min": 11,
         "max": 15,
         "effect_id": 47

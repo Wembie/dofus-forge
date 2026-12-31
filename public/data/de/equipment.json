@@ -8529,7 +8529,7 @@
     "set_id": null,
     "image_url": "/img/item/17251-128.png",
     "description": "Dieser Umhang gehört ohne Zweifel zu den mächtigsten der ganzen Welt. Es verstärkt alle Elementarattribute seines Trägers.",
-    "ability": "Segen der Dofus:\n• Erhöht pro Runde eine Elementareigenschaft des Trägers:\n • <sprite name=\"eau\"> 400 Glück -> <sprite name=\"terre\"> 400 Stärke -> <sprite name=\"air\"> 400 Flinkheit -> <sprite name=\"feu\"> 400 Intelligenz"
+    "ability": "Segen der Dofus:\n• Erhöht pro Runde eine Elementareigenschaft des Trägers:\n •  400 Glück ->  400 Stärke ->  400 Flinkheit ->  400 Intelligenz"
   },
   {
     "ankama_id": 967,
