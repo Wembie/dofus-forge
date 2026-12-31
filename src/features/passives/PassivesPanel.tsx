@@ -31,6 +31,8 @@ export function plainText(s: string): string {
 type Props = {
   /** Equipped items, in slot order; only those with a passive are shown. */
   items:     AppItem[]
+  /** Dofus not worn whose passive a primordial set grants. */
+  granted?:  AppItem[]
   state:     PassiveState
   /** Omitted on read-only views (a published build). */
   onChange?: (id: string, value: number) => void
@@ -43,10 +45,10 @@ type Props = {
 /** Combat passives of the equipped Dofus, Prysmaradites, legendaries and the
  * companion's legendary bonus: one row per source, set to the state you want
  * to read, with their combined bonus. */
-export function PassivesPanel({ items, state, onChange, onReset, legendary, onLegendaryChange }: Props) {
+export function PassivesPanel({ items, granted = [], state, onChange, onReset, legendary, onLegendaryChange }: Props) {
   const { t } = useTranslation()
   const titleId = useId()
-  const withPassive = items.filter(it => ITEM_PASSIVES.has(it.ankama_id) || TEXT_ONLY_PASSIVES.has(it.ankama_id))
+  const withPassive = [...items, ...granted].filter(it => ITEM_PASSIVES.has(it.ankama_id) || TEXT_ONLY_PASSIVES.has(it.ankama_id))
   const legendaryBonus = legendary ? legendaryBonusOf(legendary.id) : undefined
   const total = passiveBonus(withPassive.map(it => it.ankama_id), state)
   if (legendaryBonus) for (const [k, v] of Object.entries(legendaryStatBonus(legendary!)) as [keyof PassiveBonus, number][]) total[k] = (total[k] ?? 0) + v
@@ -80,6 +82,7 @@ export function PassivesPanel({ items, state, onChange, onReset, legendary, onLe
           <LegendaryPassiveRow bonus={legendaryBonus} value={legendary!.value} onChange={onLegendaryChange} />
         )}
       </ul>
+      {granted.length > 0 && <p className="passive-plain">{t('beta_primordial_passives', { names: granted.map(it => it.name).join(', ') })}</p>}
       {!readOnly && <p className="passive-plain">{t('passives_note')}</p>}
     </section>
   )

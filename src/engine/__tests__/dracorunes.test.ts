@@ -90,6 +90,8 @@ describe('Dracorunas (pure engine functions)', () => {
   it('matches the exact examples supplied in the official devblog', () => {
     expect(transformDracorune(item([effect('Strength', 100), effect('Chance', 50), effect('Earth Damage', 10), effect('Water Damage', 5)]), {}, { kind: 'ebony' })).toEqual([effect('Power', 70), effect('Damage', 7)])
     expect(transformDracorune(item([effect('Strength', 100), effect('Chance', 100), effect('Agility', -100)]), {}, { kind: 'ebony' })).toEqual([effect('Agility', -100), effect('Power', 70)])
+    // 90 * 0.7 is 62.999… in floating point, but 70% of 90 is exactly 63.
+    for (const n of [90, 170, 180, 330, 340, 350, 360]) expect(transformDracorune(item([effect('Strength', n)]), {}, { kind: 'ebony' })).toEqual([effect('Power', n / 10 * 7)])
   })
 })
 

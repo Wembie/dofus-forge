@@ -4,7 +4,7 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import '@/test/i18n.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { reloadCombatView } from '@/store/useCombatView.ts'
-import type { AppItem } from '@/data/loaders.ts'
+import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { CombatViewBar } from '../CombatViewBar.tsx'
 
 const TURQUOISE = { ankama_id: 739, name: 'Turquoise Dofus', level: 160, type: 'Dofus', slot: 'dofus', effects: [], set_id: null } as unknown as AppItem
@@ -30,6 +30,15 @@ describe('CombatViewBar', () => {
     expect(radio(/combat_view_combat/).textContent).toContain('1')
     store().equipItem('dofus1', 739)
     rerender(<CombatViewBar extraItemIds={[739]} />)
+    expect(radio(/combat_view_combat/).textContent).toContain('1')
+  })
+  it('counts the Dofus a primordial set grants', () => {
+    store().setEquipment([TURQUOISE, HAT, { ...HAT, ankama_id: 2, type: 'Cloak', slot: 'cape' }])
+    store().setSetsData([{ ankama_id: 1122, name: "Tiama's Artefacts", items: [1, 2], bonuses: {} } as unknown as AppSet])
+    store().equipItem('hat', 1)
+    store().equipItem('cape', 2)
+    store().setPassive('739.0', 4)
+    render(<CombatViewBar />)
     expect(radio(/combat_view_combat/).textContent).toContain('1')
   })
   it('only appears with an equipped passive item', () => {

@@ -38,6 +38,7 @@ import { safeLazy } from '@/ui/safeLazy.ts'
 import { playUnequip, playEquip } from '@/lib/sound.ts'
 import { LazyCharacterStage, useCharacterStage } from '@/components/useCharacterStage.ts'
 import { PassivesPanel } from '@/features/passives/PassivesPanel.tsx'
+import { grantedPassiveIds } from '@/engine/passives.ts'
 
 // ── Layout groups — exported so read-only build views can mirror this exact
 // character-centered arrangement instead of a generic list/grid ───────────
@@ -650,6 +651,7 @@ export function EquipmentGrid({ layout }: { layout?: 'desktop' | 'mobile' } = {}
 function BuilderPassivesPanel() {
   const equipped   = useBuildStore(s => s.equipped)
   const equipment  = useBuildStore(s => s._equipment)
+  const sets       = useBuildStore(s => s._sets)
   const passives   = useBuildStore(s => s.passives)
   const setPassive = useBuildStore(s => s.setPassive)
   const legendary  = useBuildStore(s => s.legendaryBonus)
@@ -661,12 +663,16 @@ function BuilderPassivesPanel() {
       return item ? [item] : []
     })
   }, [equipped, equipment])
+  const granted = useMemo(() => {
+    const byId = itemIndex(equipment)
+    return grantedPassiveIds(Object.values(equipped), sets).flatMap(id => byId.get(id) ?? [])
+  }, [equipped, equipment, sets])
   // One store update, so turning everything off is a single undo step.
   const reset = () => useBuildStore.setState({ passives: {} })
   return (
     <div className="px-3 pb-4" data-tool="passives">
       <PassivesPanel
-        items={items} state={passives} onChange={setPassive} onReset={reset}
+        items={items} granted={granted} state={passives} onChange={setPassive} onReset={reset}
         legendary={equipped.companion ? legendary : null}
         onLegendaryChange={(id, value) => setLegendaryBonus(id, value)}
       />

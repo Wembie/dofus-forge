@@ -56,8 +56,8 @@ describe('passives table vs the real item data', () => {
     }
   })
 
-  it('values the game data gives that the item text leaves out are kept (Thousand-League −1 MP, Rykke −10% cap)', () => {
-    expect(ITEM_PASSIVES.get(20363)![0]).toMatchObject({ kind: 'choice', options: [{ bonus: { mp: 2 } }, { bonus: { mp: -1 } }] })
+  it('values the game data gives that the item text leaves out are kept (Rykke −10% cap), a grade the game never casts is not (Thousand-League −1 MP)', () => {
+    expect(ITEM_PASSIVES.get(20363)![0]).toMatchObject({ kind: 'choice', options: [{ bonus: { mp: 2 } }] })
     expect(controlMax(ITEM_PASSIVES.get(20361)![0])).toBe(10)
     // Buhorado and Thanatena stack with no game cap (one per crit / kill).
     expect(ITEM_PASSIVES.get(20356)![0].kind).toBe('stacks')
@@ -142,6 +142,15 @@ describe('sanitizePassiveState (share links, DB rows)', () => {
       [`${TURQUOISE}.0`]: 99, [`${ABYSSAL}.0`]: 1.7, '1.0': 3, [`${SURPRYZ}.0`]: -2, x: 'y', __proto__: 5,
     })).toEqual({ [`${TURQUOISE}.0`]: 10, [`${ABYSSAL}.0`]: 1 })
     expect(sanitizePassiveState(null)).toEqual({})
+  })
+
+  it('a saved case that no longer exists is off, not the last one left', () => {
+    // Thousand-League Boots saved as "-1 MP" before that case was removed.
+    expect(sanitizePassiveState({ '20363.0': 2 })).toEqual({})
+    expect(sanitizePassiveState({ '20363.0': 1 })).toEqual({ '20363.0': 1 })
+  })
+
+  it('drops anything that is not an object', () => {
     expect(sanitizePassiveState([1, 2])).toEqual({})
   })
 })

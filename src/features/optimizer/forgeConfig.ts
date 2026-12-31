@@ -285,6 +285,12 @@ export function withLegendaryBans(
   return { ...picks, banned: [...picks.banned, ...extra.map(it => it.ankama_id)] }
 }
 
+/** The exos a forge may still place: the game counts one AP, one MP and one Range per character, so a kept piece's uses it up. */
+export function exosLeft(exo: OptimizerConfig['exo'], keptRunes: Record<string, Record<string, number> | undefined>): OptimizerConfig['exo'] {
+  const kept = (stat: string) => Object.values(keptRunes).some(map => (map?.[stat] ?? 0) > 0)
+  return { ...exo, ap: exo.ap && !kept('AP'), mp: exo.mp && !kept('MP'), range: exo.range && !kept('Range') }
+}
+
 // `picks.required` holds only the items planRequired() could place.
 export function toWireConfig(
   config: OptimizerConfig, islands: number, characterLevel: number,

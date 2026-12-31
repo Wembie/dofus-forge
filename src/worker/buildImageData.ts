@@ -1,5 +1,5 @@
 import { computeStats } from '../engine/stats.ts'
-import { runeEffectsForSlots } from '../engine/runes.ts'
+import { countedRunes, runeEffectsForSlots } from '../engine/runes.ts'
 import { sanitizeSnapshot } from '../engine/snapshot.ts'
 import { savedDracorunes, transformDracorune } from '../engine/dracorunes.ts'
 import { dracoforgeGateOpen } from '../data/versionGate.ts'
@@ -55,15 +55,16 @@ function decodeSnapshot(build: BuildMeta) {
 function computeBuildStats(build: BuildMeta, equipment: WorkerAppItem[], sets: WorkerAppSet[]): { stats: StatBlock | null; equippedItems: WorkerAppItem[] } {
   const { allocated, scrolled, equipped, runes, dr } = decodeSnapshot(build)
   const equipMap = new Map(equipment.map(it => [it.ankama_id, it]))
+  const counted = countedRunes(runes, slot => equipMap.has(equipped[slot] ?? -1))
   // The build's Dracorunes, as the planner applies them: a converted slot
   // carries its transformed effects, which already fold in that slot's runes.
   const dracorunes = dracoforgeGateOpen() ? savedDracorunes(dr, equipped, id => equipMap.get(id)) : {}
   const converted = new Map<string, AppItem['effects']>()
   for (const [slot, { itemId, rune }] of Object.entries(dracorunes)) {
-    const effects = transformDracorune(equipMap.get(itemId) as unknown as AppItem, runes?.[slot as keyof typeof runes] ?? {}, rune)
+    const effects = transformDracorune(equipMap.get(itemId) as unknown as AppItem, counted[slot] ?? {}, rune)
     if (effects) converted.set(slot, effects)
   }
-  const runeEffects = runeEffectsForSlots(runes, slot => !converted.has(slot) && equipMap.has(equipped[slot] ?? -1))
+  const runeEffects = runeEffectsForSlots(counted, slot => !converted.has(slot))
   const equippedItems = ALL_SLOTS
     .map(slot => {
       const id = equipped[slot]

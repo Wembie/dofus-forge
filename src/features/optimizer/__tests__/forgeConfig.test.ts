@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useHistoryStore, trackBuildChange } from '@/store/historyStore.ts'
-import { makeDefaultConfig, toWireConfig, migrateReq, isActive, normalizeCap, clampLevel, emptyReq, loadSavedConfig, persistConfig, STORAGE_KEY, withLegendaryBans, proValue, activatedReq } from '../forgeConfig.ts'
+import { makeDefaultConfig, toWireConfig, migrateReq, isActive, normalizeCap, clampLevel, emptyReq, loadSavedConfig, persistConfig, STORAGE_KEY, withLegendaryBans, proValue, activatedReq, exosLeft } from '../forgeConfig.ts'
 import { loadForgeResult } from '../loadForgeResult.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { HW, INTENSITY, forgeSettings, statsIntensity } from '../useForge.ts'
@@ -57,6 +57,17 @@ describe('a new order', () => {
     expect(activatedReq('power')).toMatchObject({ minimum: 0 })
     expect(activatedReq('damage')).toMatchObject({ minimum: 0 })
     expect(activatedReq('meleeDamagePercent')).toMatchObject({ minimum: 0 })
+  })
+})
+
+describe('exosLeft', () => {
+  const exo = { ap: true, mp: true, range: true, summons: true, onlyOnRing: true, maxCount: 3 }
+
+  it('turns off the exo a kept piece already carries: the game counts one of each', () => {
+    expect(exosLeft(exo, { ring1: { AP: 1 }, hat: { Vitality: 50 } })).toEqual({ ...exo, ap: false })
+    expect(exosLeft(exo, { ring1: { MP: 1 }, hat: { Range: 1, Summons: 1 } })).toEqual({ ...exo, mp: false, range: false })
+    expect(exosLeft(exo, {})).toEqual(exo)
+    expect(exosLeft({ ...exo, ap: false }, {}).ap).toBe(false)
   })
 })
 

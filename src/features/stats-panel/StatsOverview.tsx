@@ -4,7 +4,7 @@ import { Check, Plus, Shield } from 'lucide-react'
 import type { Characteristic, StatBlock, StatCaps } from '@/engine/types.ts'
 import { DEFAULT_CAPS } from '@/engine/statCaps.ts'
 import type { BuildState } from '@/store/buildStore.ts'
-import { runeStat } from '@/engine/runes.ts'
+import { countedRunes, runeStat } from '@/engine/runes.ts'
 import { statIconUrl, STAT_FIELDS, STAT_META } from '../equipment/statDisplay.ts'
 import { Tooltip } from '@/ui/Tooltip.tsx'
 import { CombatViewTag } from '@/features/passives/CombatViewBar.tsx'
@@ -85,7 +85,7 @@ export function StatsOverview({ s, base, runes, inCombat, onAllocate }: {
 
   const runeTotals = useMemo(() => {
     const acc: Record<string, number> = {}
-    for (const slotRunes of Object.values(runes)) {
+    for (const slotRunes of Object.values(countedRunes(runes, () => true))) {
       if (!slotRunes) continue
       for (const [key, value] of Object.entries(slotRunes)) if (value > 0) acc[runeStat(key)] = (acc[runeStat(key)] ?? 0) + value
     }
@@ -102,7 +102,7 @@ export function StatsOverview({ s, base, runes, inCombat, onAllocate }: {
           const value = s[key] as number
           const raw = RAW[key]
           const cap = (s.caps ?? DEFAULT_CAPS)[key as keyof StatCaps]
-          const over = raw ? (s[raw] as number) - cap : 0
+          const over = raw ? (s[raw] as number) - value : 0
           return (
             <div key={key} className={`stats-metric is-${key}${value < 0 ? ' is-negative' : ''}`}>
               <span className="stats-metric-label">

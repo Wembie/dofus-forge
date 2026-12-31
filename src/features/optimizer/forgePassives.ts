@@ -1,4 +1,4 @@
-import { ITEM_PASSIVES, controlBonus, controlMax, controlRoom, sanitizePassiveState, type PassiveBonus, type PassiveStat, type PassiveState } from '@/engine/passives.ts'
+import { ITEM_PASSIVES, clampControl, controlBonus, controlMax, controlRoom, grantedPassiveIds, sanitizePassiveState, type PassiveBonus, type PassiveStat, type PassiveState } from '@/engine/passives.ts'
 import { LEGENDARY_BONUSES, legendaryBonusOf, legendaryStatBonus, type LegendaryBonus } from '@/engine/petLegendary.ts'
 import type { AppItem } from '@/data/loaders.ts'
 
@@ -28,7 +28,8 @@ const EFFECT_NAME: Partial<Record<PassiveStat, string>> = {
 let maxState: PassiveState | null = null
 
 /**
- * Every passive at its best case: full stacks, first case (or turn 1).
+ * Every passive at its best case: full stacks, first case (or turn 1). A
+ * stack that only takes away is best at none.
  * Shared stacks ("5 times, shared between elements") are handed out one at
  * a time, so they spread over every element instead of piling on the first.
  */
@@ -37,7 +38,7 @@ export function maxPassiveState(): PassiveState {
   const state: PassiveState = {}
   for (const controls of ITEM_PASSIVES.values()) {
     for (const c of controls) if (c.kind === 'choice') state[c.id] = 1
-    const stacks = controls.filter(c => c.kind === 'stacks')
+    const stacks = controls.filter(c => c.kind === 'stacks' && Object.values(c.perStack).some(v => v > 0))
     for (let added = true; added;) {
       added = false
       for (const c of stacks) {
@@ -65,7 +66,7 @@ export function sanitizeOverrides(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {}
   for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
     const control = CONTROLS.get(id)
-    if (control && typeof v === 'number' && Number.isFinite(v)) out[id] = Math.min(controlMax(control), Math.max(0, Math.trunc(v)))
+    if (control && typeof v === 'number' && Number.isFinite(v)) out[id] = clampControl(control, v)
   }
   return out
 }
@@ -144,9 +145,13 @@ export function sanitizeLegendaryCandidates(raw: unknown): string[] {
   return [...new Set(raw.filter((id): id is string => typeof id === "string" && !!legendaryBonusOf(id)?.control))]
 }
 
-/** The settings of the given items' passives, to carry into the planner with a loaded build. */
-export function passiveStateFor(state: PassiveState, itemIds: Iterable<number>, excluded: ReadonlySet<number> = new Set()): PassiveState {
-  return Object.fromEntries([...new Set(itemIds)].flatMap(id =>
+/** The settings of the given items' passives (and of the Dofus their sets grant), to carry into the planner with a loaded build. */
+export function passiveStateFor(
+  state: PassiveState, itemIds: Iterable<number>, excluded: ReadonlySet<number> = new Set(),
+  sets: Parameters<typeof grantedPassiveIds>[1] = [],
+): PassiveState {
+  const ids = [...new Set(itemIds)]
+  return Object.fromEntries([...ids, ...grantedPassiveIds(ids, sets)].flatMap(id =>
     (ITEM_PASSIVES.get(id) ?? []).map(control => [control.id, excluded.has(id) ? 0 : state[control.id] ?? 0]),
   ))
 }

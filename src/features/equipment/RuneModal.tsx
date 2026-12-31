@@ -12,7 +12,7 @@ import {
   statIconUrl,
   transcendenceIconUrl,
 } from "@/features/equipment/statDisplay.ts";
-import { exoticOf, runeStat } from "@/engine/runes.ts";
+import { exoticOf, runeStat, sameExoSlot } from "@/engine/runes.ts";
 import {
   FORGEABLE_SLOTS,
   TRANSCENDENCE,
@@ -174,6 +174,8 @@ export function RuneModal({
     b = useBuildStore(
       useShallow((s) => ({
         runes: s.runes[slot],
+        allRunes: s.runes,
+        equipped: s.equipped,
         forjamagoName: s.forjamagoNames[slot],
         setRune: s.setRune,
         setExotic: s.setExotic,
@@ -214,6 +216,11 @@ export function RuneModal({
       : block === "line"
         ? t("runes_block_line", { weight, limit: EXOTIC_LIMIT })
         : t("runes_block_item", { used, limit: EXOTIC_LIMIT });
+  // The game counts one AP, one MP and one Range exo per character.
+  const repeated = (stat: string) => {
+    const other = sameExoSlot(b.allRunes, slot, stat, (s) => b.equipped[s as SlotId] != null);
+    return other ? t("runes_exo_repeated", { stat: label(stat), slot: t(`slot_${other}`) }) : null;
+  };
   function pick(stat: string) {
     setSelected(stat);
     setAmount(quickValuesFor(stat)[0]);
@@ -425,6 +432,7 @@ export function RuneModal({
                 ) : (
                   <p className="runes-error">{blockText(fits.block, fits.lineWeight, fits.itemWeight)}</p>
                 )}
+                {repeated(selected) && <p className="runes-error" role="status">{repeated(selected)}</p>}
               </div>
             ) : (
               <div className="runes-add">
@@ -535,6 +543,7 @@ export function RuneModal({
                         <span>
                           {label(stat)}
                           {impossible && <small>{t("runes_impossible")}</small>}
+                          {!impossible && stat !== selected && repeated(stat) && <small>{repeated(stat)}</small>}
                         </span>
                         <b>+{value}</b>
                         <button

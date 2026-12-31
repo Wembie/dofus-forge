@@ -21,7 +21,7 @@ import { BuildCharacterView } from '@/features/builds/BuildCharacterView.tsx'
 import { CommentForm } from '@/features/builds/CommentForm.tsx'
 import { StarRating } from '@/features/builds/StarRating.tsx'
 import { PassivesPanel } from '@/features/passives/PassivesPanel.tsx'
-import { hasPassive } from '@/engine/passives.ts'
+import { grantedPassiveIds, hasPassive } from '@/engine/passives.ts'
 import { savedDracorunes } from '@/engine/dracorunes.ts'
 import { legendaryBonusOf } from '@/engine/petLegendary.ts'
 import { STAT_META, fmtValue, isIgnored, statIconUrl } from '@/features/equipment/statDisplay.ts'
@@ -625,6 +625,11 @@ export function BuildDetailPage() {
     return build.snapshot.e.flatMap(id => (id != null && hasPassive(id) && itemsById.has(id) ? [itemsById.get(id)!] : []))
   }, [build, itemsById])
 
+  const grantedItems = useMemo(() => {
+    if (!build || !setsData) return []
+    return grantedPassiveIds(build.snapshot.e, setsData).flatMap(id => itemsById.get(id) ?? [])
+  }, [build, itemsById, setsData])
+
   // The companion's legendary bonus, only shown when a companion is actually equipped.
   const legendaryPick = useMemo(() => {
     if (!build) return null
@@ -911,9 +916,9 @@ export function BuildDetailPage() {
             </div>
           </div>
 
-          {(passiveItems.length > 0 || legendaryPick) && (
+          {(passiveItems.length > 0 || grantedItems.length > 0 || legendaryPick) && (
             <div className="detail-passives-panel">
-              <MemoPassivesPanel items={passiveItems} state={build.snapshot.p ?? EMPTY_PASSIVE_STATE} legendary={legendaryPick} />
+              <MemoPassivesPanel items={passiveItems} granted={grantedItems} state={build.snapshot.p ?? EMPTY_PASSIVE_STATE} legendary={legendaryPick} />
             </div>
           )}
 

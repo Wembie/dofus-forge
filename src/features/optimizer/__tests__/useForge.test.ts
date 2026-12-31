@@ -39,6 +39,14 @@ describe('useForge helpers', () => {
     expect(total).toBe(-250)
   })
 
+  it('names the condition a build fails on its gear, whatever its combat passives add', () => {
+    const trophy = { name: 'Trophy', set_id: null, conditions: [{ stat: 'AP', operator: '<', value: 12 }, { stat: 'Agility', operator: '>', value: 299 }] } as unknown as AppItem
+    const r = { ...result({ ap: 12, agility: 300 }), conditionsOk: false }
+    const failed = (...args: Parameters<typeof buildFaults>) => buildFaults(...args).conditions.map(c => c.condition.stat)
+    expect(failed([], r, [trophy], 200)).toEqual(['AP'])
+    expect(failed([], r, [trophy], 200, { ap: 1, agility: 100 })).toEqual(['Agility'])
+  })
+
   it('treats swapped rings and Dofus as the same piece and keeps the best score', () => {
     const a = result({}, { ring1: 1, ring2: 2, dofus1: 7, dofus2: 8 }, 10)
     const b = result({}, { ring1: 2, ring2: 1, dofus1: 8, dofus2: 7 }, 12)

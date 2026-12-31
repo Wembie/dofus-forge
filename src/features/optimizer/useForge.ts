@@ -13,9 +13,11 @@ import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
 import type { AppCondition, AppItem } from '@/data/loaders.ts'
 import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
-import { isActive, loadSavedConfig, persistConfig, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
+import { isActive, loadSavedConfig, persistConfig, exosLeft, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
-import { flattenRunes } from '@/engine/runes.ts'
+import { countedRunes, flattenRunes } from '@/engine/runes.ts'
+import { passiveBonus, type PassiveBonus, type PassiveStat } from '@/engine/passives.ts'
+import { legendaryStatBonus } from '@/engine/petLegendary.ts'
 import { useForgePicks, planRequired } from './forgePicks.ts'
 import type { SharedOrder } from './forgeShare.ts'
 import { buildSnapshotFromState } from '@/features/share/codec.ts'
@@ -284,9 +286,10 @@ export function requirementChecks(reqs: ForgeRequirement[], result: BuildResult)
 /**
  * Why a build cannot be worn or breaks the order, whatever its minimums: the
  * worn pieces whose own condition it fails, read as the engine reads them,
- * and the strict caps it goes over.
+ * and the strict caps it goes over. `passives`: the combat passives its sheet
+ * counts, which the game leaves out when it checks a condition.
  */
-export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, pieces: readonly AppItem[], level: number) {
+export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, pieces: readonly AppItem[], level: number, passives: PassiveBonus = {}) {
   const worn = new Map<number, Set<number>>()
   for (const { set_id, ankama_id } of pieces) if (set_id != null) worn.set(set_id, (worn.get(set_id) ?? new Set()).add(ankama_id))
   const activeSets = [...worn.values()].filter(ids => ids.size >= 2).length
@@ -294,7 +297,7 @@ export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, piece
     if (stat === 'Be level {0} or higher') return level
     if (stat === 'Set bonus') return activeSets
     const key = STAT_MAP[stat]
-    return key ? (result.stats as unknown as Record<string, number>)[key] ?? 0 : null
+    return key ? ((result.stats as unknown as Record<string, number>)[key] ?? 0) - (passives[key as PassiveStat] ?? 0) : null
   }
   const holds = ({ stat, operator, value: limit }: AppCondition): boolean | null => {
     const value = actual(stat)
@@ -938,8 +941,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const petBonuses = config.passives === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
     const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit, played, currentStats) : null
-    const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), petBonuses }
-    const base = { selectedClass, level, allocated, scrolled, equipped, runes: Object.fromEntries(Object.entries(runes).map(([slot, map]) => [slot, flattenRunes(map)])) }
+    // The engine reads the runes of the kept pieces only: the others are its to pick.
+    const keptRunes = Object.fromEntries(Object.entries(countedRunes(runes, slot => config.lockedSlots.has(slot as SlotId) && itemsById.has(equipped[slot as SlotId] ?? -1))).map(([slot, map]) => [slot, flattenRunes(map)]))
+    const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), exo: exosLeft(config.exo, keptRunes), petBonuses }
+    const base = { selectedClass, level, allocated, scrolled, equipped, runes: keptRunes }
     // Dofus 3.8 Dracorunas: inert until the gate opens. The first Worker
     // expands the catalog with synthetic forged variants (work kept off this
     // thread) and sends it back with which real item each is; the others
@@ -1090,15 +1095,29 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     return dracoVariantsRef.current.size ? normalizeDracoResult(rawResult, dracoVariantsRef.current) : rawResult
   }
 
+  /** The passive settings the order counted for a build's pieces; none when it counts no passives. */
+  function countedPassives(result: BuildResult) {
+    return config.passives === 'off' ? undefined : passiveStateFor(
+      withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides),
+      Object.values(result.equipped),
+      new Set(config.passiveExcluded),
+      sets ?? [],
+    )
+  }
+
+  /** What combat passives add to a build's sheet, its pet's bonus included. */
+  function passivesOf(rawResult: BuildResult): PassiveBonus {
+    const result = realResult(rawResult)
+    const total = passiveBonus(Object.values(result.equipped), countedPassives(result) ?? {}, sets ?? [])
+    for (const [k, v] of Object.entries(legendaryStatBonus(result.petBonus ?? null)) as [PassiveStat, number][]) total[k] = (total[k] ?? 0) + v
+    return total
+  }
+
   function loadBuild(rawResult: BuildResult) {
     const result = realResult(rawResult)
     // Combat-only effects travel to the planner even though they do not
     // contribute to the order's stat goals. Explicit zeros clear old settings.
-    const passives = config.passives === 'off' ? undefined : passiveStateFor(
-      withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides),
-      Object.values(result.equipped),
-      new Set(config.passiveExcluded),
-    )
+    const passives = countedPassives(result)
     // With bonuses to try, a build that reports none goes without: the planner
     // must not keep the one its pet had before.
     const triedPetBonus = config.passives !== 'off' && petBonusWire(config.companionBonusCandidates).length > 0
@@ -1193,6 +1212,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     lightForge,
     extinguish,
     loadBuild,
+    passivesOf,
     applyOrder,
     recentForges,
     openRecent,
