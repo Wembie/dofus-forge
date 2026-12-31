@@ -50,6 +50,24 @@ describe('impossible magesmithy', () => {
     expect(runeImpossible(ring, { Vitality: 100 }, 'Vitality')).toBeNull()
   })
 
+  it('warns that a second AP exo adds nothing, and keeps it', () => {
+    const hat = { ...gear('hat', []), ankama_id: 2 }, cape = { ...gear('cape', []), ankama_id: 3 }
+    useBuildStore.setState({ _equipment: [hat, cape], equipped: { hat: 2, cape: 3 }, runes: { hat: { AP: 1 }, cape: { AP: 1 } } })
+    render(<RuneModal slotId="cape" item={cape} onClose={() => {}} />)
+    expect(screen.getByText('runes_exo_repeated')).toBeTruthy()
+    expect(useBuildStore.getState().runes.cape).toEqual({ AP: 1 })
+    cleanup()
+    // Before adding it, too.
+    useBuildStore.setState({ runes: { hat: { AP: 1 } } })
+    render(<RuneModal slotId="cape" item={cape} onClose={() => {}} />)
+    expect(screen.queryByText('runes_exo_repeated')).toBeNull()
+    fireEvent.click(screen.getAllByRole('button', { name: /stat_ap|^AP$/ })[0])
+    expect(screen.getByText('runes_exo_repeated')).toBeTruthy()
+    cleanup()
+    render(<RuneModal slotId="hat" item={hat} onClose={() => {}} />)
+    expect(screen.queryByText('runes_exo_repeated')).toBeNull()
+  })
+
   it('greys the rune out and explains why in the editor', () => {
     useBuildStore.setState({ runes: { ring1: { Range: 1 } } })
     render(<RuneModal slotId="ring1" item={ring} onClose={() => {}} />)

@@ -69,6 +69,17 @@ describe('OG image data', () => {
   })
 })
 
+describe('build card stats', () => {
+  it('counts one AP exo however many pieces carry it, as the planner does', async () => {
+    const pieces = [{ ankama_id: 1, name: 'Hat', slot: 'hat' }, { ankama_id: 2, name: 'Cape', slot: 'cape' }].map(p => ({ ...p, set_id: null, image_url: null, effects: [] }))
+    const e = Array.from({ length: 17 }, (_, i) => (i < 2 ? i + 1 : null))
+    const ap = async (r?: object) =>
+      (await buildOgImageData({} as Fetcher, 'https://x', meta({ snapshot: { v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e, r } as unknown as BuildSnapshot }), pieces, [], 'Yopuka', {})).summary?.ap
+    const bare = await ap()
+    expect(await ap({ hat: { AP: 1 }, cape: { AP: 1 } })).toBe(bare! + 1)
+  })
+})
+
 describe('build summary for the preview text', () => {
   const item = (id: number, setId: number | null, effects: { stat: string; min: number; max: number }[] = []) =>
     ({ ankama_id: id, name: `I${id}`, slot: 'hat', set_id: setId, image_url: null, effects })

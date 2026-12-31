@@ -13,9 +13,9 @@ import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
-import { isActive, loadSavedConfig, persistConfig, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
+import { isActive, loadSavedConfig, persistConfig, exosLeft, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
-import { flattenRunes } from '@/engine/runes.ts'
+import { countedRunes, flattenRunes } from '@/engine/runes.ts'
 import { passiveBonus, type PassiveBonus, type PassiveStat } from '@/engine/passives.ts'
 import { legendaryStatBonus } from '@/engine/petLegendary.ts'
 import { useForgePicks, planRequired } from './forgePicks.ts'
@@ -932,8 +932,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const petBonuses = config.passives === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
     const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit, played, currentStats) : null
-    const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), petBonuses }
-    const base = { selectedClass, level, allocated, scrolled, equipped, runes: Object.fromEntries(Object.entries(runes).map(([slot, map]) => [slot, flattenRunes(map)])) }
+    // The engine reads the runes of the kept pieces only: the others are its to pick.
+    const keptRunes = Object.fromEntries(Object.entries(countedRunes(runes, slot => config.lockedSlots.has(slot as SlotId) && itemsById.has(equipped[slot as SlotId] ?? -1))).map(([slot, map]) => [slot, flattenRunes(map)]))
+    const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), exo: exosLeft(config.exo, keptRunes), petBonuses }
+    const base = { selectedClass, level, allocated, scrolled, equipped, runes: keptRunes }
     // Dofus 3.8 Dracorunas: inert until the gate opens. The first Worker
     // expands the catalog with synthetic forged variants (work kept off this
     // thread) and sends it back with which real item each is; the others
