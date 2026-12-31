@@ -16849,7 +16849,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "Bague portée par Silaisie."
+    "description": "Bague portée par Silaisie.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2155,
@@ -16873,7 +16874,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/1019-128.png",
-    "description": "Amulette portée par Silaisie."
+    "description": "Amulette portée par Silaisie.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2156,
@@ -16892,6 +16894,7 @@
     "set_id": null,
     "image_url": "/img/item/6016-128.png",
     "description": "Cette épée permet de répandre la sainte parole.",
+    "restriction": "unequippable",
     "ap_cost": 5,
     "crit_chance": 25,
     "crit_bonus": 30,
@@ -28729,6 +28732,7 @@
     "set_id": null,
     "image_url": "/img/item/5034-128.png",
     "description": "Imprégnées du sang du terrible Lordsoth, ces dagues lui ont permis de terrasser le roi des Chafers lors du célèbre concours de lancer de dagues de la foire du Trool. Le roi des Chafers n'a plus jamais osé depuis ce jour, montrer le bout de son slip en cuir, et s'est exilé avec l'illustre Captain Chafer dans les environs du cimetière de Pandala.",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -32020,7 +32024,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Ce surpuissant Chacha de combat incarne à merveille la surpuissance. Très impressionnant. Mais attention, il est réservé aux Maîtres de jeu qui le valent bien."
+    "description": "Ce surpuissant Chacha de combat incarne à merveille la surpuissance. Très impressionnant. Mais attention, il est réservé aux Maîtres de jeu qui le valent bien.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6895,
@@ -32092,7 +32097,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Moins surpuissant que le surpuissant Chacha de Combat, mais néanmoins très puissant, ce familier reste une valeur sûre pour tout Maître de jeu qui se respecte. En revanche, il faut avouer qu'il est nettement plus salissant. N'oubliez pas de le laver vigoureusement à l'eau bouillante de temps à autre pour qu'il garde toute sa splendeur."
+    "description": "Moins surpuissant que le surpuissant Chacha de Combat, mais néanmoins très puissant, ce familier reste une valeur sûre pour tout Maître de jeu qui se respecte. En revanche, il faut avouer qu'il est nettement plus salissant. N'oubliez pas de le laver vigoureusement à l'eau bouillante de temps à autre pour qu'il garde toute sa splendeur.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6908,
@@ -55659,6 +55665,7 @@
     "set_id": null,
     "image_url": "/img/item/5060-128.png",
     "description": "Pour récolter des « morceaux » de créature, rien ne vaut le scalpel de Bworknroll qui préserve la vitalité des membres arrachés.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -56085,6 +56092,7 @@
     "set_id": null,
     "image_url": "/img/item/4071-128.png",
     "description": "Un célèbre guerrier Féca qui vivait dans la jungle de Pandala disait souvent \"Pour gagner la guerre, il faut devenir la guerre\".",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 13,
     "crit_bonus": 7,
@@ -68046,7 +68054,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9001-128.png",
-    "description": "En son temps, Maître Jarbo était très fort et il possédait richesses et femmes à foison. Mais il n'avait guère de mérite puisqu'il tirait tout son pouvoir de son joli anneau. Un jour, il traversa une route. Et PAF Maître Jarbo. Depuis, son anneau se transmet de main en main entre personnes peu scrupuleuses."
+    "description": "En son temps, Maître Jarbo était très fort et il possédait richesses et femmes à foison. Mais il n'avait guère de mérite puisqu'il tirait tout son pouvoir de son joli anneau. Un jour, il traversa une route. Et PAF Maître Jarbo. Depuis, son anneau se transmet de main en main entre personnes peu scrupuleuses.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9117,
@@ -72024,7 +72033,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "En ancien langage Lenald, il se nomme « Zewouan Ling », ce qui signifie le sceau maudit des Zewouan."
+    "description": "En ancien langage Lenald, il se nomme « Zewouan Ling », ce qui signifie le sceau maudit des Zewouan.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9402,
@@ -87443,7 +87453,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/10198-128.png",
-    "description": "Avec cette ceinture, que ce soit dans l'air ou dans l'eau, vous serez capable de générer d'importantes quantités d'énergie. A vous de voir ce que vous en ferez, d'autant plus que celle-ci est inutilisable. Vous devriez l'échanger auprès de l'assistante de Justin Dwa, le fabricant de skis de la bourgade de Frigost."
+    "description": "Avec cette ceinture, que ce soit dans l'air ou dans l'eau, vous serez capable de générer d'importantes quantités d'énergie. A vous de voir ce que vous en ferez, d'autant plus que celle-ci est inutilisable. Vous devriez l'échanger auprès de l'assistante de Justin Dwa, le fabricant de skis de la bourgade de Frigost.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 11734,
@@ -88849,6 +88860,7 @@
     "set_id": null,
     "image_url": "/img/item/4101-128.png",
     "description": "Thanos aurait exercé toutes sortes de professions peu recommandables, sergent instructeur, banquier, prêteur sur gage, conteur d'histoires ou encore prophète du S.L.I.P. par intermittence. Ce bâton lui servait à sanctionner ses apprentis et ses auditeurs; pratique quotidienne qui lui permettait de se maintenir en forme. Cet exemplaire a été mis à mal par un Rattedaugue affamé. L'assistante de Justin Dwa, le fabricant de skis, doit pouvoir vous l'échanger contre un exemplaire en bon état.",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -103100,6 +103112,7 @@
     "set_id": null,
     "image_url": "/img/item/4111-128.png",
     "description": "Arty a longtemps porté cette canne avec lui. Une extrémité était enrobée de mélasse sucrée pour attirer les troupeaux de Bouftous égarés et l'autre en bois rugueux pour mieux les fesser. L'outil parfait pour les parents qui peinent à se faire respecter. Cette canne-ci semble avoir un problème de conception et est inutilisable. L'assistante de Justin Dwa, le fabricant de skis de la bourgade de Frigost, doit pouvoit vous l'échanger contre une version fonctionnelle.",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 6,
@@ -106796,7 +106809,8 @@
     "set_id": null,
     "image_url": "/img/item/16005-128.png",
     "description": "Ce couvre-chef appartenait au vieux John, célèbre flibustier des 107 océans. La légende dit que son perroquet est mort dans le chapeau un soir de tempête et que depuis ce jour funeste celui qui le porte se met à parler un peu comme le vieux John.",
-    "ability": "Titre : Écumeur des 107 océans"
+    "ability": "Titre : Écumeur des 107 océans",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 13459,
@@ -126487,7 +126501,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16410-128.png",
-    "description": "La casquête est habituellement portée par les personnes qui ont besoin d'un service. Ces personnes-là qui passent leur journée au même endroit à répéter leur discours à tous les passants qui voudraient bien l'entendre. Quelle vie trépidante !"
+    "description": "La casquête est habituellement portée par les personnes qui ont besoin d'un service. Ces personnes-là qui passent leur journée au même endroit à répéter leur discours à tous les passants qui voudraient bien l'entendre. Quelle vie trépidante !",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 15160,
@@ -132616,6 +132631,7 @@
     "set_id": null,
     "image_url": "/img/item/5028-128.png",
     "description": "Ces couteaux Mini Nuit' ne sont pas faits pour combattre.",
+    "restriction": "unequippable",
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -150302,7 +150318,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/16463-128.png",
-    "description": "Invisible dans le noir, il l'est tout autant à la lumière."
+    "description": "Invisible dans le noir, il l'est tout autant à la lumière.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18146,
@@ -150313,7 +150330,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17341-128.png",
-    "description": "Invisible dans le noir, elle l'est tout autant à la lumière."
+    "description": "Invisible dans le noir, elle l'est tout autant à la lumière.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18229,
@@ -157473,6 +157491,7 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "Grâce à cette épée, plus besoin de torche pour vous éclairer ni de feu de camp. Vous pouvez directement faire griller votre viande et vos friandises en les empalant.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158948,6 +158967,7 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "La création de cette épée se situe entre l'invention de la torche et de la lampe-torche.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -161805,6 +161825,7 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "Ces gants sont conçus pour effectuer des prélèvements précis mais ne sont pas adaptés au combat.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 1,
@@ -163950,6 +163971,7 @@
     "set_id": null,
     "image_url": "/img/item/7748-128.png",
     "description": "Ce fléau est plus efficace pour battre son conjoint que pour battre le blé.",
+    "restriction": "unequippable",
     "ap_cost": 7,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -163973,7 +163995,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "On peut deviner l'historique des combats d'un aventurier en examinant les coups reçus par ce bouclier."
+    "description": "On peut deviner l'historique des combats d'un aventurier en examinant les coups reçus par ce bouclier.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 19641,
@@ -163991,7 +164014,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17356-128.png",
-    "description": "Autrefois utilisé lors des cérémonies religieuses, ce vêtement est aujourd'hui employé pour tout et n'importe quoi."
+    "description": "Autrefois utilisé lors des cérémonies religieuses, ce vêtement est aujourd'hui employé pour tout et n'importe quoi.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 19676,
@@ -164957,6 +164981,7 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -164988,6 +165013,7 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -169484,6 +169510,7 @@
     "set_id": null,
     "image_url": "/img/item/7001-128.png",
     "description": "Cette arme a été fortifiée par le souffle d'un dragon afin de pouvoir faire plier tout type de métal. Le seul inconvénient, c'est qu'elle est à usage unique. Assurez-vous donc de ne l'utiliser qu'en dernier recours.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 5,
@@ -177318,6 +177345,7 @@
     "set_id": null,
     "image_url": "/img/item/6749-128.png",
     "description": "Cette lame est la propriété de la cheffe des Spiritueurs elle-même.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 20,
     "crit_bonus": 7,
@@ -177608,6 +177636,7 @@
         "value": 1
       }
     ],
+    "restriction": "unequippable",
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179882,7 +179911,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/1322-128.png",
-    "description": "Cette broche semble être le patron de la célèbre amulette confectionnée par Boulgur, le forgeron des dieux."
+    "description": "Cette broche semble être le patron de la célèbre amulette confectionnée par Boulgur, le forgeron des dieux.",
+    "only_set": 505
   },
   {
     "ankama_id": 27266,
@@ -179906,7 +179936,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/10352-128.png",
-    "description": "Cette ceinture est légère, mais très fragile, car elle craint beaucoup l'eau. Attention de ne pas la mouiller si vous ne voulez pas que les gens voient le Meulou."
+    "description": "Cette ceinture est légère, mais très fragile, car elle craint beaucoup l'eau. Attention de ne pas la mouiller si vous ne voulez pas que les gens voient le Meulou.",
+    "only_set": 505
   },
   {
     "ankama_id": 27267,
@@ -179930,7 +179961,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/17553-128.png",
-    "description": "Cette cape légendaire est connue de tous. Mais saviez-vous qu'il existait une version Ankarton, que vous pourrez vous-même peindre en bleu ?"
+    "description": "Cette cape légendaire est connue de tous. Mais saviez-vous qu'il existait une version Ankarton, que vous pourrez vous-même peindre en bleu ?",
+    "only_set": 505
   },
   {
     "ankama_id": 27268,
@@ -179979,6 +180011,7 @@
     "set_id": 505,
     "image_url": "/img/item/6754-128.png",
     "description": "L'épée Goultard Ankarton a été trempée dans du sang de cochon de lait, du coup, elle est molle et sent un peu le saucisson.",
+    "only_set": 505,
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 3,
@@ -180008,7 +180041,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/11375-128.png",
-    "description": "Ces geta en carton ont été confectionnées par les meilleurs cartonniers du Monde des Douze. Évitez de marcher dans les flaques, sinon elles ne seront plus garanties."
+    "description": "Ces geta en carton ont été confectionnées par les meilleurs cartonniers du Monde des Douze. Évitez de marcher dans les flaques, sinon elles ne seront plus garanties.",
+    "only_set": 505
   },
   {
     "ankama_id": 27280,
@@ -180032,7 +180066,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/82418-128.png",
-    "description": "Ce bouclier est le symbole d'un renouveau. Entièrement fabriqué à partir de carton recyclé, il peut être reconstruit à chaque fois qu'il est détruit."
+    "description": "Ce bouclier est le symbole d'un renouveau. Entièrement fabriqué à partir de carton recyclé, il peut être reconstruit à chaque fois qu'il est détruit.",
+    "only_set": 505
   },
   {
     "ankama_id": 27282,
@@ -180056,7 +180091,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/16739-128.png",
-    "description": "Quoi de plus iconique que cette coiffe ? Avec la version en carton, vous allez faire un carton."
+    "description": "Quoi de plus iconique que cette coiffe ? Avec la version en carton, vous allez faire un carton.",
+    "only_set": 505
   },
   {
     "ankama_id": 27284,
@@ -180080,7 +180116,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/9371-128.png",
-    "description": "Il est des objets que chacun connaît. Et le Gelano est le plus célèbre d'entre eux. Souvent imité, mais jamais égalé, il représente pour certains un palier inatteignable. Vous avez réussi à mettre la main sur une pâle copie, et ça devrait faire l'affaire pour le moment."
+    "description": "Il est des objets que chacun connaît. Et le Gelano est le plus célèbre d'entre eux. Souvent imité, mais jamais égalé, il représente pour certains un palier inatteignable. Vous avez réussi à mettre la main sur une pâle copie, et ça devrait faire l'affaire pour le moment.",
+    "only_set": 505
   },
   {
     "ankama_id": 27431,
@@ -184273,6 +184310,7 @@
     "set_id": null,
     "image_url": "/img/item/165052-128.png",
     "description": "Un balai trouvé dans la scierie, utilisé pour nettoyer les tas de copeaux de bois qui jonchent le sol ici et là.",
+    "restriction": "temporary",
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 15,
@@ -192510,7 +192548,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82476-128.png",
-    "description": "Autrefois porté par Solar, le Ménologium permet non seulement de parer au plus pressé, mais aussi de réguler le cycle des saisons, ce qui peut s'avérer crucial contre les dérèglements climatiques, les anomalies temporelles et les larves chronophages. Ah, et accessoirement, il est également le meilleur moyen de se prémunir contre les coups de marteau assénés par les Protecteurs énervés."
+    "description": "Autrefois porté par Solar, le Ménologium permet non seulement de parer au plus pressé, mais aussi de réguler le cycle des saisons, ce qui peut s'avérer crucial contre les dérèglements climatiques, les anomalies temporelles et les larves chronophages. Ah, et accessoirement, il est également le meilleur moyen de se prémunir contre les coups de marteau assénés par les Protecteurs énervés.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29133,
@@ -192558,7 +192597,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82477-128.png",
-    "description": "Quand on s'apprête à affronter une force de la nature corrompue par une puissance eliocalyptique, une bénédiction divine a la même importance qu'un coulis de caramel sur un flan à la vanille : c'est rigoureusement indispensable."
+    "description": "Quand on s'apprête à affronter une force de la nature corrompue par une puissance eliocalyptique, une bénédiction divine a la même importance qu'un coulis de caramel sur un flan à la vanille : c'est rigoureusement indispensable.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29134,
@@ -192576,7 +192616,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23036-128.png",
-    "description": "Ce Dofus est né d'une promesse faite il y a bien longtemps, avant que les saisons ne rythment la danse du monde. Saurez-vous la tenir ?"
+    "description": "Ce Dofus est né d'une promesse faite il y a bien longtemps, avant que les saisons ne rythment la danse du monde. Saurez-vous la tenir ?",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29135,
@@ -192612,7 +192653,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23037-128.png",
-    "description": "Pour guérir un immortel rongé par la corruption, rien ne vaut le pouvoir d'une déesse conjugué à la puissance d'un Dofus, le tout entre les mains d'un aventurier collectionneur d'œufs."
+    "description": "Pour guérir un immortel rongé par la corruption, rien ne vaut le pouvoir d'une déesse conjugué à la puissance d'un Dofus, le tout entre les mains d'un aventurier collectionneur d'œufs.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29136,

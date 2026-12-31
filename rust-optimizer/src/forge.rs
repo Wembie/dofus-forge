@@ -285,7 +285,7 @@ impl std::hash::BuildHasher for IdentityBuild {
 pub const HALL_SIZE: usize = 10;
 
 fn obtainable(item: &CatalogItem) -> bool {
-    if [6894, 6895, 7913, 9031, 34569].contains(&item.identity_id.unwrap_or(item.ankama_id)) {
+    if item.restriction.is_some() || [6894, 6895, 7913, 9031, 34569].contains(&item.identity_id.unwrap_or(item.ankama_id)) {
         return false;
     }
     let lower = item.name.to_lowercase();
@@ -680,6 +680,8 @@ pub struct Forge {
     // [slot] -> the identity_id a reopened required/locked slot must still
     // match, when its fixed item has forged sibling variants.
     required_identity: [Option<i64>; NSLOT],
+    // A kept or required piece refuses another one ("only this set").
+    fixed_clash: bool,
     // True once any catalog item actually carries a Dofus 3.8 hard cap, so
     // the per-build cap recompute below is skipped entirely pre-gate.
     item_stat_caps: bool,
@@ -997,6 +999,12 @@ impl Forge {
             }
         }
 
+        // A build only holds pieces of one set when any of them asks for it, so
+        // such a piece is offered only next to a kept or required one, and then
+        // nothing outside its set is.
+        let only_set = fixed.iter().filter(|&&i| i >= 0).find_map(|&i| catalog[i as usize].only_set);
+        let fixed_clash = only_set.is_some_and(|set| fixed.iter().any(|&i| i >= 0 && catalog[i as usize].set_id != Some(set)));
+
         let mut base_pre = [0i64; NF];
         base_pre[AP] = BASE_AP + if base.level >= 100 { 1 } else { 0 };
         base_pre[MP] = BASE_MP;
@@ -1044,6 +1052,7 @@ impl Forge {
             fixed,
             locked,
             required_identity,
+            fixed_clash,
             item_stat_caps,
             eval_caps: std::cell::Cell::new([12, 6, 6, 6]),
             exo_forced: std::cell::Cell::new(None),
@@ -1120,6 +1129,7 @@ impl Forge {
                         && it.level <= max_level
                         && (exempt || it.level >= floor)
                         && obtainable(it)
+                        && if only_set.is_some() { it.set_id == only_set } else { it.only_set.is_none() }
                         && !banned_ids.contains(&item.identity_id)
                         && required_identity[s].is_none_or(|id| item.identity_id == id)
                         && !banned_types.contains(it.item_type.as_str())
@@ -2373,7 +2383,7 @@ impl Forge {
         let ch = Self::chars_of(&pre, &alloc);
 
         let mut violation = 0.0f64;
-        let mut conditions_ok = true;
+        let mut conditions_ok = !self.fixed_clash;
         for &item in g.iter() {
             if item < 0 {
                 continue;
@@ -2459,7 +2469,7 @@ impl Forge {
             conditions_ok: conditions_ok && legal,
             // A minimum with ley 0 costs nothing when missed, but still counts
             // as a requirement in the checklist.
-            meets_required: legal && violation == 0.0 && deficit == 0.0 && met == goals,
+            meets_required: legal && !self.fixed_clash && violation == 0.0 && deficit == 0.0 && met == goals,
             requirements_met: met,
             unmet,
             pet,
@@ -3449,7 +3459,7 @@ mod tests {
     fn item(id: i64, slot: &str, set_id: Option<i64>, effects: Vec<ItemEffect>) -> CatalogItem {
         CatalogItem {
             ankama_id: id, name: format!("Item {id}"), level: 1, item_type: "Misc".to_string(), slot: slot.to_string(), effects, conditions: None, set_id,
-            identity_id: None, forge_runes: None, forge_pro_runes: None, forge_locked: false, stat_caps: None,
+            identity_id: None, forge_runes: None, forge_pro_runes: None, forge_locked: false, stat_caps: None, restriction: None, only_set: None,
         }
     }
     fn cond(stat: &str, goal: i64, weight: i64) -> StatConfig {
@@ -3819,6 +3829,42 @@ mod tests {
         assert_eq!(r.equipped.get("hat"), Some(&1));
         assert!(r.conditions_ok);
         assert_eq!(r.allocated.agility, 151);
+    }
+
+    #[test]
+    fn never_offers_a_piece_no_player_can_keep_wearing() {
+        for reason in ["unequippable", "temporary"] {
+            let mut best = item(1, "hat", None, vec![effect("Vitality", 400)]);
+            best.restriction = Some(reason.to_string());
+            let mut items = vec![best, item(2, "hat", None, vec![effect("Vitality", 100)])];
+            items.iter_mut().for_each(|it| it.level = 190);
+            let mut f = Forge::new(config(vec![cond("vitality", 0, 1)], &["hat"]), items, vec![], base(200), 8);
+            assert_eq!(run(&mut f, 5)[0].equipped.get("hat"), Some(&2));
+        }
+    }
+
+    #[test]
+    fn a_piece_worn_only_with_its_set_never_joins_another_one() {
+        let khardboard = |id, slot| {
+            let mut it = item(id, slot, Some(505), vec![effect("Vitality", 400)]);
+            it.only_set = Some(505);
+            it
+        };
+        let mut items = vec![khardboard(1, "hat"), khardboard(2, "cape"), item(3, "hat", None, vec![effect("Vitality", 100)]), item(4, "cape", None, vec![effect("Vitality", 500)]), item(5, "dofus", None, vec![effect("Vitality", 50)])];
+        items.iter_mut().for_each(|it| it.level = 190);
+        let open = ["hat", "cape", "dofus1"];
+        let best = |required: Vec<i64>| {
+            let mut cfg = config(vec![cond("vitality", 0, 1)], &open);
+            cfg.required_items = required;
+            let mut f = Forge::new(cfg, items.clone(), vec![], base(200), 8);
+            let r = run(&mut f, 5).remove(0);
+            let worn: Vec<Option<i64>> = open.iter().map(|s| r.equipped.get(*s).copied()).collect();
+            (worn, r.conditions_ok, r.meets_required)
+        };
+        assert_eq!(best(vec![]), (vec![Some(3), Some(4), Some(5)], true, true));
+        assert_eq!(best(vec![1]), (vec![Some(1), Some(2), None], true, true));
+        let (worn, conditions_ok, meets_required) = best(vec![1, 4]);
+        assert_eq!((worn[0], worn[1], conditions_ok, meets_required), (Some(1), Some(4), false, false));
     }
 
     #[test]

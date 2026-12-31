@@ -305,11 +305,12 @@ export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, piece
     const known = [condition, ...(condition.or ?? [])].map(holds).filter(h => h != null)
     return !known.length || known.includes(true) ? [] : [{ item, condition }]
   }))
+  const alone = pieces.find(item => item.only_set && pieces.some(other => other.set_id !== item.only_set))
   const caps = reqs.flatMap(r => {
     const meta = META_MAP.get(r.stat), value = targetValue(result, r.stat)
     return meta && r.strictCap && r.cap != null && value > Math.max(r.cap, r.minimum) ? [{ meta, value, cap: r.cap }] : []
   })
-  return { conditions, caps }
+  return { alone, conditions, caps }
 }
 
 /**

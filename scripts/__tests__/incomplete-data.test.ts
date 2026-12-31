@@ -12,6 +12,7 @@ const NEW = '3.9.0.0'
 let root: string
 let items: unknown[]
 let sets: unknown[]
+let criteria: { id: number; criterions: string }[]
 
 const effect = { type: { name: 'Vitality', id: 125 }, int_minimum: 1, int_maximum: 10 }
 const fullItems = () => Array.from({ length: 4000 }, (_, i) => ({ ankama_id: i + 1, name: `Item ${i}`, level: 200, type: { name: 'Hat' }, effects: [effect] }))
@@ -27,10 +28,12 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   items = fullItems()
   sets = fullSets()
+  criteria = Array.from({ length: 380 }, (_, i) => ({ id: i + 1, criterions: i ? 'CS>10' : 'BI=1' }))
   vi.stubGlobal('fetch', vi.fn(async (input: string) => {
     const url = String(input)
     const body = url.endsWith('/meta/version') ? { version: NEW }
-      : url.includes('dofusdb') ? { total: 1, data: [{ id: 1 }] }
+      : url.includes('criterions[$ne]') ? { total: criteria.length, data: criteria.slice(Number(url.split('$skip=')[1])).slice(0, 50) }
+      : url.includes('dofusdb') ? { total: 1, data: [{ id: 1, typeId: 16 }] }
       : url.endsWith('/equipment/all') || url.endsWith('/resources/all') ? { items }
       : url.endsWith('/consumables/all') ? { items: [] }
       : url.endsWith('/sets/all') ? { sets }
@@ -52,6 +55,7 @@ describe('fetch-data', () => {
     ['items without effects', () => { items = fullItems().map(({ effects: _, ...rest }) => rest) }],
     ['an empty item list', () => { items = [] }],
     ['sets without bonuses', () => { sets = [] }],
+    ['a list without equip criteria', () => { criteria = [] }],
   ])('refuses %s and writes nothing', async (_, spoil) => {
     spoil()
     const { main } = await import('../fetch-data.ts')
@@ -65,6 +69,9 @@ describe('fetch-data', () => {
     await main()
     expect(version()).toBe(NEW)
     for (const lang of ['es', 'en', 'fr', 'pt', 'de']) expect(existsSync(join(root, `public/data/${lang}/equipment.json`))).toBe(true)
+    const [first, last] = [1, 380].map(id => (JSON.parse(readFileSync(join(root, 'public/data/en/equipment.json'), 'utf8')) as { ankama_id: number; restriction?: string }[]).find(it => it.ankama_id === id))
+    expect(first?.restriction).toBe('unequippable')
+    expect(last?.restriction).toBeUndefined()
   })
 
   it('writes no language when a later one is incomplete', async () => {

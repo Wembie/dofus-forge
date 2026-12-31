@@ -16849,7 +16849,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "Dieser Ring wurde von Silaisie getragen."
+    "description": "Dieser Ring wurde von Silaisie getragen.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2155,
@@ -16873,7 +16874,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/1019-128.png",
-    "description": "Dieses Amulett wurde von Silaisie getragen."
+    "description": "Dieses Amulett wurde von Silaisie getragen.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2156,
@@ -16892,6 +16894,7 @@
     "set_id": null,
     "image_url": "/img/item/6016-128.png",
     "description": "Dieses Schwert verbreitet die Stimme der Wahrheit. Und die will bekanntlich keiner hören...",
+    "restriction": "unequippable",
     "ap_cost": 5,
     "crit_chance": 25,
     "crit_bonus": 30,
@@ -28729,6 +28732,7 @@
     "set_id": null,
     "image_url": "/img/item/5034-128.png",
     "description": "Mit diesen Dolchen, die bereits das Blut des furchtbaren LordSoth geschmeckt haben, wurde sogar der König der Chafer beim Dolchwurfwettbewerb während des Trool Jahrmarktes besiegt. Seitdem wagte er es nie wieder, seinen Lederschlüpfer zu zeigen. Er floh sogar zusammen mit dem Chafer-Offizier in die schützende Umgebung des Friedhofes von Pandala.",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -32020,7 +32024,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Diese übermächtige Kampfmaunzmiez ist ein Ausbund an Übermächtigkeit und damit sehr beeindruckend. Leider ist sie und ihre Übermächtigkeit den Eventmeistern vorbehalten."
+    "description": "Diese übermächtige Kampfmaunzmiez ist ein Ausbund an Übermächtigkeit und damit sehr beeindruckend. Leider ist sie und ihre Übermächtigkeit den Eventmeistern vorbehalten.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6895,
@@ -32092,7 +32097,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Ein wenig weniger übermächtig als die übermächtige Kampfmaunzmiez, aber immer noch sehr übermächtig. Diese kleine Kampfmaunzmiez ist der ideale der Vertraute für jeden wahren Eventmeister. Doch ist sie leider auch sehr schmutzanziehend. Drum vergesst nicht, sie von Zeit zu Zeit mit kochenden Wasser abzuwaschen, damit sie ihren herrlichen Farbton behält."
+    "description": "Ein wenig weniger übermächtig als die übermächtige Kampfmaunzmiez, aber immer noch sehr übermächtig. Diese kleine Kampfmaunzmiez ist der ideale der Vertraute für jeden wahren Eventmeister. Doch ist sie leider auch sehr schmutzanziehend. Drum vergesst nicht, sie von Zeit zu Zeit mit kochenden Wasser abzuwaschen, damit sie ihren herrlichen Farbton behält.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6908,
@@ -55659,6 +55665,7 @@
     "set_id": null,
     "image_url": "/img/item/5060-128.png",
     "description": "In Sachen „Zerstückeln“ von Kreaturen geht nichts über BworknRolls Skalpell. Es macht die abgerissenen Gliedmaßen nämlich haltbar.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -56085,6 +56092,7 @@
     "set_id": null,
     "image_url": "/img/item/4071-128.png",
     "description": "Ein berühmter Féca-Krieger, der sich allein durch den ganzen Dschungel von Pandala hindurchgekämpft hatte, pflegte zu sagen: \"Willst du den Krieg gewinnen, so musst du zum Krieg werden!\"",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 13,
     "crit_bonus": 7,
@@ -68046,7 +68054,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9001-128.png",
-    "description": "Meister Knalldurch gehörte einst zu den stattlichsten und begütertsten Männern in ganz Amakna. Doch war dies nicht sein eigener Verdienst, sondern der seines Ringes. Selbiger, sein Ruhm und sein Ego lösten sich in Luft auf, als er eines schönen Tages die Straße überquerte und auf einen Igel trat. Ein wenig skrupelhafter Bürger nahm sich der Überreste des Ringes an und flickte ihn zusammen. Nicht ohne Erfolg, wie man sieht."
+    "description": "Meister Knalldurch gehörte einst zu den stattlichsten und begütertsten Männern in ganz Amakna. Doch war dies nicht sein eigener Verdienst, sondern der seines Ringes. Selbiger, sein Ruhm und sein Ego lösten sich in Luft auf, als er eines schönen Tages die Straße überquerte und auf einen Igel trat. Ein wenig skrupelhafter Bürger nahm sich der Überreste des Ringes an und flickte ihn zusammen. Nicht ohne Erfolg, wie man sieht.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9117,
@@ -72024,7 +72033,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "In der uralten Lenald-Sprache nennt er sich „Zewuan-Lang“, was „verfluchtes Siegel des Zewuan“ bedeutet."
+    "description": "In der uralten Lenald-Sprache nennt er sich „Zewuan-Lang“, was „verfluchtes Siegel des Zewuan“ bedeutet.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9402,
@@ -87443,7 +87453,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/10198-128.png",
-    "description": "Ob aus der Luft oder im Wasser. Mit diesem Riemen habt ihr nie wieder ein Energieproblem. Die Frage ist bloß: was wollt ihr mit aller dieser Energie anfangen, die ihr plötzlich verspürt? Ihr solltet ihn bei der Assistentin vom Skihersteller von Frigost eintauschen..."
+    "description": "Ob aus der Luft oder im Wasser. Mit diesem Riemen habt ihr nie wieder ein Energieproblem. Die Frage ist bloß: was wollt ihr mit aller dieser Energie anfangen, die ihr plötzlich verspürt? Ihr solltet ihn bei der Assistentin vom Skihersteller von Frigost eintauschen...",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 11734,
@@ -88849,6 +88860,7 @@
     "set_id": null,
     "image_url": "/img/item/4101-128.png",
     "description": "Thanos soll Gerüchten zufolge eine ganze Palette an wenig ehrbaren Berufen ausgeübt haben, wie z.B. Feldwebel, Bankangestellter, Pfandleiher, Märchenerzähler und zeitweiliger S.L.I.P.-Prophet. Dieser Stecken soll ihm einst dazu gedient haben, seine Lehrlinge und Zuhörerschaft zu bestrafen. Ganz nebenbei blieb er dabei körperlich fit...\nDieses Exemplar hier wurde von einer ausgehungerten Rattdogge abgewetzt. Ihr solltet damit zu Nurnsch Ussrums Assistentin gehen, beim Skihersteller vom Stillen Örtchen, und den Stecken austauschen lassen!",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -103100,6 +103112,7 @@
     "set_id": null,
     "image_url": "/img/item/4111-128.png",
     "description": "Arty trug eine Zeitlang diese Waffe. Das eine Ende bestand aus süßlichem Zuckerrohr, um die Fresssäcke herbeizulocken, während das andere Ende aus hartem Holz bestand, um kräftige Hiebe zu verteilen. Eigentlich das ideale Instrument für Eltern mit schwierigen Kindern.\nIhr solltet damit zu Nurnsch Ussrums Assistentin gehen, beim Skihersteller vom Stillen Örtchen, und die Stange austauschen lassen!",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 6,
@@ -106796,7 +106809,8 @@
     "set_id": null,
     "image_url": "/img/item/16005-128.png",
     "description": "Diese Kopfbedeckung gehörte einst dem alten John, einem berühmten Freibeuter der 107 Weltmeere. Der Legende zufolge soll sein Papagei bei einem Sturm in seinem Hut verstorben sein. Und von diesem finsteren Tag an, soll derjenige, der diesen Hut trägt, ein wenig wie der alte John sprechen.",
-    "ability": "Titel: Seeräuber der 107 Weltmeere"
+    "ability": "Titel: Seeräuber der 107 Weltmeere",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 13459,
@@ -126487,7 +126501,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16410-128.png",
-    "description": "Diese Kopfbedeckung wird meist von Personen getragen, die andere lautstark dazu auffordern, ihnen einen Dienst zu erweisen. Sie scheinen einen echten Kick daraus zu erleben, den ganzen Tag am selben Ort zu stehen und die Passanten mit dem immer gleichen Text zuzumüllen. Welch faszinierende Lebensweise!"
+    "description": "Diese Kopfbedeckung wird meist von Personen getragen, die andere lautstark dazu auffordern, ihnen einen Dienst zu erweisen. Sie scheinen einen echten Kick daraus zu erleben, den ganzen Tag am selben Ort zu stehen und die Passanten mit dem immer gleichen Text zuzumüllen. Welch faszinierende Lebensweise!",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 15160,
@@ -132616,6 +132631,7 @@
     "set_id": null,
     "image_url": "/img/item/5028-128.png",
     "description": "Diese Mininuit-Messer sind keine Kampfmesser.",
+    "restriction": "unequippable",
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -150302,7 +150318,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/16463-128.png",
-    "description": "Dieser Hut ist nicht nur im Dunkeln unsichtbar, sondern auch in hellem Licht."
+    "description": "Dieser Hut ist nicht nur im Dunkeln unsichtbar, sondern auch in hellem Licht.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18146,
@@ -150313,7 +150330,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17341-128.png",
-    "description": "Dieser Umhang ist nicht nur im Dunkeln unsichtbar, sondern auch in hellem Licht."
+    "description": "Dieser Umhang ist nicht nur im Dunkeln unsichtbar, sondern auch in hellem Licht.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18229,
@@ -157473,6 +157491,7 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "Mit dieser Klinge benötigt ihr keine Fackel mehr, um euren Weg zu erhellen, und auch kein Lagerfeuer. Ihr könnt euer Fleisch und andere Leckereien einfach dadurch grillen, dass ihr sie damit aufspießt.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158948,6 +158967,7 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "Dieses Schwert wurde irgendwann in dem Zeitraum zwischen der Erfindung der Fackel und der Erfindung der Taschenlampe geschmiedet.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -161805,6 +161825,7 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "Diese Handschuhe sind für die präzise Probenentnahme gedacht. Für den Kampf eignen sie sich nicht.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 1,
@@ -163950,6 +163971,7 @@
     "set_id": null,
     "image_url": "/img/item/7748-128.png",
     "description": "Dieser Dreschflegel eignet sich eher für den Ehepartner als für Getreide.",
+    "restriction": "unequippable",
     "ap_cost": 7,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -163973,7 +163995,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "An den von diesem Schild abgewehrten Schlägen ließe sich der gesamte Verlauf aller bisherigen Kämpfe eines Abenteurers nachvollziehen."
+    "description": "An den von diesem Schild abgewehrten Schlägen ließe sich der gesamte Verlauf aller bisherigen Kämpfe eines Abenteurers nachvollziehen.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 19641,
@@ -163991,7 +164014,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17356-128.png",
-    "description": "Früher wurde er nur bei religiösen Zeremonien verwendet, doch mittlerweile nutzt man ihn für alles Mögliche."
+    "description": "Früher wurde er nur bei religiösen Zeremonien verwendet, doch mittlerweile nutzt man ihn für alles Mögliche.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 19676,
@@ -164957,6 +164981,7 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -164988,6 +165013,7 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -169484,6 +169510,7 @@
     "set_id": null,
     "image_url": "/img/item/7001-128.png",
     "description": "Diese Waffe wurde durch den Odem eines Drachens so verstärkt, dass sie jedes beliebige Metall biegen kann. Ihr einziger Nachteil ist, dass es sich um eine Einwegwaffe handelt. Ihr solltet sie also nur einsetzen, wenn alle Stricke reißen.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 5,
@@ -177318,6 +177345,7 @@
     "set_id": null,
     "image_url": "/img/item/6749-128.png",
     "description": "Diese Klinge gehörte der Anführerin der Geistreichen höchstpersönlich.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 20,
     "crit_bonus": 7,
@@ -177608,6 +177636,7 @@
         "value": 1
       }
     ],
+    "restriction": "unequippable",
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179882,7 +179911,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/1322-128.png",
-    "description": "Diese Brosche scheint das Muster für das berühmte Amulett von Bulgur zu sein, dem Schmied der Götter."
+    "description": "Diese Brosche scheint das Muster für das berühmte Amulett von Bulgur zu sein, dem Schmied der Götter.",
+    "only_set": 505
   },
   {
     "ankama_id": 27266,
@@ -179906,7 +179936,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/10352-128.png",
-    "description": "Dieser Gürtel ist leicht, aber sehr zerbrechlich, da er große Angst vor dem Wasser hat. Achtet darauf, ihn nicht nass zu machen, wenn ihr nicht wollt, dass die Leute den MuWulf kennenlernen."
+    "description": "Dieser Gürtel ist leicht, aber sehr zerbrechlich, da er große Angst vor dem Wasser hat. Achtet darauf, ihn nicht nass zu machen, wenn ihr nicht wollt, dass die Leute den MuWulf kennenlernen.",
+    "only_set": 505
   },
   {
     "ankama_id": 27267,
@@ -179930,7 +179961,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/17553-128.png",
-    "description": "Dieser legendäre Umhang ist überall bekannt. Wusstest ihr aber, dass es eine Ankarton-Ausführung gab, die man sogar blau lackieren konnte?"
+    "description": "Dieser legendäre Umhang ist überall bekannt. Wusstest ihr aber, dass es eine Ankarton-Ausführung gab, die man sogar blau lackieren konnte?",
+    "only_set": 505
   },
   {
     "ankama_id": 27268,
@@ -179979,6 +180011,7 @@
     "set_id": 505,
     "image_url": "/img/item/6754-128.png",
     "description": "Das Ankarton-Goultard-Schwert wurde mit dem Blut von Ferkelchen getränkt, wodurch es weich wurde und nun nach Wurst riecht.",
+    "only_set": 505,
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 3,
@@ -180008,7 +180041,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/11375-128.png",
-    "description": "Diese Getas aus Karton wurden von den besten Kartonagemachern der Welt der Zwölf hergestellt. Achtet darauf, nicht durch Pfützen zu laufen, da sonst die Garantie verwirkt wird."
+    "description": "Diese Getas aus Karton wurden von den besten Kartonagemachern der Welt der Zwölf hergestellt. Achtet darauf, nicht durch Pfützen zu laufen, da sonst die Garantie verwirkt wird.",
+    "only_set": 505
   },
   {
     "ankama_id": 27280,
@@ -180032,7 +180066,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/82418-128.png",
-    "description": "Dieser Schild ist ein Symbol für den Neuanfang. Er wurde vollständig aus recycelter Kartonage hergestellt und kann nach seiner Zerstörung jedes Mal wieder neu gefertigt werden."
+    "description": "Dieser Schild ist ein Symbol für den Neuanfang. Er wurde vollständig aus recycelter Kartonage hergestellt und kann nach seiner Zerstörung jedes Mal wieder neu gefertigt werden.",
+    "only_set": 505
   },
   {
     "ankama_id": 27282,
@@ -180056,7 +180091,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/16739-128.png",
-    "description": "Was ist denn kultiger als diese Kopfbedeckung? Mit der Karton-Version seid ihr voll der (Ver-)Knüller."
+    "description": "Was ist denn kultiger als diese Kopfbedeckung? Mit der Karton-Version seid ihr voll der (Ver-)Knüller.",
+    "only_set": 505
   },
   {
     "ankama_id": 27284,
@@ -180080,7 +180116,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/9371-128.png",
-    "description": "Einer jener Gegenstände, die jeder kennt. Und der Gelano ist der bekannteste davon. Häufig imitiert, doch niemals gleich, ist er für einige ein unerreichbarer Meilenstein. Ihr habt eine blasse Kopie in die Hände bekommen, was für den Moment ausreichen sollte."
+    "description": "Einer jener Gegenstände, die jeder kennt. Und der Gelano ist der bekannteste davon. Häufig imitiert, doch niemals gleich, ist er für einige ein unerreichbarer Meilenstein. Ihr habt eine blasse Kopie in die Hände bekommen, was für den Moment ausreichen sollte.",
+    "only_set": 505
   },
   {
     "ankama_id": 27431,
@@ -184273,6 +184310,7 @@
     "set_id": null,
     "image_url": "/img/item/165052-128.png",
     "description": "Ein Besen, den ihr im Sägewerk gefunden habt und der genutzt wird, um die Holzspäne zu beseitigen, die überall auf dem Boden liegen.",
+    "restriction": "temporary",
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 15,
@@ -192510,7 +192548,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82476-128.png",
-    "description": "Das Menologion würde früher von Solar getragen. Es bietet nicht nur Schutz in höchster Bedrängnis, sondern ermöglicht auch die Regulierung des Kreislaufs der Jahreszeiten, was sich als unverzichtbar gegen Klimastörungen, Zeitanomalien und zeitfressende Larven erweisen könnte. Ah, und zusätzlich ist es die beste Möglichkeit, um sich gegen die Hammerschläge gereizter Beschützer zu schützen."
+    "description": "Das Menologion würde früher von Solar getragen. Es bietet nicht nur Schutz in höchster Bedrängnis, sondern ermöglicht auch die Regulierung des Kreislaufs der Jahreszeiten, was sich als unverzichtbar gegen Klimastörungen, Zeitanomalien und zeitfressende Larven erweisen könnte. Ah, und zusätzlich ist es die beste Möglichkeit, um sich gegen die Hammerschläge gereizter Beschützer zu schützen.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29133,
@@ -192558,7 +192597,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82477-128.png",
-    "description": "Wenn man einer Naturgewalt entgegentreten will, die von einer Macht der Eliokalypse verderbt ist, dann ist ein göttlicher Segen ebenso wichtig wie Karamellsauce auf Vanillepudding: und zwar absolut unverzichtbar."
+    "description": "Wenn man einer Naturgewalt entgegentreten will, die von einer Macht der Eliokalypse verderbt ist, dann ist ein göttlicher Segen ebenso wichtig wie Karamellsauce auf Vanillepudding: und zwar absolut unverzichtbar.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29134,
@@ -192576,7 +192616,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23036-128.png",
-    "description": "Dieser Dofus wurde vor langer Zeit aus einem Versprechen geboren, als die Jahreszeiten noch nicht den Rhythmus im Tanz der Welt vorgaben. Könnt ihr es halten?"
+    "description": "Dieser Dofus wurde vor langer Zeit aus einem Versprechen geboren, als die Jahreszeiten noch nicht den Rhythmus im Tanz der Welt vorgaben. Könnt ihr es halten?",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29135,
@@ -192612,7 +192653,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23037-128.png",
-    "description": "Um einen Unsterblichen vom Befall der Verderbnis zu heilen, gibt es nichts Besseres als die Macht einer Göttin, gebunden an die Kraft eines Dofus, in den Händen eines Eier sammelnden Abenteurers."
+    "description": "Um einen Unsterblichen vom Befall der Verderbnis zu heilen, gibt es nichts Besseres als die Macht einer Göttin, gebunden an die Kraft eines Dofus, in den Händen eines Eier sammelnden Abenteurers.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29136,

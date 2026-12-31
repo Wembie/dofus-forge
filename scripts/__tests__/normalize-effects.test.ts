@@ -76,3 +76,30 @@ describe('item conditions', () => {
     expect(read(any())).toBeUndefined()
   })
 })
+
+describe('equip criteria the first source leaves out', () => {
+  const read = (criterions: string) => {
+    const { restriction, only_set } = normalizeItem({ ankama_id: 7 }, undefined, new Map([[7, criterions]]))
+    return restriction ?? only_set ?? null
+  }
+
+  it.each([
+    ['PN~Silaisie&BI=1', 'unequippable'],                             // Jiva Necklace
+    ['BI=0', 'unequippable'],                                         // Clogged-up Turbine Belt
+    ['PX=3|PX=5|PX=2', 'unequippable'],                               // Zawooin's Seal
+    ['PZ=1&Pn!8&(Pm=74186754|Pm=74187778)&BI=1', 'unequippable'],     // Gobbowl Ball
+    ['Qa=166', 'temporary'],                                          // Bworknroll's Scalpel
+    ['(Sc=968&SG=08&Sd>18&Sd<27)|PX=A', 'temporary'],                 // Ol' John's Troma
+    ['PZ=1&((Qa=2037&Qo>14621)|Qa=2038)', 'temporary'],               // Crocobur
+    ['OS=505', 505],                                                  // Khardboard Gelano
+    ['Qa=1936|Qf=1936', null],                                        // Necronyx Sword: kept after the quest
+    ['PG=6&PS=0', null],                                              // Yingnitiate Sword
+    ['PO!10119', null],                                               // Vampyre Ring
+    ['CS>299&CP<12', null],
+    ['', null],
+  ])('%s reads as %s', (criterions, expected) => expect(read(criterions)).toBe(expected))
+
+  it('leave an item without criteria as it was', () => {
+    expect(normalizeItem({ ankama_id: 1 }, undefined, new Map())).toEqual(normalizeItem({ ankama_id: 1 }))
+  })
+})

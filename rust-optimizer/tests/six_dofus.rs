@@ -27,6 +27,8 @@ fn item(id: i64, slot: &str, item_type: &str, vitality: i64) -> CatalogItem {
         forge_pro_runes: None,
         forge_locked: false,
         stat_caps: None,
+        restriction: None,
+        only_set: None,
     }
 }
 

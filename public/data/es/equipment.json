@@ -16849,7 +16849,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "Anillo llevado por Silesy."
+    "description": "Anillo llevado por Silesy.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2155,
@@ -16873,7 +16874,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/1019-128.png",
-    "description": "Este amuleto ha sido llevado por Silesy."
+    "description": "Este amuleto ha sido llevado por Silesy.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2156,
@@ -16892,6 +16894,7 @@
     "set_id": null,
     "image_url": "/img/item/6016-128.png",
     "description": "Esta espada permite propagar la santa palabra.",
+    "restriction": "unequippable",
     "ap_cost": 5,
     "crit_chance": 25,
     "crit_bonus": 30,
@@ -28729,6 +28732,7 @@
     "set_id": null,
     "image_url": "/img/item/5034-128.png",
     "description": "Impregnadas con la sangre del terrible Lordsotho, estas dagas le permitieron vencer al rey de los chafers durante el famoso concurso de lanzamiento de dagas de la Feria del Trool. Desde aquel día, el rey de los chafers ya no se atrevió a mostrarse más con su calzoncillo de cuero y se exilió con el ilustre Capitán Chafer en las cercanías del cementerio de Pandala.",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -32020,7 +32024,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Este superpoderoso miaumiau de combate encarna de maravilla el superpoder. Es muy impresionante. Pero ojo, solo los masters del juego más valientes pueden conseguirlo."
+    "description": "Este superpoderoso miaumiau de combate encarna de maravilla el superpoder. Es muy impresionante. Pero ojo, solo los masters del juego más valientes pueden conseguirlo.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6895,
@@ -32092,7 +32097,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Menos superpoderoso que el superpoderoso miaumiau de combate, pero sin embargo muy poderoso, esta mascota sigue siendo un valor seguro para cualquier master de juego que se respete. En cambio, hay que confesar que es mucho más sucio. No te olvides de lavarlo de vez en cuando con agua hirviendo para que conserve su bonito color."
+    "description": "Menos superpoderoso que el superpoderoso miaumiau de combate, pero sin embargo muy poderoso, esta mascota sigue siendo un valor seguro para cualquier master de juego que se respete. En cambio, hay que confesar que es mucho más sucio. No te olvides de lavarlo de vez en cuando con agua hirviendo para que conserve su bonito color.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6908,
@@ -55659,6 +55665,7 @@
     "set_id": null,
     "image_url": "/img/item/5060-128.png",
     "description": "Para colectar «cachos» de criatura no hay nada mejor que el escalpelo de Bworknroll ya que preserva la vitalidad de los miembros arrancados.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -56085,6 +56092,7 @@
     "set_id": null,
     "image_url": "/img/item/4071-128.png",
     "description": "Un famoso guerrero feca que vivía en la selva de Pandala decía muy a menudo «Para ganar la guerra, hay que ser la guerra».",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 13,
     "crit_bonus": 7,
@@ -68046,7 +68054,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9001-128.png",
-    "description": "El Maestro Jambo fue muy poderoso, y tenía todas las mujeres que quería. Pero no tenía ningún mérito ya que sacaba todo su poder de su anillote. Un día atravesó la calle sin mirar y PAF el Jambo. Desde entonces su anillo pasa de manos en manos de la gente poco escrupulosa."
+    "description": "El Maestro Jambo fue muy poderoso, y tenía todas las mujeres que quería. Pero no tenía ningún mérito ya que sacaba todo su poder de su anillote. Un día atravesó la calle sin mirar y PAF el Jambo. Desde entonces su anillo pasa de manos en manos de la gente poco escrupulosa.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9117,
@@ -72024,7 +72033,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "En la antigua lengua zolla, se llama «Dewuan Ling», es decir, «el sello maldito de los Dewuan»."
+    "description": "En la antigua lengua zolla, se llama «Dewuan Ling», es decir, «el sello maldito de los Dewuan».",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9402,
@@ -87443,7 +87453,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/10198-128.png",
-    "description": "Con este cinturón, ya sea en el aire o en el agua, serás capaz de generar importantes cantidades de energía. Tú verás lo que quieres hacer con él, porque este está estropeado. Deberías cambiárselo a Ross Iñol, el fabricante de esquís del burgo de Frigost."
+    "description": "Con este cinturón, ya sea en el aire o en el agua, serás capaz de generar importantes cantidades de energía. Tú verás lo que quieres hacer con él, porque este está estropeado. Deberías cambiárselo a Ross Iñol, el fabricante de esquís del burgo de Frigost.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 11734,
@@ -88849,6 +88860,7 @@
     "set_id": null,
     "image_url": "/img/item/4101-128.png",
     "description": "Se cuenta que Yka, el inventor de este bastón, ha ejercido muchas profesiones poco recomendables: sargento instructor, banquero, prestamista, cuentacuentos, ¡hasta profeta del S.L.I.P. a tiempo parcial!  (y claro, escultor de bastones). Con este bastón castigaba a sus aprendices, un ejercicio que le ayudaba a mantenerse en forma todos los días. Este ejemplar ha sido dañado por un perrata hambriento. La asistente de Ross Iñol, el fabricante de esquís del burgo, debe poder cambiártelo por uno en mejor estado.",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -103100,6 +103112,7 @@
     "set_id": null,
     "image_url": "/img/item/4111-128.png",
     "description": "Arty se sirvió mucho tiempo de este palo. Una punta está llena de una pasta de azúcar para atraer a los jalatós que se pierden y la otra punta es de madera áspera: ideal para azotar. Es la herramienta perfecta para los padres que no consiguen hacerse respetar.\nEste palo parece tener un problema de concepción y es inutilizable. El asistente de  Ross Iñol, fabricante de esquís del burgo de Frigost, te lo cambiará por una versión funcional.",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 6,
@@ -106796,7 +106809,8 @@
     "set_id": null,
     "image_url": "/img/item/16005-128.png",
     "description": "Este cubrecabezas perteneció al viejo John, el célebre corsario de los 107 mares. La leyenda cuenta que su loro se murió en su gorro una noche de tormenta y que desde aquel funesto día el que se lo pone, empieza a hablar como el viejo John.",
-    "ability": "Título: Pirata de los 107 mares."
+    "ability": "Título: Pirata de los 107 mares.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 13459,
@@ -126487,7 +126501,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16410-128.png",
-    "description": "Este sombrero lo suelen llevar personas que necesitan ayuda. Esas personas que se pasan el día en el mismo sitio, dando los mismos discursos una y otra vez a todo aquel que quiera escucharlos. ¡Qué vida tan trepidante!"
+    "description": "Este sombrero lo suelen llevar personas que necesitan ayuda. Esas personas que se pasan el día en el mismo sitio, dando los mismos discursos una y otra vez a todo aquel que quiera escucharlos. ¡Qué vida tan trepidante!",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 15160,
@@ -132616,6 +132631,7 @@
     "set_id": null,
     "image_url": "/img/item/5028-128.png",
     "description": "Los cuchillos mini nuit no están hechos para luchar.",
+    "restriction": "unequippable",
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -150302,7 +150318,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/16463-128.png",
-    "description": "Es invisible, tanto en la oscuridad como a la luz."
+    "description": "Es invisible, tanto en la oscuridad como a la luz.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18146,
@@ -150313,7 +150330,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17341-128.png",
-    "description": "Es invisible, tanto en la oscuridad como a la luz."
+    "description": "Es invisible, tanto en la oscuridad como a la luz.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18229,
@@ -157473,6 +157491,7 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "Con esta espada, no necesitarás ni antorcha ni hoguera para ver de noche. También puedes asar la carne y los malvaviscos ensartándolos.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158948,6 +158967,7 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "La creación de esta espada se sitúa entre la invención de la antorcha y la de la linterna.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -161805,6 +161825,7 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "Estos guantes se fabricaron para extraer muestras precisas, pero no están adaptados al combate.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 1,
@@ -163950,6 +163971,7 @@
     "set_id": null,
     "image_url": "/img/item/7748-128.png",
     "description": "Este mayal es más eficaz con tus enemigos que con el trigo.",
+    "restriction": "unequippable",
     "ap_cost": 7,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -163973,7 +163995,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "Se puede adivinar el historial de combates de un aventurero examinando los golpes que ha recibido este escudo."
+    "description": "Se puede adivinar el historial de combates de un aventurero examinando los golpes que ha recibido este escudo.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 19641,
@@ -163991,7 +164014,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17356-128.png",
-    "description": "Antiguamente utilizado en ceremonias religiosas, esta prenda ahora se utiliza para mil y una cosas."
+    "description": "Antiguamente utilizado en ceremonias religiosas, esta prenda ahora se utiliza para mil y una cosas.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 19676,
@@ -164957,6 +164981,7 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -164988,6 +165013,7 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -169484,6 +169510,7 @@
     "set_id": null,
     "image_url": "/img/item/7001-128.png",
     "description": "El aliento de un dragón fortaleció esta arma para que pudiera doblar cualquier tipo de metal. El único inconveniente es que es de un solo uso. Por tanto, asegúrate de usarla solo como último recurso.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 5,
@@ -177318,6 +177345,7 @@
     "set_id": null,
     "image_url": "/img/item/6749-128.png",
     "description": "Esta hoja pertenece a la jefa de los espiritasesinos en persona.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 20,
     "crit_bonus": 7,
@@ -177608,6 +177636,7 @@
         "value": 1
       }
     ],
+    "restriction": "unequippable",
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179882,7 +179911,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/1322-128.png",
-    "description": "Este broche parece ser el patrón del famoso amuleto confeccionado por Bulguro, el herrero de los dioses."
+    "description": "Este broche parece ser el patrón del famoso amuleto confeccionado por Bulguro, el herrero de los dioses.",
+    "only_set": 505
   },
   {
     "ankama_id": 27266,
@@ -179906,7 +179936,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/10352-128.png",
-    "description": "Este cinturón es ligero, pero muy frágil. ya que le teme mucho al agua. Ten cuidado de no mojarlo si no quieres que la gente vea al Maxilubo."
+    "description": "Este cinturón es ligero, pero muy frágil. ya que le teme mucho al agua. Ten cuidado de no mojarlo si no quieres que la gente vea al Maxilubo.",
+    "only_set": 505
   },
   {
     "ankama_id": 27267,
@@ -179930,7 +179961,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/17553-128.png",
-    "description": "Esta legendaria capa es bastante conocida. ¿Pero sabías que existe una versión Ankartón que puedes incluso pintar de azul?"
+    "description": "Esta legendaria capa es bastante conocida. ¿Pero sabías que existe una versión Ankartón que puedes incluso pintar de azul?",
+    "only_set": 505
   },
   {
     "ankama_id": 27268,
@@ -179979,6 +180011,7 @@
     "set_id": 505,
     "image_url": "/img/item/6754-128.png",
     "description": "La espada Gúltar Ankartón se ha bañado en sangre de cochinillo, así que por eso está blanda y huele un poco a salchichón.",
+    "only_set": 505,
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 3,
@@ -180008,7 +180041,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/11375-128.png",
-    "description": "Estas geta de cartón han sido confeccionadas por los mejores cartoneros del Mundo de los Doce. Procura no pisar los charcos, porque eso no lo cubre la garantía."
+    "description": "Estas geta de cartón han sido confeccionadas por los mejores cartoneros del Mundo de los Doce. Procura no pisar los charcos, porque eso no lo cubre la garantía.",
+    "only_set": 505
   },
   {
     "ankama_id": 27280,
@@ -180032,7 +180066,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/82418-128.png",
-    "description": "Este escudo es el símbolo de la renovación. Fabricado completamente a partir de cartón reciclado, puede volver a construirse cada vez que se destruye."
+    "description": "Este escudo es el símbolo de la renovación. Fabricado completamente a partir de cartón reciclado, puede volver a construirse cada vez que se destruye.",
+    "only_set": 505
   },
   {
     "ankama_id": 27282,
@@ -180056,7 +180091,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/16739-128.png",
-    "description": "¿Qué puede haber más icónico que este sombrero? Con su versión en cartón, tendrás el éxito asegurado."
+    "description": "¿Qué puede haber más icónico que este sombrero? Con su versión en cartón, tendrás el éxito asegurado.",
+    "only_set": 505
   },
   {
     "ankama_id": 27284,
@@ -180080,7 +180116,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/9371-128.png",
-    "description": "Hay objetos que todo el mundo conoce. Y el gelanillo es el más famoso de ellos. A menudo imitado, pero nunca igualado, representa para algunos un lugar inalcanzable. Has conseguido hacerte con una vulgar copia, pero por el momento debería ser suficiente."
+    "description": "Hay objetos que todo el mundo conoce. Y el gelanillo es el más famoso de ellos. A menudo imitado, pero nunca igualado, representa para algunos un lugar inalcanzable. Has conseguido hacerte con una vulgar copia, pero por el momento debería ser suficiente.",
+    "only_set": 505
   },
   {
     "ankama_id": 27431,
@@ -184273,6 +184310,7 @@
     "set_id": null,
     "image_url": "/img/item/165052-128.png",
     "description": "Una escoba encontrada en el aserradero y que se usa para barrer las virutas que van cayendo al suelo.",
+    "restriction": "temporary",
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 15,
@@ -192510,7 +192548,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82476-128.png",
-    "description": "El menologium que antaño llevó Solar no solo permite abordar lo más urgente, sino también regular el ciclo de las estaciones, lo cual puede resultar crucial contra los desequilibrios climáticos, las anomalías temporales y las larvas cronófagas. Ah, y también es la mejor forma de protegerse de los martillazos de los protectores enojados."
+    "description": "El menologium que antaño llevó Solar no solo permite abordar lo más urgente, sino también regular el ciclo de las estaciones, lo cual puede resultar crucial contra los desequilibrios climáticos, las anomalías temporales y las larvas cronófagas. Ah, y también es la mejor forma de protegerse de los martillazos de los protectores enojados.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29133,
@@ -192558,7 +192597,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82477-128.png",
-    "description": "Cuando te dispones a enfrentarte a un portento de la naturaleza corrompido por una potencia selocalíptica, una bendición divina es igual de importante que el caramelo sobre el flan de vainilla: es algo imprescindible."
+    "description": "Cuando te dispones a enfrentarte a un portento de la naturaleza corrompido por una potencia selocalíptica, una bendición divina es igual de importante que el caramelo sobre el flan de vainilla: es algo imprescindible.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29134,
@@ -192576,7 +192616,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23036-128.png",
-    "description": "Este dofus nace de una promesa que se hizo hace mucho tiempo, antes de que las estaciones marcaran el ritmo de la danza del mundo. ¿Podrás cumplirla?"
+    "description": "Este dofus nace de una promesa que se hizo hace mucho tiempo, antes de que las estaciones marcaran el ritmo de la danza del mundo. ¿Podrás cumplirla?",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29135,
@@ -192612,7 +192653,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23037-128.png",
-    "description": "Para curar a un inmortal carcomido por la corrupción, nada como el poder de una diosa junto con la fuerza de un dofus y todo ello en manos de un aventurero coleccionista de huevos."
+    "description": "Para curar a un inmortal carcomido por la corrupción, nada como el poder de una diosa junto con la fuerza de un dofus y todo ello en manos de un aventurero coleccionista de huevos.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29136,

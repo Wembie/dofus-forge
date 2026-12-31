@@ -106,6 +106,10 @@ export type AppItem = {
   max_range?:   number
   max_per_turn?: number
   legendary?:  boolean
+  /** `unequippable`: no player can wear it. `temporary`: only during a quest or an event. */
+  restriction?: 'unequippable' | 'temporary'
+  /** The only set whose pieces may be worn together with this one. */
+  only_set?:   number
 }
 
 export type AppSet = {

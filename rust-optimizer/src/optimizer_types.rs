@@ -51,6 +51,13 @@ pub struct CatalogItem {
     /// Dofus 3.8 hard caps this item enforces: [ap, mp, range, summons].
     #[serde(default)]
     pub stat_caps: Option<[i64; 4]>,
+    /// Why a player cannot wear it, or not for good ("unequippable",
+    /// "temporary"). Such an item is never offered.
+    #[serde(default)]
+    pub restriction: Option<String>,
+    /// The only set whose pieces may be worn together with this one.
+    #[serde(default)]
+    pub only_set: Option<i64>,
 }
 
 /// One transcendence rune or pro exo line a forged item variant still carries.

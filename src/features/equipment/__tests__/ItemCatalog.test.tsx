@@ -190,6 +190,13 @@ describe('ItemCatalog', () => {
     await waitFor(() => expect(document.activeElement).toBe(card))
   })
 
+  it('leaves out what no player can equip and keeps the quest items', () => {
+    const ring = (ankama_id: number, name: string, restriction?: string) => ({ ankama_id, name, slot: 'ring', type: 'Ring', level: 100, effects: [], set_id: null, restriction }) as unknown as AppItem
+    useDataStore.setState({ equipment: [ring(1, 'Sendar', 'unequippable'), ring(2, 'Quest Ring', 'temporary'), ring(3, 'Gelano')], sets: [] })
+    render(<ItemCatalog slot={SLOT_CONFIGS.find(s => s.id === 'ring1')!} slotId="ring1" onClose={() => {}} />)
+    expect(['Sendar', 'Quest Ring', 'Gelano'].map(name => !!screen.queryByText(name))).toEqual([false, true, true])
+  })
+
   it('marks a set ring already worn in the other ring slot', () => {
     const ring = { ankama_id: 77, name: 'Set Ring', slot: 'ring', type: 'Ring', level: 100, effects: [], set_id: 900 } as unknown as AppItem
     useDataStore.setState({ equipment: [ring], sets: [{ ...SET, items: [77] }] })

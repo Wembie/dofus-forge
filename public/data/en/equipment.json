@@ -16849,7 +16849,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "A ring worn by Silaisie."
+    "description": "A ring worn by Silaisie.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2155,
@@ -16873,7 +16874,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/1019-128.png",
-    "description": "An amulet worn by Silaisie."
+    "description": "An amulet worn by Silaisie.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2156,
@@ -16892,6 +16894,7 @@
     "set_id": null,
     "image_url": "/img/item/6016-128.png",
     "description": "This sword allows you to preach to the people.",
+    "restriction": "unequippable",
     "ap_cost": 5,
     "crit_chance": 25,
     "crit_bonus": 30,
@@ -28729,6 +28732,7 @@
     "set_id": null,
     "image_url": "/img/item/5034-128.png",
     "description": "Soaked with the blood of the terrible Lordsoth, these daggers helped him bring down the Chafer King during the famous dagger throwing contest at Troolmusement park. The Chafer King never again revealed his leather briefs and went into exile with the illustrious Captain Chafer in the surroundings of the Pandala cemetery.",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -32020,7 +32024,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "This super-mighty fighting Bow Meow is the embodiment of super-might. Very impressive. Beware, it can only be entrusted to the care of Game Masters... because they're worth it."
+    "description": "This super-mighty fighting Bow Meow is the embodiment of super-might. Very impressive. Beware, it can only be entrusted to the care of Game Masters... because they're worth it.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6895,
@@ -32092,7 +32097,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Less super-mighty than the super-mighty fighting Bow Meow, this small fighting Bow Meow is still very powerful. This pet remains a safe bet for Game Masters but it's not the least bit house trained and tends to roll around in its own detritus. Don't forget to throw some boiling water over it every once in a while so that it retains its splendour."
+    "description": "Less super-mighty than the super-mighty fighting Bow Meow, this small fighting Bow Meow is still very powerful. This pet remains a safe bet for Game Masters but it's not the least bit house trained and tends to roll around in its own detritus. Don't forget to throw some boiling water over it every once in a while so that it retains its splendour.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6908,
@@ -55659,6 +55665,7 @@
     "set_id": null,
     "image_url": "/img/item/5060-128.png",
     "description": "There's nothing better for collecting \"bits\" of creatures than Bworknroll's scalpel, which preserves the vitality of the torn-off limbs.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -56085,6 +56092,7 @@
     "set_id": null,
     "image_url": "/img/item/4071-128.png",
     "description": "A famous Feca warrior who lived in the jungle of Pandala was often heard to say: \"To win the war, you have to become the war\".",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 13,
     "crit_bonus": 7,
@@ -68046,7 +68054,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9001-128.png",
-    "description": "In his time, Gore Master was very strong and had all he needed - money, women and more. He didn't quite deserve all of it since he got his strength from his nice ring. Until the day he carelessly crossed the street. And BAM! No more Gore Master. Since then, unscrupulous people pass it on to other unscrupulous people."
+    "description": "In his time, Gore Master was very strong and had all he needed - money, women and more. He didn't quite deserve all of it since he got his strength from his nice ring. Until the day he carelessly crossed the street. And BAM! No more Gore Master. Since then, unscrupulous people pass it on to other unscrupulous people.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9117,
@@ -72024,7 +72033,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "In the ancient language of the Lenalds, it's name is \"Zawooin Ling\", which means the cursed seal of the Zawooins."
+    "description": "In the ancient language of the Lenalds, it's name is \"Zawooin Ling\", which means the cursed seal of the Zawooins.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9402,
@@ -87443,7 +87453,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/10198-128.png",
-    "description": "Whether you're standing in a breeze, or wading through a strong current, you'll generate an enormous amount of energy wearing this belt. What you do with it is up to you, except for the fact that this one is all clogged-up and as such, unusable. You should be able to give it to Juss Tafinger's Assistant, in the Ski Maker's shop in Frigost Village, and she'll give you a new one for it."
+    "description": "Whether you're standing in a breeze, or wading through a strong current, you'll generate an enormous amount of energy wearing this belt. What you do with it is up to you, except for the fact that this one is all clogged-up and as such, unusable. You should be able to give it to Juss Tafinger's Assistant, in the Ski Maker's shop in Frigost Village, and she'll give you a new one for it.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 11734,
@@ -88849,6 +88860,7 @@
     "set_id": null,
     "image_url": "/img/item/4101-128.png",
     "description": "Thanos practised all manner of unsavoury occupations: drill sergeant, banker, moneylender, storyteller and occasional P.A.N.T.S. prophet. He used this staff to punish his apprentices and anyone that would listen to him, a daily habit that certainly kept him fit. This example has been gnawed by a starving Rattedaugue. Juss Tafinger's Assistant will happily take it off your hands and give you a new one for it.",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -103100,6 +103112,7 @@
     "set_id": null,
     "image_url": "/img/item/4111-128.png",
     "description": "Where there is Arty, there is his cane. Legend has it that one end is coated in black treacle to attract herds of lost Gobballs. The other is supposedly splintered wood, just to get those Gobballs moving! You certainly won't want to get the wrong end of the stick on this one! Unfortunately, this cane seems to have a serious design flaw which renders it unusable. Juss Tafinger, the ski maker in Frigost Village, should be able to exchange it for one that works.",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 6,
@@ -106796,7 +106809,8 @@
     "set_id": null,
     "image_url": "/img/item/16005-128.png",
     "description": "Ere be th' hat of Ol' John, th' great grand sailor o' th' 107 oceans! Legend says that his parrot died 'ere yonder one stormy, stormy night. Ever since that fateful eve, any hearty who puts on this topper starts talking a little like Ol' John did himself.",
-    "ability": "Title: Sailor of the 107 Oceans"
+    "ability": "Title: Sailor of the 107 Oceans",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 13459,
@@ -126487,7 +126501,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16410-128.png",
-    "description": "People always put this hat on when they need help with something. They stand in the same place all day long and repeat the same tired guilt trips hundreds of times a day, just like the self-professed charitable souls you always meet in the centre of Amakna. What an exciting life they lead!"
+    "description": "People always put this hat on when they need help with something. They stand in the same place all day long and repeat the same tired guilt trips hundreds of times a day, just like the self-professed charitable souls you always meet in the centre of Amakna. What an exciting life they lead!",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 15160,
@@ -132616,6 +132631,7 @@
     "set_id": null,
     "image_url": "/img/item/5028-128.png",
     "description": "These Mini Inuit knives are not for fighting.",
+    "restriction": "unequippable",
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -150302,7 +150318,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/16463-128.png",
-    "description": "This hat is invisible in the dark, in the same way that light is."
+    "description": "This hat is invisible in the dark, in the same way that light is.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18146,
@@ -150313,7 +150330,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17341-128.png",
-    "description": "This cloak is invisible in the dark, in the same way that light is."
+    "description": "This cloak is invisible in the dark, in the same way that light is.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18229,
@@ -157473,6 +157491,7 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "Thanks to this sword, you won't need a torch or campfire any more. Simply roast your meat and treats by impaling them!",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158948,6 +158967,7 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "This sword's creation sits somewhere between the invention of fire and modern torches.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -161805,6 +161825,7 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "These gloves have been made to take precise samples; they aren't suitable for combat.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 1,
@@ -163950,6 +163971,7 @@
     "set_id": null,
     "image_url": "/img/item/7748-128.png",
     "description": "This curse is more effective against your spouse than wheat.",
+    "restriction": "unequippable",
     "ap_cost": 7,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -163973,7 +163995,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "You can tell an adventurer's fight history just by looking at the hits taken by this shield."
+    "description": "You can tell an adventurer's fight history just by looking at the hits taken by this shield.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 19641,
@@ -163991,7 +164014,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17356-128.png",
-    "description": "Once used in religious ceremonies, nowadays this item of clothing can be worn for any occasion."
+    "description": "Once used in religious ceremonies, nowadays this item of clothing can be worn for any occasion.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 19676,
@@ -164957,6 +164981,7 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -164988,6 +165013,7 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -169484,6 +169510,7 @@
     "set_id": null,
     "image_url": "/img/item/7001-128.png",
     "description": "This weapon was fortified by dragon's breath and can bend any kind of metal. The disadvantage is that it can only be used once. So make sure you only use it as a last resort.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 5,
@@ -177318,6 +177345,7 @@
     "set_id": null,
     "image_url": "/img/item/6749-128.png",
     "description": "This blade is the property of the leader of the Slayspirits herself.",
+    "restriction": "temporary",
     "ap_cost": 5,
     "crit_chance": 20,
     "crit_bonus": 7,
@@ -177608,6 +177636,7 @@
         "value": 1
       }
     ],
+    "restriction": "unequippable",
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179882,7 +179911,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/1322-128.png",
-    "description": "This brooch seems to be the template for the famous amulet crafted by Boulgur, blacksmith to the gods."
+    "description": "This brooch seems to be the template for the famous amulet crafted by Boulgur, blacksmith to the gods.",
+    "only_set": 505
   },
   {
     "ankama_id": 27266,
@@ -179906,7 +179936,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/10352-128.png",
-    "description": "This belt is delightfully light, but very fragile: keep it well away from water. If you get it wet, it won't hide anything at all. And no one wants to see that!"
+    "description": "This belt is delightfully light, but very fragile: keep it well away from water. If you get it wet, it won't hide anything at all. And no one wants to see that!",
+    "only_set": 505
   },
   {
     "ankama_id": 27267,
@@ -179930,7 +179961,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/17553-128.png",
-    "description": "Everyone knows this legendary cloak. But did you know there's a khardboard version that you can even paint blue?"
+    "description": "Everyone knows this legendary cloak. But did you know there's a khardboard version that you can even paint blue?",
+    "only_set": 505
   },
   {
     "ankama_id": 27268,
@@ -179979,6 +180011,7 @@
     "set_id": 505,
     "image_url": "/img/item/6754-128.png",
     "description": "The Khardboard Goultard sword's been soaked in the blood of piglets so it's a bit soft and smells a bit like black pudding.",
+    "only_set": 505,
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 3,
@@ -180008,7 +180041,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/11375-128.png",
-    "description": "These khardboard getas were crafted by the best khardboard makers in the World of Twelve. Be careful not to step in any puddles with them on. Getting them wet voids the warranty."
+    "description": "These khardboard getas were crafted by the best khardboard makers in the World of Twelve. Be careful not to step in any puddles with them on. Getting them wet voids the warranty.",
+    "only_set": 505
   },
   {
     "ankama_id": 27280,
@@ -180032,7 +180066,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/82418-128.png",
-    "description": "This buckle symbolises renewal. Made entirely of recycled khardboard, it can be remade every time it's destroyed."
+    "description": "This buckle symbolises renewal. Made entirely of recycled khardboard, it can be remade every time it's destroyed.",
+    "only_set": 505
   },
   {
     "ankama_id": 27282,
@@ -180056,7 +180091,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/16739-128.png",
-    "description": "What's more iconic than this headgear? Absolutely nothing. Except maybe the version not made of khardboard."
+    "description": "What's more iconic than this headgear? Absolutely nothing. Except maybe the version not made of khardboard.",
+    "only_set": 505
   },
   {
     "ankama_id": 27284,
@@ -180080,7 +180116,8 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/9371-128.png",
-    "description": "Everyone knows certain items. And the Gelano is the best-known of them all. Often imitated, but never equalled, it is an unattainable goal for many. You've managed to get your hands on a pale imitation – and it should do for now."
+    "description": "Everyone knows certain items. And the Gelano is the best-known of them all. Often imitated, but never equalled, it is an unattainable goal for many. You've managed to get your hands on a pale imitation – and it should do for now.",
+    "only_set": 505
   },
   {
     "ankama_id": 27431,
@@ -184273,6 +184310,7 @@
     "set_id": null,
     "image_url": "/img/item/165052-128.png",
     "description": "This broom was found in the sawmill; it is used to sweep up the piles of wood shavings all over the floor.",
+    "restriction": "temporary",
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 15,
@@ -192510,7 +192548,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82476-128.png",
-    "description": "Once carried by Solar, the Menologium lets you not only deal with pressing matters, but it also manage the cycle of the seasons, which can be handy when dealing with climatic disturbances, temporal anomalies and time-consuming larvae. Oh, and it's also the best way to shield yourself from the hammer attacks of angry Protectors."
+    "description": "Once carried by Solar, the Menologium lets you not only deal with pressing matters, but it also manage the cycle of the seasons, which can be handy when dealing with climatic disturbances, temporal anomalies and time-consuming larvae. Oh, and it's also the best way to shield yourself from the hammer attacks of angry Protectors.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29133,
@@ -192558,7 +192597,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82477-128.png",
-    "description": "When you're preparing to confront a force of nature corrupted by an eliocalyptic power, a divine blessing is every bit as important as caramel sauce on your vanilla ice cream: strictly indispensable."
+    "description": "When you're preparing to confront a force of nature corrupted by an eliocalyptic power, a divine blessing is every bit as important as caramel sauce on your vanilla ice cream: strictly indispensable.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29134,
@@ -192576,7 +192616,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23036-128.png",
-    "description": "This Dofus was born of a promise made long ago, before the seasons laid the rhythm to the world's dance through the void. Will you show yourself worthy of carrying it?"
+    "description": "This Dofus was born of a promise made long ago, before the seasons laid the rhythm to the world's dance through the void. Will you show yourself worthy of carrying it?",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29135,
@@ -192612,7 +192653,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23037-128.png",
-    "description": "To heal an immortal consumed by corruption, nothing beats the power of a goddess combined with the power of a Dofus in the hands of an egg-collecting adventurer."
+    "description": "To heal an immortal consumed by corruption, nothing beats the power of a goddess combined with the power of a Dofus in the hands of an egg-collecting adventurer.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29136,

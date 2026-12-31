@@ -99,6 +99,12 @@ fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String
     let active_sets = per_set.values().filter(|&&n| n >= 2).count() as i64;
     let mut errors = Vec::new();
     for it in &worn {
+        if it.restriction.as_deref() == Some("unequippable") {
+            errors.push(format!("{} worn but no player can equip it", it.name));
+        }
+        if let Some(other) = it.only_set.and_then(|set| worn.iter().find(|o| o.set_id != Some(set))) {
+            errors.push(format!("{} worn with {}, outside its only set", it.name, other.name));
+        }
         // None: a condition the engine cannot read either.
         let check = |c: &CatalogCondition| -> Option<(bool, i64)> {
             let actual = match c.stat.as_str() {

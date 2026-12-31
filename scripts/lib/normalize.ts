@@ -37,6 +37,10 @@ export type AppItem = {
   max_range?: number
   max_per_turn?: number
   legendary?: boolean
+  /** `unequippable`: no player can wear it. `temporary`: only during a quest or an event. */
+  restriction?: 'unequippable' | 'temporary'
+  /** The only set whose pieces may be worn together with this one. */
+  only_set?: number
 }
 
 export type AppSet = {
@@ -201,12 +205,54 @@ function selfHostedItemImageUrl(url: string | undefined): string | null {
   return filename ? `/img/item/${filename}` : (url ?? null)
 }
 
+// Equip criteria DofusDude leaves out of its condition tree, with the text the
+// 3.8 client shows for each (ItemCriterionFactory):
+//   BI "Unequippable item", PN tied to one character's name, PX staff accounts;
+//   Qa/Qo quest or objective in progress, Pm map, SG/Sd month/day.
+// The others a player can meet for good (alignment, class, sex, job, guild,
+// finished quest, server, subscription...), so they do not restrict the item.
+const NEVER_MET = /^(?:BI|(?:PN|PX)[^!])/
+const MET_FOR_A_WHILE = /^(?:Qa|Qo|Pm|SG|Sd)[^!]/
+
+/** Whether a criteria text ("A&(B|C)") can hold when every criterion `off` matches is false. */
+function canHold(criterions: string, off: (criterion: string) => boolean): boolean {
+  const tokens = criterions.match(/[&|()]|[^&|()]+/g) ?? []
+  let at = 0
+  const one = (): boolean => {
+    if (tokens[at] !== '(') return !off(tokens[at++] ?? '')
+    at++
+    const inside = any()
+    at++
+    return inside
+  }
+  const all = (): boolean => {
+    let ok = one()
+    while (tokens[at] === '&') { at++; ok = one() && ok }
+    return ok
+  }
+  const any = (): boolean => {
+    let ok = all()
+    while (tokens[at] === '|') { at++; ok = all() || ok }
+    return ok
+  }
+  return any()
+}
+
+export function readCriterions(criterions: string): Pick<AppItem, 'restriction' | 'only_set'> {
+  if (!criterions) return {}
+  const onlySet = /^OS=(\d+)$/.exec(criterions)
+  if (onlySet) return { only_set: Number(onlySet[1]) }
+  if (!canHold(criterions, c => NEVER_MET.test(c))) return { restriction: 'unequippable' }
+  if (!canHold(criterions, c => NEVER_MET.test(c) || MET_FOR_A_WHILE.test(c))) return { restriction: 'temporary' }
+  return {}
+}
+
 // DofusDude doesn't expose item rarity at all (verified against its live API
 // 2026-10-24 — no `rarity`/`item_subtype` field on equipment, only on recipe
 // resource entries). DofusDB.fr does, as a plain `isLegendary` boolean keyed
 // by the same Ankama item id, so fetch-data.ts builds that id set separately
 // and passes it in here.
-export function normalizeItem(raw: RawItem, legendaryIds?: Set<number>): AppItem {
+export function normalizeItem(raw: RawItem, legendaryIds?: Set<number>, criterions?: Map<number, string>): AppItem {
   const abilityEffect = raw.effects?.find(e => e.type?.is_meta && e.formatted)
   const item: AppItem = {
     ankama_id: raw.ankama_id ?? 0,
@@ -228,6 +274,7 @@ export function normalizeItem(raw: RawItem, legendaryIds?: Set<number>): AppItem
     const conds = readConditions(raw.conditions)
     if (conds.length > 0) item.conditions = conds
   }
+  Object.assign(item, readCriterions(criterions?.get(item.ankama_id) ?? ''))
   if (raw.is_weapon) {
     item.ap_cost     = raw.ap_cost                   ?? 0
     item.crit_chance = raw.critical_hit_probability  ?? 0

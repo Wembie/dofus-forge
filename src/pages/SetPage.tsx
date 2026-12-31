@@ -7,7 +7,7 @@ import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPa
 import { usePageSeo, pageOgImage, SITE, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { DOFUS_GAME_VERSION, DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { Breadcrumbs, JsonLd } from '@/seo/JsonLd.tsx'
-import { STAT_META, conditionText, isIgnored } from '@/features/equipment/statDisplay.ts'
+import { STAT_META, conditionLines, isIgnored } from '@/features/equipment/statDisplay.ts'
 import { ItemFactsList, ItemPeek } from '@/features/equipment/ItemFacts.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
@@ -176,10 +176,10 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
                     </span>
                   </div>
                   <div className="sp-item-facts"><ItemFactsList item={it} lore={false} /></div>
-                  {it.conditions && it.conditions.length > 0 && (
+                  {conditionLines(it, t).length > 0 && (
                     <p className="sp-conditions">
                       <b>{t('conditions')}</b>
-                      {it.conditions.map(c => conditionText(c, t)).join(' · ')}
+                      {conditionLines(it, t).map(c => c.text).join(' · ')}
                     </p>
                   )}
                   {it.description && (
