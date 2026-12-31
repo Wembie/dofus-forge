@@ -8,7 +8,7 @@ import { OptimizerModal } from '../OptimizerModal.tsx'
 import { activatedReq, makeDefaultConfig, persistConfig, STORAGE_KEY } from '../forgeConfig.ts'
 import { useForgePicks } from '../forgePicks.ts'
 import { decodeOrder, encodeOrder } from '../forgeShare.ts'
-import { useBuildStore, type SlotId } from '@/store/buildStore.ts'
+import { useBuildStore, useDracorunes, type SlotId } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { ITEM_PASSIVES } from '@/engine/passives.ts'
 import { META_MAP, useForge } from '../useForge.ts'
@@ -940,6 +940,53 @@ describe('OptimizerModal Dracorune results (Dofus 3.8)', () => {
     expect(again).toHaveLength(count)
     expect(again.every(m => m.prepared === '{"kept":true}' && !m.draco)).toBe(true)
     expect(screen.queryByRole('progressbar', { name: 'fg_prep_dracorunes' })).toBeNull()
+  })
+
+  it('counts the 3.8 rules and the conversion on a kept piece without searching Dracorunes', async () => {
+    type Init = { type: string; draco?: unknown; config: { prune?: boolean }; items: (AppItem & { identity_id?: number; stat_caps: number[] })[]; sets: { ankama_id: number; dofus_id: number | null }[]; base: OptimizerBuildBase }
+    const workers: { onmessage: ((e: MessageEvent) => void) | null; messages: Init[] }[] = []
+    class FakeWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null
+      messages: Init[] = []
+      constructor() { workers.push(this) }
+      postMessage(message: Init) { this.messages.push(message) }
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    const amulet = gear(40, 'Forged Amulet', 'amulet')
+    const wings: AppItem = { ...gear(41, 'Capped Wings', 'hat'), effects: [{ stat: 'MP Max.', min: 4, max: 0 }] }
+    const equipment = [CLOAK, amulet, wings]
+    useBuildStore.setState({ selectedClass: 'iop', equipped: { cape: CLOAK.ankama_id } })
+    useDracorunes.setState({ applied: { cape: { itemId: CLOAK.ankama_id, rune: { kind: 'element', from: 'earth', to: 'air' } } } })
+    useDataStore.setState({ equipment, sets: [{ ankama_id: 1122, name: 'Set', items: [], bonuses: {} }] as unknown as AppSet[] })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, intensity: 'quick', dracorunes: false, lockedSlots: new Set<SlotId>(['cape']), stats: order.stats.map(r => r.stat === 'airDamage' ? activatedReq('airDamage') : r) })
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+
+    const count = workers.length
+    const inits = workers.map(w => w.messages.find(m => m.type === 'init')!)
+    expect(inits.every(m => m.items && !m.draco)).toBe(true)
+    const { config, items, sets, base } = inits[0]
+    expect(config.prune).toBeUndefined() // the engine prunes unless told not to
+    expect(items.find(it => it.ankama_id === wings.ankama_id)!.stat_caps).toEqual([12, 4, 6, 6])
+    expect(sets[0].dofus_id).toBe(739)
+    const copies = items.filter(it => it.identity_id != null)
+    expect(copies).toHaveLength(1)
+    expect(copies[0].effects.map(e => e.stat)).toContain('Air Damage')
+    expect(base.equipped.cape).toBe(copies[0].ankama_id)
+
+    const result = { equipped: { cape: copies[0].ankama_id, amulet: amulet.ankama_id }, stats: {}, score: 10, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 }
+    act(() => { workers.forEach(w => w.onmessage?.({ data: { type: 'report', report: { generation: 1, evaluations: 1, bestScore: 10, results: [result] } } } as MessageEvent)) })
+    const pieces = () => [...document.querySelectorAll<HTMLElement>('.fg-result .fg-pieces .fg-piece')]
+    expect(pieces()).toHaveLength(2)
+    // Pinning a piece relights the fire: the build found so far stays, as the
+    // kept piece's copy goes by the same id.
+    fireEvent.click(pieces().find(el => { fireEvent.mouseEnter(el); const hit = document.body.querySelector('.item-card')?.textContent?.includes('Forged Amulet'); fireEvent.mouseLeave(el); return hit })!)
+    await act(() => new Promise(r => setTimeout(r, 700)))
+    expect(workers.length).toBe(count * 2)
+    expect(pieces()).toHaveLength(2)
+    useDracorunes.setState({ applied: {} })
   })
 })
 

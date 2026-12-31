@@ -345,11 +345,14 @@ fn place_required(required: &[i64], catalog: &[CatalogItem], by_ankama: &HashMap
     }
 }
 
-// Dofus 3.8 hard caps an item or set-bonus tier enforces: [ap, mp, range, summons].
+// What every character is capped at: [ap, mp, range, summons].
+const DEFAULT_CAPS: [i64; 4] = [12, 6, 6, 6];
+
+// Dofus 3.8 hard caps an item or set-bonus tier enforces, in the same order.
 // The lowest found across every worn source wins; never summed. Mirrors
 // src/engine/statCaps.ts's effectCaps() exactly.
 fn effect_caps(effects: &[ItemEffect]) -> [i64; 4] {
-    let mut caps = [12, 6, 6, 6];
+    let mut caps = DEFAULT_CAPS;
     for effect in effects {
         let index = match effect.stat.as_str() {
             "AP Max." => 0,
@@ -846,7 +849,7 @@ impl Forge {
             .map(|s| {
                 let mut tiers: Vec<(i64, [i64; 4])> = s.bonuses.iter().filter_map(|(k, effs)| k.parse::<i64>().ok().map(|n| (n, effect_caps(effs)))).collect();
                 tiers.sort_by_key(|(n, _)| *n);
-                (0..=NSLOT as i64).map(|count| tiers.iter().rfind(|(n, _)| *n <= count).map(|(_, v)| *v).unwrap_or([12, 6, 6, 6])).collect()
+                (0..=NSLOT as i64).map(|count| tiers.iter().rfind(|(n, _)| *n <= count).map(|(_, v)| *v).unwrap_or(DEFAULT_CAPS)).collect()
             })
             .collect();
 
@@ -982,11 +985,11 @@ impl Forge {
                     exo_free,
                     pro_host,
                     lines,
-                    stat_caps: it.stat_caps.unwrap_or([12, 6, 6, 6]),
+                    stat_caps: it.stat_caps.unwrap_or_else(|| effect_caps(&it.effects)),
                 }
             })
             .collect();
-        let item_stat_caps = catalog.iter().any(|it| it.stat_caps.is_some());
+        let item_stat_caps = items.iter().map(|it| it.stat_caps).chain(set_caps.iter().flatten().copied()).any(|c| c != DEFAULT_CAPS);
         let variant_pro = items.iter().any(|it| it.pro_runes.as_ref().is_some_and(|rows| !rows.is_empty()));
         let by_ankama: HashMap<i64, i32> = items.iter().enumerate().map(|(i, it)| (it.ankama_id, i as i32)).collect();
         let passives: Vec<Vec<ItemEffect>> = catalog.iter().map(|it| passive_by_id.get(&it.identity_id.unwrap_or(it.ankama_id)).map(|p| (*p).clone()).unwrap_or_default()).collect();
@@ -1079,7 +1082,7 @@ impl Forge {
             locked,
             required_identity,
             item_stat_caps,
-            eval_caps: std::cell::Cell::new([12, 6, 6, 6]),
+            eval_caps: std::cell::Cell::new(DEFAULT_CAPS),
             exo_forced: std::cell::Cell::new(None),
             pet_forced: std::cell::Cell::new(None),
             rune_forced: std::cell::Cell::new(None),
@@ -1143,6 +1146,11 @@ impl Forge {
         let floor = level_floor(max_level);
         let relevant_set: Vec<bool> = forge.set_bonus.iter().map(|tiers| tiers.iter().any(|v| forge.useful(v))).collect();
         let exo_wanted = forge.exo_max > 0 && (forge.exo_ap || forge.exo_mp || forge.exo_range || forge.exo_summons);
+        // A kept slot's piece under a Dracorune is a copy of its own, with the
+        // runes it carries: it stays in that slot, and the rest of the search
+        // uses the catalog's own copies.
+        let kept_copy = |i: usize| (0..NSLOT).any(|s| forge.locked[s] && forge.fixed[s] == i as i32) && forge.items[i].identity_id != forge.items[i].ankama_id;
+        let kept_copies: HashSet<usize> = (0..forge.items.len()).filter(|&i| kept_copy(i)).collect();
         for &s in &forge.free_slots.clone() {
             let exempt = s >= DOFUS_FIRST || ALL_SLOTS[s] == "companion" || ALL_SLOTS[s] == "sidekick";
             let rune_host = FORGEABLE.contains(&s) && exo_wanted && (!forge.exo_only_ring || s == RING1 || s == RING2);
@@ -1154,6 +1162,7 @@ impl Forge {
                 .filter(|(i, it)| {
                     let item = &forge.items[*i];
                     fits_slot(it, s)
+                        && !kept_copies.contains(i)
                         && it.level <= max_level
                         && (exempt || it.level >= floor)
                         && obtainable(it)
@@ -1166,13 +1175,10 @@ impl Forge {
                 .collect();
             forge.pools[s] = pool;
         }
-        // A per-item cap can make a raw-stat "dominated" item the better pick
-        // once capped — domination pruning only reasons about raw totals, so
-        // it is unsafe to run once any catalog item actually carries a cap.
         lap!(t_new, new_pools);
         count!(catalog_items, forge.items.len());
         count!(pool_items_before_prune, forge.pools.iter().map(Vec::len).sum::<usize>());
-        if config.prune && !forge.item_stat_caps {
+        if config.prune {
             forge.prune_dominated();
         }
         lap!(t_new, new_prune);
@@ -1429,8 +1435,10 @@ impl Forge {
     // Drops items another candidate of the same slot beats or ties on every
     // stat the order scores (including the transcendence rune each could
     // take). Ring and Dofus slots need 2 / 6 distinct dominators, since that
-    // many can be worn at once. Set items, items with equip conditions and
-    // Prysmaradites are never dropped. Fewer, stronger candidates per slot
+    // many can be worn at once. Set items, items with equip conditions, items
+    // that cap a stat, the Dofus a primordial set stands in for and
+    // Prysmaradites are never dropped nor beat another: what they are worth
+    // depends on the rest of the build. Fewer, stronger candidates per slot
     // let the search spend its strikes where they matter.
     fn prune_dominated(&mut self) {
         let dims: Vec<usize> = (0..NF).filter(|&j| !self.stat_targets[j].is_empty() || self.damage_mask & 1 << j != 0).collect();
@@ -1440,7 +1448,11 @@ impl Forge {
         let rune_of = |i: usize, j: usize| -> i64 { self.items[i].runes.iter().find(|(d, _)| *d == j).map(|(_, v)| *v).unwrap_or(0) };
         let protected = |i: usize| -> bool {
             let it = &self.items[i];
-            it.set.is_some() || !it.conds.is_empty() || it.prysmaradite
+            it.set.is_some()
+                || !it.conds.is_empty()
+                || it.prysmaradite
+                || it.stat_caps != DEFAULT_CAPS
+                || self.set_grants.iter().flatten().any(|grant| grant.id == it.identity_id)
         };
         let exo_kinds = if self.exo_max > 0 { u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 | u8::from(self.exo_summons) << 3 } else { 0 };
         let dominates = |b: usize, a: usize| -> bool {
@@ -2084,7 +2096,7 @@ impl Forge {
     // code with no trace of damage mode (no branch, no slope, no call).
     fn evaluate_worn(&self, g: &[i32; NSLOT], worn: Worn) -> Eval {
         if self.item_stat_caps {
-            let mut caps = [12i64, 6, 6, 6];
+            let mut caps = DEFAULT_CAPS;
             for &item in g.iter() {
                 if item >= 0 {
                     let c = self.items[item as usize].stat_caps;
@@ -4803,6 +4815,41 @@ mod tests {
     }
 
     #[test]
+    fn an_item_cap_is_read_from_its_effects_when_the_host_sends_none() {
+        let cape = item(1, "cape", None, vec![effect("AP", 5), effect("AP Max.", 8)]);
+        let f = Forge::new(config(vec![cond("ap", 0, 1)], &["cape"]), vec![cape], vec![], base(200), 1);
+        let mut g = [-1i32; NSLOT];
+        g[1] = 0;
+        assert_eq!(f.to_result(&g).stats.ap, 8);
+    }
+
+    #[test]
+    fn pruning_keeps_an_uncapped_item_a_capped_one_beats_on_paper() {
+        let capped = item(1, "cape", None, vec![effect("Strength", 50), effect("MP", 1), effect("MP Max.", 3)]);
+        let free = item(2, "cape", None, vec![effect("Strength", 40), effect("MP", 1)]);
+        let worse = item(3, "cape", None, vec![effect("Strength", 30), effect("MP", 1)]);
+        let mut cfg = config(vec![cond("strength", 0, 1), cond("mp", 4, 500)], &["cape"]);
+        cfg.prune = true;
+        let f = Forge::new(cfg, vec![capped, free, worse], vec![], base(1), 1);
+        assert_eq!(f.pools[1], vec![0, 1], "the plain item stays, and pruning still drops what it beats");
+    }
+
+    #[test]
+    fn a_kept_converted_ring_is_not_offered_to_the_other_ring_slot() {
+        let ring = item(1, "ring", None, vec![effect("Strength", 40)]);
+        let mut copy = item(2, "ring", None, vec![effect("Intelligence", 90)]);
+        copy.identity_id = Some(1);
+        copy.forge_locked = true;
+        let mut cfg = config(vec![cond("strength", 0, 1), cond("intelligence", 0, 1)], &["ring1", "ring2"]);
+        cfg.locked_slots.push("ring1".into());
+        let mut b = base(1);
+        b.equipped.insert("ring1".into(), 2);
+        let f = Forge::new(cfg, vec![ring, copy], vec![], b, 1);
+        assert_eq!(f.fixed[RING1], 1);
+        assert_eq!(f.pools[RING2], vec![0]);
+    }
+
+    #[test]
     fn set_tier_caps_apply_only_the_active_tier() {
         let pieces = [
             item(1, "hat", Some(9), vec![effect("MP", 3), effect("Range", 5)]),
@@ -4813,13 +4860,7 @@ mod tests {
         bonuses.insert("2".to_string(), vec![effect("MP Max.", 4)]);
         bonuses.insert("3".to_string(), vec![effect("MP Max.", 2), effect("Range Max.", 2)]);
         let sets = vec![CatalogSet { ankama_id: 9, items: vec![1, 2, 3], bonuses, dofus_id: None }];
-        // A neutral (no-op) stat_caps on one piece is what a real gate-open
-        // catalog always sends (even where an item has no cap of its own);
-        // it is what flips `item_stat_caps` and lets the set's own caps count.
-        let mut hat = pieces[0].clone();
-        hat.stat_caps = Some([12, 6, 6, 6]);
-        let catalog = vec![hat, pieces[1].clone(), pieces[2].clone()];
-        let f = Forge::new(config(vec![cond("mp", 0, 1)], &["hat", "cape", "amulet"]), catalog, sets, base(200), 1);
+        let f = Forge::new(config(vec![cond("mp", 0, 1)], &["hat", "cape", "amulet"]), pieces.to_vec(), sets, base(200), 1);
         let mut g = [-1i32; NSLOT];
         g[0] = 0;
         g[1] = 1;

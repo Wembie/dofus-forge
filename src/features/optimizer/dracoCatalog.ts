@@ -80,7 +80,9 @@ export type DracoProgress = (done: number, total: number) => void
  * Expands `items`/`base` with synthetic forged variants for the Rust
  * optimizer to search over. Call only when dracoforgeGateOpen() — the
  * resulting catalog/base/variants must be used together, and `variants`
- * must be kept to normalize whatever build the search returns.
+ * must be kept to normalize whatever build the search returns. An order that
+ * looks for no Dracorune passes no `kinds`: it still needs what 3.8 changed
+ * for every build (stat caps, primordial sets, conversions on kept pieces).
  */
 export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: AppSet[], base: OptimizerBuildBase, applied: DracoruneMap, kinds: readonly DracoruneKind[] = ALL_DRACORUNE_KINDS, onProgress?: DracoProgress) {
   const catalog: VariantItem[] = [...items]
@@ -181,7 +183,8 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
     nextBase.equipped[slot] = add(item, selection.rune, effects, { forge_locked: true, forge_runes: [], forge_pro_runes: [] })
     nextBase.runes[slot] = {}
   }
-  return { config: { ...config, prune: false }, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
+  // Pruning compares items on their plain lines, which would drop variants.
+  return { config: options.length ? { ...config, prune: false } : config, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
 }
 
 /** Maps a BuildResult's synthetic forged-item ids back to the real item each

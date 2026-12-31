@@ -4,14 +4,14 @@ import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
-import { orderConfig, scenarioOrder } from './prepare.ts'
+import { orderConfig, prepareScenario, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
 import { gearKey, guideOrders } from './guide.ts'
 import { compareRuns, compareScenario, compareSeed, failed, medianDrop, mergeBaseline, rankSeed, summarize } from './compare.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
 import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
-import type { AppItem } from '@/data/loaders.ts'
+import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 
 describe('scenarios', () => {
@@ -19,6 +19,19 @@ describe('scenarios', () => {
     const ids = SCENARIOS.map(s => s.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+  })
+
+  it('hands the engine the 3.8 caps and primordial sets with Dracorunes off too', () => {
+    const wings = { ankama_id: 1, name: 'Wings', level: 200, type: 'Cloak', slot: 'cape', set_id: null, effects: [{ stat: 'Strength', min: 50, max: 0 }, { stat: 'MP Max.', min: 4, max: 0 }] } as unknown as AppItem
+    const catalog = { pin: { gameVersion: '3.8.4.9', commit: '' }, equipment: [wings], sets: [{ ankama_id: 1122, items: [], bonuses: {} }] as unknown as AppSet[], spells: () => [] }
+    const order: Scenario = { ...SCENARIOS[0], order: undefined, goals: [['strength', 100]], damage: undefined, required: undefined, banned: undefined, locked: undefined }
+    const off = prepareScenario({ ...order, options: { dracorunes: false } }, catalog)
+    expect(off.items).toEqual([{ ...wings, stat_caps: [12, 4, 6, 6] }])
+    expect(off.sets).toMatchObject([{ dofus_id: 739 }])
+    expect(off.config).not.toHaveProperty('prune')
+    const on = prepareScenario({ ...order, options: { dracorunes: true } }, catalog)
+    expect(on.items.length).toBeGreaterThan(1)
+    expect(on.config).toHaveProperty('prune', false)
   })
 
   it('every order builds: goals kept, order codes decoded', () => {
