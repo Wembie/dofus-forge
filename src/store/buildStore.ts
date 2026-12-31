@@ -99,8 +99,9 @@ export interface BuildState {
     dracorunes?: DracoruneMap
     /** Passive settings to merge in (the ones the Forge counted). */
     passives?: PassiveState
-    /** The legendary bonus the search picked for the companion. */
-    petBonus?: LegendaryPick
+    /** The legendary bonus the search picked for the companion; null when it
+     * tried some and the build does better with none. */
+    petBonus?: LegendaryPick | null
     /** A reopened forge: the level it was forged at, and what its kept pieces
      * carried, for the kept slots that wear another piece now. */
     level?: number
@@ -390,7 +391,7 @@ export const useBuildStore = create<BuildState>((set) => {
         }
       }
       const legendaryBonus = result.petBonus ? sanitizeLegendaryShape(result.petBonus)
-        : result.equipped.companion === s.equipped.companion ? s.legendaryBonus : null
+        : result.petBonus !== null && result.equipped.companion === s.equipped.companion ? s.legendaryBonus : null
       return update({
         equipped: result.equipped, allocated: result.allocated, scrolled: result.scrolled,
         runes, forjamagoNames, weaponTransforms, legendaryBonus,

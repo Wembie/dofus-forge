@@ -320,6 +320,15 @@ describe('loadForgeResult', () => {
     expect(build().legendaryBonus).toBeNull()
   })
 
+  it('clears the bonus of a pet that stays when the search tried some and took none', () => {
+    build().equipItem('companion', 20)
+    build().setLegendaryBonus('kwakarticho.leopena', 1)
+    loadForgeResult(piece({ equipped: { weapon: 2, hat: 10, companion: 20 } }), new Set())
+    expect(build().legendaryBonus).not.toBeNull()
+    loadForgeResult({ ...piece({ equipped: { weapon: 2, hat: 10, companion: 20 } }), petBonus: null }, new Set())
+    expect(build().legendaryBonus).toBeNull()
+  })
+
   it('loads the pet bonus the search picked in the same undo step', () => {
     const before = history().past.length
     loadForgeResult(piece({ petBonus: { id: 'magicrabe.kanig', value: 2 } }), new Set())

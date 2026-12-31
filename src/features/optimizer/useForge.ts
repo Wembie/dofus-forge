@@ -1093,7 +1093,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       Object.values(result.equipped),
       new Set(config.passiveExcluded),
     )
-    loadForgeResult(result, config.lockedSlots, passives, reopened)
+    // With bonuses to try, a build that reports none goes without: the planner
+    // must not keep the one its pet had before.
+    const triedPetBonus = config.passives !== 'off' && petBonusWire(config.companionBonusCandidates).length > 0
+    loadForgeResult(triedPetBonus ? { ...result, petBonus: result.petBonus ?? null } : result, config.lockedSlots, passives, reopened)
     // Marks which candidate went into the planner, for when the player comes back.
     const index = topCandidates(results).indexOf(rawResult)
     if (runId && index >= 0) {

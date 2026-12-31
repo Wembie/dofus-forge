@@ -776,12 +776,12 @@ describe('OptimizerModal pet legendary bonuses', () => {
     postMessage(message: Init) { this.messages.push(message) }
     terminate() {}
   }
-  function light(over: { passives: 'off' | 'max'; candidates: string[]; companion?: number }) {
+  function light(over: { passives: 'off' | 'max'; candidates: string[]; companion?: number }, equipment = DOFUS) {
     workers.length = 0
     vi.stubGlobal('Worker', FakeWorker)
     useBuildStore.setState({ selectedClass: 'iop', equipped: over.companion ? { companion: over.companion } : {} })
     useBuildStore.getState().setLegendaryBonus('kwakarticho.leopena', 1)
-    useDataStore.setState({ equipment: DOFUS, sets: [] })
+    useDataStore.setState({ equipment, sets: [] })
     const order = makeDefaultConfig()
     persistConfig({
       ...order,
@@ -803,6 +803,21 @@ describe('OptimizerModal pet legendary bonuses', () => {
     const worn = light({ passives: 'max', candidates: [], companion: 999 })
     expect(worn.petBonuses).toEqual([])
     expect(worn.passiveEffects.some(e => e.id === 999)).toBe(false)
+  })
+
+  it('loads a build that does better without a bonus over the one its pet had', () => {
+    const worn = { ...gear(999, 'Pet', 'pet'), type: 'Pet' }
+    const load = (candidates: string[]) => {
+      light({ passives: 'max', candidates, companion: worn.ankama_id }, [...DOFUS, worn])
+      const result = { equipped: { companion: worn.ankama_id }, stats: {}, score: 10, meetsRequired: true, conditionsOk: true, allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 1, requirementsTotal: 1 }
+      act(() => { workers[0].onmessage?.({ data: { type: 'report', report: { generation: 1, evaluations: 1, bestScore: 10, results: [result] } } } as MessageEvent) })
+      fireEvent.click(document.querySelector<HTMLButtonElement>('.fg-result .fg-load')!)
+      cleanup()
+      return useBuildStore.getState().legendaryBonus
+    }
+    expect(load(['bakushana.koalak'])).toBeNull()
+    // Nothing to try: the planner's own pick is not the Forge's to drop.
+    expect(load([])).toEqual({ id: 'kwakarticho.leopena', value: 1 })
   })
 
   it('tries no pet bonus with passives off', () => {

@@ -2167,8 +2167,9 @@ impl Forge {
         // gains most from at its own characteristics, before any point. Cheap
         // (no extra point allocation), and on the real catalog it beat picking
         // after the points: 674-677 against 661-668 over 4 seeds, twice as fast.
-        // One that only does harm (over a strict cap) is left out; the last
-        // pass scores every bonus in full, and none (evaluate_best_pet).
+        // One that only does harm (over a strict cap) is left out, but not one
+        // that changes nothing, whose damage gain can round to just below 0.
+        // The last pass scores every bonus in full, and none (evaluate_best_pet).
         let mut pet = None;
         let mut final_pct = 0i64;
         if self.takes_pet_bonus(g) {
@@ -2182,7 +2183,7 @@ impl Forge {
                         best = (gain, k);
                     }
                 }
-                (best.0 >= 0.0).then_some(best.1)
+                (best.0 >= -1e-9).then_some(best.1)
             });
             if let Some(k) = pet {
                 self.pets[k].wear(&mut pre, 1);
@@ -3832,6 +3833,20 @@ mod tests {
         let r = &run(&mut f, 3)[0];
         assert_eq!(r.equipped.get("companion"), Some(&1));
         assert!(r.pet_bonus.is_none() && r.stats.mp == 3);
+    }
+
+    // Its damage gain, x * 100 / 100 - x, rounds to just below 0 at some totals.
+    #[test]
+    fn a_bonus_that_changes_nothing_is_not_taken_for_harm() {
+        for earth in 0..60 {
+            let mut cfg = config(vec![cond("vitality", 1, 1)], &["companion"]);
+            cfg.damage = damage_order(DamageHit::Expected, "earth", 30.1, 36.7, 7);
+            cfg.pet_bonuses = vec![bonus("wisdom", 1, vec![effect("Wisdom", 10)], 0)];
+            let f = Forge::new(cfg, vec![pet(1, "Pet", vec![effect("Earth Damage", earth)])], vec![], base(200), 3);
+            let mut g = [-1i32; NSLOT];
+            g[COMPANION] = 0;
+            assert_eq!(f.evaluate(&g).pet, Some(0), "{earth} Earth Damage");
+        }
     }
 
     #[test]
