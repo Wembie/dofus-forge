@@ -1404,6 +1404,8 @@ impl Forge {
         // More is not always better on a stat with a strict cap: require
         // equality there instead of "at least".
         let exact: Vec<bool> = (0..NF).map(|j| self.stat_targets[j].iter().any(|&t| self.targets[t].absolute)).collect();
+        // Stats some item asks for at least so much of: passives do not count there.
+        let asked: Vec<usize> = dims.iter().copied().filter(|&j| self.items.iter().flat_map(|it| &it.conds).any(|c| matches!(c.kind, CondKind::Stat(i) if i == j) && matches!(c.op, b'>' | b'g' | b'='))).collect();
         let rune_of = |i: usize, j: usize| -> i64 { self.items[i].runes.iter().find(|(d, _)| *d == j).map(|(_, v)| *v).unwrap_or(0) };
         let protected = |i: usize| -> bool {
             let it = &self.items[i];
@@ -1435,6 +1437,9 @@ impl Forge {
                 }
             }
             let (vb, va) = (&self.items[b].vec, &self.items[a].vec);
+            if asked.iter().any(|&j| vb[j] - passive_of(b, j) < va[j] - passive_of(a, j)) {
+                return false;
+            }
             let mut strictly = false;
             for &j in &dims {
                 if exact[j] {
@@ -4248,6 +4253,19 @@ mod tests {
         let mut f = Forge::new(cfg, items, vec![], base(200), 1);
         let r = &run(&mut f, 3)[0];
         assert_eq!((r.stats.ap, r.equipped.get("shield")), (13, Some(&3)));
+    }
+
+    #[test]
+    fn pruning_keeps_the_gear_line_an_equip_condition_needs() {
+        let mut cape = lvl(item(1, "cape", None, vec![effect("Wisdom", 500)]));
+        cape.conditions = Some(vec![CatalogCondition { stat: "MP".into(), operator: ">".into(), value: 3 }]);
+        let items = vec![cape, lvl(item(2, "shield", None, vec![effect("Wisdom", 5)])), lvl(item(3, "shield", None, vec![effect("MP", 1)]))];
+        let mut cfg = config(vec![cond("mp", 4, 10), cond("wisdom", 0, 1)], &["cape", "shield"]);
+        cfg.passive_effects = vec![passive(2, vec![effect("MP", 1)])];
+        let mut f = Forge::new(cfg, items, vec![], base(200), 1);
+        let r = &run(&mut f, 3)[0];
+        // The passive MP of shield 2 does not let the cape be worn.
+        assert_eq!((r.equipped.get("cape"), r.equipped.get("shield"), r.conditions_ok), (Some(&1), Some(&3), true));
     }
 
     #[test]
