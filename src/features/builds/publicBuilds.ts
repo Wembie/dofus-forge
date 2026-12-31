@@ -156,7 +156,7 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
     if (opts.maxLevel != null) query = query.lte('level', opts.maxLevel)
     if (opts.language) query = query.eq('language', opts.language)
     // `builds.search_vector` is a generated+indexed tsvector column (idx_builds_search,
-    // a GIN index — see docs/DATABASE.md) — no schema change needed for this. 'simple'
+    // a GIN index — see docs/DATABASE.md). 'simple'
     // config matches exactly how the column itself was generated (no language stemming,
     // since names/descriptions are free text in any of the app's 4 languages).
     //
@@ -164,14 +164,17 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
     // "Emp" needs to find "Empujes" as the user types, which a whole-word tsquery can't do
     // (and plain `ilike '%x%'` would, but at the cost of a full sequential scan: no index
     // supports a leading wildcard without a separate pg_trgm index, which doesn't exist here).
-    // This still hits the existing GIN index — no new migration needed.
+    // This still hits the existing GIN index.
+    //
+    // The column splits words at punctuation ("12/6/3" is 12, 6, 3), so a typed word is
+    // split the same way and its parts must follow each other (<->).
     if (opts.search?.trim()) {
       const tsQuery = opts.search
         .trim()
         .split(/\s+/)
-        .map(w => w.replace(/[^\p{L}\p{N}]/gu, '')) // strip tsquery operators/punctuation — avoid syntax errors, not a security issue (PostgREST params are always bound, never interpolated SQL)
+        // Letters and digits only: also keeps tsquery operators out — avoid syntax errors, not a security issue (PostgREST params are always bound, never interpolated SQL)
+        .map(w => (w.match(/[\p{L}\p{N}]+/gu) ?? []).map(part => `${part}:*`).join(' <-> '))
         .filter(Boolean)
-        .map(w => `${w}:*`)
         .join(' & ')
       if (tsQuery) query = query.textSearch('search_vector', tsQuery, { config: 'simple' })
     }

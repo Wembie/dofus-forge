@@ -62,6 +62,24 @@ describe('fetchPublicBuilds tag filter', () => {
     expect(open.ops.some(([name]) => name === 'gte' || name === 'lte')).toBe(false)
   })
 
+  it.each([
+    ['Iop Strength 12/6/3', 'Iop:* & Strength:* & 12:* <-> 6:* <-> 3:*'],
+    ['Cra Chance-Agility 11/6/6 · Lvl 150', 'Cra:* & Chance:* <-> Agility:* & 11:* <-> 6:* <-> 6:* & Lvl:* & 150:*'],
+    ["d'Ogrest", 'd:* <-> Ogrest:*'],
+    ['  Empu  épée 12/', 'Empu:* & épée:* & 12:*'],
+    ["a & !b | (c:*) \\'", 'a:* & b:* & c:*'],
+  ])('searches %s by its words, split at punctuation like the index', async (search, query) => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'likes', page: 0, search })
+    expect(opArgs(mock.callsTo('builds')[0], 'textSearch')).toEqual(['search_vector', query, { config: 'simple' }])
+  })
+
+  it('ignores a search without letters or digits', async () => {
+    mock.on('builds', { data: [], count: 0 })
+    await fetchPublicBuilds({ sort: 'likes', page: 0, search: ' /-- ' })
+    expect(opArgs(mock.callsTo('builds')[0], 'textSearch')).toBeUndefined()
+  })
+
   it('does not add the filter embed without a tag', async () => {
     mock.on('builds', { data: [], count: 0 })
     await fetchPublicBuilds({ sort: 'likes', page: 0 })
