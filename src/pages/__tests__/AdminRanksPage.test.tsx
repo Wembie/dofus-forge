@@ -110,6 +110,15 @@ describe('AdminRanksPage', () => {
     expect(screen.getByText('admin_ranks_expires:').nextElementSibling?.getAttribute('datetime')).toBe(end)
   })
 
+  it('lists a scheduled rank that an earlier one replaced as revoked', async () => {
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString()
+    tables.custom_rank_assignments = [{ ...assignment, starts_at: inDays(5), revoked_at: inDays(3) }]
+    await show()
+    fireEvent.click(screen.getByRole('button', { name: /admin_ranks_tab_assignments/ }))
+    expect(screen.getByText('admin_ranks_status_revoked')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'admin_ranks_revoke' })).toBeNull()
+  })
+
   it('warns that archiving a rank takes it away from its holders', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     await show()
