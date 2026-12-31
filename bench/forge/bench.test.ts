@@ -8,7 +8,8 @@ import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { orderConfig, prepareScenario, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
 import { gearKey, guideOrders, toGear } from './guide.ts'
-import { compareRuns, compareScenario, compareSeed, failed, medianDrop, mergeBaseline, rankSeed, summarize } from './compare.ts'
+import { compareRuns, compareScenario, compareSeed, crossCompare, failed, medianDrop, mergeBaseline, rankSeed, sameBuild, summarize } from './compare.ts'
+import { wearPrepared } from './score.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
 import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawBuild, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
@@ -320,6 +321,53 @@ describe('drops confirmed with more seeds', () => {
   it('never holds without results on both sides', () => {
     expect(medianDrop([], seeds(1, 2, 3))).toBe(false)
     expect(medianDrop(seeds(1, 2, 3), [])).toBe(false)
+  })
+})
+
+describe('two sides with their own rules', () => {
+  const run = (...results: SeedResult[]) => benchRun([scenario('a', results)])
+  const gone = { ...seed(1, 0), best: null, validScore: null }
+
+  it('is a search regression when the change\'s own rules prefer the base\'s build, whatever the raw scores say', () => {
+    // New rules double every score: 100 → 180 looks like a gain, but the old build is now worth 200.
+    const [d, ...rest] = crossCompare(run(seed(1, 180)), run(seed(1, 100)), run(seed(1, 200)), run(seed(1, 90)))
+    expect(rest).toEqual([])
+    expect(d).toMatchObject({ id: 'a', seed: 1, kind: 'search' })
+  })
+
+  it('is a cost of the edit when only the base\'s rules rate the new build lower', () => {
+    // The change drops a minimum: its build scores more by its own rules and misses that minimum by the base's.
+    expect(crossCompare(run(seed(1, 300)), run(seed(1, 100)), run(seed(1, 250)), run(seed(1, 900, false, 4))).map(d => d.kind)).toEqual(['rules'])
+    // The change no longer offers a piece of the base's build.
+    expect(crossCompare(run(seed(1, 80)), run(seed(1, 100)), run(gone), run(seed(1, 80))).map(d => d.kind)).toEqual(['rules'])
+  })
+
+  it('is no drop when neither side\'s rules prefer the base\'s build, even at a lower raw score', () => {
+    expect(crossCompare(run(seed(1, 50)), run(seed(1, 100)), run(seed(1, 45)), run(seed(1, 100)))).toEqual([])
+    // The base's build was never legal by the corrected rules, and the new one is better by the old ones.
+    expect(crossCompare(run(seed(1, 90)), run(seed(1, 100)), run(gone), run(seed(1, 101)))).toEqual([])
+  })
+
+  it('skips an order the base does not have and refuses a build only one side scored', () => {
+    expect(crossCompare(run(seed(1, 1)), benchRun([]), benchRun([]), run(seed(1, 1)))).toEqual([])
+    expect(() => crossCompare(run(seed(1, 1)), run(seed(1, 1)), benchRun([]), run(seed(1, 1)))).toThrow(/not scored by both/)
+  })
+
+  it('tells the same build from another with the same score', () => {
+    const worn = (id: number) => { const s = seed(1, 100); s.best!.items = [{ slot: 'hat', id, name: 'x' }]; return s }
+    expect(sameBuild(worn(1), worn(1))).toBe(true)
+    expect(sameBuild(worn(1), worn(2))).toBe(false)
+    expect(sameBuild(worn(1), undefined)).toBe(false)
+  })
+
+  it('finds the copy of a converted piece with its own rune, and says when the order offers none', () => {
+    const ebony = { kind: 'ebony' }
+    const variants = { 900: { realId: 1, rune: ebony, fixed: '20 Strength' }, 901: { realId: 1, rune: ebony } }
+    const wearing = (item: object) => ({ ...build(1, true, 5), items: [{ slot: 'hat', id: 1, name: 'Hat', ...item }] })
+    expect(wearPrepared(wearing({ dracorune: 'Ebony' }), variants).equipped).toEqual({ hat: 901 })
+    expect(wearPrepared(wearing({ dracorune: 'Ebony', fixed: '20 Strength' }), variants).equipped).toEqual({ hat: 900 })
+    expect(wearPrepared(wearing({}), variants)).toEqual({ equipped: { hat: 1 }, missing: [] })
+    expect(wearPrepared(wearing({ dracorune: 'Fire→Air' }), variants).missing).toEqual(['Hat [Fire→Air]'])
   })
 })
 

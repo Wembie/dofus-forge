@@ -333,7 +333,9 @@ fn run_order() {
 fn rescore_build() {
     let input: Input = serde_json::from_str(&std::fs::read_to_string(std::env::var("BENCH_INPUT").expect("BENCH_INPUT")).unwrap()).unwrap();
     let equipped: HashMap<String, i64> = serde_json::from_str(&std::env::var("BENCH_EQUIPPED").expect("BENCH_EQUIPPED")).unwrap();
-    let forge = Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), 1);
+    let mut forge = Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), 1);
+    // As at the end of a run: without it a build scores up to 1% less than the search reported.
+    forge.deepen_runes();
     let (result, unreachable) = forge.assess(&equipped);
     let conditions = result.as_ref().map(|r| condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, r.conditions_ok)).unwrap_or_default();
     println!("{}", json!({

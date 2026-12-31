@@ -23,7 +23,8 @@ export const HAMMER_EVERY = 30
 export const HAMMER_MS = 250
 export const TEMPER_MS = 3000
 
-export type Variant = { realId: number; rune: unknown }
+/** fixed: the rune this copy of the item always carries, for one the search cannot add by itself. */
+export type Variant = { realId: number; rune: unknown; fixed?: string }
 
 export type Prepared = {
   config: ReturnType<typeof toWireConfig> & { petBonuses: unknown[] }
@@ -125,7 +126,7 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
     ? prepareDracoCatalog(wire, catalog.equipment, catalog.sets, base, {})
     : null
   const variants: Record<number, Variant> = {}
-  for (const [id, v] of draco?.variants ?? []) variants[id] = { realId: v.itemId, rune: v.rune }
+  for (const [id, v] of draco?.variants ?? []) variants[id] = { realId: v.itemId, rune: v.rune, ...(v.fixedRune && { fixed: `${v.fixedRune.value} ${v.fixedRune.stat}` }) }
 
   const watch = [...new Set<OptimizerStatKey>([...ALWAYS_WATCHED, ...config.stats.filter(isActive).map(r => r.stat)])]
     .filter(k => OPTIMIZER_STATS.some(m => m.key === k))
