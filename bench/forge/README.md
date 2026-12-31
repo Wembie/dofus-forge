@@ -106,6 +106,27 @@ that reaches the best builds less often is caught and one unlucky seed is
 not. A build that fails verification or a shard that did not finish fails
 the run too.
 
+When the change edits the TypeScript that builds the orders (the workflow's
+`ORDER_INPUTS`: everything `prepare.ts` loads from `src`), the base side runs
+from a checkout of the base commit with this change's bench in it
+(`base-tree.sh`), so its orders come from its own TypeScript. The two sides may
+then score by other rules (a weight, a minimum, an item), and a raw score can
+go up on a worse build. So `cross.ts` scores every build that changed by both
+sides' rules and compares builds only under one side's at a time:
+
+- the base's build is worth more **by this change's own rules**: search
+  regression, confirmed with more seeds as above, and it fails the run;
+- the new build is worth less **by the base's rules** only: what the edit
+  costs. It does not fail the run (a corrected rule does this on purpose), but
+  the PR comment gets a warning with the number of orders.
+
+This only happens on such a change; it adds the base's order check to the plan
+job and one engine start (1 to 2 s) per changed build and side to the merge.
+When the base's TypeScript cannot run this change's bench, both sides share
+this change's and the comment says the edit is not covered. The Forge page's
+own steps (`useForge.ts`, the Worker) never run in the bench: `prepare.ts`
+mirrors them for both sides.
+
 Two controls are reported without failing: the base engine against the
 baseline committed at the base, and this change against its own committed
 baseline (does the committed baseline still match what the engine finds?).
@@ -134,7 +155,8 @@ whole run. Adding an order adds shards, not time, and needs no workflow
 change.
 
 Each run caches its engine's joined results, keyed by the bench (orders,
-settings, game data), the runner harness and the engine's sources. When the
+settings, game data), the runner harness, the TypeScript that builds the
+orders and the engine's sources. When the
 base engine already ran with the same bench (the commit before a push to
 `dev` is the previous push), its results come from the cache and only the
 new engine runs: about half the time. Changing the bench runs both again.

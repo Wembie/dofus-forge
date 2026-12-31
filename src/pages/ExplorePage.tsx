@@ -29,16 +29,12 @@ import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 // Only opens on a click, so its form (level, language, tags) stays out of the page's startup code.
 const ExploreFilterDialog = safeLazy(() => import('@/features/builds/ExploreFilterDialog.tsx'), m => m.default, ChunkError)
 
-// Runs while prerendering: crawlers get the community builds (first page,
-// default order) and the stats in the HTML. The tag catalog and the catalog
-// count are in it too, so nothing shifts when they load.
+// Runs while prerendering: the stats, the tag catalog and the catalog count
+// are in the HTML, so nothing shifts when they load. The builds always load
+// in the browser, so the list is the current one.
 export async function loader() {
-  const [builds, stats, tags, catalog] = await Promise.all([
-    fetchPublicBuilds({ sort: 'recent', page: 0 }), fetchCommunityStats(), fetchTags(), catalogCounts(),
-  ])
+  const [stats, tags, catalog] = await Promise.all([fetchCommunityStats(), fetchTags(), catalogCounts()])
   return {
-    builds: builds.error ? [] : builds.data,
-    total: builds.error ? 0 : builds.count ?? 0,
     stats: stats.error ? null : stats.data,
     tags: tags.length > 0 ? tags : null,
     catalog,
@@ -272,16 +268,16 @@ export function ExplorePage() {
   }, [search, filters.search, setFilters])
 
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [builds, setBuilds] = useState<BuildRow[]>(seed?.builds ?? [])
+  const [builds, setBuilds] = useState<BuildRow[]>([])
   const [page, setPage]     = useState(0)
-  const [total, setTotal]   = useState(seed?.total ?? 0)
-  const [loading, setLoading] = useState(!seed)
+  const [total, setTotal]   = useState(0)
+  const [loading, setLoading] = useState(true)
   const [error, setError]   = useState<'initial' | 'more' | null>(null)
 
   // Which filters the builds on screen belong to: after a failed load they can
   // be the previous search's, and the page says so instead of mixing them up.
   const filterKey = JSON.stringify(filters)
-  const [shownKey, setShownKey] = useState(seed?.builds.length ? JSON.stringify(EMPTY_FILTERS) : '')
+  const [shownKey, setShownKey] = useState('')
 
   const tagId = tagList?.find(tag => tag.name === filters.tag)?.id ?? null
   // Also when the tag list failed to load ([]): the builds shown are not that tag's, and the page says so.
@@ -346,11 +342,8 @@ export function ExplorePage() {
     }
   }, [filters.classId, filters.sort, filters.search, filters.minLevel, filters.maxLevel, filters.buildLang, filterKey, tagId, unknownTag, following, userId])
 
-  // The prerendered first page is a build-time snapshot (it only reflects
-  // builds that existed at the last deploy), so it always gets replaced with
-  // a live fetch once mounted. `builds.length` already being set keeps the
-  // loading skeleton from flashing, so this swap is silent. The page in the
-  // URL is read once per filter set: "Load more" writing it must not refetch.
+  // The page in the URL is read once per filter set: "Load more" writing it
+  // must not refetch.
   const urlPageRef = useRef(urlPage)
   urlPageRef.current = urlPage
   // The people-I-follow feed waits for the session check to know who is reading.
@@ -506,8 +499,9 @@ export function ExplorePage() {
             ) : waiting ? (
               <div className="explore-loading" role="status">
                 <span>{t('auth_loading')}</span>
+                {/* Enough rows to keep the footer off a tall screen until the builds arrive. */}
                 <div className="build-grid" aria-hidden="true">
-                  {[0, 1, 2].map(i => <div key={i} className="explore-skeleton"><span /><span /><span /></div>)}
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => <div key={i} className="explore-skeleton"><span /><span /><span /></div>)}
                 </div>
               </div>
             ) : error === 'initial' && !stale ? (

@@ -21,7 +21,7 @@ type ForgeRune = { stat: string; value: number }
 export type DracoruneKind = 'air' | 'earth' | 'fire' | 'water' | 'ivory' | 'ebony'
 export const ALL_DRACORUNE_KINDS: readonly DracoruneKind[] = ['air', 'earth', 'fire', 'water', 'ivory', 'ebony']
 export type DracoBuildResult = BuildResult & { dracorunes?: DracoruneMap }
-type Variant = { itemId: number; rune: Dracorune; fixedRune?: RuneChoice; transcendence: Map<string, ForgeRune>; pro: Map<string, ForgeRune> }
+export type Variant = { itemId: number; rune: Dracorune; fixedRune?: RuneChoice; transcendence: Map<string, ForgeRune>; pro: Map<string, ForgeRune> }
 export type VariantItem = AppItem & { identity_id?: number; forge_runes?: ForgeRune[]; forge_pro_runes?: ForgeRune[]; forge_locked?: boolean; stat_caps?: number[] }
 const best = (e: AppEffect) => e.max !== 0 && e.max > e.min ? e.max : e.min
 const keyOf = (r: ForgeRune) => `${r.stat}:${r.value}`
@@ -186,7 +186,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
 
 /** Maps a BuildResult's synthetic forged-item ids back to the real item each
  * one is a conversion of, and stages which Dracorune produced it. */
-export function normalizeDracoResult(result: BuildResult, variants: Map<number, Variant>): DracoBuildResult {
+export function normalizeDracoResult<R extends Pick<BuildResult, 'equipped' | 'runes'>>(result: R, variants: ReadonlyMap<number, Variant>): R & { dracorunes: DracoruneMap } {
   const equipped = { ...result.equipped }, runes = { ...result.runes }, dracorunes: DracoruneMap = {}
   for (const slot of ALL_SLOTS) {
     const variant = variants.get(equipped[slot] ?? -1)

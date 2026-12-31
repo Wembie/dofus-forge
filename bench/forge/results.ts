@@ -38,7 +38,7 @@ export type RawRun = {
   verifyErrors: string[]
 }
 
-export type BuildItem = { slot: string; id: number; name: string; dracorune?: string }
+export type BuildItem = { slot: string; id: number; name: string; dracorune?: string; fixed?: string }
 
 export type Build = {
   score: number
@@ -108,7 +108,7 @@ export function toBuild(raw: RawBuild, names: Map<number, string>, variants: Rec
     .map(([slot, id]): BuildItem => {
       const variant = variants[id]
       const realId = variant?.realId ?? id
-      return { slot, id: realId, name: names.get(realId) ?? `#${realId}`, ...(variant && { dracorune: dracoruneLabel(variant.rune) }) }
+      return { slot, id: realId, name: names.get(realId) ?? `#${realId}`, ...(variant && { dracorune: dracoruneLabel(variant.rune) }), ...(variant?.fixed && { fixed: variant.fixed }) }
     })
   return {
     score: raw.score,

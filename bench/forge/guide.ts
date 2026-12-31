@@ -14,20 +14,20 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { BENCH_DIR, type Catalog } from './catalog.ts'
-import { HAMMER_EVERY, HAMMER_MS, TEMPER_MS, WORKERS, prepareScenario, type Variant } from './prepare.ts'
+import { HAMMER_EVERY, HAMMER_MS, TEMPER_MS, WORKERS, prepareScenario } from './prepare.ts'
 import { buildRunner, runOrder } from './runner.ts'
 import type { RawBuild } from './results.ts'
 import type { Goal, Scenario } from './scenario.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { AppSpell } from '@/data/spellLoaders.ts'
-import type { Dracorune } from '@/engine/dracorunes.ts'
+import { normalizeDracoResult, type Variant } from '@/features/optimizer/dracoCatalog.ts'
 import { GUIDE_LEVELS, type GearBuild, type GearData, type GearElement } from '@/features/class-guide/gear.ts'
 
 const ROOT = resolve(BENCH_DIR, '../..')
 const DATA = join(ROOT, 'public', 'data')
 const OUT = join(DATA, 'class-gear.json')
 const WORK = join(BENCH_DIR, '.work')
-const SCHEMA = 1
+const SCHEMA = 2
 const GENERATIONS = 150
 const CLOCK_STEP = 0.2
 
@@ -88,16 +88,13 @@ function currentCatalog(): Catalog {
   }
 }
 
-function toGear(order: Scenario, raw: RawBuild, variants: Record<number, Variant>): GearBuild {
-  const equipped: Record<string, number> = {}
+/** What the guides keep of a found build: real pieces, and each rune as it is
+ * put on the item before the conversion (the game refuses it after). */
+export function toGear(order: Scenario, raw: RawBuild, variants: ReadonlyMap<number, Variant>): GearBuild {
+  const { equipped, runes, dracorunes: converted } = normalizeDracoResult(raw, variants)
   const dracorunes: GearBuild['dracorunes'] = {}
-  for (const [slot, id] of Object.entries(raw.equipped)) {
-    const variant = variants[id]
-    equipped[slot] = variant?.realId ?? id
-    if (variant) {
-      const rune = variant.rune as Dracorune
-      dracorunes[slot] = { i: variant.realId, k: rune.kind, ...('from' in rune ? { f: rune.from } : {}), ...('to' in rune ? { t: rune.to } : {}) }
-    }
+  for (const [slot, { itemId, rune }] of Object.entries(converted)) {
+    dracorunes[slot] = { i: itemId, k: rune.kind, ...(rune.kind === 'ebony' ? {} : { f: rune.from, t: rune.to }) }
   }
   const [element, level] = order.id.replace(/^pvp-/, '').split('-')
   return {
@@ -110,7 +107,7 @@ function toGear(order: Scenario, raw: RawBuild, variants: Record<number, Variant
     stats: raw.stats,
     equipped,
     exo: raw.exo,
-    runes: raw.runes,
+    runes,
     ...(Object.keys(dracorunes).length ? { dracorunes } : {}),
     allocated: raw.allocated ?? {},
     scrolled: raw.scrolled ?? {},
@@ -162,7 +159,7 @@ async function main() {
       if (run.verifyErrors.length) throw new Error(`${order.id}: ${run.verifyErrors.join('; ')}`)
       const raw = run.bestValid ?? run.best
       if (!raw) throw new Error(`${order.id}: no build`)
-      builds.set(order.id, toGear(order, raw, p.variants))
+      builds.set(order.id, toGear(order, raw, p.draco))
       console.log(`[gear] ${order.id}: ${raw.requirementsMet}/${raw.requirementsTotal} minimums, ${Math.round((Date.now() - started) / 1000)} s`)
     }
   }))

@@ -111,6 +111,41 @@ export function compareRuns(current: BenchRun, baseline: BenchRun | null, { part
   return { deltas, missing, mismatch, counts }
 }
 
+/** Whether two seeds found the same build: same pieces and conversions, same score. */
+export function sameBuild(a: SeedResult, b: SeedResult | undefined): boolean {
+  if (!a.best || !b?.best) return false
+  return rankSeed(a, b) === 0 && JSON.stringify(a.best.items) === JSON.stringify(b.best.items)
+}
+
+export type CrossDrop = {
+  id: string
+  seed: number
+  /** search: the search missed a better build. rules: only the base's rules rate the new build lower. */
+  kind: 'search' | 'rules'
+  base: Build | null
+  head: Build | null
+  /** The base's build by the change's rules, and the change's build by the base's; null when not possible there. */
+  baseByHead: Build | null
+  headByBase: Build | null
+}
+
+/**
+ * What got worse between two runs with different rules, comparing builds only
+ * under one side's rules at a time. A seed is a search regression when the
+ * change's own rules prefer the base's build; else it counts as a drop when
+ * the base's rules rate the change's build lower than the base's.
+ */
+export function crossCompare(head: BenchRun, base: BenchRun, baseByHead: BenchRun, headByBase: BenchRun): CrossDrop[] {
+  const seed = (run: BenchRun, id: string, n: number) => run.scenarios.find(s => s.id === id)?.seeds.find(s => s.seed === n)
+  return head.scenarios.flatMap(s => s.seeds.flatMap((h): CrossDrop[] => {
+    const b = seed(base, s.id, h.seed), bh = seed(baseByHead, s.id, h.seed), hb = seed(headByBase, s.id, h.seed)
+    if (!b) return []
+    if (!bh || !hb) throw new Error(`${s.id} seed ${h.seed}: not scored by both sides`)
+    const kind = rankSeed(bh, h) > 0 ? 'search' : rankSeed(hb, b) < 0 ? 'rules' : null
+    return kind ? [{ id: s.id, seed: h.seed, kind, base: b.best, head: h.best, baseByHead: bh.best, headByBase: hb.best }] : []
+  }))
+}
+
 const middle = (values: number[]): number | null => {
   if (!values.length) return null
   const s = [...values].sort((a, b) => a - b)

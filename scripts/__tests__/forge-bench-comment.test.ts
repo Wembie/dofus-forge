@@ -4,8 +4,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 
-// Both sides of the bench read orders built by the PR's TypeScript, so a
-// change there is compared with itself: its comment must not look like proof.
+// A change to the TypeScript that builds the orders runs each side with its
+// own; when that is not possible, the comment must not look like proof.
 const ROOT = join(__dirname, '..', '..')
 const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'forge-bench.yml'), 'utf8').replaceAll('\r\n', '\n')
 const script = /<<'NODE'\n([\s\S]*?)\n\s*NODE\n/.exec(workflow)![1]
@@ -21,8 +21,8 @@ ${script.replace(/^\s*import .*$/m, '')}`.replace(/^/, "import { existsSync, rea
 })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
-const comment = (STATUS: string, TYPESCRIPT: string) => execFileSync(process.execPath, [join(dir, 'comment.mjs')], {
-  cwd: dir, encoding: 'utf8', env: { ...process.env, GH_TOKEN: 'x', GITHUB_REPOSITORY: 'o/r', PR_NUMBER: '1', TIER: 'quick', RUN_URL: 'u', STATUS, TYPESCRIPT },
+const comment = (STATUS: string, TYPESCRIPT: string, LOST = '') => execFileSync(process.execPath, [join(dir, 'comment.mjs')], {
+  cwd: dir, encoding: 'utf8', env: { ...process.env, GH_TOKEN: 'x', GITHUB_REPOSITORY: 'o/r', PR_NUMBER: '1', TIER: 'quick', RUN_URL: 'u', STATUS, TYPESCRIPT, LOST },
 })
 
 /** The site modules a file loads at run time, followed to the end. */
@@ -43,17 +43,30 @@ describe('forge bench comment', () => {
     expect(modules.length).toBeGreaterThan(20)
     expect(modules.filter(f => !inputs.some(i => f === i || f.startsWith(`${i}/`)))).toEqual([])
     expect(inputs.filter(i => !existsSync(join(ROOT, i)))).toEqual([])
+    // A change to any of them starts the bench; the generated ones move with the game data.
+    const paths = /\n {4}paths:\n([\s\S]*?)\n {2}\w/.exec(workflow)![1]
+    const started = (file: string) => paths.includes(`'${file}'`) || (paths.includes("'src/features/optimizer/**/*.ts'") && /^src\/(features\/optimizer|engine)\b/.test(file))
+    expect(inputs.filter(i => !i.endsWith('.generated.ts') && !started(i))).toEqual([])
   })
 
   it('is a plain green only when the engine is all that changed', () => {
-    expect(comment('success', 'false')).toContain('## ✅ Forge bench')
-    expect(comment('success', 'false')).not.toContain('Not covered')
+    expect(comment('success', 'none')).toContain('## ✅ Forge bench')
+    expect(comment('success', 'none')).not.toContain('Not covered')
   })
 
-  it('warns when the TypeScript both sides share changed', () => {
-    const body = comment('success', 'true')
+  it('warns when both sides had to share the changed TypeScript', () => {
+    const body = comment('success', 'shared')
     expect(body).toContain('## ⚠️ Forge bench')
     expect(body).toContain('**Not covered:**')
-    expect(comment('failure', 'true')).toContain('## ❌ Forge bench')
+    expect(comment('failure', 'shared')).toContain('## ❌ Forge bench')
+  })
+
+  it('warns when the changed TypeScript costs an order, and is green when it costs none', () => {
+    const costs = comment('success', 'compared', '2')
+    expect(costs).toContain('## ⚠️ Forge bench')
+    expect(costs).toContain("**2 order(s) got a build worth less by the base's rules**")
+    expect(costs).not.toContain('Not covered')
+    expect(comment('success', 'compared', '0')).toContain('## ✅ Forge bench')
+    expect(comment('failure', 'compared', '0')).toContain('## ❌ Forge bench')
   })
 })

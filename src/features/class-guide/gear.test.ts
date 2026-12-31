@@ -5,10 +5,11 @@ import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { loadClassGuide } from '@/data/classGuide.server.ts'
 import { decodeBuild } from '@/features/share/codec.ts'
 import { snapshotStats } from '@/features/builds/snapshotStats.ts'
+import { transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
 import type { GearData } from './gear.ts'
 import type { ClassPatch } from './patch.ts'
 import { GAME_CLASSES } from '@/data/classes.generated.ts'
-import { GUIDE_LEVELS } from './gear.ts'
+import { GUIDE_LEVELS, gearSnapshot } from './gear.ts'
 
 const ROOT = join(__dirname, '..', '..', '..')
 const read = <T>(path: string) => JSON.parse(readFileSync(join(ROOT, 'public', 'data', path), 'utf8')) as T
@@ -28,6 +29,21 @@ describe('class gear', () => {
       for (const id of Object.values(b.equipped)) expect(ids.has(id), `${b.id} ${id}`).toBe(true)
       for (const id of Object.values(b.equipped)) expect(equipment.find(i => i.ankama_id === id)!.level, `${b.id} ${id}`).toBeLessThanOrEqual(b.level)
     }
+  })
+
+  // Schema 1 kept each rune as the conversion left it, which the planner refuses.
+  it.skipIf(data.schema < 2)('keeps every Dracorune once loaded, with the stats the Forge computed', () => {
+    const lost: string[] = []
+    for (const b of data.builds.filter(x => x.dracorunes)) {
+      const snap = gearSnapshot(b, 'cra')
+      for (const [slot, d] of Object.entries(b.dracorunes!)) {
+        const item = equipment.find(i => i.ankama_id === d.i)!
+        if (!transformDracorune(item, snap.r?.[slot] ?? {}, { kind: d.k, from: d.f, to: d.t } as Dracorune)) lost.push(`${b.id} ${slot}`)
+      }
+      const stats = snapshotStats(snap, equipment, sets) as unknown as Record<string, number>
+      for (const [key, value] of Object.entries(b.stats)) if (stats[key] !== value) lost.push(`${b.id} ${key} forge=${value} planner=${stats[key]}`)
+    }
+    expect(lost).toEqual([])
   })
 
   it('opens in the planner, which shows the stats the page lists', async () => {

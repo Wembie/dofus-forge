@@ -1,18 +1,23 @@
 // The bench's own logic: scenarios, order building, comparison and report.
 // Running the engine is bench/forge/run.ts's job (pnpm bench:forge).
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
-import { orderConfig, scenarioOrder } from './prepare.ts'
+import { orderConfig, prepareScenario, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
-import { gearKey, guideOrders } from './guide.ts'
-import { compareRuns, compareScenario, compareSeed, failed, medianDrop, mergeBaseline, rankSeed, summarize } from './compare.ts'
+import { gearKey, guideOrders, toGear } from './guide.ts'
+import { compareRuns, compareScenario, compareSeed, crossCompare, failed, medianDrop, mergeBaseline, rankSeed, sameBuild, summarize } from './compare.ts'
+import { wearPrepared } from './score.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
-import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
+import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawBuild, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
+import { transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
+import { itemStatEffects } from '@/engine/stats.ts'
+import { gearSnapshot } from '@/features/class-guide/gear.ts'
 
 describe('scenarios', () => {
   it('have unique, stable ids', () => {
@@ -319,6 +324,53 @@ describe('drops confirmed with more seeds', () => {
   })
 })
 
+describe('two sides with their own rules', () => {
+  const run = (...results: SeedResult[]) => benchRun([scenario('a', results)])
+  const gone = { ...seed(1, 0), best: null, validScore: null }
+
+  it('is a search regression when the change\'s own rules prefer the base\'s build, whatever the raw scores say', () => {
+    // New rules double every score: 100 → 180 looks like a gain, but the old build is now worth 200.
+    const [d, ...rest] = crossCompare(run(seed(1, 180)), run(seed(1, 100)), run(seed(1, 200)), run(seed(1, 90)))
+    expect(rest).toEqual([])
+    expect(d).toMatchObject({ id: 'a', seed: 1, kind: 'search' })
+  })
+
+  it('is a cost of the edit when only the base\'s rules rate the new build lower', () => {
+    // The change drops a minimum: its build scores more by its own rules and misses that minimum by the base's.
+    expect(crossCompare(run(seed(1, 300)), run(seed(1, 100)), run(seed(1, 250)), run(seed(1, 900, false, 4))).map(d => d.kind)).toEqual(['rules'])
+    // The change no longer offers a piece of the base's build.
+    expect(crossCompare(run(seed(1, 80)), run(seed(1, 100)), run(gone), run(seed(1, 80))).map(d => d.kind)).toEqual(['rules'])
+  })
+
+  it('is no drop when neither side\'s rules prefer the base\'s build, even at a lower raw score', () => {
+    expect(crossCompare(run(seed(1, 50)), run(seed(1, 100)), run(seed(1, 45)), run(seed(1, 100)))).toEqual([])
+    // The base's build was never legal by the corrected rules, and the new one is better by the old ones.
+    expect(crossCompare(run(seed(1, 90)), run(seed(1, 100)), run(gone), run(seed(1, 101)))).toEqual([])
+  })
+
+  it('skips an order the base does not have and refuses a build only one side scored', () => {
+    expect(crossCompare(run(seed(1, 1)), benchRun([]), benchRun([]), run(seed(1, 1)))).toEqual([])
+    expect(() => crossCompare(run(seed(1, 1)), run(seed(1, 1)), benchRun([]), run(seed(1, 1)))).toThrow(/not scored by both/)
+  })
+
+  it('tells the same build from another with the same score', () => {
+    const worn = (id: number) => { const s = seed(1, 100); s.best!.items = [{ slot: 'hat', id, name: 'x' }]; return s }
+    expect(sameBuild(worn(1), worn(1))).toBe(true)
+    expect(sameBuild(worn(1), worn(2))).toBe(false)
+    expect(sameBuild(worn(1), undefined)).toBe(false)
+  })
+
+  it('finds the copy of a converted piece with its own rune, and says when the order offers none', () => {
+    const ebony = { kind: 'ebony' }
+    const variants = { 900: { realId: 1, rune: ebony, fixed: '20 Strength' }, 901: { realId: 1, rune: ebony } }
+    const wearing = (item: object) => ({ ...build(1, true, 5), items: [{ slot: 'hat', id: 1, name: 'Hat', ...item }] })
+    expect(wearPrepared(wearing({ dracorune: 'Ebony' }), variants).equipped).toEqual({ hat: 901 })
+    expect(wearPrepared(wearing({ dracorune: 'Ebony', fixed: '20 Strength' }), variants).equipped).toEqual({ hat: 900 })
+    expect(wearPrepared(wearing({}), variants)).toEqual({ equipped: { hat: 1 }, missing: [] })
+    expect(wearPrepared(wearing({ dracorune: 'Fire→Air' }), variants).missing).toEqual(['Hat [Fire→Air]'])
+  })
+})
+
 describe("the class guides' gear", () => {
   it('is forged again when the items or sets are corrected under the same game version', () => {
     const orders = guideOrders()
@@ -328,6 +380,38 @@ describe("the class guides' gear", () => {
     const keys = [catalog, { ...catalog, equipment: [item] }, { ...catalog, sets: [set] }].map(c => gearKey(c, orders))
     expect(new Set(keys).size).toBe(3)
     expect(gearKey({ ...catalog, pin: { ...catalog.pin, commit: 'b' } }, orders)).toBe(keys[0])
+  })
+
+  it('keeps every Dracorune the Forge found: its rune goes on the item before the conversion', () => {
+    type Forged = AppItem & { forge_runes?: { stat: string; value: number }[] }
+    const equipment = JSON.parse(readFileSync('public/data/en/equipment.json', 'utf8')) as AppItem[]
+    // Epeni's Belt, Water to Fire with an Intelligence rune, is one the published fire build lost.
+    const belt = equipment.find(i => i.name === "Epeni's Belt")!
+    const order = guideOrders().find(o => o.id === 'fire-200')!
+    const p = prepareScenario(order, { pin: { gameVersion: '3.8.4.9', commit: 'a' }, equipment: [belt], sets: [], spells: () => [] })
+    const raw = (id: number, rune?: { stat: string; value: number }): RawBuild =>
+      ({ score: 1, meetsRequired: true, requirementsMet: 5, requirementsTotal: 5, equipped: { belt: id }, exo: {}, runes: rune ? { belt: rune } : {}, stats: {} })
+    const total = (effects: AppItem['effects'], stat: string) =>
+      itemStatEffects({ slot: 'belt', effects }).filter(e => e.stat === stat).reduce((n, e) => n + Math.max(e.min, e.max), 0)
+
+    let checked = 0
+    for (const item of p.items as Forged[]) {
+      if (item.ankama_id === belt.ankama_id) continue
+      for (const rune of [undefined, ...(item.forge_runes ?? [])]) {
+        const gear = toGear(order, raw(item.ankama_id, rune), p.draco)
+        const saved = gear.dracorunes!.belt
+        expect(gear.equipped.belt).toBe(belt.ankama_id)
+        const snap = gearSnapshot(gear, 'iop')
+        const converted = transformDracorune(belt, snap.r?.belt ?? {}, { kind: saved.k, from: saved.f, to: saved.t } as Dracorune)
+        const label = `${JSON.stringify(saved)} ${JSON.stringify(rune)}`
+        expect(converted, label).not.toBeNull()
+        if (rune) expect(total(converted!, rune.stat), label).toBe(total(item.effects, rune.stat) + rune.value)
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(20)
+    const water = [...p.draco].find(([, v]) => v.rune.kind === 'element' && v.rune.from === 'water' && v.rune.to === 'fire' && !v.fixedRune)![0]
+    expect(toGear(order, raw(water, { stat: 'Intelligence', value: 15 }), p.draco).runes.belt).toEqual({ stat: 'Chance', value: 15 })
   })
 })
 

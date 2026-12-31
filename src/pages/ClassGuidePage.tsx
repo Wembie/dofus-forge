@@ -17,8 +17,8 @@ import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { loadClassGuide, type ClassGuide } from '@/data/classGuide.server.ts'
 import { loadClassBuildGuide } from '@/data/setPages.server.ts'
 import { GUIDE_ELEMENTS, type GuideElement } from '@/data/setGuide.ts'
-import { SetCard } from '@/features/set-guide/SetGuideUI.tsx'
-import { usePublicBuilds } from '@/features/set-guide/usePublicBuilds.ts'
+import { GuideBuildsLoading, SetCard } from '@/features/set-guide/SetGuideUI.tsx'
+import { classBuilds, usePublicBuilds } from '@/features/set-guide/usePublicBuilds.ts'
 import { ELEMENT_ICON, ELEMENT_STAT_KEY, setPath } from '@/features/set-guide/setGuideLinks.ts'
 import type { DamageElement, SpellSummary } from '@/features/class-guide/analysis.ts'
 import '@/features/reading/table.css'
@@ -59,7 +59,7 @@ export function ClassGuidePage() {
 
   const classInfo = guide ? CLASS_DATA.find(c => c.id === classId) : undefined
   const className = guide?.className ?? ''
-  const builds = usePublicBuilds(guide?.builds)
+  const builds = usePublicBuilds(classInfo ? classBuilds(classInfo.id) : null)
   const seoTitle = classInfo ? t('class_guide_seo_title', { class: className, patch: DOFUS_PATCH }) : undefined
   const seoDescription = classInfo ? t('class_guide_seo_description', { class: className, patch: DOFUS_PATCH }) : undefined
 
@@ -89,7 +89,7 @@ export function ClassGuidePage() {
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
     .map(([el, n]) => `${t(key(el))} (${n})`)
     .join(', ')
-  const buildElements = countBy(guide.builds.flatMap(b => b.elements))
+  const buildElements = counted(guide.buildElements, el => ELEMENT_STAT_KEY[el as GuideElement])
   const otherNames = lang === 'es' || lang === 'pt' ? alsoKnownAs(classInfo.id, className) : ''
   const modified = [CLASS_GUIDE_DATES.modified, guide.dataDate ?? ''].sort().at(-1)!
   const top200 = guide.levels.at(-1)
@@ -198,7 +198,7 @@ export function ClassGuidePage() {
         {Object.keys(guide.elementCounts).length > 0 && (
           <p className="rd-lead">
             {t('class_guide_spell_elements', { class: className, list: counted(guide.elementCounts, el => `elem_${el}`) })}
-            {buildElements.size > 0 && <> {t('class_guide_build_elements', { list: counted(Object.fromEntries(buildElements), el => ELEMENT_STAT_KEY[el as GuideElement]) })}</>}
+            {buildElements && <> {t('class_guide_build_elements', { list: buildElements })}</>}
           </p>
         )}
         {guide.levels.length > 0 && (
@@ -345,7 +345,9 @@ export function ClassGuidePage() {
 
       <section id="community-builds" className="rd-section">
         <SectionHead>{t('class_guide_builds_title', { class: className })}</SectionHead>
-        {builds.length > 0 ? (
+        {builds === undefined ? (
+          <ul className="rd-builds" aria-busy="true"><GuideBuildsLoading count={guide.buildCount} /></ul>
+        ) : !builds ? null : builds.length > 0 ? (
           <ul className="rd-builds">
             {builds.map(b => (
               <li key={b.id}>
@@ -557,7 +559,7 @@ type T = ReturnType<typeof useTranslation>['t']
 function faqItems({ t, guide, className, own, and, elName, buildElements, counted }: {
   t: T; guide: Guide; className: string; own: GuideElement | null
   and: (items: string[]) => string; elName: (el: string) => string
-  buildElements: Map<string, number>
+  buildElements: string
   counted: (counts: Partial<Record<string, number>>, key: (el: string) => string) => string
 }): { q: string; a: string }[] {
   const out: { q: string; a: string }[] = []
@@ -566,7 +568,7 @@ function faqItems({ t, guide, className, own, and, elName, buildElements, counte
     const lead = top.leaders.length === 1
       ? t('class_guide_at_200_one', { class: className, element: elName(top.leaders[0]) })
       : t('class_guide_at_200_tie', { class: className, elements: and(top.leaders.map(elName)) })
-    const builds = buildElements.size > 0 ? ` ${t('class_guide_build_elements', { list: counted(Object.fromEntries(buildElements), el => ELEMENT_STAT_KEY[el as GuideElement]) })}` : ''
+    const builds = buildElements && ` ${t('class_guide_build_elements', { list: buildElements })}`
     out.push({
       q: t('class_guide_faq_element_q', { class: className, patch: DOFUS_PATCH }),
       a: `${t('class_guide_spell_elements_short', { class: className, list: counted(guide.elementCounts, el => `elem_${el}`) })} ${lead}${builds}`,
@@ -646,12 +648,6 @@ function RichText({ text }: { text: string }) {
       ))}
     </>
   )
-}
-
-function countBy(values: string[]): Map<string, number> {
-  const counts = new Map<string, number>()
-  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1)
-  return counts
 }
 
 /** The class's French and English names when they differ from the one shown, e.g. "Iop" on the Spanish Yopuka page. */

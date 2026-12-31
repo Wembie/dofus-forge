@@ -13,14 +13,14 @@
 // as Markdown, --ids writes the scenarios with a search regression as a
 // JSON list (the workflow reruns them with more seeds: confirm.ts). Exit
 // code 1 on a search regression.
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { BENCH_DIR, loadCatalog } from './catalog.ts'
-import { HAMMER_EVERY, HAMMER_MS, TEMPER_MS, WORKERS, prepareScenario } from './prepare.ts'
 import { SCENARIOS } from './scenarios.ts'
-import { dracoruneLabel, type BenchRun, type Build } from './results.ts'
+import type { BenchRun, Build } from './results.ts'
+import { scorer } from './score.ts'
 
 const WORK = join(BENCH_DIR, '.work')
 const RUST = resolve(BENCH_DIR, '../../rust-optimizer')
@@ -56,7 +56,6 @@ function main() {
   const md: string[] = []
   let drops = 0
   const catalog = loadCatalog()
-  const input = join(WORK, 'rescore-input.json')
   let regressions = 0
   const regressed = new Set<string>()
 
@@ -65,26 +64,13 @@ function main() {
     const before = baseline.scenarios.find(s => s.id === now.id)
     const scenario = SCENARIOS.find(s => s.id === now.id)
     if (!before || !scenario) continue
-    const p = prepareScenario(scenario, catalog)
-    writeFileSync(input, JSON.stringify({
-      id: scenario.id, seeds: [1], workers: WORKERS, checkpoints: [1], hammerEvery: HAMMER_EVERY, hammerMs: HAMMER_MS, temperMs: TEMPER_MS, clockStep: 0.2,
-      watch: p.watch, config: p.config, items: p.items, sets: p.sets, base: p.base, reference: null,
-    }))
+    let rate: ReturnType<typeof scorer> | null = null
     for (const seed of now.seeds) {
       const old = before.seeds.find(s => s.seed === seed.seed)?.best
       const found = seed.best
       if (!old || !found || cmp(found, old) >= 0) continue
-      // Back to the prepared ids: a converted item is the variant of that item with that conversion.
-      const equipped: Record<string, number> = {}
-      for (const it of old.items) {
-        const variant = it.dracorune && Object.entries(p.variants).find(([, v]) => v.realId === it.id && dracoruneLabel(v.rune) === it.dracorune)
-        equipped[it.slot] = variant ? Number(variant[0]) : it.id
-      }
-      const res = spawnSync(exe, ['--ignored', '--exact', 'rescore_build', '--nocapture', '--quiet'], { env: { ...process.env, BENCH_INPUT: input, BENCH_EQUIPPED: JSON.stringify(equipped) }, encoding: 'utf8' })
-      const line = res.stdout.split('\n').find(l => l.startsWith('{'))
-      if (res.status !== 0 || !line) throw new Error(`${now.id}: rescore failed (${res.status})\n${res.stderr}`)
-      const r = JSON.parse(line) as { result: { score: number; meetsRequired: boolean; requirementsMet: number; stats: Record<string, number> } | null; conditionsOk: boolean | null; unreachable: string[]; conditionErrors: string[] }
-      const rescored = r.result && { score: r.result.score, valid: r.result.meetsRequired, met: r.result.requirementsMet } as Build
+      const r = (rate ??= scorer(scenario, catalog, exe))(old)
+      const rescored = r.build
       const verdict = !rescored ? 'old build illegal now' : cmp(rescored, found) > 0 ? 'SEARCH REGRESSION' : 'rule change'
       if (verdict === 'SEARCH REGRESSION') {
         regressions++
@@ -93,8 +79,8 @@ function main() {
       drops++
       md.push(`| \`${now.id}\` | ${seed.seed} | ${num(old.score)} (${old.met}/${old.total}${old.valid ? ' ✓' : ''}) | ${num(found.score)} (${found.met}/${found.total}${found.valid ? ' ✓' : ''}) | ${rescored ? `${num(rescored.score)} (${rescored.met}${rescored.valid ? ' ✓' : ''})` : 'illegal'}${r.conditionsOk === false ? ', condition fails' : ''} | ${verdict === 'SEARCH REGRESSION' ? '🔴 search regression' : verdict === 'rule change' ? '⚪ rule change' : '⚪ old build illegal now'} |`)
       console.log(`${now.id} seed ${seed.seed}: baseline ${old.score} (valid ${old.valid}, ${old.met}/${old.total}) → now ${found.score} (valid ${found.valid}, ${found.met}/${found.total}); old build under current rules: ${rescored ? `${rescored.score} (valid ${rescored.valid}, ${rescored.met})` : 'illegal'}${r.conditionsOk === false ? ', a worn item\'s condition fails' : ''} → ${verdict}`)
-      if (r.result) {
-        const diff = Object.entries(r.result.stats).filter(([k, v]) => old.stats[k] !== undefined && old.stats[k] !== v).map(([k, v]) => `${k} ${old.stats[k]}→${v}`)
+      if (rescored) {
+        const diff = Object.entries(rescored.stats).filter(([k, v]) => old.stats[k] !== undefined && old.stats[k] !== v).map(([k, v]) => `${k} ${old.stats[k]}→${v}`)
         if (diff.length) console.log(`  stats that changed under the current rules: ${diff.join(', ')}`)
       }
       if (r.unreachable.length) console.log(`  not in the current pools: ${r.unreachable.join('; ')}`)

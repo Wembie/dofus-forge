@@ -11,6 +11,7 @@
 // Sharded, as the cloud workflow does (.github/workflows/forge-bench.yml):
 //
 //   run.ts --tier full --plan                          the shard list, as JSON
+//   run.ts --tier full --check                         builds every order without running it
 //   run.ts --tier full --shard 3/20 --out a.json       one shard's results, not compared
 //          [--weights run.json]                        split by the times of that run
 //   run.ts --merge a.json b.json … --out run.json      join shards into one run
@@ -66,13 +67,15 @@ function readRun(path: string): BenchRun | null {
 
 /** What a saved result depends on: a change to any of it starts the run over. */
 const ENGINE_PATHS = ['rust-optimizer/src', 'rust-optimizer/tests/forge_bench.rs', 'rust-optimizer/Cargo.lock']
-/** The bench's side of a result: how orders are built and read back. */
-const BENCH_PATHS = ['bench/forge', 'src/features/optimizer', 'src/engine', 'tsconfig.bench.json']
+/** The bench's side of a result: the orders and how they are read back. */
+const BENCH_PATHS = ['bench/forge', 'tsconfig.bench.json']
+/** The site's TypeScript that builds the orders. */
+const SITE_PATHS = ['src/features/optimizer', 'src/engine']
 
 /** Bench files that run, compare or report but never change a result. */
-const ORCHESTRATION = /[\\/]bench[\\/]forge[\\/](run|runner|guide|shard|compare|report|rescore|confirm)\.ts$|\.test\.ts$/
+const ORCHESTRATION = /[\\/]bench[\\/]forge[\\/](run|runner|guide|shard|compare|report|rescore|score|cross|confirm)\.ts$|[\\/]base-tree\.sh$|\.test\.ts$/
 
-function fingerprint(settings: unknown, paths = [...ENGINE_PATHS, ...BENCH_PATHS]): string {
+function fingerprint(settings: unknown, paths = [...ENGINE_PATHS, ...BENCH_PATHS, ...SITE_PATHS]): string {
   const hash = createHash('sha256').update(JSON.stringify(settings))
   for (const path of paths) {
     const abs = join(ROOT, path)
@@ -153,6 +156,7 @@ async function main() {
       fresh: { type: 'boolean', default: false },
       jobs: { type: 'string', default: '1' },
       plan: { type: 'boolean', default: false },
+      check: { type: 'boolean', default: false },
       'per-shard': { type: 'string', default: '12' },
       'max-shards': { type: 'string', default: '20' },
       shard: { type: 'string' },
@@ -189,15 +193,21 @@ async function main() {
       for (const s of scenarios) console.log(`${s.id.padEnd(28)} ${s.group.padEnd(12)} ${s.tier.padEnd(6)} ${s.title}`)
       return
     }
+    if (values.check) {
+      const catalog = loadCatalog()
+      for (const s of scenarios) prepareScenario(s, catalog)
+      console.log(`[bench] ${scenarios.length} orders build`)
+      return
+    }
     const { checkpoints } = TIERS[tier]
     const seeds = values.seeds ? values.seeds.split(',').map(s => positive('seeds', s)) : TIERS[tier].seeds
     const settings = { tier, seeds, checkpoints, pin: readPin(), WORKERS, HAMMER_EVERY, HAMMER_MS, TEMPER_MS, CLOCK_STEP }
     let selected: Unit[] = units(scenarios.map(s => s.id), seeds)
     if (values.plan) {
       const count = shardCount(selected.length, positive('per-shard', values['per-shard']), positive('max-shards', values['max-shards']))
-      // benchKey: everything but the engine that a result depends on. Two runs
-      // of one engine with the same benchKey give the same builds, so the
-      // workflow reuses the base engine's results from an earlier run.
+      // benchKey: what a result depends on besides the site's TypeScript and
+      // the engine, which the workflow adds for each side: it reuses the base's
+      // results from an earlier run with the same three.
       console.log(JSON.stringify({ units: selected.length, shard: Array.from({ length: count }, (_, i) => `${i + 1}/${count}`), benchKey: fingerprint(settings, BENCH_PATHS) }))
       return
     }
