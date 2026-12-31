@@ -215,11 +215,6 @@ function GoalRow({
       <img src={statIconUrl(meta.icon)} alt="" />
       <span className="fg-goal-name">
         {name}
-        {!minimumsOnly && req.minimum > 0 && req.weight === 0 && (
-          <AlertTriangle size={13} aria-label={t("optimizer_unpursued_hint")}>
-            <title>{t("optimizer_unpursued_hint")}</title>
-          </AlertTriangle>
-        )}
         {contradiction && (
           <AlertTriangle size={13} aria-label={t("optimizer_cap_below_min_hint")}>
             <title>{t("optimizer_cap_below_min_hint")}</title>
@@ -1649,7 +1644,9 @@ function ResultCard({
     qualityExplain = damageOn
       ? "fg_damage_average_hint"
       : result.score < 0
-        ? "forger_quality_explain_missing"
+        ? result.meetsRequired
+          ? "forger_quality_explain_below"
+          : "forger_quality_explain_missing"
         : exactFit
           ? goals.length
             ? "forger_quality_explain_exact"
@@ -1897,7 +1894,8 @@ function Surplus({ forge, result }: { forge: ForgeState; result: BuildResult }) 
               <img src={statIconUrl(meta.icon)} alt="" />
               <span>{t(meta.tKey)}</span>
               <b>
-                +{extra}
+                {extra > 0 && "+"}
+                {extra}
                 {capped && <small> ({t("optimizer_surplus_capped")})</small>}
               </b>
               <em>{group(worth, i18n.language)}</em>

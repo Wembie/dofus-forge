@@ -310,7 +310,8 @@ export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, piece
 
 /**
  * What the piece has beyond each minimum and what that is worth in ley, so
- * the player knows how much room is left to ask for more.
+ * the player knows how much room is left to ask for more. A stat asked for
+ * without a minimum that ends up below 0 takes ley off, as in the engine.
  */
 export function surplusRows(reqs: ForgeRequirement[], result: BuildResult) {
   const rows = reqs
@@ -321,7 +322,7 @@ export function surplusRows(reqs: ForgeRequirement[], result: BuildResult) {
       const extra = counted - r.minimum
       return { r, raw, extra, worth: extra * r.weight, capped: r.cap != null && raw >= r.cap }
     })
-    .filter(x => x.extra > 0)
+    .filter(x => x.extra > 0 || (x.extra < 0 && x.r.minimum <= 0))
     .sort((a, b) => b.worth - a.worth)
   return { rows, total: rows.reduce((sum, x) => sum + x.worth, 0) }
 }
