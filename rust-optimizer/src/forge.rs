@@ -112,8 +112,9 @@ fn tidier(a: (f64, f64), b: (f64, f64)) -> bool {
 }
 
 // Official transcendence runes (Tra / Pa / Ra ranks): stat, bonus per rank.
-// A rank only takes on an item whose existing line on that stat weighs at
-// most RANK_WEIGHT_LIMIT of it.
+// The runes have a density of their own (40 / 60 / 80), whatever the stat,
+// and the client's rule is "effect density on item + transcendence rune
+// density <= 101": a rank takes on a line of at most RANK_WEIGHT_LIMIT.
 const TRANSCENDENCE: [(&str, [i64; 3]); 31] = [
     ("vitality", [50, 75, 100]),
     ("strength", [10, 15, 20]),
@@ -154,7 +155,7 @@ const MORE_TRANSCENDENCE: [(&str, [i64; 3]); 5] = [
     ("meleeResistPercent", [1, 0, 0]),
     ("rangedResistPercent", [1, 0, 0]),
 ];
-const RANK_WEIGHT_LIMIT: [f64; 3] = [60.0, 40.0, 20.0];
+const RANK_WEIGHT_LIMIT: [f64; 3] = [61.0, 41.0, 21.0];
 
 // Lines pro forgemagie adds as an exo: an item takes one, worth up to
 // 6 x the player's % resistance cap in weight, and never past the game's
@@ -4002,7 +4003,7 @@ mod tests {
 
     #[test]
     fn transcendence_rune_rank_follows_the_existing_line() {
-        // 10 earth damage weighs 50 (> Ra 20, > Pa 40, <= Tra 60): only the
+        // 10 earth damage weighs 50 (> Ra 21, > Pa 41, <= Tra 61): only the
         // smallest rank fits. A bare item takes the biggest one.
         let mut heavy = item(1, "hat", None, vec![effect("Earth Damage", 10)]);
         let mut bare = item(2, "cape", None, vec![effect("Vitality", 1)]);
@@ -4015,6 +4016,19 @@ mod tests {
         assert_eq!(r.runes.get("hat").map(|x| x.value), Some(2));
         assert_eq!(r.runes.get("cape").map(|x| x.value), Some(6));
         assert_eq!(get_stat(&r.stats, "earthDamage"), 18);
+    }
+
+    // 3 MP Parry weighs 21, and 21 + the Ra rune's 80 is exactly 101.
+    #[test]
+    fn a_transcendence_rank_fits_up_to_a_total_density_of_101() {
+        let rank = |line: i64| {
+            let mut hat = item(1, "hat", None, vec![effect("MP Parry", line)]);
+            hat.level = 190;
+            let mut cfg = config(vec![cond("mpParry", 0, 1)], &["hat"]);
+            cfg.transcendence = true;
+            Forge::new(cfg, vec![hat], vec![], base(200), 1).items[0].runes.first().map(|r| r.1)
+        };
+        assert_eq!([3, 4, 5, 6, 8, 9].map(rank), [Some(6), Some(4), Some(4), Some(2), Some(2), None]);
     }
 
     #[test]
