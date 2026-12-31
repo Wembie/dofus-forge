@@ -36,7 +36,8 @@ describe('scenarios', () => {
     expect(off.config).not.toHaveProperty('prune')
     const on = prepareScenario({ ...order, options: { dracorunes: true } }, catalog)
     expect(on.items.length).toBeGreaterThan(1)
-    expect(on.config).toHaveProperty('prune', false)
+    // The engine tells what a cap protects: pruning stays on with Dracorunes too.
+    expect(on.config).not.toHaveProperty('prune')
   })
 
   it('every order builds: goals kept, order codes decoded', () => {

@@ -1499,7 +1499,8 @@ impl Forge {
     // many can be worn at once. Set items, items with equip conditions, items
     // that cap a stat, the Dofus a primordial set stands in for and
     // Prysmaradites are never dropped nor beat another: what they are worth
-    // depends on the rest of the build. Fewer, stronger candidates per slot
+    // depends on the rest of the build. The one exception is a worse copy of
+    // the same item. Fewer, stronger candidates per slot
     // let the search spend its strikes where they matter.
     fn prune_dominated(&mut self) {
         let dims: Vec<usize> = (0..NF).filter(|&j| !self.stat_targets[j].is_empty() || self.damage_mask & 1 << j != 0).collect();
@@ -1518,15 +1519,42 @@ impl Forge {
                 || self.set_grants.iter().flatten().any(|grant| grant.id == it.identity_id)
         };
         let exo_kinds = if self.exo_max > 0 { u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 | u8::from(self.exo_summons) << 3 } else { 0 };
+        // Two copies of one item (its Dracorune variants) share their set,
+        // conditions, caps and passive, so what protects an item from others
+        // does not protect a copy from a better one. Items' conditions still
+        // read stats the order may not score: a copy must also serve those.
+        let conds = || self.items.iter().flat_map(|it| &it.conds);
+        let asks = |ops: &[u8]| -> Vec<usize> { (0..NF).filter(|&j| conds().any(|c| matches!(c.kind, CondKind::Stat(i) if i == j) && ops.contains(&c.op))).collect() };
+        let (at_least, at_most) = (asks(b">g="), asks(b"<l="));
+        let copy_serves = |b: usize, a: usize| -> bool {
+            let (vb, va) = (&self.items[b].vec, &self.items[a].vec);
+            at_least.iter().all(|&j| vb[j] >= va[j])
+                && at_most.iter().all(|&j| vb[j] <= va[j])
+        };
+        // A Dracorune variant has its own menu of pro exos: only an item with
+        // as good a menu covers it.
+        let pro_serves = |b: usize, a: usize| -> bool {
+            match (&self.items[b].pro_runes, &self.items[a].pro_runes) {
+                (None, None) => true,
+                (_, Some(pa)) if pa.is_empty() => true,
+                (Some(pb), Some(pa)) => pa.iter().all(|(j, v)| pb.iter().any(|(k, w)| k == j && w >= v)),
+                _ => false,
+            }
+        };
+        let is_copy = |b: usize, a: usize| self.items[b].identity_id == self.items[a].identity_id;
         let dominates = |b: usize, a: usize| -> bool {
-            if protected(b) {
+            if is_copy(b, a) {
+                if !copy_serves(b, a) {
+                    return false;
+                }
+            } else if protected(b) || protected(a) {
                 return false;
             }
             // `a` can host an exo `b` cannot (`b` already has that line).
             if self.items[a].exo_free & !self.items[b].exo_free & exo_kinds != 0 {
                 return false;
             }
-            if self.pro_max > 0 && self.items[a].pro_host && !self.items[b].pro_host {
+            if self.pro_max > 0 && (!pro_serves(b, a) || self.items[a].pro_host && !self.items[b].pro_host) {
                 return false;
             }
             // A pet can take a bonus a non-pet cannot.
@@ -1578,9 +1606,9 @@ impl Forge {
                 .copied()
                 .filter(|&a| {
                     let a = a as usize;
-                    if protected(a) {
-                        return true;
-                    }
+                    // Two copies of a set ring cannot be worn together, so one
+                    // better copy is enough to drop it.
+                    let need = if self.items[a].set.is_some() { 1 } else { need };
                     let mut dominators = 0;
                     for &b in pool {
                         if b as usize != a && dominates(b as usize, a) {
@@ -3273,7 +3301,8 @@ impl Forge {
             let Some(id) = equipped.get(ALL_SLOTS[s]) else { continue };
             match self.items.iter().position(|it| it.ankama_id == *id) {
                 Some(i) => {
-                    if !self.pools[s].contains(&(i as i32)) {
+                    // A pruned item is covered by the one that beats it.
+                    if !self.pools[s].contains(&(i as i32)) && !self.dropped[s].contains(&(i as i32)) {
                         unreachable.push(format!("{}: {} ({})", ALL_SLOTS[s], self.catalog[i].name, id));
                     }
                     g[s] = i as i32;
@@ -3679,6 +3708,29 @@ mod tests {
     }
     fn target_value(r: &BuildResult, stat: &str) -> i64 {
         get_stat(&r.stats, stat) + if ["strength", "intelligence", "chance", "agility"].contains(&stat) { r.stats.power } else { 0 }
+    }
+
+    #[test]
+    fn a_worse_copy_of_an_item_is_pruned_even_inside_a_set_or_with_a_condition() {
+        let copy = |id: i64, stat: &str, value: i64| {
+            let mut it = item(id, "hat", Some(1), vec![effect(stat, value), effect("Strength", 10)]);
+            it.identity_id = Some(80);
+            it.conditions = Some(vec![CatalogCondition { stat: "Agility".to_string(), operator: ">".to_string(), value: 10, alternatives: vec![] }]);
+            it
+        };
+        let pool = |extra: Vec<CatalogItem>| {
+            let mut catalog = vec![copy(80, "Strength", 50), copy(81, "Chance", 50), copy(82, "Strength", 40)];
+            catalog.extend(extra);
+            let f = Forge::new(config(vec![cond("strength", 100, 10)], &["hat"]), catalog, vec![], base(50), 1);
+            f.pools[0].iter().map(|&i| f.items[i as usize].ankama_id).collect::<Vec<_>>()
+        };
+        assert_eq!(pool(vec![]), [80], "the copies that give less Strength add nothing");
+        // Another item asks for Chance: the copy with Chance may be what meets it.
+        let mut asks = item(90, "belt", None, vec![effect("Strength", 30)]);
+        asks.conditions = Some(vec![CatalogCondition { stat: "Chance".to_string(), operator: ">".to_string(), value: 40, alternatives: vec![] }]);
+        assert_eq!(pool(vec![asks]), [80, 81]);
+        // A different item of a set never goes, however weak.
+        assert_eq!(pool(vec![item(95, "hat", Some(2), vec![effect("Strength", 1)])]), [80, 95]);
     }
 
     #[test]

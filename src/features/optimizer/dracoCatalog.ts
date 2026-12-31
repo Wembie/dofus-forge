@@ -200,8 +200,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
     nextBase.equipped[slot] = add(item, selection.rune, effects, { forge_locked: true, forge_runes: [], forge_pro_runes: [] })
     nextBase.runes[slot] = {}
   }
-  // Pruning compares items on their plain lines, which would drop variants.
-  return { config: options.length ? { ...config, prune: false } : config, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
+  return { config, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
 }
 
 /** Maps a BuildResult's synthetic forged-item ids back to the real item each
