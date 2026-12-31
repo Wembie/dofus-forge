@@ -48,6 +48,37 @@ describe('equipping follows the game rules', () => {
     expect(store().equipped.ring2).toBe(SET_RING.ankama_id)
   })
 
+  it('a saved build with the same set ring twice keeps one, without the other runes', () => {
+    const saved = { v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e: [null, null, null, SET_RING.ankama_id, SET_RING.ankama_id], r: { ring1: { AP: 1 }, ring2: { MP: 1 } }, fn: { ring2: 'Smith' } } as BuildSnapshot
+    const once = { equipped: { ring1: SET_RING.ankama_id }, runes: { ring1: { AP: 1 }, ring2: {} }, forjamagoNames: { ring2: '' } }
+    store().applySnapshot(saved)
+    expect(store()).toMatchObject(once)
+    expect(store().stats!.mp).toBe(3)
+
+    // The same when the build arrives before the catalog.
+    const catalog = store()._equipment
+    store().setEquipment([])
+    store().applySnapshot(saved)
+    store().setEquipment(catalog)
+    expect(store()).toMatchObject(once)
+    expect(store().equipped.ring2).toBeUndefined()
+
+    store().applySnapshot({ ...saved, e: [null, null, null, PLAIN_RING.ankama_id, PLAIN_RING.ankama_id] })
+    expect(store().equipped).toEqual({ ring1: PLAIN_RING.ankama_id, ring2: PLAIN_RING.ankama_id })
+    expect(store().runes).toEqual({ ring1: { AP: 1 }, ring2: { MP: 1 } })
+  })
+
+  it('moving the ring to the other slot leaves no runes or signature behind', () => {
+    for (const move of [() => store().equipItem('ring2', SET_RING.ankama_id), () => store().equipMultiple([{ slot: 'ring2', ankama_id: SET_RING.ankama_id }])]) {
+      store().equipItem('ring1', SET_RING.ankama_id)
+      store().setRune('ring1', 'AP', 1)
+      store().setForjamagoName('ring1', 'Smith')
+      move()
+      expect(store().equipped).toEqual({ ring2: SET_RING.ankama_id })
+      expect([store().runes.ring1, store().forjamagoNames.ring1]).toEqual([{}, ''])
+    }
+  })
+
   it('a ring outside any set can be worn twice', () => {
     store().equipItem('ring1', PLAIN_RING.ankama_id)
     store().equipItem('ring2', PLAIN_RING.ankama_id)

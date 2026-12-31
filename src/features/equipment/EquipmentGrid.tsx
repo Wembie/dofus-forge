@@ -436,7 +436,7 @@ export function EquipmentGrid({ layout }: { layout?: 'desktop' | 'mobile' } = {}
   // Set count map: setId → number of pieces equipped
   const setCountMap = useMemo(() => {
     const m = new Map<number, number>()
-    for (const id of Object.values(equipped)) {
+    for (const id of new Set(Object.values(equipped))) {
       if (id == null) continue
       const it = equipMap.get(id)
       if (it?.set_id != null) m.set(it.set_id, (m.get(it.set_id) ?? 0) + 1)

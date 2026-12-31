@@ -972,7 +972,7 @@ impl Forge {
                 if let Some(id) = base.equipped.get(*name) {
                     fixed[s] = by_ankama.get(id).copied().unwrap_or(-1);
                 }
-                if let Some(runes) = base.runes.get(*name) {
+                if let Some(runes) = base.runes.get(*name).filter(|_| fixed[s] >= 0) {
                     for (stat, value) in runes {
                         if *value > 0 {
                             locked_runes.push(ItemEffect { stat: stat.clone(), min: *value, max: *value, effect_id: None });
@@ -3867,6 +3867,21 @@ mod tests {
         assert_eq!(best(vec![1]), (vec![Some(1), Some(2), None], true, true));
         let (worn, conditions_ok, meets_required) = best(vec![1, 4]);
         assert_eq!((worn[0], worn[1], conditions_ok, meets_required), (Some(1), Some(4), false, false));
+    }
+
+    #[test]
+    fn runes_left_on_an_empty_locked_slot_count_for_nothing() {
+        let mut hat = item(1, "hat", None, vec![effect("Vitality", 100)]);
+        hat.level = 190;
+        let ap = |worn: bool| {
+            let mut b = base(200);
+            b.runes.insert("hat".to_string(), HashMap::from([("AP".to_string(), 1)]));
+            if worn {
+                b.equipped.insert("hat".to_string(), 1);
+            }
+            run(&mut Forge::new(config(vec![cond("ap", 0, 1)], &["cape"]), vec![hat.clone()], vec![], b, 1), 1)[0].stats.ap
+        };
+        assert_eq!((ap(true), ap(false)), (8, 7));
     }
 
     #[test]
