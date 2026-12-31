@@ -1,18 +1,22 @@
 // The bench's own logic: scenarios, order building, comparison and report.
 // Running the engine is bench/forge/run.ts's job (pnpm bench:forge).
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
-import { orderConfig, scenarioOrder } from './prepare.ts'
+import { orderConfig, prepareScenario, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
-import { gearKey, guideOrders } from './guide.ts'
+import { gearKey, guideOrders, toGear } from './guide.ts'
 import { compareRuns, compareScenario, compareSeed, failed, medianDrop, mergeBaseline, rankSeed, summarize } from './compare.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
-import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
+import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawBuild, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
+import { transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
+import { itemStatEffects } from '@/engine/stats.ts'
+import { gearSnapshot } from '@/features/class-guide/gear.ts'
 
 describe('scenarios', () => {
   it('have unique, stable ids', () => {
@@ -328,6 +332,38 @@ describe("the class guides' gear", () => {
     const keys = [catalog, { ...catalog, equipment: [item] }, { ...catalog, sets: [set] }].map(c => gearKey(c, orders))
     expect(new Set(keys).size).toBe(3)
     expect(gearKey({ ...catalog, pin: { ...catalog.pin, commit: 'b' } }, orders)).toBe(keys[0])
+  })
+
+  it('keeps every Dracorune the Forge found: its rune goes on the item before the conversion', () => {
+    type Forged = AppItem & { forge_runes?: { stat: string; value: number }[] }
+    const equipment = JSON.parse(readFileSync('public/data/en/equipment.json', 'utf8')) as AppItem[]
+    // Epeni's Belt, Water to Fire with an Intelligence rune, is one the published fire build lost.
+    const belt = equipment.find(i => i.name === "Epeni's Belt")!
+    const order = guideOrders().find(o => o.id === 'fire-200')!
+    const p = prepareScenario(order, { pin: { gameVersion: '3.8.4.9', commit: 'a' }, equipment: [belt], sets: [], spells: () => [] })
+    const raw = (id: number, rune?: { stat: string; value: number }): RawBuild =>
+      ({ score: 1, meetsRequired: true, requirementsMet: 5, requirementsTotal: 5, equipped: { belt: id }, exo: {}, runes: rune ? { belt: rune } : {}, stats: {} })
+    const total = (effects: AppItem['effects'], stat: string) =>
+      itemStatEffects({ slot: 'belt', effects }).filter(e => e.stat === stat).reduce((n, e) => n + Math.max(e.min, e.max), 0)
+
+    let checked = 0
+    for (const item of p.items as Forged[]) {
+      if (item.ankama_id === belt.ankama_id) continue
+      for (const rune of [undefined, ...(item.forge_runes ?? [])]) {
+        const gear = toGear(order, raw(item.ankama_id, rune), p.draco)
+        const saved = gear.dracorunes!.belt
+        expect(gear.equipped.belt).toBe(belt.ankama_id)
+        const snap = gearSnapshot(gear, 'iop')
+        const converted = transformDracorune(belt, snap.r?.belt ?? {}, { kind: saved.k, from: saved.f, to: saved.t } as Dracorune)
+        const label = `${JSON.stringify(saved)} ${JSON.stringify(rune)}`
+        expect(converted, label).not.toBeNull()
+        if (rune) expect(total(converted!, rune.stat), label).toBe(total(item.effects, rune.stat) + rune.value)
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(20)
+    const water = [...p.draco].find(([, v]) => v.rune.kind === 'element' && v.rune.from === 'water' && v.rune.to === 'fire' && !v.fixedRune)![0]
+    expect(toGear(order, raw(water, { stat: 'Intelligence', value: 15 }), p.draco).runes.belt).toEqual({ stat: 'Chance', value: 15 })
   })
 })
 
