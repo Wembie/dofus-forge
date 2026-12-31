@@ -378,6 +378,18 @@ fn add_into(acc: &mut Vec60, v: &Vec60) {
     }
 }
 
+// General Damage reaches every element: evaluate() folds it into the five
+// elemental totals once, so whatever raises it later raises them too.
+#[inline]
+fn raise(pre: &mut Vec60, i: usize, v: i64) {
+    pre[i] += v;
+    if i == DAMAGE {
+        for e in &mut pre[ELEM_DMG_FIRST..=ELEM_DMG_LAST] {
+            *e += v;
+        }
+    }
+}
+
 fn splitmix(mut z: u64) -> u64 {
     z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
     z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -537,6 +549,17 @@ struct PetBonus {
     id: String,
     value: i64,
     effects: Vec<ItemEffect>,
+}
+
+impl PetBonus {
+    // Adds (`sign` 1) or takes back (-1) the bonus on evaluated totals.
+    fn wear(&self, pre: &mut Vec60, sign: i64) {
+        for (i, &v) in self.vec.iter().enumerate() {
+            if v != 0 {
+                raise(pre, i, sign * v);
+            }
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -1947,12 +1970,12 @@ impl Forge {
         let damage = if D && self.damage_mask & 1 << i != 0 { self.damage_gain(pre, ch, i, amount, memo) } else { 0.0 };
         let before: f64 = targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
         let is_char = (VIT..=AGI).contains(&i);
-        pre[i] += amount;
+        raise(pre, i, amount);
         if is_char {
             ch[i - VIT] += amount;
         }
         let after: f64 = targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
-        pre[i] -= amount;
+        raise(pre, i, -amount);
         if is_char {
             ch[i - VIT] -= amount;
         }
@@ -1975,12 +1998,12 @@ impl Forge {
         }
         let now = *memo.now.get_or_insert_with(|| d.value(pre, ch));
         let is_char = (VIT..=AGI).contains(&i);
-        pre[i] += amount;
+        raise(pre, i, amount);
         if is_char {
             ch[i - VIT] += amount;
         }
         let after = d.value(pre, ch);
-        pre[i] -= amount;
+        raise(pre, i, -amount);
         if is_char {
             ch[i - VIT] -= amount;
         }
@@ -2011,12 +2034,10 @@ impl Forge {
             *v += p.vec[VIT + c];
         }
         let before: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, ch, &self.targets[ti]))).sum();
-        add_into(pre, &p.vec);
+        p.wear(pre, 1);
         let after: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, &after_ch, &self.targets[ti]))).sum();
         let damage = if D { self.damage_value(pre, &after_ch) * (100 + p.final_pct) as f64 / 100.0 - base_damage } else { 0.0 };
-        for (j, v) in pre.iter_mut().enumerate() {
-            *v -= p.vec[j];
-        }
+        p.wear(pre, -1);
         after - before + damage
     }
 
@@ -2107,7 +2128,7 @@ impl Forge {
                     best = (gain, k);
                 }
             }
-            add_into(&mut pre, &self.pets[best.1].vec);
+            self.pets[best.1].wear(&mut pre, 1);
             final_pct = self.pets[best.1].final_pct;
             pet = Some(best.1);
         }
@@ -2201,7 +2222,7 @@ impl Forge {
             if let Some(forced) = self.rune_forced.get() {
                 for &s in &FORGEABLE {
                     if let Some((i, v, is_pro)) = forced[s] {
-                        pre[i] += v;
+                        raise(&mut pre, i, v);
                         rune[s] = Some((i, v));
                         used[s] = true;
                         taken |= 1 << s;
@@ -2312,7 +2333,7 @@ impl Forge {
                     pro |= 1 << s;
                     pro_left -= 1;
                 }
-                pre[i] += v;
+                raise(&mut pre, i, v);
                 if (VIT..=AGI).contains(&i) {
                     ch[i - VIT] += v;
                 }
@@ -4758,6 +4779,45 @@ mod tests {
         assert_eq!((rune.stat.as_str(), rune.value), ("Damage", 4));
         assert_eq!(r.stats.damage, 11, "the reported stats carry the rune the goal counted");
         assert!(r.meets_required);
+    }
+
+    // General Damage reaches every element, whatever adds it: an item, a rune
+    // on an Ebony piece or a pet's legendary bonus.
+    #[test]
+    fn a_general_damage_rune_counts_toward_elemental_goals() {
+        let mut hat = item(1, "hat", None, vec![effect("Damage", 7)]);
+        hat.level = 190;
+        hat.forge_runes = Some(vec![CatalogRune { stat: "Damage".to_string(), value: 4 }, CatalogRune { stat: "Strength".to_string(), value: 1 }]);
+        let mut cfg = config(vec![cond("earthDamage", 11, 10), cond("fireDamage", 0, 10), cond("strength", 0, 1)], &["hat"]);
+        cfg.transcendence = true;
+        let mut f = Forge::new(cfg, vec![hat], vec![], base(200), 1);
+        f.deepen_runes();
+        let r = &run(&mut f, 5)[0];
+        assert_eq!(r.runes.get("hat").map(|x| (x.stat.as_str(), x.value)), Some(("Damage", 4)));
+        assert_eq!((r.stats.earth_damage, r.stats.fire_damage), (11, 11));
+        assert!(r.meets_required);
+    }
+
+    #[test]
+    fn damage_mode_values_a_general_damage_rune() {
+        let mut hat = lvl(item(1, "hat", None, vec![effect("Damage", 7)]));
+        hat.forge_runes = Some(vec![CatalogRune { stat: "Damage".to_string(), value: 4 }]);
+        let mut cfg = config(vec![cond("earthDamage", 1, 1)], &["hat"]);
+        cfg.transcendence = true;
+        cfg.damage = damage_order(DamageHit::Normal, "earth", 30.0, 36.0, 10);
+        let mut f = Forge::new(cfg, vec![hat], vec![], base(200), 1);
+        let r = &run(&mut f, 5)[0];
+        assert_eq!(r.runes.get("hat").map(|x| x.value), Some(4), "{:?}", r.runes);
+    }
+
+    #[test]
+    fn a_pet_bonus_with_general_damage_reaches_the_elements() {
+        let mut cfg = config(vec![cond("earthDamage", 12, 10)], &["companion"]);
+        cfg.pet_bonuses = vec![bonus("damage", 1, vec![effect("Damage", 12)], 0)];
+        let mut f = Forge::new(cfg, vec![pet(1, "Pet", vec![effect("Vitality", 1)])], vec![], base(200), 1);
+        let r = &run(&mut f, 5)[0];
+        assert!(r.meets_required, "{:?}", r.pet_bonus);
+        assert_eq!(r.stats.earth_damage, 12);
     }
 
     #[test]
