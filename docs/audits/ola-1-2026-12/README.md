@@ -217,7 +217,7 @@ Independientes entre sí en su mayoría; se pueden repartir por archivo.
 
 La 18 bloquea el pendiente de «borrar cuenta» de M195. Las que llevan migración necesitan pgTAP y aplicarse en la base alojada.
 
-- [x] **[18](hallazgos.md#h18)** · P1 · S · No se puede borrar una cuenta que tenga builds o que haya revisado reportes. Necesita su migración (20261230*).
+- [x] **[18](hallazgos.md#h18)** · P1 · S · El borrado manual de una cuenta (el dueño lo hace tras un correo; no hay botón en el sitio) fallaba si tenía builds o había revisado reportes. Necesita su migración (20261230*).
 - [x] **[28](hallazgos.md#h28)** · P1 · S · La racha diaria no se cuenta si la pestaña queda abierta al cambiar de día
 - [x] **[71](hallazgos.md#h71)** · P2 · M · Explorar no encuentra nombres con barra, guion o apóstrofo. Necesita su migración (20261230*).
 - [x] **[73](hallazgos.md#h73)** · P2 · S · La ventana 'Guardar en colección' dice que no tienes colecciones cuando falló la carga
