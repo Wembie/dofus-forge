@@ -60,7 +60,7 @@ export function SetPage() {
 function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; prefix: string; homePath: string; summary: string }) {
   const { t } = useTranslation()
   const { set, items, tiers, totals, totalsOf, related } = data
-  const builds = usePublicBuilds(setBuilds(items.map(it => it.ankama_id)))
+  const builds = usePublicBuilds(data.buildCount > 0 ? setBuilds(items.map(it => it.ankama_id)) : null)
   const element = set.elements.length === 1 ? set.elements[0] : undefined
   const classInfo = CLASS_DATA.find(c => c.id === set.classId)
   const className = useClassName(set.classId)

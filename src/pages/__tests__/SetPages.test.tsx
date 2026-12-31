@@ -101,6 +101,20 @@ describe('SetPage', () => {
     vi.unstubAllGlobals()
   })
 
+  it('asks for no builds, and leaves no gap to fill later, when the deploy found none', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
+    const fetchMock = vi.fn(async (_url: string) => Response.json([]))
+    vi.stubGlobal('fetch', fetchMock)
+    loaderData.current = SET_PAGE
+    const { container } = render(<MemoryRouter><SetPage /></MemoryRouter>)
+    await act(async () => {})
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(container.querySelector('.sp-builds')).toBeNull()
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
   it('renders the set, its tiers, items and related sets with one h1 and its structured data', () => {
     loaderData.current = SET_PAGE
     const { container } = render(<MemoryRouter><SetPage /></MemoryRouter>)
