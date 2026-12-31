@@ -102,7 +102,7 @@ export function StatsOverview({ s, base, runes, inCombat, onAllocate }: {
           const value = s[key] as number
           const raw = RAW[key]
           const cap = (s.caps ?? DEFAULT_CAPS)[key as keyof StatCaps]
-          const over = raw ? (s[raw] as number) - cap : 0
+          const over = raw ? (s[raw] as number) - value : 0
           return (
             <div key={key} className={`stats-metric is-${key}${value < 0 ? ' is-negative' : ''}`}>
               <span className="stats-metric-label">

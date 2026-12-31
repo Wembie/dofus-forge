@@ -2,6 +2,7 @@ import type { StatBlock, SetData } from './types.ts'
 import { PASSIVE_DATA, type GeneratedEffect } from '../data/passives.generated.ts'
 import { primordialPassiveGateOpen } from '../data/versionGate.ts'
 import { grantedDofusIds } from './primordial.ts'
+import { DEFAULT_CAPS } from './statCaps.ts'
 
 // Relative imports only: the share-link codec (and so the Worker) use this.
 
@@ -312,7 +313,10 @@ const RES_CAP = 50
  * Gear stats plus a passive bonus: the in-combat stats used for damage and
  * the PvP arena. Generic Damage also goes into every element (as in
  * computeStats); % resistances keep the 50% cap. AP/MP/Range are combat
- * buffs, so the gear caps do not apply to them.
+ * buffs, so the 12/6/6 gear caps do not apply to them ("Characters cannot
+ * have more than 12 AP with their equipment bonuses, but they can exceed this
+ * limit in fights thanks to temporary bonuses", client 3.8.4.9). Raw values
+ * keep holding everything, passives included.
  */
 export function withPassives(stats: StatBlock, bonus: PassiveBonus): StatBlock {
   if (Object.keys(bonus).length === 0) return stats
@@ -327,18 +331,15 @@ export function withPassives(stats: StatBlock, bonus: PassiveBonus): StatBlock {
       next[k] = Math.min(RES_CAP, (stats[raw] as number) + bonus[k]!)
     }
   }
-  // Dofus 3.8+: unlike before, AP/MP/Range/Summons caps (stats.caps, only set
-  // once the version gate is open) also apply after passives — re-derive from
-  // the pre-passive raw values rather than compounding the generic loop above.
+  // Whether a cap an item or set lowers (Dofus 3.8 "AP Max. 7") also cuts
+  // passives has not been seen in the game yet: those still do.
   if (stats.caps) {
-    const apRaw = stats.apRaw + (bonus.ap ?? 0)
-    const mpRaw = stats.mpRaw + (bonus.mp ?? 0)
-    next.apRaw = apRaw
-    next.mpRaw = mpRaw
-    next.ap = Math.min(stats.caps.ap, apRaw)
-    next.mp = Math.min(stats.caps.mp, mpRaw)
-    next.range = Math.min(stats.caps.range, next.range)
-    next.summons = Math.min(stats.caps.summons, next.summons)
+    next.apRaw = stats.apRaw + (bonus.ap ?? 0)
+    next.mpRaw = stats.mpRaw + (bonus.mp ?? 0)
+    if (stats.caps.ap < DEFAULT_CAPS.ap) next.ap = Math.min(stats.caps.ap, next.apRaw)
+    if (stats.caps.mp < DEFAULT_CAPS.mp) next.mp = Math.min(stats.caps.mp, next.mpRaw)
+    if (stats.caps.range < DEFAULT_CAPS.range) next.range = Math.min(stats.caps.range, next.range)
+    else next.rangeRaw = stats.rangeRaw + (bonus.range ?? 0)
   }
   return next
 }
