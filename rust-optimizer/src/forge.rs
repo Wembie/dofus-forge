@@ -252,6 +252,13 @@ const STAT_POOL: usize = 15;
 const PAIR_MOVES: usize = 48;
 const PAIR_ROUNDS: usize = 4;
 const PAIR_BUILDS: usize = 3;
+// Final pass over the Dracorunes: the best single changes that get the copies
+// of every other piece chosen again around them, and the rounds per build.
+const RECAST_MOVES: usize = 400;
+const RECAST_PAIRED: usize = 60; // of those, the ones that also change two copies at once
+const RECAST_ROUNDS: usize = 4;
+// Share of the offspring of a blending island that mix two of its builds.
+const BLEND_RATE: f64 = 0.20;
 // Alloy seeding: every combination of 1–3 sets among the top ALLOY_SETS
 // (and of 4 among the top ALLOY_QUADS), greedily completed with loose items.
 const ALLOY_SETS: usize = 30;
@@ -746,6 +753,14 @@ pub struct Forge {
     stat_pools: Vec<Vec<Vec<i32>>>, // [target][slot] -> items strongest in that stat
     free_slots: Vec<usize>,
     mutable_slots: Vec<usize>, // free slots with a non-empty pool
+    // [slot] -> its pool grouped by item: the copies the Dracorunes make of
+    // one item sit together.
+    families: Vec<Vec<Vec<i32>>>,
+    family_of: Vec<HashMap<i64, usize>>, // [slot] -> item identity -> its family
+    // Every other island searches another way: it draws an item first and one
+    // of its copies after, and mixes its builds. Neither way finds the best
+    // build of every order, so a run has both.
+    blending: bool,
     fixed: [i32; NSLOT],
     // Slots kept as the planner has them, runes included. A required item
     // is fixed too, but not locked: the Forge still picks its runes.
@@ -1137,6 +1152,9 @@ impl Forge {
             stat_pools: Vec::new(),
             free_slots,
             mutable_slots: Vec::new(),
+            families: vec![Vec::new(); NSLOT],
+            family_of: vec![HashMap::new(); NSLOT],
+            blending: false,
             fixed,
             locked,
             required_identity,
@@ -1284,6 +1302,16 @@ impl Forge {
             }
         }
 
+        for s in 0..NSLOT {
+            for &i in &forge.pools[s] {
+                let families = &mut forge.families[s];
+                let k = *forge.family_of[s].entry(forge.items[i as usize].identity_id).or_insert_with(|| {
+                    families.push(Vec::new());
+                    families.len() - 1
+                });
+                families[k].push(i);
+            }
+        }
         let values: Vec<f64> = (0..forge.items.len()).map(|i| forge.standalone_value(i, &relevant_set)).collect();
         for &s in &forge.free_slots {
             let mut short = forge.pools[s].clone();
@@ -1738,7 +1766,7 @@ impl Forge {
                 continue;
             }
             for _ in 0..3 {
-                let pick = self.pools[s][self.rng.below(n)];
+                let pick = self.pick_from_pool(s, n);
                 if self.try_place(&mut g, s, pick) {
                     break;
                 }
@@ -2729,6 +2757,33 @@ impl Forge {
         placed >= 2
     }
 
+    // One of the `n` candidates of a slot. An item can have eight copies: a
+    // blending island gives every item the same chance, whatever its copies.
+    fn pick_from_pool(&mut self, s: usize, n: usize) -> i32 {
+        if !self.blending {
+            return self.pools[s][self.rng.below(n)];
+        }
+        let k = self.rng.below(self.families[s].len());
+        let c = self.rng.below(self.families[s][k].len());
+        self.families[s][k][c]
+    }
+
+    // Takes about half the slots of another build.
+    fn blend(&mut self, g: &mut [i32; NSLOT], other: &[i32; NSLOT]) -> bool {
+        let mut child = *g;
+        for k in 0..self.mutable_slots.len() {
+            let s = self.mutable_slots[k];
+            if self.rng.chance(0.5) {
+                child[s] = other[s];
+            }
+        }
+        if child == *g || child == *other || !self.valid(&child) {
+            return false;
+        }
+        *g = child;
+        true
+    }
+
     fn point_mutation(&mut self, g: &mut [i32; NSLOT]) {
         if self.mutable_slots.is_empty() {
             return;
@@ -2736,7 +2791,7 @@ impl Forge {
         let s = self.mutable_slots[self.rng.below(self.mutable_slots.len())];
         let n = self.pools[s].len();
         for _ in 0..3 {
-            let pick = self.pools[s][self.rng.below(n)];
+            let pick = self.pick_from_pool(s, n);
             if self.try_place(g, s, pick) {
                 return;
             }
@@ -2745,6 +2800,7 @@ impl Forge {
     }
 
     fn evolve_island(&mut self, i: usize) {
+        self.blending = i % 2 == 1;
         let n = self.islands[i].pop.len();
         let elite = ((n as f64) * ELITE_FRACTION).ceil() as usize;
         let immigrants = ((n as f64) * IMMIGRANT_FRACTION).ceil() as usize;
@@ -2760,14 +2816,18 @@ impl Forge {
         while next.len() < n {
             let parent = self.tournament(i);
             let mut g = parent.genes;
-            let injected = self.rng.chance(SET_MUTATION_RATE) && {
+            let blended = self.blending && self.rng.chance(BLEND_RATE) && {
+                let other = self.tournament(i).genes;
+                self.blend(&mut g, &other)
+            };
+            let injected = !blended && self.rng.chance(SET_MUTATION_RATE) && {
                 let ok = self.inject_set(&mut g);
                 if ok && self.rng.chance(SECOND_SET_RATE) {
                     self.inject_set(&mut g);
                 }
                 ok
             };
-            if !injected {
+            if !injected && !blended {
                 self.point_mutation(&mut g);
             }
             lap!(t_evo, evolve_select_mutate);
@@ -3185,7 +3245,7 @@ impl Forge {
     pub fn pair_pass(&mut self) {
         let mut hall = self.hall.clone();
         for ind in self.hall.iter().take(PAIR_BUILDS) {
-            let polished = self.pair_polish(*ind);
+            let polished = self.recast_polish(self.pair_polish(*ind));
             if polished.hash != ind.hash {
                 hall.push(polished);
             }
@@ -3195,6 +3255,96 @@ impl Forge {
         hall.retain(|ind| seen.insert(ind.hash));
         self.hall = hall;
         self.reported.take();
+    }
+
+    // The best copies of the pieces worn, one slot at a time.
+    fn recast(&self, mut current: Individual) -> Individual {
+        loop {
+            let before = current.hash;
+            for &s in &self.free_slots {
+                let Some(family) = (current.genes[s] >= 0).then(|| self.family_of[s].get(&self.items[current.genes[s] as usize].identity_id)).flatten() else { continue };
+                if self.families[s][*family].len() < 2 {
+                    continue;
+                }
+                let rest = self.worn(&current.genes, s);
+                for &copy in &self.families[s][*family] {
+                    let mut g = current.genes;
+                    g[s] = copy;
+                    if copy == current.genes[s] || !self.valid(&g) {
+                        continue;
+                    }
+                    let cand = self.make_from(g, Some((&rest, s)));
+                    if cand.score > current.score + 1e-9 {
+                        current = cand;
+                    }
+                }
+            }
+            if current.hash == before {
+                return current;
+            }
+        }
+    }
+
+    // The best copies of the pieces worn, two slots at a time: one conversion
+    // often only pays off with another that makes up for what it took.
+    fn recast_pairs(&self, mut current: Individual) -> Individual {
+        loop {
+            let copies: Vec<(usize, i32)> = self.free_slots.iter().filter(|&&s| current.genes[s] >= 0).flat_map(|&s| self.family_of[s].get(&self.items[current.genes[s] as usize].identity_id).into_iter().flat_map(move |&k| self.families[s][k].iter().map(move |&c| (s, c)))).filter(|&(s, c)| c != current.genes[s]).collect();
+            let mut best = current;
+            for (i, &(s1, a)) in copies.iter().enumerate() {
+                let mut first = current.genes;
+                first[s1] = a;
+                for &(s2, b) in copies[i + 1..].iter().filter(|(s2, _)| *s2 != s1) {
+                    let mut g = first;
+                    g[s2] = b;
+                    if self.valid(&g) {
+                        let cand = self.make(g);
+                        if cand.score > best.score + 1e-9 {
+                            best = cand;
+                        }
+                    }
+                }
+            }
+            if best.hash == current.hash {
+                return current;
+            }
+            current = self.recast(best);
+        }
+    }
+
+    // Changes one piece and chooses the Dracorunes of the others again around
+    // it: another shield often pays off only once three pieces convert to
+    // other elements. A change is kept only when the build scores more and
+    // meets as many minimums.
+    fn recast_polish(&self, mut current: Individual) -> Individual {
+        if self.families.iter().flatten().all(|family| family.len() < 2) {
+            return current;
+        }
+        for _ in 0..RECAST_ROUNDS {
+            let met = self.evaluate(&current.genes).requirements_met;
+            let mut singles: Vec<Individual> = Vec::new();
+            for &s in &self.free_slots {
+                let rest = self.worn(&current.genes, s);
+                for &item in &self.short_pools[s] {
+                    let mut g = current.genes;
+                    g[s] = item;
+                    if item != current.genes[s] && self.valid(&g) {
+                        singles.push(self.make_from(g, Some((&rest, s))));
+                    }
+                }
+            }
+            singles.sort_by(|a, b| b.score.total_cmp(&a.score));
+            singles.truncate(RECAST_MOVES);
+            let mut recasts: Vec<Individual> = singles.into_iter().map(|single| self.recast(single)).collect();
+            recasts.push(current);
+            recasts.sort_by(|a, b| b.score.total_cmp(&a.score));
+            recasts.dedup_by_key(|c| c.hash);
+            let paired: Vec<Individual> = recasts.iter().take(RECAST_PAIRED).map(|c| self.recast_pairs(*c)).collect();
+            let best = recasts.into_iter().chain(paired).filter(|c| c.score > current.score + 1e-9 && self.evaluate(&c.genes).requirements_met >= met).max_by(|a, b| a.score.total_cmp(&b.score));
+            let Some(best) = best else { break };
+            current = best;
+        }
+        current
     }
 
     fn pair_polish(&self, mut current: Individual) -> Individual {
@@ -3731,6 +3881,30 @@ mod tests {
         assert_eq!(pool(vec![asks]), [80, 81]);
         // A different item of a set never goes, however weak.
         assert_eq!(pool(vec![item(95, "hat", Some(2), vec![effect("Strength", 1)])]), [80, 95]);
+    }
+
+    #[test]
+    fn the_last_pass_moves_two_dracorunes_at_once() {
+        // Hat and belt give 50 Strength or 50 Chance. Both minimums ask for one
+        // of each, and the build wears them the wrong way round: either change
+        // alone loses more than it gains.
+        let copy = |id: i64, identity: i64, slot: &str, effects: Vec<ItemEffect>| {
+            let mut it = item(id, slot, None, effects);
+            it.identity_id = Some(identity);
+            it
+        };
+        let catalog = vec![
+            copy(80, 80, "hat", vec![effect("Strength", 50)]),
+            copy(81, 80, "hat", vec![effect("Chance", 60)]),
+            copy(90, 90, "belt", vec![effect("Chance", 50)]),
+            copy(91, 90, "belt", vec![effect("Strength", 60)]),
+        ];
+        let f = Forge::new(config(vec![cond("strength", 60, 10), cond("chance", 60, 10)], &["hat", "belt"]), catalog, vec![], base(1), 1);
+        let start = f.make(f.genes_from(&HashMap::from([("hat".to_string(), 80), ("belt".to_string(), 90)])).unwrap());
+        assert_eq!(f.recast(start).hash, start.hash, "one at a time finds nothing");
+        let end = f.recast_pairs(start);
+        assert!(end.score > start.score);
+        assert_eq!(f.equipped_map(&end.genes), HashMap::from([("hat".to_string(), 81), ("belt".to_string(), 91)]));
     }
 
     #[test]
