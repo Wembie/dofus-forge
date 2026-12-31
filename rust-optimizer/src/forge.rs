@@ -946,7 +946,7 @@ impl Forge {
                     rows.iter()
                         .filter_map(|row| {
                             let i = stat_index(&row.stat)?;
-                            (row.value > 0 && !stat_targets[i].is_empty()).then_some((i, row.value))
+                            (row.value > 0 && scored(i)).then_some((i, row.value))
                         })
                         .collect()
                 };
@@ -5001,7 +5001,8 @@ mod tests {
     fn damage_mode_values_a_general_damage_rune() {
         let mut hat = lvl(item(1, "hat", None, vec![effect("Damage", 7)]));
         hat.forge_runes = Some(vec![CatalogRune { stat: "Damage".to_string(), value: 4 }]);
-        let mut cfg = config(vec![cond("earthDamage", 1, 1)], &["hat"]);
+        // No minimum reads the rune: the spells alone make it worth placing.
+        let mut cfg = config(vec![cond("ap", 6, 1)], &["hat"]);
         cfg.transcendence = true;
         cfg.damage = damage_order(DamageHit::Normal, "earth", 30.0, 36.0, 10);
         let mut f = Forge::new(cfg, vec![hat], vec![], base(200), 1);

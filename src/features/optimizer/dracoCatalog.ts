@@ -6,7 +6,7 @@ import { TRANSCENDENCE, bestRank } from '@/features/equipment/transcendence.ts'
 import { RUNE_WEIGHT } from '@/features/equipment/runeRules.ts'
 import { itemStatEffects } from '@/engine/stats.ts'
 import { STAT_MAP, WEAPON_ATTACK_IDS } from '@/engine/statMap.ts'
-import { ELEMENTS, dracoruneRole, dracoruneSources, dracoruneTouches, transformDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
+import { ELEMENTS, type ResistanceElement, dracoruneRole, dracoruneSources, dracoruneTouches, transformDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
 import { effectCaps } from '@/engine/statCaps.ts'
 import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 
@@ -17,6 +17,7 @@ import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 // reconciled onto prod's wire-config shape (toWireConfig) and engine helpers.
 
 type WireConfig = ReturnType<typeof toWireConfig>
+type DamageWire = { hit: string; spells: { range: string; crit: unknown[]; normal: { element: ResistanceElement }[] }[] }
 type ForgeRune = { stat: string; value: number }
 export type DracoruneKind = 'air' | 'earth' | 'fire' | 'water' | 'ivory' | 'ebony'
 export const ALL_DRACORUNE_KINDS: readonly DracoruneKind[] = ['air', 'earth', 'fire', 'water', 'ivory', 'ebony']
@@ -32,6 +33,22 @@ export function dracoruneOptions(kinds: readonly DracoruneKind[]): Dracorune[] {
   if (kinds.includes('ivory')) for (const from of [...ELEMENTS, 'neutral'] as const) for (const to of [...ELEMENTS, 'neutral'] as const) if (from !== to) options.push({ kind: 'ivory', from, to })
   if (kinds.includes('ebony')) options.push({ kind: 'ebony' })
   return options
+}
+
+const SCALED_BY: Record<ResistanceElement, string> = { neutral: 'strength', earth: 'strength', fire: 'intelligence', water: 'chance', air: 'agility' }
+
+/** What the spells of damage mode hit with, which no minimum of the order has to name. */
+function damageStats(damage: DamageWire | null): string[] {
+  if (!damage) return []
+  const stats = new Set(['power', 'damage', 'spellDamagePercent'])
+  for (const spell of damage.spells) {
+    if (spell.range) stats.add(`${spell.range}DamagePercent`)
+    for (const { element } of spell.normal) stats.add(`${element}Damage`).add(SCALED_BY[element])
+    if (!spell.crit.length || damage.hit === 'normal') continue
+    stats.add('critDamage')
+    if (damage.hit === 'expected') stats.add('critChance')
+  }
+  return [...stats]
 }
 
 function statSums(item: AppItem, rows: AppEffect[]): Map<string, number> {
@@ -91,7 +108,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
   let nextId = Math.max(0, ...items.map(it => it.ankama_id)) + 1
   const options = dracoruneOptions(kinds)
   const needs = options.map(dracoruneSources)
-  const targets = new Set<string>(config.stats.map(s => s.stat))
+  const targets = new Set<string>([...config.stats.map(s => s.stat), ...damageStats(config.damage as DamageWire | null)])
   const relevantCache = new Map<string, boolean>()
   const relevant = (stat: string) => {
     let known = relevantCache.get(stat)

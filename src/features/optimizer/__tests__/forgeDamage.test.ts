@@ -10,6 +10,7 @@ import {
   DAMAGE_HITS, NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells, withItems,
 } from '../forgeDamage.ts'
 import { makeDefaultConfig, parseConfig, sanitizeDamage, toWireConfig } from '../forgeConfig.ts'
+import { prepareDracoCatalog } from '../dracoCatalog.ts'
 import { decodeOrder, encodeOrder } from '../forgeShare.ts'
 import type { ForgeDamage } from '../types.ts'
 
@@ -259,5 +260,25 @@ describe('damage mode in the order', () => {
     expect(toWireConfig(makeDefaultConfig(), 96, 200).damage).toBeNull()
     const spells = { hit: 'normal' as const, spells: [{ weight: 1 }] }
     expect(toWireConfig(makeDefaultConfig(), 96, 200, undefined, [], spells).damage).toBe(spells)
+  })
+})
+
+describe('converted pieces in damage mode', () => {
+  it('keep the runes the spells hit with, which no minimum names', () => {
+    const cloak = { ankama_id: 50, name: 'Cloak', level: 200, type: 'Cloak', slot: 'cape', set_id: null, image_url: null, effects: [{ stat: 'Earth Damage', min: 7, max: 10 }] } as unknown as AppItem
+    const order = makeDefaultConfig()
+    const stats = order.stats.map(r => ({ ...r, weight: 0, minimum: r.stat === 'ap' ? 11 : 0 }))
+    const damage = { hit: 'expected' as const, spells: [{ weight: 1, critChance: 10, range: 'ranged', normal: [{ element: 'air', base: 30, share: 1 }], crit: [{ element: 'air', base: 36, share: 1 }] }] }
+    const base = { selectedClass: 'cra', level: 200, allocated: {}, scrolled: {}, equipped: {}, runes: {} } as never
+    const runesOf = (wire: typeof damage | null, kind: 'ebony' | 'air') => {
+      const config = toWireConfig({ ...order, stats }, 1, 200, { required: [], banned: [] }, [], wire)
+      const { items } = prepareDracoCatalog(config, [cloak], [], base, {}, [kind])
+      return items.find(i => i.identity_id === 50)!.forge_runes!.map(r => `${r.stat} ${r.value}`).sort()
+    }
+    expect(runesOf(null, 'air')).toEqual([])
+    expect(runesOf(damage, 'air')).toEqual(['% Critical 2', '% Ranged Damage 1', '% Spell Damage 1', 'Agility 20', 'Air Damage 2', 'Critical Damage 8', 'Power 12'])
+    expect(runesOf({ ...damage, hit: 'normal' as never }, 'air')).not.toContain('Critical Damage 8')
+    // Any elemental damage rune turns into general Damage on an Ebony piece.
+    expect(runesOf(damage, 'ebony').some(r => r.startsWith('Damage '))).toBe(true)
   })
 })
