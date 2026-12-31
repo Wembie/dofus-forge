@@ -10,7 +10,7 @@ import { useLoadGameData } from '@/data/useLoadGameData.ts'
 import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { langPathPrefix } from '@/i18n/langPath.ts'
 import { resolveClassName } from '@/features/class-picker/useClassName.ts'
-import { fetchCollection, setBuildInCollection, type CollectionDetail } from '@/features/builds/api.ts'
+import { fetchCollection, publishedAt, setBuildInCollection, type CollectionDetail } from '@/features/builds/api.ts'
 import { CollectionDialog, DeleteCollectionDialog, Empty, LibraryCard, Notice, Visibility, type LibraryItem } from '@/features/library/LibraryParts.tsx'
 
 export function CollectionPage() {
@@ -94,7 +94,7 @@ export function CollectionPage() {
     const rows = searchable
       .filter(({ b, text }) => (!needle || text.includes(needle)) && (visibility === 'all' || b.visibility === visibility))
       .map(({ b }) => b)
-    return sort === 'saved' ? rows : rows.sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : b.created_at.localeCompare(a.created_at)))
+    return sort === 'saved' ? rows : rows.sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : publishedAt(b).localeCompare(publishedAt(a))))
   }, [searchable, deferredQuery, visibility, sort])
   const filtered = !!query || visibility !== 'all'
 

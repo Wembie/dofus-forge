@@ -67,6 +67,15 @@ afterEach(() => {
   setNavigator('clipboard', undefined)
 })
 
+describe('publication date', () => {
+  it.each([['2026-12-20T00:00:00Z', '2026-12-20T00:00:00Z'], [undefined, build.created_at]])('first published %s: the page shows %s', async (first, shown) => {
+    api.fetchBuildById.mockResolvedValue({ data: { ...build, first_published_at: first }, error: null })
+    const Stub = createRoutesStub([{ path: '/build/:id', Component: BuildDetailPage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={[`/build/${build.id}`]} />)
+    expect((await screen.findByText('build_published')).getAttribute('datetime')).toBe(shown)
+  })
+})
+
 describe('sharing a build from its page', () => {
   it('opens the share menu on the short link, and copies it with a toast and a button confirmation', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)

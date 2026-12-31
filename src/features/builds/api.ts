@@ -11,7 +11,7 @@ import {
 } from './publicBuilds.ts'
 
 export {
-  buildTags, fetchCommunityStats, fetchPublicBuilds, fetchTags, fetchTotalBuildsCount, MAX_BUILD_TAGS,
+  buildTags, fetchCommunityStats, fetchPublicBuilds, fetchTags, fetchTotalBuildsCount, MAX_BUILD_TAGS, publishedAt,
 } from './publicBuilds.ts'
 export type {
   BuildDetailRow, BuildGameVersions, BuildOwner, BuildRow, BuildVisibility, CommunityStats, ExploreSort, Tag, TagCategory,
