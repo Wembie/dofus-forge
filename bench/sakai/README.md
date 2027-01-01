@@ -125,10 +125,16 @@ at least `optimum`, both scored with Sakaï's primordial rule.
   (Sakaï 38, RoxxSolver 19, Bouftimal 18 in their table).
 - Every search stopped by itself in 8 to 43 s, well under the 60 s limit:
   the misses are the search settling too early, not the time.
-- #30, #32 and #38 score slightly above `optimum` (100.06 to 0.13% over).
-  That should not happen against an exhaustive search: to check whether
-  those builds break one of Sakaï's rules (#32 uses Ivory Dracorunes from
-  Neutral, which no optimum gear uses) or whether it is rounding.
+- #30, #32 and #38 score slightly above `optimum` (0.06 to 0.13% over).
+  #32 and #38 put **Ivory Dracorunes from Neutral** (Neutral resistance
+  moved to Earth, Water or Fire) on War's Treads, War's Fortress and Joyous
+  Seizers, which frees other pieces for damage while meeting the resistance
+  minimums. None of the 38 optimum gears uses a Neutral Ivory, so Sakaï most
+  likely does not allow it. The game's text ("transforme les résistances
+  élémentaires d'un élément sur un objet vers un autre au choix") does not
+  settle whether Neutral counts; Dofus Forge allows it
+  (`src/engine/dracorunes.ts`). #30 (+0.06%) uses no Neutral Ivory: to check
+  (rounding or another rule).
 - With Dofus Forge's primordial rule, the builds found on #1, #23, #26 and
   #29 beat Sakaï's optimum gear (100.9 to 103.6%): if the game subtracts the
   Guira/Crimson overlap, those optimums are not the best gear.
