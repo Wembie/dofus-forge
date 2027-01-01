@@ -15,38 +15,22 @@ path except `run_worker_first` routes. Headers for these come from
 | Path | Cache-Control | Cache key | Invalidation | Public/private | Notes |
 |---|---|---|---|---|---|
 | `/assets/*` | `public, max-age=31536000, immutable` | filename (Vite content hash) | new hash on content change — old URL never revalidated | public | pre-existing, correct |
-| `/data/*` (new) | `public, max-age=86400, stale-while-revalidate=604800` | path (+ `?v=<bust>` on most loads) | redeploy changes the file; SWR serves stale up to 7d while refetching | public | **added in this audit** |
-| `/data/version.json` (new) | `public, max-age=60, must-revalidate` | path | — | public | **added in this audit**; see rationale below |
+| `/data/*` (new) | `public, max-age=86400, stale-while-revalidate=604800` | path + `?v=<hash of public/data>` | a data change is a new URL (`__DATA_REV__`, 0.4.70) | public | **added in this audit** |
+| `/data/version.json` (new) | `public, max-age=60, must-revalidate` | path | — | public | needs `! Cache-Control` first: Cloudflare joins the values of every matching rule (0.4.70) |
 | `/img/item/*`, R2 object hit | `public, max-age=604800, immutable` | key | re-sync via `upload-items.mjs` changes the R2 object, not the key — relies on the 7-day TTL, not a hash | public | pre-existing (`src/worker/index.ts:331`) |
 | `/og/*` | edge-cached via `caches.default`, keyed by game-data version | `serveOgImage`, `src/worker/index.ts:249-263` | automatic — new game version = new cache key | public | pre-existing, already correct |
 
 ### Why `/data/*` got a shorter TTL than `/assets/*`
 
-`src/data/loaders.ts:5-13` (`fetchJson`) appends `?v=<bust>` to most game-data
-requests, where `bust` comes from `loadVersion()` — so in the common case the
-URL itself changes when the data does, and an `immutable` cache would be
-safe. But:
+Since 0.4.70 every game data request (catalogs, Dracorunes, class names,
+spells, `class-gear.json`) carries `?v=__DATA_REV__`, a hash of `public/data`
+computed at build time (`scripts/lib/data-rev.ts`) and compiled into the JS.
+New JS therefore never reads old data, including data corrected without a new
+game version. Before that the key was the game version read from
+`data/version.json`, which was itself cached for a day.
 
-1. Cloudflare's `_headers` path matching ignores query strings, so the same
-   `Cache-Control` rule applies whether or not `?v=` is present.
-2. `loadVersion()` itself (`data/version.json`) is fetched **without** a bust
-   param — it's the file that tells the client what the current version even
-   is, so it must never be cached long enough to hide a real update.
-3. Not every call site was verified to always pass a bust value (this audit
-   didn't trace every caller) — a bare-path reload must still pick up new
-   data within a bounded window rather than being pinned for a year.
-
-`max-age=86400, stale-while-revalidate=604800` gives same-day visitors a warm
-cache while guaranteeing data is never more than ~1 day stale, with SWR
-smoothing the revalidation cost. `version.json` at `max-age=60` keeps the
-staleness check itself cheap to serve while never masking an update for more
-than a minute.
-
-**If a future change makes every `/data/*` fetch reliably bust-versioned**
-(confirm all call sites, not just `loadIndex`), this can be tightened to
-`immutable` the same way `/assets/*` is — expected further reduction in CDN
-revalidation traffic, no further action taken here since that guarantee
-wasn't verified.
+`/data/*` still is not `immutable`: a tab opened before a deploy asks for its
+old hash and gets the new file, and that pairing must not be kept for a year.
 
 ## Application-level caching (already in place, confirmed during this audit)
 
@@ -89,7 +73,7 @@ time, because new cosmetics ship their art in the site anyway. See
 
 ## What was deliberately NOT cached
 
-- `data/version.json` — must stay near-fresh; see above.
+- `data/version.json` — must stay near-fresh. The app no longer reads it.
 - Anything user-specific (session, notifications, profile edit state) —
   never cached at the CDN/edge layer; this audit found no instance of
   private data being cached publicly, and introduced none.
@@ -101,9 +85,6 @@ time, because new cosmetics ship their art in the site anyway. See
 
 ## Consistency risks introduced by this audit's changes
 
-`/data/*` at `max-age=86400` means a visitor could see data up to 24h stale
-if a data update ships without a full redeploy (e.g. a hotfix that only
-touches `public/data/` without rebuilding `dist/client`). If that's a
-deployment pattern this project uses, shorten the TTL or confirm data
-updates always go through a full build+deploy before relying on this value
-in production.
+Data updates must go through a full build and deploy: the hash that names the
+new URLs is computed there. Replacing files in `dist/client/data` alone would
+leave returning visitors on the old copy for up to a day.

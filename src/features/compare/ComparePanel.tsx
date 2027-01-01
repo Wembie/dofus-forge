@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { ALL_SLOTS, useBuildStore, type BuildSnapshot } from "@/store/buildStore.ts";
+import { useBuildStore, type BuildSnapshot } from "@/store/buildStore.ts";
 import { itemIndex } from "@/engine/itemIndex.ts";
 import type { AppItem } from "@/data/loaders.ts";
 import { useCompareStore } from "@/store/compareStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { useAuthStore } from "@/store/authStore.ts";
 import { COMPARE_STATS } from "@/features/compare/compareStats.ts";
+import { pairGear } from "@/features/compare/pairGear.ts";
 import { CompareRadar } from "@/features/compare/CompareRadar.tsx";
 import {
   buildSnapshotFromState,
@@ -18,6 +19,7 @@ import {
 import { listBuilds } from "@/features/share/savedBuilds.ts";
 import {
   fetchBuildById,
+  fetchBuildIdByShortCode,
   fetchMyBuilds,
   type MyBuildRow,
 } from "@/features/builds/api.ts";
@@ -75,7 +77,9 @@ export function ComparePanel() {
     [error, setError] = useState(""),
     [picking, setPicking] = useState(false),
     [copied, setCopied] = useState(false),
-    [account, setAccount] = useState<MyBuildRow[] | null>(null);
+    [account, setAccount] = useState<MyBuildRow[] | null>(null),
+    [accountFailed, setAccountFailed] = useState(false),
+    [attempt, setAttempt] = useState(0);
   const mine = b.stats,
     theirs = ref.statsB,
     // Read from storage when the picker opens, not on every render.
@@ -84,13 +88,15 @@ export function ComparePanel() {
   useEffect(() => {
     if (!session) return;
     let live = true;
-    void fetchMyBuilds(session.user.id).then(
-      ({ data: rows }) => live && setAccount(rows),
-    );
+    void fetchMyBuilds(session.user.id).then(({ data: rows, error }) => {
+      if (!live) return;
+      setAccountFailed(!!error);
+      if (!error) setAccount(rows);
+    });
     return () => {
       live = false;
     };
-  }, [session]);
+  }, [session, attempt]);
   function load(snapshot: BuildSnapshot | null, name: string) {
     if (!snapshot)
       return setError(t("cmp_err_code"));
@@ -99,32 +105,31 @@ export function ComparePanel() {
     setError("");
     setPicking(false);
   }
-  /** Same inputs production accepts: a published build link or id, a `?b=` link (current or legacy hash form), or the bare code. */
+  /** A `?b=` link (current or legacy hash form), a short link, a published build link or id, or the bare code. */
   async function paste() {
-    const raw = code.trim(),
-      id = raw.match(
-        /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
-      );
-    if (id) {
-      const { data: found } = await fetchBuildById(id[0]);
-      if (found) return load(found.snapshot, found.name);
-      return setError(t("cmp_err_missing"));
-    }
-    let encoded = raw;
+    const raw = code.trim();
+    let encoded: string | null = null,
+      short: string | undefined;
     try {
-      const url = new URL(raw);
+      const url = new URL(/^https?:/i.test(raw) ? raw : `https://${raw}`);
+      // The build in the link wins over the id of its original (edit=, fork=).
       encoded =
         url.searchParams.get("b") ||
-        (url.hash.includes("?")
-          ? new URLSearchParams(url.hash.slice(url.hash.indexOf("?") + 1)).get(
-              "b",
-            )
-          : null) ||
-        raw;
+        new URLSearchParams(url.hash.split("?")[1]).get("b");
+      short = url.pathname.match(/\/b\/([0-9a-z]{8})\/?$/i)?.[1];
     } catch {
-      /* Not a link: treat it as the build code itself. */
+      /* Not a link: a build id or the build code itself. */
     }
-    load(decodeBuild(encoded), t("cmp_pasted"));
+    if (encoded) return load(decodeBuild(encoded), t("cmp_pasted"));
+    const id = short
+      ? await fetchBuildIdByShortCode(short)
+      : raw.match(
+          /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+        )?.[0];
+    if (!short && !id) return load(decodeBuild(raw), t("cmp_pasted"));
+    const found = id ? (await fetchBuildById(id)).data : null;
+    if (!found) return setError(t("cmp_err_missing"));
+    load(found.snapshot, found.name);
   }
   function share() {
     const base = `${location.origin}${import.meta.env.BASE_URL}${langPathRootSegment(i18n.language)}`,
@@ -171,6 +176,20 @@ export function ComparePanel() {
             <h4>{t("cmp_account")}</h4>
             {!session ? (
               <p>{t("cmp_signin")}</p>
+            ) : accountFailed ? (
+              <>
+                <p role="alert">{t("explore_load_error")}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountFailed(false);
+                    setAccount(null);
+                    setAttempt(attempt + 1);
+                  }}
+                >
+                  {t("explore_retry")}
+                </button>
+              </>
             ) : !account ? (
               <p>{t("cmp_loading")}</p>
             ) : !account.length ? (
@@ -273,12 +292,15 @@ export function ComparePanel() {
       (def) => (Number(mine[def.key]) || 0) - (Number(theirs[def.key]) || 0),
     ),
     ahead = every.filter((d) => d > 0).length,
-    behind = every.filter((d) => d < 0).length;
-  const gear = ALL_SLOTS
-    .map((slot) => ({
-      slot,
-      a: byId.get(b.equipped[slot] ?? -1),
-      z: byId.get(ref.equippedB[slot] ?? -1),
+    behind = every.filter((d) => d < 0).length,
+    sameStats = (Object.keys(mine) as (keyof typeof mine)[]).every(
+      (key) => typeof mine[key] !== "number" || mine[key] === theirs[key],
+    );
+  const gear = pairGear(b.equipped, ref.equippedB)
+    .map((g) => ({
+      slot: g.slot,
+      a: byId.get(g.a ?? -1),
+      z: byId.get(g.z ?? -1),
     }))
     .filter((g) => g.a || g.z);
   const swapped = gear.filter((g) => g.a?.ankama_id !== g.z?.ankama_id);
@@ -300,7 +322,7 @@ export function ComparePanel() {
         <figure>
           <CompareRadar statsA={mine} statsB={theirs} />
           <figcaption aria-live="polite">
-            {ahead || behind || swapped.length ? (
+            {!sameStats || swapped.length ? (
               <>
                 <Trans
                   i18nKey="cmp_summary"

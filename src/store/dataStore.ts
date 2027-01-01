@@ -1,6 +1,6 @@
 import { yieldToMain } from '@/lib/yieldToMain.ts'
 import { create } from 'zustand'
-import { loadVersion, pruneDataCache, prefetchLocalized, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
+import { pruneDataCache, prefetchLocalized, loadIndex, loadEquipment, loadSets, loadClassNames, loadDracorunes, type IndexItem, type AppItem, type AppSet } from '@/data/loaders.ts'
 import { fetchSpells, localizeSpells, type ClassSpells } from '@/data/spellLoaders.ts'
 import { localizeEquipment, localizeSets } from '@/data/localizeItems.ts'
 import { setSlugs } from '@/data/setSlugs.ts'
@@ -46,10 +46,9 @@ export const useDataStore = create<DataState>((set, get) => ({
     const seq = ++loadSeq
     set({ loading: true, error: null, lang, spells: new Map() })
     try {
-      // Load version first — use gameVersion as cache-buster so when game data
-      // updates the browser fetches fresh JSON instead of serving stale cache.
-      const { gameVersion } = await loadVersion()
-      const v = gameVersion
+      // Compiled in, so this JS always reads the data it was built with, even
+      // when the data was corrected under the same game version.
+      const v = __DATA_REV__
 
       // The overlay for the player's language downloads with the English base
       // instead of after it, but is parsed only once the base is in, one file

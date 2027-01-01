@@ -28,8 +28,8 @@ same runner: one per element at levels 20, 50, 80, 110, 140, 170 and 200,
 plus a PvP order per element at 200, on the site's current game data (not
 the pin). Below 200 the orders leave out exos, transcendence runes and
 Dracorunes. The builds go to `public/data/class-gear.json`, which every
-class guide reads; the run is skipped when the game version and the orders
-are unchanged (`--force` forges again, `--only fire-110,pvp-air-200` redoes
+class guide reads; the run is skipped when the game version, the items, the
+sets and the orders are unchanged (`--force` forges again, `--only fire-110,pvp-air-200` redoes
 some). The data workflow runs it after every game data update.
 
 ## What a run measures
@@ -97,14 +97,40 @@ Every seed that got worse is rescored (`rescore.ts`): the old build scored
 with the new engine's rules. A **rule change** (the old build breaks a
 corrected game rule, or is now worth less) is accepted; a **search
 regression** (the old build is still legal and worth more) goes on to a
-confirm job: both engines run that order again with 3 more seeds (4–6 in the
-full tier, 2–4 in the quick one), one job per order and engine, all at once.
+confirm job: both engines run that order again up to 12 seeds (4–12 in the
+full tier, 2–12 in the quick one), one job per order and engine, all at once.
 With 3 seeds, any change that moves the search's path makes some orders
 "drop" by luck; the regression holds, and fails the run, only when the
-order's median over all 6 seeds is still lower (`confirm.ts`), so a search
-that reaches the best builds less often is caught and one unlucky seed is
-not. A build that fails verification or a shard that did not finish fails
+order's median is not higher and its 12 seeds rank lower than luck explains
+1 time in 100 (`confirm.ts`, `dropHolds`). It used to hold on any lower
+median over 6 seeds, which failed 10 orders when 0.4.69 ran against itself
+with other seeds. Simulated on the 24 measured seeds of 15 unsteady orders, an
+unchanged engine now fails about 1 run in 10 (it was almost every run), and a
+real drop (Iop Earth damage reaching the best build 10 times in 24 instead of
+24) is caught 93% of the time (81% before). Smaller drops are easier to miss.
+A build that fails verification or a shard that did not finish fails
 the run too.
+
+When the change edits the TypeScript that builds the orders (the workflow's
+`ORDER_INPUTS`: everything `prepare.ts` loads from `src`), the base side runs
+from a checkout of the base commit with this change's bench in it
+(`base-tree.sh`), so its orders come from its own TypeScript. The two sides may
+then score by other rules (a weight, a minimum, an item), and a raw score can
+go up on a worse build. So `cross.ts` scores every build that changed by both
+sides' rules and compares builds only under one side's at a time:
+
+- the base's build is worth more **by this change's own rules**: search
+  regression, confirmed with more seeds as above, and it fails the run;
+- the new build is worth less **by the base's rules** only: what the edit
+  costs. It does not fail the run (a corrected rule does this on purpose), but
+  the PR comment gets a warning with the number of orders.
+
+This only happens on such a change; it adds the base's order check to the plan
+job and one engine start (1 to 2 s) per changed build and side to the merge.
+When the base's TypeScript cannot run this change's bench, both sides share
+this change's and the comment says the edit is not covered. The Forge page's
+own steps (`useForge.ts`, the Worker) never run in the bench: `prepare.ts`
+mirrors them for both sides.
 
 Two controls are reported without failing: the base engine against the
 baseline committed at the base, and this change against its own committed
@@ -134,7 +160,8 @@ whole run. Adding an order adds shards, not time, and needs no workflow
 change.
 
 Each run caches its engine's joined results, keyed by the bench (orders,
-settings, game data), the runner harness and the engine's sources. When the
+settings, game data), the runner harness, the TypeScript that builds the
+orders and the engine's sources. When the
 base engine already ran with the same bench (the commit before a push to
 `dev` is the previous push), its results come from the cache and only the
 new engine runs: about half the time. Changing the bench runs both again.

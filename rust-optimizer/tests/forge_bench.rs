@@ -13,7 +13,7 @@
 // uses a simulated clock, so the same input gives the same results on every
 // machine. Wall-clock times are measured too, but only compare on one machine.
 use dofus_forge_optimizer::forge::{Forge, MIGRATION_EVERY, TIDY_MS};
-use dofus_forge_optimizer::optimizer_types::{BuildResult, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig};
+use dofus_forge_optimizer::optimizer_types::{BuildResult, CatalogCondition, CatalogItem, CatalogSet, OptimizerBuildBase, OptimizerConfig};
 use dofus_forge_optimizer::stat_map::stat_key;
 use dofus_forge_optimizer::stats::get_stat;
 use dofus_forge_optimizer::types::StatBlock;
@@ -82,10 +82,35 @@ struct Merged {
     best_valid: Option<BuildResult>,
 }
 
-/// Equip conditions of the worn items, read from the result's own stat sheet.
+/// What the combat passives of a build add to its sheet, by stat: the game
+/// checks equip conditions out of combat, without them.
+fn worn_passives(input: &Input, r: &BuildResult) -> HashMap<String, i64> {
+    let worn: Vec<i64> = r.equipped.values().filter_map(|id| input.items.iter().find(|it| it.ankama_id == *id)).map(|it| it.identity_id.unwrap_or(it.ankama_id)).collect();
+    let granted = input.sets.iter().filter_map(|set| {
+        let mut pieces: Vec<i64> = worn.iter().copied().filter(|id| set.items.contains(id)).collect();
+        pieces.sort_unstable();
+        pieces.dedup();
+        set.dofus_id.filter(|id| pieces.len() >= 2 && !worn.contains(id))
+    });
+    let mut ids: Vec<i64> = worn.iter().copied().chain(granted).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let items = input.config.passive_effects.iter().filter(|p| ids.contains(&p.id)).flat_map(|p| &p.effects);
+    let pet = r.pet_bonus.iter().filter_map(|c| input.config.pet_bonuses.iter().find(|p| p.id == c.id && p.value == c.value)).flat_map(|p| &p.effects);
+    let mut out = HashMap::new();
+    for e in items.chain(pet) {
+        if let Some(key) = stat_key(&e.stat) {
+            *out.entry(snake_to_camel(key)).or_default() += e.value();
+        }
+    }
+    out
+}
+
+/// Equip conditions of the worn items, read from the result's own stat sheet
+/// less its combat passives.
 /// `Forge::verify` checks minimums and caps; this covers what it does not: a
 /// build claimed wearable (`conditions_ok`) the game would refuse to equip.
-fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String, i64>, stats: &StatBlock, conditions_ok: bool) -> Vec<String> {
+fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String, i64>, stats: &StatBlock, passives: &HashMap<String, i64>, conditions_ok: bool) -> Vec<String> {
     if !conditions_ok {
         return Vec::new();
     }
@@ -96,18 +121,25 @@ fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String
             *per_set.entry(set).or_default() += 1;
         }
     }
-    let max_pieces = per_set.values().copied().max().unwrap_or(0);
+    let active_sets = per_set.values().filter(|&&n| n >= 2).count() as i64;
     let mut errors = Vec::new();
     for it in &worn {
-        for c in it.conditions.iter().flatten() {
+        if it.restriction.as_deref() == Some("unequippable") {
+            errors.push(format!("{} worn but no player can equip it", it.name));
+        }
+        if let Some(other) = it.only_set.and_then(|set| worn.iter().find(|o| o.set_id != Some(set))) {
+            errors.push(format!("{} worn with {}, outside its only set", it.name, other.name));
+        }
+        // None: a condition the engine cannot read either.
+        let check = |c: &CatalogCondition| -> Option<(bool, i64)> {
             let actual = match c.stat.as_str() {
                 "Be level {0} or higher" => level,
-                "Set bonus" => max_pieces,
+                "Set bonus" => active_sets,
                 // stat_key names fields in snake_case, get_stat reads them in camelCase
-                s => match stat_key(s) {
-                    Some(key) => get_stat(stats, &snake_to_camel(key)),
-                    None => continue,
-                },
+                s => {
+                    let key = snake_to_camel(stat_key(s)?);
+                    get_stat(stats, &key) - passives.get(&key).copied().unwrap_or(0)
+                }
             };
             let ok = match c.operator.as_str() {
                 ">" => actual > c.value,
@@ -116,8 +148,13 @@ fn condition_errors(items: &[CatalogItem], level: i64, equipped: &HashMap<String
                 "<=" => actual <= c.value,
                 _ => actual == c.value,
             };
-            if !ok {
-                errors.push(format!("{} worn but its condition {} {} {} fails at {actual}", it.name, c.stat, c.operator, c.value));
+            Some((ok, actual))
+        };
+        for c in it.conditions.iter().flatten() {
+            let known: Vec<(&CatalogCondition, (bool, i64))> = std::iter::once(c).chain(&c.alternatives).filter_map(|o| Some((o, check(o)?))).collect();
+            if !known.is_empty() && known.iter().all(|(_, (ok, _))| !ok) {
+                let failed: Vec<String> = known.iter().map(|(o, (_, actual))| format!("{} {} {} fails at {actual}", o.stat, o.operator, o.value)).collect();
+                errors.push(format!("{} worn but its condition {}", it.name, failed.join(" or ")));
             }
         }
     }
@@ -140,12 +177,18 @@ fn snake_to_camel(key: &str) -> String {
     out
 }
 
+// Every build meeting the order first, as the page ranks them: its score can
+// be below 0 when a stat without a minimum is.
+fn ranks_above(a: &BuildResult, b: &BuildResult) -> bool {
+    (a.meets_required, a.score) > (b.meets_required, b.score)
+}
+
 fn merged(forges: &[Forge]) -> Merged {
     let mut best: Option<BuildResult> = None;
     let mut best_valid: Option<BuildResult> = None;
     for f in forges {
         for r in f.results() {
-            if best.as_ref().is_none_or(|b| r.score > b.score) {
+            if best.as_ref().is_none_or(|b| ranks_above(&r, b)) {
                 best = Some(r.clone());
             }
             if r.meets_required && best_valid.as_ref().is_none_or(|b| r.score > b.score) {
@@ -252,7 +295,7 @@ fn run_seed(input: &Input, seed: u64) -> Value {
             if let Err(e) = f.verify(&r) {
                 errors.push(e);
             }
-            errors.extend(condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, r.conditions_ok));
+            errors.extend(condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, &worn_passives(input, &r), r.conditions_ok));
         }
     }
     let m = merged(&forges);
@@ -297,18 +340,33 @@ fn flags_a_worn_item_whose_condition_the_sheet_breaks() {
     .unwrap();
     let items = [spear];
     let equipped = HashMap::from([("weapon".to_string(), 19267)]);
+    let none = HashMap::new();
     let mut stats = StatBlock { agility: 300, crit_chance: 21, ..Default::default() };
-    assert!(condition_errors(&items, 200, &equipped, &stats, true).is_empty());
+    assert!(condition_errors(&items, 200, &equipped, &stats, &none, true).is_empty());
+    // 300 Agility of which 100 come from a passive: the game sees 200.
+    assert_eq!(condition_errors(&items, 200, &equipped, &stats, &HashMap::from([("agility".to_string(), 100)]), true).len(), 1);
     stats.agility = 299;
     stats.crit_chance = 20;
-    let errors = condition_errors(&items, 199, &equipped, &stats, true);
+    let errors = condition_errors(&items, 199, &equipped, &stats, &none, true);
     assert_eq!(errors, [
         "Corrupted Spear worn but its condition Agility > 299 fails at 299",
         "Corrupted Spear worn but its condition % Critical > 20 fails at 20",
         "Corrupted Spear worn but its condition Be level {0} or higher > 199 fails at 199",
     ]);
     // A build that never claimed to be wearable is the engine's own business
-    assert!(condition_errors(&items, 199, &equipped, &stats, false).is_empty());
+    assert!(condition_errors(&items, 199, &equipped, &stats, &none, false).is_empty());
+}
+
+#[test]
+fn any_alternative_of_a_condition_makes_a_worn_item_legal() {
+    let hat: CatalogItem = serde_json::from_value(json!({
+        "ankama_id": 1, "name": "Hat", "level": 200, "type": "Hat", "slot": "hat", "effects": [], "set_id": null,
+        "conditions": [{ "stat": "AP", "operator": "<", "value": 12, "or": [{ "stat": "MP", "operator": "<", "value": 6 }] }]
+    }))
+    .unwrap();
+    let errors = |ap, mp| condition_errors(std::slice::from_ref(&hat), 200, &HashMap::from([("hat".to_string(), 1)]), &StatBlock { ap, mp, ..Default::default() }, &HashMap::new(), true);
+    assert!(errors(12, 5).is_empty() && errors(11, 6).is_empty());
+    assert_eq!(errors(12, 6), ["Hat worn but its condition AP < 12 fails at 12 or MP < 6 fails at 6"]);
 }
 
 #[test]
@@ -333,9 +391,11 @@ fn run_order() {
 fn rescore_build() {
     let input: Input = serde_json::from_str(&std::fs::read_to_string(std::env::var("BENCH_INPUT").expect("BENCH_INPUT")).unwrap()).unwrap();
     let equipped: HashMap<String, i64> = serde_json::from_str(&std::env::var("BENCH_EQUIPPED").expect("BENCH_EQUIPPED")).unwrap();
-    let forge = Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), 1);
+    let mut forge = Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), 1);
+    // As at the end of a run: without it a build scores up to 1% less than the search reported.
+    forge.deepen_runes();
     let (result, unreachable) = forge.assess(&equipped);
-    let conditions = result.as_ref().map(|r| condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, r.conditions_ok)).unwrap_or_default();
+    let conditions = result.as_ref().map(|r| condition_errors(&input.items, input.base.level, &r.equipped, &r.stats, &worn_passives(&input, r), r.conditions_ok)).unwrap_or_default();
     println!("{}", json!({
         "result": result.as_ref().map(|r| describe(r, &input.watch)),
         "conditionsOk": result.as_ref().map(|r| r.conditions_ok),

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import '@/test/i18n.ts'
 import { loadClassGuide } from '@/data/classGuide.server.ts'
+import type { DofusClass } from '@/engine/types.ts'
 
 vi.mock('@/components/SiteHeader.tsx', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/SiteFooter.tsx', () => ({ SiteFooter: () => null }))
@@ -26,15 +27,15 @@ const locale = (lang: string) => JSON.parse(readFileSync(join(ROOT, 'public', 'l
 
 // The set brackets and community builds come from the sets catalog and the
 // database; the guide's own data is the real Cra file.
-const BUILDS = { byElement: { earth: [], fire: [], water: [], air: [] }, classSets: [], builds: [] }
+const BUILDS = { byElement: { earth: [], fire: [], water: [], air: [] }, classSets: [], buildCount: 0, buildElements: {} }
 const NOTES = {
   author: 'Tester', patch: '3.8', updated: '2026-12-20',
   sections: { en: [{ title: 'Leveling', body: ['Fire first.'] }] },
 }
 
-async function renderGuide(withNotes = false, patch?: unknown) {
-  const guide = await loadClassGuide('en', 'cra')
-  loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS, ...(patch !== undefined ? { patch } : {}) }
+async function renderGuide(withNotes = false, patch?: unknown, buildCount = 0, classId: DofusClass = 'cra') {
+  const guide = await loadClassGuide('en', classId)
+  loaderData = { ...guide!, notes: withNotes ? { ...NOTES, sections: NOTES.sections.en } : null, ...BUILDS, buildCount, ...(patch !== undefined ? { patch } : {}) }
   return render(<MemoryRouter><ClassGuidePage /></MemoryRouter>)
 }
 
@@ -71,6 +72,18 @@ describe('ClassGuidePage', () => {
     expect(container.querySelectorAll('.cg-levels tbody tr')).toHaveLength(7)
     expect(container.querySelectorAll('.cg-levels .is-lead').length).toBeGreaterThanOrEqual(7)
     expect(container.querySelectorAll('ol.cg-pairs > li')).toHaveLength(22)
+  })
+
+  it('shows the role values as the game has them, against the highest of all classes', async () => {
+    const roles = (container: HTMLElement) => [...container.querySelectorAll('.cg-roles li')].map(li => [li.querySelector('b')!.textContent, li.querySelector('i')!.style.width])
+    const iop = (await renderGuide(false, undefined, 0, 'iop')).container
+    expect(roles(iop)[0]).toEqual(['12', '100%'])
+    expect(iop.textContent).not.toMatch(/\d\/10/)
+    expect(JSON.stringify(jsonLd(iop))).not.toMatch(/\d\/10/)
+    cleanup()
+    const [value, width] = roles((await renderGuide()).container)[0]
+    expect(value).toBe('10')
+    expect(parseFloat(width!)).toBeCloseTo(83.3, 1)
   })
 
   it('shows the Forger gear one element at a time, each build linking to the planner', async () => {
@@ -127,5 +140,31 @@ describe('ClassGuidePage', () => {
     const notes = document.getElementById('notes')!
     expect(notes.textContent).toContain('Tester')
     expect(notes.textContent).toContain('Fire first.')
+  })
+
+  it('loads its builds in the browser, in the room the deploy counted for them', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
+    const row = (id: string) => ({ id, name: `Build ${id}`, class_slug: 'cra', gender: 'male', level: 200, avg_rating: 0, like_count: 0, profiles: { username: 'ana' }, build_tags: [{ tags: { name: 'fire' } }] })
+    const fetchMock = vi.fn(async (_url: string) => Response.json([row('b2')]))
+    vi.stubGlobal('fetch', fetchMock)
+    const section = () => document.getElementById('community-builds')!
+    await renderGuide(false, undefined, 3)
+    expect(section().querySelectorAll('li[aria-hidden]')).toHaveLength(3)
+    await waitFor(() => expect(screen.getByText('Build b2')).toBeTruthy())
+    expect(section().querySelectorAll('li')).toHaveLength(1)
+    expect(section().querySelector('[data-element="fire"]')).toBeTruthy()
+    const query = new URL(fetchMock.mock.calls[0][0]).searchParams
+    expect([query.get('visibility'), query.get('class_slug')]).toEqual(['eq.public', 'eq.cra'])
+
+    // No answer: no list, and no claim that the class has no builds.
+    cleanup()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })))
+    await renderGuide(false, undefined, 3)
+    await waitFor(() => expect(section().querySelector('li')).toBeNull())
+    expect(section().textContent).not.toContain('class_guide_builds_empty')
+    expect(section().textContent).toContain('class_guide_builds_more')
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
   })
 })

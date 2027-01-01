@@ -40,7 +40,7 @@ function elementChips(t: TFunction, elements: readonly GuideElement[], iconOnly:
 function statLine(t: TFunction, stat: string, min: number, max = 0, key?: string | number) {
   const meta = STAT_META[stat]
   return (
-    <span key={key} className={'sp-stat' + (min < 0 ? ' is-negative' : '')}>
+    <span key={key} className={'sp-stat' + (min < 0 || max < 0 ? ' is-negative' : '')}>
       {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
       <b>{fmtValue(min, max, max < 0 ? t('range_sep_neg') : undefined)}</b>
       <span>{meta ? label(t, meta.tKey) : stat}</span>
@@ -106,7 +106,7 @@ export function GuideBuildCard({ build }: { build: GuideBuild }) {
           <small>
             <span>{t('sets_card_level', { level: build.level })}</span>
             {build.author && <span><User size={12} aria-hidden="true" />{build.author}</span>}
-            {build.rating > 0 && <span className="is-rating"><Star size={12} aria-hidden="true" />{build.rating.toFixed(1)}</span>}
+            {build.rating > 0 && <span className="is-rating"><Star size={12} aria-hidden="true" />{build.rating.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>}
             {build.likes > 0 && <span><Heart size={12} aria-hidden="true" />{build.likes}</span>}
             <ElementChips elements={build.elements} iconOnly />
           </small>
@@ -114,6 +114,13 @@ export function GuideBuildCard({ build }: { build: GuideBuild }) {
       </Link>
     </li>
   )
+}
+
+/** The room `count` build cards take while they load. */
+export function GuideBuildsLoading({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, i) => (
+    <li key={i} aria-hidden="true"><a><span><b>&nbsp;</b><small>&nbsp;</small></span></a></li>
+  ))
 }
 
 /** Section heading shared by the guide pages. */

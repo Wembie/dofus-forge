@@ -31,6 +31,13 @@ export const SLOT_CONFIGS: SlotConfig[] = [
   { id: 'dofus6',    label: 'Dofus',     apiSlot: 'dofus' },
 ]
 
+// Game Master and test items (rust-optimizer/src/forge.rs, obtainable): the
+// catalog and the Forge never offer them, nor what the game marks as
+// unequippable; builds that already have one keep it.
+const UNOBTAINABLE = new Set([6894, 6895, 7913, 9031, 34569])
+
+export const isObtainable = (item: { ankama_id: number; restriction?: string }) => !UNOBTAINABLE.has(item.ankama_id) && item.restriction !== 'unequippable'
+
 export function isDofusSlot(id: SlotId): boolean {
   return id.startsWith('dofus')
 }

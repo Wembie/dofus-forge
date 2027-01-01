@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLayoutEffect } from 'react'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Link, Outlet, createRoutesStub, useLocation } from 'react-router'
 import '@/test/i18n.ts'
 import type { BuildRow } from '@/features/builds/api.ts'
@@ -69,6 +69,17 @@ describe('Explore keeps your place', () => {
     expect(url().get('class')).toBe('iop')
     expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, pageSize: 24, classSlug: 'iop' }))
     expect(screen.getAllByRole('article')).toHaveLength(48)
+  })
+
+  it('shows each build once when one is published between two pages', async () => {
+    api.fetchPublicBuilds.mockImplementation(async (opts: { page: number }) => opts.page === 0
+      ? { data: rows(24), error: null, count: 30 }
+      : { data: rows(7, 23), error: null, count: null })
+    renderExplore('/explore')
+    fireEvent.click(await screen.findByRole('button', { name: /explore_load_more/ }, { timeout: 5000 }))
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(30))
+    expect(new Set(screen.getAllByRole('article').map(el => el.textContent)).size).toBe(30)
+    expect(screen.queryByRole('button', { name: /explore_load_more/ })).toBeNull()
   })
 
   it('brings back every page in the URL with one request', async () => {
@@ -163,6 +174,64 @@ describe('Explore remembers the place it was left at', () => {
   })
 })
 
+describe('Explore search box', () => {
+  const box = () => screen.getByRole('searchbox') as HTMLInputElement
+  const wait = (ms: number) => act(() => new Promise(resolve => setTimeout(resolve, ms)))
+
+  it('Reset clears the filters for good when a text was typed too', async () => {
+    renderExplore('/explore?q=gob&class=iop&level_min=100')
+    await waitFor(() => expect(box().value).toBe('gob'))
+    fireEvent.click(screen.getByRole('button', { name: 'lib_reset' }))
+    await waitFor(() => expect(url().toString()).toBe(''))
+    await wait(500)
+    expect(url().toString()).toBe('')
+    expect(box().value).toBe('')
+  })
+
+  it('keeps a filter chosen right after typing, and the text', async () => {
+    renderExplore('/explore')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+    fireEvent.change(box(), { target: { value: 'agi' } })
+    fireEvent.change(screen.getAllByLabelText('lib_sort')[0], { target: { value: 'likes' } })
+    await waitFor(() => expect(url().get('q')).toBe('agi'))
+    expect(url().get('sort')).toBe('likes')
+    expect(box().value).toBe('agi')
+  })
+
+  it('keeps that filter when the page is still applying it as the text is sent', async () => {
+    let delay = 0
+    const Stub = createRoutesStub([{
+      Component: Probe,
+      children: [{ path: '/explore', Component: ExplorePage, HydrateFallback: () => null, loader: () => new Promise(resolve => setTimeout(() => resolve(null), delay)) }],
+    }])
+    render(<Stub initialEntries={['/explore']} />)
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+    delay = 600
+    fireEvent.change(box(), { target: { value: 'agi' } })
+    fireEvent.change(screen.getAllByLabelText('lib_sort')[0], { target: { value: 'likes' } })
+    await waitFor(() => expect(url().get('q')).toBe('agi'), { timeout: 4000 })
+    expect(url().get('sort')).toBe('likes')
+  })
+
+  it('follows the URL when a link to Explore drops the search', async () => {
+    function WithHeaderLink() {
+      return <><Link to="/explore">header link</Link><ExplorePage /></>
+    }
+    const Stub = createRoutesStub([{
+      Component: Probe,
+      children: [{ path: '/explore', Component: WithHeaderLink, HydrateFallback: () => null, loader: () => null }],
+    }])
+    render(<Stub initialEntries={['/explore?q=gob']} />)
+    await waitFor(() => expect(box().value).toBe('gob'))
+    fireEvent.click(screen.getByRole('link', { name: 'header link' }))
+    await waitFor(() => expect(url().toString()).toBe(''))
+    await waitFor(() => expect(box().value).toBe(''))
+    await waitFor(() => expect(screen.queryByText('explore_searching')).toBeNull())
+    await wait(500)
+    expect(url().toString()).toBe('')
+  })
+})
+
 describe('Explore level filter', () => {
   it('reads the level range from the URL and sends it to the query', async () => {
     renderExplore('/explore?level_min=150&level_max=199')
@@ -243,6 +312,20 @@ describe('Explore build language filter', () => {
 })
 
 describe('Explore when a load fails', () => {
+  it('says the tag filter is off when the tag list could not be loaded', async () => {
+    renderExplore('/explore?tag=pvp')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24))
+    expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ tagId: null }))
+    expect(screen.getByText('explore_unknown_tag')).toBeTruthy()
+  })
+
+  it('applies a known tag without a notice', async () => {
+    api.fetchTags.mockResolvedValue([{ id: 7, name: 'pvp', category: 'playstyle' }])
+    renderExplore('/explore?tag=pvp')
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenLastCalledWith(expect.objectContaining({ tagId: 7 })))
+    expect(screen.queryByText('explore_unknown_tag')).toBeNull()
+  })
+
   const offline = { data: [], error: 'Failed to fetch', count: null }
 
   it('keeps the builds of the previous search, says so, and retries the new one', async () => {

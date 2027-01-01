@@ -64,6 +64,8 @@ let chain: Promise<unknown> = Promise.resolve();
 interface Still {
   url: string;
   ground: number;
+  /** A piece failed to load: shown this once, drawn again on the next request. */
+  partial?: boolean;
 }
 const stills = new Map<string, Promise<Still>>();
 export const drawn = new Map<string, Still>();
@@ -106,7 +108,8 @@ async function draw(
     mirror: false,
     ...rest,
   });
-  const worn = await loadWorn(gear);
+  let partial = false;
+  const worn = await loadWorn(gear, () => { partial = true; });
   const wearer = { breed, female: gender === "female", head: look.head };
   const hidden = hiddenParts(worn.map((w) => w.rules), wearer, FACING);
   const dressed = {
@@ -139,7 +142,8 @@ async function draw(
         accompanied = true;
       }
     } catch {
-      /* The character is drawn alone when its companion has no model. */
+      /* The character is drawn alone when its companion fails to load. */
+      partial = true;
     }
   if (!canvas || !renderer) {
     canvas = document.createElement("canvas");
@@ -156,7 +160,8 @@ async function draw(
   canvas.style.height = height + "px";
   canvas.style.width = (height * box[2]) / box[3] + "px";
   renderer.render([scene], box);
-  return { url: canvas.toDataURL("image/png"), ground: -box[1] / box[3] };
+  if (renderer.lost) throw new Error("WebGL context lost");
+  return { url: canvas.toDataURL("image/png"), ground: -box[1] / box[3], partial };
 }
 export function characterStill(breed: number, gender: Gender, companion: number, gear: number[] = []) {
   const gearKey = gear.filter(Boolean).join(",");
@@ -167,7 +172,8 @@ export function characterStill(breed: number, gender: Gender, companion: number,
     still = chain
       .then(() => draw(breed, gender, companion, gear))
       .then((made) => {
-        drawn.set(key, made);
+        if (made.partial) stills.delete(key);
+        else drawn.set(key, made);
         return made;
       })
       .finally(() => {

@@ -52,11 +52,30 @@ describe('resetBuildWithUndo', () => {
     expect(useHistoryStore.getState().canUndo).toBe(false)
   })
 
-  it('the toast button does nothing once a new build was started', () => {
+  it('a second reset in a row keeps the build one undo away', () => {
+    build().setClass('iop')
+    build().setLevel(140)
+    resetBuildWithUndo(labels)
+    resetBuildWithUndo(labels)
+    expect(useHistoryStore.getState().canUndo).toBe(true)
+    toasts()[0].action!.onRun()
+    expect(build().selectedClass).toBe('iop')
+    expect(build().level).toBe(140)
+  })
+
+  it('the toast leaves once a new build is started, so its button never undoes that one', () => {
     build().setClass('iop')
     resetBuildWithUndo(labels)
     build().setClass('cra')
-    toasts()[0].action!.onRun()
+    expect(toasts()).toHaveLength(0)
     expect(build().selectedClass).toBe('cra')
+  })
+
+  it('the toast leaves when Ctrl+Z already brought the build back', () => {
+    build().setClass('iop')
+    resetBuildWithUndo(labels)
+    useHistoryStore.getState().undo()
+    expect(build().selectedClass).toBe('iop')
+    expect(toasts()).toHaveLength(0)
   })
 })

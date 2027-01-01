@@ -35,6 +35,13 @@ describe('DracorunesTab', () => {
     expect(icons).toEqual(expect.arrayContaining(['/img/item/26031-128.png', '/img/item/26036-128.png']))
   })
 
+  it('offers no conversion on a piece the game does not magesmith', () => {
+    useBuildStore.setState({ _equipment: [{ ...CLOAK, enhanceable: false }], equipped: { cape: CLOAK.ankama_id } })
+    const { container } = render(<DracorunesTab slotId="cape" />)
+    expect(screen.getByText('runes_block_fixed')).toBeTruthy()
+    expect(container.querySelector<HTMLButtonElement>('.beta-draco-apply')!.disabled).toBe(true)
+  })
+
   it('falls back to its own names, without icons, when the catalog has none', () => {
     useBuildStore.setState({ _equipment: [CLOAK], equipped: { cape: CLOAK.ankama_id } })
     const { container } = render(<DracorunesTab slotId="cape" />)

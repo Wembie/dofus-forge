@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, Gift } from 'lucide-react'
@@ -19,12 +19,15 @@ function matches(event: CosmeticEvent, filter: Filter) {
   if (event.hideAfterClaim && event.claimedAt && filter !== 'owned') return false
   return filter === 'all' || (filter === 'owned' ? !!event.claimedAt : filter === 'available' ? event.state === 'active' && !event.claimedAt : filter === 'upcoming' ? event.state === 'scheduled' : event.state === 'ended' && !event.claimedAt)
 }
+const noSubscription = () => () => {}
 const priority = (event: CosmeticEvent) => event.state === 'active' && !event.claimedAt ? 0 : event.state === 'scheduled' ? 1 : event.claimedAt ? 2 : 3
 export function EventsPage() {
   const { t, i18n } = useTranslation(), navigate = useNavigate(), [params, setParams] = useSearchParams()
   const userId = useAuthStore(s => s.session?.user.id ?? null), authLoading = useAuthStore(s => s.loading)
   const owner = useCosmeticsStore(s => s.userId), events = useCosmeticsStore(s => s.events), loading = useCosmeticsStore(s => s.loading), failed = useCosmeticsStore(s => s.failed)
-  const filter = FILTERS.includes(params.get('view') as Filter) ? params.get('view') as Filter : 'all'
+  // The prerendered HTML has no query string: the view in the URL applies right after hydration.
+  const hydrated = useSyncExternalStore(noSubscription, () => true, () => false)
+  const filter = hydrated && FILTERS.includes(params.get('view') as Filter) ? params.get('view') as Filter : 'all'
   const visible = owner === userId ? events.filter(event => matches(event, filter)).sort((a, b) => priority(a) - priority(b) || (a.state === 'scheduled' && b.state === 'scheduled' ? Date.parse(a.startsAt) - Date.parse(b.startsAt) : Date.parse(b.startsAt) - Date.parse(a.startsAt))) : []
   const prefix = langPathPrefix(i18n.language)
   usePageSeo(i18n.language.slice(0, 2) as SeoLang, 'events', { title: `${t('events_page_title')} · Dofus Forge`, description: t('events_page_intro') })

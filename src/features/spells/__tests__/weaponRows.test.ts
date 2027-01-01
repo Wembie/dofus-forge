@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import type { AppItem } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { bestElement, weaponAttackEffects, weaponDamageRows } from '../weaponRows.ts'
+import { bestElement, worstElement } from '../spellDamage.ts'
+import { weaponAttackEffects, weaponDamageRows } from '../weaponRows.ts'
 import { calcDamage, NO_MODS } from '../spellDamage.ts'
 import { simulateWeaponHit } from '../../pvp/simulate.ts'
 
@@ -100,6 +101,8 @@ describe('weaponDamageRows', () => {
   it('bestElement breaks ties in earth → fire → water → air order', () => {
     expect(bestElement(stats())).toBe('earth')
     expect(bestElement(stats({ chance: 10, agility: 10 }))).toBe('water')
+    expect(worstElement(stats())).toBe('air')
+    expect(worstElement(stats({ chance: 10, agility: 10 }))).toBe('fire')
   })
 })
 

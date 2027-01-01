@@ -1,4 +1,4 @@
-import { readLocal } from '@/lib/storage.ts'
+import { readLocal, writeLocal } from '@/lib/storage.ts'
 
 const LS_KEY = 'dofus-forge-sidebar-side'
 export const LAYOUT_SETTINGS_EVENT = 'forge-layout-settings-change'
@@ -14,6 +14,6 @@ export function getSidebarSide(): SidebarSide {
 }
 
 export function setSidebarSide(side: SidebarSide) {
-  localStorage.setItem(LS_KEY, side)
+  writeLocal(LS_KEY, side)
   window.dispatchEvent(new Event(LAYOUT_SETTINGS_EVENT))
 }

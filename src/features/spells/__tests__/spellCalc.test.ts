@@ -1,12 +1,27 @@
 import { describe, it, expect } from 'vitest'
-import type { AppSpellEffect } from '@/data/spellLoaders.ts'
-import { dedupEffects, hasDescargaPattern, hasTieredOutcomes, conditionKey, sameCondition } from '../spellCalc.ts'
+import type { AppSpell, AppSpellEffect } from '@/data/spellLoaders.ts'
+import { learntLevel, dedupEffects, dropStealTwins, hasDescargaPattern, hasTieredOutcomes, conditionKey, sameCondition } from '../spellCalc.ts'
 
 // Exact grade-1 raw `effects` arrays as shipped in public/data/en/spells/*.json
 // (2026-11-13) for the spells named in docs/SPELL_EFFECTS_AUDIT.md — pinned here so a
 // future `pnpm fetch-spells` refresh or a logic change can't silently regress them.
 const e = (kind: AppSpellEffect['kind'], min: number, max = 0, element: AppSpellEffect['element'] = 'fire'): AppSpellEffect =>
   ({ element, min, max, kind })
+
+describe('learntLevel', () => {
+  const spell = (...minLevels: (number | undefined)[]) =>
+    ({ levels: minLevels.map((minLevel, i) => ({ grade: i + 1, minLevel })) }) as unknown as AppSpell
+
+  it("reads each spell's own levels, not shared thresholds", () => {
+    const retreat = spell(1, 66, 132)
+    expect([1, 65, 66, 100, 131, 132, 200].map(l => learntLevel(retreat, l)?.grade)).toEqual([1, 1, 2, 2, 2, 3, 3])
+  })
+
+  it('is null while the spell is locked, and the last grade for data without levels', () => {
+    expect(learntLevel(spell(95, 162), 94)).toBeNull()
+    expect(learntLevel(spell(undefined, undefined), 1)?.grade).toBe(2)
+  })
+})
 
 describe('dedupEffects + hasTieredOutcomes — Topkaj (Ecaflip, id 12846)', () => {
   // "Inflicts Fire damage on enemies or heals allies. Draws a Jack of Hearts." — one of
@@ -72,8 +87,11 @@ describe('hasDescargaPattern — Crobak Call (Osamodas, id 31110)', () => {
     expect(hasDescargaPattern(survivors)).toBe(false)
   })
 
-  it('is not tiered either (same value on both kinds) — sums normally', () => {
+  it('is not tiered either, but its steal and its equal damage count once', () => {
     expect(hasTieredOutcomes(survivors)).toBe(false)
+    expect(dropStealTwins(survivors, x => x)).toEqual([survivors[0]])
+    const other = [e('steal', 8, 10, 'air'), e('damage', 9, 10, 'air'), e('damage', 8, 10, 'fire')]
+    expect(dropStealTwins(other, x => x)).toEqual(other)
   })
 })
 

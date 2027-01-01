@@ -5,6 +5,16 @@
 > **Estado:** Esquema actual; las migraciones incrementales están indicadas por función
 > **Repo:** público — este archivo no contiene credenciales, URLs de conexión ni API keys
 
+### Cuentas, rangos, días activos y Explorar · 0.4.70
+
+Cinco migraciones aditivas e idempotentes, incluidas en `schema.sql`. Se aplican en este orden, antes o después del despliegue: el sitio anterior funciona con la base nueva y el sitio nuevo con la anterior. **Pendientes de aplicar en la base alojada.**
+
+1. `20261230010000_account_deletion.sql`: borrar una cuenta con builds o con reportes revisados ya no falla. `sync_builds_count` pasa a `security definer` con `search_path` fijo y `reviewed_by` queda en NULL al borrar a quien revisó. Los remixes de otras personas siguen públicos, sin su original.
+2. `20261230020000_week_active_days.sql`: `profiles.active_week` y `active_week_days` guardan los días que la persona entró en la semana UTC. Solo los mueve `bump_login_streak()`; el tablero semanal los usa en lugar de la racha.
+3. `20261230030000_custom_ranks_together.sql`: varios rangos por persona y cancelación limpia de los programados. Reglas en [CUSTOM_RANKS_DESIGN.md](CUSTOM_RANKS_DESIGN.md).
+4. `20261230040000_first_published_at.sql`: `builds.first_published_at`, la primera vez que la build fue pública. No cambia al ocultarla y volver a publicarla. Ordena «Recientes» y es la fecha que muestra la página de la build. Los índices de `created_at` se conservan mientras haya sitios desplegados que ordenen por esa columna.
+5. `20261230050000_build_name_search.sql`: `builds.search_vector` separa las palabras en la puntuación, así que «Iop Strength 12/6/3» se encuentra por su nombre. Reescribe la tabla `builds` una vez (bloqueo breve).
+
 ### Escoge tu main: veinte conjuntos · 0.4.52
 
 La migración `20261215010000_choose_your_main_reference_sets.sql` amplía la campaña existente de 17 a 20 conjuntos y de 51 a 60 piezas. Activa Forjalanza, Hipermago y Belíade con las formas de referencia autorizadas; preserva recibos, posesiones, perfiles y textos personalizados. Usa el bloqueo del evento, incrementa su revisión solo al cambiar los conjuntos y es idempotente. No modifica permisos ni permite al cliente introducir URLs. Incluida en `schema.sql`; probada en PostgreSQL 17 local tanto como actualización con reclamaciones previas como instalación nueva. **Pendiente de aplicar en la base alojada.**
@@ -415,6 +425,7 @@ Extiende `auth.users` de Supabase. Se crea automáticamente al registrarse (trig
 | `followers_count` | int | Trigger-sync desde `follows` |
 | `following_count` | int | Trigger-sync desde `follows` |
 | `builds_count` | int | Trigger-sync desde `builds` |
+| `active_week` / `active_week_days` | date / smallint | Semana UTC (lunes) y días que entró en ella; solo `bump_login_streak()` |
 | `settings` | jsonb | Preferencias: notificaciones, UI, idioma |
 
 ---
@@ -443,7 +454,8 @@ Entidad principal. Contiene metadatos + snapshot completo.
 | `avg_rating` | numeric(3,2) | Trigger-sync |
 | `rating_count` | int | Trigger-sync |
 | `fork_of` | uuid FK self | Build origen si es fork |
-| `search_vector` | tsvector GENERATED | Full-text sobre name+description |
+| `search_vector` | tsvector GENERATED | Full-text sobre name+description, con la puntuación ASCII como espacios |
+| `first_published_at` | timestamptz | Primera vez que fue pública; NULL si nunca lo fue. La fija el trigger, no cambia |
 
 **Formato de `snapshot`** (espejo de `BuildSnapshot` en `codec.ts` — ver esa fuente para el formato compacto real que viaja en la URL; esta es la forma expandida que conviene guardar en JSONB):
 ```json
@@ -2965,17 +2977,47 @@ los runners de GitHub no. `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` son l
 que ya usa la sincronización de iconos. Sin `SUPABASE_DB_URL` el workflow no falla:
 avisa y no hace nada.
 
-Restaurar (con un `pg_restore` de la misma versión mayor que la base o más nueva):
+### Restaurar todo en un proyecto nuevo
+
+Siempre en un proyecto de Supabase **nuevo y sin cuentas**, nunca encima del actual. Hace
+falta `psql` y `pg_restore` de la misma versión mayor que la base o más nueva, y Node 24.
 
 ```sh
 npx wrangler r2 object get dofus-forge-backups/db/<archivo>.dump --file backup.dump --remote
 pg_restore --list backup.dump | head            # revisar qué trae
-# Solo los datos de la app, encima de una base con el schema ya creado:
-pg_restore --data-only --schema=public --disable-triggers --no-owner -d "$DB_URL" backup.dump
+export DB_URL='postgresql://...'                # Session pooler del proyecto NUEVO
+# schema.sql del commit que estaba en producción el día del backup:
+psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/schema.sql
+node scripts/restore-backup.ts backup.dump
 ```
 
-Para recuperar una sola tabla: `pg_restore --data-only --table=<tabla> ...`. Restaurar `auth`
-en otro proyecto de Supabase requiere que su schema `auth` esté vacío (proyecto nuevo).
+El script carga primero las cuentas (`auth.users` y `auth.identities`) y después todo
+`public`, en una sola transacción: si algo falla, o si una tabla no termina con las mismas
+filas que el dump, no queda nada a medias. Antes vacía las tablas de `public`, porque
+`schema.sql` ya deja filas en los catálogos (clases, etiquetas, cosméticos), y pone
+`session_replication_role = replica`, porque el dump no viene ordenado por claves foráneas y
+los triggers crearían perfiles vacíos y pondrían en cero los contadores. Se niega a correr si
+el proyecto ya tiene cuentas. `pg_restore --disable-triggers` no sirve acá: pide un superusuario
+y el rol `postgres` de Supabase no lo es.
+
+Lo que no vuelve con esto:
+
+- Las sesiones abiertas: cada jugador inicia sesión otra vez.
+- Las fotos subidas al bucket `avatars`: el dump solo trae sus metadatos, no los archivos, y
+  `profiles.avatar_url` sigue apuntando al proyecto viejo.
+- La configuración del proyecto (proveedores de login, plantillas de correo, claves): se
+  carga a mano, y el sitio necesita la URL y la clave anónima nuevas.
+
+Ensayo: Actions → Database → Run workflow hace un dump de una base local de prueba con las
+mismas opciones que el backup, lo restaura con este script en otra vacía y comprueba el
+resultado. No toca producción ni usa secrets. **Falta correrlo por primera vez** (2026-12-30):
+hasta que pase, tomá este procedimiento como no probado.
+
+### Recuperar una sola tabla
+
+Con `pg_restore --data-only --schema=public --table=<tabla> --file=tabla.sql backup.dump` se
+saca el SQL de esa tabla para revisarlo. Cargarlo encima de una tabla que ya tiene filas choca
+con las claves existentes: cargalo en una tabla aparte y copiá de ahí lo que falte.
 
 
 ### Migración de versión de creación · 2026-12-03

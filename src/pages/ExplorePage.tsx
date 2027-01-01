@@ -29,16 +29,12 @@ import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 // Only opens on a click, so its form (level, language, tags) stays out of the page's startup code.
 const ExploreFilterDialog = safeLazy(() => import('@/features/builds/ExploreFilterDialog.tsx'), m => m.default, ChunkError)
 
-// Runs while prerendering: crawlers get the community builds (first page,
-// default order) and the stats in the HTML. The tag catalog and the catalog
-// count are in it too, so nothing shifts when they load.
+// Runs while prerendering: the stats, the tag catalog and the catalog count
+// are in the HTML, so nothing shifts when they load. The builds always load
+// in the browser, so the list is the current one.
 export async function loader() {
-  const [builds, stats, tags, catalog] = await Promise.all([
-    fetchPublicBuilds({ sort: 'recent', page: 0 }), fetchCommunityStats(), fetchTags(), catalogCounts(),
-  ])
+  const [stats, tags, catalog] = await Promise.all([fetchCommunityStats(), fetchTags(), catalogCounts()])
   return {
-    builds: builds.error ? [] : builds.data,
-    total: builds.error ? 0 : builds.count ?? 0,
     stats: stats.error ? null : stats.data,
     tags: tags.length > 0 ? tags : null,
     catalog,
@@ -209,19 +205,25 @@ export function ExplorePage() {
   const authLoading = useAuthStore(s => s.loading)
   const followingCount = useAuthStore(s => s.profile?.following_count ?? null)
   const urlPage = hydrated ? pageFromParam(params.get('page')) : 0
+  // The last text the search box sent to the URL; any other `q` came from a link.
+  const sentSearch = useRef('')
+  // The filters asked for last: the router can take a moment to apply them,
+  // and a second change made meanwhile must add to the first, not undo it.
+  const latestParams = useRef(params)
+  useEffect(() => { latestParams.current = params }, [params, location])
   // Any filter change starts the list over, so it drops the page too.
   const setFilters = useCallback((next: Partial<Filters>) => {
-    setParams(prev => {
-      const out = new URLSearchParams(prev)
-      for (const [key, param] of FILTER_PARAMS) {
-        if (!(key in next)) continue
-        const value = next[key]
-        if (value && !(key === 'sort' && value === 'recent')) out.set(param, value)
-        else out.delete(param)
-      }
-      out.delete('page')
-      return out
-    }, { replace: true, preventScrollReset: true })
+    if (next.search != null) sentSearch.current = next.search
+    const out = new URLSearchParams(latestParams.current)
+    for (const [key, param] of FILTER_PARAMS) {
+      if (!(key in next)) continue
+      const value = next[key]
+      if (value && !(key === 'sort' && value === 'recent')) out.set(param, value)
+      else out.delete(param)
+    }
+    out.delete('page')
+    latestParams.current = out
+    setParams(out, { replace: true, preventScrollReset: true })
   }, [setParams])
 
   const searchKey = params.toString()
@@ -254,33 +256,40 @@ export function ExplorePage() {
   }, [hydrated])
 
   const [search, setSearch] = useState('')
-  useEffect(() => { if (hydrated) setSearch(params.get('q') ?? '') }, [hydrated]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (filters.search === sentSearch.current) return
+    sentSearch.current = filters.search
+    setSearch(filters.search)
+  }, [filters.search])
   useEffect(() => {
     if (search === filters.search) return
     const timer = setTimeout(() => setFilters({ search }), 350)
     return () => clearTimeout(timer)
-  }, [search]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [search, filters.search, setFilters])
 
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [builds, setBuilds] = useState<BuildRow[]>(seed?.builds ?? [])
+  const [builds, setBuilds] = useState<BuildRow[]>([])
   const [page, setPage]     = useState(0)
-  const [total, setTotal]   = useState(seed?.total ?? 0)
-  const [loading, setLoading] = useState(!seed)
+  const [total, setTotal]   = useState(0)
+  const [loading, setLoading] = useState(true)
   const [error, setError]   = useState<'initial' | 'more' | null>(null)
 
   // Which filters the builds on screen belong to: after a failed load they can
   // be the previous search's, and the page says so instead of mixing them up.
   const filterKey = JSON.stringify(filters)
-  const [shownKey, setShownKey] = useState(seed?.builds.length ? JSON.stringify(EMPTY_FILTERS) : '')
+  const [shownKey, setShownKey] = useState('')
 
   const tagId = tagList?.find(tag => tag.name === filters.tag)?.id ?? null
-  const unknownTag = !!filters.tag && tagList != null && tagList.length > 0 && tagId == null
+  // Also when the tag list failed to load ([]): the builds shown are not that tag's, and the page says so.
+  const unknownTag = !!filters.tag && tagList != null && tagId == null
   // A ?tag= link waits for the tag catalog, so it doesn't first list everything.
   const tagPending = !hydrated || (!!filters.tag && tagList == null)
 
   // Only the latest request may update the list: changing filters quickly
   // must not leave an older, slower result set on screen.
   const requestRef = useRef(0)
+  const buildsRef = useRef(builds)
+  buildsRef.current = builds
   const firstNew = useRef<string | null>(null)
   const [scrollPending, setScrollPending] = useState(false)
   // setParams changes identity with every URL change; "Load more" writing
@@ -317,8 +326,11 @@ export function ExplorePage() {
     }
     if (count != null) setTotal(count)
     setPage(nextPage)
-    firstNew.current = !restore && nextPage > 0 ? data[0]?.id ?? null : null
-    setBuilds(prev => (restore || nextPage === 0 ? data : [...prev, ...data]))
+    // A build published meanwhile pushes the pages down: the next one starts with cards already shown.
+    const append = !restore && nextPage > 0
+    const fresh = append ? data.filter(b => !buildsRef.current.some(shown => shown.id === b.id)) : data
+    firstNew.current = append ? fresh[0]?.id ?? null : null
+    setBuilds(prev => (append ? [...prev, ...fresh] : data))
     setShownKey(filterKey)
     if (restore && restoreScroll.current != null) setScrollPending(true)
     if (!restore && nextPage > 0) {
@@ -330,11 +342,8 @@ export function ExplorePage() {
     }
   }, [filters.classId, filters.sort, filters.search, filters.minLevel, filters.maxLevel, filters.buildLang, filterKey, tagId, unknownTag, following, userId])
 
-  // The prerendered first page is a build-time snapshot (it only reflects
-  // builds that existed at the last deploy), so it always gets replaced with
-  // a live fetch once mounted. `builds.length` already being set keeps the
-  // loading skeleton from flashing, so this swap is silent. The page in the
-  // URL is read once per filter set: "Load more" writing it must not refetch.
+  // The page in the URL is read once per filter set: "Load more" writing it
+  // must not refetch.
   const urlPageRef = useRef(urlPage)
   urlPageRef.current = urlPage
   // The people-I-follow feed waits for the session check to know who is reading.
@@ -369,6 +378,7 @@ export function ExplorePage() {
   const searchPending = search !== filters.search
   // A failed refresh keeps the builds already on screen.
   const stale = error === 'initial' && builds.length > 0
+  const hasMore = (page + 1) * PAGE_SIZE < total
   const showing = t('explore_showing', { shown: nf.format(builds.length), total: nf.format(total) })
   // Switching between all builds and the followed feed never shows one list under the other's tab.
   const feedSwitching = !error && (feedPending || following !== shownKey.includes('"feed":"following"'))
@@ -489,8 +499,9 @@ export function ExplorePage() {
             ) : waiting ? (
               <div className="explore-loading" role="status">
                 <span>{t('auth_loading')}</span>
+                {/* Enough rows to keep the footer off a tall screen until the builds arrive. */}
                 <div className="build-grid" aria-hidden="true">
-                  {[0, 1, 2].map(i => <div key={i} className="explore-skeleton"><span /><span /><span /></div>)}
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => <div key={i} className="explore-skeleton"><span /><span /><span /></div>)}
                 </div>
               </div>
             ) : error === 'initial' && !stale ? (
@@ -515,7 +526,7 @@ export function ExplorePage() {
               <BuildGrid className="build-grid explore-grid" builds={builds} activeTag={filters.tag || null} onTag={tag => setFilters({ tag })} />
             )}
           </div>
-          {!stale && !waiting && !signedOutFeed && builds.length > 0 && builds.length < total && (
+          {!stale && !waiting && !signedOutFeed && builds.length > 0 && hasMore && (
             <div className="explore-pagination">
               {error === 'more' && <p role="alert">{t('explore_more_error')}</p>}
               <button type="button" className="explore-more" disabled={loading} onClick={() => load(page + 1)}>
@@ -525,7 +536,7 @@ export function ExplorePage() {
               <span>{showing}</span>
             </div>
           )}
-          {!stale && !waiting && !signedOutFeed && builds.length > 0 && builds.length >= total && !loading && <p className="explore-end">{t('explore_end')}</p>}
+          {!stale && !waiting && !signedOutFeed && builds.length > 0 && !hasMore && !loading && <p className="explore-end">{t('explore_end')}</p>}
         </div>
       </main>
       {filtersOpen && (

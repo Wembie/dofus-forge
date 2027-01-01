@@ -4,9 +4,8 @@ import type { AppItem } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
 import { statIconUrl, STAT_FIELDS, STAT_SHEET_GROUPS, type SheetKey } from '@/features/equipment/statDisplay.ts'
+import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { BRAND } from '@/data/brand.ts'
-
-const BASE = import.meta.env.BASE_URL
 
 /** The sheet keeps its own dark palette in both themes: it is an image, not the page. */
 const C = { bg: '#111615', text: '#e9e8df', muted: '#a1aaa0', line: '#343c35', soft: '#272e29', accent: '#e4b28b', negative: '#e79a92' } as const
@@ -35,6 +34,7 @@ function Icon({ name, size }: { name: string; size: number }) {
  * its effect is already the HP. */
 export const ExportCard = forwardRef<HTMLDivElement, ExportData>(function ExportCard({ name, classLabel, classSlug, level, gender, equipped, stats }, ref) {
   const { t } = useTranslation()
+  const classInfo = CLASS_DATA.find(c => c.id === classSlug)
   const label = (key: SheetKey) => (STAT_FIELDS[key] ? t(STAT_FIELDS[key].tKey) : t(`sheet_stat_${key}`))
   const slots = ALL_SLOTS.filter(slot => slot !== 'sidekick' || equipped[slot])
   const rows = STAT_SHEET_GROUPS.flatMap(([, keys]) => keys).filter(key =>
@@ -58,7 +58,7 @@ export const ExportCard = forwardRef<HTMLDivElement, ExportData>(function Export
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 36, paddingTop: 28 }}>
         <div>
-          <img src={`${BASE}data/classes/${classSlug}${gender === 'female' ? '-f' : ''}.webp`} width={144} height={160} alt=""
+          <img src={gender === 'female' ? classInfo?.imageFUrl : classInfo?.imageUrl} width={144} height={160} alt=""
             style={{ objectFit: 'contain', display: 'block', margin: '0 auto 24px' }} />
           {slots.map(slot => {
             const item = equipped[slot]
@@ -119,11 +119,37 @@ export function exportFileName(classLabel: string, level: number) {
   return `dofus-${classLabel.toLowerCase().replace(/\s+/g, '-')}-lv${level}.png`
 }
 
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+
+async function loads(url: string): Promise<boolean> {
+  try {
+    const res = await fetch(url)
+    await res.blob()
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
 export async function downloadSheet(node: HTMLElement, fileName: string): Promise<void> {
   const { toPng } = await import('html-to-image')
   await document.fonts.ready
-  await Promise.all([...node.querySelectorAll('img')].map(img => img.decode().catch(() => {})))
-  const png = await toPng(node, { pixelRatio: 2, backgroundColor: C.bg })
+  const images = [...node.querySelectorAll('img')]
+  const urls = [...new Set(images.map(img => img.src).filter(Boolean))]
+  const loaded = await Promise.all(urls.map(loads))
+  if (!loaded.includes(true)) throw new Error('No picture of the sheet could be loaded')
+  // html-to-image remembers a picture it could not fetch until the page is
+  // reloaded, so it never gets to see one: that icon is blank in this image
+  // and the next attempt asks for it again.
+  const missing = images.flatMap(img => (img.src && !loaded[urls.indexOf(img.src)] ? [{ img, src: img.src }] : []))
+  for (const { img } of missing) img.src = BLANK
+  let png: string
+  try {
+    await Promise.all(images.map(img => img.decode().catch(() => {})))
+    png = await toPng(node, { pixelRatio: 2, backgroundColor: C.bg, onImageErrorHandler: () => {} })
+  } finally {
+    for (const { img, src } of missing) img.src = src
+  }
   const link = document.createElement('a')
   link.download = fileName
   link.href = png

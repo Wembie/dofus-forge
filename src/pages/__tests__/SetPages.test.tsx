@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, act, waitFor } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { createElement } from 'react'
-import { MemoryRouter } from 'react-router'
+import { Link, MemoryRouter, createRoutesStub, useLocation } from 'react-router'
 import { renderToString } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -54,7 +54,7 @@ const SET_PAGE = {
   tiers: [{ pieces: 2, effects: [{ stat: 'AP', min: 1, max: 0 }] }],
   totals: [{ stat: 'AP', value: 1 }, { stat: 'Strength', value: 15 }],
   related: [link(2, 'other-set', 22)],
-  builds: [],
+  buildCount: 0,
 }
 
 /** Every translation key a render shows (the test i18n renders keys as text). */
@@ -77,6 +77,44 @@ function expectInAllLocales(keys: Set<string>) {
 }
 
 describe('SetPage', () => {
+  it('loads its builds in the browser, in the room the deploy counted for them', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
+    const row = (id: string) => ({ id, name: `Build ${id}`, class_slug: 'cra', gender: 'male', level: 200, avg_rating: 0, like_count: 0, profiles: { username: 'ana' }, build_tags: [{ tags: { name: 'fire' } }] })
+    const fetchMock = vi.fn(async (_url: string) => Response.json([row('b2')]))
+    vi.stubGlobal('fetch', fetchMock)
+    loaderData.current = { ...SET_PAGE, buildCount: 2 }
+    const { container } = render(<MemoryRouter><SetPage /></MemoryRouter>)
+    expect(container.querySelectorAll('.sp-builds li[aria-hidden]')).toHaveLength(2)
+    await waitFor(() => expect(screen.getByText('Build b2')).toBeTruthy())
+    expect(container.querySelectorAll('.sp-builds li')).toHaveLength(1)
+    expect(screen.getByText('ana')).toBeTruthy()
+    const query = new URL(fetchMock.mock.calls[0][0]).searchParams
+    expect(query.get('visibility')).toBe('eq.public')
+    expect(query.get('or')).toBe('(snapshot->e.cs.[10],snapshot->e.cs.[11])')
+
+    cleanup()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })))
+    const failed = render(<MemoryRouter><SetPage /></MemoryRouter>).container
+    await waitFor(() => expect(failed.querySelector('.sp-builds')).toBeNull())
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
+  it('asks for no builds, and leaves no gap to fill later, when the deploy found none', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
+    const fetchMock = vi.fn(async (_url: string) => Response.json([]))
+    vi.stubGlobal('fetch', fetchMock)
+    loaderData.current = SET_PAGE
+    const { container } = render(<MemoryRouter><SetPage /></MemoryRouter>)
+    await act(async () => {})
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(container.querySelector('.sp-builds')).toBeNull()
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
   it('renders the set, its tiers, items and related sets with one h1 and its structured data', () => {
     loaderData.current = SET_PAGE
     const { container } = render(<MemoryRouter><SetPage /></MemoryRouter>)
@@ -97,6 +135,14 @@ describe('SetPage', () => {
     expectInAllLocales(keys)
   })
 
+  it('says which pieces the totals wear when the set has more than fit at once', () => {
+    loaderData.current = { ...SET_PAGE, totalsOf: ['Gobball Hat'] }
+    render(<MemoryRouter><SetPage /></MemoryRouter>)
+    expect(screen.getByText('set_page_totals_note_choice')).toBeTruthy()
+    expect(screen.queryByText('set_page_totals_note')).toBeNull()
+    expectInAllLocales(new Set(['set_page_totals_note_choice']))
+  })
+
   it('shows a not-found state for an unknown set', () => {
     loaderData.current = null
     render(<MemoryRouter><SetPage /></MemoryRouter>)
@@ -112,6 +158,63 @@ describe('SetsPage', () => {
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3)
     for (const slug of ['a-set', 'b-set', 'c-set']) expect(container.querySelector(`a[href="/es/sets/${slug}"]`)).toBeTruthy()
     expectInAllLocales(usedKeys(container, ['sets_']))
+  })
+})
+
+describe('SetsPage filters', () => {
+  function Url() {
+    return <output data-testid="url">{useLocation().search}</output>
+  }
+  function renderSets(entry: string) {
+    loaderData.current = { sets: [link(1, 'a-set', 200), { ...link(2, 'b-set', 200), elements: ['fire'] }] }
+    return render(<MemoryRouter initialEntries={[entry]}><Url /><Link to="/sets">header link</Link><SetsPage /></MemoryRouter>)
+  }
+  const box = () => screen.getByRole('searchbox') as HTMLInputElement
+  const search = () => screen.getByTestId('url').textContent
+  const wait = (ms: number) => act(() => new Promise(resolve => setTimeout(resolve, ms)))
+
+  it('Reset clears the filters for good when a text was typed too', async () => {
+    renderSets('/sets?q=set&element=fire&level=200-200')
+    expect(box().value).toBe('set')
+    fireEvent.click(screen.getByRole('button', { name: 'lib_reset' }))
+    await wait(450)
+    expect(search()).toBe('')
+    expect(box().value).toBe('')
+  })
+
+  it('keeps a filter chosen right after typing, and the text', async () => {
+    const { container } = renderSets('/sets')
+    fireEvent.change(box(), { target: { value: 'set ' } })
+    fireEvent.click(container.querySelector('button[data-element="fire"]')!)
+    await wait(450)
+    expect(search()).toBe('?element=fire&q=set')
+    expect(box().value).toBe('set ')
+  })
+
+  it('keeps that filter when the page is still applying it as the text is sent', async () => {
+    loaderData.current = { sets: [{ ...link(2, 'b-set', 200), elements: ['fire'] }] }
+    let delay = 0
+    const Stub = createRoutesStub([{
+      path: '/sets', Component: () => <><Url /><SetsPage /></>, HydrateFallback: () => null,
+      loader: () => new Promise(resolve => setTimeout(() => resolve(null), delay)),
+    }])
+    const { container } = render(<Stub initialEntries={['/sets']} />)
+    await screen.findByRole('searchbox')
+    delay = 600
+    fireEvent.change(box(), { target: { value: 'set' } })
+    fireEvent.click(container.querySelector('button[data-element="fire"]')!)
+    await waitFor(() => expect(search()).toContain('q=set'), { timeout: 4000 })
+    expect(search()).toContain('element=fire')
+  })
+
+  it('follows the URL when a link to Sets drops the search', async () => {
+    const { container } = renderSets('/sets?q=zzz')
+    expect(container.querySelectorAll('.sp-card')).toHaveLength(0)
+    fireEvent.click(screen.getByRole('link', { name: 'header link' }))
+    await wait(450)
+    expect(search()).toBe('')
+    expect(box().value).toBe('')
+    expect(container.querySelectorAll('.sp-card')).toHaveLength(2)
   })
 })
 

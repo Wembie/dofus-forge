@@ -1,4 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 vi.mock('../data.ts', () => ({
   toDataUri: async () => undefined,
@@ -24,12 +26,35 @@ describe('OG image data', () => {
     expect((await run(meta({ gender: 'male' }))).gender).toBe('male')
   })
 
+  it('leaves out emoji the card fonts cannot draw, and uses the class when nothing is left', async () => {
+    expect((await run(meta({ name: '🔥 Ocra aire 🏹' }))).title).toBe('Ocra aire')
+    expect((await run(meta({ name: '🔥🏹' }))).title).toBe('Yopuka')
+    expect((await run(meta({ name: 'x'.repeat(200) }))).title).toHaveLength(60)
+  })
+
+  it.each([
+    ['en', ['AP', 'MP', 'HP'], 'Lvl 200', 'by ana', 'Equipment', 'Characteristics'],
+    ['es', ['PA', 'PM', 'PV'], 'Nv. 200', 'de ana', 'Equipo', 'Características'],
+    ['fr', ['PA', 'PM', 'PV'], 'Niv. 200', 'par ana', 'Équipement', 'Caractéristiques'],
+    ['pt', ['PA', 'PM', 'PV'], 'Nv. 200', 'de ana', 'Equipamento', 'Características'],
+  ])('writes every label of the card in its language (%s)', async (lang, badges, levelLabel, ownerLabel, equipmentTitle, charsTitle) => {
+    const labels = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', `public/locales/${lang}/translation.json`), 'utf8'))
+    const data = await buildOgImageData({} as Fetcher, 'https://x', meta(), [], [], 'Yopuka', labels)
+    expect(data).toMatchObject({ levelLabel, ownerLabel, equipmentTitle, charsTitle, noItemsLabel: labels.export_no_equipment })
+    expect(data.badges.map(b => b.label)).toEqual(badges)
+  })
+
   it('does not crash on a malformed stored snapshot', async () => {
     const broken = meta({ snapshot: { v: 1 } as unknown as BuildSnapshot })
     await expect(run(broken)).resolves.toMatchObject({ title: 'Build' })
   })
 
-  it("shows the stats with the build's Dracorunes applied", async () => {
+  // wrangler bundles the Worker without Vite's define for the game version.
+  it.each(['with', 'without'])("shows the stats with the build's Dracorunes applied (%s the build-time game version)", async define => {
+    if (define === 'without') vi.stubGlobal('__DOFUS_VERSION__', undefined)
+    vi.resetModules()
+    const { buildOgImageData } = await import('../buildImageData.ts')
+    vi.unstubAllGlobals()
     const cape = { ankama_id: 2, name: 'Cape', slot: 'cape', set_id: null, image_url: null, effects: [{ stat: 'Intelligence', min: 190, max: 190 }] }
     const e = Array.from({ length: 17 }, (_, i) => (i === 1 ? 2 : null))
     const snapshot = (dr?: object) => ({ v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e, dr }) as unknown as BuildSnapshot
@@ -41,6 +66,17 @@ describe('OG image data', () => {
     const converted = await chars({ cape: { i: 2, k: 'element', f: 'fire', t: 'water' } })
     expect(converted.intelligence).toBeUndefined()
     expect(converted).toMatchObject({ chance: 190 })
+  })
+})
+
+describe('build card stats', () => {
+  it('counts one AP exo however many pieces carry it, as the planner does', async () => {
+    const pieces = [{ ankama_id: 1, name: 'Hat', slot: 'hat' }, { ankama_id: 2, name: 'Cape', slot: 'cape' }].map(p => ({ ...p, set_id: null, image_url: null, effects: [] }))
+    const e = Array.from({ length: 17 }, (_, i) => (i < 2 ? i + 1 : null))
+    const ap = async (r?: object) =>
+      (await buildOgImageData({} as Fetcher, 'https://x', meta({ snapshot: { v: 1, c: 'iop', l: 200, a: [0, 0, 0, 0, 0, 0], s: 0, e, r } as unknown as BuildSnapshot }), pieces, [], 'Yopuka', {})).summary?.ap
+    const bare = await ap()
+    expect(await ap({ hat: { AP: 1 }, cape: { AP: 1 } })).toBe(bare! + 1)
   })
 })
 
@@ -58,6 +94,8 @@ describe('build summary for the preview text', () => {
     const sets = [{ ankama_id: 1, name: 'Ougah Set', items: [], bonuses: {} }, { ankama_id: 2, name: 'Other Set', items: [], bonuses: {} }]
     expect(summarizeBuild(stats({}), [item(1, 1), item(2, 1), item(3, 2)], sets)?.set).toBe('Ougah Set')
     expect(summarizeBuild(stats({}), [item(1, 1), item(3, 2)], sets)?.set).toBeUndefined()
+    const ring = item(4, 1)
+    expect(summarizeBuild(stats({}), [ring, ring], sets)?.set).toBeUndefined()
   })
 
   it('comes with the card data, computed from the same stats', async () => {

@@ -6,6 +6,11 @@ import type { AppItem } from '@/data/loaders.ts'
 
 export const STORAGE_KEY = 'dofus-forge:optimizer-config'
 export const MAX_LEVEL = 200
+/** The highest minimum or cap, and the highest ley, an order takes: the fields and a saved order share them. */
+export const MAX_GOAL = 100000
+export const MAX_LEY = 10000
+// Room for the spells of every class (about 900): the saved list keeps each one's picks.
+const MAX_SPELLS = 2000
 const INTENSITIES: ForgeIntensity[] = ['quick', 'standard', 'master', 'eternal', 'custom']
 // Choices the Advanced settings offer (a hard limit of 0 means none).
 export const CUSTOM_CAPS = [30, 60, 90, 120, 180, 300, 480, 0] as const
@@ -62,7 +67,7 @@ export function sanitizeDamage(raw: unknown): ForgeDamage {
   return {
     on:     r.on === true,
     hit:    DAMAGE_HIT_KEYS.includes(r.hit as ForgeDamage['hit']) ? r.hit as ForgeDamage['hit'] : d.hit,
-    spells: Array.isArray(r.spells) ? [...new Set(r.spells.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, 200) : d.spells,
+    spells: Array.isArray(r.spells) ? [...new Set(r.spells.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, MAX_SPELLS) : d.spells,
   }
 }
 
@@ -72,6 +77,10 @@ export function sanitizeKinds(raw: unknown): DofusKind[] {
 
 export const emptyReq = (stat: OptimizerStatKey): ForgeRequirement => ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false })
 // A strict cap alone is an order too: "never more than X".
+/** A change in quality with its sign: the first build that meets every minimum
+ * can score below one that missed a point. */
+export const signed = (value: number, lang: string) => Math.round(value).toLocaleString(lang, { signDisplay: 'always' })
+
 export const isActive = (r: ForgeRequirement) => r.minimum > 0 || r.weight > 0 || (r.strictCap && r.cap != null)
 // An empty cap field shows "∞", so a cap of 0 means no cap.
 export const normalizeCap = (cap: number | null | undefined): number | null => (cap ? cap : null)
@@ -203,8 +212,8 @@ export function loadSavedConfig(): OptimizerConfig {
 // A goal's numbers, whatever wrote them (an old save, a shared order).
 function boundedReq(r: ForgeRequirement): ForgeRequirement {
   const n = (v: number, max: number) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0)
-  const cap = r.cap != null && Number.isFinite(r.cap) && r.cap > 0 ? Math.min(100000, Math.round(r.cap)) : null
-  return { ...r, minimum: n(r.minimum, 10000), weight: n(r.weight, 10000), cap }
+  const cap = r.cap != null && Number.isFinite(r.cap) && r.cap > 0 ? Math.min(MAX_GOAL, Math.round(r.cap)) : null
+  return { ...r, minimum: n(r.minimum, MAX_GOAL), weight: n(r.weight, MAX_LEY), cap }
 }
 
 const EXO_KEYS = ['ap', 'mp', 'range', 'summons', 'onlyOnRing'] as const
@@ -274,6 +283,12 @@ export function withLegendaryBans(
   if (config.legendary) return picks
   const extra = items.filter(it => it.legendary && !picks.required.includes(it.ankama_id) && !picks.banned.includes(it.ankama_id))
   return { ...picks, banned: [...picks.banned, ...extra.map(it => it.ankama_id)] }
+}
+
+/** The exos a forge may still place: the game counts one AP, one MP and one Range per character, so a kept piece's uses it up. */
+export function exosLeft(exo: OptimizerConfig['exo'], keptRunes: Record<string, Record<string, number> | undefined>): OptimizerConfig['exo'] {
+  const kept = (stat: string) => Object.values(keptRunes).some(map => (map?.[stat] ?? 0) > 0)
+  return { ...exo, ap: exo.ap && !kept('AP'), mp: exo.mp && !kept('MP'), range: exo.range && !kept('Range') }
 }
 
 // `picks.required` holds only the items planRequired() could place.

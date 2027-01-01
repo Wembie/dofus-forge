@@ -73,13 +73,24 @@ const CLIENT = 'dist/client'
 // lazy panels delay their loading line, the mobile heading drops duplicated
 // actions and the localized catalog is fetched alongside the base. Measured
 // 207.6 kB.
+//
+// Raised 2026-12-30 (0.4.70, about 140 audit fixes): / 2 kB, /explore and
+// /classes/iop 1 kB, /about CSS 1 kB, set pages 1 kB (they refresh their
+// community builds; 157.0 kB with a local .env). Undo keeps each build with its own link,
+// windows answer Android's Back, the request timeout covers the whole body and
+// weapon lines show their transform; the spell code left the startup of / in
+// exchange. Measured 209.2 / 176.2 / 160.2 kB of JS and 16.0 kB of CSS.
+//
+// / and /explore raised 1 kB on 2026-12-31 (0.4.70): the planner counts one
+// exo of each kind, the passives primordial sets grant and gear that takes no
+// runes. Measured 210.2 / 177.0 kB.
 const BUDGETS = {
-  '/':                 { js: 208, css: 16 },
-  '/explore':          { js: 176, css: 17 },
-  '/about':            { js: 148, css: 16 },
-  '/classes/iop':      { js: 160, css: 20 },
+  '/':                 { js: 211, css: 16 },
+  '/explore':          { js: 178, css: 17 },
+  '/about':            { js: 148, css: 17 },
+  '/classes/iop':      { js: 161, css: 20 },
   '/sets':             { js: 156, css: 16 },
-  '/sets/gobball-set': { js: 157, css: 16 },
+  '/sets/gobball-set': { js: 158, css: 16 },
 }
 
 const sizeCache = new Map()

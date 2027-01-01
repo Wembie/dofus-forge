@@ -10,7 +10,7 @@ import { leyPreset, OPTIMIZER_STATS } from '@/features/optimizer/statList.ts'
 import { decodeOrder } from '@/features/optimizer/forgeShare.ts'
 import { forgePassiveEffects, forgePassiveState, petBonusWire, withOverrides } from '@/features/optimizer/forgePassives.ts'
 import { damageSpells, damageWire, playedElements, suggestedSpells } from '@/features/optimizer/forgeDamage.ts'
-import { prepareDracoCatalog } from '@/features/optimizer/dracoCatalog.ts'
+import { prepareDracoCatalog, type Variant as DracoVariant } from '@/features/optimizer/dracoCatalog.ts'
 import type { OptimizerConfig, OptimizerStatKey } from '@/features/optimizer/types.ts'
 import type { Catalog } from './catalog.ts'
 import type { Scenario } from './scenario.ts'
@@ -23,7 +23,8 @@ export const HAMMER_EVERY = 30
 export const HAMMER_MS = 250
 export const TEMPER_MS = 3000
 
-export type Variant = { realId: number; rune: unknown }
+/** fixed: the rune this copy of the item always carries, for one the search cannot add by itself. */
+export type Variant = { realId: number; rune: unknown; fixed?: string }
 
 export type Prepared = {
   config: ReturnType<typeof toWireConfig> & { petBonuses: unknown[] }
@@ -32,6 +33,8 @@ export type Prepared = {
   base: { selectedClass: string; level: number; allocated: AllocatedCharacteristics; scrolled: ScrolledCharacteristics; equipped: Partial<Record<SlotId, number>>; runes: Record<string, Record<string, number>> }
   /** Synthetic Dracorune item id -> the real item and the conversion. */
   variants: Record<number, Variant>
+  /** The same, whole: what normalizeDracoResult needs to give a found build its real pieces and runes. */
+  draco: ReadonlyMap<number, DracoVariant>
   /** Damage spells averaged (ids), in damage mode. */
   spells: number[]
   /** Stats reported for every recorded build. */
@@ -103,7 +106,7 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
     const known = (asked.spells ?? []).filter(id => all.some(sp => sp.spell.id === id))
     spells = known.length ? known : suggestedSpells(all, asked.elements)
     const chosen = all.filter(sp => spells.includes(sp.spell.id))
-    damage = damageWire(chosen, asked.hit)
+    damage = damageWire(chosen, asked.hit, asked.elements)
     if (!damage) throw new Error(`${s.id}: no ${s.class} spell to average for ${asked.elements.join('/')}`)
   }
 
@@ -119,11 +122,12 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
   }
   for (const slot of Object.keys(base.equipped)) if (!ALL_SLOTS.includes(slot as SlotId)) throw new Error(`${s.id}: unknown slot ${slot}`)
 
-  const draco = dracoforgeGateOpen(catalog.pin.gameVersion) && config.dracorunes
-    ? prepareDracoCatalog(wire, catalog.equipment, catalog.sets, base, {})
+  // Dracorunes off still needs the 3.8 caps and primordial sets, as in lightForge().
+  const draco = dracoforgeGateOpen(catalog.pin.gameVersion)
+    ? prepareDracoCatalog(wire, catalog.equipment, catalog.sets, base, {}, config.dracorunes ? undefined : [])
     : null
   const variants: Record<number, Variant> = {}
-  for (const [id, v] of draco?.variants ?? []) variants[id] = { realId: v.itemId, rune: v.rune }
+  for (const [id, v] of draco?.variants ?? []) variants[id] = { realId: v.itemId, rune: v.rune, ...(v.fixedRune && { fixed: `${v.fixedRune.value} ${v.fixedRune.stat}` }) }
 
   const watch = [...new Set<OptimizerStatKey>([...ALWAYS_WATCHED, ...config.stats.filter(isActive).map(r => r.stat)])]
     .filter(k => OPTIMIZER_STATS.some(m => m.key === k))
@@ -133,6 +137,7 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
     sets: draco?.sets ?? catalog.sets,
     base: (draco?.base ?? base) as Prepared['base'],
     variants,
+    draco: draco?.variants ?? new Map(),
     spells,
     watch,
   }

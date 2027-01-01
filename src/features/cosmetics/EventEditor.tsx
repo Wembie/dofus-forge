@@ -9,7 +9,7 @@ import type { CosmeticEvent } from './api.ts'
 import { CosmeticUserSearch } from './UserSearch.tsx'
 
 export function EventEditor({ initial, locked, items, busy, onSave, onClose }: {
-  initial: EventDraft; locked: boolean; items: CosmeticAsset[]; busy: boolean; onSave: (draft: EventDraft) => void; onClose: () => void
+  initial: EventDraft; locked: boolean; items: CosmeticAsset[]; busy: boolean; onSave: (draft: EventDraft) => Promise<EventDraft | undefined>; onClose: () => void
 }) {
   const { t, i18n } = useTranslation()
   const [draft, setDraft] = useState(initial), [language, setLanguage] = useState<keyof LocalizedText>('es')
@@ -23,7 +23,7 @@ export function EventEditor({ initial, locked, items, busy, onSave, onClose }: {
     startsAt: draft.starts_at, endsAt: draft.ends_at, hideAfterClaim: draft.hide_after_claim, serverNow: new Date().toISOString(), state: 'active', claimedAt: null, choices: {},
     groups: draft.groups.map(g => ({ slug: g.slug, title: g.title, mode: g.mode, bundles: g.bundles })),
     items: draft.groups.flatMap(g => g.items.flatMap(id => { const item = items.find(i => i.id === id); return item ? [{ ...item, groupSlug: g.slug, selectionMode: g.mode === 'all' ? 'included' as const : 'choice' as const, owned: false }] : [] })) }
-  function submit(e: FormEvent) { e.preventDefault(); onSave(draft) }
+  async function submit(e: FormEvent) { e.preventDefault(); const rebased = await onSave(draft); if (rebased) setDraft(rebased) }
   function addGroup() {
     let number = draft.groups.length + 1
     while (draft.groups.some(g => g.slug === `group_${number}`)) number++
@@ -89,6 +89,6 @@ function CosmeticRecipients({ ids, onChange, disabled, initialNames }: { ids: st
   const { t } = useTranslation()
   const [names, setNames] = useState<Record<string, string>>(initialNames)
   return <div className="cosmetic-admin-recipients"><CosmeticUserSearch disabled={disabled} onChoose={user => { setNames(n => ({ ...n, [user.id]: user.username })); if (!ids.includes(user.id)) onChange([...ids, user.id]) }} />
-    <ul>{ids.map(id => <li key={id}><span>{names[id] ?? id}</span><button type="button" disabled={disabled} aria-label={t('cosmetic_admin_remove_recipient', { user: names[id] ?? id })} onClick={() => onChange(ids.filter(value => value !== id))}>×</button></li>)}</ul>
+    <ul>{ids.map(id => <li key={id}><span>{names[id] ?? initialNames[id] ?? id}</span><button type="button" disabled={disabled} aria-label={t('cosmetic_admin_remove_recipient', { user: names[id] ?? initialNames[id] ?? id })} onClick={() => onChange(ids.filter(value => value !== id))}>×</button></li>)}</ul>
   </div>
 }

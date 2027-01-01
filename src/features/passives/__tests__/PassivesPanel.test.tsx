@@ -26,6 +26,17 @@ describe('PassivesPanel', () => {
     expect(screen.getByText('passives_text_only')).toBeTruthy()
   })
 
+  it('gives a Dofus granted by a set its own controls and says where it comes from', () => {
+    const onChange = vi.fn()
+    render(<PassivesPanel items={[PLAIN_HAT]} granted={[TURQUOISE]} state={{ '739.0': 3 }} onChange={onChange} />)
+    expect(screen.getByText('beta_primordial_passives')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'passives_more' }))
+    expect(onChange).toHaveBeenLastCalledWith('739.0', 4)
+    cleanup()
+    render(<PassivesPanel items={[TURQUOISE]} state={{}} onChange={onChange} />)
+    expect(screen.queryByText('beta_primordial_passives')).toBeNull()
+  })
+
   it('renders nothing without passive items', () => {
     const { container } = render(<PassivesPanel items={[PLAIN_HAT]} state={{}} onChange={() => {}} />)
     expect(container.innerHTML).toBe('')

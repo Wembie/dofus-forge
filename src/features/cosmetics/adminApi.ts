@@ -28,6 +28,18 @@ export async function saveCosmeticEvent(draft: EventDraft) {
   const { error } = await (await getSupabase()).rpc('admin_save_cosmetic_event', { p_document: draft })
   if (error) throw new Error(error.message)
 }
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+function rebase(base: unknown, mine: unknown, live: unknown): unknown {
+  if (same(base, mine)) return live
+  if (!isRecord(base) || !isRecord(mine) || !isRecord(live)) return mine
+  return Object.fromEntries([...new Set([...Object.keys(live), ...Object.keys(mine)])].map(key => [key, rebase(base[key], mine[key], live[key])]))
+}
+/** Reapplies the edits made on `base` over the live event. Claimed events keep their live rewards: the server refuses to change them. */
+export function rebaseEventDraft(base: EventDraft, mine: EventDraft, live: AdminEvent) {
+  const rewardsReverted = !(base as Partial<AdminEvent>).claimCount && live.claimCount > 0 && !same(base.groups, mine.groups)
+  const draft = rebase(base, mine, live) as EventDraft
+  return { draft: rewardsReverted ? { ...draft, groups: live.groups } : draft, rewardsReverted }
+}
 export async function grantCosmetic(userId: string, itemId: string, note: string) {
   const { data, error } = await (await getSupabase()).rpc('admin_grant_cosmetic', { p_user_id: userId, p_cosmetic_id: itemId, p_note: note })
   if (error) throw new Error(error.message)
@@ -65,8 +77,10 @@ export function parseEventReport(data: unknown): EventReport {
   const raw = isRecord(data) ? data : {}
   const list: EventReportList = raw.list === 'pending' ? 'pending' : 'claimed'
   const rows = (Array.isArray(raw.rows) ? raw.rows : []).filter(isRecord).filter(r => typeof r.username === 'string' && r.username)
+  const claimed = count(raw.claimed), pending = count(raw.pending)
   return {
-    eligible: count(raw.eligible), claimed: count(raw.claimed), pending: count(raw.pending),
+    // The server counts today's audience, which can leave out players who claimed before it was narrowed.
+    eligible: Math.max(count(raw.eligible), claimed + pending), claimed, pending,
     firstClaim: isoOrNull(raw.first_claim), lastClaim: isoOrNull(raw.last_claim),
     choices: (Array.isArray(raw.choices) ? raw.choices : []).filter(isRecord)
       .filter(c => typeof c.group === 'string' && typeof c.option === 'string')

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { EquipmentGrid } from '../EquipmentGrid.tsx'
+import { openSlot } from '../openSlot.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { useForgePicks } from '@/features/optimizer/forgePicks.ts'
@@ -65,6 +66,22 @@ describe('EquipmentGrid', () => {
 
     expect(fireEvent.contextMenu(slot)).toBe(false)
     expect(useForgePicks.getState().required).toEqual([])
+  })
+
+  it('continues to the next empty Dofus slot, skipping worn ones, and closes when none is left', async () => {
+    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
+    const dofus = [11, 12, 13, 14, 15, 16].map(ankama_id => ({ ...HAT, ankama_id, name: `Dofus ${ankama_id}`, slot: 'dofus', type: 'Dofus' }) as AppItem)
+    useDataStore.setState({ equipment: dofus })
+    useBuildStore.setState({ equipped: { dofus2: 12, dofus3: 13, dofus5: 15 } })
+    render(<EquipmentGrid />)
+    act(() => openSlot('dofus1'))
+    const equip = (id: number) => fireEvent.click(within(screen.getByRole('dialog')).getByText(`Dofus ${id}`, { selector: '.catalog-result-open' }))
+    await screen.findByRole('dialog', {}, { timeout: 15_000 })
+    equip(11)
+    equip(14)
+    equip(16)
+    expect(useBuildStore.getState().equipped).toEqual({ dofus1: 11, dofus2: 12, dofus3: 13, dofus4: 14, dofus5: 15, dofus6: 16 })
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('keeps outgoing art briefly while removal updates the actual equipment immediately', () => {

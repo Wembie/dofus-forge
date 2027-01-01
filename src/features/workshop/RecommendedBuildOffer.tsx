@@ -2,13 +2,12 @@ import { useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Hammer, X } from 'lucide-react'
 import { useBuildStore } from '@/store/buildStore.ts'
-import { useHistoryStore } from '@/store/historyStore.ts'
-import { useToastStore } from '@/store/toastStore.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
 import { ELEMENT_ICON, ELEMENT_STAT_KEY } from '@/features/set-guide/setGuideLinks.ts'
 import { gearBracket, gearElements, gearLevels, type GearData, type GearElement } from '@/features/class-guide/gear.ts'
 import { loadClassGear, loadRecommendedBuild, PVP } from './recommendedBuild.ts'
+import { addUndoToast } from './resetBuild.ts'
 import './recommended-build.css'
 
 /** "Start from a recommended build": on an empty grid, one tap loads the
@@ -46,11 +45,7 @@ export function RecommendedBuildOffer({ onDismiss }: { onDismiss: () => void }) 
     if (!data || !element) return
     const build = loadRecommendedBuild(data, element, choice)
     if (!build) return
-    useToastStore.getState().addToast(
-      t('recbuild_loaded', { stat: t(ELEMENT_STAT_KEY[element]), level: build.level }),
-      '✓',
-      { action: { label: t('undo'), onRun: () => useHistoryStore.getState().undo() } },
-    )
+    addUndoToast(t('recbuild_loaded', { stat: t(ELEMENT_STAT_KEY[element]), level: build.level }), '✓', t('undo'))
   }
 
   return (

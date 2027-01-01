@@ -11,7 +11,7 @@ import {
 } from './publicBuilds.ts'
 
 export {
-  buildTags, fetchCommunityStats, fetchPublicBuilds, fetchTags, fetchTotalBuildsCount, MAX_BUILD_TAGS,
+  buildTags, fetchCommunityStats, fetchPublicBuilds, fetchTags, fetchTotalBuildsCount, MAX_BUILD_TAGS, publishedAt,
 } from './publicBuilds.ts'
 export type {
   BuildDetailRow, BuildGameVersions, BuildOwner, BuildRow, BuildVisibility, CommunityStats, ExploreSort, Tag, TagCategory,
@@ -26,6 +26,11 @@ async function withBuildLanguage<T extends { error: DbError }>(row: Record<strin
   const { language, ...rest } = row
   return language !== undefined && missingColumn(result.error) === 'language' ? write(rest) : result
 }
+
+// A like, bookmark or follow that is already saved (another tab, or a state
+// check that failed) is what the player asked for, not an error.
+const inserted = (error: DbError) =>
+  error?.code === '23505' ? { error: null, already: true } : { error: error?.message ?? null, already: false }
 
 // An unlisted build is readable only by its link: every query about one
 // build sends its id here, so RLS can tell "opened from the link" from
@@ -48,6 +53,12 @@ export const fetchBuildById = guard(async function fetchBuildById(id: string) {
   return { data: safeRow(data as unknown as BuildDetailRow), error: null }
 }, error => ({ data: null, error }))
 
+/** The build behind a short link (/b/<code>), or null when there is none to show. */
+export const fetchBuildIdByShortCode = guard(async function fetchBuildIdByShortCode(code: string) {
+  const { data } = await (await getSupabase()).rpc('resolve_build_short_code', { p_code: code })
+  return typeof data === 'string' ? data : null
+}, () => null)
+
 export const publishBuild = guard(async function publishBuild(opts: {
   name:        string
   visibility:  BuildVisibility
@@ -65,7 +76,7 @@ export const publishBuild = guard(async function publishBuild(opts: {
 
   const { data: slug } = await supabase.rpc('generate_slug', { p_name: opts.name })
 
-  const { data, error } = await withBuildLanguage({
+  const insert = (forkOf: string | null) => withBuildLanguage({
     user_id:      session.user.id,
     name:         opts.name,
     slug:         (slug as string | null) ?? null,
@@ -75,22 +86,29 @@ export const publishBuild = guard(async function publishBuild(opts: {
     level:        opts.level,
     visibility:   opts.visibility,
     snapshot:     opts.snapshot,
-    fork_of:      opts.forkOf ?? null,
+    fork_of:      forkOf,
     ...(opts.language !== undefined ? { language: opts.language } : {}),
   }, row => supabase.from('builds').insert(row).select('id, slug, updated_at').single())
+  let { data, error } = await insert(opts.forkOf ?? null)
+  // 23503 (foreign key): the original was deleted meanwhile, so there is nothing to link to.
+  if (opts.forkOf && error?.code === '23503') ({ data, error } = await insert(null))
   if (error) return { data: null, error: error.message }
   return { data: data as { id: string; slug: string | null; updated_at?: string }, error: null }
 }, error => ({ data: null, error }))
 
 
-/** Replaces a build's tags (owner only, enforced by RLS on build_tags). */
+/** Replaces a build's tags (owner only, enforced by RLS on build_tags). The new
+ * ones go in before the old ones go out, so a failure never leaves it without tags. */
 export const setBuildTags = guard(async function setBuildTags(buildId: string, tagIds: number[]) {
   const supabase = await getSupabase()
-  const { error: delError } = await supabase.from('build_tags').delete().eq('build_id', buildId)
-  if (delError) return { error: delError.message }
-  if (tagIds.length === 0) return { error: null }
-  const rows = tagIds.slice(0, MAX_BUILD_TAGS).map(tag_id => ({ build_id: buildId, tag_id }))
-  const { error } = await supabase.from('build_tags').insert(rows)
+  const kept = tagIds.slice(0, MAX_BUILD_TAGS)
+  if (kept.length) {
+    const { error } = await supabase.from('build_tags')
+      .upsert(kept.map(tag_id => ({ build_id: buildId, tag_id })), { onConflict: 'build_id,tag_id', ignoreDuplicates: true })
+    if (error) return { error: error.message }
+  }
+  const stale = supabase.from('build_tags').delete().eq('build_id', buildId)
+  const { error } = await (kept.length ? stale.not('tag_id', 'in', `(${kept.join(',')})`) : stale)
   return { error: error?.message ?? null }
 }, error => ({ error }))
 
@@ -114,15 +132,11 @@ const COLLECTION_COLUMNS = `${COLLECTION_BASE}, visible:collection_builds(builds
 
 type BuildVisibilityRef = { visibility: BuildVisibility; user_id: string }
 
-// Unlisted builds are "only with the link": a collection only shows someone
-// else's unlisted build to that build's owner or the collection's owner
-// (who added it), never to other visitors. Private ones are already hidden
-// by RLS.
+// Unlisted builds are "only with the link": a collection shows one to its own
+// author or to the collection's owner (who added it), never to other visitors,
+// not even the owner's own. RLS drops those and the private ones anyway.
 function showsInCollection(b: BuildVisibilityRef, collectionOwner: string, viewerId: string | null): boolean {
-  return b.visibility === 'public' || b.user_id === viewerId || b.user_id === collectionOwner
-    // Someone else's unlisted build, added from its link: only the
-    // collection owner sees it, never the visitors of a public collection.
-    || (b.visibility === 'unlisted' && viewerId === collectionOwner)
+  return b.visibility === 'public' || b.user_id === viewerId || viewerId === collectionOwner
 }
 
 function toCollection(row: Record<string, unknown>, viewerId: string | null): CollectionRow {
@@ -190,13 +204,13 @@ export const deleteCollection = guard(async function deleteCollection(id: string
 /** Ids of the user's collections that already contain this build. */
 export const fetchCollectionsWithBuild = guard(async function fetchCollectionsWithBuild(userId: string, buildId: string) {
   const supabase = await getSupabase()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('collection_builds')
     .select('collection_id, collections!inner(user_id)')
     .eq('build_id', buildId)
     .eq('collections.user_id', userId)
-  return new Set(((data ?? []) as { collection_id: string }[]).map(r => r.collection_id))
-}, () => new Set<string>())
+  return { data: new Set(((data ?? []) as { collection_id: string }[]).map(r => r.collection_id)), error: error?.message ?? null }
+}, error => ({ data: new Set<string>(), error }))
 
 export const setBuildInCollection = guard(async function setBuildInCollection(collectionId: string, buildId: string, inCollection: boolean) {
   const supabase = await getSupabase()
@@ -299,15 +313,16 @@ export type NotificationRow = {
   build_id:   string | null
 }
 
-export const fetchUnreadNotificationCount = guard(async function fetchUnreadNotificationCount(userId: string) {
+/** Null when the count couldn't be read, so the bell keeps the number it had. */
+export const fetchUnreadNotificationCount = guard(async function fetchUnreadNotificationCount(userId: string): Promise<number | null> {
   const supabase = await getSupabase()
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from('notifications')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
     .eq('read', false)
-  return count ?? 0
-}, () => 0)
+  return error ? null : count ?? 0
+}, () => null)
 
 export const fetchNotifications = guard(async function fetchNotifications(userId: string) {
   const supabase = await getSupabase()
@@ -378,7 +393,7 @@ export const fetchForks = guard(async function fetchForks(buildId: string, limit
     .select(columns, { count: 'exact' })
     .eq('fork_of', buildId)
     .eq('visibility', 'public')
-    .order('created_at', { ascending: false })
+    .order(columns.includes('first_published_at') ? 'first_published_at' : 'created_at', { ascending: false })
     .limit(limit))
   return { data: cardRows(data ?? []), count: count ?? 0, error: error?.message ?? null }
 }, error => ({ data: [] as BuildRow[], count: 0, error }))
@@ -416,17 +431,19 @@ const loadVersionSnapshot = guard(async function loadVersionSnapshot(buildId: st
     .from('build_snapshots')
     .select('snapshot')
     .eq('id', versionId)
+    .eq('build_id', buildId)
     .setHeader(BUILD_LINK_HEADER, buildId)
     .maybeSingle()
   return data ? sanitizeSnapshot((data as { snapshot: unknown }).snapshot) : null
 }, () => null)
 
 export function fetchVersionSnapshot(buildId: string, versionId: string): Promise<BuildSnapshot | null> {
-  let pending = versionSnapshots.get(versionId)
+  const key = `${buildId}/${versionId}`
+  let pending = versionSnapshots.get(key)
   if (!pending) {
     pending = loadVersionSnapshot(buildId, versionId)
-    versionSnapshots.set(versionId, pending)
-    void pending.then(snap => { if (!snap) versionSnapshots.delete(versionId) })
+    versionSnapshots.set(key, pending)
+    void pending.then(snap => { if (!snap) versionSnapshots.delete(key) })
   }
   return pending
 }
@@ -486,19 +503,21 @@ export type ViewerState = { liked: boolean; bookmarked: boolean; rating: number 
 
 /** The signed-in viewer's like, bookmark, rating and liked comments on a
  * build in one round trip (get_build_viewer_state); falls back to the four
- * separate queries if that function isn't deployed. */
-export const fetchViewerState = guard(async function fetchViewerState(buildId: string, userId: string): Promise<ViewerState> {
+ * separate queries if that function isn't deployed. Null when it couldn't be
+ * read, which is not the same as "nothing liked". */
+export const fetchViewerState = guard(async function fetchViewerState(buildId: string, userId: string): Promise<ViewerState | null> {
   const supabase = await getSupabase()
   const { data, error } = await supabase.rpc('get_build_viewer_state', { p_build_id: buildId })
   if (!error && data) {
     const s = data as { liked?: boolean; bookmarked?: boolean; rating?: number | null; comment_likes?: string[] }
     return { liked: !!s.liked, bookmarked: !!s.bookmarked, rating: s.rating ?? null, commentLikes: new Set(s.comment_likes ?? []) }
   }
+  if (error && error.code !== 'PGRST202') return null
   const [liked, bookmarked, rating, commentLikes] = await Promise.all([
     fetchMyLike(buildId, userId), fetchMyBookmark(buildId, userId), fetchMyRating(buildId, userId), fetchMyCommentLikes(buildId, userId),
   ])
   return { liked, bookmarked, rating, commentLikes }
-}, () => ({ liked: false, bookmarked: false, rating: null, commentLikes: new Set<string>() }))
+}, () => null)
 
 export type MyBuildRow = BuildGameVersions & {
   id:            string
@@ -556,11 +575,11 @@ export const toggleBuildLike = guard(async function toggleBuildLike(buildId: str
   const supabase = await getSupabase()
   if (currentlyLiked) {
     const { error } = await supabase.from('build_likes').delete().eq('build_id', buildId).eq('user_id', userId)
-    return { error: error?.message ?? null }
+    return { error: error?.message ?? null, already: false }
   }
   const { error } = await supabase.from('build_likes').insert({ build_id: buildId, user_id: userId })
-  return { error: error?.message ?? null }
-}, error => ({ error }))
+  return inserted(error)
+}, error => ({ error, already: false }))
 
 export const fetchMyBookmark = guard(async function fetchMyBookmark(buildId: string, userId: string) {
   const supabase = await getSupabase()
@@ -575,7 +594,7 @@ export const toggleBuildBookmark = guard(async function toggleBuildBookmark(buil
     return { error: error?.message ?? null }
   }
   const { error } = await supabase.from('build_bookmarks').insert({ build_id: buildId, user_id: userId })
-  return { error: error?.message ?? null }
+  return { error: inserted(error).error }
 }, error => ({ error }))
 
 /**
@@ -663,8 +682,8 @@ export const toggleCommentLike = guard(async function toggleCommentLike(commentI
   const { error } = currentlyLiked
     ? await supabase.from('comment_likes').delete().eq('comment_id', commentId).eq('user_id', userId)
     : await supabase.from('comment_likes').insert({ comment_id: commentId, user_id: userId })
-  return { error: error?.message ?? null }
-}, error => ({ error }))
+  return inserted(error)
+}, error => ({ error, already: false }))
 
 /** Deletes the user's own comment (RLS "comments write" only matches the
  * author's rows, so a delete of anyone else's matches nothing). Replies go
@@ -884,14 +903,14 @@ export const fetchFollowing = guard(async function fetchFollowing(userId: string
 export const followUser = guard(async function followUser(followerId: string, followingId: string) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('follows').insert({ follower_id: followerId, following_id: followingId })
-  return { error: error?.message ?? null }
-}, error => ({ error }))
+  return inserted(error)
+}, error => ({ error, already: false }))
 
 export const unfollowUser = guard(async function unfollowUser(followerId: string, followingId: string) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('follows').delete().eq('follower_id', followerId).eq('following_id', followingId)
-  return { error: error?.message ?? null }
-}, error => ({ error }))
+  return { error: error?.message ?? null, already: false }
+}, error => ({ error, already: false }))
 
 
 

@@ -1,4 +1,4 @@
-import { lazy, memo, startTransition, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, startTransition, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, ChartNoAxesColumn, Check, Crown, Pin, Search, SlidersHorizontal, Star } from 'lucide-react'
 import { PRYSMA_SLOT, recompute, useBuildStore, type SlotId } from '@/store/buildStore.ts'
@@ -6,19 +6,21 @@ import { useDataStore } from '@/store/dataStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 import { useFavorites } from '@/store/useFavorites.ts'
 import { Modal, StatFilter, normalizeSearch, slotToastIcon } from '@/ui'
+import { ChunkError } from '@/ui/ChunkError.tsx'
+import { safeLazy } from '@/ui/safeLazy.ts'
 import { playEquip, playDenied } from '@/lib/sound.ts'
 import { pinSlotForForge } from '@/features/optimizer/forgeConfig.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
-import type { SlotConfig } from './slotConfig.ts'
+import { isObtainable, type SlotConfig } from './slotConfig.ts'
 import { matchesSlot, matchesStatFilter, levelCap, changeLevelRange, catalogBlock, isAttackEffect } from './catalogFilters.ts'
-import { STAT_META, isIgnored } from './statDisplay.ts'
+import { conditionLines, isIgnored } from './statDisplay.ts'
 import { ItemFactsList, useHoverIntent } from './ItemFacts.tsx'
 import { ImpactDeltas, ImpactSummary } from './ImpactDeltas.tsx'
 import { useInfiniteList } from './useInfiniteList.ts'
 import './catalog.css'
 import { track } from '@/lib/analytics.ts'
 
-const SetDetailModal = lazy(() => import('./SetDetailModal.tsx').then(m => ({ default: m.SetDetailModal })))
+const SetDetailModal = safeLazy(() => import('./SetDetailModal.tsx'), m => m.SetDetailModal, ChunkError)
 
 type Props = {
   slot:           SlotConfig
@@ -40,6 +42,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   const equipment = useDataStore(s => s.equipment)
   const sets      = useDataStore(s => s.sets)
   const equipped  = useBuildStore(s => s.equipped)
+  const runes     = useBuildStore(s => s.runes)
   const level     = useBuildStore(s => s.level)
   const equipItem = useBuildStore(s => s.equipItem)
   const addToast  = useToastStore(s => s.addToast)
@@ -64,6 +67,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   const detailRef = useRef<HTMLHeadingElement>(null)
   const lastItem  = useRef<HTMLButtonElement | null>(null)
   const scroller  = useRef<HTMLDivElement>(null)
+  const aside     = useRef<HTMLElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   // "/" jumps back to the search box from anywhere in the catalog.
   useEffect(() => {
@@ -80,7 +84,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
 
   const byId       = useMemo(() => new Map((equipment ?? []).map(it => [it.ankama_id, it])), [equipment])
   const setById    = useMemo(() => new Map((sets ?? []).map(s => [s.ankama_id, s])), [sets])
-  const candidates = useMemo(() => (equipment ?? []).filter(it => matchesSlot(it, slot)), [equipment, slot])
+  const candidates = useMemo(() => (equipment ?? []).filter(it => matchesSlot(it, slot) && isObtainable(it)), [equipment, slot])
   const options = useMemo(() => ({
     types: [...new Set(candidates.map(it => it.type))].sort(),
     stats: [...new Set(candidates.flatMap(it => it.effects.filter(e => !isAttackEffect(e) && !isIgnored(e.stat)).map(e => e.stat)))].sort(),
@@ -96,6 +100,8 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
   // names are normalized once per slot instead of once per item and keystroke.
   const deferredQuery = useDeferredValue(query)
   const names = useMemo(() => new Map(candidates.map(it => [it.ankama_id, normalizeSearch(it.name)])), [candidates])
+  // Without that filter a star must not rebuild the list, which would scroll it back to the top.
+  const favFilter = onlyFav ? isFav : null
   const list = useMemo(() => {
     const q = deferredQuery ? normalizeSearch(deferredQuery) : ''
     return candidates
@@ -104,25 +110,31 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
       it.level >= range.min && it.level <= levelCap(range.max) &&
       (!setId || String(it.set_id) === setId) &&
       matchesStatFilter(it, stats) &&
-      (!onlyFav || isFav(it.ankama_id)) &&
+      (!favFilter || favFilter(it.ankama_id)) &&
       (!legendary || it.legendary === true) &&
       (!q || names.get(it.ankama_id)!.includes(q)) &&
       (!type || it.type === type))
     .sort((a, b) => sort === 'name-az' ? a.name.localeCompare(b.name) : sort === 'level-asc' ? a.level - b.level : b.level - a.level)
-  }, [candidates, names, deferredQuery, range, sort, setId, type, stats, onlyFav, legendary, isFav, hidePrysma])
+  }, [candidates, names, deferredQuery, range, sort, setId, type, stats, favFilter, legendary, hidePrysma])
   const { visible, sentinel, more } = useInfiniteList(list, scroller, PAGE_SIZE)
 
   const worn    = byId.get(equipped[slotId] ?? -1)
+  const conditions = selected ? conditionLines(selected, t) : []
   const block   = selected ? catalogBlock(selected, slotId, equipped, byId) : null
   const current = selected != null && equipped[slotId] === selected.ankama_id
+  // equipItem always wears a Prysmaradite in the first Dofus slot; the piece there moves to this one.
+  const targetOf = (item: AppItem): SlotId => slotId.startsWith('dofus') && item.type === 'Prysmaradite' ? PRYSMA_SLOT : slotId
+  const target   = selected ? targetOf(selected) : slotId
+  const replaced = target === slotId || equipped[target] != null ? worn : undefined
   const preview = useMemo(() => {
     if (!selected) return null
     const b = useBuildStore.getState()
-    const nextEquipped = { ...b.equipped, [slotId]: selected.ankama_id }
+    const nextEquipped = { ...equipped, [target]: selected.ankama_id }
+    if (target !== slotId && equipped[target] != null) nextEquipped[slotId] = equipped[target]
     // Changing the piece drops the runes of that slot.
-    const runes = b.equipped[slotId] === selected.ankama_id ? b.runes : { ...b.runes, [slotId]: {} }
-    return recompute(b.selectedClass, b.level, b.allocated, b.scrolled, nextEquipped, b._equipment, b._sets, runes)
-  }, [selected, slotId])
+    const nextRunes = equipped[slotId] === selected.ankama_id ? runes : { ...runes, [slotId]: {} }
+    return recompute(b.selectedClass, b.level, b.allocated, b.scrolled, nextEquipped, b._equipment, b._sets, nextRunes)
+  }, [selected, slotId, target, equipped, runes])
 
   useEffect(() => { if (selected && innerWidth <= 700) detailRef.current?.focus() }, [selected])
   const hover = useHoverIntent<AppItem>(setSelected)
@@ -136,27 +148,33 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
 
   function equip(item: AppItem, pin = false) {
     if (catalogBlock(item, slotId, equipped, byId)) { playDenied(); return }
-    if (pin) pinSlotForForge(slotId)
+    const to = targetOf(item)
+    const toName = t(`slot_${to}`)
+    if (pin) pinSlotForForge(to)
     if (equipped[slotId] === item.ankama_id) {
-      if (pin) addToast(t('toast_pinned_only', { slot: slotName, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
+      if (pin) addToast(t('toast_pinned_only', { slot: toName, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
       return
     }
     playEquip()
-    addToast(t(pin ? 'toast_equipped_pinned' : 'toast_equipped', { slot: slotName, item: item.name, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
-    if (onAfterEquip && (continueDofus || !slotId.startsWith('dofus'))) onAfterEquip(slotId)
-    else onClose()
+    addToast(t(pin ? 'toast_equipped_pinned' : 'toast_equipped', { slot: toName, item: item.name, forge: t('optimizer_title') }), item.image_url ?? slotToastIcon(slotId))
+    if (onAfterEquip && (continueDofus || !slotId.startsWith('dofus'))) {
+      // The catalog may stay open on the next slot: back to the list, not on the piece just equipped.
+      back(aside.current?.contains(document.activeElement))
+      onAfterEquip(equipped[to] == null ? to : slotId)
+    } else onClose()
     // Equipping recomputes the whole build and re-renders every panel; as a
     // transition the catalog closes first instead of the click blocking on it.
     startTransition(() => { equipItem(slotId, item.ankama_id) })
-    track('equip_item', { slot: slotId })
+    track('equip_item', { slot: to })
   }
   function inspect(item: AppItem, button: HTMLButtonElement) {
     lastItem.current = button
     setSelected(item)
   }
-  function back() {
+  /** Equipping from a card keeps the focus on that card. */
+  function back(refocus = true) {
     setSelected(null)
-    requestAnimationFrame(() => lastItem.current?.focus())
+    if (refocus) requestAnimationFrame(() => lastItem.current?.focus())
   }
   function clear() {
     setQuery(''); setRange({ min: 0, max: 200 }); setSetId(''); setType(''); setStats([]); setOnlyFav(false); setLegendary(false)
@@ -277,7 +295,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
           {more && <div ref={sentinel} className="catalog-sentinel" aria-hidden="true" />}
         </section>
 
-        <aside className="catalog-inspection" aria-label={t('catalog_build_change')}>
+        <aside ref={aside} className="catalog-inspection" aria-label={t('catalog_build_change')}>
           {!selected ? (
             <div className="catalog-now">
               <span className="catalog-kicker">{t('catalog_now_in', { slot: slotName.toLowerCase() })}</span>
@@ -295,7 +313,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
             </div>
           ) : (
             <>
-              <button type="button" className="catalog-back" onClick={back}>
+              <button type="button" className="catalog-back" onClick={() => back()}>
                 <ArrowLeft size={17} />
                 {t('catalog_back')}
               </button>
@@ -308,9 +326,9 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
                 </div>
               </div>
               {preview && <ImpactSummary preview={preview} />}
-              <p className={'catalog-replaces' + (!current && worn ? ' is-replacing' : '')}>
-                {!current && worn?.image_url && <img src={worn.image_url} alt="" width={22} height={22} />}
-                <span>{current ? t('catalog_is_worn') : worn ? t('catalog_replaces', { name: worn.name }) : t('catalog_fills_empty')}</span>
+              <p className={'catalog-replaces' + (!current && replaced ? ' is-replacing' : '')}>
+                {!current && replaced?.image_url && <img src={replaced.image_url} alt="" width={22} height={22} />}
+                <span>{current ? t('catalog_is_worn') : replaced ? t('catalog_replaces', { name: replaced.name }) : t('catalog_fills_empty')}</span>
               </p>
               {selected.set_id != null && setById.get(selected.set_id) && (
                 <button type="button" className="catalog-panel-set" onClick={() => setSetModal(setById.get(selected.set_id!)!)}>
@@ -322,12 +340,10 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
               <h4>{t('catalog_in_build')} <span>{t('catalog_now_with_piece')}</span></h4>
               {preview && <ImpactDeltas preview={preview} />}
               <p className="catalog-footnote">{t('catalog_footnote')}</p>
-              {!!selected.conditions?.length && (
+              {conditions.length > 0 && (
                 <div className="catalog-conditions">
                   <h4>{t('catalog_conditions')}</h4>
-                  {selected.conditions.map((c, i) => (
-                    <p key={i}>{STAT_META[c.stat] ? t(STAT_META[c.stat].tKey) : c.stat} {c.operator} {c.value}</p>
-                  ))}
+                  {conditions.map(c => <p key={c.text}>{c.text}</p>)}
                 </div>
               )}
               <div className="catalog-equip">
@@ -335,7 +351,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
                   {current ? t('catalog_already_equipped')
                     : block ? t('catalog_occupied_in', { slot: t(`slot_${block.slot}`) })
                     : selected.level > level ? t('catalog_level_over')
-                    : t('catalog_replaces_slot', { slot: slotName.toLowerCase() })}
+                    : t('catalog_replaces_slot', { slot: t(`slot_${target}`).toLowerCase() })}
                 </p>
                 {slotId.startsWith('dofus') && onAfterEquip && (
                   <label>
@@ -344,7 +360,7 @@ export function ItemCatalog({ slot, slotId, onClose, onAfterEquip }: Props) {
                   </label>
                 )}
                 <button type="button" className="site-primary" disabled={!!block || current} onClick={() => equip(selected)}>
-                  {current ? t('catalog_equipped') : t('catalog_equip_in', { slot: slotName.toLowerCase() })}
+                  {current ? t('catalog_equipped') : t('catalog_equip_in', { slot: t(`slot_${target}`).toLowerCase() })}
                   <ArrowRight size={17} />
                 </button>
               </div>

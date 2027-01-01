@@ -79,7 +79,7 @@ async function loadGear(lang: PathLang, classId: string, elements: GearElement[]
       return { slot, name: item.name, image: item.image_url, level: item.level, ...(draco ? { dracorune: draco.k } : {}), ...(exo ? { exo } : {}) }
     })
     const bySet = new Map<number, number>()
-    for (const { item } of worn) if (item.set_id != null) bySet.set(item.set_id, (bySet.get(item.set_id) ?? 0) + 1)
+    for (const item of new Set(worn.map(w => w.item))) if (item.set_id != null) bySet.set(item.set_id, (bySet.get(item.set_id) ?? 0) + 1)
     const fullSets = [...bySet].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).flatMap(([id, n]) => {
       const set = sets.get(id)
       return set ? [{ name: set.name, slug: slugs.get(id) ?? null, pieces: n }] : []
@@ -193,6 +193,8 @@ export async function loadClassGuide(lang: PathLang, classId: string) {
           gameplay: official.gameplay,
           description: official.description,
           complexity: official.complexity,
+          /** The highest role value of any class: the game gives no maximum, and some classes go over 10. */
+          roleMax: Math.max(...Object.values(guide!.classes).flatMap(c => c.roles.map(r => r.value))),
           roles: official.roles.map(r => {
             const role = guide!.roles.find(x => x.id === r.id)
             return { ...r, name: role?.name ?? '', description: role?.description ?? '' }

@@ -52,6 +52,39 @@ export function flattenRunes(runes: RuneMapLike): Record<string, number> {
   return Object.fromEntries(out)
 }
 
+// Client 3.8.4.9: "It is not possible to accumulate bonuses obtained by
+// smithmagic of higher than 1 AP, 1 MP and 1 Range".
+const ONE_PER_CHARACTER = new Set(['AP', 'MP', 'Range'])
+
+type SlotRunes = Record<string, RuneMapLike>
+
+/**
+ * The runes that count on a character, by slot: a second AP, MP or Range one
+ * adds nothing in the game. The player's own runes are never touched; pass
+ * the result on before anything folds a slot's runes into its item. Slots
+ * without an item are left out.
+ */
+export function countedRunes(runes: SlotRunes | undefined, hasItem: (slot: string) => boolean): Record<string, Record<string, number>> {
+  const taken = new Set<string>()
+  const out: Record<string, Record<string, number>> = {}
+  for (const [slot, map] of Object.entries(runes ?? {})) {
+    if (!map || !hasItem(slot)) continue
+    out[slot] = {}
+    for (const [key, value] of Object.entries(map)) {
+      const stat = runeStat(key)
+      if (value <= 0 || !ONE_PER_CHARACTER.has(stat)) out[slot][key] = value
+      else if (!taken.has(stat)) { taken.add(stat); out[slot][key] = 1 }
+    }
+  }
+  return out
+}
+
+/** Another worn piece whose AP, MP or Range rune makes one on `slot` useless; null when there is none. */
+export function sameExoSlot(runes: SlotRunes, slot: string, stat: string, hasItem: (slot: string) => boolean): string | null {
+  if (!ONE_PER_CHARACTER.has(stat)) return null
+  return Object.keys(runes).find(other => other !== slot && hasItem(other) && (flattenRunes(runes[other])[stat] ?? 0) > 0) ?? null
+}
+
 /** Rune effects of the slots that actually hold an item: runes left on an
  * empty slot (item missing after a data update, crafted link) add nothing. */
 export function runeEffectsForSlots(runes: Record<string, RuneMapLike> | undefined, hasItem: (slot: string) => boolean): ItemEffect[] {

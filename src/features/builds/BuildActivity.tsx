@@ -2,6 +2,7 @@ import { Eye, Heart, MessageSquare, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { BuildRow } from "./api.ts";
 import { BuildGameVersion } from './BuildGameVersion.tsx'
+import { useDateFormatter } from '@/ui/useDateFormatter.ts'
 
 export type BuildActivityValues = Pick<
   BuildRow,
@@ -15,8 +16,11 @@ export type BuildActivityValues = Pick<
   | "created_game_version"
 >;
 
+const DATE_FORMAT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+
 export function BuildActivity({ activity }: { activity: BuildActivityValues }) {
   const { t, i18n } = useTranslation();
+  const formatDate = useDateFormatter();
   const full = new Intl.NumberFormat(i18n.language),
     compact = new Intl.NumberFormat(i18n.language, {
       notation: "compact",
@@ -26,11 +30,7 @@ export function BuildActivity({ activity }: { activity: BuildActivityValues }) {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     }).format(activity.avg_rating);
-  const date = new Intl.DateTimeFormat(i18n.language, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(activity.created_at));
+  const date = formatDate(activity.created_at, DATE_FORMAT);
   return (
     <div className="build-activity" role="group" aria-label={t("build_activity_label")}>
       <div className="build-activity-heading">

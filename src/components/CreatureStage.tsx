@@ -21,6 +21,8 @@ interface Props {
 }
 
 const MARGIN = 0.12
+/** Frames to wait for the browser to give lost graphics back before giving up. */
+const LOST_FRAMES = 180
 
 async function loadFigure(bone: string, anim: string): Promise<Figure> {
   const def = await loadBone(bone)
@@ -61,6 +63,7 @@ export const CreatureStage = forwardRef<CreatureStageHandle, Props>(function Cre
     let figures: { idle: Figure; hit: Figure | null } | null = null
     let box: Box | null = null
     let drawn = ''
+    let lostFrames = 0
     const still = window.matchMedia('(prefers-reduced-motion: reduce)')
     const start = performance.now()
     const entity = (f: Figure, frame: number): Entity => ({
@@ -80,12 +83,19 @@ export const CreatureStage = forwardRef<CreatureStageHandle, Props>(function Cre
       .catch(err => { if (!cancelled) { console.warn('creature stage unavailable', err); onErrorRef.current?.() } })
 
     const tick = (now: number) => {
-      if (figures && box) {
+      if (renderer.lost) {
+        drawn = ''
+        if (++lostFrames === LOST_FRAMES) {
+          console.warn('creature stage unavailable: WebGL context lost')
+          onErrorRef.current?.()
+        }
+      } else lostFrames = 0
+      if (figures && box && !renderer.lost) {
         const { idle, hit } = figures
         let figure = idle
         let elapsed = still.matches ? 0 : Math.max(0, now - start)
         if (hit && hitAt.current != null) {
-          const since = now - hitAt.current
+          const since = Math.max(0, now - hitAt.current)
           const length = (hit.anim.frames.length / hit.def.fps) * 1000
           if (since < length) { figure = hit; elapsed = since }
           else hitAt.current = null

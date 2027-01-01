@@ -89,6 +89,13 @@ describe('The Forger result card', () => {
     expect(explain(card).textContent).toBe('forger_quality_explain_missing')
   })
 
+  it('does not call a negative quality missing when every goal is met', () => {
+    const card = anvil({ score: -750, meetsRequired: true, requirementsMet: 1, requirementsTotal: 1 })
+    expect(card.querySelector('.fg-goal-status')!.textContent).toBe('forger_goals_met')
+    fireEvent.click(toggle(card))
+    expect(explain(card).textContent).toBe('forger_quality_explain_below')
+  })
+
   it('explains a positive quality as the weighted surplus', () => {
     const card = anvil({ score: 25, meetsRequired: true, requirementsMet: 1, requirementsTotal: 1 })
     expect(card.querySelector('.fg-quality-exact')).toBeNull()

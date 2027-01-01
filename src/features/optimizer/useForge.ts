@@ -1,25 +1,30 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useBuildStore, useDracorunes, ALL_SLOTS, type SlotId } from '@/store/buildStore.ts'
+import { useBuildStore, useDracorunes, ALL_SLOTS, type PieceSetup, type SlotId } from '@/store/buildStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { normalizeDracoResult, type DracoBuildResult, type prepareDracoCatalog } from './dracoCatalog.ts'
+import { normalizeDracoResult, prepareDracoCatalog, wearVariants, type DracoBuildResult } from './dracoCatalog.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
 import { damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
 import { useCombatStats } from '@/store/useCombatStats.ts'
+import { replaceBuild } from '@/store/historyStore.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
 import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
+import type { AppCondition, AppItem } from '@/data/loaders.ts'
+import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
-import { isActive, loadSavedConfig, persistConfig, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
+import { isActive, loadSavedConfig, persistConfig, exosLeft, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
-import { flattenRunes } from '@/engine/runes.ts'
+import { countedRunes, flattenRunes } from '@/engine/runes.ts'
+import { passiveBonus, type PassiveBonus, type PassiveStat } from '@/engine/passives.ts'
+import { legendaryStatBonus } from '@/engine/petLegendary.ts'
 import { useForgePicks, planRequired } from './forgePicks.ts'
 import type { SharedOrder } from './forgeShare.ts'
 import { buildSnapshotFromState } from '@/features/share/codec.ts'
 import { forgePassiveState, forgePassiveEffects, passiveStateFor, petBonusWire, withOverrides } from './forgePassives.ts'
 import { track } from '@/lib/analytics.ts'
 import { playForgeDone } from '@/lib/sound.ts'
-import { CANDIDATE_CHOICES, FORGE_CANDIDATES } from './forgeCompare.ts'
+import { CANDIDATE_CHOICES, FORGE_CANDIDATES, pieceKey } from './forgeCompare.ts'
 import { RECENT_RUNS, forgeResolvable, readRecentForges, recentEffort, restoreForge, snapshotForge, withForge, writeRecentForges, type RecentForge } from './recentForges.ts'
 
 // The Forge's search and order, shared by every presentation: phases, the
@@ -158,11 +163,17 @@ const PLATEAU_GAIN = 0.002
 // seconds without a significant gain until it shows as settled.
 const ETERNAL_HEAT_SCALE = 60
 
-// Rings and Dofus slots are interchangeable, so they compare as sets.
-export function fingerprint(r: BuildResult): string {
-  const rings = [r.equipped.ring1 ?? 0, r.equipped.ring2 ?? 0].sort((a, b) => a - b)
-  const dofus = (['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6'] as SlotId[]).map(s => r.equipped[s] ?? 0).sort((a, b) => a - b)
-  const rest = ALL_SLOTS.filter(s => !s.startsWith('ring') && !s.startsWith('dofus')).map(s => r.equipped[s] ?? 0)
+// Rings and Dofus slots are interchangeable, so they compare as sets. The
+// search gives every Dracorune conversion an item id of its own; in a result
+// mapped back to real items (a reopened forge) the conversion tells them apart.
+export function fingerprint(r: DracoBuildResult): string {
+  const part = (s: SlotId): string => {
+    const id = String(r.equipped[s] ?? 0)
+    return r.dracorunes?.[s] ? pieceKey(r, s) ?? id : id
+  }
+  const rings = [part('ring1'), part('ring2')].sort()
+  const dofus = (['dofus1', 'dofus2', 'dofus3', 'dofus4', 'dofus5', 'dofus6'] as SlotId[]).map(part).sort()
+  const rest = ALL_SLOTS.filter(s => !s.startsWith('ring') && !s.startsWith('dofus')).map(part)
   return [...rest, ...rings, ...dofus].join(',')
 }
 
@@ -180,6 +191,8 @@ export function topCandidates<T extends BuildResult>(results: readonly T[], limi
   }
   return top
 }
+
+const converted = (r: DracoBuildResult) => Object.keys(r.dracorunes ?? {}).length > 0
 
 type Ranked = Pick<BuildResult, 'meetsRequired' | 'requirementsMet' | 'score'>
 /** How many of the order's goals a build meets; one meeting them all outranks every other. */
@@ -231,11 +244,31 @@ export function targetValue(result: BuildResult, stat: OptimizerStatKey): number
   return POWER_BOOSTED.has(stat) ? own + result.stats.power : own
 }
 
-export function formatCount(n: number): string {
-  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`
-  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}k`
+export function formatCount(n: number, lang: string): string {
+  const short = (v: number) => v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  if (n >= 1e9) return `${short(n / 1e9)}B`
+  if (n >= 1e6) return `${short(n / 1e6)}M`
+  if (n >= 1e3) return `${short(n / 1e3)}k`
   return String(n)
+}
+
+/**
+ * A build to start from, with every pinned piece in the slot the engine gives
+ * it (planRequired): a ring or Dofus the build wears in another slot trades
+ * places, since the engine refuses a build that would wear the piece twice.
+ */
+export function seedWithPins(equipped: Equipped, pins: readonly { id: number; slot: SlotId }[], realId: (id: number) => number = id => id): Equipped {
+  const seed = { ...equipped }
+  const wears = (slot: SlotId, id: number) => seed[slot] != null && realId(seed[slot]) === id
+  for (const { id, slot } of pins) {
+    const from = wears(slot, id) ? null : ALL_SLOTS.find(s => wears(s, id))
+    if (!from) continue
+    const displaced = seed[slot]
+    seed[slot] = seed[from]
+    if (displaced == null) delete seed[from]
+    else seed[from] = displaced
+  }
+  return seed
 }
 
 /** One minimum of the order against a forged piece: reached or not. */
@@ -251,8 +284,43 @@ export function requirementChecks(reqs: ForgeRequirement[], result: BuildResult)
 }
 
 /**
+ * Why a build cannot be worn or breaks the order, whatever its minimums: the
+ * worn pieces whose own condition it fails, read as the engine reads them,
+ * and the strict caps it goes over. `passives`: the combat passives its sheet
+ * counts, which the game leaves out when it checks a condition.
+ */
+export function buildFaults(reqs: ForgeRequirement[], result: BuildResult, pieces: readonly AppItem[], level: number, passives: PassiveBonus = {}) {
+  const worn = new Map<number, Set<number>>()
+  for (const { set_id, ankama_id } of pieces) if (set_id != null) worn.set(set_id, (worn.get(set_id) ?? new Set()).add(ankama_id))
+  const activeSets = [...worn.values()].filter(ids => ids.size >= 2).length
+  const actual = (stat: string): number | null => {
+    if (stat === 'Be level {0} or higher') return level
+    if (stat === 'Set bonus') return activeSets
+    const key = STAT_MAP[stat]
+    return key ? ((result.stats as unknown as Record<string, number>)[key] ?? 0) - (passives[key as PassiveStat] ?? 0) : null
+  }
+  const holds = ({ stat, operator, value: limit }: AppCondition): boolean | null => {
+    const value = actual(stat)
+    if (value == null) return null
+    return operator === '>' ? value > limit : operator === '<' ? value < limit : operator === '>=' ? value >= limit : operator === '<=' ? value <= limit : value === limit
+  }
+  const conditions = result.conditionsOk ? [] : pieces.flatMap(item => (item.conditions ?? []).flatMap(condition => {
+    const known = [condition, ...(condition.or ?? [])].map(holds).filter(h => h != null)
+    return !known.length || known.includes(true) ? [] : [{ item, condition }]
+  }))
+  const unequippable = pieces.find(item => item.restriction === 'unequippable')
+  const alone = pieces.find(item => item.only_set && pieces.some(other => other.set_id !== item.only_set))
+  const caps = reqs.flatMap(r => {
+    const meta = META_MAP.get(r.stat), value = targetValue(result, r.stat)
+    return meta && r.strictCap && r.cap != null && value > Math.max(r.cap, r.minimum) ? [{ meta, value, cap: r.cap }] : []
+  })
+  return { unequippable, alone, conditions, caps }
+}
+
+/**
  * What the piece has beyond each minimum and what that is worth in ley, so
- * the player knows how much room is left to ask for more.
+ * the player knows how much room is left to ask for more. A stat asked for
+ * without a minimum that ends up below 0 takes ley off, as in the engine.
  */
 export function surplusRows(reqs: ForgeRequirement[], result: BuildResult) {
   const rows = reqs
@@ -263,14 +331,14 @@ export function surplusRows(reqs: ForgeRequirement[], result: BuildResult) {
       const extra = counted - r.minimum
       return { r, raw, extra, worth: extra * r.weight, capped: r.cap != null && raw >= r.cap }
     })
-    .filter(x => x.extra > 0)
+    .filter(x => x.extra > 0 || (x.extra < 0 && x.r.minimum <= 0))
     .sort((a, b) => b.worth - a.worth)
   return { rows, total: rows.reduce((sum, x) => sum + x.worth, 0) }
 }
 
 /** State and actions of La Forjadora while its dialog is open. */
 export function useForge({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const selectedClass = useBuildStore(s => s.selectedClass)
 
@@ -298,12 +366,15 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // when it was forged if it was reopened rather than just forged.
   const [recent,         setRecent]         = useState<RecentForge[]>(readRecentForges)
   const [runId,          setRunId]          = useState<string | null>(null)
-  const [reopenedAt,     setReopenedAt]     = useState<number | null>(null)
+  const [reopened,       setReopened]       = useState<{ at: number; level: number; kept: Partial<Record<SlotId, PieceSetup>> } | null>(null)
+  const reopenedAt = reopened?.at ?? null
   // The Workers' callbacks close over the render that lit the forge.
   const recentRef = useRef(recent)
   recentRef.current = recent
   // The last forge the player deleted, so "Undo" can put it back where it was.
   const removedRef = useRef<{ entry: RecentForge; index: number; wasRun: boolean } | null>(null)
+  // The class whose damage spells the player unticked down to none.
+  const [emptiedFor,     setEmptiedFor]     = useState<string | null>(null)
   const [showSlots,      setShowSlots]      = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
     const cfg = loadSavedConfig()
@@ -338,6 +409,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const generationRef = useRef(0)
   const startRef     = useRef(0)
   const runRef       = useRef<Promise<number | null> | null>(null)
+  // Milliseconds this use of the Forge ran before its last relight.
+  const spentRef     = useRef(0)
   const finishingRef = useRef(false)
   // The pins and vetoes the running search was lit with.
   const litPicksRef  = useRef<{ required: readonly number[]; banned: readonly number[] } | null>(null)
@@ -349,6 +422,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // from the last lightForge() catalog expansion, consumed by loadBuild().
   const dracoVariantsRef = useRef<DracoVariants>(new Map())
   const preparedRef = useRef<PreparedCatalog | null>(null)
+  // Which catalog the ids of the last forge's converted pieces belong to.
+  const catalogKeyRef = useRef('')
   // Last message from any Worker of this forge (the start-up watchdog).
   const signalRef = useRef(0)
   // Debounced: every keystroke in a minimum / ley / cap field is a config
@@ -381,6 +456,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       setElapsed(Math.floor(secs))
       if (!searchingRef.current && !finishingRef.current && performance.now() - signalRef.current > ENGINE_START_STALL_MS) {
         setError(t('fg_engine_stopped'))
+        if (keptRef.current.size) return completeForging()
         terminateWorkers()
         setPhase('order')
         return
@@ -423,18 +499,34 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const goalChars     = config.stats.filter(r => r.minimum > 0 || r.weight > 0).map(r => r.stat as string)
   const played        = playedElements(goalChars, currentStats)
 
-  function setDamage(patch: Partial<ForgeDamage>) {
+  function setDamage(patch: Partial<Pick<ForgeDamage, 'on' | 'hit'>>) {
+    if (patch.on) setEmptiedFor(null)
     setConfig(c => ({ ...c, damage: { ...c.damage, ...patch } }))
   }
 
+  // Picks this class's spells. The list is one for every class (no two share
+  // a spell id), so the other classes' picks stay for when they come back.
+  function pickSpells(ids: number[]) {
+    setEmptiedFor(ids.length ? null : selectedClass)
+    const own = new Set(damageCatalog.map(s => s.spell.id))
+    setConfig(c => ({ ...c, damage: { ...c.damage, spells: [...ids, ...c.damage.spells.filter(id => !own.has(id))] } }))
+  }
+
   // Damage mode with none of this class's spells picked (just turned on, a
-  // new class, an order from another class): the ones the build plays.
-  const needsPick = config.damage.on && damageCatalog.length > 0 && !damageChosen.length
+  // new class, an order from another class): the ones the build plays. Not
+  // when the player emptied the list to start from none.
+  const needsPick = config.damage.on && damageCatalog.length > 0 && !damageChosen.length && emptiedFor !== selectedClass
   useEffect(() => {
     if (!needsPick) return
     const picked = suggestedSpells(damageCatalog, played)
-    if (picked.length) setDamage({ spells: picked })
+    if (picked.length) pickSpells(picked)
   }, [needsPick]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The order as it is shared or kept with a forge: this class's spells only.
+  const ownOrder = useMemo(
+    () => (damageCatalog.length ? { ...config, damage: { ...config.damage, spells: damageChosen.map(s => s.spell.id) } } : config),
+    [config, damageCatalog, damageChosen],
+  )
 
   // A piece pinned or vetoed on the anvil while the search runs: the search
   // relights with it, starting from the builds it had already found (those
@@ -444,7 +536,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   relightRef.current = () => {
     const lit = litPicksRef.current
     if (phase !== 'forging' || finishingRef.current || !lit || (lit.required === required && lit.banned === banned)) return
-    lightForge(results.map(r => r.equipped), true)
+    lightForge(results, true)
   }
   useEffect(() => {
     if (phase !== 'forging') return
@@ -484,7 +576,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     terminateWorkers()
     setPhase(selectedClass ? 'order' : 'locked')
     setResults([])
-    setReopenedAt(null)
+    setReopened(null)
     onClose()
   }
 
@@ -525,10 +617,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const prev = prevBestRef.current
     prevBestRef.current = next
     if (!prev) {
-      addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString() }), 'gold')
+      addLog(t('optimizer_log_first', { q: Math.round(next.score).toLocaleString(i18n.language) }), 'gold')
       return null
     }
-    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(), d: Math.round(next.score - prev.score).toLocaleString() }), 'gold')
+    addLog(t('optimizer_log_better', { q: Math.round(next.score).toLocaleString(i18n.language), d: signed(next.score - prev.score, i18n.language) }), 'gold')
     let milestone: string | null = null
     for (const r of config.stats.filter(x => x.minimum > 0)) {
       const before = targetValue(prev, r.stat) >= r.minimum
@@ -536,7 +628,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       const meta = META_MAP.get(r.stat)
       if (!before && now && meta) {
         addLog(t('optimizer_log_minimum', { stat: t(meta.tKey), value: targetValue(next, r.stat) }), 'good')
-        if (!milestone) milestone = `${t(meta.tKey)} ${targetValue(next, r.stat).toLocaleString()}`
+        if (!milestone) milestone = `${t(meta.tKey)} ${targetValue(next, r.stat).toLocaleString(i18n.language)}`
       }
     }
     let runesLogged = 0
@@ -676,7 +768,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     rememberForge(forged, tried)
     void finishForgeRun(runRef.current, {
       allMet:  forged[0]?.meetsRequired ?? false,
-      seconds: (performance.now() - startRef.current) / 1000,
+      seconds: (spentRef.current + performance.now() - startRef.current) / 1000,
     })
   }
 
@@ -687,12 +779,24 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       setRunId(null)
       return
     }
+    // The kept pieces as the planner has them: it cannot change during a forge.
+    const build = useBuildStore.getState()
+    const kept: Partial<Record<SlotId, PieceSetup>> = {}
+    for (const slot of config.lockedSlots) {
+      const itemId = build.equipped[slot], draco = useDracorunes.getState().applied[slot]
+      if (itemId == null) continue
+      kept[slot] = {
+        runes: build.runes[slot] ?? {}, name: build.forjamagoNames[slot] ?? '', transform: build.weaponTransforms[slot] ?? null,
+        ...(draco?.itemId === itemId ? { dracorune: draco.rune } : {}),
+      }
+    }
     const entry = snapshotForge({
       results: topCandidates(forged, candidateCountRef.current).map(realResult),
-      config,
+      config: ownOrder,
       selectedClass,
       level,
       counted: countedPassivesRef.current,
+      kept,
       seconds: (performance.now() - startRef.current) / 1000,
       tried,
     })
@@ -709,14 +813,18 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (!entry || !restored) return
     terminateWorkers()
     setError(null)
-    setConfig(restored.config)
+    const own = new Set(damageCatalog.map(s => s.spell.id))
+    const { damage } = restored.config
+    // Until this class's spells load, its current picks cannot be told from
+    // the other classes', and the forge must come back with its own.
+    setConfig(c => ({ ...restored.config, damage: { ...damage, spells: [...new Set([...damage.spells, ...(own.size ? c.damage.spells.filter(id => !own.has(id)) : [])])] } }))
     const active = new Set(restored.config.stats.filter(isActive).map(s => s.stat))
     setExpandedGroups(open => new Set([...open, ...STAT_GROUPS.filter(g => g.statKeys.some(k => active.has(k))).map(g => g.key)]))
     countedPassivesRef.current = restored.counted
     dracoVariantsRef.current = new Map()
     setResults(restored.results)
     setRunId(entry.id)
-    setReopenedAt(entry.at)
+    setReopened({ at: entry.at, level: restored.level, kept: restored.kept })
     setPhase('forged')
   }
 
@@ -767,15 +875,16 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       return
     }
     const live = searchWorkers().length
-    const found = reportsRef.current.some(r => r?.results.length)
+    // A relight that fails before its first report still has the builds it kept.
+    const reported = reportsRef.current.some(r => r?.results.length)
     if (!live || (!searchingRef.current && index === 0 && catalogPendingRef.current)) {
-      if (found) {
+      if (!reported) setError(t(reason === 'wasm-unavailable' ? 'optimizer_wasm_unavailable' : 'fg_engine_stopped'))
+      if (reported || keptRef.current.size > 0) {
         finishingRef.current = true
         setTempering(false)
         completeForging()
         return
       }
-      setError(t(reason === 'wasm-unavailable' ? 'optimizer_wasm_unavailable' : 'fg_engine_stopped'))
       terminateWorkers()
       setPhase('order')
       return
@@ -797,7 +906,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setBellowsReady(false)
   }
 
-  function lightForge(seedBuilds: Equipped[] = [], repick = false) {
+  // `from`: the builds to start from (reforge, or `repick` when a piece was
+  // pinned or vetoed during the search); none starts from scratch.
+  function lightForge(from: BuildResult[] = [], repick = false) {
     if (!selectedClass) { setError(t('optimizer_no_class')); return }
     if (!equipment || !sets) { setError(t('fg_data_missing')); return }
     if (config.damage.on && !damageChosen.length) { setError(t(classSpells ? 'fg_damage_no_spells' : 'fg_damage_loading')); return }
@@ -806,7 +917,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (placements.some(p => p.status === 'no_slot' || p.status === 'prysmaradite')) { setError(t('optimizer_items_conflicts')); return }
     setError(null)
     terminateWorkers()
-    setReopenedAt(null)
+    setReopened(null)
+    // Until it ends, this search is no stored run to mark a loaded candidate on.
+    setRunId(null)
     litPicksRef.current = { required, banned }
     if (!repick) track('forge_run', { intensity: config.intensity })
 
@@ -827,21 +940,35 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // on every build wearing a Pet or Petsmount and keeps the best one.
     const petBonuses = config.passives === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
-    const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit) : null
-    const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), petBonuses }
-    const base = { selectedClass, level, allocated, scrolled, equipped, runes: Object.fromEntries(Object.entries(runes).map(([slot, map]) => [slot, flattenRunes(map)])) }
+    const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit, played, currentStats) : null
+    // The engine reads the runes of the kept pieces only: the others are its to pick.
+    const keptRunes = Object.fromEntries(Object.entries(countedRunes(runes, slot => config.lockedSlots.has(slot as SlotId) && itemsById.has(equipped[slot as SlotId] ?? -1))).map(([slot, map]) => [slot, flattenRunes(map)]))
+    const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), exo: exosLeft(config.exo, keptRunes), petBonuses }
+    const base = { selectedClass, level, allocated, scrolled, equipped, runes: keptRunes }
     // Dofus 3.8 Dracorunas: inert until the gate opens. The first Worker
     // expands the catalog with synthetic forged variants (work kept off this
     // thread) and sends it back with which real item each is; the others
     // start from that copy. The same order forged again reuses it.
-    const draco = dracoforgeGateOpen() && config.dracorunes ? { applied: useDracorunes.getState().applied } : null
+    const applied = useDracorunes.getState().applied
+    const draco = dracoforgeGateOpen() && config.dracorunes ? { applied } : null
+    // Without Dracorunes to look for, the rest of the 3.8 rules still apply:
+    // cheap enough to work out here.
+    const plain = !draco && dracoforgeGateOpen() ? prepareDracoCatalog(wire, equipment, sets, base, applied, []) : { config: wire, items: equipment, sets, base, variants: new Map() as DracoVariants }
     // Pins and vetoes stay out of the key: the engine applies them itself, so
     // one catalog serves every pick (a pick on the anvil relights at once).
     const dracoKey = draco ? JSON.stringify({ wire: { ...wire, requiredItems: [], bannedItems: [] }, base, applied: draco.applied }) : ''
     const enginePicks = { requiredItems: wire.requiredItems, bannedItems: wire.bannedItems }
     const kept = preparedRef.current
     const cached = draco && kept && kept.key === dracoKey && kept.equipment === equipment && kept.sets === sets ? kept : null
-    dracoVariantsRef.current = cached?.variants ?? new Map()
+    // Read as real items before the catalog that names their copies changes.
+    const starts = from.map(realResult)
+    const pins = placements.flatMap(p => (p.status === 'placed' && p.slot ? [{ id: p.id, slot: p.slot }] : []))
+    const seedsFor = (variants: DracoVariants) => wearVariants(starts, variants).map(e => seedWithPins(e, pins, id => variants.get(id)?.itemId ?? id))
+    const catalogKey = draco ? dracoKey : JSON.stringify([[...config.lockedSlots], equipped, base.runes, applied])
+    const sameIds = catalogKey === catalogKeyRef.current && (!draco || cached != null)
+    catalogKeyRef.current = catalogKey
+    dracoVariantsRef.current = draco ? cached?.variants ?? new Map() : plain.variants
+    let seedBuilds = seedsFor(dracoVariantsRef.current)
     setPrep(draco && !cached ? 0 : null)
     reportsRef.current = Array(total).fill(null)
     readyRef.current = 0
@@ -850,20 +977,28 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setSettled(false)
     generationRef.current = 0
     finishingRef.current = false
+    spentRef.current = repick ? spentRef.current + performance.now() - startRef.current : 0
     startRef.current = performance.now()
     signalRef.current = startRef.current
-    // Usage stats only (shown on Explore); never blocks the forge.
-    runRef.current = startForgeRun({
-      intensity:     statsIntensity(config),
-      transcendence: config.transcendence,
-      requirements:  config.stats.filter(r => r.minimum > 0).length,
-    })
-    // A relight keeps showing what it had found that still fits the picks,
-    // until the new search reports.
+    // Usage stats only (shown on Explore); never blocks the forge. A relight
+    // goes on with the same use of it.
+    if (!repick) {
+      runRef.current = startForgeRun({
+        intensity:     statsIntensity(config),
+        transcendence: config.transcendence,
+        requirements:  config.stats.filter(r => r.minimum > 0).length,
+      })
+    }
+    // A relight or a reforge keeps what was found that still fits the picks,
+    // so its best build never gets worse. A kept slot's piece stays whatever
+    // the vetoes say, as in the engine. A reopened forge only gives the
+    // builds to start from: the planner may have changed since.
+    const keeps = repick || reopenedAt == null
     const bannedIds = new Set(picks.banned)
-    const stillFit = repick ? results.filter(r => {
-      const ids = new Set(Object.values(realResult(r).equipped))
-      return picks.required.every(id => ids.has(id)) && ![...ids].some(id => bannedIds.has(id))
+    const stillFit = keeps ? from.filter((_, i) => {
+      const worn = Object.entries(starts[i].equipped) as [SlotId, number][]
+      // Without its catalog, a converted piece's id means nothing.
+      return (sameIds || !converted(starts[i])) && picks.required.every(id => worn.some(([, w]) => w === id)) && !worn.some(([slot, id]) => bannedIds.has(id) && !config.lockedSlots.has(slot))
     }) : []
     setResults(stillFit)
     keptRef.current = new Map(stillFit.map(r => [fingerprint(r), { result: r, worker: -1 }]))
@@ -882,12 +1017,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setTempering(false)
     setLog([])
     setScoreHistory(keptTop ? [{ t: 0, score: keptTop.score, milestone: null }] : [])
-    addLog(t(repick ? (keptTop ? 'fg_log_repicked' : 'fg_log_repicked_fresh') : seedBuilds.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
+    addLog(t(repick ? (keptTop ? 'fg_log_repicked' : 'fg_log_repicked_fresh') : from.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')
     if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
     if (petBonuses.length) addLog(t('fg_log_pet_bonuses', { count: config.companionBonusCandidates.length }), 'muted')
-    if (cached) addLog(t('fg_log_dracorunes_ready', { n: cached.variants.size.toLocaleString() }), 'muted')
+    if (cached) addLog(t('fg_log_dracorunes_ready', { n: cached.variants.size.toLocaleString(i18n.language) }), 'muted')
     else if (draco) addLog(t('fg_log_preparing_dracorunes'), 'muted')
     const seeds = Array.from({ length: total }, () => crypto.getRandomValues(new Uint32Array(1))[0])
     const team: Worker[] = []
@@ -904,9 +1039,15 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
           preparedRef.current = { key: dracoKey, equipment, sets, catalog: msg.catalog, variants: msg.variants }
           dracoVariantsRef.current = msg.variants
           setPrep(1)
-          addLog(t('fg_log_dracorunes_ready', { n: msg.variants.size.toLocaleString() }), 'muted')
+          addLog(t('fg_log_dracorunes_ready', { n: msg.variants.size.toLocaleString(i18n.language) }), 'muted')
           addLog(t('fg_log_engine_starting'), 'muted')
           catalogPendingRef.current = false
+          // This Worker began with the plain pieces: now their converted
+          // copies have ids, it gets the same builds as the others.
+          if (starts.some(converted)) {
+            seedBuilds = seedsFor(msg.variants)
+            worker.postMessage({ type: 'inject', builds: seedBuilds })
+          }
           team.slice(1).forEach((w, j) => { if (!deadRef.current.has(j + 1)) w.postMessage({ type: 'init', prepared: msg.catalog, seed: seeds[j + 1], seedBuilds, picks: enginePicks, role: roleOf(j + 1) }) })
         } else if (msg.type === 'ready') {
           // The polisher starts on its own: the search never waits for it.
@@ -930,7 +1071,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       const seed = seeds[i]
       const role = roleOf(i)
       if (cached) worker.postMessage({ type: 'init', prepared: cached.catalog, seed, seedBuilds, picks: enginePicks, role })
-      else if (!draco) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, role })
+      else if (!draco) worker.postMessage({ type: 'init', config: plain.config, items: plain.items, sets: plain.sets, base: plain.base, seed, seedBuilds, role })
       // The others wait for the first Worker's catalog ('prepared' above).
       else if (i === 0) worker.postMessage({ type: 'init', config: wire, items: equipment, sets, base, seed, seedBuilds, draco })
       team.push(worker)
@@ -954,17 +1095,33 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     return dracoVariantsRef.current.size ? normalizeDracoResult(rawResult, dracoVariantsRef.current) : rawResult
   }
 
+  /** The passive settings the order counted for a build's pieces; none when it counts no passives. */
+  function countedPassives(result: BuildResult) {
+    return config.passives === 'off' ? undefined : passiveStateFor(
+      withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides),
+      Object.values(result.equipped),
+      new Set(config.passiveExcluded),
+      sets ?? [],
+    )
+  }
+
+  /** What combat passives add to a build's sheet, its pet's bonus included. */
+  function passivesOf(rawResult: BuildResult): PassiveBonus {
+    const result = realResult(rawResult)
+    const total = passiveBonus(Object.values(result.equipped), countedPassives(result) ?? {}, sets ?? [])
+    for (const [k, v] of Object.entries(legendaryStatBonus(result.petBonus ?? null)) as [PassiveStat, number][]) total[k] = (total[k] ?? 0) + v
+    return total
+  }
+
   function loadBuild(rawResult: BuildResult) {
     const result = realResult(rawResult)
     // Combat-only effects travel to the planner even though they do not
     // contribute to the order's stat goals. Explicit zeros clear old settings.
-    const passives = config.passives === 'off' ? undefined : passiveStateFor(
-      withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides),
-      Object.values(result.equipped),
-      new Set(config.passiveExcluded),
-    )
-    loadForgeResult(result, config.lockedSlots, passives)
-    if (result.petBonus) useBuildStore.getState().setLegendaryBonus(result.petBonus.id, result.petBonus.value)
+    const passives = countedPassives(result)
+    // With bonuses to try, a build that reports none goes without: the planner
+    // must not keep the one its pet had before.
+    const triedPetBonus = config.passives !== 'off' && petBonusWire(config.companionBonusCandidates).length > 0
+    loadForgeResult(triedPetBonus ? { ...result, petBonus: result.petBonus ?? null } : result, config.lockedSlots, passives, reopened)
     // Marks which candidate went into the planner, for when the player comes back.
     const index = topCandidates(results).indexOf(rawResult)
     if (runId && index >= 0) {
@@ -984,14 +1141,19 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const prevBuild = order.build && build.selectedClass ? buildSnapshotFromState(build) : null
     const next = order.build ? order.config : { ...order.config, lockedSlots: prevConfig.lockedSlots }
     setConfig(next)
+    setEmptiedFor(null)
     useForgePicks.setState(order.picks)
-    if (order.build) build.applySnapshot(order.build)
+    if (order.build) replaceBuild(() => build.applySnapshot(order.build!))
     const active = new Set(next.stats.filter(isActive).map(s => s.stat))
     setExpandedGroups(open => new Set([...open, ...STAT_GROUPS.filter(g => g.statKeys.some(k => active.has(k))).map(g => g.key)]))
     return () => {
       setConfig(prevConfig)
       useForgePicks.setState({ required: prevRequired, banned: prevBanned })
-      if (prevBuild) useBuildStore.getState().applySnapshot(prevBuild)
+      if (prevBuild) replaceBuild(() => {
+        build.applySnapshot(prevBuild)
+        build.setLinkedBuildId(build.linkedBuildId)
+        build.setForkOf(build.forkOf)
+      })
     }
   }
 
@@ -1003,6 +1165,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     () => (equipment ? recent.filter(f => f.cls === selectedClass && forgeResolvable(f, itemsById)) : []),
     [recent, equipment, itemsById, selectedClass],
   )
+  // The magesmithy the cards show on kept pieces: the planner's, or what a
+  // reopened forge's piece carried when the planner wears another one now.
+  const cardRunes = useMemo(() => {
+    const worn = reopened && results[0]?.equipped
+    if (!worn) return runes
+    const changed = [...config.lockedSlots].filter(s => worn[s] !== equipped[s])
+    return { ...runes, ...Object.fromEntries(changed.map(s => [s, reopened.kept[s]?.runes ?? {}])) }
+  }, [reopened, results, runes, equipped, config.lockedSlots])
   const runEntry = recent.find(f => f.id === runId)
   const appliedIndex = runEntry?.ap ?? null
   // What the search on screen spent: the stored run's numbers, or the live
@@ -1016,6 +1186,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setPhase,
     config,
     setConfig,
+    ownOrder,
     results,
     heat,
     tempering,
@@ -1041,12 +1212,15 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     lightForge,
     extinguish,
     loadBuild,
+    passivesOf,
     applyOrder,
     recentForges,
     openRecent,
     removeRecent,
     undoRemoveRecent,
     reopenedAt,
+    // The level loading a reopened forge sets, when the character has another.
+    reopenedLevel: reopened && reopened.level !== level ? reopened.level : null,
     appliedIndex,
     forgeEffort,
     stoke,
@@ -1064,7 +1238,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     countedPassivesRef,
     equipment,
     sets,
-    runes,
+    runes: cardRunes,
     level,
     scrolled,
     equipped,
@@ -1074,6 +1248,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     damageCatalog,
     damageChosen,
     setDamage,
+    pickSpells,
     currentStats,
     playedElements: played,
     spellsLoaded: classSpells != null,

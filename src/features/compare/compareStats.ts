@@ -34,12 +34,17 @@ export const COMPARE_STATS: CompareStatDef[] = [
   { key: 'airDamage',     icon: 'agility_damage',      tKey: 'stat_air_damage',    color: 'var(--air)',      section: 'damage' },
   { key: 'neutralDamage', icon: 'neutral',             tKey: 'stat_neutral_damage',color: 'var(--neutral)',  section: 'damage' },
   { key: 'critDamage',    icon: 'crit_damage',         tKey: 'stat_crit_damage',   color: 'var(--crit)',     section: 'damage' },
+  { key: 'bestElemDamage', icon: 'power',              tKey: 'stat_best_elem_dmg', color: 'var(--gold)',     section: 'damage' },
+  { key: 'trapDamage',    icon: 'trap_damage',         tKey: 'stat_trap_damage',   color: 'var(--neutral)',  section: 'damage' },
+  { key: 'trapPower',     icon: 'trap_power',          tKey: 'stat_trap_power',    color: 'var(--neutral)',  section: 'damage' },
+  { key: 'reflectedDamage', icon: 'damage_reflect',    tKey: 'stat_reflect_dmg',   color: 'var(--neutral)',  section: 'damage' },
   // steal
   { key: 'earthSteal',   icon: 'strength_damage',     tKey: 'stat_earth_steal',   color: 'var(--earth)',    section: 'steal' },
   { key: 'fireSteal',    icon: 'intelligence_damage', tKey: 'stat_fire_steal',    color: 'var(--fire)',     section: 'steal' },
   { key: 'waterSteal',   icon: 'chance_damage',       tKey: 'stat_water_steal',   color: 'var(--water)',    section: 'steal' },
   { key: 'airSteal',     icon: 'agility_damage',      tKey: 'stat_air_steal',     color: 'var(--air)',      section: 'steal' },
   { key: 'neutralSteal', icon: 'neutral',             tKey: 'stat_neutral_steal', color: 'var(--neutral)',  section: 'steal' },
+  { key: 'bestElemSteal', icon: 'power',              tKey: 'stat_best_elem_steal', color: 'var(--gold)',   section: 'steal' },
   // res fixed
   { key: 'earthResFixed',   icon: 'earth_resistance',   tKey: 'stat_earth_res',   color: 'var(--earth)',    section: 'res_fixed' },
   { key: 'fireResFixed',    icon: 'fire_resistance',    tKey: 'stat_fire_res',    color: 'var(--fire)',     section: 'res_fixed' },
@@ -66,6 +71,8 @@ export const COMPARE_STATS: CompareStatDef[] = [
   { key: 'mpParry',     icon: 'mp_parry',     tKey: 'stat_mp_parry',    color: 'var(--water)',    section: 'combat' },
   { key: 'pushbackDamage', icon: 'push_damage',     tKey: 'stat_push_damage', color: 'var(--earth)',    section: 'combat' },
   { key: 'pushbackResist', icon: 'push_resistance', tKey: 'stat_push_res',    color: 'var(--earth)',    section: 'combat' },
+  { key: 'mpSteal',     icon: 'mp_reduction', tKey: 'stat_mp_steal',    color: 'var(--mp)',       section: 'combat' },
+  { key: 'pods',        icon: 'pods',         tKey: 'stat_pods',        color: 'var(--neutral)',  section: 'combat' },
   // mods
   { key: 'meleeDamagePercent',  icon: 'melee_damage',      tKey: 'stat_melee_dmg',  color: 'var(--earth)',   suffix: '%', section: 'mods' },
   { key: 'rangedDamagePercent', icon: 'ranged_damage',     tKey: 'stat_ranged_dmg', color: 'var(--water)',   suffix: '%', section: 'mods' },

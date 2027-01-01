@@ -2,6 +2,7 @@ import type { StatBlock, SetData } from './types.ts'
 import { PASSIVE_DATA, type GeneratedEffect } from '../data/passives.generated.ts'
 import { primordialPassiveGateOpen } from '../data/versionGate.ts'
 import { grantedDofusIds } from './primordial.ts'
+import { DEFAULT_CAPS } from './statCaps.ts'
 
 // Relative imports only: the share-link codec (and so the Worker) use this.
 
@@ -98,7 +99,7 @@ const LAYOUT: Record<number, Layout[]> = {
   20360: [{ options: [['ap#1'], ['ap#0', 'mp']] }],                             // Ganymede: even / odd turn
   20361: [{ stacks: 'rangedDamagePercent#0', cap: 10 }],                        // Rykke Errel: −1% per cell, up to −10%
   20362: RES_KEYS.map(k => ({ stacks: k, shared: true as const })),            // Jahash Jurgen: per element hit, shared cap
-  20363: [{ options: [['mp#0'], ['mp#1']] }],                                   // Thousand-League Boots: +2 MP odd turns / −1 MP
+  20363: [{ options: [['mp#0']] }],                                             // Thousand-League Boots: +2 MP odd turns (the −1 MP grade is never cast)
   20365: [{ options: [['mp', 'critChance'], ['dodge', 'pushbackDamage']] }],   // Dodge's Audacity: moved / not moved
   20366: [{ stacks: 'spellDamagePercent#1' }],                                  // Lady Jhessica's Courage: enemies hit
   22368: [{ stacks: 'mp#1' }],                                                  // War's Halbaxe: enemies finished off
@@ -201,6 +202,13 @@ const CONTROL_BY_ID = new Map([...ITEM_PASSIVES.values()].flat().map(c => [c.id,
 /** Highest value a control takes: its stacks, or its number of options. */
 export const controlMax = (c: PassiveControl) => (c.kind === 'stacks' ? c.max : c.options.length)
 
+/** `value` as the control can take it: extra stacks are trimmed, but a case it no longer offers is off. */
+export function clampControl(control: PassiveControl, value: number): number {
+  const n = Math.max(0, Math.trunc(value))
+  if (n <= controlMax(control)) return n
+  return control.kind === 'stacks' ? control.max : 0
+}
+
 /** Player's passive settings: control id → stacks, or option number (0 = off). */
 export type PassiveState = Record<string, number>
 
@@ -229,7 +237,7 @@ export function sanitizePassiveState(raw: unknown): PassiveState {
   for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
     const control = CONTROL_BY_ID.get(id)
     if (!control || typeof v !== 'number' || !Number.isFinite(v)) continue
-    clamped.set(id, Math.min(controlMax(control), Math.max(0, Math.trunc(v))))
+    clamped.set(id, clampControl(control, v))
   }
   const out: PassiveState = {}
   for (const control of CONTROL_BY_ID.values()) {
@@ -264,6 +272,15 @@ export function controlBonus(control: PassiveControl, value: number): PassiveBon
   return out
 }
 
+type SetMembers = { ankama_id: SetData['ankama_id']; items: SetData['items'] }
+
+/** Dofus not worn whose passive a worn primordial set grants anyway (none before 3.8). */
+export function grantedPassiveIds(equippedIds: Iterable<number | null | undefined>, equippedSets: readonly SetMembers[]): number[] {
+  if (!primordialPassiveGateOpen()) return []
+  const worn = new Set(equippedIds)
+  return grantedDofusIds(worn, equippedSets).filter(id => !worn.has(id))
+}
+
 /**
  * Total bonus of the passives of the equipped items (unequipped items count
  * nothing). From 3.8, a worn primordial set (≥2 pieces) also grants its
@@ -274,14 +291,13 @@ export function controlBonus(control: PassiveControl, value: number): PassiveBon
 export function passiveBonus(
   equippedIds: Iterable<number | null | undefined>,
   rawState: PassiveState,
-  equippedSets: readonly { ankama_id: SetData['ankama_id']; items: SetData['items'] }[] = [],
+  equippedSets: readonly SetMembers[] = [],
 ): PassiveBonus {
   const state = sanitizePassiveState(rawState)
   const ids = [...equippedIds]
-  const allIds = primordialPassiveGateOpen() ? [...ids, ...grantedDofusIds(ids, equippedSets)] : ids
   const out: PassiveBonus = {}
   const seen = new Set<number>()
-  for (const id of allIds) {
+  for (const id of [...ids, ...grantedPassiveIds(ids, equippedSets)]) {
     if (id == null || seen.has(id)) continue
     seen.add(id)
     for (const control of ITEM_PASSIVES.get(id) ?? []) addBonus(out, controlBonus(control, state[control.id] ?? 0))
@@ -297,7 +313,10 @@ const RES_CAP = 50
  * Gear stats plus a passive bonus: the in-combat stats used for damage and
  * the PvP arena. Generic Damage also goes into every element (as in
  * computeStats); % resistances keep the 50% cap. AP/MP/Range are combat
- * buffs, so the gear caps do not apply to them.
+ * buffs, so the 12/6/6 gear caps do not apply to them ("Characters cannot
+ * have more than 12 AP with their equipment bonuses, but they can exceed this
+ * limit in fights thanks to temporary bonuses", client 3.8.4.9). Raw values
+ * keep holding everything, passives included.
  */
 export function withPassives(stats: StatBlock, bonus: PassiveBonus): StatBlock {
   if (Object.keys(bonus).length === 0) return stats
@@ -312,18 +331,15 @@ export function withPassives(stats: StatBlock, bonus: PassiveBonus): StatBlock {
       next[k] = Math.min(RES_CAP, (stats[raw] as number) + bonus[k]!)
     }
   }
-  // Dofus 3.8+: unlike before, AP/MP/Range/Summons caps (stats.caps, only set
-  // once the version gate is open) also apply after passives — re-derive from
-  // the pre-passive raw values rather than compounding the generic loop above.
+  // Whether a cap an item or set lowers (Dofus 3.8 "AP Max. 7") also cuts
+  // passives has not been seen in the game yet: those still do.
   if (stats.caps) {
-    const apRaw = stats.apRaw + (bonus.ap ?? 0)
-    const mpRaw = stats.mpRaw + (bonus.mp ?? 0)
-    next.apRaw = apRaw
-    next.mpRaw = mpRaw
-    next.ap = Math.min(stats.caps.ap, apRaw)
-    next.mp = Math.min(stats.caps.mp, mpRaw)
-    next.range = Math.min(stats.caps.range, next.range)
-    next.summons = Math.min(stats.caps.summons, next.summons)
+    next.apRaw = stats.apRaw + (bonus.ap ?? 0)
+    next.mpRaw = stats.mpRaw + (bonus.mp ?? 0)
+    if (stats.caps.ap < DEFAULT_CAPS.ap) next.ap = Math.min(stats.caps.ap, next.apRaw)
+    if (stats.caps.mp < DEFAULT_CAPS.mp) next.mp = Math.min(stats.caps.mp, next.mpRaw)
+    if (stats.caps.range < DEFAULT_CAPS.range) next.range = Math.min(stats.caps.range, next.range)
+    else next.rangeRaw = stats.rangeRaw + (bonus.range ?? 0)
   }
   return next
 }

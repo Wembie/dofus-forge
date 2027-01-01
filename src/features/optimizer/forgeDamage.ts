@@ -1,9 +1,11 @@
-import type { AppSpell, AppSpellEffect, AppSpellLevel } from '@/data/spellLoaders.ts'
+import type { AppEffect } from '@/data/loaders.ts'
+import type { AppSpell, AppSpellEffect } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
+import { attackElement, calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  collapseTieredOutcomes, dedupEffects, hasDescargaPattern, hasTieredOutcomes, rangeKind, spellGrade, spellMods,
+  chargeBonuses, collapseTieredOutcomes, dropStealTwins, effectPairs, hasDescargaPattern, hasTieredOutcomes, rangeKind, spellMods, type EffectPair,
 } from '@/features/spells/spellCalc.ts'
+import { castLevel } from '@/features/spells/itemSpellModifiers.ts'
 import type { DamageHit, ForgeDamage } from './types.ts'
 
 // Damage mode: the class's spells reduced to the hit each cast surely deals
@@ -21,24 +23,26 @@ import type { DamageHit, ForgeDamage } from './types.ts'
 
 export const DAMAGE_ELEMENTS: ElemKey[] = ['neutral', 'earth', 'fire', 'water', 'air']
 export const DAMAGE_HITS: DamageHit[] = ['expected', 'normal', 'crit']
+const SCALED_ELEMENTS: ElemKey[] = ['earth', 'fire', 'water', 'air']
 /** Icon of each element's Damage stat. */
 export const ELEMENT_ICON: Record<ElemKey, string> = {
   neutral: 'neutral_damage', earth: 'strength_damage', fire: 'intelligence_damage', water: 'chance_damage', air: 'agility_damage',
 }
 
-/** One damage line of the hit; `share` < 1 for a random outcome. */
-export type Line = { element: ElemKey; min: number; max: number; share: number }
+/** One damage line of the hit; `share` < 1 for a random outcome, the number of hits for a repeated one. */
+export type Line = { element: ElemKey; min: number; max: number; share: number; best?: 'best' | 'worst' }
 
 /** Damage the spell deals outside its sure hit. */
 export type DamageExtra =
-  | { kind: 'delayed'; element: ElemKey; min: number; max: number; turns: number }
-  | { kind: 'secondary'; element: ElemKey; min: number; max: number }
-  | { kind: 'poison'; element: ElemKey; min: number; max: number; turns: number }
+  | { kind: 'delayed'; element: ElemKey; best?: 'best' | 'worst'; min: number; max: number; turns: number }
+  | { kind: 'secondary'; element: ElemKey; best?: 'best' | 'worst'; min: number; max: number }
+  | { kind: 'poison'; element: ElemKey; best?: 'best' | 'worst'; min: number; max: number; turns: number }
   /** One entry per charge tier (the sheet's rows), ascending: index 0 is the first charge. */
   | { kind: 'charged'; bonuses: number[] }
 
 export type DamageSpell = {
   spell: AppSpell
+  /** The elements it can hit with: all four for a best-element hit. */
   elements: ElemKey[]
   ap: number
   maxPerTurn: number
@@ -54,44 +58,26 @@ export type DamageSpell = {
   extras: DamageExtra[]
 }
 
-type Pair = { e: AppSpellEffect; crit: AppSpellEffect | undefined }
-
 const isHit = (e: AppSpellEffect) => e.kind === 'damage' || e.kind === 'steal'
 const counted = (e: AppSpellEffect) => isHit(e) || e.kind === 'poison'
 const top = (e: AppSpellEffect) => (e.max > 0 ? e.max : e.min)
-const same = (a: AppSpellEffect, b: AppSpellEffect) => a.element === b.element && a.min === b.min && top(a) === top(b)
-
-// Every charge tier a self-charging spell adds, ascending (the sheet's charge rows).
-function chargeBonuses(lvl: AppSpellLevel, spellId: number): number[] {
-  const buffs = lvl.effects.filter(e => e.kind === 'spell_buff' && e.spellId === spellId).sort((a, b) => (a.stack ?? 0) - (b.stack ?? 0))
-  if (!buffs.length) return []
-  const explicit = buffs.filter(b => (b.stack ?? 0) >= 1)
-  if (explicit.length) {
-    const allSame = explicit.every(b => b.min === explicit[0].min)
-    const baseStack = allSame ? Math.min(...explicit.map(b => b.stack ?? 1)) : 1
-    return explicit.map(b => (allSame ? b.min * ((b.stack ?? 1) / baseStack) : b.min))
-  }
-  const n = buffs[0].turns && buffs[0].turns > 0 ? Math.min(buffs[0].turns, 3) : 3
-  return Array.from({ length: n }, (_, i) => buffs[0].min * (i + 1))
-}
+/** A best or worst element line, whose element the character's stats decide. */
+const scaled = (e: AppSpellEffect) => (e.best ? { best: e.best } : {})
+const same = (a: AppSpellEffect, b: AppSpellEffect) => a.element === b.element && a.best === b.best && a.min === b.min && top(a) === top(b)
 
 // Random outcomes share the hit by their odds; the others count whole.
-function shares(hits: Pair[]): number[] {
+function shares(hits: EffectPair[]): number[] {
   const odds = hits.reduce((t, p) => t + (p.e.chance ?? 0), 0)
   return hits.map(p => (p.e.chance && odds > 0 ? p.e.chance / odds : 1))
 }
 
-/** A spell at the character's grade as damage mode counts it; null when it deals no damage. */
-export function damageSpell(spell: AppSpell, level: number): DamageSpell | null {
+/** A spell at the character's grade as damage mode counts it; null when it is locked or deals no damage. */
+export function damageSpell(spell: AppSpell, level: number, itemEffects: AppEffect[] = []): DamageSpell | null {
   if (spell.element === 'mixed') return null
-  const grade = spellGrade(level)
-  const lvl = spell.levels.find(l => l.grade === grade) ?? spell.levels.at(-1)
+  const lvl = castLevel(spell, level, itemEffects)
   if (!lvl) return null
-  const effects = dedupEffects(lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id)))
-  // A critical line answers the normal line at the same place among the hits (as on the sheet).
-  const crits = dedupEffects(lvl.critEffects ?? []).filter(counted)
-  let n = 0
-  const pairs: Pair[] = effects.flatMap(e => (counted(e) ? [{ e, crit: crits[n++] as AppSpellEffect | undefined }] : []))
+  // Each line with its critical twin, as on the sheet.
+  const pairs = effectPairs(lvl.effects, lvl.critEffects).filter(p => counted(p.e))
   const open = pairs.filter(p => !p.e.condition)
   const hits = open.filter(p => isHit(p.e))
   const real = hits.filter(p => !p.e.delayed && !p.e.display)
@@ -103,7 +89,8 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
   if (!main.length && shown.length) [main, source] = [shown, 'secondary']
   if (!main.length && delayed.length) [main, source] = [delayed, 'delayed']
   if (!main.length) return null
-  if (hasDescargaPattern(main.map(p => p.e))) main = main.filter(p => p.e.kind === 'damage')
+  // A charge and its discharge (Devouring Arrow): the first cast is the first steal.
+  main = hasDescargaPattern(main.map(p => p.e)) ? main.filter(p => p.e.kind === 'steal') : dropStealTwins(main, p => p.e)
   if (!main.some(p => p.e.chance) && hasTieredOutcomes(main.map(p => p.e))) {
     const kept = new Set(collapseTieredOutcomes(main.map(p => p.e)))
     main = main.filter(p => kept.has(p.e))
@@ -111,25 +98,25 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
 
   const extras: DamageExtra[] = []
   if (source !== 'delayed') {
-    for (const p of delayed) extras.push({ kind: 'delayed', element: p.e.element, min: p.e.min, max: top(p.e), turns: p.e.delayed! })
+    for (const p of delayed) extras.push({ kind: 'delayed', element: p.e.element, ...scaled(p.e), min: p.e.min, max: top(p.e), turns: p.e.delayed! })
   }
   if (source === 'direct') {
     // A tooltip line repeating the hit is the same hit; another value lands elsewhere.
-    for (const p of shown) if (!main.some(m => same(m.e, p.e))) extras.push({ kind: 'secondary', element: p.e.element, min: p.e.min, max: top(p.e) })
+    for (const p of shown) if (!main.some(m => same(m.e, p.e))) extras.push({ kind: 'secondary', element: p.e.element, ...scaled(p.e), min: p.e.min, max: top(p.e) })
   }
   for (const p of open.filter(q => q.e.kind === 'poison')) {
-    extras.push({ kind: 'poison', element: p.e.element, min: p.e.min, max: top(p.e), turns: p.e.turns ?? 1 })
+    extras.push({ kind: 'poison', element: p.e.element, ...scaled(p.e), min: p.e.min, max: top(p.e), turns: p.e.turns ?? 1 })
   }
-  const bonuses = chargeBonuses(lvl, spell.id)
+  const bonuses = chargeBonuses(lvl.effects, spell.id)
   if (bonuses.length) extras.push({ kind: 'charged', bonuses })
 
-  const share = shares(main)
-  const line = (e: AppSpellEffect, i: number): Line => ({ element: e.element, min: e.min, max: top(e), share: share[i] })
+  const share = shares(main).map((odds, i) => odds * (main[i].e.hits ?? 1))
+  const line = (e: AppSpellEffect, i: number): Line => ({ element: e.element, ...scaled(e), min: e.min, max: top(e), share: share[i] })
   const crit = lvl.critChance > 0 && main.every(p => p.crit && isHit(p.crit)) ? main.map((p, i) => line(p.crit!, i)) : []
   const normal = main.map((p, i) => line(p.e, i))
   return {
     spell,
-    elements: [...new Set(normal.map(l => l.element))],
+    elements: [...new Set(normal.flatMap(l => (l.best ? SCALED_ELEMENTS : l.element)))],
     ap: lvl.ap,
     maxPerTurn: lvl.maxPerTurn,
     critChance: crit.length ? lvl.critChance : 0,
@@ -145,6 +132,14 @@ export function damageSpell(spell: AppSpell, level: number): DamageSpell | null 
 /** Every spell of the class that deals damage, in the class's own order. */
 export function damageSpells(spells: AppSpell[], level: number): DamageSpell[] {
   return spells.map(s => damageSpell(s, level)).filter((s): s is DamageSpell => s != null)
+}
+
+/**
+ * The same spell with the bonuses of the items worn, for the figures shown. The search
+ * itself averages the plain spells: each candidate wears other items.
+ */
+export function withItems(s: DamageSpell, level: number, itemEffects: AppEffect[]): DamageSpell {
+  return itemEffects.some(e => e.min === s.spell.id) ? damageSpell(s.spell, level, itemEffects) ?? s : s
 }
 
 /** The spells an order averages, in catalog order. */
@@ -172,25 +167,50 @@ export function playedElements(goalChars: string[], stats: StatBlock | null): El
   return best > 0 ? DAMAGE_ELEMENTS.filter(e => value(e) >= best * 0.75) : []
 }
 
-/** Spells whose hit is all in the played elements: an air build gets only its air spells. */
+/**
+ * Spells whose hit is all in the played elements: an air build gets only its air spells,
+ * and those that hit in its best element.
+ */
 export function suggestedSpells(spells: DamageSpell[], elements: ElemKey[]): number[] {
   const played = new Set(elements)
-  return spells.filter(s => s.elements.every(e => played.has(e))).map(s => s.spell.id)
+  const inBest = SCALED_ELEMENTS.some(e => played.has(e))
+  return spells
+    .filter(s => {
+      const own = s.normal.filter(l => l.best !== 'worst')
+      return own.length > 0 && own.every(l => (l.best ? inBest : played.has(l.element)))
+    })
+    .map(s => s.spell.id)
 }
 
-const avg = (lines: Line[]) => lines.map(l => ({ element: l.element, base: (l.min + l.max) / 2, share: l.share }))
+/**
+ * The element a best (and a worst) element spell counts with during a search, one for
+ * every candidate: the order's strongest played element with the build as it stands, and
+ * the weakest of the others.
+ */
+function searchElements(played: ElemKey[], stats: StatBlock | null) {
+  const value = (e: ElemKey) => (stats ? stats[CHAR_OF[e]] : 0)
+  const own = SCALED_ELEMENTS.filter(e => played.includes(e))
+  const best = (own.length ? own : SCALED_ELEMENTS).reduce((a, e) => (value(e) > value(a) ? e : a))
+  const rest = SCALED_ELEMENTS.filter(e => e !== best)
+  const idle = rest.filter(e => !own.includes(e))
+  const worst = (idle.length ? idle : rest).reduce((a, e) => (value(e) <= value(a) ? e : a))
+  return { best, worst }
+}
+
+const avg = (lines: Line[], scaledTo: { best: ElemKey; worst: ElemKey }) => lines.map(l => ({ element: l.best ? scaledTo[l.best] : l.element, base: (l.min + l.max) / 2, share: l.share }))
 
 /** What the engine receives; null when no spell is left to average. */
-export function damageWire(spells: DamageSpell[], hit: DamageHit) {
+export function damageWire(spells: DamageSpell[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null) {
   if (!spells.length) return null
+  const elements = searchElements(played, stats)
   return {
     hit,
     spells: spells.map(s => ({
       weight: 1,
       critChance: s.critChance,
-      range: rangeKind(s.minRange, s.maxRange) ?? '',
-      normal: avg(s.normal),
-      crit: avg(s.crit),
+      range: rangeKind(s.maxRange) ?? '',
+      normal: avg(s.normal, elements),
+      crit: avg(s.crit, elements),
     })),
   }
 }
@@ -214,10 +234,10 @@ export type SpellHits = {
 
 /** A spell's hits with a build's stats, line by line as the spells sheet computes them. */
 export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit): SpellHits {
-  const mods = spellMods(stats, s.minRange, s.maxRange)
+  const mods = spellMods(stats, s.maxRange)
   const sum = (lines: Line[], flat: number): [number, number] => [
-    Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.min, l.element, stats, mods, flat), 0)),
-    Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.max, l.element, stats, mods, flat), 0)),
+    Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.min, attackElement(l, stats), stats, mods, flat), 0)),
+    Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.max, attackElement(l, stats), stats, mods, flat), 0)),
   ]
   const normal = sum(s.normal, 0)
   const crit = s.crit.length ? sum(s.crit, stats.critDamage) : null
@@ -229,16 +249,16 @@ export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit): Spe
 
 /** One charge tier's hit: its flat bonus added to every line of the base hit. */
 export function chargeTierHits(s: DamageSpell, bonus: number, stats: StatBlock): [number, number] {
-  const mods = spellMods(stats, s.minRange, s.maxRange)
-  return [
-    s.normal.reduce((t, l) => t + calcDamage(l.min + bonus, l.element, stats, mods), 0),
-    s.normal.reduce((t, l) => t + calcDamage(l.max + bonus, l.element, stats, mods), 0),
-  ]
+  const mods = spellMods(stats, s.maxRange)
+  const sum = (of: (l: Line) => number) =>
+    Math.round(s.normal.reduce((t, l) => t + l.share * calcDamage(of(l) + bonus, attackElement(l, stats), stats, mods), 0))
+  return [sum(l => l.min), sum(l => l.max)]
 }
 
 /** An extra's rolls with a build's stats; a charge's own tiers come from chargeTierHits instead. */
 export function extraHits(s: DamageSpell, x: DamageExtra, stats: StatBlock): [number, number] {
   if (x.kind === 'charged') return chargeTierHits(s, x.bonuses.at(-1) ?? 0, stats)
-  const mods = spellMods(stats, s.minRange, s.maxRange)
-  return [calcDamage(x.min, x.element, stats, mods), calcDamage(x.max, x.element, stats, mods)]
+  const mods = spellMods(stats, s.maxRange)
+  const element = attackElement(x, stats)
+  return [calcDamage(x.min, element, stats, mods), calcDamage(x.max, element, stats, mods)]
 }

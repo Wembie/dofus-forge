@@ -22,7 +22,7 @@ export function PlayerDirectory({ prefix }: { prefix: string }) {
     setState(prev => ({ ...prev, status: 'loading' }))
     listCommunityProfiles(sort, page, fetch, controller.signal)
       .then(result => setState(prev => ({
-        players: page === 0 ? result.players : [...prev.players, ...result.players],
+        players: page === 0 ? result.players : [...prev.players, ...result.players.filter(p => !prev.players.some(shown => shown.username === p.username))],
         total: result.total, page, status: 'done',
       })))
       .catch(() => { if (!controller.signal.aborted) setState(prev => ({ ...prev, status: 'failed' })) })
@@ -32,7 +32,7 @@ export function PlayerDirectory({ prefix }: { prefix: string }) {
   const changeSort = (next: PlayerSort) => { setSort(next); setPage(0); setState({ players: [], total: 0, page: -1, status: 'loading' }) }
   const month = new Intl.DateTimeFormat(i18n.language, { month: 'short', year: 'numeric' })
   const nf = new Intl.NumberFormat(i18n.language)
-  const hasMore = state.status === 'done' && state.players.length < state.total && state.players.length === (state.page + 1) * DIRECTORY_PAGE_SIZE
+  const hasMore = state.status === 'done' && (state.page + 1) * DIRECTORY_PAGE_SIZE < state.total
 
   return (
     <section className="community-directory" aria-labelledby={`${id}-title`}>

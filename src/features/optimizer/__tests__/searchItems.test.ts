@@ -29,4 +29,8 @@ describe('searchItems', () => {
     expect(searchItems(ITEMS, setNames, 'w')).toEqual([])
     expect(searchItems(ITEMS, setNames, 'wanderer')).toEqual([])
   })
+
+  it('leaves out Game Master items, whatever the language calls them', () => {
+    expect(searchItems([item(9031, 'Anillote del Maestro Jambo', 'ring'), item(20, 'Anillote Real', 'ring')], setNames, 'anillote').map(i => i.ankama_id)).toEqual([20])
+  })
 })

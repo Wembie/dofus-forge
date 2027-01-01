@@ -5,6 +5,7 @@ import { AlertCircle, ArrowUpRight, Bookmark, Check, Copy, CopyPlus, Eye, Folder
 import { Modal } from '@/ui'
 import { useAuthStore } from '@/store/authStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
 import { statIconUrl } from '@/features/equipment/statDisplay.ts'
@@ -21,10 +22,11 @@ import {
 } from '@/features/builds/api.ts'
 import { BUILD_NAME_MAX, duplicateName } from '@/features/builds/defaultName.ts'
 import { buildLanguageFromLocale, parseBuildLanguage } from '@/features/builds/buildLanguage.ts'
+import { forgetPinnedBuild } from '@/features/profile/streamerLink.ts'
 import { fetchMyBuildQuota, type BuildQuota } from '@/features/profile/buildQuota.ts'
 import { DOFUS_GAME_VERSION } from '@/data/gameVersion.ts'
 import { track } from '@/lib/analytics.ts'
-import type { BuildSnapshot } from '@/store/buildStore.ts'
+import { useBuildStore, type BuildSnapshot } from '@/store/buildStore.ts'
 import './library.css'
 
 const CollectionPicker = lazy(() => import('@/features/collections/Collections.tsx').then(m => ({ default: m.CollectionPicker })))
@@ -58,10 +60,14 @@ const VITALS = [
 
 // One formatter per locale for every card, instead of a new Intl.NumberFormat per card render.
 const numberFormats = new Map<string, Intl.NumberFormat>()
-function numberFormat(language: string) {
+function numberFormat(language: string, decimals?: number) {
   const locale = language === 'es' ? 'es-CO' : language
-  let nf = numberFormats.get(locale)
-  if (!nf) { nf = new Intl.NumberFormat(locale); numberFormats.set(locale, nf) }
+  const key = `${locale}:${decimals}`
+  let nf = numberFormats.get(key)
+  if (!nf) {
+    nf = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    numberFormats.set(key, nf)
+  }
   return nf
 }
 
@@ -120,7 +126,7 @@ function CardMenu({ name, children }: { name: string; children: (close: () => vo
 /** A build in your library: what it is, the workshop in miniature, its main stats and
  * activity, and what you can do with it (open in the workshop, collections, link,
  * visibility, delete when it is yours, unbookmark when it is a bookmark). */
-function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicated, onUnbookmark, privacyNote }: {
+function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicated, onUnbookmark, onCollected, privacyNote }: {
   build: LibraryItem
   owner: boolean
   onChanged?: (next: LibraryItem) => void
@@ -128,6 +134,8 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
   /** A copy of your own build was saved (it uses a build slot). */
   onDuplicated?: (copy: LibraryItem) => void
   onUnbookmark?: (id: string) => void
+  /** The build went in or out of one of your collections, or a new one was made for it. */
+  onCollected?: () => void
   privacyNote?: boolean
 }) {
   const { t, i18n } = useTranslation()
@@ -143,22 +151,20 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
   const prefix = langPathPrefix(i18n.language)
   const stats = useMemo(() => snapshotStats(build.snapshot, equipment, sets), [build.snapshot, equipment, sets])
   const nf = numberFormat(i18n.language)
+  const rating = numberFormat(i18n.language, 1).format(build.avg_rating)
   const [dialog, setDialog] = useState<'visibility' | 'delete' | 'collections' | 'rename' | 'duplicate' | null>(null)
   const [copy, setCopy] = useState('')
   const detail = `/${prefix}build/${build.id}`
   const ownerName = build.profiles?.username ?? ''
 
-  // Your own build opens with its edit link, so publishing updates it; someone
-  // else's is fetched whole (lists carry a light snapshot) and opens as a remix.
+  // Always fetched whole: some lists carry a light snapshot, and updating from
+  // it would drop the rest of the stored build. Your own build opens with its
+  // edit link, so publishing updates it, bookmarked or not; someone else's opens as a remix.
   async function openInWorkshop() {
     const lang = langPathRootSegment(i18n.language.slice(0, 2))
-    if (owner) {
-      navigate(`/${lang}?b=${encodeSnapshot({ ...build.snapshot, n: build.name || undefined })}&edit=${build.id}`)
-      return
-    }
     const { data } = await fetchBuildById(build.id)
     if (!data) { navigate(detail); return }
-    const link = data.visibility === 'public' ? `&fork=${data.id}` : ''
+    const link = owner || data.user_id === session?.user.id ? `&edit=${data.id}` : data.visibility === 'public' ? `&fork=${data.id}` : ''
     navigate(`/${lang}?b=${encodeSnapshot({ ...data.snapshot, n: data.name || undefined })}${link}`)
   }
 
@@ -191,7 +197,7 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
       <BuildGameVersion build={build} compact />
       <div className="library-social">
         {([
-          [Star, build.avg_rating.toFixed(1), t('build_activity_rating', { rating: build.avg_rating.toFixed(1) })],
+          [Star, rating, t('build_activity_rating', { rating })],
           [Heart, nf.format(build.like_count), t('lib_likes_count', { count: build.like_count, formatted: nf.format(build.like_count) })],
           [Eye, nf.format(build.view_count), t('lib_views_count', { count: build.view_count, formatted: nf.format(build.view_count) })],
           [MessageSquare, nf.format(build.comment_count), t('lib_comments_count', { count: build.comment_count, formatted: nf.format(build.comment_count) })],
@@ -206,7 +212,7 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
       {privacyNote && (
         <p className="library-private-note">
           <Lock size={13} aria-hidden="true" />
-          {t(build.visibility === 'unlisted' ? 'collection_unlisted_build_hint' : 'collection_private_build_hint')}
+          {t(build.visibility !== 'unlisted' ? 'collection_private_build_hint' : owner ? 'collection_unlisted_own_hint' : 'collection_unlisted_build_hint')}
         </p>
       )}
       <footer>
@@ -261,7 +267,7 @@ function LibraryCardView({ build: given, owner, onChanged, onDeleted, onDuplicat
       {dialog === 'delete' && <DeleteBuildDialog build={build} onClose={() => setDialog(null)} onDeleted={() => onDeleted?.(build.id)} />}
       {dialog === 'collections' && session && (
         <Suspense fallback={null}>
-          <CollectionPicker open onClose={() => setDialog(null)} userId={session.user.id} buildId={build.id} buildName={build.name} />
+          <CollectionPicker open onClose={() => setDialog(null)} userId={session.user.id} buildId={build.id} buildName={build.name} onChanged={onCollected} />
         </Suspense>
       )}
     </article>
@@ -309,6 +315,7 @@ function VisibilityDialog({ build, onClose, onSaved }: { build: LibraryItem; onC
     const { error: err } = await updateBuildVisibility(build.id, value)
     setBusy(false)
     if (err) { setError(true); return }
+    if (value === 'private') forgetPinnedBuild(build.id)
     onSaved(value)
     onClose()
   }
@@ -433,7 +440,8 @@ function DuplicateBuildDialog({ build, onClose, onDuplicated }: { build: Library
       return
     }
     const tagIds = buildTags(source).map(tag => tag.id)
-    if (tagIds.length) await setBuildTags(data.id, tagIds)
+    const tags = tagIds.length ? await setBuildTags(data.id, tagIds) : null
+    if (tags?.error) useToastStore.getState().addToast(t('publish_tags_not_saved'), '!')
     setBusy(false)
     track('publish_build', { visibility, mode: 'copy' })
     onDuplicated({
@@ -468,6 +476,10 @@ function DeleteBuildDialog({ build, onClose, onDeleted }: { build: LibraryItem; 
     const { error: err } = await deleteBuild(build.id)
     setBusy(false)
     if (err) { setError(true); return }
+    forgetPinnedBuild(build.id)
+    // The planner may still have it open: its next publish is a new build.
+    const planner = useBuildStore.getState()
+    if (planner.linkedBuildId === build.id) planner.setLinkedBuildId(null)
     onDeleted()
     onClose()
   }

@@ -6,7 +6,7 @@ import { TRANSCENDENCE, bestRank } from '@/features/equipment/transcendence.ts'
 import { RUNE_WEIGHT } from '@/features/equipment/runeRules.ts'
 import { itemStatEffects } from '@/engine/stats.ts'
 import { STAT_MAP, WEAPON_ATTACK_IDS } from '@/engine/statMap.ts'
-import { ELEMENTS, dracoruneRole, dracoruneSources, dracoruneTouches, transformDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
+import { ELEMENTS, type ResistanceElement, dracoruneRole, dracoruneSources, dracoruneTouches, transformDracorune, type Dracorune, type DracoruneMap } from '@/engine/dracorunes.ts'
 import { effectCaps } from '@/engine/statCaps.ts'
 import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 
@@ -17,11 +17,12 @@ import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 // reconciled onto prod's wire-config shape (toWireConfig) and engine helpers.
 
 type WireConfig = ReturnType<typeof toWireConfig>
+type DamageWire = { hit: string; spells: { range: string; crit: unknown[]; normal: { element: ResistanceElement }[] }[] }
 type ForgeRune = { stat: string; value: number }
 export type DracoruneKind = 'air' | 'earth' | 'fire' | 'water' | 'ivory' | 'ebony'
 export const ALL_DRACORUNE_KINDS: readonly DracoruneKind[] = ['air', 'earth', 'fire', 'water', 'ivory', 'ebony']
 export type DracoBuildResult = BuildResult & { dracorunes?: DracoruneMap }
-type Variant = { itemId: number; rune: Dracorune; fixedRune?: RuneChoice; transcendence: Map<string, ForgeRune>; pro: Map<string, ForgeRune> }
+export type Variant = { itemId: number; rune: Dracorune; fixedRune?: RuneChoice; transcendence: Map<string, ForgeRune>; pro: Map<string, ForgeRune> }
 export type VariantItem = AppItem & { identity_id?: number; forge_runes?: ForgeRune[]; forge_pro_runes?: ForgeRune[]; forge_locked?: boolean; stat_caps?: number[] }
 const best = (e: AppEffect) => e.max !== 0 && e.max > e.min ? e.max : e.min
 const keyOf = (r: ForgeRune) => `${r.stat}:${r.value}`
@@ -32,6 +33,22 @@ export function dracoruneOptions(kinds: readonly DracoruneKind[]): Dracorune[] {
   if (kinds.includes('ivory')) for (const from of [...ELEMENTS, 'neutral'] as const) for (const to of [...ELEMENTS, 'neutral'] as const) if (from !== to) options.push({ kind: 'ivory', from, to })
   if (kinds.includes('ebony')) options.push({ kind: 'ebony' })
   return options
+}
+
+const SCALED_BY: Record<ResistanceElement, string> = { neutral: 'strength', earth: 'strength', fire: 'intelligence', water: 'chance', air: 'agility' }
+
+/** What the spells of damage mode hit with, which no minimum of the order has to name. */
+function damageStats(damage: DamageWire | null): string[] {
+  if (!damage) return []
+  const stats = new Set(['power', 'damage', 'spellDamagePercent'])
+  for (const spell of damage.spells) {
+    if (spell.range) stats.add(`${spell.range}DamagePercent`)
+    for (const { element } of spell.normal) stats.add(`${element}Damage`).add(SCALED_BY[element])
+    if (!spell.crit.length || damage.hit === 'normal') continue
+    stats.add('critDamage')
+    if (damage.hit === 'expected') stats.add('critChance')
+  }
+  return [...stats]
 }
 
 function statSums(item: AppItem, rows: AppEffect[]): Map<string, number> {
@@ -80,7 +97,9 @@ export type DracoProgress = (done: number, total: number) => void
  * Expands `items`/`base` with synthetic forged variants for the Rust
  * optimizer to search over. Call only when dracoforgeGateOpen() — the
  * resulting catalog/base/variants must be used together, and `variants`
- * must be kept to normalize whatever build the search returns.
+ * must be kept to normalize whatever build the search returns. An order that
+ * looks for no Dracorune passes no `kinds`: it still needs what 3.8 changed
+ * for every build (stat caps, primordial sets, conversions on kept pieces).
  */
 export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: AppSet[], base: OptimizerBuildBase, applied: DracoruneMap, kinds: readonly DracoruneKind[] = ALL_DRACORUNE_KINDS, onProgress?: DracoProgress) {
   const catalog: VariantItem[] = [...items]
@@ -89,7 +108,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
   let nextId = Math.max(0, ...items.map(it => it.ankama_id)) + 1
   const options = dracoruneOptions(kinds)
   const needs = options.map(dracoruneSources)
-  const targets = new Set<string>(config.stats.map(s => s.stat))
+  const targets = new Set<string>([...config.stats.map(s => s.stat), ...damageStats(config.damage as DamageWire | null)])
   const relevantCache = new Map<string, boolean>()
   const relevant = (stat: string) => {
     let known = relevantCache.get(stat)
@@ -114,7 +133,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
     if (onProgress && index % 64 === 0) onProgress(index, items.length)
     // Vetoed items are expanded too: the engine drops them by identity, so
     // the same catalog serves any pins and vetoes.
-    if (item.level > config.maxLevel) continue
+    if (item.level > config.maxLevel || item.enhanceable === false) continue
     const present = new Set(item.effects.map(e => e.stat))
     let runes: ForgeRune[] | null = null
     for (const [o, rune] of options.entries()) {
@@ -181,12 +200,12 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
     nextBase.equipped[slot] = add(item, selection.rune, effects, { forge_locked: true, forge_runes: [], forge_pro_runes: [] })
     nextBase.runes[slot] = {}
   }
-  return { config: { ...config, prune: false }, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
+  return { config, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
 }
 
 /** Maps a BuildResult's synthetic forged-item ids back to the real item each
  * one is a conversion of, and stages which Dracorune produced it. */
-export function normalizeDracoResult(result: BuildResult, variants: Map<number, Variant>): DracoBuildResult {
+export function normalizeDracoResult<R extends Pick<BuildResult, 'equipped' | 'runes'>>(result: R, variants: ReadonlyMap<number, Variant>): R & { dracorunes: DracoruneMap } {
   const equipped = { ...result.equipped }, runes = { ...result.runes }, dracorunes: DracoruneMap = {}
   for (const slot of ALL_SLOTS) {
     const variant = variants.get(equipped[slot] ?? -1)
@@ -201,4 +220,25 @@ export function normalizeDracoResult(result: BuildResult, variants: Map<number, 
     } else if (variant.fixedRune) runes[slot] = variant.fixedRune
   }
   return { ...result, equipped, runes, dracorunes }
+}
+
+/** The other way round: what real builds wear, with every converted piece as
+ * this catalog's copy of it, so the search can start from them. */
+export function wearVariants(results: readonly DracoBuildResult[], variants: ReadonlyMap<number, Variant>): BuildResult['equipped'][] {
+  const converted = new Set(results.flatMap(r => Object.values(r.dracorunes ?? {}).map(d => d.itemId)))
+  const key = (itemId: number, rune: Dracorune, fixed?: ForgeRune) => `${itemId}|${JSON.stringify(rune)}|${fixed ? keyOf(fixed) : ''}`
+  const ids = new Map<string, number>()
+  if (converted.size) for (const [id, v] of variants) {
+    const k = converted.has(v.itemId) ? key(v.itemId, v.rune, v.fixedRune) : null
+    if (k && !ids.has(k)) ids.set(k, id)
+  }
+  return results.map(r => {
+    const equipped = { ...r.equipped }
+    for (const [slot, d] of Object.entries(r.dracorunes ?? {}) as [SlotId, DracoruneMap[string]][]) {
+      const worn = r.runes[slot]
+      const id = (worn && !worn.exotic ? ids.get(key(d.itemId, d.rune, worn)) : undefined) ?? ids.get(key(d.itemId, d.rune))
+      if (id != null) equipped[slot] = id
+    }
+    return equipped
+  })
 }

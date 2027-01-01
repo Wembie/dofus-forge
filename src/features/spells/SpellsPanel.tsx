@@ -1,18 +1,19 @@
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { RotateCcw, Sword } from "lucide-react";
+import { Sword } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
-import { ALL_SLOTS, useBuildStore } from "@/store/buildStore.ts";
+import { useBuildStore } from "@/store/buildStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { useCombatStats } from "@/store/useCombatStats.ts";
 import type { AppSpell, AppSpellCondition, AppSpellElement } from "@/data/spellLoaders.ts";
 import type { AppEffect } from "@/data/loaders.ts";
 import type { StatBlock } from "@/engine/types.ts";
-import { SPELL_ITEM_EFFECT_IDS } from "@/data/effectIds.ts";
 import { bellaphoneGateOpen } from "@/data/versionGate.ts";
 import { DamageHover, DamageHoverGroup } from "@/features/spells/DamageHover.tsx";
-import { fmtRange, spellGrade, conditionKey } from "@/features/spells/spellCalc.ts";
+import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
+import { fmtRange, learntLevel, conditionKey } from "@/features/spells/spellCalc.ts";
 import {
+  FIST,
   rollOf,
   spellView,
   weaponView,
@@ -20,7 +21,7 @@ import {
   type SpellHit,
   type SpellView,
 } from "@/features/spells/spellView.ts";
-import { runeIconUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
+import { STAT_META, runeIconUrl, statIconUrl } from "@/features/equipment/statDisplay.ts";
 import "./spells.css";
 
 type Filter = AppSpellElement | "all";
@@ -40,6 +41,13 @@ const ELEMENT_NAME: Record<string, string> = {
   neutral: "elem_neutral",
   mixed: "elem_mixed",
 };
+/** A line's element; a best (or worst) element line says so, with the one the build gives it. */
+function hitLabel(t: (key: string) => string, { element, best }: SpellHit["effect"], calculated: boolean) {
+  const name = t(ELEMENT_NAME[element]);
+  if (!best) return name;
+  const label = t(best === "best" ? "spells_best_element" : "spells_worst_element");
+  return calculated ? `${label} (${name})` : label;
+}
 const range = (r: [number, number]) => fmtRange(r[0], r[1]);
 
 function conditionLabel(
@@ -69,9 +77,10 @@ function Values({
   return (
     <>
       <div className="sp-line">
-        <i className={"sp-dot " + effect.element} aria-hidden="true" />
+        <i className={"sp-dot " + (effect.best && !stats ? "mixed" : effect.element)} aria-hidden="true" />
         <span className="sp-label">
-          {ELEMENT_NAME[effect.element] ? t(ELEMENT_NAME[effect.element]) : effect.element}
+          {hitLabel(t, effect, view.calculated)}
+          {effect.hits != null && ` × ${effect.hits}`}
         </span>
         <span className="sp-normal">
           <DamageHover roll={rollOf(effect)} elem={effect.element} stats={stats} mods={view.mods} kind="spell">
@@ -137,6 +146,8 @@ function Group({
           <p className="sp-sub" key={entry.section}>
             {entry.section === "discharge"
               ? t("spell_discharge")
+              : entry.section === "indirect"
+                ? t("spell_indirect")
               : entry.section === "delayed"
                 ? t("spell_delayed", { turns: entry.turns })
                 : t("spell_poison", { turns: entry.turns })}
@@ -262,6 +273,7 @@ const Spell = memo(function Spell({
     [spell, grade, stats, itemEffects, level],
   );
   const [base, ...conditions] = view.groups;
+  const learntAt = spell.levels[0]?.minLevel ?? 1;
   return (
     <DamageHoverGroup label={spell.name}>
     <article className={"sp-spell " + spell.element} aria-label={spell.name} data-dmg-group="">
@@ -293,6 +305,7 @@ const Spell = memo(function Spell({
                 </span>
               )}
               {view.maxPerTurn > 0 && <span>{t("spells_per_turn", { n: view.maxPerTurn })}</span>}
+              {learntAt > level && <span className="sp-locked">{t("spells_learnt_at", { level: learntAt })}</span>}
             </p>
           )}
         </div>
@@ -340,27 +353,9 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
     equipped = useBuildStore((s) => s.equipped.weapon),
     transform = useBuildStore((s) => s.weaponTransforms.weapon ?? null),
     items = useBuildStore((s) => s._equipment),
-    weapon = (items ?? []).find((it) => it.ankama_id === equipped) ?? null;
+    weapon = (items ?? []).find((it) => it.ankama_id === equipped) ?? FIST,
+    name = weapon === FIST ? t("weapon_fist") : weapon.name;
   const [mastery, setMastery] = useState({ active: false, normal: 300, crit: 360 });
-  if (!weapon)
-    return (
-      <article className="sp-spell sp-weapon">
-        <header>
-          <i className="sp-fist">
-            <Sword size={20} />
-          </i>
-          <div>
-            <h3>{t("weapon_fist")}</h3>
-            <p className="sp-meta">
-              <span>
-                <b>1</b> {t("badge_ap")}
-              </span>
-              <span>{t("spell_melee")}</span>
-            </p>
-          </div>
-        </header>
-      </article>
-    );
   const view = weaponView({ weapon, stats, transform, mastery });
   const showCrit = view.hasCrit;
   const line = (
@@ -405,10 +400,10 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
     </div>
   );
   return (
-    <DamageHoverGroup label={weapon.name}>
-    <article className="sp-spell sp-weapon" aria-label={weapon.name} data-dmg-group="">
+    <DamageHoverGroup label={name}>
+    <article className="sp-spell sp-weapon" aria-label={name} data-dmg-group="">
       <header>
-        <span className="sp-weapon-art">
+        <span className={"sp-weapon-art" + (weapon.image_url ? "" : " sp-fist")}>
           {weapon.image_url ? <img src={weapon.image_url} alt="" /> : <Sword size={20} />}
           {view.transform && (
             <img className="sp-potion" src={runeIconUrl(`transform_${view.transform.element}`) ?? ""} alt="" />
@@ -416,7 +411,7 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
         </span>
         <div>
           <h3>
-            {weapon.name}
+            {name}
             {view.level > 0 && <small>{t("level")} {view.level}</small>}
           </h3>
           <p className="sp-meta">
@@ -478,7 +473,7 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
           </>
         )}
       </div>
-      {(view.damage.length > 0 || view.mpRemoval.length > 0 || view.steal.length > 0) && (
+      {(view.damage.length > 0 || view.effects.length > 0 || view.steal.length > 0) && (
         <div className={"sp-group" + (showCrit ? " has-crit" : "")}>
           <div className="sp-line is-head" aria-hidden="true">
             <span />
@@ -494,10 +489,10 @@ function Weapon({ stats }: { stats: StatBlock | null }) {
               row,
             ),
           )}
-          {view.mpRemoval.map((r, i) => (
-            <div key={`mp${i}`} className="sp-line">
-              <img src={statIconUrl("mp_reduction")} alt="" />
-              <span className="sp-label">{t("stat_mp_removal")}</span>
+          {view.effects.map(({ stat, range: r }, i) => (
+            <div key={`fx${i}`} className="sp-line">
+              <img src={statIconUrl(STAT_META[stat].icon)} alt="" />
+              <span className="sp-label">{t(STAT_META[stat].tKey)}</span>
               <span className="sp-normal">{range(r)}</span>
               {showCrit && <span className="sp-crit" />}
             </div>
@@ -555,21 +550,14 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
     lang = useDataStore((s) => s.lang),
     loadSpells = useDataStore((s) => s.loadSpells),
     items = useBuildStore((s) => s._equipment);
-  const auto = spellGrade(b.level),
-    [manual, setManual] = useState<number | null>(null),
-    grade = manual ?? auto,
+  const [manual, setManual] = useState<number | null>(null),
     [filter, setFilter] = useState<Filter>("all");
   useEffect(() => setManual(null), [b.selectedClass]);
   useEffect(() => {
     if (b.selectedClass) loadSpells(lang, b.selectedClass);
   }, [loadSpells, lang, b.selectedClass]);
   const itemEffects = useMemo(
-    () =>
-      ALL_SLOTS.flatMap((slot) =>
-        ((items ?? []).find((it) => it.ankama_id === b.equipped[slot])?.effects ?? []).filter(
-          (e) => e.formatted && SPELL_ITEM_EFFECT_IDS.has(e.effect_id ?? -1),
-        ),
-      ),
+    () => equippedSpellEffects(b.equipped, (id) => (items ?? []).find((it) => it.ankama_id === id)),
     [b.equipped, items],
   );
   const names = useMemo(() => {
@@ -579,6 +567,9 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
   }, [spells]);
   const own = b.selectedClass ? spells.get(b.selectedClass) : null,
     common = spells.get("common");
+  const grades = Math.max(1, ...(((own ?? common)?.spells) ?? []).flatMap((sp) => sp.levels.map((l) => l.grade)));
+  // A locked spell shows the grade it is learnt at.
+  const gradeOf = (sp: AppSpell) => manual ?? learntLevel(sp, b.level)?.grade ?? 1;
   const keep = (sp: AppSpell | null) => sp && (filter === "all" || sp.element === filter) ? sp : null;
   const section = (title: string, list: AppSpell[]) => {
     const shown = pairs(list)
@@ -593,8 +584,8 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
         {!shown.length && <p className="sp-empty">{t("spells_none_element")}</p>}
         {shown.map(([a, z], i) => (
           <div className="sp-pair" key={(a ?? z)!.id + "-" + i}>
-            {a ? <Spell spell={a} grade={grade} stats={stats} itemEffects={itemEffects} names={names} /> : <div />}
-            {z ? <Spell spell={z} grade={grade} stats={stats} itemEffects={itemEffects} names={names} /> : <div />}
+            {a ? <Spell spell={a} grade={gradeOf(a)} stats={stats} itemEffects={itemEffects} names={names} /> : <div />}
+            {z ? <Spell spell={z} grade={gradeOf(z)} stats={stats} itemEffects={itemEffects} names={names} /> : <div />}
           </div>
         ))}
       </section>
@@ -606,25 +597,14 @@ export function SpellsPanel({ heading = true }: { heading?: boolean } = {}) {
       <div className="sp-controls">
         <div role="group" aria-label={t("spells_grades")} className="sp-grades">
           <span>{t("spells_grade")}</span>
-          {[1, 2, 3, 4, 5, 6].map((g) => (
-            <button
-              key={g}
-              aria-pressed={g === grade}
-              className={g === auto ? "is-auto" : ""}
-              aria-label={
-                t("spells_grade_n", { grade: g }) +
-                (g === auto ? " " + t("spells_grade_yours") : "")
-              }
-              onClick={() => setManual(g === auto ? null : g)}
-            >
+          <button className="is-auto" aria-pressed={manual == null} title={t("spells_grade_reset")} onClick={() => setManual(null)}>
+            {t("class_guide_unlock", { level: b.level })}
+          </button>
+          {Array.from({ length: grades }, (_, i) => i + 1).map((g) => (
+            <button key={g} aria-pressed={g === manual} aria-label={t("spells_grade_n", { grade: g })} onClick={() => setManual(g)}>
               {g}
             </button>
           ))}
-          {manual != null && (
-            <button className="sp-reset" aria-label={t("spells_grade_reset")} onClick={() => setManual(null)}>
-              <RotateCcw size={14} />
-            </button>
-          )}
         </div>
         <div role="radiogroup" aria-label={t("element_header")} className="sp-filters">
           {FILTERS.map(([key, labelKey]) => (

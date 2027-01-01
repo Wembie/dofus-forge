@@ -42,8 +42,10 @@ export const TRANSCENDENCE: { stat: string; ranks: [number, number, number]; wei
   { stat: 'MP Parry',             ranks: [2, 4, 6],      weight: 7 },
 ]
 
-// A rank only takes on an item whose own line on that stat weighs at most this.
-export const RANK_WEIGHT_LIMIT = [60, 40, 20] as const
+// A rank only takes on an item whose own line on that stat weighs at most this:
+// the client's rule is "effect density on item + transcendence rune density
+// <= 101" and the runes weigh 40, 60 and 80 whatever their stat.
+export const RANK_WEIGHT_LIMIT = [61, 41, 21] as const
 
 export const FORGEABLE_SLOTS = new Set(['hat', 'cape', 'amulet', 'ring1', 'ring2', 'belt', 'boots', 'weapon', 'shield'])
 
@@ -75,7 +77,7 @@ export function rankOptions(item: AppItem, stat: string): RankOption[] {
   if (!row) return []
   const weight = lineWeight(item, stat)
   return row.ranks
-    .map((value, i) => ({ rank: (i + 1) as 1 | 2 | 3, value, allowed: weight <= RANK_WEIGHT_LIMIT[i], limit: RANK_WEIGHT_LIMIT[i] }))
+    .map((value, i) => ({ rank: (i + 1) as 1 | 2 | 3, value, allowed: item.enhanceable !== false && weight <= RANK_WEIGHT_LIMIT[i], limit: RANK_WEIGHT_LIMIT[i] }))
     .filter(o => o.value > 0)
 }
 

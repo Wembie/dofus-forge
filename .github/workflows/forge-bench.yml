@@ -5,8 +5,8 @@ name: Forge bench
 # into shards that run at once, and a report compares them order by order
 # (score before → after, Δ and Δ %). It fails when a build fails verification
 # or a search regression holds: a seed got worse while the old build is still
-# legal, and the order's median stays lower once both engines run it again
-# with 3 more seeds (one unlucky seed is noise). A drop that comes from a
+# legal, and the order still ranks lower than luck explains once both engines
+# have run it with 12 seeds (a few unlucky seeds are noise). A drop that comes from a
 # corrected game rule is reported, not failed.
 #
 #   PR into dev       quick tier (15 orders, 1 seed) against dev
@@ -21,6 +21,17 @@ name: Forge bench
 # Only what can change the builds the bench finds starts it: the engine, the
 # TypeScript that turns an order into the engine's input, the bench itself.
 # The Forge's UI (.tsx), texts, tests and docs do not.
+#
+# When the change edits the TypeScript that builds the orders (the
+# ORDER_INPUTS of the plan job, everything prepare.ts loads), the base side
+# runs from a checkout of the base commit, with its own (base-tree.sh). Each
+# side may then score by other rules, so cross.ts scores every build that
+# changed by both and compares them under one side's rules at a time. When
+# the base's TypeScript cannot run this change's bench, both sides share this
+# change's and the verdict on the PR says the edit is not covered.
+#
+# The Forge page's own steps around the engine (useForge.ts, the Worker) are
+# never run: prepare.ts mirrors them for both sides.
 #
 # Each shard job runs about 12 order seeds, balanced by their times in the
 # newest cloud run of the tier (the committed baseline's before the first); adding orders adds shard jobs, not time. The merged
@@ -37,7 +48,16 @@ on:
       - 'src/features/optimizer/**/*.ts'
       - 'src/engine/**/*.ts'
       - 'src/features/builds/snapshotStats.ts'
+      - 'src/data/effectIds.ts'
+      - 'src/data/gameVersion.ts'
       - 'src/data/versionGate.ts'
+      - 'src/features/equipment/runeRules.ts'
+      - 'src/features/equipment/slotConfig.ts'
+      - 'src/features/equipment/transcendence.ts'
+      - 'src/features/spells/itemSpellModifiers.ts'
+      - 'src/features/spells/spellCalc.ts'
+      - 'src/features/spells/spellDamage.ts'
+      - 'src/ui/normalize.ts'
       - 'bench/**'
       - 'tsconfig.bench.json'
       - '.github/workflows/forge-bench.yml'
@@ -76,6 +96,7 @@ jobs:
       shards: ${{ steps.plan.outputs.shards }}
       head_key: ${{ steps.plan.outputs.head_key }}
       base_key: ${{ steps.plan.outputs.base_key }}
+      typescript: ${{ steps.plan.outputs.typescript }}
       base_cached: ${{ steps.base-cache.outputs.cache-hit == 'true' }}
       weights_key: ${{ steps.base-cache.outputs.cache-matched-key }}
     steps:
@@ -101,6 +122,30 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           INPUT_TIER: ${{ inputs.tier }}
           INPUT_BASE: ${{ inputs.base_ref }}
+          # What bench/forge/prepare.ts loads from the site, kept complete by
+          # scripts/__tests__/forge-bench-comment.test.ts.
+          ORDER_INPUTS: >-
+            src/engine
+            src/data/classes.generated.ts
+            src/data/effectIds.ts
+            src/data/gameVersion.ts
+            src/data/legendaryPets.generated.ts
+            src/data/passives.generated.ts
+            src/data/versionGate.ts
+            src/features/equipment/runeRules.ts
+            src/features/equipment/slotConfig.ts
+            src/features/equipment/transcendence.ts
+            src/features/optimizer/dracoCatalog.ts
+            src/features/optimizer/forgeConfig.ts
+            src/features/optimizer/forgeDamage.ts
+            src/features/optimizer/forgePassives.ts
+            src/features/optimizer/forgePicks.ts
+            src/features/optimizer/forgeShare.ts
+            src/features/optimizer/statList.ts
+            src/features/spells/itemSpellModifiers.ts
+            src/features/spells/spellCalc.ts
+            src/features/spells/spellDamage.ts
+            src/ui/normalize.ts
         run: |
           if [ "$EVENT" = pull_request ]; then
             tier=quick
@@ -115,20 +160,39 @@ jobs:
           plan=$(pnpm -s bench:forge --tier "$tier" --plan)
           echo "$plan"
           # A result is keyed by the bench (orders, settings, data), the runner
-          # harness and the engine's sources.
+          # harness, the TypeScript that built its orders and the engine's sources.
           engine() { git rev-parse "$1:rust-optimizer/src" "$1:rust-optimizer/Cargo.toml" "$1:rust-optimizer/Cargo.lock" | sha256sum | cut -c1-16; }
           prefix="forge-bench-v1-$tier-$(jq -r .benchKey <<<"$plan" | cut -c1-16)-$(git rev-parse HEAD:rust-optimizer/tests/forge_bench.rs | cut -c1-12)"
-          # The 3 seeds after the tier's own, to confirm a drop.
-          extra_seeds=4,5,6
-          if [ "$tier" = quick ]; then extra_seeds=2,3,4; fi
+          # The site's TypeScript that builds the orders: none changed, compared
+          # (each side runs its own) or shared (see the top of this file).
+          typescript=none
+          base_inputs="$base"
+          read -ra order_inputs <<<"$ORDER_INPUTS"
+          inputs() { git ls-tree -r "$1" -- "${order_inputs[@]}" | grep -v '\.test\.ts$' | sha256sum | cut -c1-16; }
+          if ! git diff --quiet "$base" HEAD -- "${order_inputs[@]}" ':!*.test.ts'; then
+            # The base's own must be able to build this change's orders.
+            git fetch --depth=1 origin "$(jq -r .commit bench/forge/pin.json)"
+            if bash bench/forge/base-tree.sh "$base" "$RUNNER_TEMP/base" \
+              && (cd "$RUNNER_TEMP/base" && node_modules/.bin/tsx --tsconfig tsconfig.bench.json bench/forge/run.ts --tier "$tier" --check); then
+              typescript=compared
+            else
+              typescript=shared
+              base_inputs=HEAD
+              echo "::warning::This change edits the TypeScript that builds the engine's input, and the base's cannot run this bench. Both engines read this change's, so this bench cannot show a drop it causes."
+            fi
+          fi
+          # The seeds after the tier's own up to 12, to confirm a drop.
+          extra_seeds=4,5,6,7,8,9,10,11,12
+          if [ "$tier" = quick ]; then extra_seeds=2,3,$extra_seeds; fi
           {
             echo "tier=$tier"
             echo "extra_seeds=$extra_seeds"
             echo "base=$base"
+            echo "typescript=$typescript"
             echo "head=$(git rev-parse HEAD)"
             echo "shards=$(jq -c .shard <<<"$plan")"
-            echo "head_key=$prefix-$(engine HEAD)"
-            echo "base_key=$prefix-$(engine "$base")"
+            echo "head_key=$prefix-$(inputs HEAD)-$(engine HEAD)"
+            echo "base_key=$prefix-$(inputs "$base_inputs")-$(engine "$base")"
           } >> "$GITHUB_OUTPUT"
 
       # The base engine's results if cached; else the newest run of this tier,
@@ -252,6 +316,17 @@ jobs:
           key: ${{ needs.plan.outputs.weights_key }}
           fail-on-cache-miss: true
 
+      # A change to the TypeScript that builds the orders: the base side runs
+      # from a checkout of the base commit, with its own.
+      - name: Check out the base's TypeScript
+        if: ${{ needs.plan.outputs.typescript == 'compared' && needs.plan.outputs.base_cached != 'true' }}
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          git fetch --depth=1 origin "$BASE"
+          bash bench/forge/base-tree.sh "$BASE" "$RUNNER_TEMP/base"
+          echo "BASE_TREE=$RUNNER_TEMP/base" >> "$GITHUB_ENV"
+
       - name: Run the shard with each engine
         env:
           SHARD: ${{ matrix.shard }}
@@ -266,7 +341,9 @@ jobs:
           if [ -f bench/forge/.work/cache/run.json ]; then weights=(--weights bench/forge/.work/cache/run.json); fi
           pnpm bench:forge --tier "$TIER" --shard "$SHARD" "${weights[@]}" --runner runners/runner-head/forge_bench --engine "$HEAD_SHA" --out "out/head-$name.json"
           if [ "$BASE_CACHED" != true ]; then
-            pnpm bench:forge --tier "$TIER" --shard "$SHARD" "${weights[@]}" --runner runners/runner-base/forge_bench --engine "$BASE_SHA" --out "out/base-$name.json"
+            here="$PWD"
+            if [ ${#weights[@]} -gt 0 ]; then weights=(--weights "$here/bench/forge/.work/cache/run.json"); fi
+            (cd "${BASE_TREE:-.}" && node_modules/.bin/tsx --tsconfig tsconfig.bench.json bench/forge/run.ts --tier "$TIER" --shard "$SHARD" "${weights[@]}" --runner "$here/runners/runner-base/forge_bench" --engine "$BASE_SHA" --out "$here/out/base-$name.json")
           fi
           echo "SHARD_NAME=$name" >> "$GITHUB_ENV"
 
@@ -280,9 +357,10 @@ jobs:
     needs: [plan, shard]
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     outputs:
       confirm: ${{ steps.compare.outputs.confirm }}
+      lost: ${{ steps.compare.outputs.lost }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -345,6 +423,23 @@ jobs:
           path: bench/forge/.work/cache/run.json
           key: ${{ needs.plan.outputs.head_key }}
 
+      # A change to the TypeScript that builds the orders: the base side runs
+      # from a checkout of the base commit, with its own.
+      - name: Check out the base's TypeScript
+        if: ${{ needs.plan.outputs.typescript == 'compared' }}
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          git fetch --depth=1 origin "$BASE"
+          bash bench/forge/base-tree.sh "$BASE" "$RUNNER_TEMP/base"
+          echo "BASE_TREE=$RUNNER_TEMP/base" >> "$GITHUB_ENV"
+
+      - if: needs.plan.outputs.typescript == 'compared'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: runner-base
+          path: runners/runner-base
+
       # A/B: this change against the base engine. Controls: the base engine
       # against the baseline committed at the base, and this change against
       # its own committed baseline (both reported, neither fails the run).
@@ -355,8 +450,9 @@ jobs:
           TIER: ${{ needs.plan.outputs.tier }}
           BASE: ${{ needs.plan.outputs.base }}
           SHARDS: ${{ needs.shard.result }}
+          TYPESCRIPT: ${{ needs.plan.outputs.typescript }}
         run: |
-          chmod +x runners/runner-head/forge_bench
+          chmod +x runners/*/forge_bench
           work=bench/forge/.work
           head="$work/cache/run.json"
           set +e
@@ -371,8 +467,16 @@ jobs:
           control_head=$?
           pnpm bench:forge --merge "$head" --against "$work/base.json"
           status=$?
-          rm -f "$work/regressed.json"
-          pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest "$work/$TIER-latest.json" --baseline "$work/base.json" --runner runners/runner-head/forge_bench --md "$work/rescore.md" --ids "$work/regressed.json"
+          rm -f "$work/regressed.json" "$work/lost.json"
+          if [ "$TYPESCRIPT" = compared ]; then
+            here="$PWD"
+            cross() { (cd "$1" && node_modules/.bin/tsx --tsconfig tsconfig.bench.json bench/forge/cross.ts "${@:2}"); }
+            cross . --score "$work/base.json" --unless "$head" --runner runners/runner-head/forge_bench --out "$work/base-by-head.json" \
+              && cross "$BASE_TREE" --score "$here/$head" --unless "$here/$work/base.json" --runner "$here/runners/runner-base/forge_bench" --out "$here/$work/head-by-base.json" \
+              && cross . --head "$head" --base "$work/base.json" --base-by-head "$work/base-by-head.json" --head-by-base "$work/head-by-base.json" --md "$work/rescore.md" --ids "$work/regressed.json" --lost "$work/lost.json"
+          else
+            pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/rescore.ts --latest "$work/$TIER-latest.json" --baseline "$work/base.json" --runner runners/runner-head/forge_bench --md "$work/rescore.md" --ids "$work/regressed.json"
+          fi
           rescore=$?
           verdict() { case "$1" in 0) echo "✅ same builds" ;; none) echo "— no baseline at the base" ;; *) echo "⚠️ differs (see the artifact)" ;; esac; }
           {
@@ -386,6 +490,7 @@ jobs:
           if [ "$status" = 1 ]; then echo "::error::A build failed verification or the runs cannot be compared"; exit 1; fi
           if [ ! -s "$work/regressed.json" ]; then echo "::error::The drops could not be rescored (exit $rescore)"; exit 1; fi
           echo "confirm=$(jq -c . "$work/regressed.json")" >> "$GITHUB_OUTPUT"
+          if [ -s "$work/lost.json" ]; then echo "lost=$(jq length "$work/lost.json")" >> "$GITHUB_OUTPUT"; fi
           if [ "$rescore" != 0 ]; then echo "::warning::A seed got worse while the old build is still legal: confirming with more seeds"; fi
 
       - name: Keep the results
@@ -399,8 +504,8 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
 
-  # Each order with a search regression, run again by both engines with 3
-  # more seeds: one job per order and engine, all at once.
+  # Each order with a search regression, run again by both engines up to 12
+  # seeds: one job per order and engine, all at once.
   confirm:
     needs: [plan, build, merge]
     if: ${{ !cancelled() && needs.merge.result == 'success' && needs.merge.outputs.confirm != '[]' }}
@@ -434,6 +539,24 @@ jobs:
           name: runner-${{ matrix.engine }}
           path: runners/runner-${{ matrix.engine }}
 
+      # The base's builds are scored by this change's rules before confirm.ts.
+      - if: needs.plan.outputs.typescript == 'compared' && matrix.engine == 'base'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: runner-head
+          path: runners/runner-head
+
+      # A change to the TypeScript that builds the orders: the base side runs
+      # from a checkout of the base commit, with its own.
+      - name: Check out the base's TypeScript
+        if: ${{ needs.plan.outputs.typescript == 'compared' && matrix.engine == 'base' }}
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          git fetch --depth=1 origin "$BASE"
+          bash bench/forge/base-tree.sh "$BASE" "$RUNNER_TEMP/base"
+          echo "BASE_TREE=$RUNNER_TEMP/base" >> "$GITHUB_ENV"
+
       - name: Run the order with more seeds
         env:
           ID: ${{ matrix.id }}
@@ -442,8 +565,13 @@ jobs:
           SEEDS: ${{ needs.plan.outputs.extra_seeds }}
           SHA: ${{ matrix.engine == 'head' && needs.plan.outputs.head || needs.plan.outputs.base }}
         run: |
-          chmod +x "runners/runner-$ENGINE/forge_bench"
-          pnpm bench:forge --tier "$TIER" --only "$ID" --seeds "$SEEDS" --runner "runners/runner-$ENGINE/forge_bench" --engine "$SHA" --out "out/$ENGINE-$ID.json"
+          chmod +x runners/*/forge_bench
+          here="$PWD"
+          out="out/$ENGINE-$ID.json"
+          (cd "${BASE_TREE:-.}" && node_modules/.bin/tsx --tsconfig tsconfig.bench.json bench/forge/run.ts --tier "$TIER" --only "$ID" --seeds "$SEEDS" --runner "$here/runners/runner-$ENGINE/forge_bench" --engine "$SHA" --out "$here/$out")
+          if [ -n "${BASE_TREE:-}" ]; then
+            pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/cross.ts --score "$out" --runner runners/runner-head/forge_bench --out "$out"
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -496,14 +624,17 @@ jobs:
           MERGE: ${{ needs.merge.result }}
           CONFIRM: ${{ needs.confirm.result }}
           IDS: ${{ needs.merge.outputs.confirm }}
+          TYPESCRIPT: ${{ needs.plan.outputs.typescript }}
         run: |
           work=bench/forge/.work
+          base="$work/base.json"
+          if [ "$TYPESCRIPT" = compared ]; then base="$work/base-by-head.json"; fi
           if [ "$MERGE" != success ]; then echo "::error::The A/B did not finish (merge: $MERGE)"; exit 1; fi
           if [ "$IDS" = '[]' ]; then echo "No search regression to confirm."; exit 0; fi
           if [ "$CONFIRM" != success ]; then echo "::error::An order could not be run again with more seeds (confirm: $CONFIRM)"; exit 1; fi
           printf '%s' "$IDS" > "$work/regressed.json"
-          pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/confirm.ts --head "$work/$TIER-latest.json" --base "$work/base.json" --ids "$work/regressed.json" --md "$work/confirm.md" extra/*.json || {
-            echo "::error::A search regression holds with more seeds: the order's median is still lower"
+          pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/confirm.ts --head "$work/$TIER-latest.json" --base "$base" --ids "$work/regressed.json" --md "$work/confirm.md" extra/*.json || {
+            echo "::error::A search regression holds with more seeds: the order ranks lower than luck explains"
             exit 1
           }
 
@@ -514,19 +645,30 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           TIER: ${{ needs.plan.outputs.tier }}
           STATUS: ${{ steps.confirm.outcome }}
+          TYPESCRIPT: ${{ needs.plan.outputs.typescript }}
+          LOST: ${{ needs.merge.outputs.lost }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           node --input-type=module <<'NODE'
           import { existsSync, readFileSync } from 'node:fs'
-          const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR_NUMBER, TIER, STATUS, RUN_URL } = process.env
+          const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR_NUMBER, TIER, STATUS, TYPESCRIPT, LOST, RUN_URL } = process.env
           const read = path => existsSync(path) ? readFileSync(path, 'utf8') : ''
           const work = 'bench/forge/.work'
           const report = read(`${work}/${TIER}-report.md`)
           const marker = '<!-- forge-bench -->'
+          const lost = Number(LOST || 0)
           const body = [
             marker,
-            `## ${STATUS === 'success' ? '✅' : '❌'} Forge bench, ${TIER} tier`,
+            `## ${STATUS !== 'success' ? '❌' : TYPESCRIPT === 'shared' || lost > 0 ? '⚠️' : '✅'} Forge bench, ${TIER} tier`,
             '',
+            ...(TYPESCRIPT === 'shared' ? [
+              "> **Not covered:** this change edits the TypeScript that builds the engine's input (ORDER_INPUTS in `forge-bench.yml`), and both sides ran with it because the base's cannot run this bench. The comparison only covers the Rust engine: it does not prove that no order dropped. Check \"This change vs its own committed baseline\" under Controls.",
+              '',
+            ] : []),
+            ...(TYPESCRIPT === 'compared' ? [
+              `> This change edits the TypeScript that builds the engine's input, so each side ran with its own and the scores below may not be on one scale. "Builds compared under the same rules" is the comparison that counts: ${lost > 0 ? `**${lost} order(s) got a build worth less by the base's rules**. Check that each one is meant.` : "no order got a build worth less by the base's rules."}`,
+              '',
+            ] : []),
             report.split('\n## ')[0].replace(/^# .*\n/, '').trim() || 'No report: see the run.',
             read(`${work}/rescore.md`),
             read(`${work}/confirm.md`),

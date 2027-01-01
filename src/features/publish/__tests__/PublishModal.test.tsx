@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
 
@@ -21,6 +21,8 @@ import { PublishModal } from '../PublishModal.tsx'
 import { VISUAL_REVISION } from '@/data/visual.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useAuthStore } from '@/store/authStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
+import { openBuild } from '@/store/historyStore.ts'
 
 const ME = 'user-me'
 const row = (user_id: string, extra: object = {}) => ({
@@ -134,9 +136,12 @@ describe('PublishModal (editing your own build)', () => {
   it('does not warm the share card of a private build', async () => {
     api.fetchBuildById.mockResolvedValue({ data: row(ME, { visibility: 'private' }), error: null })
     await ready()
+    useAuthStore.setState({ profile: { id: ME, pinned_build_id: 'b1' } as never })
     fireEvent.click(screen.getByRole('button', { name: 'publish_submit_update' }))
     await waitFor(() => expect(api.updateBuild).toHaveBeenCalled())
     expect(warm).not.toHaveBeenCalled()
+    // The server unpins a build that turns private.
+    await waitFor(() => expect(useAuthStore.getState().profile?.pinned_build_id).toBeNull())
   })
 })
 
@@ -281,6 +286,117 @@ describe('PublishModal build slots', () => {
     await editReady()
     expect(line().textContent).toBe('')
     expect(copyRadio().disabled).toBe(false)
+  })
+})
+
+describe('PublishModal when the published build cannot be read', () => {
+  const submit = (name = 'publish_submit_update') => screen.getByRole('button', { name }) as HTMLButtonElement
+  beforeEach(() => vi.stubGlobal('fetch', vi.fn(async () => new Response())))
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('publishes a new build, and says so, when the linked one is gone', async () => {
+    api.fetchBuildById.mockResolvedValue({ data: null, error: null })
+    renderModal()
+    expect(await screen.findByText('publish_link_gone')).toBeTruthy()
+    expect(useBuildStore.getState().linkedBuildId).toBeNull()
+    expect(submit('publish_submit').disabled).toBe(false)
+  })
+
+  it('offers a retry when the request failed, keeping the link', async () => {
+    api.fetchBuildById.mockResolvedValueOnce({ data: null, error: 'Failed to fetch' }).mockResolvedValue({ data: row(ME), error: null })
+    renderModal()
+    expect((await screen.findByRole('alert')).textContent).toContain('publish_prefill_error')
+    expect(submit().disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'explore_retry' }))
+    await waitFor(() => expect(submit().disabled).toBe(false))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(useBuildStore.getState().linkedBuildId).toBe('b1')
+  })
+
+  it('waits for the session before deciding whose build it is', async () => {
+    api.fetchBuildById.mockResolvedValue({ data: row(ME), error: null })
+    useAuthStore.setState({ session: null })
+    renderModal()
+    await act(async () => {})
+    expect(useBuildStore.getState().linkedBuildId).toBe('b1')
+    act(() => useAuthStore.setState({ session: { user: { id: ME } } as never }))
+    await waitFor(() => expect(submit().disabled).toBe(false))
+    expect(useBuildStore.getState()).toMatchObject({ linkedBuildId: 'b1', forkOf: null })
+  })
+
+  it('ignores the answer of a previous session', async () => {
+    let release: (v: unknown) => void = () => {}
+    api.fetchBuildById.mockReturnValueOnce(new Promise(r => { release = r })).mockResolvedValue({ data: row(ME), error: null })
+    useAuthStore.setState({ session: { user: { id: 'other' } } as never })
+    renderModal()
+    act(() => useAuthStore.setState({ session: { user: { id: ME } } as never }))
+    await waitFor(() => expect(submit().disabled).toBe(false))
+    await act(async () => release({ data: row(ME), error: null }))
+    expect(useBuildStore.getState()).toMatchObject({ linkedBuildId: 'b1', forkOf: null })
+  })
+})
+
+describe('PublishModal and the build in the planner', () => {
+  const name = () => screen.getByLabelText('build_name_label') as HTMLInputElement
+  const open = (buildName: string, link: string | null = 'b1') => openBuild(() => {
+    useBuildStore.getState().setClass('iop')
+    useBuildStore.getState().setBuildName(buildName)
+    useBuildStore.getState().setLinkedBuildId(link)
+  })
+  beforeEach(() => {
+    api.fetchBuildById.mockResolvedValue({ data: row(ME, { name: 'Server name' }), error: null })
+    api.publishBuild.mockReset()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response()))
+    useToastStore.setState({ toasts: [] })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+  const ready = () => waitFor(() => expect((screen.getByRole('button', { name: 'publish_submit_update' }) as HTMLButtonElement).disabled).toBe(false))
+
+  it('keeps the name changed in the planner', async () => {
+    open('Server name')
+    useBuildStore.getState().setBuildName('My new name')
+    renderModal()
+    await ready()
+    expect(name().value).toBe('My new name')
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit_update' }))
+    await waitFor(() => expect(api.updateBuild).toHaveBeenCalledWith('b1', expect.objectContaining({ name: 'My new name' })))
+    expect(useBuildStore.getState().buildName).toBe('My new name')
+  })
+
+  it('takes the published name when the planner still has the one it opened with', async () => {
+    open('Old name')
+    renderModal()
+    await ready()
+    expect(name().value).toBe('Server name')
+  })
+
+  it('says so when the build is saved but its tags are not', async () => {
+    open('Server name', null)
+    api.fetchTags.mockResolvedValue([{ id: 1, name: 'pvp', category: 'playstyle' }] as never)
+    api.publishBuild.mockResolvedValue({ data: { id: 'b2', slug: null }, error: null })
+    api.setBuildTags.mockResolvedValueOnce({ error: 'Failed to fetch' } as never)
+    renderModal()
+    fireEvent.click(await screen.findByRole('button', { name: 'tag_pvp' }))
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit' }))
+    await waitFor(() => expect(useToastStore.getState().toasts.map(toast => toast.message)).toEqual(['publish_tags_not_saved']))
+    expect(useBuildStore.getState().linkedBuildId).toBe('b2')
+  })
+
+  it('cannot be cancelled while saving, and never links another build that took its place', async () => {
+    let release: (v: unknown) => void = () => {}
+    api.publishBuild.mockReturnValue(new Promise(r => { release = r }))
+    open('Mine', null)
+    const onClose = vi.fn()
+    render(<MemoryRouter><PublishModal open onClose={onClose} /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: 'publish_submit' }))
+    const cancel = await screen.findByRole('button', { name: 'report_cancel' }) as HTMLButtonElement
+    expect(cancel.disabled).toBe(true)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
+    act(() => open('Other build', null))
+    await act(async () => release({ data: { id: 'b9', slug: null }, error: null }))
+    expect(onClose).toHaveBeenCalled()
+    expect(useBuildStore.getState()).toMatchObject({ buildName: 'Other build', linkedBuildId: null })
   })
 })
 

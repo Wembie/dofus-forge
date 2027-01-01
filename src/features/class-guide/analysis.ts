@@ -1,5 +1,5 @@
 import type { AppSpell, AppSpellEffect, AppSpellLevel } from '@/data/spellLoaders.ts'
-import { collapseTieredOutcomes, conditionKey, dedupEffects, hasDescargaPattern } from '@/features/spells/spellCalc.ts'
+import { collapseTieredOutcomes, conditionKey, dedupEffects, dropStealTwins, hasDescargaPattern } from '@/features/spells/spellCalc.ts'
 
 export type DamageElement = 'earth' | 'fire' | 'water' | 'air' | 'neutral'
 export const DAMAGE_ELEMENTS: readonly DamageElement[] = ['earth', 'fire', 'water', 'air', 'neutral']
@@ -23,9 +23,9 @@ export function gradeDamage(level: AppSpellLevel): Partial<Record<DamageElement,
     groups.set(key, [...(groups.get(key) ?? []), e])
   }
   const sumOf = (lines: AppSpellEffect[]) => {
-    const hits = collapseTieredOutcomes(hasDescargaPattern(lines) ? lines.filter(e => e.kind === 'damage') : lines)
+    const hits = collapseTieredOutcomes(hasDescargaPattern(lines) ? lines.filter(e => e.kind === 'damage') : dropStealTwins(lines, e => e))
     const out: Partial<Record<DamageElement, number>> = {}
-    for (const e of hits) out[e.element] = (out[e.element] ?? 0) + (e.min + e.max) / 2
+    for (const e of hits) out[e.element] = (out[e.element] ?? 0) + ((e.min + e.max) / 2) * (e.hits ?? 1)
     return out
   }
   const total = (d: Partial<Record<DamageElement, number>>) => Object.values(d).reduce((a, b) => a + (b ?? 0), 0)

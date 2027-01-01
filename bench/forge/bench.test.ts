@@ -1,22 +1,43 @@
 // The bench's own logic: scenarios, order building, comparison and report.
 // Running the engine is bench/forge/run.ts's job (pnpm bench:forge).
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GROUPS, type Scenario } from './scenario.ts'
 import { SCENARIOS, scenariosFor } from './scenarios.ts'
-import { orderConfig, scenarioOrder } from './prepare.ts'
+import { orderConfig, prepareScenario, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
-import { compareRuns, compareScenario, compareSeed, failed, medianDrop, mergeBaseline, rankSeed, summarize } from './compare.ts'
+import { gearKey, guideOrders, toGear } from './guide.ts'
+import { compareRuns, compareScenario, compareSeed, crossCompare, dropHolds, failed, mergeBaseline, rankSeed, sameBuild, summarize } from './compare.ts'
+import { wearPrepared } from './score.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
-import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
+import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawBuild, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
 import { median, renderReport } from './report.ts'
+import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
+import { transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
+import { itemStatEffects } from '@/engine/stats.ts'
+import { gearSnapshot } from '@/features/class-guide/gear.ts'
 
 describe('scenarios', () => {
   it('have unique, stable ids', () => {
     const ids = SCENARIOS.map(s => s.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+  })
+
+  it('hands the engine the 3.8 caps and primordial sets with Dracorunes off too', () => {
+    const wings = { ankama_id: 1, name: 'Wings', level: 200, type: 'Cloak', slot: 'cape', set_id: null, effects: [{ stat: 'Strength', min: 50, max: 0 }, { stat: 'MP Max.', min: 4, max: 0 }] } as unknown as AppItem
+    const catalog = { pin: { gameVersion: '3.8.4.9', commit: '' }, equipment: [wings], sets: [{ ankama_id: 1122, items: [], bonuses: {} }] as unknown as AppSet[], spells: () => [] }
+    const order: Scenario = { ...SCENARIOS[0], order: undefined, goals: [['strength', 100]], damage: undefined, required: undefined, banned: undefined, locked: undefined }
+    const off = prepareScenario({ ...order, options: { dracorunes: false } }, catalog)
+    expect(off.items).toEqual([{ ...wings, stat_caps: [12, 4, 6, 6] }])
+    expect(off.sets).toMatchObject([{ dofus_id: 739 }])
+    expect(off.config).not.toHaveProperty('prune')
+    const on = prepareScenario({ ...order, options: { dracorunes: true } }, catalog)
+    expect(on.items.length).toBeGreaterThan(1)
+    // The engine tells what a cap protects: pruning stays on with Dracorunes too.
+    expect(on.config).not.toHaveProperty('prune')
   })
 
   it('every order builds: goals kept, order codes decoded', () => {
@@ -295,25 +316,129 @@ describe('shards', () => {
 describe('drops confirmed with more seeds', () => {
   const seeds = (...scores: number[]) => scores.map((s, i) => seed(i + 1, s))
 
-  it('holds when the median over every seed is lower', () => {
-    // The best build found 5 of 6 times before, 2 of 6 now.
-    expect(medianDrop(seeds(11299, 11249, 11249, 11249, 11299, 11249), seeds(11299, 11299, 11299, 11249, 11299, 11299))).toBe(true)
+  // `best` seeds reach 1,098.7 and the rest stop at 1,088.7.
+  const reaching = (best: number, of = 12) => seeds(...Array.from({ length: of }, (_, i) => i < best ? 1098.7 : 1088.7))
+
+  it('holds when the best build is reached much less often', () => {
+    expect(dropHolds(reaching(5), reaching(12))).toBe(true)
+    // Both medians are the best build: the median alone missed this one.
+    expect(dropHolds(reaching(7), reaching(12))).toBe(true)
+    expect(dropHolds(reaching(12), reaching(5))).toBe(false)
   })
 
-  it('is noise when one unlucky seed does not move the median', () => {
-    expect(medianDrop(seeds(7291, 7298, 7298, 7298, 7298, 7298), seeds(7298, 7298, 7298, 7298, 7298, 7291))).toBe(false)
-    expect(medianDrop(seeds(19750, 19750, 19750, 19362, 19750, 19750), seeds(19750, 19750, 19750, 19750, 19362, 19862))).toBe(false)
+  it('is noise when luck explains the lower median', () => {
+    // pvp-air-sram on 0.4.70: 0.04% lower over 6 seeds, better over 24 more.
+    expect(dropHolds(seeds(6541, 6751, 6571, 6541, 6541, 6631), seeds(6576, 6541, 6541, 6751, 6576, 6541))).toBe(false)
+    expect(dropHolds(reaching(5), reaching(7))).toBe(false)
+    expect(dropHolds(reaching(11), reaching(12))).toBe(false)
+  })
+
+  it('never holds for the same results or a higher median', () => {
+    expect(dropHolds(reaching(6), reaching(6))).toBe(false)
+    expect(dropHolds(reaching(0), reaching(0))).toBe(false)
+    expect(dropHolds(seeds(1, 1, 1, 1, 1, 9, 9, 9, 9, 9, 9, 9), seeds(8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8))).toBe(false)
   })
 
   it('ranks a build meeting every minimum above any score', () => {
-    const invalid = [seed(1, 9e9, false, 4), seed(2, 9e9, false, 4), seed(3, 9e9, false, 4)]
-    expect(medianDrop(invalid, seeds(100, 100, 100))).toBe(true)
-    expect(medianDrop(seeds(100, 100, 100), invalid)).toBe(false)
+    const invalid = Array.from({ length: 12 }, (_, i) => seed(i + 1, 9e9, false, 4))
+    expect(dropHolds(invalid, reaching(0))).toBe(true)
+    expect(dropHolds(reaching(0), invalid)).toBe(false)
   })
 
   it('never holds without results on both sides', () => {
-    expect(medianDrop([], seeds(1, 2, 3))).toBe(false)
-    expect(medianDrop(seeds(1, 2, 3), [])).toBe(false)
+    expect(dropHolds([], seeds(1, 2, 3))).toBe(false)
+    expect(dropHolds(seeds(1, 2, 3), [])).toBe(false)
+  })
+})
+
+describe('two sides with their own rules', () => {
+  const run = (...results: SeedResult[]) => benchRun([scenario('a', results)])
+  const gone = { ...seed(1, 0), best: null, validScore: null }
+
+  it('is a search regression when the change\'s own rules prefer the base\'s build, whatever the raw scores say', () => {
+    // New rules double every score: 100 → 180 looks like a gain, but the old build is now worth 200.
+    const [d, ...rest] = crossCompare(run(seed(1, 180)), run(seed(1, 100)), run(seed(1, 200)), run(seed(1, 90)))
+    expect(rest).toEqual([])
+    expect(d).toMatchObject({ id: 'a', seed: 1, kind: 'search' })
+  })
+
+  it('is a cost of the edit when only the base\'s rules rate the new build lower', () => {
+    // The change drops a minimum: its build scores more by its own rules and misses that minimum by the base's.
+    expect(crossCompare(run(seed(1, 300)), run(seed(1, 100)), run(seed(1, 250)), run(seed(1, 900, false, 4))).map(d => d.kind)).toEqual(['rules'])
+    // The change no longer offers a piece of the base's build.
+    expect(crossCompare(run(seed(1, 80)), run(seed(1, 100)), run(gone), run(seed(1, 80))).map(d => d.kind)).toEqual(['rules'])
+  })
+
+  it('is no drop when neither side\'s rules prefer the base\'s build, even at a lower raw score', () => {
+    expect(crossCompare(run(seed(1, 50)), run(seed(1, 100)), run(seed(1, 45)), run(seed(1, 100)))).toEqual([])
+    // The base's build was never legal by the corrected rules, and the new one is better by the old ones.
+    expect(crossCompare(run(seed(1, 90)), run(seed(1, 100)), run(gone), run(seed(1, 101)))).toEqual([])
+  })
+
+  it('skips an order the base does not have and refuses a build only one side scored', () => {
+    expect(crossCompare(run(seed(1, 1)), benchRun([]), benchRun([]), run(seed(1, 1)))).toEqual([])
+    expect(() => crossCompare(run(seed(1, 1)), run(seed(1, 1)), benchRun([]), run(seed(1, 1)))).toThrow(/not scored by both/)
+  })
+
+  it('tells the same build from another with the same score', () => {
+    const worn = (id: number) => { const s = seed(1, 100); s.best!.items = [{ slot: 'hat', id, name: 'x' }]; return s }
+    expect(sameBuild(worn(1), worn(1))).toBe(true)
+    expect(sameBuild(worn(1), worn(2))).toBe(false)
+    expect(sameBuild(worn(1), undefined)).toBe(false)
+  })
+
+  it('finds the copy of a converted piece with its own rune, and says when the order offers none', () => {
+    const ebony = { kind: 'ebony' }
+    const variants = { 900: { realId: 1, rune: ebony, fixed: '20 Strength' }, 901: { realId: 1, rune: ebony } }
+    const wearing = (item: object) => ({ ...build(1, true, 5), items: [{ slot: 'hat', id: 1, name: 'Hat', ...item }] })
+    expect(wearPrepared(wearing({ dracorune: 'Ebony' }), variants).equipped).toEqual({ hat: 901 })
+    expect(wearPrepared(wearing({ dracorune: 'Ebony', fixed: '20 Strength' }), variants).equipped).toEqual({ hat: 900 })
+    expect(wearPrepared(wearing({}), variants)).toEqual({ equipped: { hat: 1 }, missing: [] })
+    expect(wearPrepared(wearing({ dracorune: 'Fire→Air' }), variants).missing).toEqual(['Hat [Fire→Air]'])
+  })
+})
+
+describe("the class guides' gear", () => {
+  it('is forged again when the items or sets are corrected under the same game version', () => {
+    const orders = guideOrders()
+    const catalog = { pin: { gameVersion: '3.8.4.9', commit: 'a' }, equipment: [], sets: [] }
+    const item = { ankama_id: 1, effects: [{ stat: 'Vitality', min: 1, max: 2 }] } as unknown as AppItem
+    const set = { ankama_id: 1, name: 'Set', items: [1], bonuses: {} }
+    const keys = [catalog, { ...catalog, equipment: [item] }, { ...catalog, sets: [set] }].map(c => gearKey(c, orders))
+    expect(new Set(keys).size).toBe(3)
+    expect(gearKey({ ...catalog, pin: { ...catalog.pin, commit: 'b' } }, orders)).toBe(keys[0])
+  })
+
+  it('keeps every Dracorune the Forge found: its rune goes on the item before the conversion', () => {
+    type Forged = AppItem & { forge_runes?: { stat: string; value: number }[] }
+    const equipment = JSON.parse(readFileSync('public/data/en/equipment.json', 'utf8')) as AppItem[]
+    // Epeni's Belt, Water to Fire with an Intelligence rune, is one the published fire build lost.
+    const belt = equipment.find(i => i.name === "Epeni's Belt")!
+    const order = guideOrders().find(o => o.id === 'fire-200')!
+    const p = prepareScenario(order, { pin: { gameVersion: '3.8.4.9', commit: 'a' }, equipment: [belt], sets: [], spells: () => [] })
+    const raw = (id: number, rune?: { stat: string; value: number }): RawBuild =>
+      ({ score: 1, meetsRequired: true, requirementsMet: 5, requirementsTotal: 5, equipped: { belt: id }, exo: {}, runes: rune ? { belt: rune } : {}, stats: {} })
+    const total = (effects: AppItem['effects'], stat: string) =>
+      itemStatEffects({ slot: 'belt', effects }).filter(e => e.stat === stat).reduce((n, e) => n + Math.max(e.min, e.max), 0)
+
+    let checked = 0
+    for (const item of p.items as Forged[]) {
+      if (item.ankama_id === belt.ankama_id) continue
+      for (const rune of [undefined, ...(item.forge_runes ?? [])]) {
+        const gear = toGear(order, raw(item.ankama_id, rune), p.draco)
+        const saved = gear.dracorunes!.belt
+        expect(gear.equipped.belt).toBe(belt.ankama_id)
+        const snap = gearSnapshot(gear, 'iop')
+        const converted = transformDracorune(belt, snap.r?.belt ?? {}, { kind: saved.k, from: saved.f, to: saved.t } as Dracorune)
+        const label = `${JSON.stringify(saved)} ${JSON.stringify(rune)}`
+        expect(converted, label).not.toBeNull()
+        if (rune) expect(total(converted!, rune.stat), label).toBe(total(item.effects, rune.stat) + rune.value)
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(20)
+    const water = [...p.draco].find(([, v]) => v.rune.kind === 'element' && v.rune.from === 'water' && v.rune.to === 'fire' && !v.fixedRune)![0]
+    expect(toGear(order, raw(water, { stat: 'Intelligence', value: 15 }), p.draco).runes.belt).toEqual({ stat: 'Chance', value: 15 })
   })
 })
 

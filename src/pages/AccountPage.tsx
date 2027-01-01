@@ -98,6 +98,13 @@ export function AccountPage() {
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [passwordDone, setPasswordDone]   = useState(false)
   const [signout, setSignout] = useState(false)
+  const userId = session?.user.id
+  useEffect(() => {
+    setPassword('')
+    setConfirm('')
+    setPasswordError(null)
+    setPasswordDone(false)
+  }, [userId])
   useEffect(() => {
     if (!['#appearance', '#cosmetics'].includes(location.hash)) return
     setTab('appearance')
@@ -110,11 +117,18 @@ export function AccountPage() {
   }, [location.hash, location.search, profile?.id, id])
 
   // The profile loads after the page mounts: pick up the real values when it does.
+  // One effect per field: a new username must not reset a bio still being edited.
   useEffect(() => {
     setUsername(profile?.username ?? '')
+  }, [profile?.id, profile?.username])
+
+  useEffect(() => {
     setDisplayName(profile?.display_name ?? '')
+  }, [profile?.id, profile?.display_name])
+
+  useEffect(() => {
     setBio(profile?.bio ?? '')
-  }, [profile?.id, profile?.username, profile?.display_name, profile?.bio])
+  }, [profile?.id, profile?.bio])
 
   useEffect(() => {
     setAvatar(profile?.avatar_url ?? null)

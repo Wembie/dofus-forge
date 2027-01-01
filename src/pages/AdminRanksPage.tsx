@@ -18,6 +18,7 @@ import { usePageSeo, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { RANK_BADGE_STYLES, RANK_COLORS, RANK_ICONS, isRankColor, type CustomRankColor, type CustomRankIcon, type RankBadgeStyle } from '@/features/ranks/catalog.tsx'
 import { CustomRankBadge } from '@/features/ranks/CustomRankBadge.tsx'
 import { langPathPrefix } from '@/i18n/langPath.ts'
+import { BASE_BUILD_LIMIT } from '@/features/profile/streakRules.ts'
 
 type RankDefinition = {
   id: string
@@ -66,6 +67,7 @@ const EMPTY_DRAFT: RankDraft = {
   build_limit_enabled: false, build_limit_unlimited: false, build_limit: '',
 }
 
+const MIN_RANK_BUILD_LIMIT = BASE_BUILD_LIMIT + 1
 const MAX_RANK_BUILD_LIMIT = 100_000
 
 function slugFromName(value: string) {
@@ -78,11 +80,12 @@ function localDateTimeValue(date = new Date()) {
   return local.toISOString().slice(0, 16)
 }
 
-function assignmentState(row: RankAssignment, now: number) {
-  if (row.revoked_at && new Date(row.revoked_at).getTime() <= now) return 'revoked'
-  if (new Date(row.starts_at).getTime() > now) return 'scheduled'
+function assignmentState(row: RankAssignment, now: number, archivedRanks: Set<string>) {
+  // Closed before its own start: another assignment took its place, it never begins.
+  if (row.revoked_at && new Date(row.revoked_at).getTime() <= Math.max(now, new Date(row.starts_at).getTime())) return 'revoked'
   if (row.expires_at && new Date(row.expires_at).getTime() <= now) return 'expired'
-  if (row.revoked_at && new Date(row.revoked_at).getTime() > now) return 'active'
+  if (archivedRanks.has(row.rank_id)) return 'inactive'
+  if (new Date(row.starts_at).getTime() > now) return 'scheduled'
   return 'active'
 }
 
@@ -175,14 +178,14 @@ export function AdminRanksPage() {
     }
     setUserMatches([])
     let cancelled = false
-    const query = userQuery.trim().replace(/[%_\\]/g, '')
-    if (!query) return
+    const query = userQuery.trim().replace(/[%_\\]/g, '\\$&')
     const timer = window.setTimeout(async () => {
       const supabase = await getSupabase()
       const { data } = await supabase
         .from('profiles')
         .select('id, username, display_name, avatar_url, exclusive_avatar_slug')
         .ilike('username', `%${query}%`)
+        .order('username')
         .limit(8)
       if (!cancelled) setUserMatches(((data ?? []) as UserOption[]).map(resolveProfileAvatar))
     }, 180)
@@ -196,7 +199,8 @@ export function AdminRanksPage() {
 
   const activeRankCount = ranks.filter(rank => rank.is_active).length
   const publicRankCount = ranks.filter(rank => rank.is_active && rank.is_public).length
-  const activeAssignmentCount = assignments.filter(row => assignmentState(row, now) === 'active').length
+  const archivedRanks = useMemo(() => new Set(ranks.filter(rank => !rank.is_active).map(rank => rank.id)), [ranks])
+  const activeAssignments = assignments.filter(row => assignmentState(row, now, archivedRanks) === 'active')
   const filteredRanks = useMemo(() => {
     const query = rankSearch.trim().toLocaleLowerCase()
     return ranks.filter(rank => !query || `${rank.name} ${rank.slug} ${rank.description}`.toLocaleLowerCase().includes(query))
@@ -204,13 +208,13 @@ export function AdminRanksPage() {
   const filteredAssignments = useMemo(() => {
     const query = assignmentSearch.trim().toLocaleLowerCase()
     return assignments.filter(row => {
-      const state = assignmentState(row, now)
-      const matchesFilter = assignmentFilter === 'all' || (assignmentFilter === 'current' ? state === 'active' || state === 'scheduled' : state === 'expired' || state === 'revoked')
+      const state = assignmentState(row, now, archivedRanks)
+      const matchesFilter = assignmentFilter === 'all' || (assignmentFilter === 'history') === (state === 'expired' || state === 'revoked')
       const username = users[row.user_id]?.username ?? ''
       const rankName = ranks.find(rank => rank.id === row.rank_id)?.name ?? ''
       return matchesFilter && (!query || `${username} ${rankName} ${row.internal_note}`.toLocaleLowerCase().includes(query))
     })
-  }, [assignments, assignmentSearch, assignmentFilter, now, users, ranks])
+  }, [assignments, assignmentSearch, assignmentFilter, now, users, ranks, archivedRanks])
 
   const openRankModal = (rank?: RankDefinition) => {
     const badgeBenefit = rank && benefits.find(row => row.rank_id === rank.id && row.benefit_key === 'profile_badge_style')
@@ -247,10 +251,12 @@ export function AdminRanksPage() {
       setNotice('admin_ranks_invalid_color')
       return
     }
-    if (draft.build_limit_enabled && !draft.build_limit_unlimited && (!Number.isInteger(buildLimit) || buildLimit < 1 || buildLimit > MAX_RANK_BUILD_LIMIT)) {
+    if (draft.build_limit_enabled && !draft.build_limit_unlimited && (!Number.isInteger(buildLimit) || buildLimit < MIN_RANK_BUILD_LIMIT || buildLimit > MAX_RANK_BUILD_LIMIT)) {
       setNotice('admin_ranks_build_limit_invalid')
       return
     }
+    const holders = editingRank?.is_active && !draft.is_active ? activeAssignments.filter(row => row.rank_id === editingRank.id).length : 0
+    if (holders && !window.confirm(t('admin_ranks_archive_confirm', { count: holders }))) return
     setSavingRank(true)
     setNotice('')
     const supabase = await getSupabase()
@@ -289,8 +295,11 @@ export function AdminRanksPage() {
       }, { onConflict: 'rank_id,benefit_key' })
       : await supabase.from('custom_rank_benefits').delete().eq('rank_id', saved.id).eq('benefit_key', 'build_limit')
     if (benefitResult.error || buildLimitResult.error) {
+      // The definition is already stored: the retry has to update it, not insert it again.
+      setEditingRank(saved)
       setNotice('admin_ranks_save_error')
       setSavingRank(false)
+      await loadData()
       return
     }
     setRankModal(false)
@@ -343,7 +352,8 @@ export function AdminRanksPage() {
 
   const revokeAssignment = async (row: RankAssignment) => {
     const username = users[row.user_id]?.username ?? t('admin_ranks_user')
-    if (!window.confirm(t('admin_ranks_revoke_confirm', { username }))) return
+    const rank = ranks.find(item => item.id === row.rank_id)?.name ?? t('admin_ranks_archived_rank')
+    if (!window.confirm(t('admin_ranks_revoke_confirm', { username, rank }))) return
     const supabase = await getSupabase()
     const { error } = await supabase.rpc('admin_revoke_custom_rank', { p_assignment_id: row.id })
     if (error) { setNotice('admin_ranks_assignment_error'); return }
@@ -414,7 +424,7 @@ export function AdminRanksPage() {
               <Metric icon={Award} value={ranks.length} label={t('admin_ranks_metric_total')} />
               <Metric icon={Sparkles} value={activeRankCount} label={t('admin_ranks_metric_active')} />
               <Metric icon={Eye} value={publicRankCount} label={t('admin_ranks_metric_public')} />
-              <Metric icon={Users} value={activeAssignmentCount} label={t('admin_ranks_metric_assigned')} />
+              <Metric icon={Users} value={activeAssignments.length} label={t('admin_ranks_metric_assigned')} />
             </section>
 
             <div className="admin-tabs">
@@ -455,8 +465,8 @@ export function AdminRanksPage() {
                         key={rank.id}
                         rank={rank}
                         badgeStyle={(benefits.find(row => row.rank_id === rank.id && row.benefit_key === 'profile_badge_style')?.benefit_value ?? 'standard') as RankBadgeStyle}
-                        buildLimit={buildLimitValue === 'unlimited' ? 'unlimited' : Number(buildLimitValue) || null}
-                        assignmentCount={assignments.filter(row => row.rank_id === rank.id && assignmentState(row, now) === 'active').length}
+                        buildLimit={buildLimitValue === 'unlimited' ? 'unlimited' : buildLimitValue ? Math.max(BASE_BUILD_LIMIT, Number(buildLimitValue)) : null}
+                        assignmentCount={activeAssignments.filter(row => row.rank_id === rank.id).length}
                         onEdit={() => openRankModal(rank)}
                         onAssign={() => openAssignModal(rank)}
                         t={t}
@@ -488,10 +498,12 @@ export function AdminRanksPage() {
                 ) : (
                   <div className="ranks-assignments">
                     {filteredAssignments.map(row => {
-                      const state = assignmentState(row, now)
+                      const state = assignmentState(row, now, archivedRanks)
                       const user = users[row.user_id]
                       const rank = ranks.find(item => item.id === row.rank_id)
-                      const active = state === 'active' || state === 'scheduled'
+                      const active = state !== 'expired' && state !== 'revoked'
+                      // Scheduling a replacement closes the current rank ahead of time through revoked_at.
+                      const endsAt = active && row.revoked_at || row.expires_at
                       const badgeStyle = (benefits.find(item => item.rank_id === row.rank_id && item.benefit_key === 'profile_badge_style')?.benefit_value ?? 'standard') as RankBadgeStyle
                       const profilePath = user ? `/${langPathPrefix(i18n.language)}u/${encodeURIComponent(user.username)}` : null
                       return (
@@ -522,7 +534,7 @@ export function AdminRanksPage() {
                                 </span>
                                 <span className="ranks-meta">
                                   <Clock3 size={12} aria-hidden="true" />
-                                  {row.expires_at ? <><span>{t('admin_ranks_expires')}:</span><time dateTime={row.expires_at}>{new Date(row.expires_at).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}</time></> : <span>{t('admin_ranks_permanent')}</span>}
+                                  {endsAt ? <><span>{t('admin_ranks_expires')}:</span><time dateTime={endsAt}>{new Date(endsAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}</time></> : <span>{t('admin_ranks_permanent')}</span>}
                                 </span>
                               </div>
                               {row.internal_note && <p className="ranks-note"><span>{t('admin_ranks_note_label')}:</span><span>{row.internal_note}</span></p>}
@@ -652,7 +664,7 @@ export function AdminRanksPage() {
                   {draft.build_limit_enabled && <div className="ranks-nested">
                     <ToggleRow icon={InfinityIcon} title={t('admin_ranks_build_limit_unlimited')} description={t('admin_ranks_build_limit_unlimited_hint')} checked={draft.build_limit_unlimited} onChange={value => setDraft(current => ({ ...current, build_limit_unlimited: value }))} />
                     {!draft.build_limit_unlimited && <Field label={t('admin_ranks_build_limit')} hint={t('admin_ranks_build_limit_quota_hint')}>
-                      <input type="number" min={1} max={MAX_RANK_BUILD_LIMIT} step={1} required className="ranks-input" value={draft.build_limit} onChange={event => setDraft(current => ({ ...current, build_limit: event.target.value }))} />
+                      <input type="number" min={MIN_RANK_BUILD_LIMIT} max={MAX_RANK_BUILD_LIMIT} step={1} required className="ranks-input" value={draft.build_limit} onChange={event => setDraft(current => ({ ...current, build_limit: event.target.value }))} />
                     </Field>}
                   </div>}
                 </div>
@@ -764,7 +776,7 @@ function RankCard({ rank, badgeStyle, buildLimit, assignmentCount, onEdit, onAss
 }
 
 function AssignmentState({ state, t }: { state: string; t: (key: string) => string }) {
-  const icon = state === 'scheduled' ? <CalendarClock size={11} /> : state === 'revoked' ? <Archive size={11} /> : null
+  const icon = state === 'scheduled' ? <CalendarClock size={11} /> : state === 'revoked' || state === 'inactive' ? <Archive size={11} /> : null
   return <span className={`ranks-chip${state === 'active' ? ' is-on' : ''}`}>{icon}{t(`admin_ranks_status_${state}`)}</span>
 }
 

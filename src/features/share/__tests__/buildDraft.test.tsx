@@ -6,7 +6,7 @@ import { useBuildStore } from '@/store/buildStore.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { ResumeDraft } from '@/features/workshop/ResumeDraft.tsx'
 import { decodeBuild, encodeBuild, encodeSnapshot } from '../codec.ts'
-import { DRAFT_KEY, DRAFT_SAVE_MS, readDraft, useBuildDraft, writeDraft } from '../buildDraft.ts'
+import { DRAFT_KEY, DRAFT_SAVE_MS, noteOpenedBuild, readDraft, useBuildDraft, writeDraft } from '../buildDraft.ts'
 
 function Harness() {
   const { offer, resume, dismiss } = useBuildDraft()
@@ -60,7 +60,7 @@ describe('build draft', () => {
     expect(build().linkedBuildId).toBe('cloud-7')
   })
 
-  it.each(['?b=abc', '?set=12', '?forge=1', '?class=iop'])('stays away from a visit with %s', search => {
+  it.each(['?b=abc', '?set=12', '?forge=1'])('stays away from a visit with %s', search => {
     writeDraft({ b: encodedIop(160), savedAt: Date.now() })
     window.history.replaceState(null, '', `/${search}`)
     render(<Harness />)
@@ -95,7 +95,7 @@ describe('build draft', () => {
     build().reset()
     window.history.replaceState(null, '', `/?b=${shared}`)
     render(<Harness />)
-    act(() => { build().applySnapshot(decodeBuild(shared)!); vi.advanceTimersByTime(DRAFT_SAVE_MS) })
+    act(() => { build().applySnapshot(decodeBuild(shared)!); noteOpenedBuild(); vi.advanceTimersByTime(DRAFT_SAVE_MS) })
     expect(readDraft()?.b).toBe(own)
 
     act(() => { fireEvent.pointerDown(window); build().setLevel(90); vi.advanceTimersByTime(DRAFT_SAVE_MS) })

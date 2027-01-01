@@ -45,9 +45,40 @@ describe('impossible magesmithy', () => {
     expect(runeRoom(gear('hat', []), { 'exo:Vitality': 100 }, 'Strength')).toMatchObject({ room: 0, block: 'transcendence' })
   })
 
+  it('takes nothing on an item the game does not magesmith, and flags what it carries', () => {
+    const hat = { ...gear('hat', []), enhanceable: false } as AppItem
+    expect(runeRoom(hat, {}, 'Strength')).toMatchObject({ room: 0, block: 'fixed' })
+    expect(runeImpossible(hat, { Strength: 5 }, 'Strength')).toBe('fixed')
+    useBuildStore.setState({ _equipment: [hat], equipped: { hat: 1 }, runes: { hat: { Strength: 5 } } })
+    render(<RuneModal slotId="hat" item={hat} onClose={() => {}} />)
+    expect(screen.getByText('runes_fixed_carried')).toBeTruthy()
+    expect(screen.getByText('runes_block_fixed')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /runes_remove_rune/ }))
+    expect(useBuildStore.getState().runes.hat).toEqual({})
+    expect(screen.queryByText('runes_fixed_carried')).toBeNull()
+  })
+
   it('flags what a slot already carries when the game would not allow it', () => {
     expect(runeImpossible(ring, { Range: 1 }, 'Range')).toBe('line')
     expect(runeImpossible(ring, { Vitality: 100 }, 'Vitality')).toBeNull()
+  })
+
+  it('warns that a second AP exo adds nothing, and keeps it', () => {
+    const hat = { ...gear('hat', []), ankama_id: 2 }, cape = { ...gear('cape', []), ankama_id: 3 }
+    useBuildStore.setState({ _equipment: [hat, cape], equipped: { hat: 2, cape: 3 }, runes: { hat: { AP: 1 }, cape: { AP: 1 } } })
+    render(<RuneModal slotId="cape" item={cape} onClose={() => {}} />)
+    expect(screen.getByText('runes_exo_repeated')).toBeTruthy()
+    expect(useBuildStore.getState().runes.cape).toEqual({ AP: 1 })
+    cleanup()
+    // Before adding it, too.
+    useBuildStore.setState({ runes: { hat: { AP: 1 } } })
+    render(<RuneModal slotId="cape" item={cape} onClose={() => {}} />)
+    expect(screen.queryByText('runes_exo_repeated')).toBeNull()
+    fireEvent.click(screen.getAllByRole('button', { name: /stat_ap|^AP$/ })[0])
+    expect(screen.getByText('runes_exo_repeated')).toBeTruthy()
+    cleanup()
+    render(<RuneModal slotId="hat" item={hat} onClose={() => {}} />)
+    expect(screen.queryByText('runes_exo_repeated')).toBeNull()
   })
 
   it('greys the rune out and explains why in the editor', () => {

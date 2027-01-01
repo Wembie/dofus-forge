@@ -40,6 +40,7 @@ export type GuideBuild = {
   rating:    number
   likes:     number
   author:    string | null
+  /** The elements its author tagged it with. */
   elements:  GuideElement[]
 }
 
@@ -94,11 +95,24 @@ export function setBonusAt(set: Pick<GuideSet, 'bonuses'>, pieces: number): Item
   return tier === undefined ? [] : set.bonuses[tier]
 }
 
-/** Every item of the set worn at once, plus the full-set bonus. */
+const SLOT_ROOM: Record<string, number> = { ring: 2, dofus: 6 }
+
+/** The pieces that can be worn together, first come first served: a few sets have several weapons, hats or rings to choose from. */
+export function wearablePieces<T extends Pick<GuideItem, 'slot'>>(items: readonly T[]): T[] {
+  const used = new Map<string, number>()
+  return items.filter(({ slot }) => {
+    const n = (used.get(slot) ?? 0) + 1
+    used.set(slot, n)
+    return n <= (SLOT_ROOM[slot] ?? 1)
+  })
+}
+
+/** As many items of the set as can be worn at once (in the order given), plus the bonus they reach. */
 export function fullSetTotals(set: Pick<GuideSet, 'bonuses'>, items: readonly Pick<GuideItem, 'slot' | 'effects'>[]): StatTotals {
   const totals = new StatTotals()
-  for (const item of items) totals.add(itemStatEffects(item))
-  return totals.add(setBonusAt(set, items.length))
+  const worn = wearablePieces(items)
+  for (const item of worn) totals.add(itemStatEffects(item))
+  return totals.add(setBonusAt(set, worn.length))
 }
 
 /** Gear stats of a list of equipped items, with the set bonuses they reach. */

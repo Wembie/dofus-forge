@@ -1,4 +1,4 @@
-import { fetchWithTimeout, loadVersion } from './loaders.ts'
+import { fetchWithTimeout } from './loaders.ts'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -34,14 +34,21 @@ export type AppSpellEffect = {
   display?:   true
   /** A random outcome (%), one drawn among the spell's others. */
   chance?:    number
+  /** The line repeats this many times on the same target in one cast (absent = once). */
+  hits?:       number
+  /** Dealt in the caster's best (or worst) element; `element` is then only a placeholder. */
+  best?:       'best' | 'worst'
   // spell_buff / erosion
   spellId?:    number
   stack?:      number
+  maxStack?:   number
   turns?:      number
   deathReset?: boolean
 }
 export type AppSpellLevel = {
   grade:        number
+  /** Character level this grade is learnt at. */
+  minLevel?:    number
   ap:           number
   minRange:     number
   maxRange:     number
@@ -67,11 +74,7 @@ export type ClassSpells = {
 }
 
 export async function fetchSpells(lang: string, classSlug: string): Promise<ClassSpells> {
-  // Versioned like the item catalog, so a game update is not served from a
-  // day-old cached copy.
-  const version = await loadVersion().then(v => v.gameVersion, () => '')
-  const bust = version ? `?v=${encodeURIComponent(version)}` : ''
-  const res = await fetchWithTimeout(`${BASE}data/${lang}/spells/${classSlug}.json${bust}`)
+  const res = await fetchWithTimeout(`${BASE}data/${lang}/spells/${classSlug}.json?v=${__DATA_REV__}`)
   if (!res.ok) throw new Error(`Spells not found: ${classSlug} (${lang}) — ${res.status}`)
   return withSpellImageUrls(await res.json() as ClassSpells)
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ArrowLeft, ArrowRight, ChartNoAxesColumn, Check, Search } from 'lucide-react'
 import { recompute, useBuildStore, type SlotId } from '@/store/buildStore.ts'
+import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { useToastStore } from '@/store/toastStore.ts'
 import { Modal, normalizeSearch, slotToastIcon } from '@/ui'
@@ -11,8 +12,7 @@ import { setPath } from '@/features/set-guide/setGuideLinks.ts'
 import type { AppEffect, AppItem, AppSet } from '@/data/loaders.ts'
 import { levelCap, changeLevelRange } from './catalogFilters.ts'
 import { isIgnored } from './statDisplay.ts'
-import { assignSetSlots } from './setSlots.ts'
-import { SLOT_CONFIGS } from './slotConfig.ts'
+import { assignSetSlots, slotForPiece } from './setSlots.ts'
 import { ItemPeek, SetBonusEffects, useHoverIntent } from './ItemFacts.tsx'
 import { ImpactDeltas } from './ImpactDeltas.tsx'
 import { useInfiniteList } from './useInfiniteList.ts'
@@ -104,10 +104,8 @@ export function SetsCatalog({ onClose, open, onEquipped = onClose, single = fals
     setPicked(null)
     requestAnimationFrame(() => lastRow.current?.focus())
   }
-  /** One piece on its own: the first empty slot that takes it, else the first one. */
   function equipPiece(item: AppItem) {
-    const slots = SLOT_CONFIGS.filter(c => (Array.isArray(c.apiSlot) ? c.apiSlot : [c.apiSlot]).includes(item.slot)).map(c => c.id)
-    const target = slots.find(slot => equipped[slot] == null) ?? slots[0]
+    const target = slotForPiece(item, selected?.items ?? [], equipped)
     if (!target) return
     equipItem(target, item.ankama_id)
     track('equip_item', { slot: target })
@@ -132,6 +130,8 @@ export function SetsCatalog({ onClose, open, onEquipped = onClose, single = fals
   const after = have + plan.length
   const replaced = plan.filter(p => equipped[p.slot]).length
   const tiers = selected ? Object.keys(selected.set.bonuses).map(Number).sort((a, b) => a - b) : []
+  // Two pieces of a primordial set grant the passive of its Dofus; the game shows the same text on both.
+  const passive = selected ? byId.get(PRIMORDIAL_DOFUS[selected.set.ankama_id])?.ability?.split('\n').filter(Boolean) : undefined
   const slug = selected ? slugs.get(selected.set.ankama_id) : undefined
 
   // On its own the set's window title is the h2, so the sections step down to h3.
@@ -196,6 +196,14 @@ export function SetsCatalog({ onClose, open, onEquipped = onClose, single = fals
         </li>
       ))}
     </ol>
+    {passive && (
+      <>
+        <Sub>{t('passives_title')} <span>{t('setcat_with_pieces', { count: 2 })}</span></Sub>
+        <div className="facts-ability">
+          {passive.map((line, i) => <p key={i}>{line}</p>)}
+        </div>
+      </>
+    )}
     {preview && (
       <>
         <Sub>{t('catalog_in_build')} <span>{t('setcat_now_with_set')}</span></Sub>

@@ -103,6 +103,12 @@ describe('site insights panel', () => {
     expect(tile('admin_insights_views')?.querySelector('dd')?.textContent).toBe(new Intl.NumberFormat('es').format(1800))
   })
 
+  it('says from which day the most viewed table counts, since views are kept per week', async () => {
+    show(vi.fn().mockResolvedValue(parsed()))
+    const table = await screen.findByRole('region', { name: 'admin_insights_top_viewed' }, SLOW)
+    expect(within(table).getByText('admin_insights_views_since')).toBeTruthy()
+  })
+
   it('switches the range and refetches', async () => {
     const fetcher = vi.fn((days: InsightsRange) => Promise.resolve(parsed(days)))
     show(fetcher)

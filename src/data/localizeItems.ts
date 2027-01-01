@@ -1,5 +1,5 @@
 import { SPELL_ITEM_EFFECT_IDS } from '@/data/effectIds.ts'
-import type { AppEffect, AppItem, AppSet } from '@/data/loaders.ts'
+import type { AppCondition, AppEffect, AppItem, AppSet } from '@/data/loaders.ts'
 
 // Item and set data always starts from English: STAT_META/STAT_MAP keys must
 // match the English stat names, or the engine finds no icons, colors or
@@ -23,7 +23,10 @@ export function overlayLocalizedSpellEffects(effects: AppEffect[], localizedEffe
   })
 }
 
-/** English items with translated names, types, descriptions and special spell-effect text. */
+const labelCondition = (c: AppCondition, loc?: AppCondition): AppCondition =>
+  ({ ...c, label: loc?.stat, ...(c.or && { or: c.or.map((o, i) => labelCondition(o, loc?.or?.[i])) }) })
+
+/** English items with translated names, types, descriptions, condition names and special spell-effect text. */
 export function localizeEquipment(equipmentEn: AppItem[], equipmentLang: AppItem[]): AppItem[] {
   const byId = new Map(equipmentLang.map(it => [it.ankama_id, it]))
   return equipmentEn.map(it => {
@@ -36,6 +39,7 @@ export function localizeEquipment(equipmentEn: AppItem[], equipmentLang: AppItem
       description: loc.description,
       ability:     loc.ability,
       effects:     overlayLocalizedSpellEffects(it.effects, loc.effects),
+      ...(it.conditions && { conditions: it.conditions.map((c, i) => labelCondition(c, loc.conditions?.[i])) }),
     }
   })
 }

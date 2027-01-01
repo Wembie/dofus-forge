@@ -9,6 +9,8 @@ import { calcDamage } from '@/features/spells/spellDamage.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { CharacteristicsPanel } from '../CharacteristicsPanel.tsx'
 import { StatsPanel } from '@/features/stats-panel/StatsPanel.tsx'
+import { StatsQuick } from '@/features/stats-panel/StatsOverview.tsx'
+import { WorkshopTools } from '@/features/workshop/WorkshopBar.tsx'
 import { CombatViewBar } from '@/features/passives/CombatViewBar.tsx'
 
 const DOFUSTEUSE = { ankama_id: 958, name: 'Dofusteuse', level: 200, type: 'Cloak', slot: 'cape', effects: [], set_id: null } as unknown as AppItem
@@ -49,6 +51,46 @@ describe('CharacteristicsPanel combat view', () => {
     expect(within(screen.getByTestId('chars')).getByText(/stat_power/).parentElement!.textContent).toContain('+100')
     // Each panel says why its numbers changed.
     expect(within(screen.getByTestId('chars')).getByText('combat_view_combat')).toBeTruthy()
+  })
+})
+
+describe('the mobile strip', () => {
+  it('says when its numbers are the combat ones', () => {
+    render(<StatsQuick />)
+    expect(screen.queryByText('combat_view_combat')).toBeNull()
+    act(() => setCombatView(true))
+    expect(screen.getByText('combat_view_combat')).toBeTruthy()
+  })
+})
+
+describe('typed points', () => {
+  it('the field always ends on the points actually assigned', () => {
+    render(<CharacteristicsPanel />)
+    const field = within(row('stat_strength') as HTMLElement).getByRole('textbox') as HTMLInputElement
+    const type = (value: string) => { fireEvent.focus(field); fireEvent.change(field, { target: { value } }); fireEvent.blur(field) }
+    type('900')
+    expect(store().allocated.strength).toBe(398)
+    expect(field.value).toBe('398')
+    type('900')
+    expect(field.value).toBe('398')
+    type('')
+    expect(field.value).toBe('0')
+  })
+})
+
+describe('points over the level\'s budget', () => {
+  it('every panel says so after lowering the level, and the points are kept', () => {
+    act(() => { store().addPoints('vitality', 995) })
+    act(() => store().setLevel(50))
+    expect(store().allocated.vitality).toBe(995)
+    const { container } = render(<><div data-testid="chars"><CharacteristicsPanel /></div><StatsPanel /><WorkshopTools onSelect={() => {}} compareActive={false} /></>)
+    expect(container.querySelector('.stats-points')!.textContent).toContain('750 chars_over')
+    expect(screen.queryByText('stats_points_done')).toBeNull()
+    expect(container.querySelector('.chars-budget')!.textContent).toContain('750 chars_over')
+    expect(container.querySelector('.workshop-tool-badge')!.textContent).toBe('-750')
+    act(() => store().setLevel(200))
+    expect(screen.getByText('stats_points_done')).toBeTruthy()
+    expect(container.querySelector('.workshop-tool-badge')).toBeNull()
   })
 })
 

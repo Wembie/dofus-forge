@@ -8529,7 +8529,7 @@
     "set_id": null,
     "image_url": "/img/item/17251-128.png",
     "description": "Cette cape est certainement l'une des plus puissantes au monde. Elle augmente toutes les caractéristiques élémentaires de son porteur.",
-    "ability": "Bénédiction des Dofus :\n• Augmente une caractéristique élémentaire du porteur par tour de jeu :\n • <sprite name=\"eau\"> 400 Chance > <sprite name=\"terre\"> 400 Force > <sprite name=\"air\"> 400 Agilité > <sprite name=\"feu\"> 400 Intelligence"
+    "ability": "Bénédiction des Dofus :\n• Augmente une caractéristique élémentaire du porteur par tour de jeu :\n •  400 Chance >  400 Force >  400 Agilité >  400 Intelligence"
   },
   {
     "ankama_id": 967,
@@ -14266,7 +14266,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/9027-128.png",
-    "description": "Cette alliance symbolise l'union entre deux âmes follement amoureuses l'une de l'autre. Inutile de conter fleurette caché derrière les buissons, cette fois c'est pour de bon, vous allez pouvoir vous afficher sans scrupules."
+    "description": "Cette alliance symbolise l'union entre deux âmes follement amoureuses l'une de l'autre. Inutile de conter fleurette caché derrière les buissons, cette fois c'est pour de bon, vous allez pouvoir vous afficher sans scrupules.",
+    "enhanceable": false
   },
   {
     "ankama_id": 1503,
@@ -16796,7 +16797,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17020-128.png",
-    "description": "Cette cape permet de passer incognito dans un cimetière, ou de se déguiser en Chafeuse lorsque le besoin d'extrême perversité se fait sentir."
+    "description": "Cette cape permet de passer incognito dans un cimetière, ou de se déguiser en Chafeuse lorsque le besoin d'extrême perversité se fait sentir.",
+    "enhanceable": false
   },
   {
     "ankama_id": 2119,
@@ -16807,7 +16809,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17034-128.png",
-    "description": "Cette cape vous donne des ailes. La fumée qui s'en dégage lorsqu'elle brûle, pourra même vous faire planer."
+    "description": "Cette cape vous donne des ailes. La fumée qui s'en dégage lorsqu'elle brûle, pourra même vous faire planer.",
+    "enhanceable": false
   },
   {
     "ankama_id": 2154,
@@ -16849,7 +16852,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "Bague portée par Silaisie."
+    "description": "Bague portée par Silaisie.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2155,
@@ -16873,7 +16877,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/1019-128.png",
-    "description": "Amulette portée par Silaisie."
+    "description": "Amulette portée par Silaisie.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 2156,
@@ -16892,6 +16897,7 @@
     "set_id": null,
     "image_url": "/img/item/6016-128.png",
     "description": "Cette épée permet de répandre la sainte parole.",
+    "restriction": "unequippable",
     "ap_cost": 5,
     "crit_chance": 25,
     "crit_bonus": 30,
@@ -16994,6 +17000,7 @@
     "set_id": null,
     "image_url": "/img/item/2008-128.png",
     "description": "Cet arc a été conçu par Mech Riorraw, il est calibré pour pouvoir traverser la rivière de lave et atteindre le haut des murailles de Brâkmar, ni plus, ni moins.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -17036,6 +17043,7 @@
     "set_id": null,
     "image_url": "/img/item/2010-128.png",
     "description": "Cet arc est une invention du génial Mulic Bere. Sa portée maximum est tout bonnement incroyable. Le problème c'est que la portée minimum est presque aussi grande.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -28729,6 +28737,7 @@
     "set_id": null,
     "image_url": "/img/item/5034-128.png",
     "description": "Imprégnées du sang du terrible Lordsoth, ces dagues lui ont permis de terrasser le roi des Chafers lors du célèbre concours de lancer de dagues de la foire du Trool. Le roi des Chafers n'a plus jamais osé depuis ce jour, montrer le bout de son slip en cuir, et s'est exilé avec l'illustre Captain Chafer dans les environs du cimetière de Pandala.",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -31104,7 +31113,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17198-128.png",
-    "description": "Cette cape est faîte de laine de Boufton. Elle ne vous sera guère utile si ce n'est pour avoir l'air classe... Et encore..."
+    "description": "Cette cape est faîte de laine de Boufton. Elle ne vous sera guère utile si ce n'est pour avoir l'air classe... Et encore...",
+    "enhanceable": false
   },
   {
     "ankama_id": 6804,
@@ -32020,7 +32030,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Ce surpuissant Chacha de combat incarne à merveille la surpuissance. Très impressionnant. Mais attention, il est réservé aux Maîtres de jeu qui le valent bien."
+    "description": "Ce surpuissant Chacha de combat incarne à merveille la surpuissance. Très impressionnant. Mais attention, il est réservé aux Maîtres de jeu qui le valent bien.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6895,
@@ -32092,7 +32103,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/18001-128.png",
-    "description": "Moins surpuissant que le surpuissant Chacha de Combat, mais néanmoins très puissant, ce familier reste une valeur sûre pour tout Maître de jeu qui se respecte. En revanche, il faut avouer qu'il est nettement plus salissant. N'oubliez pas de le laver vigoureusement à l'eau bouillante de temps à autre pour qu'il garde toute sa splendeur."
+    "description": "Moins surpuissant que le surpuissant Chacha de Combat, mais néanmoins très puissant, ce familier reste une valeur sûre pour tout Maître de jeu qui se respecte. En revanche, il faut avouer qu'il est nettement plus salissant. N'oubliez pas de le laver vigoureusement à l'eau bouillante de temps à autre pour qu'il garde toute sa splendeur.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 6908,
@@ -34138,12 +34150,14 @@
       {
         "stat": "Agilité",
         "operator": ">",
-        "value": 249
-      },
-      {
-        "stat": "Force",
-        "operator": ">",
-        "value": 249
+        "value": 249,
+        "or": [
+          {
+            "stat": "Force",
+            "operator": ">",
+            "value": 249
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -35784,7 +35798,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "Ce bouclier est donné aux disciples qui ne savent pas encore correctement utiliser un bouclier. Sa solidité est très relative : il est fort à parier qu'il ne tardera pas à voler en éclats."
+    "description": "Ce bouclier est donné aux disciples qui ne savent pas encore correctement utiliser un bouclier. Sa solidité est très relative : il est fort à parier qu'il ne tardera pas à voler en éclats.",
+    "enhanceable": false
   },
   {
     "ankama_id": 7102,
@@ -52737,12 +52752,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -55655,6 +55672,7 @@
     "set_id": null,
     "image_url": "/img/item/5060-128.png",
     "description": "Pour récolter des « morceaux » de créature, rien ne vaut le scalpel de Bworknroll qui préserve la vitalité des membres arrachés.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -56081,6 +56099,7 @@
     "set_id": null,
     "image_url": "/img/item/4071-128.png",
     "description": "Un célèbre guerrier Féca qui vivait dans la jungle de Pandala disait souvent \"Pour gagner la guerre, il faut devenir la guerre\".",
+    "restriction": "unequippable",
     "ap_cost": 3,
     "crit_chance": 13,
     "crit_bonus": 7,
@@ -57235,7 +57254,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/16175-128.png",
-    "description": "Grâce à cette coiffe guerrière, les Iops ont vraiment fière allure. Le seul problème est qu'elle leur cache une partie de leur champ de vision et les empêche d'entendre correctement les paroles de leurs adversaires. Le casque Keutumedi est vraiment fait pour les gens qui aiment frapper avant de réfléchir."
+    "description": "Grâce à cette coiffe guerrière, les Iops ont vraiment fière allure. Le seul problème est qu'elle leur cache une partie de leur champ de vision et les empêche d'entendre correctement les paroles de leurs adversaires. Le casque Keutumedi est vraiment fait pour les gens qui aiment frapper avant de réfléchir.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8627,
@@ -57272,6 +57292,7 @@
     "set_id": null,
     "image_url": "/img/item/3063-128.png",
     "description": "Confrère et ami du célèbre Guy-guy (proche parent du Chêne Mou), Sarr Ys est un troubadour dont les notes enchanteresses ont gravé leurs empreintes dans la mémoire d'Amakna. Malheureusement, ce brillant artiste est décédé tragiquement dans un accident de Koinkoin, lors d'une beuverie estivale.",
+    "enhanceable": false,
     "ap_cost": 6,
     "crit_chance": 1,
     "crit_bonus": 10,
@@ -57345,7 +57366,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/16185-128.png",
-    "description": "Cette coiffe procure assurance et témérité à celui qui la porte. Grâce à elle vous irez toujours de l'avant, en pensant être capable de réaliser tous les exploits. Pensez toutefois à l'enlever de temps en temps, sinon elle vous entraînera dans des situations inextricables !"
+    "description": "Cette coiffe procure assurance et témérité à celui qui la porte. Grâce à elle vous irez toujours de l'avant, en pensant être capable de réaliser tous les exploits. Pensez toutefois à l'enlever de temps en temps, sinon elle vous entraînera dans des situations inextricables !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8629,
@@ -57413,7 +57435,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/16179-128.png",
-    "description": "À cause de cette coiffe, les adversaires deviennent souvent muets comme une tombe. On n'ose demander à quoi est censé ressembler ce couvre-chef, on ne peut plus atypique. Mais ce n'est pas très grave. Les Srams ne sont guère susceptibles."
+    "description": "À cause de cette coiffe, les adversaires deviennent souvent muets comme une tombe. On n'ose demander à quoi est censé ressembler ce couvre-chef, on ne peut plus atypique. Mais ce n'est pas très grave. Les Srams ne sont guère susceptibles.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8630,
@@ -57481,7 +57504,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/16177-128.png",
-    "description": "Cette coiffe ressemble beaucoup au Sulik et au Piruk. Mais comme elle est très confortable et que les Xélors ne la quittent jamais, même pour dormir, elle est communément nommée Bonnet Nufar. Elle dégage une agréable odeur de nymphéa qui contribue à l'endormissement. En revanche, les ronflements qu'elle provoque sont aussi insupportables que les chants de crapaud lors de la saison des amours."
+    "description": "Cette coiffe ressemble beaucoup au Sulik et au Piruk. Mais comme elle est très confortable et que les Xélors ne la quittent jamais, même pour dormir, elle est communément nommée Bonnet Nufar. Elle dégage une agréable odeur de nymphéa qui contribue à l'endormissement. En revanche, les ronflements qu'elle provoque sont aussi insupportables que les chants de crapaud lors de la saison des amours.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8631,
@@ -57549,7 +57573,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/16184-128.png",
-    "description": "Grâce à la Coiffe Fère, les Eniripsas savent toujours comment agir en cas d'urgence. En effet, la liste des gestes de premiers secours y est discrètement inscrite dans la doublure. Ce couvre-chef leur donne un air doctoral, comme s'ils venaient de recevoir leur diplôme, alors que personne n'oserait arborer un chapeau aussi ridicule lors d'une cérémonie scolaire !"
+    "description": "Grâce à la Coiffe Fère, les Eniripsas savent toujours comment agir en cas d'urgence. En effet, la liste des gestes de premiers secours y est discrètement inscrite dans la doublure. Ce couvre-chef leur donne un air doctoral, comme s'ils venaient de recevoir leur diplôme, alors que personne n'oserait arborer un chapeau aussi ridicule lors d'une cérémonie scolaire !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8632,
@@ -57617,7 +57642,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/16178-128.png",
-    "description": "On aurait pu croire que cette coiffe possédait une jolie couleur orangée. Ce n'est pas du tout le cas. De plus, cet accessoire de mode tient plus du masque que du chapeau... Alors pourquoi ses créateurs l'ont-ils nommé Chapeau Tyron ? Sûrement pour faire parler les bavards !"
+    "description": "On aurait pu croire que cette coiffe possédait une jolie couleur orangée. Ce n'est pas du tout le cas. De plus, cet accessoire de mode tient plus du masque que du chapeau... Alors pourquoi ses créateurs l'ont-ils nommé Chapeau Tyron ? Sûrement pour faire parler les bavards !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8633,
@@ -57685,7 +57711,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/16180-128.png",
-    "description": "Les pointes acérées qui sortent de ce bonnet permettent non seulement de blesser l'adversaire mais aussi d'avoir plus de chance de se prendre la foudre sur le crâne par temps d'orage. Les Sacrieurs sont en effet une classe qui aime autant faire souffrir les autres qu'eux-mêmes. Une bonne odeur de chair grillée : rien de tel pour commencer la journée !"
+    "description": "Les pointes acérées qui sortent de ce bonnet permettent non seulement de blesser l'adversaire mais aussi d'avoir plus de chance de se prendre la foudre sur le crâne par temps d'orage. Les Sacrieurs sont en effet une classe qui aime autant faire souffrir les autres qu'eux-mêmes. Une bonne odeur de chair grillée : rien de tel pour commencer la journée !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8634,
@@ -57753,7 +57780,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/16181-128.png",
-    "description": "Grâce à cette coiffe, vous aurez vraiment l'air d'une bête à cornes. Nul doute que l'on se retourne pour admirer la très grosse paire qui orne votre tête. Cette ample capuche permet aussi de conserver au frais des aliments comme le foin pour Bouftou ou le pain pour Tofu."
+    "description": "Grâce à cette coiffe, vous aurez vraiment l'air d'une bête à cornes. Nul doute que l'on se retourne pour admirer la très grosse paire qui orne votre tête. Cette ample capuche permet aussi de conserver au frais des aliments comme le foin pour Bouftou ou le pain pour Tofu.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8635,
@@ -57821,7 +57849,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/16176-128.png",
-    "description": "Cette coiffe a la propriété de faire dire au porteur des promesses qu'il oublie aussitôt. Est-ce parce qu'elle exerce une pression sur les zones de la mémoire ou sur celle du langage ? Nul ne le sait précisément. L'important est de ne prendre en compte que les paroles les moins extravagantes."
+    "description": "Cette coiffe a la propriété de faire dire au porteur des promesses qu'il oublie aussitôt. Est-ce parce qu'elle exerce une pression sur les zones de la mémoire ou sur celle du langage ? Nul ne le sait précisément. L'important est de ne prendre en compte que les paroles les moins extravagantes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8636,
@@ -57889,7 +57918,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/16186-128.png",
-    "description": "Robbie Capuche était un célèbre Crâ qui vivait dans les bois, d'où la couleur verte de sa coiffe pour se fondre dans le paysage. Il se prenait pour un justicier et passait tout son temps à dérober l'argent des riches au profit d'une bonne cause : la sienne."
+    "description": "Robbie Capuche était un célèbre Crâ qui vivait dans les bois, d'où la couleur verte de sa coiffe pour se fondre dans le paysage. Il se prenait pour un justicier et passait tout son temps à dérober l'argent des riches au profit d'une bonne cause : la sienne.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8637,
@@ -57957,7 +57987,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/16182-128.png",
-    "description": "En revêtant cette coiffe, le Féca accroît sa chance et celle de ses alliés. Si votre groupe est guidé par un Féca portant un Bonnet Toual, vous êtes sûr d'arriver à bon port et ce presque sans une égratignure. Mais l'odeur est si nauséabonde que cela en fait l'objet idéal pour se protéger de la veuve et de l'orphelin."
+    "description": "En revêtant cette coiffe, le Féca accroît sa chance et celle de ses alliés. Si votre groupe est guidé par un Féca portant un Bonnet Toual, vous êtes sûr d'arriver à bon port et ce presque sans une égratignure. Mais l'odeur est si nauséabonde que cela en fait l'objet idéal pour se protéger de la veuve et de l'orphelin.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8638,
@@ -58025,7 +58056,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/16183-128.png",
-    "description": "Ce couvre-chef sert aussi bien de protection contre les intempéries que d'accessoire de cuisine, pour mitonner des plats à la bonne température. L'agitation du chapeau permet d'apporter l'afflux d'air nécessaire à la bonne tenue du feu de cuisson. Et, comme tout le monde sait que le pot au feu est un plat qui se mijote pendant longtemps, on comprend mieux pourquoi les Enutrofs ont des poignets si musclés."
+    "description": "Ce couvre-chef sert aussi bien de protection contre les intempéries que d'accessoire de cuisine, pour mitonner des plats à la bonne température. L'agitation du chapeau permet d'apporter l'afflux d'air nécessaire à la bonne tenue du feu de cuisson. Et, comme tout le monde sait que le pot au feu est un plat qui se mijote pendant longtemps, on comprend mieux pourquoi les Enutrofs ont des poignets si musclés.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8639,
@@ -58093,7 +58125,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/17131-128.png",
-    "description": "La cape qui flotte au vent est indispensable pour vous procurer une aura de guerrier, surtout si vous tournez le dos à l'adversaire. Certains pensent qu'elle est renforcée par une plaque de métal qui permet de parer tous les coups sournois."
+    "description": "La cape qui flotte au vent est indispensable pour vous procurer une aura de guerrier, surtout si vous tournez le dos à l'adversaire. Certains pensent qu'elle est renforcée par une plaque de métal qui permet de parer tous les coups sournois.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8640,
@@ -58161,7 +58194,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/17133-128.png",
-    "description": "Faite dans un tissu doux et résistant, cette cape donne aux Ecaflips l'impression qu'ils sont toujours des as, quoi qu'il arrive. Lorsqu'ils remportent la victoire, ils adorent se draper dans ce vêtement avant de réclamer leur récompense : « Et maintenant, t'as qu'à payer ! »"
+    "description": "Faite dans un tissu doux et résistant, cette cape donne aux Ecaflips l'impression qu'ils sont toujours des as, quoi qu'il arrive. Lorsqu'ils remportent la victoire, ils adorent se draper dans ce vêtement avant de réclamer leur récompense : « Et maintenant, t'as qu'à payer ! »",
+    "enhanceable": false
   },
   {
     "ankama_id": 8641,
@@ -58229,7 +58263,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/17140-128.png",
-    "description": "Cette cape est si légère et si fine qu'elle s'envole à la moindre brise de vent, de n'importe quel vent. Pas toujours très pratique, surtout lorsque l'on veut se faire discret, après un repas composé de légumineuses et de diverses boissons fermentées."
+    "description": "Cette cape est si légère et si fine qu'elle s'envole à la moindre brise de vent, de n'importe quel vent. Pas toujours très pratique, surtout lorsque l'on veut se faire discret, après un repas composé de légumineuses et de diverses boissons fermentées.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8642,
@@ -58297,7 +58332,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/17141-128.png",
-    "description": "La couleur sombre de cette cape lui permet d'être en harmonie avec n'importe quel vêtement, quel que soit son coloris. Comme elle est très ample, elle permet aussi de protéger la tête et le bout du nez."
+    "description": "La couleur sombre de cette cape lui permet d'être en harmonie avec n'importe quel vêtement, quel que soit son coloris. Comme elle est très ample, elle permet aussi de protéger la tête et le bout du nez.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8643,
@@ -58365,7 +58401,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/17134-128.png",
-    "description": "La Cape Sulhit se met délicatement sur les épaules afin de protéger son porteur des tendinites et de l'enraidissement des articulations. Vêtement aux vertus médicales, il est regardé avec envie par les Pandawas, qui passent beaucoup de temps à porter leur adversaire comme leur allié. Eux-aussi, ils aimeraient avoir un vêtement de ce type."
+    "description": "La Cape Sulhit se met délicatement sur les épaules afin de protéger son porteur des tendinites et de l'enraidissement des articulations. Vêtement aux vertus médicales, il est regardé avec envie par les Pandawas, qui passent beaucoup de temps à porter leur adversaire comme leur allié. Eux-aussi, ils aimeraient avoir un vêtement de ce type.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8644,
@@ -58433,7 +58470,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/17139-128.png",
-    "description": "Cet objet sert à cacher les surcharges pondérales des Sadidas. À force de dormir au lieu de faire de l'exercice physique, les personnages de cette classe développent une tendance à l'embonpoint. Si les Sadidettes possèdent des réserves anti-famine, avantageusement placées pour flatter les regards masculins, les Sadidas tentent plutôt de masquer les leurs grâce à cette cape."
+    "description": "Cet objet sert à cacher les surcharges pondérales des Sadidas. À force de dormir au lieu de faire de l'exercice physique, les personnages de cette classe développent une tendance à l'embonpoint. Si les Sadidettes possèdent des réserves anti-famine, avantageusement placées pour flatter les regards masculins, les Sadidas tentent plutôt de masquer les leurs grâce à cette cape.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8645,
@@ -58501,7 +58539,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/17138-128.png",
-    "description": "Ce vêtement joue un rôle primordial dans la prestance des Sacrieurs. Ils s'en servent comme bandage pour panser les plaies, comme serpillière pour essuyer le sang, comme descente de lit pour ne pas avoir froid aux pieds. On ne dira jamais à quel point les personnages de cette classe redoutent les sols gelés !"
+    "description": "Ce vêtement joue un rôle primordial dans la prestance des Sacrieurs. Ils s'en servent comme bandage pour panser les plaies, comme serpillière pour essuyer le sang, comme descente de lit pour ne pas avoir froid aux pieds. On ne dira jamais à quel point les personnages de cette classe redoutent les sols gelés !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8646,
@@ -58569,7 +58608,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/17137-128.png",
-    "description": "Cette douce cape est parfois employée par les Osamodettes coquettes en guise de couvre-chef aux larges bords. Les Osamodas mâles ne s'en servent que comme pèlerine. Grâce au dessin qui orne cet habit, cette classe de personnages a hérité d'une réputation de grande franchise. On ne les voit jamais rire sous cape car le rire est cousu dessus."
+    "description": "Cette douce cape est parfois employée par les Osamodettes coquettes en guise de couvre-chef aux larges bords. Les Osamodas mâles ne s'en servent que comme pèlerine. Grâce au dessin qui orne cet habit, cette classe de personnages a hérité d'une réputation de grande franchise. On ne les voit jamais rire sous cape car le rire est cousu dessus.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8647,
@@ -58637,7 +58677,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/17142-128.png",
-    "description": "Les Pandawas se servent de cette cape comme protection contre les intempéries et comme accessoire de danse. Ils la posent à terre, au centre d'un cercle de danseurs éméchés. Puis, ils commencent leur chorégraphie improvisée sans que le pied touche le sol en dehors de la zone délimitée par ce vêtement."
+    "description": "Les Pandawas se servent de cette cape comme protection contre les intempéries et comme accessoire de danse. Ils la posent à terre, au centre d'un cercle de danseurs éméchés. Puis, ils commencent leur chorégraphie improvisée sans que le pied touche le sol en dehors de la zone délimitée par ce vêtement.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8648,
@@ -58705,7 +58746,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/17132-128.png",
-    "description": "La cape Hulco tire son origine du nom d'un Crâ atypique. Celui-ci possédait un sens de l'orientation très particulier. Il était capable de se perdre chez lui. Et pourtant ce n'était pas bien grand ! Son problème résidait dans une déformation des fonctions du cerveau : pour lui, tous les lieux ressemblent une vaste plage, entourée de cocotiers, baignée par la lumière chaude d'un soleil couchant."
+    "description": "La cape Hulco tire son origine du nom d'un Crâ atypique. Celui-ci possédait un sens de l'orientation très particulier. Il était capable de se perdre chez lui. Et pourtant ce n'était pas bien grand ! Son problème résidait dans une déformation des fonctions du cerveau : pour lui, tous les lieux ressemblent une vaste plage, entourée de cocotiers, baignée par la lumière chaude d'un soleil couchant.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8649,
@@ -58773,7 +58815,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/17136-128.png",
-    "description": "Les couleurs chaudes et réconfortantes de cette cape peuvent entraîner son porteur dans un voyage imaginaire, dans des contrées ensoleillées, pleines de canyons creusés par l'érosion, et de décors rupestres taillées dans les roches et les falaises. C'est extrêmement utile pour oublier le froid et la grisaille par temps de pluie."
+    "description": "Les couleurs chaudes et réconfortantes de cette cape peuvent entraîner son porteur dans un voyage imaginaire, dans des contrées ensoleillées, pleines de canyons creusés par l'érosion, et de décors rupestres taillées dans les roches et les falaises. C'est extrêmement utile pour oublier le froid et la grisaille par temps de pluie.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8650,
@@ -58841,7 +58884,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/17135-128.png",
-    "description": "Les Enutrofs ont pris l'habitude de dessiner une carte sur leur cape, car ils vivent dans un tel foutoir qu'il leur est difficile de retrouver le chemin des toilettes. Cela est très problématique, surtout lorsque l'on est sujet à des envies aussi pressantes qu'incontrôlables !"
+    "description": "Les Enutrofs ont pris l'habitude de dessiner une carte sur leur cape, car ils vivent dans un tel foutoir qu'il leur est difficile de retrouver le chemin des toilettes. Cela est très problématique, surtout lorsque l'on est sujet à des envies aussi pressantes qu'incontrôlables !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8651,
@@ -58909,7 +58953,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/10116-128.png",
-    "description": "Cette magnifique sangle ajoute du prestige à la tenue des Iops. Certains prétendent que la croix centrale peut se transformer en une arme amovible, lorsque l'épée n'est pas à portée de main. C'est bien sûr une légende, car seuls les Srams seraient assez fourbes pour ce genre de pratique."
+    "description": "Cette magnifique sangle ajoute du prestige à la tenue des Iops. Certains prétendent que la croix centrale peut se transformer en une arme amovible, lorsque l'épée n'est pas à portée de main. C'est bien sûr une légende, car seuls les Srams seraient assez fourbes pour ce genre de pratique.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8652,
@@ -58977,7 +59022,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/10117-128.png",
-    "description": "Lorsqu'un Ecaflip ne sait pas quoi faire, il dégaine son jeu de carte de sa ceinture et entame un solitaire. En combat, il se sert également de ses cartes en tant que projectiles. Il tire plus vite que son ombre et, après la victoire, il est toujours temps de faire une petite partie !"
+    "description": "Lorsqu'un Ecaflip ne sait pas quoi faire, il dégaine son jeu de carte de sa ceinture et entame un solitaire. En combat, il se sert également de ses cartes en tant que projectiles. Il tire plus vite que son ombre et, après la victoire, il est toujours temps de faire une petite partie !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8653,
@@ -59045,7 +59091,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/10118-128.png",
-    "description": "L'origine du nom de cette ceinture provient du bruit particulier qu'elle produit. L'entrechoc des os ornant la sangle empêche les Srams, même invisibles, de passer inaperçus. Aussi, on peut les entendre dire : « Surprendre quelqu'un avec la Sangle Glinglin ? Tu peux toujours attendre ! »."
+    "description": "L'origine du nom de cette ceinture provient du bruit particulier qu'elle produit. L'entrechoc des os ornant la sangle empêche les Srams, même invisibles, de passer inaperçus. Aussi, on peut les entendre dire : « Surprendre quelqu'un avec la Sangle Glinglin ? Tu peux toujours attendre ! ».",
+    "enhanceable": false
   },
   {
     "ankama_id": 8654,
@@ -59113,7 +59160,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/10119-128.png",
-    "description": "Le tic-tac incessant du système d'horlogerie de la Ceinture Lupine empêche les Xélors de s'endormir lorsque les combats s'éternisent. Il est donc vivement recommandé d'enlever cette ceinture avant d'aller se coucher."
+    "description": "Le tic-tac incessant du système d'horlogerie de la Ceinture Lupine empêche les Xélors de s'endormir lorsque les combats s'éternisent. Il est donc vivement recommandé d'enlever cette ceinture avant d'aller se coucher.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8655,
@@ -59181,7 +59229,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/10120-128.png",
-    "description": "À défaut d'enrayer les pleurs, la sangle Holon permet de transporter du matériel médical. Inutile de faire jouer les violons de l'automne qui blessent les tympans d'une langueur monotone. Les diverses potions utiles pour soigner les maux de gorge et autres affections ORL s'y trouvent soigneusement rangées. En effet, un Eniripsa à la voix enrouée ne peut pas lancer correctement ses sorts. Lorsqu'il est aphone, il est aussi utile qu'une veste polaire en pleine canicule."
+    "description": "À défaut d'enrayer les pleurs, la sangle Holon permet de transporter du matériel médical. Inutile de faire jouer les violons de l'automne qui blessent les tympans d'une langueur monotone. Les diverses potions utiles pour soigner les maux de gorge et autres affections ORL s'y trouvent soigneusement rangées. En effet, un Eniripsa à la voix enrouée ne peut pas lancer correctement ses sorts. Lorsqu'il est aphone, il est aussi utile qu'une veste polaire en pleine canicule.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8656,
@@ -59249,7 +59298,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/10121-128.png",
-    "description": "Les raisons qui ont poussé les concepteurs de cet accessoire de mode à placer une tête de poupée près de l'entrejambe restent mystérieuses. Bien des théories ont été avancées, mais chacun sait que tout ceci n'est que du pipeau !"
+    "description": "Les raisons qui ont poussé les concepteurs de cet accessoire de mode à placer une tête de poupée près de l'entrejambe restent mystérieuses. Bien des théories ont été avancées, mais chacun sait que tout ceci n'est que du pipeau !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8657,
@@ -59317,7 +59367,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/10122-128.png",
-    "description": "Guerriers d'une ancienne tribu réputée pour son goût du sang, les Hans seraient les premiers adorateurs de la déesse Sacrieur. Sous son apparence inoffensive, cette ceinture est en réalité un instrument de torture sophistiqué."
+    "description": "Guerriers d'une ancienne tribu réputée pour son goût du sang, les Hans seraient les premiers adorateurs de la déesse Sacrieur. Sous son apparence inoffensive, cette ceinture est en réalité un instrument de torture sophistiqué.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8658,
@@ -59385,7 +59436,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/10123-128.png",
-    "description": "Les Osamodas ont la réputation d'être un peu impulsifs. Ils ont tendance à démarrer au quart de tour. Cette ceinture aux multiples boucles leur sert à refréner cette spontanéité : « Avant d'allumer ta colère, et d'avoir les yeux injectés de sang, touche toutes les cornes de ta Ceinture Bodiézèle ! »"
+    "description": "Les Osamodas ont la réputation d'être un peu impulsifs. Ils ont tendance à démarrer au quart de tour. Cette ceinture aux multiples boucles leur sert à refréner cette spontanéité : « Avant d'allumer ta colère, et d'avoir les yeux injectés de sang, touche toutes les cornes de ta Ceinture Bodiézèle ! »",
+    "enhanceable": false
   },
   {
     "ankama_id": 8659,
@@ -59453,7 +59505,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/10124-128.png",
-    "description": "Cette ceinture aide les Pandawas à se tenir à peu près droit lorsqu'ils sont saouls, ce qui leur arrive souvent. Dans ces moments-là, ils ont tendance à se sentir englués au sol, alors que la gravité n'a aucun rapport avec cette sensation de pesanteur. Elle est bien trop occupée à assommer les scientifiques à coup de pommes."
+    "description": "Cette ceinture aide les Pandawas à se tenir à peu près droit lorsqu'ils sont saouls, ce qui leur arrive souvent. Dans ces moments-là, ils ont tendance à se sentir englués au sol, alors que la gravité n'a aucun rapport avec cette sensation de pesanteur. Elle est bien trop occupée à assommer les scientifiques à coup de pommes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8660,
@@ -59521,7 +59574,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/10125-128.png",
-    "description": "Ce ceinturon permet à la fois de retenir les vêtements tombants (pour ne pas effrayer les âmes sensibles) et d'offrir une mire pour les jeunes Crâ en phase d'apprentissage. En effet, on leur apprend à ne jamais tirer en dessous de la ceinture, mais juste au milieu."
+    "description": "Ce ceinturon permet à la fois de retenir les vêtements tombants (pour ne pas effrayer les âmes sensibles) et d'offrir une mire pour les jeunes Crâ en phase d'apprentissage. En effet, on leur apprend à ne jamais tirer en dessous de la ceinture, mais juste au milieu.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8661,
@@ -59589,7 +59643,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/10126-128.png",
-    "description": "Prévoyants, les Fécas conservent des provisions de survie dans une petite sacoche. Celles-ci se composent essentiellement de pain en pierre de Craqueboule. C'est pourquoi cette nourriture dure si longtemps. La gaine arrime fermement la sacoche à la taille, car le choc lié à la chute de ce sac de nourriture fait encore trop de blessés graves, par négligence ou inconscience."
+    "description": "Prévoyants, les Fécas conservent des provisions de survie dans une petite sacoche. Celles-ci se composent essentiellement de pain en pierre de Craqueboule. C'est pourquoi cette nourriture dure si longtemps. La gaine arrime fermement la sacoche à la taille, car le choc lié à la chute de ce sac de nourriture fait encore trop de blessés graves, par négligence ou inconscience.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8662,
@@ -59657,7 +59712,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/10127-128.png",
-    "description": "La Ceinture Gessant est un accessoire de mode très utile auprès des Enutrofs mâles. Grâce à la carte qui y est cousue, ils peuvent cacher certains accidents de parcours, lorsqu'ils se sont perdus sur le chemin des toilettes."
+    "description": "La Ceinture Gessant est un accessoire de mode très utile auprès des Enutrofs mâles. Grâce à la carte qui y est cousue, ils peuvent cacher certains accidents de parcours, lorsqu'ils se sont perdus sur le chemin des toilettes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8663,
@@ -59731,7 +59787,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/11100-128.png",
-    "description": "Avec les bottes Antrin aux pieds, les Iops sont toujours les premiers à arriver sur le champ de bataille et à mettre de l'ambiance. Il faut dire que cette classe de personnages adore amuser la galerie par ses exploits guerriers. Mais elle n'est jamais prise au sérieux en raison de son intelligence inversement proportionnelle à sa force."
+    "description": "Avec les bottes Antrin aux pieds, les Iops sont toujours les premiers à arriver sur le champ de bataille et à mettre de l'ambiance. Il faut dire que cette classe de personnages adore amuser la galerie par ses exploits guerriers. Mais elle n'est jamais prise au sérieux en raison de son intelligence inversement proportionnelle à sa force.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8664,
@@ -59805,7 +59862,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/11105-128.png",
-    "description": "On dit que les Sadidas ne se sentent jamais seuls, car ils peuvent invoquer plein de poupées pour leur tenir compagnie. Vous aussi, vous ne souffrirez plus de solitude grâce à ces chaussures ! Non seulement vous pourrez prendre votre pied pour lui parler, mais en plus, grâce à ces charentaises à poils, personne ne pourra plus mettre votre jeu à nu. Une fois qu'on les a enfilées, on se sent vraiment bien, même si on a un peu honte de sortir avec."
+    "description": "On dit que les Sadidas ne se sentent jamais seuls, car ils peuvent invoquer plein de poupées pour leur tenir compagnie. Vous aussi, vous ne souffrirez plus de solitude grâce à ces chaussures ! Non seulement vous pourrez prendre votre pied pour lui parler, mais en plus, grâce à ces charentaises à poils, personne ne pourra plus mettre votre jeu à nu. Une fois qu'on les a enfilées, on se sent vraiment bien, même si on a un peu honte de sortir avec.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8665,
@@ -59879,7 +59937,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/11102-128.png",
-    "description": "Imprégnées d'un produit repulpant à diffusion lente, ces bottes permettent d'améliorer le galbe des jambes et de lutter contre le teint naturellement cadavérique des Srams. Cette crème a des effets spectaculaires sur la plastique des Srams femelles, mais semble totalement inefficace sur les mâles. Serait-ce un problème d'hormone ?"
+    "description": "Imprégnées d'un produit repulpant à diffusion lente, ces bottes permettent d'améliorer le galbe des jambes et de lutter contre le teint naturellement cadavérique des Srams. Cette crème a des effets spectaculaires sur la plastique des Srams femelles, mais semble totalement inefficace sur les mâles. Serait-ce un problème d'hormone ?",
+    "enhanceable": false
   },
   {
     "ankama_id": 8666,
@@ -59953,7 +60012,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/11103-128.png",
-    "description": "Créées par un artiste Xélor, ces bottes devaient lui permettre de peindre plus rapidement. C'est le cas ! En revanche, elles ont tendance à déformer la vision et plus précisément le sens des distances. Avec ces bottes, tout paraît plus rond. Appréciés par les Sadidas, les tableaux de ce Xélor ont contribué à rendre populaires les courbes généreuses des femmes un peu fortes."
+    "description": "Créées par un artiste Xélor, ces bottes devaient lui permettre de peindre plus rapidement. C'est le cas ! En revanche, elles ont tendance à déformer la vision et plus précisément le sens des distances. Avec ces bottes, tout paraît plus rond. Appréciés par les Sadidas, les tableaux de ce Xélor ont contribué à rendre populaires les courbes généreuses des femmes un peu fortes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8667,
@@ -60027,7 +60087,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/11104-128.png",
-    "description": "Grâce à ces mi-bottes, vous serez toujours protégés des toxines provenant du sol. On ne se méfie jamais assez des microbes et autres bestioles qui traînent. Selon certains observateurs, ces chaussures ressemblent plus à des pantoufles qu'à des bottes. Pourtant, les Eniripsas les nomment bien ainsi. Est-ce à cause de leur petite taille qu'ils voient les choses sous un angle si différent ?"
+    "description": "Grâce à ces mi-bottes, vous serez toujours protégés des toxines provenant du sol. On ne se méfie jamais assez des microbes et autres bestioles qui traînent. Selon certains observateurs, ces chaussures ressemblent plus à des pantoufles qu'à des bottes. Pourtant, les Eniripsas les nomment bien ainsi. Est-ce à cause de leur petite taille qu'ils voient les choses sous un angle si différent ?",
+    "enhanceable": false
   },
   {
     "ankama_id": 8668,
@@ -60101,7 +60162,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/11101-128.png",
-    "description": "L'amour des plantes pousse les Sadidas à s'équiper des seules chaussures à reconnaissance florale. Grâce à leur système de détection, elles permettent à son porteur d'éviter d'écraser les plantes rares. Par contre, elles ne vous empêchent pas de marcher sur des excréments divers et variés, si vous ne regardez pas où vous mettez les pieds."
+    "description": "L'amour des plantes pousse les Sadidas à s'équiper des seules chaussures à reconnaissance florale. Grâce à leur système de détection, elles permettent à son porteur d'éviter d'écraser les plantes rares. Par contre, elles ne vous empêchent pas de marcher sur des excréments divers et variés, si vous ne regardez pas où vous mettez les pieds.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8669,
@@ -60175,7 +60237,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/11106-128.png",
-    "description": "Contrairement aux autres classes, les Sacrieurs aiment vivre avec une épine dans le pied plutôt que de l'enlever du talon. La douleur leur rappelle qu'ils sont vivants et leur donne la rage de massacrer leurs ennemis. De plus les traces de sang laissées en chemin permettent aux Sacrieurs de ne jamais se perdre. Ils sont toujours capables de retourner sur leur pas, ce qui n'aurait pas été le cas s'ils avaient des chaussures de mauvaise qualité."
+    "description": "Contrairement aux autres classes, les Sacrieurs aiment vivre avec une épine dans le pied plutôt que de l'enlever du talon. La douleur leur rappelle qu'ils sont vivants et leur donne la rage de massacrer leurs ennemis. De plus les traces de sang laissées en chemin permettent aux Sacrieurs de ne jamais se perdre. Ils sont toujours capables de retourner sur leur pas, ce qui n'aurait pas été le cas s'ils avaient des chaussures de mauvaise qualité.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8670,
@@ -60249,7 +60312,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/11107-128.png",
-    "description": "Ces chaussures permettent aux Osamodas d'arpenter de longues distances à travers les continents, même les plus reculés. À part ça, on ne sait pas très bien à quoi elles peuvent servir. Certains estiment qu'il est possible d'en faire des nids à Tofus ou d'élégants vases pour mettre en valeur les fleurs des champs. Tout cela n'est guère convaincant. Bref, les Bottes Swana sont essentiellement des chaussures."
+    "description": "Ces chaussures permettent aux Osamodas d'arpenter de longues distances à travers les continents, même les plus reculés. À part ça, on ne sait pas très bien à quoi elles peuvent servir. Certains estiment qu'il est possible d'en faire des nids à Tofus ou d'élégants vases pour mettre en valeur les fleurs des champs. Tout cela n'est guère convaincant. Bref, les Bottes Swana sont essentiellement des chaussures.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8677,
@@ -60483,12 +60547,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -60690,7 +60756,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/11108-128.png",
-    "description": "Dans certaines contrées, il semble que les Geta Bernacle sont lancées en guise d'insulte pour provoquer les duels. Même si cela peut prêter à sourire, ce n'est finalement pas plus stupide que de frapper l'adversaire avec une paire de gants. L'avantage des Geta Bernacle est d'ajouter une commotion olfactive au coup physique. Les Pandawas n'ont jamais été réputés pour l'hygiène de leurs pieds..."
+    "description": "Dans certaines contrées, il semble que les Geta Bernacle sont lancées en guise d'insulte pour provoquer les duels. Même si cela peut prêter à sourire, ce n'est finalement pas plus stupide que de frapper l'adversaire avec une paire de gants. L'avantage des Geta Bernacle est d'ajouter une commotion olfactive au coup physique. Les Pandawas n'ont jamais été réputés pour l'hygiène de leurs pieds...",
+    "enhanceable": false
   },
   {
     "ankama_id": 8714,
@@ -60758,7 +60825,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/9126-128.png",
-    "description": "Porter cet anneau est une marque honorifique. Cela signifie que vous êtes un digne fidèle de la déesse Crâ, la seule qui vous révèle comment bander plus vite afin de tirer efficacement."
+    "description": "Porter cet anneau est une marque honorifique. Cela signifie que vous êtes un digne fidèle de la déesse Crâ, la seule qui vous révèle comment bander plus vite afin de tirer efficacement.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8715,
@@ -60826,7 +60894,8 @@
     ],
     "set_id": 88,
     "image_url": "/img/item/9127-128.png",
-    "description": "La volubilité des Ecaflips est légendaire. Ils sont capables de vous sortir n'importe quel baratin pour vous faire jouer. Cette bague célèbre cette loquacité sans faille. Accessoirement, elle peut servir de dé de rechange et elle est également très pratique pour se gratter... à peu près partout."
+    "description": "La volubilité des Ecaflips est légendaire. Ils sont capables de vous sortir n'importe quel baratin pour vous faire jouer. Cette bague célèbre cette loquacité sans faille. Accessoirement, elle peut servir de dé de rechange et elle est également très pratique pour se gratter... à peu près partout.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8716,
@@ -60894,7 +60963,8 @@
     ],
     "set_id": 84,
     "image_url": "/img/item/9128-128.png",
-    "description": "Les Osamodettes adorent la bague Héra qui complète leur démarche féline d'une touche de grâce. Il faut dire qu'à force de côtoyer les monstres, elles finissent parfois par se comporter en vraies tigresses. Mais en réalité, elles sont aussi dévouées que des mères mulounes."
+    "description": "Les Osamodettes adorent la bague Héra qui complète leur démarche féline d'une touche de grâce. Il faut dire qu'à force de côtoyer les monstres, elles finissent parfois par se comporter en vraies tigresses. Mais en réalité, elles sont aussi dévouées que des mères mulounes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8717,
@@ -60962,7 +61032,8 @@
     ],
     "set_id": 81,
     "image_url": "/img/item/9129-128.png",
-    "description": "Les mauvaises langues prétendent que la bague Harre est l'accessoire de mode le plus inutile au monde. Les ailes sur le côté sont fort embarrassantes quand vous voulez chercher des mouchoirs dans vos poches. Or, comme les Iops n'ont ni mouchoir ni poche, tout va bien. De plus, elles permettent de déchiqueter un peu de chair à chaque fois qu'elles frôlent l'ennemi. C'est à se demander si ce n'est pas un bijou de Sacrieur."
+    "description": "Les mauvaises langues prétendent que la bague Harre est l'accessoire de mode le plus inutile au monde. Les ailes sur le côté sont fort embarrassantes quand vous voulez chercher des mouchoirs dans vos poches. Or, comme les Iops n'ont ni mouchoir ni poche, tout va bien. De plus, elles permettent de déchiqueter un peu de chair à chaque fois qu'elles frôlent l'ennemi. C'est à se demander si ce n'est pas un bijou de Sacrieur.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8718,
@@ -61030,7 +61101,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/9130-128.png",
-    "description": "Les mini boucliers de l'anneau Tassion servent de pense-bête aux Fécas qui peuvent y glisser des petits mots et des listes de choses à faire. Ce bijou est surnommé le bouclier anti-oubli. En revanche, il ne protège ni du bégaiement ni des lapsus."
+    "description": "Les mini boucliers de l'anneau Tassion servent de pense-bête aux Fécas qui peuvent y glisser des petits mots et des listes de choses à faire. Ce bijou est surnommé le bouclier anti-oubli. En revanche, il ne protège ni du bégaiement ni des lapsus.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8719,
@@ -61098,7 +61170,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/9131-128.png",
-    "description": "Grâce à cet objet, les Enutrofs peuvent à tout moment se remémorer les instants heureux. Un doux parfum s'en échappe. Il suffit pour cela de retirer la pelle qui y est fichée. Au préalable, il faut bien sûr y mettre l'odeur que l'on veut conserver en souvenir, et ce n'est pas toujours facile."
+    "description": "Grâce à cet objet, les Enutrofs peuvent à tout moment se remémorer les instants heureux. Un doux parfum s'en échappe. Il suffit pour cela de retirer la pelle qui y est fichée. Au préalable, il faut bien sûr y mettre l'odeur que l'on veut conserver en souvenir, et ce n'est pas toujours facile.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8720,
@@ -61166,7 +61239,8 @@
     ],
     "set_id": 83,
     "image_url": "/img/item/9132-128.png",
-    "description": "Cet objet a été donné par la déesse Eniripsa à ses fidèles en signe d'alliance spirituelle lors de la séance d'initiation aux sorts de la classe. Accessoirement, les Eniripsas peuvent aussi s'en servir comme bracelet mousse pour éponger le sang des alliés."
+    "description": "Cet objet a été donné par la déesse Eniripsa à ses fidèles en signe d'alliance spirituelle lors de la séance d'initiation aux sorts de la classe. Accessoirement, les Eniripsas peuvent aussi s'en servir comme bracelet mousse pour éponger le sang des alliés.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8721,
@@ -61234,7 +61308,8 @@
     ],
     "set_id": 92,
     "image_url": "/img/item/9133-128.png",
-    "description": "Ce bijou a tendance à rendre les Pandawas un peu moqueurs, surtout après la troisième bière. Ils peuvent même aller jusqu'aux insultes. Mais ce n'est pas très important car, comme le dit le célèbre proverbe Pandawa, « Ventre imbibé n'a pas d'oreille »."
+    "description": "Ce bijou a tendance à rendre les Pandawas un peu moqueurs, surtout après la troisième bière. Ils peuvent même aller jusqu'aux insultes. Mais ce n'est pas très important car, comme le dit le célèbre proverbe Pandawa, « Ventre imbibé n'a pas d'oreille ».",
+    "enhanceable": false
   },
   {
     "ankama_id": 8722,
@@ -61302,7 +61377,8 @@
     ],
     "set_id": 89,
     "image_url": "/img/item/9134-128.png",
-    "description": "Ce bijou à tête de mort était traditionnellement offert en cadeau, lors d'une fête récompensant tous les enfants Sram pour leur fourberie et leurs coups bas. Les autres classes ont tendance à déconsidérer cette pratique, qui rend les gamins trop agités. Ils deviennent alors infernaux."
+    "description": "Ce bijou à tête de mort était traditionnellement offert en cadeau, lors d'une fête récompensant tous les enfants Sram pour leur fourberie et leurs coups bas. Les autres classes ont tendance à déconsidérer cette pratique, qui rend les gamins trop agités. Ils deviennent alors infernaux.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8723,
@@ -61370,7 +61446,8 @@
     ],
     "set_id": 86,
     "image_url": "/img/item/9135-128.png",
-    "description": "L'anneau Tilus est le seul bijou qui donne l'heure et qui est parfaitement résistant à l'eau. Certains pensent qu'en agrandissant les plans de cet objet et en les modifiant, on pourrait en faire un véhicule se déplaçant sous l'eau. Où peuvent-ils aller chercher tout cela ?"
+    "description": "L'anneau Tilus est le seul bijou qui donne l'heure et qui est parfaitement résistant à l'eau. Certains pensent qu'en agrandissant les plans de cet objet et en les modifiant, on pourrait en faire un véhicule se déplaçant sous l'eau. Où peuvent-ils aller chercher tout cela ?",
+    "enhanceable": false
   },
   {
     "ankama_id": 8724,
@@ -61438,7 +61515,8 @@
     ],
     "set_id": 90,
     "image_url": "/img/item/9136-128.png",
-    "description": "Contrairement à la rumeur, les Sadidas n'ont pas de poils dans la main. Non ! Ceux-ci sont en fait ajustés autour d'un superbe anneau, dont ils renforcent les effets bénéfiques : ils ne doivent en aucun cas être coupés. Grâce à l'Anneau Pwal, vous serez toujours parfait !"
+    "description": "Contrairement à la rumeur, les Sadidas n'ont pas de poils dans la main. Non ! Ceux-ci sont en fait ajustés autour d'un superbe anneau, dont ils renforcent les effets bénéfiques : ils ne doivent en aucun cas être coupés. Grâce à l'Anneau Pwal, vous serez toujours parfait !",
+    "enhanceable": false
   },
   {
     "ankama_id": 8725,
@@ -61506,7 +61584,8 @@
     ],
     "set_id": 87,
     "image_url": "/img/item/9137-128.png",
-    "description": "Si vous voyez un personnage qui n'est pas Sacrieur mettre un Anneau Pitale, emmenez-le d'urgence en soins intensifs. Ce bijou est en effet extrêmement blessant. En général, les gens perdent leur sang-froid devant le bain d'hémoglobine provoqué par cet anneau."
+    "description": "Si vous voyez un personnage qui n'est pas Sacrieur mettre un Anneau Pitale, emmenez-le d'urgence en soins intensifs. Ce bijou est en effet extrêmement blessant. En général, les gens perdent leur sang-froid devant le bain d'hémoglobine provoqué par cet anneau.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8726,
@@ -61580,7 +61659,8 @@
     ],
     "set_id": 85,
     "image_url": "/img/item/11109-128.png",
-    "description": "Ces chaussures permettent à son porteur de danser jusqu'au bout de la nuit, malgré les cors et les ampoules qu'elles occasionnent ! Elles bougent toutes seules au bruit de la musique et font des « bip bip » lorsqu'elles se trouvent à proximité de minerais précieux. C'est pourquoi les Enutrofs sont souvent appelés les « beat-machines »."
+    "description": "Ces chaussures permettent à son porteur de danser jusqu'au bout de la nuit, malgré les cors et les ampoules qu'elles occasionnent ! Elles bougent toutes seules au bruit de la musique et font des « bip bip » lorsqu'elles se trouvent à proximité de minerais précieux. C'est pourquoi les Enutrofs sont souvent appelés les « beat-machines ».",
+    "enhanceable": false
   },
   {
     "ankama_id": 8727,
@@ -61654,7 +61734,8 @@
     ],
     "set_id": 91,
     "image_url": "/img/item/11110-128.png",
-    "description": "Lorsque les Fécas sont embarrassés et souhaitent détourner la discussion, ils évoquent toujours leurs bottes Antouche. Ils décrivent de quelle manière ces chaussures leur permettent d'arpenter tous types de terrains. Lorsque leurs alliés sont en grosse difficulté lors de combats, le confort de ces bottes leur permet de se ressaisir pour détourner la menace."
+    "description": "Lorsque les Fécas sont embarrassés et souhaitent détourner la discussion, ils évoquent toujours leurs bottes Antouche. Ils décrivent de quelle manière ces chaussures leur permettent d'arpenter tous types de terrains. Lorsque leurs alliés sont en grosse difficulté lors de combats, le confort de ces bottes leur permet de se ressaisir pour détourner la menace.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8728,
@@ -61728,7 +61809,8 @@
     ],
     "set_id": 82,
     "image_url": "/img/item/11111-128.png",
-    "description": "Les multiples sangles entourant ces chaussures peuvent servir de corde de remplacement, lorsque celle de l'arc est rompue. Les jeunes femmes Crâ les emploient aussi pour faire des bottes de légumes en cuisine. Il faut croire qu'elles n'ont pas peur des odeurs de pieds."
+    "description": "Les multiples sangles entourant ces chaussures peuvent servir de corde de remplacement, lorsque celle de l'arc est rompue. Les jeunes femmes Crâ les emploient aussi pour faire des bottes de légumes en cuisine. Il faut croire qu'elles n'ont pas peur des odeurs de pieds.",
+    "enhanceable": false
   },
   {
     "ankama_id": 8818,
@@ -62464,12 +62546,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 5,
@@ -64660,12 +64744,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -66442,12 +66528,14 @@
       {
         "stat": "Force",
         "operator": ">",
-        "value": 249
-      },
-      {
-        "stat": "Agilité",
-        "operator": ">",
-        "value": 199
+        "value": 249,
+        "or": [
+          {
+            "stat": "Agilité",
+            "operator": ">",
+            "value": 199
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -68034,7 +68122,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9001-128.png",
-    "description": "En son temps, Maître Jarbo était très fort et il possédait richesses et femmes à foison. Mais il n'avait guère de mérite puisqu'il tirait tout son pouvoir de son joli anneau. Un jour, il traversa une route. Et PAF Maître Jarbo. Depuis, son anneau se transmet de main en main entre personnes peu scrupuleuses."
+    "description": "En son temps, Maître Jarbo était très fort et il possédait richesses et femmes à foison. Mais il n'avait guère de mérite puisqu'il tirait tout son pouvoir de son joli anneau. Un jour, il traversa une route. Et PAF Maître Jarbo. Depuis, son anneau se transmet de main en main entre personnes peu scrupuleuses.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9117,
@@ -72012,7 +72101,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "En ancien langage Lenald, il se nomme « Zewouan Ling », ce qui signifie le sceau maudit des Zewouan."
+    "description": "En ancien langage Lenald, il se nomme « Zewouan Ling », ce qui signifie le sceau maudit des Zewouan.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 9402,
@@ -73376,7 +73466,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9007-128.png",
-    "description": "Prendre l'apparence d'un hibou."
+    "description": "Prendre l'apparence d'un hibou.",
+    "enhanceable": false
   },
   {
     "ankama_id": 9921,
@@ -74241,7 +74332,8 @@
     "set_id": null,
     "image_url": "/img/item/82043-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Dark Vlad"
+    "ability": "Titre : Pourfendeur du Dark Vlad",
+    "enhanceable": false
   },
   {
     "ankama_id": 10159,
@@ -74266,7 +74358,8 @@
     "set_id": null,
     "image_url": "/img/item/82044-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Moon"
+    "ability": "Titre : Pourfendeur du Moon",
+    "enhanceable": false
   },
   {
     "ankama_id": 10160,
@@ -74291,7 +74384,8 @@
     "set_id": null,
     "image_url": "/img/item/82045-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Chêne Mou"
+    "ability": "Titre : Pourfendeur du Chêne Mou",
+    "enhanceable": false
   },
   {
     "ankama_id": 10161,
@@ -74316,7 +74410,8 @@
     "set_id": null,
     "image_url": "/img/item/82046-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Dragon Cochon"
+    "ability": "Titre : Pourfendeur du Dragon Cochon",
+    "enhanceable": false
   },
   {
     "ankama_id": 10162,
@@ -74341,7 +74436,8 @@
     "set_id": null,
     "image_url": "/img/item/82047-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Minotoror"
+    "ability": "Titre : Pourfendeur du Minotoror",
+    "enhanceable": false
   },
   {
     "ankama_id": 10163,
@@ -74366,7 +74462,8 @@
     "set_id": null,
     "image_url": "/img/item/82048-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Kimbo"
+    "ability": "Titre : Pourfendeur du Kimbo",
+    "enhanceable": false
   },
   {
     "ankama_id": 10164,
@@ -74391,7 +74488,8 @@
     "set_id": null,
     "image_url": "/img/item/82049-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Wa Wabbit"
+    "ability": "Titre : Pourfendeur du Wa Wabbit",
+    "enhanceable": false
   },
   {
     "ankama_id": 10165,
@@ -74416,7 +74514,8 @@
     "set_id": null,
     "image_url": "/img/item/82050-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Koulosse"
+    "ability": "Titre : Pourfendeur du Koulosse",
+    "enhanceable": false
   },
   {
     "ankama_id": 10166,
@@ -74441,7 +74540,8 @@
     "set_id": null,
     "image_url": "/img/item/82051-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur du Sphincter Cell"
+    "ability": "Titre : Pourfendeur du Sphincter Cell",
+    "enhanceable": false
   },
   {
     "ankama_id": 10167,
@@ -74466,7 +74566,8 @@
     "set_id": null,
     "image_url": "/img/item/82052-128.png",
     "description": "Brandissez-le haut et fort, car même après votre mort, c'est le seul souvenir qui témoignera de tous vos efforts.",
-    "ability": "Titre : Pourfendeur de Bworker"
+    "ability": "Titre : Pourfendeur de Bworker",
+    "enhanceable": false
   },
   {
     "ankama_id": 10168,
@@ -74845,6 +74946,7 @@
     "set_id": null,
     "image_url": "/img/item/8010-128.png",
     "description": "Cette pelle est principalement destinée à un usage médical, malgré l'utilisation très controversée qu'en fait l'Enutrof Resat en tant qu'arme d'autodéfense.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -75901,7 +76003,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/16254-128.png",
-    "description": "Équipée de ce casque en or, votre tête sera rapidement mise à prix et vaudra son pesant d'or."
+    "description": "Équipée de ce casque en or, votre tête sera rapidement mise à prix et vaudra son pesant d'or.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10686,
@@ -75937,7 +76040,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/17171-128.png",
-    "description": "Cette cape en tissu, recouverte d'une fine couche d'or est magique. Elle attire les regards et renvoie la lumière directement dans les pupilles des fourbes qui tenteraient de vous poignarder par derrière. Indispensable si vous avez des amis Srams."
+    "description": "Cette cape en tissu, recouverte d'une fine couche d'or est magique. Elle attire les regards et renvoie la lumière directement dans les pupilles des fourbes qui tenteraient de vous poignarder par derrière. Indispensable si vous avez des amis Srams.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10687,
@@ -75973,7 +76077,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/9182-128.png",
-    "description": "Cet anneau est si lourd qu'il augmente considérablement l'inertie de votre poing quand vous distribuez des claques à vos adversaires. Lorsque vous aurez commencé à punir les manants, il vous sera quasiment impossible de vous arrêter."
+    "description": "Cet anneau est si lourd qu'il augmente considérablement l'inertie de votre poing quand vous distribuez des claques à vos adversaires. Lorsque vous aurez commencé à punir les manants, il vous sera quasiment impossible de vous arrêter.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10688,
@@ -76015,7 +76120,8 @@
     ],
     "set_id": 151,
     "image_url": "/img/item/10166-128.png",
-    "description": "Cette ceinture est parfaite pour accrocher vos lingots d'or autour de votre taille, ils passeront inaperçus."
+    "description": "Cette ceinture est parfaite pour accrocher vos lingots d'or autour de votre taille, ils passeront inaperçus.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10784,
@@ -76171,7 +76277,8 @@
     ],
     "set_id": 150,
     "image_url": "/img/item/82055-128.png",
-    "description": "Ce bouclier ne vous protégera pas de votre bêtise."
+    "description": "Ce bouclier ne vous protégera pas de votre bêtise.",
+    "enhanceable": false
   },
   {
     "ankama_id": 10799,
@@ -87431,7 +87538,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/10198-128.png",
-    "description": "Avec cette ceinture, que ce soit dans l'air ou dans l'eau, vous serez capable de générer d'importantes quantités d'énergie. A vous de voir ce que vous en ferez, d'autant plus que celle-ci est inutilisable. Vous devriez l'échanger auprès de l'assistante de Justin Dwa, le fabricant de skis de la bourgade de Frigost."
+    "description": "Avec cette ceinture, que ce soit dans l'air ou dans l'eau, vous serez capable de générer d'importantes quantités d'énergie. A vous de voir ce que vous en ferez, d'autant plus que celle-ci est inutilisable. Vous devriez l'échanger auprès de l'assistante de Justin Dwa, le fabricant de skis de la bourgade de Frigost.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 11734,
@@ -87808,12 +87916,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -88835,6 +88945,7 @@
     "set_id": null,
     "image_url": "/img/item/4101-128.png",
     "description": "Thanos aurait exercé toutes sortes de professions peu recommandables, sergent instructeur, banquier, prêteur sur gage, conteur d'histoires ou encore prophète du S.L.I.P. par intermittence. Ce bâton lui servait à sanctionner ses apprentis et ses auditeurs; pratique quotidienne qui lui permettait de se maintenir en forme. Cet exemplaire a été mis à mal par un Rattedaugue affamé. L'assistante de Justin Dwa, le fabricant de skis, doit pouvoir vous l'échanger contre un exemplaire en bon état.",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 25,
     "crit_bonus": 10,
@@ -95502,12 +95613,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -95952,12 +96065,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -96816,7 +96931,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/1196-128.png",
-    "description": "Confectionnée par Songrand de Nohto, cette amulette symbolise l'amour passionnel. En la portant, vous passerez de ballotin un jour à ballotin toujours."
+    "description": "Confectionnée par Songrand de Nohto, cette amulette symbolise l'amour passionnel. En la portant, vous passerez de ballotin un jour à ballotin toujours.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12238,
@@ -97309,7 +97425,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/16311-128.png",
-    "description": "Le crâne dessiné sur le foulard des Roublards leur permet de se faire passer pour mort afin de mieux surprendre les adversaires simples d'esprits, comme les Tofus ou les Iops. On signale cependant des effets secondaires lorsqu'il est porté dans un cimetière pendant la saison des amours des Chafers."
+    "description": "Le crâne dessiné sur le foulard des Roublards leur permet de se faire passer pour mort afin de mieux surprendre les adversaires simples d'esprits, comme les Tofus ou les Iops. On signale cependant des effets secondaires lorsqu'il est porté dans un cimetière pendant la saison des amours des Chafers.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12386,
@@ -97377,7 +97494,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/16312-128.png",
-    "description": "Dérivé du Masque du Marwal, le Masque Arpone sent moins fort mais malheureusement, sa puissance en est d'autant diminuée. Il convient donc pour accompagner toutes sortes d'équipements et se marie très bien avec la Tiare à Missou."
+    "description": "Dérivé du Masque du Marwal, le Masque Arpone sent moins fort mais malheureusement, sa puissance en est d'autant diminuée. Il convient donc pour accompagner toutes sortes d'équipements et se marie très bien avec la Tiare à Missou.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12387,
@@ -97445,7 +97563,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/17228-128.png",
-    "description": "Vil Smisse fut le premier à user du subterfuge de cette cape, ce qui lui sauva la vie à maintes reprises, notamment la fois où il fut pendu par les orteils. Depuis, les Roublards condamnés à mort ont pris l'habitude de l'imiter."
+    "description": "Vil Smisse fut le premier à user du subterfuge de cette cape, ce qui lui sauva la vie à maintes reprises, notamment la fois où il fut pendu par les orteils. Depuis, les Roublards condamnés à mort ont pris l'habitude de l'imiter.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12388,
@@ -97513,7 +97632,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/17229-128.png",
-    "description": "Les Zobals aiment combattre en musique et se servent de cette cape pour battre la mesure. Ils s'en servent aussi pour battre leurs enfants lorsqu'ils ne sont pas sages."
+    "description": "Les Zobals aiment combattre en musique et se servent de cette cape pour battre la mesure. Ils s'en servent aussi pour battre leurs enfants lorsqu'ils ne sont pas sages.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12389,
@@ -97587,7 +97707,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/11198-128.png",
-    "description": "Les Roublards sont si rusés qu'ils cachent leurs plans machiavéliques et leurs ordres de mission dans leurs bottes. En effet, qui prendrait le risque de libérer des effluves pestilentielles en retirant ses bottes à un cadavre de Roublard ?"
+    "description": "Les Roublards sont si rusés qu'ils cachent leurs plans machiavéliques et leurs ordres de mission dans leurs bottes. En effet, qui prendrait le risque de libérer des effluves pestilentielles en retirant ses bottes à un cadavre de Roublard ?",
+    "enhanceable": false
   },
   {
     "ankama_id": 12390,
@@ -97661,7 +97782,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/11199-128.png",
-    "description": "Avez-vous déjà combattu en faisant des acrobaties avec des sabots en guise de chaussures ? Essayez et vous saurez alors ce qu'est un sabotage."
+    "description": "Avez-vous déjà combattu en faisant des acrobaties avec des sabots en guise de chaussures ? Essayez et vous saurez alors ce qu'est un sabotage.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12391,
@@ -97729,7 +97851,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/10210-128.png",
-    "description": "Utile pour accrocher les bombes, évitez de la secouer si vous ne voulez pas finir en fée d'artifice."
+    "description": "Utile pour accrocher les bombes, évitez de la secouer si vous ne voulez pas finir en fée d'artifice.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12392,
@@ -97797,7 +97920,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/10211-128.png",
-    "description": "Pour savoir si un Zobal était digne de porter son premier masque, une ancienne coutume consistait à ligoter les deux prétendants entre eux et à les plonger la tête en bas dans un tonneau de bière bwork. Le premier qui en sortait gagnait son masque et conservait les liens comme symbole de son passage à l'âge adulte. Même si cette coutume a disparu, les Zobals continuent de confectionner des ceintures en sa mémoire."
+    "description": "Pour savoir si un Zobal était digne de porter son premier masque, une ancienne coutume consistait à ligoter les deux prétendants entre eux et à les plonger la tête en bas dans un tonneau de bière bwork. Le premier qui en sortait gagnait son masque et conservait les liens comme symbole de son passage à l'âge adulte. Même si cette coutume a disparu, les Zobals continuent de confectionner des ceintures en sa mémoire.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12393,
@@ -97865,7 +97989,8 @@
     ],
     "set_id": 217,
     "image_url": "/img/item/9234-128.png",
-    "description": "Ces mitaines furent longtemps portées par la Roublarde-magicienne Lina qui renforçait ses bombes à l'aide de la magie noire dans le but de créer des explosifs tueurs de dragon. Aujourd'hui encore, elles restent imprégnées de sa puissance."
+    "description": "Ces mitaines furent longtemps portées par la Roublarde-magicienne Lina qui renforçait ses bombes à l'aide de la magie noire dans le but de créer des explosifs tueurs de dragon. Aujourd'hui encore, elles restent imprégnées de sa puissance.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12394,
@@ -97933,7 +98058,8 @@
     ],
     "set_id": 218,
     "image_url": "/img/item/9235-128.png",
-    "description": "Il paraît que ce bracelet vous fera entrer dans l'histoire. Il paraît aussi qu'il fera de vous le plus populaire des Zobals. Il paraît même que des idiots le croient et que les illettrés le croivent."
+    "description": "Il paraît que ce bracelet vous fera entrer dans l'histoire. Il paraît aussi qu'il fera de vous le plus populaire des Zobals. Il paraît même que des idiots le croient et que les illettrés le croivent.",
+    "enhanceable": false
   },
   {
     "ankama_id": 12407,
@@ -103082,6 +103208,7 @@
     "set_id": null,
     "image_url": "/img/item/4111-128.png",
     "description": "Arty a longtemps porté cette canne avec lui. Une extrémité était enrobée de mélasse sucrée pour attirer les troupeaux de Bouftous égarés et l'autre en bois rugueux pour mieux les fesser. L'outil parfait pour les parents qui peinent à se faire respecter. Cette canne-ci semble avoir un problème de conception et est inutilisable. L'assistante de Justin Dwa, le fabricant de skis de la bourgade de Frigost, doit pouvoit vous l'échanger contre une version fonctionnelle.",
+    "restriction": "unequippable",
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 6,
@@ -103448,7 +103575,8 @@
     "set_id": null,
     "image_url": "/img/item/16336-128.png",
     "description": "Le bandeau que vous porterez en tant que Pandawushuka de grade Rokwa possède de nombreux usages : sur votre front, il montrera à tous que vous êtes un adepte des arts martiaux ; sur vos yeux, il vous permettra de faire la sieste en plein jour ; sur votre bouche, il vous empêchera de dire n'importe quoi.",
-    "ability": "Titre : Disciple Pandawushuka"
+    "ability": "Titre : Disciple Pandawushuka",
+    "enhanceable": false
   },
   {
     "ankama_id": 13099,
@@ -105364,12 +105492,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -105681,7 +105811,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/16338-128.png",
-    "description": "Avec ce scaphandre sur le crâne, plus personne ne saura dire si vous êtes un homme ou une femme. Vos nouveaux amis en seront très incommodés et n'oseront pas vous poser la question, de peur de vous vexer. Et ce ne sont pas vos formes sans le moindre relief qui les aideront."
+    "description": "Avec ce scaphandre sur le crâne, plus personne ne saura dire si vous êtes un homme ou une femme. Vos nouveaux amis en seront très incommodés et n'oseront pas vous poser la question, de peur de vous vexer. Et ce ne sont pas vos formes sans le moindre relief qui les aideront.",
+    "enhanceable": false
   },
   {
     "ankama_id": 13262,
@@ -105749,7 +105880,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/81064-128.png",
-    "description": "Ce sac-bouteille de plongée est censé contenir de l'air comprimé pour l'exploration des profondeurs. Vous l'avez rempli de bière sous pression à la place. On hésite entre crier au génie ou à l'ivrogne."
+    "description": "Ce sac-bouteille de plongée est censé contenir de l'air comprimé pour l'exploration des profondeurs. Vous l'avez rempli de bière sous pression à la place. On hésite entre crier au génie ou à l'ivrogne.",
+    "enhanceable": false
   },
   {
     "ankama_id": 13263,
@@ -105823,7 +105955,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/11220-128.png",
-    "description": "Ces lourdes bottes de plongée sont un concentré de technologie Steamer. Un automate leur permet de marcher à votre place, réduisant la fatigue engendrée par vos déplacements malgré le lest. Pensez à avoir votre scaphandre sous la main quand même, elles sont programmées pour se diriger vers la mer."
+    "description": "Ces lourdes bottes de plongée sont un concentré de technologie Steamer. Un automate leur permet de marcher à votre place, réduisant la fatigue engendrée par vos déplacements malgré le lest. Pensez à avoir votre scaphandre sous la main quand même, elles sont programmées pour se diriger vers la mer.",
+    "enhanceable": false
   },
   {
     "ankama_id": 13264,
@@ -105891,7 +106024,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/10230-128.png",
-    "description": "Cette ceinture de plongée fait son affaire, mais vous ne pouvez vous empêcher d'avoir un frisson de dégoût en pensant à la morphologie de l'inventeur de cette ceinture hexagonale rigide, dotée de hublots pour voir sous l'eau. Voir avec quoi ?"
+    "description": "Cette ceinture de plongée fait son affaire, mais vous ne pouvez vous empêcher d'avoir un frisson de dégoût en pensant à la morphologie de l'inventeur de cette ceinture hexagonale rigide, dotée de hublots pour voir sous l'eau. Voir avec quoi ?",
+    "enhanceable": false
   },
   {
     "ankama_id": 13265,
@@ -105959,7 +106093,8 @@
     ],
     "set_id": 250,
     "image_url": "/img/item/9250-128.png",
-    "description": "Cet anneau, comme son nom l'indique, est primordial pour les Steamers : il leur permet de surveiller la pression de l'air et donc le temps qu'il leur reste lors de leurs plongées sous-marines. Et surtout de perdre les imbéciles qui le prennent pour une boussole."
+    "description": "Cet anneau, comme son nom l'indique, est primordial pour les Steamers : il leur permet de surveiller la pression de l'air et donc le temps qu'il leur reste lors de leurs plongées sous-marines. Et surtout de perdre les imbéciles qui le prennent pour une boussole.",
+    "enhanceable": false
   },
   {
     "ankama_id": 13297,
@@ -106776,7 +106911,9 @@
     "set_id": null,
     "image_url": "/img/item/16005-128.png",
     "description": "Ce couvre-chef appartenait au vieux John, célèbre flibustier des 107 océans. La légende dit que son perroquet est mort dans le chapeau un soir de tempête et que depuis ce jour funeste celui qui le porte se met à parler un peu comme le vieux John.",
-    "ability": "Titre : Écumeur des 107 océans"
+    "ability": "Titre : Écumeur des 107 océans",
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 13459,
@@ -109613,12 +109750,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -109709,12 +109848,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -109811,12 +109952,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -113532,7 +113675,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16352-128.png",
-    "description": "Réparé par un Steamer qui avait l'air de savoir ce qu'il faisait, ce scaphandre devrait vous permettre de franchir la porte des Géofourneaux sans mourir asphyxié par les vapeurs de soufre. En revanche, le hublot étant presque opaque, mieux vaut ne pas porter ce casque pour combattre, ou pour toute autre activité nécessitant de bons yeux. Vous ne pourrez donc pas chercher des poux dans la tête de votre belle-mère en étant équipé de votre scaphandre magmatique. Quelle déception."
+    "description": "Réparé par un Steamer qui avait l'air de savoir ce qu'il faisait, ce scaphandre devrait vous permettre de franchir la porte des Géofourneaux sans mourir asphyxié par les vapeurs de soufre. En revanche, le hublot étant presque opaque, mieux vaut ne pas porter ce casque pour combattre, ou pour toute autre activité nécessitant de bons yeux. Vous ne pourrez donc pas chercher des poux dans la tête de votre belle-mère en étant équipé de votre scaphandre magmatique. Quelle déception.",
+    "enhanceable": false
   },
   {
     "ankama_id": 14049,
@@ -114750,12 +114894,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -117864,12 +118010,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -118099,17 +118247,19 @@
       {
         "stat": "Force",
         "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Intelligence",
-        "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Agilité",
-        "operator": ">",
-        "value": 399
+        "value": 399,
+        "or": [
+          {
+            "stat": "Intelligence",
+            "operator": ">",
+            "value": 399
+          },
+          {
+            "stat": "Agilité",
+            "operator": ">",
+            "value": 399
+          }
+        ]
       }
     ],
     "ap_cost": 3,
@@ -119101,17 +119251,19 @@
       {
         "stat": "Intelligence",
         "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Chance",
-        "operator": ">",
-        "value": 399
-      },
-      {
-        "stat": "Agilité",
-        "operator": ">",
-        "value": 399
+        "value": 399,
+        "or": [
+          {
+            "stat": "Chance",
+            "operator": ">",
+            "value": 399
+          },
+          {
+            "stat": "Agilité",
+            "operator": ">",
+            "value": 399
+          }
+        ]
       }
     ],
     "ap_cost": 4,
@@ -119219,17 +119371,19 @@
       {
         "stat": "Intelligence",
         "operator": ">",
-        "value": 299
-      },
-      {
-        "stat": "Chance",
-        "operator": ">",
-        "value": 299
-      },
-      {
-        "stat": "Agilité",
-        "operator": ">",
-        "value": 299
+        "value": 299,
+        "or": [
+          {
+            "stat": "Chance",
+            "operator": ">",
+            "value": 299
+          },
+          {
+            "stat": "Agilité",
+            "operator": ">",
+            "value": 299
+          }
+        ]
       }
     ],
     "ap_cost": 4,
@@ -125009,12 +125163,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -126449,7 +126605,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16410-128.png",
-    "description": "La casquête est habituellement portée par les personnes qui ont besoin d'un service. Ces personnes-là qui passent leur journée au même endroit à répéter leur discours à tous les passants qui voudraient bien l'entendre. Quelle vie trépidante !"
+    "description": "La casquête est habituellement portée par les personnes qui ont besoin d'un service. Ces personnes-là qui passent leur journée au même endroit à répéter leur discours à tous les passants qui voudraient bien l'entendre. Quelle vie trépidante !",
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 15160,
@@ -129212,6 +129370,7 @@
     "set_id": null,
     "image_url": "/img/item/20021-128.png",
     "description": "D'après Qiu, ce lanceur de pépites devrait permettre d'aiguiser les réflexes des phorreurs. Le major voudrait-il transformer ces animaux en terribles bêtes de guerre ? Vous n'avez pas pensé à creuser la question.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 5,
@@ -132578,6 +132737,8 @@
     "set_id": null,
     "image_url": "/img/item/5028-128.png",
     "description": "Ces couteaux Mini Nuit' ne sont pas faits pour combattre.",
+    "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -132684,12 +132845,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -132786,12 +132949,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -132882,12 +133047,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -133302,12 +133469,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -137097,7 +137266,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/16462-128.png",
-    "description": "Impossible de comprendre l'utilité de ce masque sans avoir un jour emprunté les portails d'un Eliotrope. Et même après cela, c'est encore bien difficile de comprendre à quoi il sert... Au moins, il cachera votre visage de la façon la plus mystérieuse qui soit, ce qui est une aubaine quand on a une tête comme la vôtre."
+    "description": "Impossible de comprendre l'utilité de ce masque sans avoir un jour emprunté les portails d'un Eliotrope. Et même après cela, c'est encore bien difficile de comprendre à quoi il sert... Au moins, il cachera votre visage de la façon la plus mystérieuse qui soit, ce qui est une aubaine quand on a une tête comme la vôtre.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16141,
@@ -137165,7 +137335,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/17340-128.png",
-    "description": "Tel un tapis volant, cette cape vous emmènera au bout du monde. Son pouvoir secret ? Si vous la caressez doucement, elle fera peut-être apparaitre un « Ortail » que vous pourrez tenter d'emprunter pour voyager plus vite. Ce n'est pas un portail Eliotrope, mais c'est déjà ça."
+    "description": "Tel un tapis volant, cette cape vous emmènera au bout du monde. Son pouvoir secret ? Si vous la caressez doucement, elle fera peut-être apparaitre un « Ortail » que vous pourrez tenter d'emprunter pour voyager plus vite. Ce n'est pas un portail Eliotrope, mais c'est déjà ça.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16142,
@@ -137239,7 +137410,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/11286-128.png",
-    "description": "Ces bottes vous permettent, à l'effort incroyable de vos jambes, de vous déplacer dans l'espace d'un point A à un point B. C'est tellement fantastique que vous ne devez révéler ce secret à personne. Si si, on vous jure !"
+    "description": "Ces bottes vous permettent, à l'effort incroyable de vos jambes, de vous déplacer dans l'espace d'un point A à un point B. C'est tellement fantastique que vous ne devez révéler ce secret à personne. Si si, on vous jure !",
+    "enhanceable": false
   },
   {
     "ankama_id": 16143,
@@ -137307,7 +137479,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/10290-128.png",
-    "description": "Si vous tournez très vite sur vous-même en portant cette ceinture, peut-être arriverez-vous à obtenir un effet surprenant. Mais comme tous ceux qui ont essayé ne sont plus là pour en parler, personne ne sait de quoi il s'agit vraiment. Essayez, vous verrez bien !"
+    "description": "Si vous tournez très vite sur vous-même en portant cette ceinture, peut-être arriverez-vous à obtenir un effet surprenant. Mais comme tous ceux qui ont essayé ne sont plus là pour en parler, personne ne sait de quoi il s'agit vraiment. Essayez, vous verrez bien !",
+    "enhanceable": false
   },
   {
     "ankama_id": 16144,
@@ -137375,7 +137548,8 @@
     ],
     "set_id": 370,
     "image_url": "/img/item/9305-128.png",
-    "description": "Aussi brillant qu'un soleil et puissant qu'une supernova, cet anneau augmentera vos pouvoirs d'Eliotrope de façon dantesque. Vous n'êtes pas un Eliotrope ? Posez-le sur votre table de chevet et il fera une magnifique lampe de nuit. C'est aussi ça, la puissance de l'Anneau Vae."
+    "description": "Aussi brillant qu'un soleil et puissant qu'une supernova, cet anneau augmentera vos pouvoirs d'Eliotrope de façon dantesque. Vous n'êtes pas un Eliotrope ? Posez-le sur votre table de chevet et il fera une magnifique lampe de nuit. C'est aussi ça, la puissance de l'Anneau Vae.",
+    "enhanceable": false
   },
   {
     "ankama_id": 16169,
@@ -140574,6 +140748,7 @@
     "set_id": null,
     "image_url": "/img/item/21001-128.png",
     "description": "Outil indispensable à la collecte des minerais.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -143066,7 +143241,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/16490-128.png",
-    "description": "Émanant d'une lumière chromatique aux couleurs somptueuses, cette coiffe réagit à la puissance de son porteur en modulant l'intensité de son éclat."
+    "description": "Émanant d'une lumière chromatique aux couleurs somptueuses, cette coiffe réagit à la puissance de son porteur en modulant l'intensité de son éclat.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17449,
@@ -143134,7 +143310,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/17359-128.png",
-    "description": "Traditionnellement revêtue lors de cérémonies et de voyages, cette cape est imprégnée d'une puissante magie qui donne à son porteur un charisme incroyable, une attitude héroïque, et une protection à toute épreuve contre la pluie et les éclats de boue."
+    "description": "Traditionnellement revêtue lors de cérémonies et de voyages, cette cape est imprégnée d'une puissante magie qui donne à son porteur un charisme incroyable, une attitude héroïque, et une protection à toute épreuve contre la pluie et les éclats de boue.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17450,
@@ -143208,7 +143385,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/11303-128.png",
-    "description": "Avec ces bottes à vos pieds, vous serez toujours le premier dans tout, aussi bien pour partir à l'aventure que pour fuir le combat."
+    "description": "Avec ces bottes à vos pieds, vous serez toujours le premier dans tout, aussi bien pour partir à l'aventure que pour fuir le combat.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17451,
@@ -143276,7 +143454,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/10306-128.png",
-    "description": "Conçue pour catalyser l'énergie de la Brise Quadramentale, cette ceinture est la première pièce de la tenue traditionnellement revêtue par les Huppermages à avoir été réalisée. Son style et ses couleurs ont été largement inspirés de ceux de Bonta, dont était originaire son concepteur, le célèbre Huppermage Ouatsonne."
+    "description": "Conçue pour catalyser l'énergie de la Brise Quadramentale, cette ceinture est la première pièce de la tenue traditionnellement revêtue par les Huppermages à avoir été réalisée. Son style et ses couleurs ont été largement inspirés de ceux de Bonta, dont était originaire son concepteur, le célèbre Huppermage Ouatsonne.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17452,
@@ -143344,7 +143523,8 @@
     ],
     "set_id": 392,
     "image_url": "/img/item/9312-128.png",
-    "description": "Façonné par le feu des Huppermages, cet anneau de pouvoir est rempli de mystères. En son intérieur, on peut lire l'inscription qui suit : « Le feu ça mouille et l'eau ça brûle, tous les pious volent dans le ciel. », ce qui en soi ne veut absolument rien dire."
+    "description": "Façonné par le feu des Huppermages, cet anneau de pouvoir est rempli de mystères. En son intérieur, on peut lire l'inscription qui suit : « Le feu ça mouille et l'eau ça brûle, tous les pious volent dans le ciel. », ce qui en soi ne veut absolument rien dire.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17456,
@@ -143453,6 +143633,7 @@
     "set_id": null,
     "image_url": "/img/item/3003-128.png",
     "description": "Cette baguette magique possède un enchantement qui lui permet d'ouvrir un passage vers le bosquet des Charmes Sombres. Elle serait bien plus populaire si elle permettait d'ouvrir un passage vers la taverne.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 5,
     "crit_bonus": 1,
@@ -146301,7 +146482,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82010-128.png",
-    "description": "N'oubliez pas qu'en vous équipant de ce bouclier, vous vous mettez au service de la science : n'espérez donc pas vous faire mousser."
+    "description": "N'oubliez pas qu'en vous équipant de ce bouclier, vous vous mettez au service de la science : n'espérez donc pas vous faire mousser.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17628,
@@ -146319,7 +146501,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82020-128.png",
-    "description": "Qu'est-ce qui est blanc, sent très mauvais et tient chaud en hiver ? Non, ce n'est pas un wabbit mort enroulé autour de votre cou. Quand cesserez-vous de dire des bêtises ?"
+    "description": "Qu'est-ce qui est blanc, sent très mauvais et tient chaud en hiver ? Non, ce n'est pas un wabbit mort enroulé autour de votre cou. Quand cesserez-vous de dire des bêtises ?",
+    "enhanceable": false
   },
   {
     "ankama_id": 17629,
@@ -146337,7 +146520,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "L'origine de la matière verte et élastique qui recouvre ce bouclier reste mystérieuse. Tout ce que l'on sait, c'est qu'elle est considérée comme sacrée par les gobelins."
+    "description": "L'origine de la matière verte et élastique qui recouvre ce bouclier reste mystérieuse. Tout ce que l'on sait, c'est qu'elle est considérée comme sacrée par les gobelins.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17681,
@@ -146702,7 +146886,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16366-128.png",
-    "description": "Avec cet appareil sur la tête, vous pourrez voir des choses que personne d'autre n'est capable de voir. De là à dire que la loupe provoque des hallucinations, il n'y a qu'un pas que vous avez déjà franchi depuis longtemps."
+    "description": "Avec cet appareil sur la tête, vous pourrez voir des choses que personne d'autre n'est capable de voir. De là à dire que la loupe provoque des hallucinations, il n'y a qu'un pas que vous avez déjà franchi depuis longtemps.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17700,
@@ -146853,6 +147038,7 @@
     "set_id": null,
     "image_url": "/img/item/7737-128.png",
     "description": "C'est une hérésie d'utiliser ce marteau pour autre chose que faire progresser la science. Fracasser le crâne de ses ennemis peut entrer dans cette catégorie quand c'est fait dans un but scientifique.",
+    "enhanceable": false,
     "ap_cost": 7,
     "crit_chance": 50,
     "crit_bonus": 5,
@@ -146960,7 +147146,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16250-128.png",
-    "description": "Deks vous a assuré que ce casque vous permettrait de résister à l'influence des crystaux de résonance. Vous espérez qu'il est efficace : quitte à avoir l'air ridicule, autant que ce ne soit pas pour rien."
+    "description": "Deks vous a assuré que ce casque vous permettrait de résister à l'influence des crystaux de résonance. Vous espérez qu'il est efficace : quitte à avoir l'air ridicule, autant que ce ne soit pas pour rien.",
+    "enhanceable": false
   },
   {
     "ankama_id": 17997,
@@ -147169,12 +147356,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147319,12 +147508,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147601,12 +147792,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -147805,12 +147998,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -150248,7 +150443,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/16463-128.png",
-    "description": "Invisible dans le noir, il l'est tout autant à la lumière."
+    "description": "Invisible dans le noir, il l'est tout autant à la lumière.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18146,
@@ -150259,7 +150455,8 @@
     "effects": [],
     "set_id": null,
     "image_url": "/img/item/17341-128.png",
-    "description": "Invisible dans le noir, elle l'est tout autant à la lumière."
+    "description": "Invisible dans le noir, elle l'est tout autant à la lumière.",
+    "restriction": "unequippable"
   },
   {
     "ankama_id": 18229,
@@ -150446,6 +150643,7 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "Ces gants sont à jeter après utilisation à cause des effets secondaires provoqués sur la peau par la matière synthétique qui les compose.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 10,
     "crit_bonus": 1,
@@ -151752,12 +151950,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -153519,7 +153719,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/9325-128.png",
-    "description": "Cet anneau est offert aux jeunes Ouginaks afin qu'ils se lèchent les pattes au lieu de se ronger les griffes."
+    "description": "Cet anneau est offert aux jeunes Ouginaks afin qu'ils se lèchent les pattes au lieu de se ronger les griffes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18616,
@@ -153593,7 +153794,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/11322-128.png",
-    "description": "Les Ouginaks formaient une très grande meute, jusqu'à ce que les conflits la rongent de l'intérieur. La meute a fini par se disperser en plusieurs tribus indépendantes qui se regardent régulièrement en chiens de faïences."
+    "description": "Les Ouginaks formaient une très grande meute, jusqu'à ce que les conflits la rongent de l'intérieur. La meute a fini par se disperser en plusieurs tribus indépendantes qui se regardent régulièrement en chiens de faïences.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18617,
@@ -153661,7 +153863,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/17381-128.png",
-    "description": "C'est la cape préférée des Ouginaks exhibitionnistes qui aiment subrepticement montrer leur pelage aux inconnus."
+    "description": "C'est la cape préférée des Ouginaks exhibitionnistes qui aiment subrepticement montrer leur pelage aux inconnus.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18621,
@@ -153729,7 +153932,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/16514-128.png",
-    "description": "On raconte qu'une fois affublés de ce chapeau, certains vieux Ouginaks parviennent à prédire l'évolution du climat dans les dix prochaines secondes."
+    "description": "On raconte qu'une fois affublés de ce chapeau, certains vieux Ouginaks parviennent à prédire l'évolution du climat dans les dix prochaines secondes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18622,
@@ -153797,7 +154001,8 @@
     ],
     "set_id": 430,
     "image_url": "/img/item/10321-128.png",
-    "description": "Utilisée comme fouet, cette ceinture pourrait vous faire hurler de plaisir ; que vous soyez fouetté ou fouetteur."
+    "description": "Utilisée comme fouet, cette ceinture pourrait vous faire hurler de plaisir ; que vous soyez fouetté ou fouetteur.",
+    "enhanceable": false
   },
   {
     "ankama_id": 18626,
@@ -157417,6 +157622,8 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "Grâce à cette épée, plus besoin de torche pour vous éclairer ni de feu de camp. Vous pouvez directement faire griller votre viande et vos friandises en les empalant.",
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158892,6 +159099,8 @@
     "set_id": null,
     "image_url": "/img/item/6061-128.png",
     "description": "La création de cette épée se situe entre l'invention de la torche et de la lampe-torche.",
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 0,
@@ -158957,7 +159166,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16324-128.png",
-    "description": "Si cet objet ressemble au Masque du Nowel Cauchemardesque, c'est parce qu'il a été créé par le même artisan : Jack le Sram. Squelette sournois, Frigostien excentrique et farceur malchanceux, Jack avait de multiples visages. Cela explique peut-être le pouvoir exceptionnel que possèdent ses masques mortuaires : celui de permettre à un vivant d'entrer dans le royaume des morts."
+    "description": "Si cet objet ressemble au Masque du Nowel Cauchemardesque, c'est parce qu'il a été créé par le même artisan : Jack le Sram. Squelette sournois, Frigostien excentrique et farceur malchanceux, Jack avait de multiples visages. Cela explique peut-être le pouvoir exceptionnel que possèdent ses masques mortuaires : celui de permettre à un vivant d'entrer dans le royaume des morts.",
+    "enhanceable": false
   },
   {
     "ankama_id": 19241,
@@ -161749,6 +161959,8 @@
     "set_id": null,
     "image_url": "/img/item/20005-128.png",
     "description": "Ces gants sont conçus pour effectuer des prélèvements précis mais ne sont pas adaptés au combat.",
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 1,
     "crit_bonus": 1,
@@ -161779,6 +161991,7 @@
     "set_id": null,
     "image_url": "/img/item/6098-128.png",
     "description": "Cette épée née sous le marteau divin de Gobanos vous permet d'utiliser le pouvoir du nécronyx pour pétrifier les Trépamorts.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -162605,12 +162818,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -162701,12 +162916,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -163583,12 +163800,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -163811,12 +164030,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -163886,6 +164107,8 @@
     "set_id": null,
     "image_url": "/img/item/7748-128.png",
     "description": "Ce fléau est plus efficace pour battre son conjoint que pour battre le blé.",
+    "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 7,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -163909,7 +164132,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82001-128.png",
-    "description": "On peut deviner l'historique des combats d'un aventurier en examinant les coups reçus par ce bouclier."
+    "description": "On peut deviner l'historique des combats d'un aventurier en examinant les coups reçus par ce bouclier.",
+    "restriction": "unequippable",
+    "enhanceable": false
   },
   {
     "ankama_id": 19641,
@@ -163927,7 +164152,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/17356-128.png",
-    "description": "Autrefois utilisé lors des cérémonies religieuses, ce vêtement est aujourd'hui employé pour tout et n'importe quoi."
+    "description": "Autrefois utilisé lors des cérémonies religieuses, ce vêtement est aujourd'hui employé pour tout et n'importe quoi.",
+    "restriction": "unequippable",
+    "enhanceable": false
   },
   {
     "ankama_id": 19676,
@@ -164893,6 +165120,8 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -164924,6 +165153,8 @@
         "value": 1
       }
     ],
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 14,
@@ -167479,7 +167710,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/81064-128.png",
-    "description": "Grâce à l'air contenu dans cette bouteille, vous allez enfin pouvoir prendre le temps de respirer."
+    "description": "Grâce à l'air contenu dans cette bouteille, vous allez enfin pouvoir prendre le temps de respirer.",
+    "enhanceable": false
   },
   {
     "ankama_id": 21010,
@@ -167497,7 +167729,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/16338-128.png",
-    "description": "Associé à une bouteille de chronoxygène, ce scaphandre permet de voyager dans le temps sans craindre de faire des heures supplémentaires."
+    "description": "Associé à une bouteille de chronoxygène, ce scaphandre permet de voyager dans le temps sans craindre de faire des heures supplémentaires.",
+    "enhanceable": false
   },
   {
     "ankama_id": 21186,
@@ -167574,12 +167807,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -168407,6 +168642,7 @@
     "set_id": null,
     "image_url": "/img/item/61700-128.png",
     "description": "Enfermer un animal tout mignon dans une boule et le lancer sur votre adversaire ? la recette d'une sacrée franchise. À votre charge.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168443,6 +168679,7 @@
     "set_id": null,
     "image_url": "/img/item/61701-128.png",
     "description": "Enfermer un animal tout mignon dans une boule et le lancer sur votre adversaire ? la recette d'une sacrée franchise. À votre charge.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168479,6 +168716,7 @@
     "set_id": null,
     "image_url": "/img/item/61702-128.png",
     "description": "Enfermer un animal tout mignon dans une boule et le lancer sur votre adversaire ? la recette d'une sacrée franchise. À votre charge.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168515,6 +168753,7 @@
     "set_id": null,
     "image_url": "/img/item/61703-128.png",
     "description": "Enfermer un animal tout mignon dans une boule et le lancer sur votre adversaire ? la recette d'une sacrée franchise. À votre charge.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -168551,6 +168790,7 @@
     "set_id": null,
     "image_url": "/img/item/61704-128.png",
     "description": "Enfermer un animal tout mignon dans une boule et le lancer sur votre adversaire ? la recette d'une sacrée franchise. À votre charge.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -169418,6 +169658,7 @@
     "set_id": null,
     "image_url": "/img/item/7001-128.png",
     "description": "Cette arme a été fortifiée par le souffle d'un dragon afin de pouvoir faire plier tout type de métal. Le seul inconvénient, c'est qu'elle est à usage unique. Assurez-vous donc de ne l'utiliser qu'en dernier recours.",
+    "restriction": "temporary",
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 5,
@@ -170730,12 +170971,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -171303,7 +171546,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82276-128.png",
-    "description": "Ce bouclier traditionnel est requis pour entrer dans la salle de la Pandassemblée, où siègent les dignitaires qui gouvernent l'île de Pandala. Veillez donc à ne pas l'abîmer, sans quoi vous devrez en fabriquer un nouveau."
+    "description": "Ce bouclier traditionnel est requis pour entrer dans la salle de la Pandassemblée, où siègent les dignitaires qui gouvernent l'île de Pandala. Veillez donc à ne pas l'abîmer, sans quoi vous devrez en fabriquer un nouveau.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23237,
@@ -173488,7 +173732,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/164730-128.png",
-    "description": "Ce bouclier est excessivement lourd pour une protection d'entraînement. Votre corps s'en retrouve considérablement alourdi et chacun de vos mouvements perd en vivacité. Personne n'a dit que l'entraînement de Pandawushuka était une partie de plaisir."
+    "description": "Ce bouclier est excessivement lourd pour une protection d'entraînement. Votre corps s'en retrouve considérablement alourdi et chacun de vos mouvements perd en vivacité. Personne n'a dit que l'entraînement de Pandawushuka était une partie de plaisir.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23522,
@@ -173567,6 +173812,7 @@
     "set_id": null,
     "image_url": "/img/item/4108-128.png",
     "description": "Ce bâton a été confectionné par vos soins à partir d'une branche du dernier bambou spirituel de la forêt. Shinotake n'a pas été simple à convaincre mais il a fini par accepter de vous céder une branche. Cela vous fait un beau bâton pour vos entraînements futurs.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 6,
@@ -173596,7 +173842,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/9003-128.png",
-    "description": "Pour vous débarrasser de cet anneau, portez-le une heure, puis retournez là où vous avez rencontré l'esprit de sacrifice."
+    "description": "Pour vous débarrasser de cet anneau, portez-le une heure, puis retournez là où vous avez rencontré l'esprit de sacrifice.",
+    "enhanceable": false
   },
   {
     "ankama_id": 23578,
@@ -173615,6 +173862,7 @@
     "set_id": null,
     "image_url": "/img/item/24901-128.png",
     "description": "Aucun matériau ne saurait résister à cet outil.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 5,
     "crit_bonus": 5,
@@ -174556,12 +174804,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -177052,12 +177302,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -177246,6 +177498,8 @@
     "set_id": null,
     "image_url": "/img/item/6749-128.png",
     "description": "Cette lame est la propriété de la cheffe des Spiritueurs elle-même.",
+    "restriction": "temporary",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 20,
     "crit_bonus": 7,
@@ -177270,6 +177524,7 @@
     "set_id": null,
     "image_url": "/img/item/176036-128.png",
     "description": "Assemblé et sculpté selon la tradition pandawa, le pinceau est un prolongement du corps de l'artiste. Retirez son pinceau à un calligraphe, et vous lui couperez ses ailes. Incapable de se libérer du carcan du silence, sa pensée ne s'envolera plus.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -177300,6 +177555,7 @@
     "set_id": null,
     "image_url": "/img/item/176037-128.png",
     "description": "Béni par le premier des calligraphes, ce pinceau ne fait qu'un avec vous. Se séparer de lui reviendrait à vous couper un doigt, un bras, ou toute autre partie infime mais importante de votre individu. Ce serait probablement douloureux, aussi vaut-il mieux le garder pour toujours et ne l'utiliser qu'en de grandes occasions, comme sauver le monde, par exemple.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -177536,6 +177792,8 @@
         "value": 1
       }
     ],
+    "restriction": "unequippable",
+    "enhanceable": false,
     "ap_cost": 0,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179145,6 +179403,7 @@
     "set_id": null,
     "image_url": "/img/item/21001-128.png",
     "description": "Cette pioche n'est pas faite pour le combat. Néanmoins, elle est très efficace pour miner les matières les plus robustes, mais elle est très difficile à manier et très fragile. Un coup sur une surface dure, et elle se brise.",
+    "enhanceable": false,
     "ap_cost": 20,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -179810,7 +180069,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/1322-128.png",
-    "description": "Cette broche semble être le patron de la célèbre amulette confectionnée par Boulgur, le forgeron des dieux."
+    "description": "Cette broche semble être le patron de la célèbre amulette confectionnée par Boulgur, le forgeron des dieux.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27266,
@@ -179834,7 +180095,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/10352-128.png",
-    "description": "Cette ceinture est légère, mais très fragile, car elle craint beaucoup l'eau. Attention de ne pas la mouiller si vous ne voulez pas que les gens voient le Meulou."
+    "description": "Cette ceinture est légère, mais très fragile, car elle craint beaucoup l'eau. Attention de ne pas la mouiller si vous ne voulez pas que les gens voient le Meulou.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27267,
@@ -179858,7 +180121,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/17553-128.png",
-    "description": "Cette cape légendaire est connue de tous. Mais saviez-vous qu'il existait une version Ankarton, que vous pourrez vous-même peindre en bleu ?"
+    "description": "Cette cape légendaire est connue de tous. Mais saviez-vous qu'il existait une version Ankarton, que vous pourrez vous-même peindre en bleu ?",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27268,
@@ -179907,6 +180172,8 @@
     "set_id": 505,
     "image_url": "/img/item/6754-128.png",
     "description": "L'épée Goultard Ankarton a été trempée dans du sang de cochon de lait, du coup, elle est molle et sent un peu le saucisson.",
+    "only_set": 505,
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 30,
     "crit_bonus": 3,
@@ -179936,7 +180203,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/11375-128.png",
-    "description": "Ces geta en carton ont été confectionnées par les meilleurs cartonniers du Monde des Douze. Évitez de marcher dans les flaques, sinon elles ne seront plus garanties."
+    "description": "Ces geta en carton ont été confectionnées par les meilleurs cartonniers du Monde des Douze. Évitez de marcher dans les flaques, sinon elles ne seront plus garanties.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27280,
@@ -179960,7 +180229,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/82418-128.png",
-    "description": "Ce bouclier est le symbole d'un renouveau. Entièrement fabriqué à partir de carton recyclé, il peut être reconstruit à chaque fois qu'il est détruit."
+    "description": "Ce bouclier est le symbole d'un renouveau. Entièrement fabriqué à partir de carton recyclé, il peut être reconstruit à chaque fois qu'il est détruit.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27282,
@@ -179984,7 +180255,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/16739-128.png",
-    "description": "Quoi de plus iconique que cette coiffe ? Avec la version en carton, vous allez faire un carton."
+    "description": "Quoi de plus iconique que cette coiffe ? Avec la version en carton, vous allez faire un carton.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27284,
@@ -180008,7 +180281,9 @@
     ],
     "set_id": 505,
     "image_url": "/img/item/9371-128.png",
-    "description": "Il est des objets que chacun connaît. Et le Gelano est le plus célèbre d'entre eux. Souvent imité, mais jamais égalé, il représente pour certains un palier inatteignable. Vous avez réussi à mettre la main sur une pâle copie, et ça devrait faire l'affaire pour le moment."
+    "description": "Il est des objets que chacun connaît. Et le Gelano est le plus célèbre d'entre eux. Souvent imité, mais jamais égalé, il représente pour certains un palier inatteignable. Vous avez réussi à mettre la main sur une pâle copie, et ça devrait faire l'affaire pour le moment.",
+    "only_set": 505,
+    "enhanceable": false
   },
   {
     "ankama_id": 27431,
@@ -182765,7 +183040,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/16753-128.png",
-    "description": "Même si ce heaume donne une apparence de vilain méchant, il n'en reste pas moins l'apanage des grands héros, dont le récit des exploits épiques fera trembler les vrais monstres pas beaux."
+    "description": "Même si ce heaume donne une apparence de vilain méchant, il n'en reste pas moins l'apanage des grands héros, dont le récit des exploits épiques fera trembler les vrais monstres pas beaux.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27552,
@@ -182833,7 +183109,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/17567-128.png",
-    "description": "Quand un Forgelance meurt, il est inhumé avec une partie de ses équipements disposés autour de lui, pour qu'ils l'accompagnent dans la mort. La cape, qui porte les stigmates de ses combats, sert ainsi de linceul et témoigne d'une vie héroïque."
+    "description": "Quand un Forgelance meurt, il est inhumé avec une partie de ses équipements disposés autour de lui, pour qu'ils l'accompagnent dans la mort. La cape, qui porte les stigmates de ses combats, sert ainsi de linceul et témoigne d'une vie héroïque.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27553,
@@ -182901,7 +183178,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/10354-128.png",
-    "description": "Contrairement à ce que l'on pourrait penser, ce baudrier de métal est réglable à volonté pour s'adapter à la morphologie de chacun. N'oublions pas que tous les corps sont beaux (mais pas tous les corbeaux), et que s'empiffrer aux quatre coins du monde est aussi une épopée digne d'être contée."
+    "description": "Contrairement à ce que l'on pourrait penser, ce baudrier de métal est réglable à volonté pour s'adapter à la morphologie de chacun. N'oublions pas que tous les corps sont beaux (mais pas tous les corbeaux), et que s'empiffrer aux quatre coins du monde est aussi une épopée digne d'être contée.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27554,
@@ -182975,7 +183253,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/11379-128.png",
-    "description": "Comme le veut la tradition, un Forgelance peut léguer, de son vivant ou après sa mort, certains de ses objets à un ami, un compagnon d'armes, ou encore un membre de sa famille. Malheureusement quand il s'agit d'équipements pédestres, il arrive souvent que la pointure ne corresponde pas, en plus de conserver une puissante odeur de pieds. Cela n'en reste pas moins une grande fierté pour ceux qui en héritent."
+    "description": "Comme le veut la tradition, un Forgelance peut léguer, de son vivant ou après sa mort, certains de ses objets à un ami, un compagnon d'armes, ou encore un membre de sa famille. Malheureusement quand il s'agit d'équipements pédestres, il arrive souvent que la pointure ne corresponde pas, en plus de conserver une puissante odeur de pieds. Cela n'en reste pas moins une grande fierté pour ceux qui en héritent.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27555,
@@ -183043,7 +183322,8 @@
     ],
     "set_id": 515,
     "image_url": "/img/item/9381-128.png",
-    "description": "Les Forgelances accordent une symbolique particulière à leurs gants, car ils protègent leurs mains, celles-ci étant le symbole de leur capacité à se saisir de leur destin et façonner le monde selon leurs ambitions, que ce soit via la guerre ou via l'artisanat."
+    "description": "Les Forgelances accordent une symbolique particulière à leurs gants, car ils protègent leurs mains, celles-ci étant le symbole de leur capacité à se saisir de leur destin et façonner le monde selon leurs ambitions, que ce soit via la guerre ou via l'artisanat.",
+    "enhanceable": false
   },
   {
     "ankama_id": 27579,
@@ -184201,6 +184481,7 @@
     "set_id": null,
     "image_url": "/img/item/165052-128.png",
     "description": "Un balai trouvé dans la scierie, utilisé pour nettoyer les tas de copeaux de bois qui jonchent le sol ici et là.",
+    "restriction": "temporary",
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 15,
@@ -192438,7 +192719,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82476-128.png",
-    "description": "Autrefois porté par Solar, le Ménologium permet non seulement de parer au plus pressé, mais aussi de réguler le cycle des saisons, ce qui peut s'avérer crucial contre les dérèglements climatiques, les anomalies temporelles et les larves chronophages. Ah, et accessoirement, il est également le meilleur moyen de se prémunir contre les coups de marteau assénés par les Protecteurs énervés."
+    "description": "Autrefois porté par Solar, le Ménologium permet non seulement de parer au plus pressé, mais aussi de réguler le cycle des saisons, ce qui peut s'avérer crucial contre les dérèglements climatiques, les anomalies temporelles et les larves chronophages. Ah, et accessoirement, il est également le meilleur moyen de se prémunir contre les coups de marteau assénés par les Protecteurs énervés.",
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 29133,
@@ -192486,7 +192769,9 @@
     ],
     "set_id": null,
     "image_url": "/img/item/82477-128.png",
-    "description": "Quand on s'apprête à affronter une force de la nature corrompue par une puissance eliocalyptique, une bénédiction divine a la même importance qu'un coulis de caramel sur un flan à la vanille : c'est rigoureusement indispensable."
+    "description": "Quand on s'apprête à affronter une force de la nature corrompue par une puissance eliocalyptique, une bénédiction divine a la même importance qu'un coulis de caramel sur un flan à la vanille : c'est rigoureusement indispensable.",
+    "restriction": "temporary",
+    "enhanceable": false
   },
   {
     "ankama_id": 29134,
@@ -192504,7 +192789,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23036-128.png",
-    "description": "Ce Dofus est né d'une promesse faite il y a bien longtemps, avant que les saisons ne rythment la danse du monde. Saurez-vous la tenir ?"
+    "description": "Ce Dofus est né d'une promesse faite il y a bien longtemps, avant que les saisons ne rythment la danse du monde. Saurez-vous la tenir ?",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29135,
@@ -192540,7 +192826,8 @@
     ],
     "set_id": null,
     "image_url": "/img/item/23037-128.png",
-    "description": "Pour guérir un immortel rongé par la corruption, rien ne vaut le pouvoir d'une déesse conjugué à la puissance d'un Dofus, le tout entre les mains d'un aventurier collectionneur d'œufs."
+    "description": "Pour guérir un immortel rongé par la corruption, rien ne vaut le pouvoir d'une déesse conjugué à la puissance d'un Dofus, le tout entre les mains d'un aventurier collectionneur d'œufs.",
+    "restriction": "temporary"
   },
   {
     "ankama_id": 29136,
@@ -193886,6 +194173,7 @@
     "set_id": null,
     "image_url": "/img/item/20014-128.png",
     "description": "Ce couteau est la marque typique de reconnaissance des chasseurs. Plus il est gros, coupant et brillant, plus ils se trouvent beaux... du moins selon leurs critères. Un chasseur équipé de cette arme aiguisée saura prélever les meilleurs morceaux sur les carcasses de ses proies.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 30,
     "crit_bonus": 10,
@@ -197302,12 +197590,14 @@
       {
         "stat": "PA",
         "operator": "<",
-        "value": 12
-      },
-      {
-        "stat": "PM",
-        "operator": "<",
-        "value": 6
+        "value": 12,
+        "or": [
+          {
+            "stat": "PM",
+            "operator": "<",
+            "value": 6
+          }
+        ]
       }
     ]
   },
@@ -219165,6 +219455,7 @@
     "set_id": 1106,
     "image_url": "/img/item/183021-128.png",
     "description": "Celui qui rame dans le sens du courant fait rire les crocodailles.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 20,
     "crit_bonus": 10,
@@ -219194,7 +219485,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/17713-128.png",
-    "description": "Cette cape est tout ce qu'il reste d'une toge d'un Dixien. Faites-en bon usage."
+    "description": "Cette cape est tout ce qu'il reste d'une toge d'un Dixien. Faites-en bon usage.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34697,
@@ -219218,7 +219510,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/1345-128.png",
-    "description": "Seuls les guerriers dixiens possédaient un tel objet."
+    "description": "Seuls les guerriers dixiens possédaient un tel objet.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34698,
@@ -219242,7 +219535,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/16931-128.png",
-    "description": "En attendant de trouver mieux, ce casque vous permettra de protéger légèrement votre tête."
+    "description": "En attendant de trouver mieux, ce casque vous permettra de protéger légèrement votre tête.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34699,
@@ -219266,7 +219560,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/11392-128.png",
-    "description": "Si vous désirez porter ces sandales, faites bien attention à ne pas vous cogner le petit doigt de pied contre un caillou."
+    "description": "Si vous désirez porter ces sandales, faites bien attention à ne pas vous cogner le petit doigt de pied contre un caillou.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34700,
@@ -219290,7 +219585,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/82612-128.png",
-    "description": "Vous pouvez encore utiliser ce bouclier pour vous défendre, mais aussi pour surfer sur les pentes rocheuses."
+    "description": "Vous pouvez encore utiliser ce bouclier pour vous défendre, mais aussi pour surfer sur les pentes rocheuses.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34701,
@@ -219314,7 +219610,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/10372-128.png",
-    "description": "Ce pagne n'est peut-être pas en bon état, mais ses poches restent pratiques pour y ranger n'importe quoi."
+    "description": "Ce pagne n'est peut-être pas en bon état, mais ses poches restent pratiques pour y ranger n'importe quoi.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34702,
@@ -219338,7 +219635,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/9419-128.png",
-    "description": "Si vous n'avez pas peur du danger que peut provoquer la rouille sur votre bras, vous pouvez équiper ce brassard et montrer que vous êtes au-dessus de tout ça."
+    "description": "Si vous n'avez pas peur du danger que peut provoquer la rouille sur votre bras, vous pouvez équiper ce brassard et montrer que vous êtes au-dessus de tout ça.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34703,
@@ -219362,7 +219660,8 @@
     ],
     "set_id": 1106,
     "image_url": "/img/item/9418-128.png",
-    "description": "Attention à ne pas vous couper le doigt en portant cette bague."
+    "description": "Attention à ne pas vous couper le doigt en portant cette bague.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34719,
@@ -219398,7 +219697,8 @@
     ],
     "set_id": 1107,
     "image_url": "/img/item/10375-128.png",
-    "description": "Les Charbosaures sont des créatures au sang bouillonnant. Lorsqu'ils sont en colères, leur corps s'embrase. Plus ils sont en colère, plus leur flamme est grande."
+    "description": "Les Charbosaures sont des créatures au sang bouillonnant. Lorsqu'ils sont en colères, leur corps s'embrase. Plus ils sont en colère, plus leur flamme est grande.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34720,
@@ -219434,7 +219734,8 @@
     ],
     "set_id": 1107,
     "image_url": "/img/item/9423-128.png",
-    "description": "Une simple étincelle suffit à embraser ce sceau."
+    "description": "Une simple étincelle suffit à embraser ce sceau.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34721,
@@ -219489,6 +219790,7 @@
     "set_id": 1107,
     "image_url": "/img/item/7756-128.png",
     "description": "Un coup de ce marteau suffira à raviver votre flamme intérieure.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 40,
     "crit_bonus": 5,
@@ -219536,7 +219838,8 @@
     ],
     "set_id": 1114,
     "image_url": "/img/item/17720-128.png",
-    "description": "Les Zéphyvernes sont des créatures aux grandes ailes soyeuses. Leurs plumes sont l'héritage du dragon émeraude, Aerafal."
+    "description": "Les Zéphyvernes sont des créatures aux grandes ailes soyeuses. Leurs plumes sont l'héritage du dragon émeraude, Aerafal.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34723,
@@ -219572,7 +219875,8 @@
     ],
     "set_id": 1114,
     "image_url": "/img/item/82620-128.png",
-    "description": "La plume plie, mais ne rompt jamais."
+    "description": "La plume plie, mais ne rompt jamais.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34724,
@@ -219627,6 +219931,7 @@
     "set_id": 1114,
     "image_url": "/img/item/5113-128.png",
     "description": "Les Zéphyvernes ont développé des plumes tranchantes pour se défendre face au danger.",
+    "enhanceable": false,
     "ap_cost": 3,
     "crit_chance": 20,
     "crit_bonus": 10,
@@ -219680,7 +219985,8 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/1348-128.png",
-    "description": "Les Bellaphones allaient souvent toucher l'écorce d'un mandragon pour éviter qu'ils ne leur arrivent malheur. Cette parure devrait donc au moins vous protéger de ça."
+    "description": "Les Bellaphones allaient souvent toucher l'écorce d'un mandragon pour éviter qu'ils ne leur arrivent malheur. Cette parure devrait donc au moins vous protéger de ça.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34726,
@@ -219716,7 +220022,8 @@
     ],
     "set_id": 1115,
     "image_url": "/img/item/9422-128.png",
-    "description": "Les Bellaphones utilisaient la sève de mandragon pour en faire des bijoux."
+    "description": "Les Bellaphones utilisaient la sève de mandragon pour en faire des bijoux.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34727,
@@ -219765,6 +220072,7 @@
     "set_id": 1115,
     "image_url": "/img/item/19090-128.png",
     "description": "Les mandragons ont été nommés ainsi par les premiers Bellaphones. Leur nom est issu de leur environnement rempli de mangroves, et de leur physique au caractère draconique.",
+    "enhanceable": false,
     "ap_cost": 5,
     "crit_chance": 30,
     "crit_bonus": 20,
@@ -219818,7 +220126,8 @@
     ],
     "set_id": 1117,
     "image_url": "/img/item/82622-128.png",
-    "description": "Les tortivoires, créatures au cœur de pierre, sont réputées pour toujours conserver leur sang froid. On dit que ce trait serait tiré de leur temps où elles n'étaient qu'ombrâmes."
+    "description": "Les tortivoires, créatures au cœur de pierre, sont réputées pour toujours conserver leur sang froid. On dit que ce trait serait tiré de leur temps où elles n'étaient qu'ombrâmes.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34729,
@@ -219872,7 +220181,8 @@
     ],
     "set_id": 1117,
     "image_url": "/img/item/16946-128.png",
-    "description": "Rien ne peut perturber un nacréléon. Qu'il pleuve, qu'il neige, qu'il vente, qu'il soit menacé ou qu'il soit jugé, il reste toujours de marbre."
+    "description": "Rien ne peut perturber un nacréléon. Qu'il pleuve, qu'il neige, qu'il vente, qu'il soit menacé ou qu'il soit jugé, il reste toujours de marbre.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34730,
@@ -219927,6 +220237,7 @@
     "set_id": 1117,
     "image_url": "/img/item/6768-128.png",
     "description": "Contrairement aux ékokâtrix, les albâtrix sont des bêtes sages qui réfléchissent avant d'agir. Ils se tiennent certainement à carreau avant que leur jugement n'arrive.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 6,
@@ -219998,7 +220309,8 @@
     ],
     "set_id": 1118,
     "image_url": "/img/item/1347-128.png",
-    "description": "Les drâkérons sont des âmes féroces et sanguinaires. On raconte qu'ils tiennent ce caractère de leur vie avant qu'ils ne finissent en ombrâme."
+    "description": "Les drâkérons sont des âmes féroces et sanguinaires. On raconte qu'ils tiennent ce caractère de leur vie avant qu'ils ne finissent en ombrâme.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34732,
@@ -220058,7 +220370,8 @@
     ],
     "set_id": 1118,
     "image_url": "/img/item/16947-128.png",
-    "description": "Le kâméléombre, toujours tapi dans l'ombre, est une âme rusée qui sait s'adapter à n'importe quelle situation."
+    "description": "Le kâméléombre, toujours tapi dans l'ombre, est une âme rusée qui sait s'adapter à n'importe quelle situation.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34733,
@@ -220131,6 +220444,7 @@
     "set_id": 1118,
     "image_url": "/img/item/22022-128.png",
     "description": "Les ékokâtrix sont des âmes qui ne savent pas tenir en place. C'est cette imprévisibilité qui les rend d'autant plus redoutables.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 0,
     "crit_bonus": 0,
@@ -220184,7 +220498,8 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/11393-128.png",
-    "description": "Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane."
+    "description": "Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34735,
@@ -220226,7 +220541,8 @@
     ],
     "set_id": 1116,
     "image_url": "/img/item/10374-128.png",
-    "description": "Ce sari peut faire office de maillot de bain."
+    "description": "Ce sari peut faire office de maillot de bain.",
+    "enhanceable": false
   },
   {
     "ankama_id": 34736,
@@ -220269,6 +220585,7 @@
     "set_id": 1116,
     "image_url": "/img/item/183022-128.png",
     "description": "La forme des écailles de thalassydre fait qu'elles sont particulièrement utilisées sur des armes.",
+    "enhanceable": false,
     "ap_cost": 4,
     "crit_chance": 15,
     "crit_bonus": 15,

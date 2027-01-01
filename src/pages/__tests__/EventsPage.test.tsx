@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderToString } from 'react-dom/server'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
@@ -45,6 +46,18 @@ describe('public event destination', () => {
     fireEvent.click(screen.getByRole('button', { name: 'cosmetic_claim_short' }))
     expect(open).toHaveBeenCalledOnce()
     window.removeEventListener(OPEN_COSMETIC_EVENT, open)
+  })
+  it('hydrates the prerendered page, then applies the view in the URL', () => {
+    useAuthStore.setState({ session: null, loading: true }); useCosmeticsStore.setState({ userId: undefined, events: [] })
+    const container = document.body.appendChild(document.createElement('div'))
+    container.innerHTML = renderToString(<MemoryRouter initialEntries={['/events']}><EventsPage /></MemoryRouter>)
+    expect(container.querySelector('h1')?.textContent).toBe('events_page_title')
+    expect(container.textContent).toContain('events_loading')
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<MemoryRouter initialEntries={['/events?view=owned']}><EventsPage /></MemoryRouter>, { container, hydrate: true })
+    expect(logged).not.toHaveBeenCalled()
+    logged.mockRestore()
+    expect(container.querySelector('[aria-current="page"]')?.textContent).toContain('events_filter_owned')
   })
   it('lets visitors browse and asks them to sign in for their own rewards', () => {
     useAuthStore.setState({ session: null }); useCosmeticsStore.setState({ userId: null })

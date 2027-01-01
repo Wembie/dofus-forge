@@ -111,6 +111,41 @@ export function compareRuns(current: BenchRun, baseline: BenchRun | null, { part
   return { deltas, missing, mismatch, counts }
 }
 
+/** Whether two seeds found the same build: same pieces and conversions, same score. */
+export function sameBuild(a: SeedResult, b: SeedResult | undefined): boolean {
+  if (!a.best || !b?.best) return false
+  return rankSeed(a, b) === 0 && JSON.stringify(a.best.items) === JSON.stringify(b.best.items)
+}
+
+export type CrossDrop = {
+  id: string
+  seed: number
+  /** search: the search missed a better build. rules: only the base's rules rate the new build lower. */
+  kind: 'search' | 'rules'
+  base: Build | null
+  head: Build | null
+  /** The base's build by the change's rules, and the change's build by the base's; null when not possible there. */
+  baseByHead: Build | null
+  headByBase: Build | null
+}
+
+/**
+ * What got worse between two runs with different rules, comparing builds only
+ * under one side's rules at a time. A seed is a search regression when the
+ * change's own rules prefer the base's build; else it counts as a drop when
+ * the base's rules rate the change's build lower than the base's.
+ */
+export function crossCompare(head: BenchRun, base: BenchRun, baseByHead: BenchRun, headByBase: BenchRun): CrossDrop[] {
+  const seed = (run: BenchRun, id: string, n: number) => run.scenarios.find(s => s.id === id)?.seeds.find(s => s.seed === n)
+  return head.scenarios.flatMap(s => s.seeds.flatMap((h): CrossDrop[] => {
+    const b = seed(base, s.id, h.seed), bh = seed(baseByHead, s.id, h.seed), hb = seed(headByBase, s.id, h.seed)
+    if (!b) return []
+    if (!bh || !hb) throw new Error(`${s.id} seed ${h.seed}: not scored by both sides`)
+    const kind = rankSeed(bh, h) > 0 ? 'search' : rankSeed(hb, b) < 0 ? 'rules' : null
+    return kind ? [{ id: s.id, seed: h.seed, kind, base: b.best, head: h.best, baseByHead: bh.best, headByBase: hb.best }] : []
+  }))
+}
+
 const middle = (values: number[]): number | null => {
   if (!values.length) return null
   const s = [...values].sort((a, b) => a - b)
@@ -160,25 +195,48 @@ export function mergeBaseline(current: BenchRun, baseline: BenchRun | null, part
   return { ...current, scenarios: [...baseline.scenarios.filter(s => !ran.has(s.id)), ...current.scenarios] }
 }
 
+/** Luck alone ranks an unchanged engine this low in 1 of 100 orders (one-sided normal quantile). */
+const LUCK = -2.33
+
 /**
- * Whether a scenario's drop still holds with more seeds. Each engine's seed
- * results, best first; its middle (the median seed, the two middle seeds of
- * an even count) is summed as (builds meeting every minimum, minimums met,
- * score). The drop holds when the current engine's middle ranks lower: one
- * unlucky seed out of six does not move it, a search that reaches the best
- * builds less often does.
+ * Whether a scenario's drop still holds with more seeds: the current engine's
+ * median is not higher, and its seeds rank lower than luck explains (rank-sum
+ * test with ties, over rankSeed's order). The median alone called about one
+ * order in four a drop when an engine ran against itself with other seeds.
+ * A search that reaches the same best build less often holds too, even when
+ * both medians are that build.
  */
-export function medianDrop(current: readonly SeedResult[], baseline: readonly SeedResult[]): boolean {
+export function dropHolds(current: readonly SeedResult[], baseline: readonly SeedResult[]): boolean {
+  if (!current.length || !baseline.length || middleSign(current, baseline) > 0) return false
+  const [n, m] = [current.length, baseline.length]
+  let wins = 0
+  for (const c of current) for (const b of baseline) wins += (rankSeed(c, b) + 1) / 2
+  const all = [...current, ...baseline].sort(rankSeed)
+  let ties = 0
+  for (let i = 0, j = 0; i < all.length; i = j) {
+    while (j < all.length && rankSeed(all[i], all[j]) === 0) j++
+    ties += (j - i) ** 3 - (j - i)
+  }
+  const total = n + m
+  const deviation = Math.sqrt(n * m / 12 * (total + 1 - ties / (total * (total - 1))))
+  return deviation > 0 && (wins - n * m / 2) / deviation < LUCK
+}
+
+/**
+ * Compares the medians of two engines. Each one's middle (the median seed, the
+ * two middle seeds of an even count) is summed as (builds meeting every
+ * minimum, minimums met, score).
+ */
+function middleSign(current: readonly SeedResult[], baseline: readonly SeedResult[]): number {
   const middle = (seeds: readonly SeedResult[]) => {
     const sorted = [...seeds].sort((a, b) => rankSeed(b, a))
     const mid = sorted.length % 2 ? [sorted[(sorted.length - 1) / 2]] : sorted.slice(sorted.length / 2 - 1, sorted.length / 2 + 1)
     return mid.reduce((sum, r) => [sum[0] + (r.best?.valid ? 1 : 0), sum[1] + (r.best?.met ?? -1), sum[2] + (r.best?.score ?? -1e12)], [0, 0, 0])
   }
-  if (!current.length || !baseline.length) return false
   const [c, b] = [middle(current), middle(baseline)]
   for (let i = 0; i < c.length; i++) {
     const d = c[i] - b[i]
-    if (Math.abs(d) > EPSILON) return d < 0
+    if (Math.abs(d) > EPSILON) return Math.sign(d)
   }
-  return false
+  return 0
 }

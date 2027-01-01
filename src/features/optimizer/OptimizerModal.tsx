@@ -57,6 +57,8 @@ import {
   CUSTOM_CAPS,
   CUSTOM_STALLS,
   DOFUS_KINDS,
+  MAX_GOAL,
+  MAX_LEY,
   PRO_CAP_MAX,
   PRO_LINES,
   activatedReq,
@@ -91,6 +93,7 @@ import {
   requirementChecks,
   surplusRows,
   topCandidates,
+  buildFaults,
   TURBO_MB,
   turboAvailable,
   useForge,
@@ -101,7 +104,7 @@ import { bonusParts } from "@/features/passives/passiveLabels.ts";
 import { ControlRow } from "@/features/passives/PassivesPanel.tsx";
 import { ITEM_PASSIVES, controlRoom } from "@/engine/passives.ts";
 import { legendaryBonusOf } from "@/engine/petLegendary.ts";
-import { CROQUETTE_ICON, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
+import { CROQUETTE_ICON, conditionText, runeIconUrl, signatureRuneUrl, statIconUrl, transcendenceIconUrl } from "@/features/equipment/statDisplay.ts";
 import { ItemHoverTooltip } from "@/features/equipment/ItemHoverTooltip.tsx";
 import { forgeSlotRunes } from "@/engine/runes.ts";
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from "@/engine/dracorunes.ts";
@@ -123,22 +126,27 @@ import {
   extraHits,
   spellHits,
   suggestedSpells,
+  withItems,
   type DamageSpell,
 } from "@/features/optimizer/forgeDamage.ts";
 import type { ElemKey } from "@/features/spells/spellDamage.ts";
 import type { StatBlock } from "@/engine/types.ts";
 import { fmtRange } from "@/features/spells/spellCalc.ts";
+import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
 import "./forge.css";
 
-const group = (n: number, lang: string) => Math.round(n).toLocaleString(lang);
+// The engine ranks a build that cannot be worn, or goes over a strict cap,
+// below any quality (TIER_CONDITION in forge.rs): that is no number to show.
+const NO_QUALITY = -9e8;
+const group = (n: number, lang: string) => (n <= NO_QUALITY ? "—" : Math.round(n).toLocaleString(lang));
 
 /** Number typed freely and committed on blur or Enter, like the production order fields. */
 function NumberInput({
   value,
   label,
   placeholder,
-  max = 100000,
+  max = MAX_GOAL,
   onCommit,
 }: {
   value: number | null;
@@ -160,6 +168,9 @@ function NumberInput({
       onChange={(e) => setRaw(e.target.value.replace(/\D/g, ""))}
       onBlur={() => {
         const n = parseInt(raw, 10);
+        // A value the order turned down (a cap of 0) or clamped to the one it
+        // had changes nothing: show what is stored, not what was typed.
+        setRaw(shown);
         onCommit(Number.isNaN(n) ? null : Math.min(max, n));
       }}
       onKeyDown={(e) => {
@@ -198,14 +209,15 @@ function GoalRow({
       </li>
     );
   const preset = matchingPreset(meta.key, req.weight);
+  const contradiction = req.strictCap && req.cap != null && req.cap < req.minimum;
   return (
     <li className={"fg-goal" + (minimumsOnly ? " is-min-only" : "")}>
       <img src={statIconUrl(meta.icon)} alt="" />
       <span className="fg-goal-name">
         {name}
-        {!minimumsOnly && req.minimum > 0 && req.weight === 0 && (
-          <AlertTriangle size={13} aria-label={t("optimizer_unpursued_hint")}>
-            <title>{t("optimizer_unpursued_hint")}</title>
+        {contradiction && (
+          <AlertTriangle size={13} aria-label={t("optimizer_cap_below_min_hint")}>
+            <title>{t("optimizer_cap_below_min_hint")}</title>
           </AlertTriangle>
         )}
         {(meta.key === "power" || meta.key === "damage") && (
@@ -248,7 +260,7 @@ function GoalRow({
           value={req.weight}
           label={t("fg_ley_of", { name })}
           placeholder="0"
-          max={10000}
+          max={MAX_LEY}
           onCommit={(v) => onChange({ ...req, weight: v ?? 0 })}
         />
       </label>
@@ -343,6 +355,17 @@ function SearchMode({ forge }: { forge: ForgeState }) {
 
 const hitRange = (r: [number, number]) => fmtRange(r[0], r[1]);
 
+/** Reads the order's spells as a set of worn items leaves them. */
+function useWornSpells({ itemsById, level }: ForgeState) {
+  return useCallback(
+    (equipped: ForgeState["equipped"]) => {
+      const effects = equippedSpellEffects(equipped, (id) => itemsById.get(id));
+      return (s: DamageSpell) => withItems(s, level, effects);
+    },
+    [itemsById, level],
+  );
+}
+
 /** What a spell deals outside the hit damage mode counts, as short notes. */
 function useSpellNotes() {
   const { t } = useTranslation();
@@ -388,29 +411,34 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
   const { damage } = forge.config;
   const stats = forge.currentStats ?? NO_STATS;
   const notesOf = useSpellNotes();
+  const worn = useWornSpells(forge);
   const rows = useMemo(
     () =>
       forge.damageCatalog
+        .map(worn(forge.equipped))
         .map((s) => ({ s, h: spellHits(s, stats, damage.hit) }))
         .sort((a, b) => b.h.average - a.h.average),
-    [forge.damageCatalog, stats, damage.hit],
+    [forge.damageCatalog, forge.equipped, worn, stats, damage.hit],
   );
   const [filterElement, setFilterElement] = useState<ElemKey | null>(null);
   const [showRest, setShowRest] = useState(false);
   const [openNotes, setOpenNotes] = useState<Set<number>>(new Set());
   if (!forge.spellsLoaded) return <p className="fg-lead">{t("fg_damage_loading")}</p>;
   const chosen = new Set(damage.spells);
-  const set = (ids: number[]) => forge.setDamage({ spells: ids });
-  const toggle = (id: number) => set(chosen.has(id) ? damage.spells.filter((x) => x !== id) : [...damage.spells, id]);
+  const set = forge.pickSpells;
+  const own = forge.damageChosen.map((s) => s.spell.id);
+  const toggle = (id: number) => set(chosen.has(id) ? own.filter((x) => x !== id) : [...own, id]);
   const elements = DAMAGE_ELEMENTS.filter((e) => forge.damageCatalog.some((s) => s.elements.includes(e)));
   const picked = forge.damageChosen.length;
-  const pickElement = (e: ElemKey) => {
-    set(suggestedSpells(forge.damageCatalog, [e]));
-    setFilterElement((prev) => (prev === e ? null : e));
-    setShowRest(false);
-  };
   const clearFilter = () => {
     setFilterElement(null);
+    setShowRest(false);
+  };
+  // Pressing the element on show again only shows every spell: the picks stay.
+  const pickElement = (e: ElemKey) => {
+    if (filterElement === e) return clearFilter();
+    set(suggestedSpells(forge.damageCatalog, [e]));
+    setFilterElement(e);
     setShowRest(false);
   };
   const shown = filterElement ? rows.filter(({ s }) => s.elements.includes(filterElement)) : rows;
@@ -540,13 +568,14 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
   const { t } = useTranslation();
   const hit = forge.config.damage.hit;
   const before = forge.currentStats ?? NO_STATS;
-  const rows = useMemo(
-    () =>
-      forge.damageChosen
-        .map((s) => ({ s, now: spellHits(s, sheetOf(result), hit), was: spellHits(s, before, hit) }))
-        .sort((a, b) => b.now.average - a.now.average),
-    [forge.damageChosen, result, before, hit],
-  );
+  const worn = useWornSpells(forge);
+  const rows = useMemo(() => {
+    const forged = worn(forge.realResult(result).equipped);
+    const current = worn(forge.equipped);
+    return forge.damageChosen
+      .map((s) => ({ s, now: spellHits(forged(s), sheetOf(result), hit), was: spellHits(current(s), before, hit) }))
+      .sort((a, b) => b.now.average - a.now.average);
+  }, [forge.damageChosen, forge.equipped, worn, result, before, hit]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!rows.length) return null;
   const shown = limit ? rows.slice(0, limit) : rows;
   return (
@@ -577,13 +606,16 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
 }
 
 /** Average hit of the order's spells with a piece, and how far it is from the build as it stands. */
-function damageGain(forge: ForgeState, result: BuildResult): { now: number; pct: number | null } {
+function damageGain(forge: ForgeState, worn: ReturnType<typeof useWornSpells>, result: BuildResult): { now: number; pct: number | null } {
   const hit = forge.config.damage.hit;
   const spells = forge.damageChosen;
   if (!spells.length) return { now: result.score, pct: null };
-  const mean = (stats: StatBlock) => spells.reduce((t, s) => t + spellHits(s, stats, hit).average, 0) / spells.length;
-  const now = mean(sheetOf(result));
-  const was = forge.currentStats ? mean(forge.currentStats) : 0;
+  const mean = (equipped: ForgeState["equipped"], stats: StatBlock) => {
+    const cast = worn(equipped);
+    return spells.reduce((t, s) => t + spellHits(cast(s), stats, hit).average, 0) / spells.length;
+  };
+  const now = mean(forge.realResult(result).equipped, sheetOf(result));
+  const was = forge.currentStats ? mean(forge.equipped, forge.currentStats) : 0;
   return { now, pct: was > 0 ? Math.round(((now - was) / was) * 100) : null };
 }
 
@@ -1596,7 +1628,8 @@ function ResultCard({
   // Minimums always show; ley-only stats fill the rest up to six (not in
   // damage mode, where the ley earns nothing).
   const damageOn = forge.config.damage.on;
-  const gain = damageOn ? damageGain(forge, result) : { now: 0, pct: null };
+  const worn = useWornSpells(forge);
+  const gain = damageOn ? damageGain(forge, worn, result) : { now: 0, pct: null };
   const goals = forge.config.stats.filter((r) => r.minimum > 0).sort((a, b) => b.weight - a.weight),
     leyOnly = damageOn ? [] : forge.config.stats.filter((r) => r.minimum <= 0 && r.weight > 0).sort((a, b) => b.weight - a.weight),
     shown = [...goals, ...leyOnly].slice(0, Math.max(6, goals.length)),
@@ -1611,7 +1644,9 @@ function ResultCard({
     qualityExplain = damageOn
       ? "fg_damage_average_hint"
       : result.score < 0
-        ? "forger_quality_explain_missing"
+        ? result.meetsRequired
+          ? "forger_quality_explain_below"
+          : "forger_quality_explain_missing"
         : exactFit
           ? goals.length
             ? "forger_quality_explain_exact"
@@ -1859,7 +1894,8 @@ function Surplus({ forge, result }: { forge: ForgeState; result: BuildResult }) 
               <img src={statIconUrl(meta.icon)} alt="" />
               <span>{t(meta.tKey)}</span>
               <b>
-                +{extra}
+                {extra > 0 && "+"}
+                {extra}
                 {capped && <small> ({t("optimizer_surplus_capped")})</small>}
               </b>
               <em>{group(worth, i18n.language)}</em>
@@ -1928,7 +1964,7 @@ function Forging({ forge }: { forge: ForgeState }) {
           </div>
           <div title={t("optimizer_strikes_hint")}>
             <dt>{t("fg_tried")}</dt>
-            <dd>{formatCount(forge.strikes)}</dd>
+            <dd>{formatCount(forge.strikes, i18n.language)}</dd>
           </div>
           <div title={t(forge.config.damage.on ? "fg_damage_average_hint" : "optimizer_quality_hint")}>
             <dt>{t(forge.config.damage.on ? "fg_damage_average" : "optimizer_quality")}</dt>
@@ -2167,7 +2203,7 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
   const headingId = useId();
   const reopened = forge.reopenedAt != null ? new Date(forge.reopenedAt).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) : null;
   const { seconds, tried } = forge.forgeEffort;
-  const effort = [seconds != null && formatDuration(seconds, i18n.language), tried != null && tried > 0 && t("fg_hero_tried", { n: formatCount(tried) })].filter(Boolean).join(" · ");
+  const effort = [seconds != null && formatDuration(seconds, i18n.language), tried != null && tried > 0 && t("fg_hero_tried", { n: formatCount(tried, i18n.language) })].filter(Boolean).join(" · ");
   return (
     <section className="fg-hero" aria-labelledby={headingId}>
       <div className="fg-hero-head">
@@ -2182,10 +2218,11 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
         <p className="fg-hero-reopened" role="status">
           <History size={14} aria-hidden="true" />
           {t("fg_recent_reopened", { date: reopened })}
+          {forge.reopenedLevel != null && ` ${t("fg_recent_sets_level", { level: forge.reopenedLevel })}`}
         </p>
       )}
       <div className="fg-hero-actions" role="group" aria-label={t("fg_hero_actions")}>
-        <button type="button" title={t("optimizer_reforge_hint")} onClick={() => forge.lightForge(forge.results.map((r) => r.equipped))}>
+        <button type="button" title={t("optimizer_reforge_hint")} onClick={() => forge.lightForge(forge.results)}>
           <Flame size={15} aria-hidden="true" /> {t("optimizer_reforge")}
         </button>
         <button type="button" onClick={() => forge.lightForge()}>
@@ -2196,6 +2233,31 @@ function ForgedSummary({ forge }: { forge: ForgeState }) {
         </button>
       </div>
     </section>
+  );
+}
+
+/** Why the best piece falls short: a piece that cannot be worn, a strict cap it passes, or minimums it misses. */
+function UnmetAdvice({ forge, best }: { forge: ForgeState; best: BuildResult }) {
+  const { t } = useTranslation();
+  const pieces = Object.values(forge.realResult(best).equipped).flatMap((id) => forge.itemsById.get(id) ?? []);
+  const { unequippable, alone, conditions, caps } = buildFaults(forge.activeReqs, best, pieces, forge.reopenedLevel ?? forge.level, forge.passivesOf(best));
+  const [broken] = conditions,
+    [over] = caps;
+  return (
+    <p className="fg-note" role="status">
+      {unequippable
+        ? t("optimizer_unequippable_advice", { item: unequippable.name })
+        : alone
+          ? t("optimizer_only_set_advice", { item: alone.name })
+          : broken
+            ? t("optimizer_condition_advice", {
+                item: broken.item.name,
+                condition: conditionText(broken.condition, t),
+              })
+            : over
+              ? t("optimizer_strict_cap_advice", { stat: t(over.meta.tKey), value: over.value, cap: over.cap })
+              : t("optimizer_unmet_advice", { met: best.requirementsMet, total: best.requirementsTotal })}
+    </p>
   );
 }
 
@@ -2212,9 +2274,10 @@ function Forged({ forge }: { forge: ForgeState }) {
     return top.map((c, i) => ({ ...c, diff: i === 0 ? null : diffCandidate(top[0].real, c.real) }));
   }, [forge.results, forge.candidateCount]); // eslint-disable-line react-hooks/exhaustive-deps
   const damageOn = forge.config.damage.on;
+  const worn = useWornSpells(forge);
   const shown = useMemo(
-    () => candidates.map(({ result }) => (damageOn && result.score >= 0 ? damageGain(forge, result).now : result.score)),
-    [candidates, damageOn, forge.damageChosen, forge.config.damage.hit, forge.currentStats], // eslint-disable-line react-hooks/exhaustive-deps
+    () => candidates.map(({ result }) => (damageOn && result.score >= 0 ? damageGain(forge, worn, result).now : result.score)),
+    [candidates, damageOn, forge.damageChosen, forge.config.damage.hit, forge.currentStats, forge.equipped, worn], // eslint-disable-line react-hooks/exhaustive-deps
   );
   // `from`: the side the shown card slides in from (1 the right, -1 the left, 0 no slide).
   const [pick, setPick] = useState<{ list: Candidate[]; index: number; from: number }>({ list: candidates, index: 0, from: 0 });
@@ -2239,15 +2302,16 @@ function Forged({ forge }: { forge: ForgeState }) {
   return (
     <div className="fg-forged">
       <ForgedSummary forge={forge} />
+      {forge.error && (
+        <p className="fg-error" role="alert">
+          <AlertTriangle size={16} /> {forge.error}
+        </p>
+      )}
       {!masterpiece || !chosen ? (
         <p className="fg-empty">{t("optimizer_nothing_forged")}</p>
       ) : (
         <>
-          {!masterpiece.meetsRequired && (
-            <p className="fg-note" role="status">
-              {t("optimizer_unmet_advice", { met: masterpiece.requirementsMet, total: masterpiece.requirementsTotal })}
-            </p>
-          )}
+          {!masterpiece.meetsRequired && <UnmetAdvice forge={forge} best={masterpiece} />}
           <div className="fg-pick">
             {many && (
               <CandidatePager
@@ -2539,8 +2603,8 @@ function ShareOrderPanel({ forge }: { forge: ForgeState }) {
   const [withGear, setWithGear] = useState(false);
   const gear = withGear && forge.selectedClass != null;
   const code = useMemo(
-    () => encodeOrder(forge.config, { required: forge.required, banned: forge.banned }, gear ? buildSnapshotFromState(useBuildStore.getState()) : null),
-    [forge.config, forge.required, forge.banned, gear],
+    () => encodeOrder(forge.ownOrder, { required: forge.required, banned: forge.banned }, gear ? buildSnapshotFromState(useBuildStore.getState()) : null),
+    [forge.ownOrder, forge.required, forge.banned, gear],
   );
   const link = useMemo(() => {
     const url = new URL(`${import.meta.env.BASE_URL}${langPathPrefix(i18n.language)}`, window.location.origin);

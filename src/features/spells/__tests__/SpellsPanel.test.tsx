@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import '@/test/i18n.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import type { ClassSpells } from '@/data/spellLoaders.ts'
@@ -72,6 +72,42 @@ describe('SpellsPanel item modifiers', () => {
     expect(iconSources.some(src => src?.endsWith('/data/stats/ap.webp'))).toBe(true)
     expect(iconSources.some(src => src?.endsWith('/data/stats/range.webp'))).toBe(true)
     expect(iconSources.some(src => src?.endsWith('/data/stats/crit.webp'))).toBe(true)
+  })
+})
+
+describe('SpellsPanel weapon', () => {
+  it('shows the bare hands when no weapon is worn, and what a weapon does besides damage', () => {
+    const equipment = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/en/equipment.json'), 'utf8')) as AppItem[]
+    useBuildStore.setState({ selectedClass: 'cra', level: 200, equipped: {}, _equipment: equipment, stats: null })
+    const view = render(<SpellsPanel />)
+    const fist = screen.getByRole('article', { name: 'weapon_fist' })
+    expect(fist.textContent).toContain('3 badge_ap')
+    expect(fist.textContent).toContain('6–7')
+    view.unmount()
+    useBuildStore.setState({ equipped: { weapon: 7172 } })
+    render(<SpellsPanel />)
+    expect(screen.getByRole('article', { name: 'Boogey Wand' }).textContent).toContain('stat_fire_heal1–100')
+  })
+})
+
+describe('SpellsPanel grades', () => {
+  it("shows the grade the character has, flags locked spells and offers only the grades that exist", () => {
+    const cra = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/en/spells/cra.json'), 'utf8')) as ClassSpells
+    useBuildStore.setState({ selectedClass: 'cra', level: 100, equipped: {}, _equipment: [], stats: null })
+    useDataStore.setState({ lang: 'en', spells: new Map([['cra', cra], ['common', { classSlug: 'common', spells: [] }]]), loadSpells: vi.fn() })
+    render(<SpellsPanel />)
+    const card = (name: string) => screen.getByRole('article', { name })
+    // Retreat Arrow: 20–22 from level 66, 25–28 only from 132.
+    expect(card('Retreat Arrow').textContent).toContain('20–22')
+    expect(card('Retreat Arrow').textContent).not.toContain('spells_learnt_at')
+    expect(card('Destructive Bolts').textContent).toContain('spells_learnt_at')
+
+    const buttons = [...screen.getByRole('group', { name: 'spells_grades' }).querySelectorAll('button')]
+    expect(buttons.map(b => b.textContent)).toEqual(['class_guide_unlock', '1', '2', '3'])
+    fireEvent.click(buttons[3])
+    expect(card('Retreat Arrow').textContent).toContain('25–28')
+    fireEvent.click(buttons[0])
+    expect(card('Retreat Arrow').textContent).toContain('20–22')
   })
 })
 

@@ -18,7 +18,6 @@ const fail = (key: string, error: unknown) => { gate(key); gates.get(key)!.rejec
 const started: string[] = []
 
 vi.mock('@/data/loaders.ts', () => ({
-  loadVersion:    () => gate('version'),
   pruneDataCache: () => {},
   prefetchLocalized: (lang: string) => { started.push(`prefetch:${lang}`) },
   loadIndex:      (lang: string) => { started.push(`index:${lang}`); return gate(`index:${lang}`) },
@@ -47,7 +46,6 @@ beforeEach(() => {
 describe('dataStore.load, localized catalog (DF-11)', () => {
   it('downloads the localized files with the English base but parses them after it, one at a time', async () => {
     const done = useDataStore.getState().load('es')
-    open('version', { gameVersion: 'v1' })
     await flush()
 
     // English is still downloading, yet the Spanish overlay is already on its way...
@@ -74,7 +72,6 @@ describe('dataStore.load, localized catalog (DF-11)', () => {
 
   it('waits for the English base even when the localized files arrive first', async () => {
     const done = useDataStore.getState().load('fr')
-    open('version', { gameVersion: 'v1' })
     await flush()
     openBase('fr')
     await flush()
@@ -91,7 +88,6 @@ describe('dataStore.load, localized catalog (DF-11)', () => {
     process.on('unhandledRejection', unhandled)
     try {
       const done = useDataStore.getState().load('pt')
-      open('version', { gameVersion: 'v1' })
       await flush()
       openBase('en')
       open('index:pt', [])
@@ -113,7 +109,6 @@ describe('dataStore.load, localized catalog (DF-11)', () => {
 
   it('does not fetch a localized overlay in English', async () => {
     const done = useDataStore.getState().load('en')
-    open('version', { gameVersion: 'v1' })
     await flush()
     openBase('en')
     await done

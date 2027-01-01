@@ -17,15 +17,16 @@ const MIN_GAP_MS = 60 * 1000
  * which is what a report of getting stuck on a blank/stuck page after
  * a version bump pointed back to.
  *
- * version.json is generated fresh on every build (scripts/postbuild-
- * lang-pages.mjs, from the same VERSION file __APP_VERSION__ is baked
- * from) and always fetched with cache: 'no-store' — the one request in
- * the app that deliberately bypasses the browser cache, since its whole
- * job is detecting when the cache is lying.
+ * version.json is generated fresh on every build (vite.config.ts, from the
+ * same VERSION file and public/data hash __APP_VERSION__ and __DATA_REV__
+ * are baked from) and always fetched with cache: 'no-store' — the one
+ * request in the app that deliberately bypasses the browser cache, since
+ * its whole job is detecting when the cache is lying. The automatic game
+ * data updates change only the hash.
  */
 export function UpdateBanner() {
   const { t } = useTranslation()
-  const [newVersion, setNewVersion] = useState<string | null>(null)
+  const [outdated, setOutdated] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const lastCheck = useRef(0)
   const found = useRef(false)
@@ -37,10 +38,10 @@ export function UpdateBanner() {
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, { cache: 'no-store' })
       if (!res.ok) return
-      const data = await res.json() as { version?: string }
-      if (data.version && data.version !== __APP_VERSION__) {
+      const data = await res.json() as { version?: string; data?: string }
+      if ((data.version && data.version !== __APP_VERSION__) || (data.data && data.data !== __DATA_REV__)) {
         found.current = true
-        setNewVersion(data.version)
+        setOutdated(true)
       }
     } catch {
       // Offline, or GitHub Pages hiccup — not worth surfacing, just skip this check.
@@ -57,7 +58,7 @@ export function UpdateBanner() {
     }
   }, [check])
 
-  if (!newVersion || dismissed) return null
+  if (!outdated || dismissed) return null
 
   return (
     <div className="site-update" role="status">

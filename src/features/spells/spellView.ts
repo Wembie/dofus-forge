@@ -1,11 +1,12 @@
 import type { AppSpell, AppSpellCondition, AppSpellEffect, AppSpellLevel } from '@/data/spellLoaders.ts'
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
+import { WEAPON_ATTACK_STAT } from '@/engine/statMap.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import type { WeaponTransform } from '@/store/buildStore.ts'
 import { calcEffects, NO_MODS, type CalcedEffect, type DamageMods } from './spellDamage.ts'
 import {
-  dedupEffects, spellMods, weaponMods, hasDescargaPattern, hasTieredOutcomes,
-  conditionKey, sameCondition, WEAPON_ATTACK_STAT,
+  chargeBonuses, effectPairs, spellMods, weaponMods, hasDescargaPattern, hasTieredOutcomes,
+  conditionKey, dropStealTwins, sameCondition, type EffectPair,
 } from './spellCalc.ts'
 import { applyItemSpellModifiers, getItemSpellModifiers } from './itemSpellModifiers.ts'
 import { weaponAttackEffects, weaponDamageRows } from './weaponRows.ts'
@@ -20,7 +21,10 @@ const half = (min: number, max: number): Range => [Math.floor(min / 2), Math.flo
 /** Roll range before any bonus; a fixed value (max 0) is min..min, as in calcEffects. */
 export const rollOf = (e: { min: number; max: number }): Range => [e.min, e.max > 0 ? e.max : e.min]
 
-/** A damage, steal or poison line (or any line without its own kind of row), with its critical twin. */
+/**
+ * A damage, steal or poison line (or any line without its own kind of row), with its
+ * critical twin. The values are one hit's; `effect.hits` says how many times it lands.
+ */
 export type SpellHit = {
   effect: CalcedEffect
   crit: CalcedEffect | undefined
@@ -31,6 +35,7 @@ export type SpellHit = {
 
 export type SpellEntry =
   | { kind: 'section'; section: 'discharge' }
+  | { kind: 'section'; section: 'indirect' }
   | { kind: 'section'; section: 'poison'; turns: number }
   | { kind: 'section'; section: 'delayed'; turns: number }
   | { kind: 'push'; index: number; cells: number; collision: number | null }
@@ -55,7 +60,7 @@ export type SpellGroup = {
   entries: SpellEntry[]
   /** Each charge level of a self-charging spell (base group only). */
   charges: { label: number; hits: SpellHit[] }[]
-  /** Σ: sum of the simultaneous hits, when they really add up. */
+  /** Σ: sum of the simultaneous hits (each one as many times as it lands), when they really add up. */
   total: SpellTotals | null
   /** Σ with the pushback collision damage added. */
   pushTotal: { normal: Range; crit: Range } | null
@@ -71,7 +76,7 @@ export type SpellView = {
   calculated: boolean
   ap: number
   range: { melee: true } | { melee: false; min: number; max: number }
-  /** Base critical plus the build's, only for spells that can crit. */
+  /** Base critical plus the build's, capped at 100, only for spells that can crit. */
   crit: number
   maxPerTurn: number
   groups: SpellGroup[]
@@ -152,8 +157,6 @@ export function spellBuffIcon(text: string): string | null {
   return null
 }
 
-const asCalced = (effects: AppSpellEffect[]): CalcedEffect[] => effects.map(e => ({ ...e, calcMin: e.min, calcMax: e.max }))
-
 function hitOf(effect: CalcedEffect, crit: CalcedEffect | undefined): SpellHit {
   return {
     effect,
@@ -178,83 +181,28 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
   const lvl = baseLevel ? applyItemSpellModifiers(baseLevel, getItemSpellModifiers(itemEffects, spell.id)) : undefined
   const matchingItemEffects = itemEffects.filter(effect => effect.min === spell.id && effect.formatted)
   const isMixed = spell.element === 'mixed'
-  const mods = stats && lvl ? spellMods(stats, lvl.minRange, lvl.maxRange) : NO_MODS
+  const mods = stats && lvl ? spellMods(stats, lvl.maxRange) : NO_MODS
 
-  // Self-charge buffs: spell_buff pointing to this spell itself (charge mechanic)
-  const selfChargeBuffs = lvl
-    ? lvl.effects
-      .filter(e => e.kind === 'spell_buff' && e.spellId === spell.id)
-      .sort((a, b) => (a.stack ?? 0) - (b.stack ?? 0))
-    : []
+  const calc = (e: AppSpellEffect, critDamage = 0): CalcedEffect =>
+    stats ? calcEffects([e], stats, mods, critDamage)[0] : { ...e, calcMin: e.min, calcMax: rollOf(e)[1] }
+  // Every line with its critical twin; a self-charge shows as its own rows, not as a line.
+  const pairs = lvl ? effectPairs(lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id)), lvl.critEffects) : []
+  const calcPair = ({ e, crit }: EffectPair) => ({ effect: calc(e), crit: crit && calc(crit, stats?.critDamage) })
+  const display = pairs.map(calcPair)
+  const displayEffects = display.map(d => d.effect)
 
-  let displayEffects: CalcedEffect[] = []
-  if (lvl) {
-    const raw = selfChargeBuffs.length > 0
-      ? lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id))
-      : lvl.effects
-    const effects = dedupEffects(raw)
-    displayEffects = stats && effects.length > 0 ? calcEffects(effects, stats, mods) : asCalced(effects)
-  }
-
-  let critDisplayEffects: CalcedEffect[] = []
-  if (lvl?.critEffects && lvl.critEffects.length > 0) {
-    const effects = dedupEffects(lvl.critEffects)
-    critDisplayEffects = stats ? calcEffects(effects, stats, mods, stats.critDamage) : asCalced(effects)
-  }
-
-  // Charge damage sets: one entry per charge level with pre-computed calced+crit effects
-  const chargeSets: { label: number; calced: CalcedEffect[]; calcedCrit: CalcedEffect[] }[] = []
-  if (lvl && selfChargeBuffs.length > 0) {
-    const applyBonus = (effects: AppSpellEffect[], bonus: number): AppSpellEffect[] =>
-      effects.map(e => {
-        if (e.kind !== 'damage' && e.kind !== 'steal' && e.kind !== 'poison') return e
-        return { ...e, min: e.min + bonus, max: (e.max > 0 ? e.max : e.min) + bonus }
-      })
-    const calcSet = (bonus: number) => {
-      const baseFx     = lvl.effects.filter(e => !(e.kind === 'spell_buff' && e.spellId === spell.id))
-      const chargedFx  = applyBonus(baseFx, bonus)
-      const chargedCFx = applyBonus(lvl.critEffects ?? [], bonus)
-      const calced     = stats ? calcEffects(chargedFx, stats, mods) : asCalced(chargedFx)
-      // Same crit flat bonus (stats.critDamage) as the base (uncharged) crit row —
-      // missing this made every charge level's crit LOWER than the base crit hit.
-      const calcedCrit = stats ? calcEffects(chargedCFx, stats, mods, stats.critDamage) : asCalced(chargedCFx)
-      return { calced, calcedCrit }
-    }
-    if (selfChargeBuffs.some(b => (b.stack ?? 0) >= 1)) {
-      // Explicit stack levels (e.g., Punitive Arrow: stack=1, stack=2)
-      const explicitBuffs = selfChargeBuffs.filter(b => (b.stack ?? 0) >= 1)
-      // When all buffs share the same min, it's a per-stack bonus (e.g. Expiation Arrow:
-      // API stores "36 per 2-stack unit" → at stack=4 the actual bonus is 36×2=72).
-      const allSameMin = explicitBuffs.every(b => b.min === explicitBuffs[0].min)
-      const baseStack  = allSameMin ? Math.min(...explicitBuffs.map(b => b.stack ?? 1)) : 1
-      explicitBuffs.forEach((buff, i) => chargeSets.push({
-        label: i + 1,
-        ...calcSet(allSameMin ? buff.min * ((buff.stack ?? 1) / baseStack) : buff.min),
-      }))
-    } else {
-      // Cumulative per-cast (stack=0, e.g., Frozen Arrow): show up to min(turns, 3) rows
-      const buff = selfChargeBuffs[0]
-      const maxN = buff.turns && buff.turns > 0 ? Math.min(buff.turns, 3) : 3
-      for (let i = 0; i < maxN; i++) chargeSets.push({ label: i + 1, ...calcSet(buff.min * (i + 1)) })
-    }
-  }
+  // One entry per charge level, its bonus added to every line of the base hit.
+  const chargeSets = (lvl ? chargeBonuses(lvl.effects, spell.id) : []).map((bonus, i) => {
+    const add = (e: AppSpellEffect): AppSpellEffect => ({ ...e, min: e.min + bonus, max: rollOf(e)[1] + bonus })
+    const charged = pairs.filter(p => isDmgOrSteal(p.e)).map(p => calcPair({ e: add(p.e), crit: p.crit && add(p.crit) }))
+    return { label: i + 1, hits: charged.map(h => hitOf(h.effect, h.crit)) }
+  })
 
   // Every distinct condition present (shield, a target-HP threshold, a named combat state),
   // each its own labeled group below the base (no-condition) one.
   const byKey = new Map<string, AppSpellCondition>()
   for (const e of displayEffects) if (e.condition) byKey.set(conditionKey(e.condition), e.condition)
   const conditions = [...byKey.values()]
-
-  // Crit effects in same order as normal: map display-index → crit effect by damage-slot index
-  const critDmgEffects = critDisplayEffects.filter(isDmgOrSteal)
-  const critByDisplayIdx = new Map<number, CalcedEffect>()
-  let dmgIdx = 0
-  displayEffects.forEach((e, i) => {
-    if (isDmgOrSteal(e)) {
-      if (dmgIdx < critDmgEffects.length) critByDisplayIdx.set(i, critDmgEffects[dmgIdx])
-      dmgIdx++
-    }
-  })
 
   // Push collision damage: floor(level/6 + pushbackDamage×0.25) per cell
   // floor(200/6)=33 at lv200; observed in-game: 99 for 3 cells = 33/cell ✓
@@ -266,46 +214,50 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
 
   function group(condition: AppSpellCondition | undefined): SpellGroup {
     const inThisGroup = (e: { condition?: AppSpellCondition }) => sameCondition(e.condition, condition)
-    const groupDmgEffects = displayEffects.filter(e => isDmgOrSteal(e) && inThisGroup(e))
-    const critGroup = displayEffects.flatMap((e, i) => (!inThisGroup(e) || !isDmgOrSteal(e) ? [] : [critByDisplayIdx.get(i)]))
-    const showCritColumn = critGroup.some(c => c != null) && critDmgEffects.length > 0
+    const groupHits = display.filter(d => isDmgOrSteal(d.effect) && inThisGroup(d.effect))
+    const showCritColumn = groupHits.some(d => d.crit != null)
     const isBaseGroup = condition === undefined
     // Descarga detection must come before Σ totals so we can exclude the steal (charge) phase
-    const groupEffectsInOrder = displayEffects.filter(e => inThisGroup(e) && isDmgOrSteal(e))
-    const hasDescarga = isBaseGroup && hasDescargaPattern(groupEffectsInOrder)
+    const groupEffectsInOrder = groupHits.map(d => d.effect)
+    const instant = groupEffectsInOrder.filter(e => e.kind !== 'poison' && !e.delayed)
+    // Beside a hit of its own, a tooltip-only line is damage a sub-spell or a later trigger
+    // deals (Misfortune's second hit): shown apart, never added.
+    const hasDirect = instant.some(e => !e.display)
+    const isIndirect = (e: AppSpellEffect) => hasDirect && !isMixed && Boolean(e.display) && !e.delayed && e.kind !== 'poison'
+    const hasDescarga = isBaseGroup && hasDescargaPattern(groupEffectsInOrder.filter(e => !isIndirect(e)))
     // Descarga spells: Σ only sums the discharge (damage-kind) phase — the steal phase is
     // charging, not additive. Poison is a per-turn tick, never an instant hit, so it is
     // never folded into the instant Σ either.
     // A delayed line (Persecuting Arrow's second hit) lands turns later, often only under a
     // condition: never part of the hit the cast deals.
-    const inSigma        = (e: { kind: string; delayed?: number }) => e.kind !== 'poison' && !e.delayed && (!hasDescarga || e.kind === 'damage')
-    const sigmaEffects   = groupDmgEffects.filter(inSigma)
-    const sigmaCritGroup = critGroup.filter((_, i) => inSigma(groupDmgEffects[i] ?? { kind: '' }))
-    const normal: Range  = [sigmaEffects.reduce((s, e) => s + e.calcMin, 0), sigmaEffects.reduce((s, e) => s + e.calcMax, 0)]
-    const crit: Range    = [sigmaCritGroup.reduce((s, c) => s + (c?.calcMin ?? 0), 0), sigmaCritGroup.reduce((s, c) => s + (c?.calcMax ?? 0), 0)]
-    const steals         = groupDmgEffects.filter(e => e.kind === 'steal')
-    const hasStealGroup  = !hasDescarga && steals.length > 0
-    const heal = {
-      normal: [steals.reduce((s, e) => s + Math.floor(e.calcMin / 2), 0), steals.reduce((s, e) => s + Math.floor(e.calcMax / 2), 0)] as Range,
-      crit: [
-        critGroup.reduce((s, c) => s + (c?.kind === 'steal' ? Math.floor(c.calcMin / 2) : 0), 0),
-        critGroup.reduce((s, c) => s + (c?.kind === 'steal' ? Math.floor(c.calcMax / 2) : 0), 0),
-      ] as Range,
-    }
+    const inSigma = (e: AppSpellEffect) => e.kind !== 'poison' && !e.delayed && !isIndirect(e) && (!hasDescarga || e.kind === 'damage')
+    const sigma   = dropStealTwins(groupHits.filter(d => inSigma(d.effect)), d => d.effect).map(d => hitOf(d.effect, d.crit))
+    const sum     = (of: (h: SpellHit) => Range | null | undefined): Range =>
+      sigma.reduce<Range>((s, h) => {
+        const r = of(h), n = h.effect.hits ?? 1
+        return r ? [s[0] + r[0] * n, s[1] + r[1] * n] : s
+      }, [0, 0])
+    const normal  = sum(h => [h.effect.calcMin, h.effect.calcMax])
+    const crit    = sum(h => h.crit && [h.crit.calcMin, h.crit.calcMax])
+    const heal    = sigma.some(h => h.heal) ? { normal: sum(h => h.heal), crit: sum(h => h.critHeal) } : null
     // Two+ distinct values of the same kind in the sum (a charge tier, a dice/card draw) are
     // mutually exclusive outcomes, not simultaneous hits — never add them into one total.
-    const hasTiers       = hasTieredOutcomes(sigmaEffects)
-    const showTotal      = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && sigmaEffects.length >= 2
-    const showPushTotal  = isBaseGroup && !hasDescarga && !isMixed && hasPush && stats != null
+    const hasTiers       = hasTieredOutcomes(sigma.map(h => h.effect))
+    const showTotal      = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && sigma.reduce((n, h) => n + (h.effect.hits ?? 1), 0) >= 2
+    const showPushTotal  = isBaseGroup && !hasDescarga && !isMixed && !hasTiers && hasPush && stats != null
 
     const entries: SpellEntry[] = []
     let descargaShown = false
     const hasNonPoison = groupEffectsInOrder.some(e => e.kind !== 'poison')
-    const hasInstant = groupEffectsInOrder.some(e => e.kind !== 'poison' && !e.delayed)
+    const indirect: SpellEntry[] = []
     let poisonLabelShown = false
     let delayedLabelShown = false
     displayEffects.forEach((e, index) => {
       if (!inThisGroup(e)) return
+      if (isDmgOrSteal(e) && isIndirect(e)) {
+        indirect.push({ kind: 'hit', index, ...hitOf(e, display[index].crit) })
+        return
+      }
       // Descarga separator before the first damage effect of charge+discharge spells
       if (hasDescarga && !descargaShown && e.kind === 'damage') {
         descargaShown = true
@@ -332,7 +284,7 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
           return
       }
       // Poison label before the first poison when there are also instant hits
-      if (hasInstant && !delayedLabelShown && e.delayed && e.kind !== 'poison') {
+      if (instant.length > 0 && !delayedLabelShown && e.delayed && e.kind !== 'poison') {
         delayedLabelShown = true
         entries.push({ kind: 'section', section: 'delayed', turns: e.delayed })
       }
@@ -340,21 +292,17 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
         poisonLabelShown = true
         entries.push({ kind: 'section', section: 'poison', turns: e.turns ?? 1 })
       }
-      entries.push({ kind: 'hit', index, ...hitOf(e, critByDisplayIdx.get(index)) })
+      entries.push({ kind: 'hit', index, ...hitOf(e, display[index].crit) })
     })
+    if (indirect.length) entries.push({ kind: 'section', section: 'indirect' }, ...indirect)
 
     return {
       condition,
-      hasDamage: groupDmgEffects.length > 0,
+      hasDamage: groupHits.length > 0,
       showCritColumn,
       entries,
-      charges: isBaseGroup
-        ? chargeSets.map(({ label, calced, calcedCrit }) => {
-          const crits = calcedCrit.filter(isDmgOrSteal)
-          return { label, hits: calced.filter(isDmgOrSteal).map((e, i) => hitOf(e, crits[i])) }
-        })
-        : [],
-      total: showTotal ? { normal, crit, heal: hasStealGroup ? heal : null } : null,
+      charges: isBaseGroup ? chargeSets : [],
+      total: showTotal ? { normal, crit, heal } : null,
       pushTotal: showPushTotal
         ? { normal: [normal[0] + pushTotalDmg, normal[1] + pushTotalDmg], crit: [crit[0] + pushTotalDmg, crit[1] + pushTotalDmg] }
         : null,
@@ -372,7 +320,7 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
     calculated: Boolean(stats),
     ap: lvl?.ap ?? 0,
     range: !lvl || lvl.maxRange === 0 ? { melee: true } : { melee: false, min: lvl.minRange, max: effectiveMaxRange },
-    crit: lvl && lvl.critChance > 0 ? lvl.critChance + (stats?.critChance ?? 0) : 0,
+    crit: lvl && lvl.critChance > 0 ? Math.min(100, lvl.critChance + (stats?.critChance ?? 0)) : 0,
     maxPerTurn: lvl?.maxPerTurn ?? 0,
     groups: displayEffects.length > 0 ? [group(undefined), ...conditions.map(group)] : [],
     support: displayEffects.length === 0,
@@ -387,6 +335,18 @@ export function spellView({ spell, grade, stats, itemEffects, characterLevel }: 
 }
 
 export type WeaponRowView = ReturnType<typeof weaponDamageRows>[number] & { heal: Range | null; critHeal: Range | null }
+
+export type WeaponEffectStat = 'AP Reduction' | 'MP Reduction' | 'Steals MP' | 'Fire heals' | 'Neutral heals'
+const WEAPON_EFFECT_STAT: Record<number, WeaponEffectStat> = {
+  179: 'AP Reduction', 238: 'MP Reduction', 233: 'Steals MP', 261: 'Fire heals', 278: 'Neutral heals',
+}
+
+/** Bare hands, as the game's Punch: 6–7 neutral, 9–10 on a critical. */
+export const FIST: AppItem = {
+  ankama_id: 0, name: '', level: 0, type: '', slot: 'weapon', set_id: null, image_url: null,
+  ap_cost: 3, min_range: 1, max_range: 1, crit_chance: 5, crit_bonus: 3,
+  effects: [{ stat: 'Neutral damage', min: 6, max: 7, effect_id: 195 }],
+}
 
 export type WeaponView = {
   ap: number
@@ -403,8 +363,8 @@ export type WeaponView = {
   critMods: DamageMods
   damage: WeaponRowView[]
   steal: WeaponRowView[]
-  /** MP removed on hit (effect_id 238): a flat value, not elemental damage. */
-  mpRemoval: Range[]
+  /** What a hit does besides damage: AP or MP taken from the target, base heals. */
+  effects: { stat: WeaponEffectStat; range: Range }[]
   total: { normal: Range; crit: Range; heal: { normal: Range; crit: Range } | null } | null
 }
 
@@ -423,10 +383,10 @@ export function weaponView({ weapon, stats, transform, mastery }: {
   const crit = weapon.crit_chance ?? 0
   const critBonus = weapon.crit_bonus ?? 0
   const attackEffects = weaponAttackEffects(weapon, transform)
-  const baseMods   = stats ? weaponMods(stats, minR, maxR) : NO_MODS
+  const baseMods   = stats ? weaponMods(stats, maxR) : NO_MODS
   const normalMods = { ...baseMods, power: mastery.active ? mastery.normal : 0 }
   const critMods   = { ...baseMods, power: mastery.active ? mastery.crit : 0 }
-  // AP cost (179), heals (261) and "Steals MP" (233) never become damage rows.
+  // AP and MP lines and heals never become damage rows: they are listed as they are.
   const rows = weaponDamageRows(attackEffects, stats, critBonus, normalMods, critMods).map(r => ({
     ...r,
     heal: r.steal ? half(r.low, r.high) : null,
@@ -446,7 +406,12 @@ export function weaponView({ weapon, stats, transform, mastery }: {
     critMods,
     damage: rows.filter(r => !r.steal),
     steal,
-    mpRemoval: attackEffects.filter(e => e.stat === 'MP').map(e => [e.min, e.max !== 0 ? e.max : e.min] as Range),
+    effects: attackEffects.flatMap(e => {
+      const stat = WEAPON_EFFECT_STAT[e.effect_id ?? -1]
+      // The data counts AP and MP removed as negative.
+      const [a, b] = [Math.abs(e.min), Math.abs(e.max !== 0 ? e.max : e.min)]
+      return stat ? [{ stat, range: [Math.min(a, b), Math.max(a, b)] as Range }] : []
+    }),
     total: rows.length >= 2
       ? {
         normal: [rows.reduce((s, e) => s + e.low, 0), rows.reduce((s, e) => s + e.high, 0)],

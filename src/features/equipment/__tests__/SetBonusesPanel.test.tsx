@@ -4,7 +4,7 @@ import { render, screen, cleanup, fireEvent, within } from '@testing-library/rea
 import '@/test/i18n.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
-import { SetBonusesPanel } from '../SetBonusesPanel.tsx'
+import { SetBonusesPanel, computeActiveSets } from '../SetBonusesPanel.tsx'
 
 const item = (id: number, slot: string, extra: Partial<AppItem> = {}): AppItem =>
   ({ ankama_id: id, name: `Item ${id}`, level: 1, type: 'Misc', slot, effects: [], set_id: null, image_url: null, ...extra })
@@ -35,6 +35,10 @@ describe('SetBonusesPanel', () => {
     render(<SetBonusesPanel />)
     expect(screen.getAllByText(/setcat_more_pieces/)).toHaveLength(1)
     expect(document.querySelectorAll('.set-tiers li')).toHaveLength(1)
+  })
+
+  it('counts the same piece worn twice once, as the bonus does', () => {
+    expect(computeActiveSets({ hat: 1, ring1: 5, ring2: 5 }, [HAT, item(5, 'ring', { set_id: 9 })], [SET])).toEqual([{ set: SET, count: 2 }])
   })
 
   it('shows only the tier in force once reached', () => {

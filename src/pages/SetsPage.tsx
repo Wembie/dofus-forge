@@ -1,6 +1,6 @@
-import { memo, Suspense, useDeferredValue, useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react'
+import { memo, Suspense, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLoaderData, useSearchParams, type LoaderFunctionArgs } from 'react-router'
+import { useLoaderData, useLocation, useSearchParams, type LoaderFunctionArgs } from 'react-router'
 import { Layers, Search, X } from 'lucide-react'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { SiteFooter } from '@/components/SiteFooter.tsx'
@@ -58,29 +58,41 @@ export function SetsPage() {
   // The prerendered HTML has no query string: filters from the URL apply after hydration.
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false)
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
   const [query, setQuery] = useState('')
-  useEffect(() => { if (hydrated) setQuery(params.get('q') ?? '') }, [hydrated]) // eslint-disable-line react-hooks/exhaustive-deps
+  const urlQuery = hydrated ? params.get('q') ?? '' : ''
+  // The last text the search box sent to the URL; any other `q` came from a link.
+  const sentQuery = useRef('')
+  useEffect(() => {
+    if (urlQuery === sentQuery.current) return
+    sentQuery.current = urlQuery
+    setQuery(urlQuery)
+  }, [urlQuery])
   const elementParam = hydrated ? params.get('element') : null
   const element = GUIDE_ELEMENTS.includes(elementParam as GuideElement) ? (elementParam as GuideElement) : null
   const bracketParam = hydrated ? params.get('level') ?? '' : ''
   const bracket = LEVEL_BRACKETS.some(b => bracketKey(b) === bracketParam) ? bracketParam : ''
   const deferredQuery = useDeferredValue(query)
 
-  function patch(next: { q?: string; element?: string; level?: string }) {
-    setParams(prev => {
-      const out = new URLSearchParams(prev)
-      for (const [key, value] of Object.entries(next)) {
-        if (value) out.set(key, value)
-        else out.delete(key)
-      }
-      return out
-    }, { replace: true, preventScrollReset: true })
-  }
+  // The filters asked for last: the router can take a moment to apply them,
+  // and a second change made meanwhile must add to the first, not undo it.
+  const latestParams = useRef(params)
+  useEffect(() => { latestParams.current = params }, [params, location])
+  const patch = useCallback((next: { q?: string; element?: string; level?: string }) => {
+    if (next.q != null) sentQuery.current = next.q
+    const out = new URLSearchParams(latestParams.current)
+    for (const [key, value] of Object.entries(next)) {
+      if (value) out.set(key, value)
+      else out.delete(key)
+    }
+    latestParams.current = out
+    setParams(out, { replace: true, preventScrollReset: true })
+  }, [setParams])
   useEffect(() => {
-    if (!hydrated || query === (params.get('q') ?? '')) return
+    if (!hydrated || query.trim() === urlQuery) return
     const timer = setTimeout(() => patch({ q: query.trim() }), 300)
     return () => clearTimeout(timer)
-  }, [query]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hydrated, query, urlQuery, patch])
 
   const groups = useMemo(() => {
     const q = normalizeSearch(deferredQuery.trim())

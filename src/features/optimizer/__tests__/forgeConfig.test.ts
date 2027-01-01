@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useHistoryStore, trackBuildChange } from '@/store/historyStore.ts'
-import { makeDefaultConfig, toWireConfig, migrateReq, isActive, normalizeCap, clampLevel, emptyReq, loadSavedConfig, persistConfig, STORAGE_KEY, withLegendaryBans, proValue, activatedReq } from '../forgeConfig.ts'
+import { makeDefaultConfig, toWireConfig, migrateReq, isActive, normalizeCap, clampLevel, emptyReq, loadSavedConfig, persistConfig, STORAGE_KEY, withLegendaryBans, proValue, activatedReq, exosLeft } from '../forgeConfig.ts'
 import { loadForgeResult } from '../loadForgeResult.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { HW, INTENSITY, forgeSettings, statsIntensity } from '../useForge.ts'
@@ -57,6 +57,17 @@ describe('a new order', () => {
     expect(activatedReq('power')).toMatchObject({ minimum: 0 })
     expect(activatedReq('damage')).toMatchObject({ minimum: 0 })
     expect(activatedReq('meleeDamagePercent')).toMatchObject({ minimum: 0 })
+  })
+})
+
+describe('exosLeft', () => {
+  const exo = { ap: true, mp: true, range: true, summons: true, onlyOnRing: true, maxCount: 3 }
+
+  it('turns off the exo a kept piece already carries: the game counts one of each', () => {
+    expect(exosLeft(exo, { ring1: { AP: 1 }, hat: { Vitality: 50 } })).toEqual({ ...exo, ap: false })
+    expect(exosLeft(exo, { ring1: { MP: 1 }, hat: { Range: 1, Summons: 1 } })).toEqual({ ...exo, mp: false, range: false })
+    expect(exosLeft(exo, {})).toEqual(exo)
+    expect(exosLeft({ ...exo, ap: false }, {}).ap).toBe(false)
   })
 })
 
@@ -227,6 +238,18 @@ describe('migrateReq', () => {
     expect(migrateReq('ap', { minimum: 11, importance: 4 }).weight).toBe(leyPreset('ap', 3))
   })
 
+  it('keeps a minimum above 10,000 when the order is saved', () => {
+    const config = makeDefaultConfig()
+    persistConfig({ ...config, stats: config.stats.map(r => (r.stat === 'maxHp' ? { ...r, minimum: 12000 } : r)) })
+    expect(loadSavedConfig().stats.find(r => r.stat === 'maxHp')!.minimum).toBe(12000)
+  })
+
+  it("keeps every class's damage spells when the order is saved", () => {
+    const spells = Array.from({ length: 900 }, (_, i) => i + 1)
+    persistConfig({ ...makeDefaultConfig(), damage: { on: true, hit: 'expected', spells } })
+    expect(loadSavedConfig().damage.spells).toEqual(spells)
+  })
+
   it('reads a saved cap of 0 as no cap', () => {
     expect(migrateReq('ap', { minimum: 11, weight: 50, cap: 0, strictCap: true }).cap).toBeNull()
   })
@@ -292,6 +315,36 @@ describe('loadForgeResult', () => {
     loadForgeResult(result, new Set())
     expect(build().runes.hat).toEqual({ '% Earth Resistance': 5 })
     expect(build().runes.cape).toEqual({ 'exo:Vitality': 100 })
+  })
+
+  const piece = (over: Partial<BuildResult>) => ({
+    equipped: { weapon: 1, hat: 10, companion: 21 }, allocated: build().allocated, scrolled: build().scrolled, exo: {}, runes: {}, ...over,
+  }) as unknown as BuildResult
+
+  it("drops the old pet's legendary bonus with the pet, and keeps it while the pet stays", () => {
+    build().equipItem('companion', 20)
+    build().setLegendaryBonus('kwakarticho.leopena', 1)
+    loadForgeResult(piece({ equipped: { weapon: 2, hat: 10, companion: 20 } }), new Set())
+    expect(build().legendaryBonus).toEqual({ id: 'kwakarticho.leopena', value: 1 })
+    loadForgeResult(piece({}), new Set())
+    expect(build().equipped.companion).toBe(21)
+    expect(build().legendaryBonus).toBeNull()
+  })
+
+  it('clears the bonus of a pet that stays when the search tried some and took none', () => {
+    build().equipItem('companion', 20)
+    build().setLegendaryBonus('kwakarticho.leopena', 1)
+    loadForgeResult(piece({ equipped: { weapon: 2, hat: 10, companion: 20 } }), new Set())
+    expect(build().legendaryBonus).not.toBeNull()
+    loadForgeResult({ ...piece({ equipped: { weapon: 2, hat: 10, companion: 20 } }), petBonus: null }, new Set())
+    expect(build().legendaryBonus).toBeNull()
+  })
+
+  it('loads the pet bonus the search picked in the same undo step', () => {
+    const before = history().past.length
+    loadForgeResult(piece({ petBonus: { id: 'magicrabe.kanig', value: 2 } }), new Set())
+    expect(build().legendaryBonus).toEqual({ id: 'magicrabe.kanig', value: 2 })
+    expect(history().past.length).toBe(before + 1)
   })
 
   it('leaves locked slots untouched', () => {

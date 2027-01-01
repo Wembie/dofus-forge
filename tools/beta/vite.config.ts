@@ -50,7 +50,7 @@ function localFiles(): Plugin {
 export default defineConfig({
   root,
   envPrefix: 'BETA_LOCAL_',
-  define: { __APP_VERSION__: JSON.stringify('local-beta'), __DOFUS_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify('local-beta'), __DOFUS_VERSION__: JSON.stringify(version), __DATA_REV__: JSON.stringify(version) },
   plugins: [react(), localFiles()],
   resolve: {
     alias: [

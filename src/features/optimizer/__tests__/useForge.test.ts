@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { BuildResult, ForgeRequirement } from '../types.ts'
-import { DEFAULT_CANDIDATES, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
+import type { AppCondition, AppItem } from '@/data/loaders.ts'
+import { DEFAULT_CANDIDATES, buildFaults, clampCandidates, compareResults, fingerprint, formatCount, goalTier, keepBest, mergeResults, rankKept, ranksAbove, requirementChecks, seedWithPins, surplusRows, targetValue, topCandidates, type KeptResult } from '../useForge.ts'
 
 const req = (stat: string, over: Partial<ForgeRequirement> = {}) =>
   ({ stat, minimum: 0, weight: 0, cap: null, strictCap: false, ...over }) as ForgeRequirement
@@ -28,6 +29,24 @@ describe('useForge helpers', () => {
     expect(total).toBe(2500)
   })
 
+  it('takes off a stat asked for without a minimum that ends up below 0', () => {
+    const { rows, total } = surplusRows(
+      [req('ap', { minimum: 11, weight: 500 }), req('range', { weight: 250 }), req('dodge', { minimum: 40, weight: 10 })],
+      result({ ap: 12, range: -3, dodge: 20 }),
+    )
+    // A missed minimum is no surplus: the checklist shows it.
+    expect(rows.map(r => [r.r.stat, r.extra, r.worth])).toEqual([['ap', 1, 500], ['range', -3, -750]])
+    expect(total).toBe(-250)
+  })
+
+  it('names the condition a build fails on its gear, whatever its combat passives add', () => {
+    const trophy = { name: 'Trophy', set_id: null, conditions: [{ stat: 'AP', operator: '<', value: 12 }, { stat: 'Agility', operator: '>', value: 299 }] } as unknown as AppItem
+    const r = { ...result({ ap: 12, agility: 300 }), conditionsOk: false }
+    const failed = (...args: Parameters<typeof buildFaults>) => buildFaults(...args).conditions.map(c => c.condition.stat)
+    expect(failed([], r, [trophy], 200)).toEqual(['AP'])
+    expect(failed([], r, [trophy], 200, { ap: 1, agility: 100 })).toEqual(['Agility'])
+  })
+
   it('treats swapped rings and Dofus as the same piece and keeps the best score', () => {
     const a = result({}, { ring1: 1, ring2: 2, dofus1: 7, dofus2: 8 }, 10)
     const b = result({}, { ring1: 2, ring2: 1, dofus1: 8, dofus2: 7 }, 12)
@@ -35,6 +54,15 @@ describe('useForge helpers', () => {
     const merged = mergeResults([{ generation: 1, evaluations: 1, bestScore: 10, results: [a] }, { generation: 1, evaluations: 1, bestScore: 12, results: [b] }])
     expect(merged).toHaveLength(1)
     expect(merged[0].result.score).toBe(12)
+  })
+
+  it('moves a pinned ring or Dofus of a seed to the slot the engine gives it', () => {
+    const worn = { hat: 9, ring1: 1, ring2: 2, dofus1: 3, dofus2: 4 }
+    expect(seedWithPins(worn, [{ id: 2, slot: 'ring1' }, { id: 3, slot: 'dofus6' }, { id: 4, slot: 'dofus5' }])).toEqual({ hat: 9, ring1: 2, ring2: 1, dofus6: 3, dofus5: 4 })
+    // Already there, or not worn: the build stays as it is.
+    expect(seedWithPins(worn, [{ id: 1, slot: 'ring1' }, { id: 7, slot: 'dofus6' }])).toEqual(worn)
+    // A Dracorune copy (id 100) counts as the item it is a copy of.
+    expect(seedWithPins({ ring1: 1, ring2: 100 }, [{ id: 2, slot: 'ring1' }], id => (id === 100 ? 2 : id))).toEqual({ ring1: 100, ring2: 1 })
   })
 
   it('offers at most twenty distinct builds as candidates, skipping a repeated one', () => {
@@ -118,6 +146,41 @@ describe('useForge helpers', () => {
   })
 
   it('shortens large counts', () => {
-    expect([formatCount(950), formatCount(1500), formatCount(2_300_000), formatCount(4_100_000_000)]).toEqual(['950', '1.5k', '2.3M', '4.1B'])
+    expect([950, 1500, 2_300_000, 4_100_000_000].map(n => formatCount(n, 'en'))).toEqual(['950', '1.5k', '2.3M', '4.1B'])
+    expect(formatCount(2_300_000, 'fr')).toBe('2,3M')
+  })
+})
+
+describe('why a build cannot be worn', () => {
+  const piece = (ankama_id: number, set_id: number | null = null, conditions?: AppCondition[]) =>
+    ({ ankama_id, set_id, conditions, name: `Item ${ankama_id}`, effects: [] }) as unknown as AppItem
+  const faults = (pieces: AppItem[], stats: Record<string, number> = {}) =>
+    buildFaults([], { ...result(stats), conditionsOk: false }, pieces, 200).conditions.map(f => f.item.ankama_id)
+
+  it('counts sets with an active bonus, not pieces, for "Set bonus < 2"', () => {
+    const trophy = piece(9, null, [{ stat: 'Set bonus', operator: '<', value: 2 }])
+    expect(faults([trophy, piece(1, 5), piece(2, 5), piece(3, 5), piece(4, 6)])).toEqual([])
+    expect(faults([trophy, piece(1, 5), piece(2, 5), piece(3, 6), piece(4, 6)])).toEqual([9])
+    // The same set ring twice is one piece.
+    expect(faults([trophy, piece(1, 5), piece(2, 5), piece(3, 6), piece(3, 6)])).toEqual([])
+  })
+
+  it('names the piece no player can equip', () => {
+    const named = (restriction?: AppItem['restriction']) => buildFaults([], { ...result({}), conditionsOk: false }, [piece(1), { ...piece(2), restriction }], 200).unequippable?.ankama_id
+    expect([named(), named('temporary'), named('unequippable')]).toEqual([undefined, undefined, 2])
+  })
+
+  it('names the piece that only goes with its own set', () => {
+    const alone = (pieces: AppItem[]) => buildFaults([], { ...result({}), conditionsOk: false }, pieces, 200).alone?.ankama_id
+    const ring = { ...piece(1, 505), only_set: 505 }
+    expect(alone([ring, piece(2, 505)])).toBeUndefined()
+    expect(alone([ring, piece(3)])).toBe(1)
+  })
+
+  it('takes any alternative of an "or" condition', () => {
+    const hat = piece(9, null, [{ stat: 'AP', operator: '<', value: 12, or: [{ stat: 'MP', operator: '<', value: 6 }] }])
+    expect(faults([hat], { ap: 12, mp: 5 })).toEqual([])
+    expect(faults([hat], { ap: 11, mp: 6 })).toEqual([])
+    expect(faults([hat], { ap: 12, mp: 6 })).toEqual([9])
   })
 })

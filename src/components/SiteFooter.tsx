@@ -5,7 +5,8 @@ import { Coffee, Mountain } from 'lucide-react'
 import { BrandMark } from '@/ui/BrandMark.tsx'
 import { ColombianMark } from '@/components/ColombianMark.tsx'
 import { langPathPrefix, langPathRootSegment } from '@/i18n/langPath.ts'
-import { LANGUAGES, languagePath } from '@/ui/LanguageSwitcher.tsx'
+import { saveLang } from '@/i18n/langSuggestion.ts'
+import { LANGUAGES, languagePath, useLanguageChange } from '@/ui/LanguageSwitcher.tsx'
 
 // Date of the project's first commit.
 const FOUNDED_AT = Date.UTC(2026, 7, 4)
@@ -31,8 +32,8 @@ function Cyclist() {
  * Ankama's disclaimer and the age of the project. */
 export function SiteFooter() {
   const { t, i18n } = useTranslation()
-  const { pathname } = useLocation()
-  const lang = i18n.language.slice(0, 2)
+  const { pathname, search } = useLocation()
+  const [lang, changeLanguage] = useLanguageChange()
   const prefix = langPathPrefix(i18n.language)
   const homePath = `/${langPathRootSegment(i18n.language)}`
   // Pages are prerendered at build time, so anything derived from "now" is
@@ -104,13 +105,20 @@ export function SiteFooter() {
           <a href="mailto:contact@dofusforge.com">{t('legal_contact')}</a>
         </nav>
         {/* Plain links to this same page in each language, so crawlers that
-            ignore hreflang still reach every locale. */}
+            ignore hreflang still reach every locale. The prerendered HTML
+            has no query string, so the filters join after mount. */}
         <nav aria-label={t('settings_language')}>
           {LANGUAGES.map(({ code, label }) => (
             <Link
               key={code}
-              to={languagePath(code, lang, pathname)}
+              to={`${languagePath(code, pathname)}${now === null ? '' : search}`}
               state={{ explicit: true }}
+              onClick={e => {
+                saveLang(code)
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                e.preventDefault()
+                changeLanguage(code)
+              }}
               hrefLang={code}
               lang={code}
               aria-current={code === lang ? 'page' : undefined}

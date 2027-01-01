@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { AVATAR_HEAD_SLOTS, CLASS_AVATARS } from '@/features/account/classAvatars.ts'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
 import { AccountPage } from '../AccountPage.tsx'
@@ -52,6 +52,33 @@ describe('AccountPage', () => {
     fireEvent(window, new Event(COSMETICS_CHANGED))
     expect((screen.getByLabelText('auth_bio') as HTMLTextAreaElement).value).toBe('Mi próxima aventura')
     expect(updateProfile).not.toHaveBeenCalled()
+  })
+  it('keeps the typed bio and display name when the rename works and the rest fails to save', async () => {
+    updateUsername.mockImplementationOnce(async () => {
+      useAuthStore.setState(s => ({ profile: { ...s.profile!, username: 'nueva-brasa' } }))
+      return { error: null }
+    })
+    updateProfile.mockResolvedValueOnce({ error: 'timeout' } as never)
+    page(false)
+    fireEvent.change(screen.getByLabelText('auth_username'), { target: { value: 'nueva-brasa' } })
+    fireEvent.change(screen.getByLabelText('auth_display_name'), { target: { value: 'Otra Brasa' } })
+    fireEvent.change(screen.getByLabelText('auth_bio'), { target: { value: 'Mi próxima aventura' } })
+    fireEvent.click(screen.getByRole('button', { name: /account_save/ }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('account_partial'), SLOW)
+    expect((screen.getByLabelText('auth_bio') as HTMLTextAreaElement).value).toBe('Mi próxima aventura')
+    expect((screen.getByLabelText('auth_display_name') as HTMLInputElement).value).toBe('Otra Brasa')
+  })
+  it('starts the password form empty for each session', () => {
+    page(false)
+    fireEvent.change(screen.getByLabelText('auth_new_password'), { target: { value: 'Forge2026!' } })
+    fireEvent.change(screen.getByLabelText('auth_confirm_password'), { target: { value: 'Forge2026!' } })
+    act(() => useAuthStore.setState({ session: null, profile: null }))
+    act(() => useAuthStore.setState({
+      session: { user: { id: 'other', email: 'other@example.com', created_at: '2026-01-01T00:00:00Z' } } as never,
+      profile: { ...profile, id: 'other', username: 'otra' } as never,
+    }))
+    expect((screen.getByLabelText('auth_new_password') as HTMLInputElement).value).toBe('')
+    expect((screen.getByLabelText('auth_confirm_password') as HTMLInputElement).value).toBe('')
   })
   it('previews a frame locally and saves it only with the profile', async () => {
     useCosmeticAssets.setState({ items: [parseCosmeticAsset({ id: 'frame_nowel_2026', kind: 'frame', asset_path: '/frames/v1/frame-nowel-2026.svg', name_i18n: { es: 'Marco del evento de la comunidad' } })!] })

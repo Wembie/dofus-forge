@@ -25,7 +25,7 @@ vi.mock('@/seo/useSeoMeta.ts', () => ({ usePageSeo: () => {} }))
 vi.mock('@/features/builds/BuildEquipmentPreview.tsx', () => ({ BuildEquipmentPreview: () => null }))
 vi.mock('@/data/useLoadGameData.ts', () => ({ useLoadGameData: () => {} }))
 
-const UserProfilePage = (await import('../UserProfilePage.tsx')).default
+const { default: UserProfilePage, loader } = await import('../UserProfilePage.tsx')
 
 const profile = (id: string, username: string, extra: object = {}) => ({
   id, username, display_name: null, avatar_url: null, banner_url: null, bio: null,
@@ -49,14 +49,30 @@ beforeEach(() => {
   api.fetchProfileSummary.mockResolvedValue(summary(1))
   api.fetchPublicBuilds.mockResolvedValue({ data: [], count: 0, error: null })
   api.fetchUserCollections.mockResolvedValue({ data: [] })
-  useAuthStore.setState({ session: null, loading: false })
+  useAuthStore.setState({ session: null, profile: null, loading: false })
 })
 afterEach(cleanup)
 
 describe('prerendered profile', () => {
-  it('refreshes the profile in place without fetching its builds again', async () => {
+  it('leaves collections to the browser, which loads the current ones', async () => {
+    const collection = { id: 'c1', name: 'Koli sets', description: null, is_public: true, user_id: 'owner', build_count: 2, covers: [], created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }
+    api.fetchUserCollections.mockResolvedValue({ data: [collection] })
+    const seed = await loader({ params: { username: 'tinta' } } as never)
+    expect(seed.profile).toMatchObject({ username: 'tinta' })
+    expect(JSON.stringify(seed)).not.toContain('Koli sets')
+
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => seed }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    await waitFor(() => expect(api.fetchUserCollections).toHaveBeenCalled())
+    fireEvent.click(await screen.findByRole('button', { name: /account_all_collections/ }))
+    expect(await screen.findByText('Koli sets')).toBeTruthy()
+  })
+
+  it('replaces the builds of the last deploy with the current ones, once', async () => {
+    let answer: (v: unknown) => void = () => {}
+    api.fetchPublicBuilds.mockReturnValue(new Promise(r => { answer = r }))
     const seed = {
-      profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, collections: [], pinned: null,
+      profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, pinned: null,
     }
     const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => seed }])
     render(<Stub initialEntries={['/u/tinta']} />)
@@ -65,8 +81,60 @@ describe('prerendered profile', () => {
     await waitFor(() => expect(api.fetchProfileByUsername).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(api.fetchProfileSummary).toHaveBeenCalled())
     await act(async () => { await new Promise(r => setTimeout(r, 20)) })
-    expect(api.fetchPublicBuilds).not.toHaveBeenCalled()
+    // The old cards stay on screen until the answer arrives.
     expect(screen.getByText('Seeded build')).toBeTruthy()
+    await act(async () => { answer({ data: [card('b2', 'New build', 'owner')], count: 1, error: null }) })
+    expect(await screen.findByText('New build')).toBeTruthy()
+    expect(screen.queryByText('Seeded build')).toBeNull()
+    expect(api.fetchPublicBuilds).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the builds of the last deploy when the refresh fails', async () => {
+    api.fetchPublicBuilds.mockResolvedValue({ data: [], count: null, error: 'offline' })
+    const seed = {
+      profile: profile('owner', 'tinta'), summary: summary(1), builds: [card('b1', 'Seeded build', 'owner')], total: 1, pinned: null,
+    }
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => seed }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    await waitFor(() => expect(api.fetchPublicBuilds).toHaveBeenCalled())
+    await act(async () => { await new Promise(r => setTimeout(r, 20)) })
+    expect(screen.getByText('Seeded build')).toBeTruthy()
+  })
+})
+
+describe('loading more builds', () => {
+  const cards = (from: number, count: number) => Array.from({ length: count }, (_, i) => card(`b${from + i}`, `Build ${from + i}`, 'owner'))
+  const names = () => screen.getAllByText(/^Build \d+$/).map(el => el.textContent)
+  const open = async () => {
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    fireEvent.click(await screen.findByRole('button', { name: /explore_load_more/ }))
+  }
+
+  it('says when a page fails and asks for that same page again', async () => {
+    let failing = true
+    api.fetchPublicBuilds.mockImplementation(async ({ page }: { page: number }) => page === 1 && failing
+      ? { data: [], count: null, error: 'timeout' }
+      : { data: cards(page * 24, 24), count: page === 0 ? 72 : null, error: null })
+    await open()
+    expect((await screen.findByRole('alert')).textContent).toContain('explore_load_error')
+    expect(names()).toHaveLength(24)
+    failing = false
+    fireEvent.click(screen.getByRole('button', { name: 'explore_retry' }))
+    await waitFor(() => expect(names()).toHaveLength(48))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(api.fetchPublicBuilds.mock.calls.map(([opts]) => opts.page)).toEqual([0, 1, 1])
+    expect(names()).toContain('Build 24')
+  })
+
+  it('shows each build once when one is published between two pages', async () => {
+    api.fetchPublicBuilds.mockImplementation(async ({ page }: { page: number }) => page === 0
+      ? { data: cards(0, 24), count: 30, error: null }
+      : { data: cards(23, 7), count: null, error: null })
+    await open()
+    await waitFor(() => expect(names()).toHaveLength(30))
+    expect(new Set(names()).size).toBe(30)
+    expect(screen.queryByRole('button', { name: /explore_load_more/ })).toBeNull()
   })
 })
 
@@ -109,6 +177,38 @@ describe('follow button', () => {
     expect((button as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(button)
     expect(api.followUser).not.toHaveBeenCalled()
+  })
+
+  it.each([[false, 4], [true, 2]])('updates your own following count (already following: %s)', async (following, expected) => {
+    useAuthStore.setState({ session: { user: { id: 'visitor' } } as never, profile: { id: 'visitor', following_count: 3 } as never, loading: false })
+    follow.value = following
+    api.followUser.mockResolvedValue({ error: null, already: false })
+    api.unfollowUser.mockResolvedValue({ error: null, already: false })
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    fireEvent.click(await screen.findByRole('button', { name: /profile_(un)?follow/ }))
+    await waitFor(() => expect(useAuthStore.getState().profile?.following_count).toBe(expected))
+  })
+
+  it('leaves your own following count alone when the follow fails', async () => {
+    useAuthStore.setState({ session: { user: { id: 'visitor' } } as never, profile: { id: 'visitor', following_count: 3 } as never, loading: false })
+    api.followUser.mockResolvedValue({ error: 'offline', already: false })
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    fireEvent.click(await screen.findByRole('button', { name: /profile_follow/ }))
+    await waitFor(() => expect(follow.set).toHaveBeenLastCalledWith(false))
+    expect(useAuthStore.getState().profile?.following_count).toBe(3)
+  })
+
+  it('does not count twice a follow that was already saved', async () => {
+    useAuthStore.setState({ session: { user: { id: 'visitor' } } as never, loading: false })
+    api.followUser.mockResolvedValue({ error: null, already: true })
+    const Stub = createRoutesStub([{ path: '/u/:username', Component: UserProfilePage, HydrateFallback: () => null, loader: () => null }])
+    render(<Stub initialEntries={['/u/tinta']} />)
+    fireEvent.click(await screen.findByRole('button', { name: /profile_follow/ }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /auth_stat_followers/ }).textContent).toContain('7'))
+    expect(follow.set).toHaveBeenCalledTimes(1)
+    expect(follow.set).toHaveBeenCalledWith(true)
   })
 
   it('sends one request per toggle and disables the button while it is pending', async () => {

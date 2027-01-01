@@ -1,5 +1,6 @@
 import satori from 'satori'
 import { PREVIEW_COLORS as P, VISUAL_REVISION } from '../data/visual.ts'
+import { cardText } from './cardText.ts'
 import { getTranslation, toDataUri, type Lang } from './data.ts'
 import type { OgFont } from './ogImage.ts'
 import { BUILD_CARDS_PREFIX } from './ogRender.ts'
@@ -13,14 +14,17 @@ import { webpToPngDataUri, type WebpDecoder } from './webp.ts'
 const C = { void: P.bg, panel: P.surface, edge: P.border, edgeS: P.borderStrong, gold: P.accent, ink: P.text, muted: P.muted }
 const LOGO_PATH = '/brand/mark-256.png'
 const AVATAR = 196
+// The frame art is drawn 10% past the avatar on every side, like the page.
+const FRAME_SIZE = Math.round(AVATAR * 1.2)
 const BANNER_H = 280
 
 // Mirrors the app's checks (classAvatars/profileBanners/exclusiveAppearance,
 // cosmetics/frames): only our own static files, never a URL from the row.
 const CLASS_AVATAR = /^\/avatars\/classes\/v[1-9][0-9]*\/[a-z][a-z0-9-]*-(m|f)\.webp$/
 const LOCATION_BANNER = /^\/banners\/locations\/v[1-9][0-9]*\/[a-z][a-z0-9-]*\.webp$/
+const FRAME = /^\/frames\/v1\/[a-z][a-z0-9-]*\.(svg|png|webp)$/
 const SLUG = /^[a-z][a-z0-9_]{0,59}$/
-const STREAK_FRAMES: [number, string][] = [[365, 'frame_ancestral'], [100, 'frame_gold'], [30, 'frame_silver'], [7, 'frame_bronze']]
+const STREAK_FRAMES: [number, string][] = [[365, 'frame-ancestral'], [100, 'frame-gold'], [30, 'frame-silver'], [7, 'frame-bronze']]
 
 export type ProfileCardInput = {
   name: string
@@ -39,15 +43,6 @@ function el(type: string, props: Record<string, unknown> = {}, children?: unknow
   return { type, props: children === undefined ? props : { ...props, children } }
 }
 
-/** Text the card's fonts can draw: no emoji (they'd come out as empty boxes), one line, at most `max` characters. */
-export function cardText(text: string | null | undefined, max: number): string {
-  const clean = (text ?? '')
-    .replace(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|\u{FE0E}|\u{FE0F}|\u{200D}|\u{20E3}/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean
-}
-
 export function profileAvatarPath(p: Pick<ProfileMeta, 'avatar_url' | 'exclusive_avatar_slug'>): string | null {
   if (p.exclusive_avatar_slug && SLUG.test(p.exclusive_avatar_slug)) return `/avatars/exclusive/v1/${p.exclusive_avatar_slug.replace(/_/g, '-')}.webp`
   return p.avatar_url && CLASS_AVATAR.test(p.avatar_url) ? p.avatar_url : null
@@ -59,11 +54,12 @@ export function profileBannerPath(p: Pick<ProfileMeta, 'banner_url' | 'exclusive
 }
 
 /** The frame the profile page draws: none, the chosen cosmetic, or the one the best streak earned. */
-export function profileFramePath(p: Pick<ProfileMeta, 'frame_mode' | 'cosmetic_frame_id' | 'login_streak_best'>): string | null {
+export function profileFramePath(p: Pick<ProfileMeta, 'frame_mode' | 'cosmetic_frame_path' | 'login_streak_best'>): string | null {
   const mode = p.frame_mode ?? 'auto'
   if (mode === 'none') return null
-  const id = mode === 'custom' ? p.cosmetic_frame_id : STREAK_FRAMES.find(([days]) => p.login_streak_best >= days)?.[1]
-  return id && SLUG.test(id) ? `/frames/v1/${id.replace(/_/g, '-')}.svg` : null
+  if (mode === 'custom') return p.cosmetic_frame_path && FRAME.test(p.cosmetic_frame_path) ? p.cosmetic_frame_path : null
+  const file = STREAK_FRAMES.find(([days]) => p.login_streak_best >= days)?.[1]
+  return file ? `/frames/v1/${file}.svg` : null
 }
 
 export function profileCardInput(p: ProfileMeta, lang: Lang, translation: Record<string, string>): ProfileCardInput {
@@ -134,8 +130,6 @@ function profileTree(d: ProfileCardInput, img: { avatar?: string; banner?: strin
     el('div', { style: { display: 'flex', fontSize: 17, color: C.muted, letterSpacing: 3, textTransform: 'uppercase' } }, d.kicker),
   ])
 
-  // The frame art is drawn 10% past the avatar on every side, like the page.
-  const frameSize = Math.round(AVATAR * 1.2)
   const avatar = el('div', { style: { display: 'flex', position: 'relative', width: AVATAR, height: AVATAR, flexShrink: 0 } }, [
     el('div', {
       style: {
@@ -145,7 +139,7 @@ function profileTree(d: ProfileCardInput, img: { avatar?: string; banner?: strin
     }, img.avatar
       ? [el('img', { src: img.avatar, width: AVATAR - 8, height: AVATAR - 8 })]
       : [el('div', { style: { display: 'flex', fontFamily: 'Alegreya', fontSize: 96, color: C.gold } }, d.name.slice(0, 1).toUpperCase())]),
-    ...(img.frame ? [el('img', { src: img.frame, width: frameSize, height: frameSize, style: { position: 'absolute', top: (AVATAR - frameSize) / 2, left: (AVATAR - frameSize) / 2 } })] : []),
+    ...(img.frame ? [el('img', { src: img.frame, width: FRAME_SIZE, height: FRAME_SIZE, style: { position: 'absolute', top: (AVATAR - FRAME_SIZE) / 2, left: (AVATAR - FRAME_SIZE) / 2 } })] : []),
   ])
 
   const identity = el('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, marginLeft: 36, paddingBottom: 8 } }, [
@@ -198,7 +192,8 @@ export async function renderProfileSvg(src: ProfileSources, input: ProfileCardIn
   const [avatar, banner, frame, logo] = await Promise.all([
     webpUri(src, input.avatarPath, AVATAR - 8, AVATAR - 8),
     webpUri(src, input.bannerPath, 1200, BANNER_H),
-    input.framePath ? toDataUri(src.assets, src.origin, input.framePath) : undefined,
+    input.framePath?.endsWith('.webp') ? webpUri(src, input.framePath, FRAME_SIZE, FRAME_SIZE)
+      : input.framePath ? toDataUri(src.assets, src.origin, input.framePath) : undefined,
     toDataUri(src.assets, src.origin, LOGO_PATH),
   ])
   return satori(profileTree(input, { avatar, banner, frame, logo }, lang) as never, {

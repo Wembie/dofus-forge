@@ -1,18 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { Shield, Swords, SlidersHorizontal } from 'lucide-react'
-import { ITEM_PASSIVES } from '@/engine/passives.ts'
+import { ITEM_PASSIVES, grantedPassiveIds } from '@/engine/passives.ts'
 import { legendaryBonusOf } from '@/engine/petLegendary.ts'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { setCombatView, useCombatView, useHasPassives } from '@/store/useCombatView.ts'
 import { scrollBehavior } from '@/lib/motionSettings.ts'
 import './passives.css'
 
-/** Equipped items with at least one active passive control, plus the
- * companion's legendary bonus when it's set and actually modeled. */
+/** Equipped items (and Dofus granted by a set) with at least one active
+ * passive control, plus the companion's legendary bonus when it's set and actually modeled. */
 function useActivePassiveCount(extraItemIds: readonly number[]): number {
   return useBuildStore(s => {
     const equipped = Object.values(s.equipped)
-    const sources = extraItemIds.length ? [...new Set([...equipped, ...extraItemIds])] : equipped
+    const sources = [...new Set([...equipped, ...grantedPassiveIds(equipped, s._sets), ...extraItemIds])]
     const items = sources.filter(id =>
       id != null && (ITEM_PASSIVES.get(id) ?? []).some(c => (s.passives[c.id] ?? 0) > 0),
     ).length

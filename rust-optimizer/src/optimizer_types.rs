@@ -15,6 +15,9 @@ pub struct CatalogCondition {
     pub stat: String,
     pub operator: String,
     pub value: i64,
+    /// Other ways to meet this condition: any one of them is enough.
+    #[serde(default, rename = "or")]
+    pub alternatives: Vec<CatalogCondition>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -48,6 +51,16 @@ pub struct CatalogItem {
     /// Dofus 3.8 hard caps this item enforces: [ap, mp, range, summons].
     #[serde(default)]
     pub stat_caps: Option<[i64; 4]>,
+    /// Why a player cannot wear it, or not for good ("unequippable",
+    /// "temporary"). Such an item is never offered.
+    #[serde(default)]
+    pub restriction: Option<String>,
+    /// The only set whose pieces may be worn together with this one.
+    #[serde(default)]
+    pub only_set: Option<i64>,
+    /// `Some(false)`: the game takes no magesmithy on this piece of gear.
+    #[serde(default)]
+    pub enhanceable: Option<bool>,
 }
 
 /// One transcendence rune or pro exo line a forged item variant still carries.

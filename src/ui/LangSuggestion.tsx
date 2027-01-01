@@ -64,11 +64,12 @@ export function LangSuggestion() {
   const visible = on && !!offer && urlLang === offer.from && !/\/admin(\/|$)/.test(pathname)
   useEffect(() => {
     useLangSuggestionStore.setState({ open: visible })
+    if (visible) dismissLangSuggestion() // offered once per visitor, answered or not
   }, [visible])
 
   if (!offer || !visible) return null
   const { t, lang } = offer
-  const close = () => { dismissLangSuggestion(); setOffer(null) }
+  const close = () => setOffer(null)
   return (
     <div className="lang-suggest" role="status" lang={lang}>
       <Languages size={18} aria-hidden="true" className="lang-suggest-icon" />

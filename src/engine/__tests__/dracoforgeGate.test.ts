@@ -56,7 +56,28 @@ describe('AP/MP/Range/Summons caps (Dofus 3.8)', () => {
     expect(computeStats(build).range).toBe(2)
   })
 
-  it('withPassives recomputes the same item limits when combat passives add or remove AP/MP', () => {
+  // Client 3.8.4.9: "Characters cannot have more than 12 AP with their
+  // equipment bonuses, but they can exceed this limit in fights thanks to
+  // temporary bonuses." The 6 MP and 6 Range texts say the same.
+  it('combat passives go on top of the 12 AP, 6 MP and 6 Range gear caps', () => {
+    const gear = (...effects: ReturnType<typeof effect>[]) => computeStats({
+      class: 'iop', level: 200, allocated: zeroChars, scrolled: noScrolls, sets: [],
+      items: [{ ankama_id: 1, set_id: null, slot: 'cape', effects }],
+    })
+    const capped = gear(effect('AP', 7), effect('MP', 3), effect('Range', 8))
+    expect([capped.ap, capped.mp, capped.range]).toEqual([12, 6, 6])
+    const combat = withPassives(capped, { ap: 1, mp: 2, range: 3 })
+    expect([combat.ap, combat.mp, combat.range]).toEqual([13, 8, 9])
+    // What the gear wastes past the cap is the same with and without them.
+    expect([combat.apRaw - combat.ap, combat.mpRaw - combat.mp, combat.rangeRaw - combat.range]).toEqual([2, 0, 2])
+    // A second source (the pet's bonus) adds up instead of being cut again.
+    expect(withPassives(combat, { ap: 1 }).ap).toBe(14)
+    // A penalty comes off the 12 in use, not off the excess.
+    expect(withPassives(capped, { ap: -1 }).ap).toBe(11)
+    expect(withPassives(gear(effect('AP', 2)), { ap: 2 }).ap).toBe(11)
+  })
+
+  it('withPassives still cuts at a cap an item lowers, when combat passives add or remove AP/MP', () => {
     const build: BuildInput = {
       class: 'iop', level: 200, allocated: zeroChars, scrolled: noScrolls, sets: [],
       items: [{ ankama_id: 1, set_id: null, slot: 'cape', effects: [effect('AP', 3), effect('AP Max.', 7), effect('MP Max.', 4)] }],

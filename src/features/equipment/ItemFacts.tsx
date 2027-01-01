@@ -3,17 +3,17 @@ import { createPortal } from 'react-dom'
 import { Crosshair, EyeOff, Repeat2, Sparkles, Timer } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
+import { IGNORED_EFFECT_IDS, transformAttackLine, type AttackTransform } from '@/engine/statMap.ts'
 import { SPELL_ITEM_EFFECT_IDS } from '@/data/effectIds.ts'
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import { isAttackEffect } from './catalogFilters.ts'
-import { STAT_META, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
+import { STAT_META, WEAPON_MOVES, fmtValue, isIgnored, statIconUrl } from './statDisplay.ts'
 import './facts.css'
 
 /** Effects an item card shows: no display-only junk, attacks apart for weapons, spell effects. */
 export function itemFacts(item: AppItem) {
-  const all = item.effects.filter(e => !isIgnored(e.stat) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
   const weapon = item.slot === 'weapon' || item.ap_cost != null
+  const all = item.effects.filter(e => (!isIgnored(e.stat) || (weapon && e.stat in WEAPON_MOVES)) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
   return {
     attack: weapon ? all.filter(isAttackEffect) : [],
     stats:  weapon ? all.filter(e => !isAttackEffect(e)) : all,
@@ -24,26 +24,28 @@ export function itemFacts(item: AppItem) {
 const SPELL_STAT_ICONS: Record<number, string> = { 204: 'Range', 207: 'AP', 208: 'Range', 226: '% Critical', 243: 'Damage', 245: 'Damage', 274: 'Range' }
 const SPELL_SPECIAL_ICONS: Record<number, LucideIcon> = { 205: EyeOff, 209: EyeOff, 227: Timer, 240: Crosshair, 276: Repeat2, 279: Repeat2 }
 
-function EffectRow({ effect, attack }: { effect: AppEffect; attack?: boolean }) {
+function EffectRow({ effect, attack, ratio }: { effect: AppEffect; attack?: boolean; ratio?: number }) {
   const { t } = useTranslation()
+  const move = WEAPON_MOVES[effect.stat]
   const meta = STAT_META[effect.stat]
-  const negative = !attack && effect.min < 0
+  const icon = (move ?? meta)?.icon
+  const negative = !attack && (effect.min < 0 || effect.max < 0)
   const value = attack
     ? effect.min === effect.max || effect.max === 0 ? String(effect.min) : `${effect.min} – ${effect.max}`
     : fmtValue(effect.min, effect.max, t('range_sep_neg'))
   return (
     <li className={negative ? 'is-negative' : undefined}>
-      {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
-      <b>{value}</b>
-      <span>{meta ? t(meta.tKey) : effect.stat}</span>
+      {icon ? <img src={statIconUrl(icon)} alt="" width={15} height={15} loading="lazy" decoding="async" /> : <i />}
+      {move ? <span className="is-move">{t(move.tKey, { cells: effect.min })}</span> : <><b>{value}</b><span>{meta ? t(meta.tKey) : effect.stat}{ratio != null && <small> {ratio}%</small>}</span></>}
     </li>
   )
 }
 
 /** Everything a piece does, so it reads without opening it: ability, weapon
  * attack, effects, spell effects and lore. `legendary` stands in for a
- * companion's chosen legendary bonus, which isn't in the fetched item data. */
-export const ItemFactsList = memo(function ItemFactsList({ item, lore = true, legendary }: { item: AppItem; lore?: boolean; legendary?: { name: string; text: string } | null }) {
+ * companion's chosen legendary bonus, which isn't in the fetched item data;
+ * `weaponTransform` shows a transformed weapon's neutral attack in its new element. */
+export const ItemFactsList = memo(function ItemFactsList({ item, lore = true, legendary, weaponTransform }: { item: AppItem; lore?: boolean; legendary?: { name: string; text: string } | null; weaponTransform?: AttackTransform | null }) {
   const { t } = useTranslation()
   const { attack, stats, spells } = itemFacts(item)
   const abilityLines = item.ability?.split('\n').filter(Boolean)
@@ -58,7 +60,10 @@ export const ItemFactsList = memo(function ItemFactsList({ item, lore = true, le
       {attack.length > 0 && (
         <div role="group" className="facts-group" aria-label={t('weapon_attack')}>
           <h5>{t('weapon_attack')}</h5>
-          <ul className="facts-effects is-attack">{attack.map((e, i) => <EffectRow key={i} effect={e} attack />)}</ul>
+          <ul className="facts-effects is-attack">{attack.map((e, i) => {
+            const shown = transformAttackLine(e, weaponTransform)
+            return <EffectRow key={i} effect={shown} attack ratio={shown.transformed && weaponTransform?.ratio} />
+          })}</ul>
         </div>
       )}
       {stats.length > 0 && (

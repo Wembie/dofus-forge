@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@/test/i18n.ts'
 import { useAuthStore } from '@/store/authStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
 import { AuthButton } from '../AuthButton.tsx'
 import { requestAccessFor, requestSignIn, requestSignUp } from '../requestSignIn.ts'
 
@@ -39,6 +40,38 @@ describe('AuthButton', () => {
     act(() => requestSignUp())
     fireEvent.click(screen.getByRole('button', { name: /auth_signin_btn/ }))
     expect(screen.getByRole('dialog').textContent).toBe('signin')
+  })
+
+  it('stays closed after signing out when the session had arrived from another tab', () => {
+    renderButton()
+    act(() => requestSignUp())
+    act(() => useAuthStore.setState({ session: { user: { id: 'me', email: 'me@example.com' } } as never }))
+    act(() => useAuthStore.setState({ session: null }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('says when an email link expired and opens the reset form from there', () => {
+    const addToast = vi.spyOn(useToastStore.getState(), 'addToast')
+    renderButton()
+    act(() => useAuthStore.setState({ linkError: 'expired' }))
+    expect(addToast).toHaveBeenCalledTimes(1)
+    const [message, , options] = addToast.mock.calls[0]
+    expect(message).toBe('auth_link_expired')
+    expect(useAuthStore.getState().linkError).toBeNull()
+    act(() => options!.action!.onRun())
+    expect(screen.getByRole('dialog').textContent).toBe('forgot')
+    addToast.mockRestore()
+  })
+
+  it('says when Google or Discord sent the player back without a session, with a way to try again', () => {
+    const addToast = vi.spyOn(useToastStore.getState(), 'addToast')
+    renderButton()
+    act(() => useAuthStore.setState({ linkError: 'failed' }))
+    const [message, , options] = addToast.mock.calls[0]
+    expect(message).toBe('auth_link_failed')
+    act(() => options!.action!.onRun())
+    expect(screen.getByRole('dialog').textContent).toBe('signin')
+    addToast.mockRestore()
   })
 
   it('passes the build reason through, and drops it for a plain sign in', () => {

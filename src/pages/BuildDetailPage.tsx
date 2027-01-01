@@ -21,7 +21,7 @@ import { BuildCharacterView } from '@/features/builds/BuildCharacterView.tsx'
 import { CommentForm } from '@/features/builds/CommentForm.tsx'
 import { StarRating } from '@/features/builds/StarRating.tsx'
 import { PassivesPanel } from '@/features/passives/PassivesPanel.tsx'
-import { hasPassive } from '@/engine/passives.ts'
+import { grantedPassiveIds, hasPassive } from '@/engine/passives.ts'
 import { savedDracorunes } from '@/engine/dracorunes.ts'
 import { legendaryBonusOf } from '@/engine/petLegendary.ts'
 import { STAT_META, fmtValue, isIgnored, statIconUrl } from '@/features/equipment/statDisplay.ts'
@@ -42,7 +42,7 @@ import {
   toggleBuildBookmark,
   rateBuild, fetchRatingSummary, fetchComments,
   fetchBuildSummary, fetchForks, toggleCommentLike, deleteComment,
-  fetchBuildHistory, fetchVersionSnapshot, updateBuild, setBuildFeatured, type BuildVersion,
+  fetchBuildHistory, fetchVersionSnapshot, publishedAt, HISTORY_LIMIT, updateBuild, setBuildFeatured, type BuildVersion,
   buildTags,
   type BuildDetailRow, type CommentRow, type BuildSummary, type BuildRow,
 } from '@/features/builds/api.ts'
@@ -51,6 +51,7 @@ import { equippedCatalog } from '@/data/buildCatalog.server.ts'
 import './build-detail.css'
 import { useToastStore } from '@/store/toastStore.ts'
 import { safeLazy } from '@/ui/safeLazy.ts'
+import { useDateFormatter } from '@/ui/useDateFormatter.ts'
 import { ChunkError } from '@/ui/ChunkError.tsx'
 import { WindowLoading } from '@/ui/LoadingStatus.tsx'
 
@@ -107,12 +108,12 @@ function Section({ id, title, aside, children, className = '' }: { id: string; t
   )
 }
 
+const WHEN_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+const CREATED_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
+
 function useWhen() {
-  const { i18n } = useTranslation()
-  return useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    return (iso: string) => fmt.format(new Date(iso))
-  }, [i18n.language])
+  const formatDate = useDateFormatter()
+  return useCallback((iso: string) => formatDate(iso, WHEN_FORMAT), [formatDate])
 }
 
 /** The build's sets under its gear: pieces worn or missing, each tier, the one in force. */
@@ -241,6 +242,7 @@ export function BuildDetailPage() {
   const { t, i18n }  = useTranslation()
   const navigate      = useNavigate()
   const session        = useAuthStore(s => s.session)
+  const authLoading    = useAuthStore(s => s.loading)
   const isAdmin        = useAuthStore(s => s.profile?.role === 'admin')
   const [featureBusy, setFeatureBusy] = useState(false)
   const seed = useLoaderData<typeof loader | typeof clientLoader>()
@@ -277,6 +279,10 @@ export function BuildDetailPage() {
   const [ratingBusy, setRatingBusy] = useState(false)
   const [ratingError, setRatingError] = useState(false)
   const ratingRequest = useRef(0)
+  // What the player pressed before their saved state arrived: it wins over that answer.
+  // A press that failed says nothing about what is saved, so it asks again.
+  const touched = useRef({ like: false, bookmark: false, comments: new Set<string>() })
+  const recheck = useRef(() => {})
 
   useEffect(() => {
     ratingRequest.current += 1
@@ -303,7 +309,7 @@ export function BuildDetailPage() {
   const nf = useMemo(() => new Intl.NumberFormat(i18n.language === 'es' ? 'es-CO' : i18n.language), [i18n.language])
   const ratingFmt = useMemo(() => new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [i18n.language])
   const myRatingFmt = useMemo(() => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }), [i18n.language])
-  const createdFmt = useMemo(() => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }), [i18n.language])
+  const formatDate = useDateFormatter()
 
   const baseSeoTitle = build ? t('build_detail_seo_title', { class: resolvedClassLabel, level: build.level }) : undefined
 
@@ -313,7 +319,7 @@ export function BuildDetailPage() {
     // ?v= changes with every edit, so link previews (Discord, WhatsApp) that
     // cache by exact image URL pick up the new image; same as the Worker.
     image: build ? `https://dofusforge.com/og/${i18n.language.slice(0, 2)}/${id}.png?v=${Date.parse(build.updated_at) || 0}-${VISUAL_REVISION}` : undefined,
-    noindex: notFound,
+    noindex: notFound || (!!build && build.visibility !== 'public'),
   })
 
   useEffect(() => {
@@ -337,6 +343,8 @@ export function BuildDetailPage() {
       setReportTarget(null)
       setDeleteTarget(null)
       setCollectOpen(false)
+      setShareOpen(false)
+      setRestoreTarget(null)
     }
     fetchBuildById(id).then(({ data, error }) => {
       if (cancelled) return
@@ -366,51 +374,83 @@ export function BuildDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately only re-fetch on id change (or a retry), not on every session refresh
   }, [id, reloadKey])
 
+  // Signing in can reveal a private build, and signing out hides it. Only a
+  // real change of account counts: the first session check is already in the
+  // request above, and a token refresh keeps the same user.
+  const viewer = authLoading ? undefined : session?.user.id ?? null
+  const seenBy = useRef(viewer)
+  useEffect(() => {
+    if (viewer === undefined || loading) return
+    const changed = seenBy.current !== undefined && seenBy.current !== viewer
+    seenBy.current = viewer
+    if (changed && (notFound || build?.visibility === 'private')) setReloadKey(k => k + 1)
+  }, [viewer, loading, notFound, build?.visibility])
+
   useEffect(() => {
     setLiked(false)
     setBookmarked(false)
     setMyRating(null)
     setLikedComments(new Set())
+    const pressed = touched.current = { like: false, bookmark: false, comments: new Set<string>() }
     if (!id || !session) return
     let cancelled = false
-    const ratingVersion = ratingRequest.current
-    fetchViewerState(id, session.user.id).then(s => {
-      if (cancelled) return
-      setLiked(s.liked)
-      setBookmarked(s.bookmarked)
-      if (ratingVersion === ratingRequest.current) setMyRating(s.rating)
-      setLikedComments(s.commentLikes)
-    })
-    return () => { cancelled = true }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let request = 0
+    const check = (retryIn: number) => {
+      const mine = ++request
+      const ratingVersion = ratingRequest.current
+      void fetchViewerState(id, session.user.id).then(s => {
+        if (cancelled || mine !== request) return
+        if (!s) { timer = setTimeout(check, retryIn, Math.min(retryIn * 2, 30_000)); return }
+        if (!pressed.like) setLiked(s.liked)
+        if (!pressed.bookmark) setBookmarked(s.bookmarked)
+        if (ratingVersion === ratingRequest.current) setMyRating(s.rating)
+        setLikedComments(prev => {
+          const next = new Set(s.commentLikes)
+          for (const c of pressed.comments) if (prev.has(c)) next.add(c); else next.delete(c)
+          return next
+        })
+      })
+    }
+    recheck.current = () => { clearTimeout(timer); check(2_000) }
+    check(2_000)
+    return () => { cancelled = true; clearTimeout(timer); recheck.current = () => {} }
   }, [id, session])
 
   const handleToggleCommentLike = useCallback(async (commentId: string) => {
     if (!session) return
     const wasLiked = likedComments.has(commentId)
+    const count = (delta: number) => setComments(prev => prev.map(c => c.id === commentId ? { ...c, like_count: c.like_count + delta } : c))
     const apply = (liked: boolean) => {
       setLikedComments(prev => { const next = new Set(prev); if (liked) next.add(commentId); else next.delete(commentId); return next })
-      setComments(prev => prev.map(c => c.id === commentId ? { ...c, like_count: c.like_count + (liked ? 1 : -1) } : c))
+      count(liked ? 1 : -1)
     }
+    touched.current.comments.add(commentId)
     apply(!wasLiked)
-    const { error } = await toggleCommentLike(commentId, session.user.id, wasLiked)
-    if (error) apply(wasLiked)
+    const { error, already } = await toggleCommentLike(commentId, session.user.id, wasLiked)
+    if (error) { apply(wasLiked); touched.current.comments.delete(commentId); recheck.current() }
+    else if (already) count(-1)
   }, [session, likedComments])
 
   const handleToggleLike = useCallback(async () => {
     if (!session || !id) return
     const next = !liked
+    touched.current.like = true
     setLiked(next)
     setLikeCount(c => c + (next ? 1 : -1))
-    const { error } = await toggleBuildLike(id, session.user.id, liked)
-    if (error) { setLiked(!next); setLikeCount(c => c + (next ? -1 : 1)) }
+    const { error, already } = await toggleBuildLike(id, session.user.id, liked)
+    if (error) { setLiked(!next); touched.current.like = false; recheck.current() }
+    // Already saved: the count from the server included it.
+    if (error || already) setLikeCount(c => c + (next ? -1 : 1))
   }, [session, id, liked])
 
   const handleToggleBookmark = useCallback(async () => {
     if (!session || !id) return
     const next = !bookmarked
+    touched.current.bookmark = true
     setBookmarked(next)
     const { error } = await toggleBuildBookmark(id, session.user.id, bookmarked)
-    if (error) setBookmarked(!next)
+    if (error) { setBookmarked(!next); touched.current.bookmark = false; recheck.current() }
   }, [session, id, bookmarked])
 
   const handleRate = useCallback(async (rating: number) => {
@@ -426,6 +466,7 @@ export function BuildDetailPage() {
     if (error) {
       setMyRating(previous)
       setRatingError(true)
+      recheck.current()
       return
     }
     setMyRating(rating)
@@ -584,6 +625,11 @@ export function BuildDetailPage() {
     return build.snapshot.e.flatMap(id => (id != null && hasPassive(id) && itemsById.has(id) ? [itemsById.get(id)!] : []))
   }, [build, itemsById])
 
+  const grantedItems = useMemo(() => {
+    if (!build || !setsData) return []
+    return grantedPassiveIds(build.snapshot.e, setsData).flatMap(id => itemsById.get(id) ?? [])
+  }, [build, itemsById, setsData])
+
   // The companion's legendary bonus, only shown when a companion is actually equipped.
   const legendaryPick = useMemo(() => {
     if (!build) return null
@@ -670,7 +716,7 @@ export function BuildDetailPage() {
   const own        = session?.user.id === build.user_id
   const nonPublic  = build.visibility !== 'public'
   const tags       = buildTags(build)
-  const created    = createdFmt.format(new Date(build.created_at))
+  const published  = publishedAt(build)
   // Actions that need an account ask for it instead of doing nothing.
   const gated = (action: () => void) => (session ? action() : requestSignIn())
 
@@ -725,7 +771,7 @@ export function BuildDetailPage() {
                   </Link>
                 ) : <span />}
                 <span aria-hidden="true">·</span>
-                <time dateTime={build.created_at}>{t('build_published', { date: created })}</time>
+                <time dateTime={published}>{t('build_published', { date: formatDate(published, CREATED_FORMAT) })}</time>
               </p>
               <BuildGameVersion build={build} />
               {build.fork_of && forkParent !== undefined && (
@@ -850,6 +896,7 @@ export function BuildDetailPage() {
                 snapshot={build.snapshot}
                 equipment={equipmentData}
                 itemsById={itemsById}
+                sets={setsData}
                 portrait={portrait}
                 classLabel={resolvedClassLabel}
                 level={build.level}
@@ -870,9 +917,9 @@ export function BuildDetailPage() {
             </div>
           </div>
 
-          {(passiveItems.length > 0 || legendaryPick) && (
+          {(passiveItems.length > 0 || grantedItems.length > 0 || legendaryPick) && (
             <div className="detail-passives-panel">
-              <MemoPassivesPanel items={passiveItems} state={build.snapshot.p ?? EMPTY_PASSIVE_STATE} legendary={legendaryPick} />
+              <MemoPassivesPanel items={passiveItems} granted={grantedItems} state={build.snapshot.p ?? EMPTY_PASSIVE_STATE} legendary={legendaryPick} />
             </div>
           )}
 
@@ -943,7 +990,7 @@ export function BuildDetailPage() {
               {history.length > 0 && (
                 <Section id="history" className="detail-history"
                   title={<><History size={15} aria-hidden="true" />{t('build_history')}</>} aside={nf.format(history.length)}>
-                  <p className="detail-muted">{t('build_history_hint')}</p>
+                  <p className="detail-muted">{t('build_history_hint', { max: HISTORY_LIMIT })}</p>
                   <ol>
                     {history.map(v => (
                       <li key={v.id} onPointerEnter={() => void fetchVersionSnapshot(build.id, v.id)} onFocusCapture={() => void fetchVersionSnapshot(build.id, v.id)}>

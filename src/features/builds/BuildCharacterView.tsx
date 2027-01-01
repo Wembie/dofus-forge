@@ -1,16 +1,14 @@
-import { memo, useEffect, useMemo, useState, lazy, Suspense, type CSSProperties } from 'react'
+import { memo, useEffect, useMemo, useState, Suspense, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SlotId, BuildSnapshot } from '@/store/buildStore.ts'
 import { ALL_SLOTS } from '@/store/buildStore.ts'
 import { SlotIcon } from '@/ui'
 import { ItemHoverTooltip } from '@/features/equipment/ItemHoverTooltip.tsx'
-import type { AppItem } from '@/data/loaders.ts'
-import { useCharacterStage } from '@/components/useCharacterStage.ts'
+import type { AppItem, AppSet } from '@/data/loaders.ts'
+import { LazyCharacterStage, useCharacterStage } from '@/components/useCharacterStage.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune, type Dracorune } from '@/engine/dracorunes.ts'
-
-const CharacterStage = lazy(() => import('@/components/CharacterStage.tsx').then(m => ({ default: m.CharacterStage })))
 
 const LEFT: SlotId[] = ['hat', 'cape', 'weapon', 'shield', 'companion']
 const GEAR_SLOTS: SlotId[] = ['hat', 'cape', 'shield']
@@ -38,11 +36,13 @@ function useNarrow() {
 /** A published build's gear around its character, as in the workshop: five
  * slots each side, the Dofus row below, the sidekick by the stage. Hovering
  * or focusing a piece shows its tooltip with the build's magesmithy. */
-export const BuildCharacterView = memo(function BuildCharacterView({ snapshot, equipment, itemsById, portrait, classLabel, level, stage }: {
+export const BuildCharacterView = memo(function BuildCharacterView({ snapshot, equipment, itemsById, sets, portrait, classLabel, level, stage }: {
   snapshot:   BuildSnapshot
   equipment:  AppItem[] | null
   /** The caller's id → item map of `equipment`, when it already has one. */
   itemsById?: Map<number, AppItem>
+  /** The game's sets, so a piece's tooltip says which set it belongs to and how many of it are worn. */
+  sets?:      AppSet[] | null
   portrait?:  string
   classLabel: string
   level:      number
@@ -57,6 +57,20 @@ export const BuildCharacterView = memo(function BuildCharacterView({ snapshot, e
   const companionId = snapshot.e[ALL_SLOTS.indexOf('companion')] ?? undefined
   const map = useMemo(() => itemsById ?? new Map((equipment ?? []).map(it => [it.ankama_id, it])), [itemsById, equipment])
   const dracorunes = useDataStore(s => s.dracorunes)
+  const setFor = useMemo(() => {
+    const byId = new Map((sets ?? []).map(set => [set.ankama_id, set]))
+    const worn = new Map<number, number>()
+    for (const id of new Set(snapshot.e)) {
+      const setId = id != null ? map.get(id)?.set_id : null
+      if (setId != null) worn.set(setId, (worn.get(setId) ?? 0) + 1)
+    }
+    return (item: AppItem) => {
+      const set = item.set_id != null ? byId.get(item.set_id) : undefined
+      if (!set) return undefined
+      const tiers = Object.keys(set.bonuses).map(Number).sort((a, b) => a - b)
+      return { name: set.name, count: worn.get(set.ankama_id) ?? 0, max: tiers.at(-1) ?? 0 }
+    }
+  }, [sets, snapshot.e, map])
   const itemFor = (slot: SlotId) => {
     const id = snapshot.e[ALL_SLOTS.indexOf(slot)]
     return id != null ? map.get(id) : undefined
@@ -105,7 +119,7 @@ export const BuildCharacterView = memo(function BuildCharacterView({ snapshot, e
         <div className="detail-stage" style={logoUrl ? ({ '--logo': `url(${logoUrl})` } as CSSProperties) : undefined}>
           {showStage && stage ? (
             <Suspense fallback={portraitImage}>
-              <CharacterStage
+              <LazyCharacterStage
                 breed={stage.breed}
                 gender={stage.gender}
                 companion={companionId}
@@ -132,12 +146,15 @@ export const BuildCharacterView = memo(function BuildCharacterView({ snapshot, e
         const effectiveItem = effects ? { ...hovered.item, effects: dracoDisplayEffects(hovered.item, snapshot.r?.[hovered.slot] ?? {}, effects) } : hovered.item
         const dracoIcon = rune ? dracorunes.get(DRACORUNE_IDS[dracoruneShownKind(rune)])?.image_url : undefined
         const dracoOriginal = effects ? combinedEffects(hovered.item, snapshot.r?.[hovered.slot] ?? {}) : undefined
+        const transform = snapshot.wt?.[hovered.slot]
         return (
           <ItemHoverTooltip
             item={effectiveItem}
             anchor={hovered.rect}
             runes={snapshot.r?.[hovered.slot]}
             forjamagoName={snapshot.fn?.[hovered.slot]}
+            weaponTransform={transform ? { element: transform.el, ratio: transform.r } : null}
+            set={setFor(hovered.item)}
             dracoApplied={rune ? (dracoIcon ?? null) : undefined}
             dracoOriginal={dracoOriginal}
             dracoTransformed={effects ?? undefined}

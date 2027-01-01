@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import '@/test/i18n.ts'
 
 const api = vi.hoisted(() => ({
   updateBuildVisibility:     vi.fn(async () => ({ error: null })),
   deleteBuild:               vi.fn(async () => ({ error: null })),
   fetchUserCollections:      vi.fn(async () => ({ data: [{ id: 'c1', user_id: 'me', name: 'PvP', description: null, is_public: false, updated_at: '', build_count: 2 }], error: null })),
-  fetchCollectionsWithBuild: vi.fn(async () => new Set<string>()),
+  fetchCollectionsWithBuild: vi.fn(async () => ({ data: new Set<string>(), error: null as string | null })),
   setBuildInCollection:      vi.fn(async () => ({ error: null })),
   createCollection:          vi.fn(async () => ({ data: { id: 'c2', user_id: 'me', name: 'Nueva', description: null, is_public: false, updated_at: '', build_count: 0 }, error: null })),
   renameBuild:               vi.fn(async (_id: string, _name: string) => ({ error: null as string | null })),
@@ -32,7 +32,9 @@ import { duplicateName } from '@/features/builds/defaultName.ts'
 import { CollectionPicker } from '@/features/collections/Collections.tsx'
 import { useAuthStore } from '@/store/authStore.ts'
 import { useDataStore } from '@/store/dataStore.ts'
-import { ALL_SLOTS } from '@/store/buildStore.ts'
+import { ALL_SLOTS, useBuildStore } from '@/store/buildStore.ts'
+import { useToastStore } from '@/store/toastStore.ts'
+import { decodeBuild } from '@/features/share/codec.ts'
 
 const build: LibraryItem = {
   id: 'b1', name: 'Mi Yopuka', class_slug: 'iop', gender: 'male', level: 200, visibility: 'private',
@@ -56,6 +58,11 @@ function card(extra: Partial<Parameters<typeof LibraryCard>[0]> = {}) {
 }
 
 describe('LibraryCard', () => {
+  it('writes the rating with the decimal mark of the language', () => {
+    render(<MemoryRouter><LibraryCard build={{ ...build, avg_rating: 4.5 }} owner onChanged={vi.fn()} onDeleted={vi.fn()} /></MemoryRouter>)
+    expect(document.querySelector('.library-social')!.textContent).toContain('4,5')
+  })
+
   it('changes visibility in a dialog, only once the choice differs', async () => {
     const { onChanged } = card()
     fireEvent.click(screen.getByRole('button', { name: 'publish_visibility_label' }))
@@ -84,6 +91,84 @@ describe('LibraryCard', () => {
     expect(screen.queryByRole('button', { name: 'my_builds_delete' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'lib_unbookmark' }))
     expect(onUnbookmark).toHaveBeenCalledWith('b1')
+  })
+})
+
+describe('LibraryCard edit', () => {
+  it('opens your own build whole, even from a list that carries a light snapshot', async () => {
+    const full = { ...build.snapshot!, lb: 'crit', fn: { hat: 'Tinta' } }
+    api.fetchBuildById.mockResolvedValueOnce({ data: { ...storedBuild(), snapshot: full } as never, error: null })
+    const seen = { search: '' }
+    const Where = () => { seen.search = useLocation().search; return null }
+    render(<MemoryRouter><LibraryCard build={build} owner /><Where /></MemoryRouter>)
+    fireEvent.click(screen.getByText('my_builds_edit'))
+    await waitFor(() => expect(seen.search).toContain('b='))
+    const params = new URLSearchParams(seen.search)
+    expect(params.get('edit')).toBe('b1')
+    expect(params.has('fork')).toBe(false)
+    expect(decodeBuild(params.get('b')!)).toMatchObject({ n: 'Mi Yopuka', fn: { hat: 'Tinta' } })
+  })
+})
+
+describe('LibraryCard bookmark of your own build', () => {
+  it('opens it to update it, not as a remix of itself', async () => {
+    api.fetchBuildById.mockResolvedValueOnce({ data: { ...storedBuild(), visibility: 'public', user_id: 'me', snapshot: build.snapshot } as never, error: null })
+    const seen = { search: '' }
+    const Where = () => { seen.search = useLocation().search; return null }
+    render(<MemoryRouter><LibraryCard build={build} owner={false} /><Where /></MemoryRouter>)
+    fireEvent.click(screen.getByText('lib_open_workshop'))
+    await waitFor(() => expect(seen.search).toContain('b='))
+    expect(seen.search).toContain('&edit=b1')
+    expect(seen.search).not.toContain('fork=')
+  })
+})
+
+describe('LibraryCard and the rest of the session', () => {
+  const pinned = () => useAuthStore.getState().profile?.pinned_build_id
+  beforeEach(() => useAuthStore.setState({ profile: { id: 'me', username: 'tinta', pinned_build_id: 'b1' } as never }))
+
+  it('forgets the pin of a build made private, as the server does', async () => {
+    card({ build: { ...build, visibility: 'public' } })
+    fireEvent.click(screen.getByRole('button', { name: 'publish_visibility_label' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('radio', { name: /publish_visibility_unlisted/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: /collection_save/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(pinned()).toBe('b1')
+    fireEvent.click(screen.getByRole('button', { name: 'lib_actions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'publish_visibility_label' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('radio', { name: /publish_visibility_private/ }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /collection_save/ }))
+    await waitFor(() => expect(pinned()).toBeNull())
+  })
+
+  it('unlinks a deleted build from the planner', async () => {
+    useBuildStore.getState().setLinkedBuildId('b1')
+    card()
+    fireEvent.click(screen.getByRole('button', { name: 'my_builds_delete' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'my_builds_delete' }))
+    await waitFor(() => expect(useBuildStore.getState().linkedBuildId).toBeNull())
+    expect(pinned()).toBeNull()
+  })
+
+  it('says so when a copy is saved without its tags', async () => {
+    useToastStore.setState({ toasts: [] })
+    api.setBuildTags.mockResolvedValueOnce({ error: 'Failed to fetch' } as never)
+    card()
+    fireEvent.click(screen.getByRole('button', { name: 'lib_duplicate' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /lib_duplicate_save/ }))
+    await waitFor(() => expect(useToastStore.getState().toasts.map(toast => toast.message)).toEqual(['publish_tags_not_saved']))
+  })
+})
+
+describe('LibraryCard privacy note', () => {
+  it.each([
+    ['private', true, 'collection_private_build_hint'],
+    ['unlisted', true, 'collection_unlisted_own_hint'],
+    ['unlisted', false, 'collection_unlisted_build_hint'],
+  ] as const)('explains a %s build (yours: %s)', (visibility, owner, hint) => {
+    render(<MemoryRouter><LibraryCard build={{ ...build, visibility }} owner={owner} privacyNote /></MemoryRouter>)
+    expect(screen.getByText(hint)).toBeTruthy()
   })
 })
 
@@ -214,5 +299,24 @@ describe('CollectionPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: /collections_create/ }))
     await waitFor(() => expect(api.setBuildInCollection).toHaveBeenCalledWith('c2', 'b1', true))
     expect(await screen.findByText('lib_added')).toBeTruthy()
+  })
+
+  it('tells the page when a collection changed', async () => {
+    const onChanged = vi.fn()
+    render(<MemoryRouter><CollectionPicker open onClose={() => {}} userId="me" buildId="b1" onChanged={onChanged} /></MemoryRouter>)
+    fireEvent.click(await screen.findByRole('button', { name: /PvP/ }))
+    await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1))
+  })
+
+  it.each(['lists', 'marks'])('shows a retry, not "no collections", when the %s fail to load', async which => {
+    if (which === 'lists') api.fetchUserCollections.mockResolvedValueOnce({ data: [], error: 'Failed to fetch' } as never)
+    else api.fetchCollectionsWithBuild.mockResolvedValueOnce({ data: new Set(), error: 'Failed to fetch' })
+    render(<MemoryRouter><CollectionPicker open onClose={() => {}} userId="me" buildId="b1" /></MemoryRouter>)
+    expect((await screen.findByRole('alert')).textContent).toContain('lib_load_error')
+    expect(screen.queryByText('collections_empty')).toBeNull()
+    expect(screen.queryByRole('button', { name: /PvP/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'explore_retry' }))
+    expect(await screen.findByRole('button', { name: /PvP/ })).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

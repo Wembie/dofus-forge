@@ -79,6 +79,10 @@ export type AppCondition = {
   stat:     string   // English stat name (e.g. "Strength", "Chance")
   operator: string   // ">", "<", ">=", "<="
   value:    number
+  /** The same name in the catalog's language, for the ones with no stat label. */
+  label?:   string
+  /** Other ways to meet this condition: any one of them is enough. */
+  or?:      AppCondition[]
 }
 
 export type AppItem = {
@@ -88,6 +92,7 @@ export type AppItem = {
   type:        string
   slot:        string
   effects:     AppEffect[]
+  /** Every one must hold, each through itself or one of its `or`. */
   conditions?: AppCondition[]
   set_id:      number | null
   image_url:   string | null
@@ -101,6 +106,12 @@ export type AppItem = {
   max_range?:   number
   max_per_turn?: number
   legendary?:  boolean
+  /** `unequippable`: no player can wear it. `temporary`: only during a quest or an event. */
+  restriction?: 'unequippable' | 'temporary'
+  /** The only set whose pieces may be worn together with this one. */
+  only_set?:   number
+  /** false: the game takes no magesmithy on this piece of gear. */
+  enhanceable?: false
 }
 
 export type AppSet = {
@@ -108,10 +119,6 @@ export type AppSet = {
   name:      string
   items:     number[]
   bonuses:   Record<number, AppEffect[]>
-}
-
-export async function loadVersion(): Promise<{ gameVersion: string; generatedAt: string }> {
-  return fetchJson('data/version.json')
 }
 
 export async function loadIndex(lang: string, bust: string): Promise<IndexItem[]> {
@@ -177,8 +184,10 @@ export function prefetchLocalized(lang: string, bust: string) {
     const key = dataKey(`data/${lang}/${file}.json`, bust)
     if (cache.has(key) || prefetched.has(key)) continue
     const pending = fetchWithTimeout(`${BASE}${key}`)
-    pending.catch(() => {})
     prefetched.set(key, pending)
+    // A kept failure would be replayed by the next load, one file per retry.
+    const drop = () => { if (prefetched.get(key) === pending) prefetched.delete(key) }
+    pending.then(res => { if (!res.ok) drop() }, drop)
   }
 }
 

@@ -7,11 +7,8 @@ import { useBuildStore } from "@/store/buildStore.ts";
 import { useDataStore } from "@/store/dataStore.ts";
 import { usePvpStore, type PvpElement } from "@/store/pvpStore.ts";
 import { useCombatStats } from "@/store/useCombatStats.ts";
-import {
-  dedupEffects,
-  spellGrade,
-  spellMods,
-} from "@/features/spells/spellCalc.ts";
+import { dedupEffects, spellMods } from "@/features/spells/spellCalc.ts";
+import { castLevel, equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
 import {
   simulateSpellHits,
   simulateWeaponHit,
@@ -62,8 +59,7 @@ export function PvpArena({ heading = true }: { heading?: boolean } = {}) {
     setResist = usePvpStore((s) => s.setResist),
     reset = usePvpStore((s) => s.reset);
   const weapon = items.find((it) => it.ankama_id === b.equipped.weapon),
-    transform = b.weaponTransforms.weapon ?? null,
-    grade = spellGrade(b.level);
+    transform = b.weaponTransforms.weapon ?? null;
   // Spells load on demand (SpellsPanel's own effect); the arena needs them
   // too, so it can't rely on that panel having been opened first.
   useEffect(() => {
@@ -71,10 +67,10 @@ export function PvpArena({ heading = true }: { heading?: boolean } = {}) {
   }, [loadSpells, lang, b.selectedClass]);
   const groups = useMemo(() => {
     if (!stats || !b.selectedClass) return [];
+    const itemEffects = equippedSpellEffects(b.equipped, (id) => items.find((it) => it.ankama_id === id));
     const rows = (list: AppSpell[]) =>
       list.flatMap((spell): Row[] => {
-        const level =
-          spell.levels.find((l) => l.grade === grade) ?? spell.levels.at(-1);
+        const level = castLevel(spell, b.level, itemEffects);
         if (
           !level ||
           !dedupEffects(level.effects).some(
@@ -86,7 +82,7 @@ export function PvpArena({ heading = true }: { heading?: boolean } = {}) {
           spell.id,
           level,
           stats,
-          spellMods(stats, level.minRange, level.maxRange),
+          spellMods(stats, level.maxRange),
           resist,
         ).map((variant) => ({
           key: "s" + spell.id + (variant.element ? "-" + variant.element : ""),
@@ -117,7 +113,7 @@ export function PvpArena({ heading = true }: { heading?: boolean } = {}) {
       { titleKey: "spell_col_variant", rows: rows(own.filter((s) => s.is_variant)) },
       { titleKey: "spells_common", rows: rows(common) },
     ].filter((g) => g.rows.length);
-  }, [stats, spells, resist, weapon, transform, grade, b.selectedClass]);
+  }, [stats, spells, resist, weapon, transform, items, b.equipped, b.level, b.selectedClass]);
   const [last, setLast] = useState<{
     key: string;
     name: string;

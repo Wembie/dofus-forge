@@ -2,9 +2,8 @@
 // (SpellsPanel.tsx) and the PvP arena (pvp/simulate.ts).
 import type { AppEffect, AppItem } from '@/data/loaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { WEAPON_ATTACK_IDS } from '@/engine/statMap.ts'
-import { calcDamage, type DamageMods } from './spellDamage.ts'
-import { WEAPON_ATTACK_STAT, IS_STEAL } from './spellCalc.ts'
+import { IS_STEAL, WEAPON_ATTACK_IDS, WEAPON_ATTACK_STAT, transformAttackLine, type AttackTransform } from '@/engine/statMap.ts'
+import { bestElement, calcDamage, type DamageMods } from './spellDamage.ts'
 
 export type WeaponElem = (typeof WEAPON_ATTACK_STAT)[string]
 
@@ -19,45 +18,24 @@ export type WeaponRow = {
   low: number; high: number; critLow: number; critHigh: number
 }
 
-/** Element with the highest characteristic; ties keep earth → fire → water → air order. */
-export function bestElement(stats: StatBlock): WeaponElem {
-  const candidates: [WeaponElem, number][] = [
-    ['earth', stats.strength], ['fire', stats.intelligence], ['water', stats.chance], ['air', stats.agility],
-  ]
-  return candidates.reduce((best, c) => (c[1] > best[1] ? c : best))[0]
-}
+const MOVE_IDS = new Set([225, 255, 258])
 
-/** Attack lines of a weapon (push excluded), with an optional Neutral → element transform applied. */
+/** Attack lines of a weapon (push, pull and advance excluded), with an optional Neutral → element transform applied. */
 export function weaponAttackEffects(
   weapon:    AppItem,
-  transform: { element: string; ratio: number } | null,
+  transform: AttackTransform | null,
 ): AppEffect[] {
   // Use effect_id when available (same as tooltip) to exclude passive +AirDmg bonuses
   // that share the same stat name as weapon attack effects (e.g. id=47 passive vs id=189 attack).
   const base = weapon.effects.filter(e =>
     e.effect_id != null
-      ? WEAPON_ATTACK_IDS.has(e.effect_id) && e.effect_id !== 225
+      ? WEAPON_ATTACK_IDS.has(e.effect_id) && !MOVE_IDS.has(e.effect_id)
       : Object.prototype.hasOwnProperty.call(WEAPON_ATTACK_STAT, e.stat),
   )
-  // A weapon's neutral attack can be a plain damage line or a steal line
-  // (e.g. Pandamonium Wand only has "Neutral steal") — WEAPON_ATTACK_STAT
-  // already classifies both as 'neutral'; checking just the literal
-  // 'Neutral damage' string missed every steal-only weapon.
-  if (!transform || !weapon.effects.some(e => WEAPON_ATTACK_STAT[e.stat] === 'neutral')) return base
-  const cap = `${transform.element.charAt(0).toUpperCase()}${transform.element.slice(1)}`
-  const r = transform.ratio / 100
-  return base.map(e => {
-    if (WEAPON_ATTACK_STAT[e.stat] !== 'neutral') return e
-    // Dofus rounds transformed weapon damage DOWN, not up (see EquipmentGrid.tsx).
-    const newMin = Math.floor(e.min * r)
-    const newMax = e.max > 0 ? Math.floor(e.max * r) : newMin
-    // Keep "damage" vs "steal" matching the source line, not hardcoded —
-    // transforming a steal line must stay a steal line.
-    return { ...e, stat: `${cap} ${IS_STEAL(e.stat) ? 'steal' : 'damage'}`, min: newMin, max: newMax }
-  })
+  return base.map(e => transformAttackLine(e, transform))
 }
 
-/** True for attack lines that deal elemental damage (AP cost, MP removal, heals, etc. are not). */
+/** True for attack lines that deal elemental damage (AP and MP removal, heals, etc. are not). */
 export function isDamageLine(e: AppEffect): boolean {
   return Object.prototype.hasOwnProperty.call(WEAPON_ATTACK_STAT, e.stat) || BEST_ELEMENT_STATS.has(e.stat)
 }

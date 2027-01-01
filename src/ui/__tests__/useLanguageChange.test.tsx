@@ -25,4 +25,14 @@ describe('useLanguageChange', () => {
     act(() => change('fr'))
     expect(seen).toBe('/fr?b=new')
   })
+
+  it('saves the chosen language, also when the page already shows it', () => {
+    localStorage.setItem('dofus-forge-lang', 'fr')
+    render(<MemoryRouter initialEntries={['/es']}><Routes><Route path="*" element={<Probe />} /></Routes></MemoryRouter>)
+    act(() => change('es'))
+    expect(localStorage.getItem('dofus-forge-lang')).toBe('es')
+    act(() => change('en'))
+    expect(localStorage.getItem('dofus-forge-lang')).toBe('en')
+    localStorage.clear()
+  })
 })

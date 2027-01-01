@@ -70,11 +70,33 @@ describe('simulateSpellHits — alternatives never add up', () => {
     expect(hits(2, lvl)[0].hit).toMatchObject({ min: 29, max: 33 })
   })
 
+  it('a repeated hit lands every time, resisted each time (Cataract: 2 × 14–16)', () => {
+    const lvl = level([{ element: 'water', min: 14, max: 16, kind: 'damage', hits: 2 }])
+    expect(hits(13711, lvl)[0].hit).toMatchObject({ min: 28, max: 32 })
+    const resist = { ...NO_RESIST, water: { fixed: 5, percent: 0 } }
+    expect(simulateSpellHits(13711, lvl, stats(), NO_MODS, resist)[0].hit).toMatchObject({ min: 18, max: 22 })
+  })
+
   it('a random element per cast gives one variant per element (Perfidious Boomerang)', () => {
     const lvl = level((['earth', 'fire', 'water', 'air'] as const).map(element => ({ element, min: 26, max: 29, kind: 'steal' as const })))
     const variants = hits(3, lvl)
     expect(variants.map(v => v.element)).toEqual(['earth', 'fire', 'water', 'air'])
     expect(variants[0].hit).toMatchObject({ min: 26, max: 29 })
+  })
+
+  it("a best-element spell hits in the caster's best element, against that resistance (Intimidation)", () => {
+    const lvl = level([{ element: 'neutral', min: 8, max: 10, kind: 'damage', best: 'best' }])
+    const resist = { ...NO_RESIST, fire: { fixed: 0, percent: 50 } }
+    expect(simulateSpellHits(13108, lvl, stats({ intelligence: 1000 }), NO_MODS, resist)).toEqual([
+      { element: null, hit: expect.objectContaining({ min: 44, max: 55 }) },
+    ])
+  })
+
+  it('Supernova hits in the best element and the worst one at once', () => {
+    const lvl = level([
+      { element: 'neutral', min: 19, max: 21, kind: 'damage', best: 'best' }, { element: 'neutral', min: 9, max: 11, kind: 'damage', best: 'worst' },
+    ])
+    expect(hits(32033, lvl)).toEqual([{ element: null, hit: expect.objectContaining({ min: 28, max: 32 }) }])
   })
 
   it('spells that hit every element at once still add up (Xelor Toll, id 13300)', () => {

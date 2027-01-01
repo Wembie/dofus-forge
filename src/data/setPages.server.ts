@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import type { AppItem, AppSet } from './loaders.ts'
 import { catalog } from './buildCatalog.server.ts'
 import {
-  GUIDE_ELEMENTS, LEVEL_BRACKETS, elementScore, fullSetTotals, gearTotals, setClass, setLevel, setSlugs, statElements,
-  type GuideBuild, type GuideElement, type SetLink, type StatTotal,
+  GUIDE_ELEMENTS, LEVEL_BRACKETS, elementScore, fullSetTotals, gearTotals, setClass, setLevel, setSlugs, statElements, wearablePieces,
+  type GuideElement, type SetLink, type StatTotal,
 } from './setGuide.ts'
 import { fetchPublicBuilds, type BuildRow } from '@/features/builds/api.ts'
 import type { PathLang } from '@/i18n/langPath.ts'
@@ -75,23 +75,13 @@ export async function loadSetsIndex(lang: PathLang) {
 
 let publicBuildsRequest: Promise<BuildRow[]> | null = null
 
-/** The public builds (gear only), once per prerender. Empty without Supabase (CI). */
+/**
+ * The public builds (gear only), once per prerender. Empty without Supabase
+ * (CI). Only counts leave this file: the pages load the current builds in
+ * the browser (src/features/set-guide/usePublicBuilds.ts).
+ */
 function publicBuilds(): Promise<BuildRow[]> {
   return (publicBuildsRequest ??= fetchPublicBuilds({ sort: 'rating', page: 0, pageSize: 1000 }).then(r => (r.error ? [] : r.data)))
-}
-
-function toGuideBuild(build: BuildRow, elements: GuideElement[]): GuideBuild {
-  return {
-    id:        build.id,
-    name:      build.name,
-    classSlug: build.class_slug,
-    gender:    build.gender,
-    level:     build.level,
-    rating:    build.avg_rating,
-    likes:     build.like_count,
-    author:    build.profiles?.username ?? null,
-    elements,
-  }
 }
 
 const SET_PAGE_RELATED = 6
@@ -103,6 +93,7 @@ export async function loadSetPage(lang: PathLang, slug: string) {
   if (!entry) return null
 
   const { set, items } = entry
+  const worn = wearablePieces(items)
   const tiers = Object.entries(set.bonuses)
     .map(([pieces, effects]) => ({ pieces: Number(pieces), effects }))
     .sort((a, b) => a.pieces - b.pieces)
@@ -115,18 +106,18 @@ export async function loadSetPage(lang: PathLang, slug: string) {
     .map(toLink)
 
   const itemIds = new Set(set.items)
-  const builds = (await publicBuilds())
-    .filter(b => b.snapshot.e.some(id => id != null && itemIds.has(id)))
-    .slice(0, SET_PAGE_BUILDS)
-    .map(b => toGuideBuild(b, []))
+  const wearing = (await publicBuilds()).filter(b => b.snapshot.e.some(id => id != null && itemIds.has(id)))
 
   return {
     set:    toLink(entry),
-    items:  items.map(({ ankama_id, name, level, type, slot, effects, image_url, description, conditions }) => ({ ankama_id, name, level, type, slot, effects, image_url, description, conditions })),
+    items:  items.map(({ ankama_id, name, level, type, slot, effects, image_url, description, conditions, restriction, only_set }) => ({ ankama_id, name, level, type, slot, effects, image_url, description, conditions, restriction, only_set })),
     tiers,
     totals: fullSetTotals(set, items).list() satisfies StatTotal[],
+    /** The pieces those totals wear, only when the set has more than fit at once. */
+    totalsOf: worn.length < items.length ? worn.map(it => it.name) : null,
     related,
-    builds,
+    /** Cards to keep room for while the builds load. */
+    buildCount: Math.min(wearing.length, SET_PAGE_BUILDS),
   }
 }
 
@@ -138,7 +129,7 @@ const CLASS_BUILDS = 8
 /**
  * The class guide's build sections: the strongest sets of each element in
  * every level bracket, the sets made for the class (they modify its spells)
- * and its community builds, each tagged with the elements its gear plays.
+ * and how many of its community builds play each element.
  */
 export async function loadClassBuildGuide(lang: PathLang, classId: string) {
   const [{ entries }, local] = await Promise.all([guide(lang), catalog(lang)])
@@ -157,10 +148,11 @@ export async function loadClassBuildGuide(lang: PathLang, classId: string) {
   const builds = (await publicBuilds())
     .filter(b => b.class_slug === classId)
     .slice(0, CLASS_BUILDS)
-    .map(b => {
-      const gear = b.snapshot.e.flatMap(id => (id != null && local.items.has(id) ? [local.items.get(id)!] : []))
-      return toGuideBuild(b, statElements(gearTotals(gear, local.sets)))
-    })
+  const buildElements: Partial<Record<GuideElement, number>> = {}
+  for (const b of builds) {
+    const gear = b.snapshot.e.flatMap(id => (id != null && local.items.has(id) ? [local.items.get(id)!] : []))
+    for (const el of statElements(gearTotals(gear, local.sets))) buildElements[el] = (buildElements[el] ?? 0) + 1
+  }
 
-  return { byElement, classSets, builds }
+  return { byElement, classSets, buildCount: builds.length, buildElements }
 }

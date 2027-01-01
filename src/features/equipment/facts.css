@@ -63,6 +63,9 @@
 .facts-effects span {
   color: var(--muted);
 }
+.facts-effects .is-move {
+  grid-column: 2 / -1;
+}
 .facts-effects .is-negative b,
 .facts-effects .is-negative span {
   color: var(--negative);

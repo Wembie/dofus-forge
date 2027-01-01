@@ -7,7 +7,7 @@ export const PVP = 'pvp'
 let gearRequest: Promise<GearData> | null = null
 /** The Forge's builds for every element and level (public/data/class-gear.json), fetched once. */
 export function loadClassGear(): Promise<GearData> {
-  gearRequest ??= fetch(`${import.meta.env.BASE_URL}data/class-gear.json`).then(res => {
+  gearRequest ??= fetch(`${import.meta.env.BASE_URL}data/class-gear.json?v=${__DATA_REV__}`).then(res => {
     if (!res.ok) throw new Error(`class-gear.json: ${res.status}`)
     return res.json() as Promise<GearData>
   }).catch((err: unknown) => {

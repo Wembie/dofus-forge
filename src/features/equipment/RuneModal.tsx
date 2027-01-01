@@ -12,7 +12,7 @@ import {
   statIconUrl,
   transcendenceIconUrl,
 } from "@/features/equipment/statDisplay.ts";
-import { exoticOf, runeStat } from "@/engine/runes.ts";
+import { exoticOf, runeStat, sameExoSlot } from "@/engine/runes.ts";
 import {
   FORGEABLE_SLOTS,
   TRANSCENDENCE,
@@ -31,6 +31,7 @@ import {
   EXOTIC_LIMIT,
   RUNE_WEIGHT,
   exoticFirst,
+  isMagesmithable,
   quickValuesFor,
   runeImpossible,
   runeRoom,
@@ -173,6 +174,8 @@ export function RuneModal({
     b = useBuildStore(
       useShallow((s) => ({
         runes: s.runes[slot],
+        allRunes: s.runes,
+        equipped: s.equipped,
         forjamagoName: s.forjamagoNames[slot],
         setRune: s.setRune,
         setExotic: s.setExotic,
@@ -203,13 +206,21 @@ export function RuneModal({
     STAT_META[stat] ? t(STAT_META[stat].tKey) : stat;
   const n = amount === "" ? 0 : amount;
   const fits = runeRoom(item, runes, selected),
-    lockedByRunes = normal.length > 0;
+    lockedByRunes = normal.length > 0,
+    fixed = !isMagesmithable(item);
   const blockText = (block: RuneBlock, weight: number, used: number) =>
-    block === "transcendence"
+    block === "fixed"
+      ? t("runes_block_fixed")
+      : block === "transcendence"
       ? t("runes_block_transcendence")
       : block === "line"
         ? t("runes_block_line", { weight, limit: EXOTIC_LIMIT })
         : t("runes_block_item", { used, limit: EXOTIC_LIMIT });
+  // The game counts one AP, one MP and one Range exo per character.
+  const repeated = (stat: string) => {
+    const other = sameExoSlot(b.allRunes, slot, stat, (s) => b.equipped[s as SlotId] != null);
+    return other ? t("runes_exo_repeated", { stat: label(stat), slot: t(`slot_${other}`) }) : null;
+  };
   function pick(stat: string) {
     setSelected(stat);
     setAmount(quickValuesFor(stat)[0]);
@@ -342,6 +353,7 @@ export function RuneModal({
           ) : (
             <section className="runes-pick" aria-label={t("runes_pick_transcendence")}>
               <p className="runes-note">{t("runes_transcendence_note")}</p>
+              {fixed && <p className="runes-error">{t("runes_block_fixed")}</p>}
               {lockedByRunes && <p className="runes-error">{t("runes_transcendence_blocked")}</p>}
               <div className="runes-grid">
                 {TRANSCENDENCE.map(({ stat }) => {
@@ -420,6 +432,7 @@ export function RuneModal({
                 ) : (
                   <p className="runes-error">{blockText(fits.block, fits.lineWeight, fits.itemWeight)}</p>
                 )}
+                {repeated(selected) && <p className="runes-error" role="status">{repeated(selected)}</p>}
               </div>
             ) : (
               <div className="runes-add">
@@ -456,7 +469,7 @@ export function RuneModal({
                         </button>
                       ))}
                     </div>
-                    {options.length > 0 && !options.some((o) => o.allowed) && (
+                    {!fixed && options.length > 0 && !options.some((o) => o.allowed) && (
                       <p className="runes-error">
                         {t("runes_no_rank", {
                           weight: lineWeight(item, focus),
@@ -479,6 +492,7 @@ export function RuneModal({
                   </button>
                 )}
               </h3>
+              {fixed && entries.length > 0 && <p className="runes-error">{t("runes_fixed_carried")}</p>}
               {forgeable && (
                 <div className={"runes-exotic" + (exotic ? " is-set" : "")}>
                   {exotic ? (
@@ -529,6 +543,7 @@ export function RuneModal({
                         <span>
                           {label(stat)}
                           {impossible && <small>{t("runes_impossible")}</small>}
+                          {!impossible && stat !== selected && repeated(stat) && <small>{repeated(stat)}</small>}
                         </span>
                         <b>+{value}</b>
                         <button

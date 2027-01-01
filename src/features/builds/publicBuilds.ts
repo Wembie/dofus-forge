@@ -40,6 +40,8 @@ export type BuildRow = BuildGameVersions & {
   comment_count: number
   is_featured?:  boolean
   created_at:    string
+  /** The first time it became public; null while it never was. */
+  first_published_at?: string | null
   user_id:       string
   fork_of:       string | null
   /** The language the build was written in; null for builds published before it was recorded. */
@@ -56,6 +58,9 @@ export function buildTags(build: Pick<BuildRow, 'build_tags'>): Tag[] {
 /** Most tags a build can carry: enough to describe it, few enough to scan. */
 export const MAX_BUILD_TAGS = 5
 
+/** When readers first could find it; its save date until then. */
+export const publishedAt = (build: Pick<BuildRow, 'created_at' | 'first_published_at'>) => build.first_published_at ?? build.created_at
+
 /** updated_at versions the build's preview image URL (the Worker uses the same value). */
 export type BuildDetailRow = BuildRow & { updated_at: string }
 
@@ -63,7 +68,7 @@ export type BuildDetailRow = BuildRow & { updated_at: string }
 // several relationships to profiles (fk_pinned_build, plus many-to-many via
 // build_likes/build_ratings/build_bookmarks as junction tables), so a bare
 // `profiles(...)` embed is ambiguous and PostgREST rejects it (PGRST201).
-export const ROW_COLUMNS = 'id, name, slug, class_slug, gender, level, visibility, is_featured, like_count, avg_rating, rating_count, view_count, comment_count, created_at, game_version, created_game_version, language, user_id, fork_of, profiles!builds_user_id_fkey(username, display_name, avatar_url, exclusive_avatar_slug), build_tags(tags(id, name, category))'
+export const ROW_COLUMNS = 'id, name, slug, class_slug, gender, level, visibility, is_featured, like_count, avg_rating, rating_count, view_count, comment_count, created_at, first_published_at, game_version, created_game_version, language, user_id, fork_of, profiles!builds_user_id_fkey(username, display_name, avatar_url, exclusive_avatar_slug), build_tags(tags(id, name, category))'
 export const DETAIL_COLUMNS = `${ROW_COLUMNS}, snapshot, updated_at`
 // Cards draw the equipment icons (snapshot.e) and the build's main stats, which
 // need the points, scrolls and magesmithy too (a, s, r). Names and passives are
@@ -75,7 +80,7 @@ export const LIST_COLUMNS = `${ROW_COLUMNS}, e:snapshot->e, a:snapshot->a, s:sna
 // Only a missing optional column permits a retry; network/RLS errors stay errors.
 export type DbError = { code?: string; message: string } | null
 export const missingColumn = (error: DbError) =>
-  (error?.code === '42703' || error?.code === 'PGRST204') && error.message.match(/created_game_version|language/)?.[0]
+  (error?.code === '42703' || error?.code === 'PGRST204') && error.message.match(/created_game_version|language|first_published_at/)?.[0]
 export async function withBuildOrigin<T extends { error: DbError }>(columns: string, query: (columns: string) => PromiseLike<T>): Promise<T> {
   const result = await query(columns)
   const column = missingColumn(result.error)
@@ -116,7 +121,7 @@ const SORT_COLUMN: Record<ExploreSort, string> = {
   // Bayesian average (generated column): one 5-star vote no longer beats dozens of 4.9s.
   rating: 'rating_score',
   likes:  'like_count',
-  recent: 'created_at',
+  recent: 'first_published_at',
   views:  'view_count',
 }
 
@@ -138,7 +143,7 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
       ? supabase.rpc('following_builds', {}, { get: true, ...count }).select(select)
       : supabase.from('builds').select(select, count))
       .eq('visibility', 'public')
-      .order(SORT_COLUMN[opts.sort], { ascending: false })
+      .order(opts.sort === 'recent' && !columns.includes(SORT_COLUMN.recent) ? 'created_at' : SORT_COLUMN[opts.sort], { ascending: false })
     // Equal rating scores: the build more players rated comes first.
     if (opts.sort === 'rating') query = query.order('rating_count', { ascending: false })
     // Tie-breaker: most builds share like/view/rating counts (often 0), and
@@ -151,7 +156,7 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
     if (opts.maxLevel != null) query = query.lte('level', opts.maxLevel)
     if (opts.language) query = query.eq('language', opts.language)
     // `builds.search_vector` is a generated+indexed tsvector column (idx_builds_search,
-    // a GIN index — see docs/DATABASE.md) — no schema change needed for this. 'simple'
+    // a GIN index — see docs/DATABASE.md). 'simple'
     // config matches exactly how the column itself was generated (no language stemming,
     // since names/descriptions are free text in any of the app's 4 languages).
     //
@@ -159,14 +164,17 @@ export const fetchPublicBuilds = guard(async function fetchPublicBuilds(opts: { 
     // "Emp" needs to find "Empujes" as the user types, which a whole-word tsquery can't do
     // (and plain `ilike '%x%'` would, but at the cost of a full sequential scan: no index
     // supports a leading wildcard without a separate pg_trgm index, which doesn't exist here).
-    // This still hits the existing GIN index — no new migration needed.
+    // This still hits the existing GIN index.
+    //
+    // The column splits words at punctuation ("12/6/3" is 12, 6, 3), so a typed word is
+    // split the same way and its parts must follow each other (<->).
     if (opts.search?.trim()) {
       const tsQuery = opts.search
         .trim()
         .split(/\s+/)
-        .map(w => w.replace(/[^\p{L}\p{N}]/gu, '')) // strip tsquery operators/punctuation — avoid syntax errors, not a security issue (PostgREST params are always bound, never interpolated SQL)
+        // Letters and digits only: also keeps tsquery operators out — avoid syntax errors, not a security issue (PostgREST params are always bound, never interpolated SQL)
+        .map(w => (w.match(/[\p{L}\p{N}]+/gu) ?? []).map(part => `${part}:*`).join(' <-> '))
         .filter(Boolean)
-        .map(w => `${w}:*`)
         .join(' & ')
       if (tsQuery) query = query.textSearch('search_vector', tsQuery, { config: 'simple' })
     }

@@ -10,7 +10,7 @@ import { useDataStore } from '@/store/dataStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { combinedEffects, DRACORUNE_IDS, dracoDisplayEffects, dracoruneShownKind, transformDracorune } from '@/engine/dracorunes.ts'
 import { ItemFactsList } from './ItemFacts.tsx'
-import { STAT_META, fmtValue, isIgnored, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
+import { STAT_META, conditionLines, fmtValue, isIgnored, runeIconFallback, runeKeyIconUrl, statIconUrl } from './statDisplay.ts'
 import './item-sheet.css'
 
 interface ItemSheetProps {
@@ -42,6 +42,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
   const dracoApplied = useDracorunes(s => slotId ? s.applied[slotId] : undefined)
   const dracoActive = slotId != null && dracoforgeGateOpen() && dracoApplied?.itemId === item.ankama_id
   const runesForSlot = useBuildStore(s => (slotId && s.runes[slotId]) || NO_RUNES)
+  const weaponTransform = useBuildStore(s => slotId && s.weaponTransforms[slotId])
   const dracoEffects = dracoActive ? transformDracorune(item, runesForSlot, dracoApplied!.rune) : null
   const effectiveItem = dracoEffects ? { ...item, effects: dracoDisplayEffects(item, runesForSlot, dracoEffects) } : item
   const dracorunes = useDataStore(s => s.dracorunes)
@@ -70,6 +71,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const conditions = conditionLines(item, t)
   const runes = Object.entries(slotRunes ?? {}).filter(([, v]) => v > 0).sort(([a], [b]) => Number(isExoticKey(b)) - Number(isExoticKey(a)))
 
   return (
@@ -79,7 +81,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
           <span className="item-sheet-art">{item.image_url && <img src={item.image_url} alt="" />}</span>
           <div>
             <h3>{item.name}</h3>
-            <p>{t('level')} {item.level} · {item.type}</p>
+            <p>{t('level')} {item.level} · {t(`item_type_${item.type}`, { defaultValue: item.type })}</p>
             {set && (
               <p className="item-sheet-set">
                 <Layers size={13} aria-hidden="true" />
@@ -97,7 +99,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
         </div>
 
         <div className="item-sheet-body">
-          <ItemFactsList item={effectiveItem} lore={false} legendary={legendary} />
+          <ItemFactsList item={effectiveItem} lore={false} legendary={legendary} weaponTransform={weaponTransform} />
 
           {runes.length > 0 && (
             <div role="group" className="item-sheet-section" aria-label={t('magesmithy')}>
@@ -115,6 +117,7 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
                   )
                 })}
               </ul>
+              {item.enhanceable === false && <p className="item-sheet-warning">{t('runes_fixed_carried')}</p>}
             </div>
           )}
 
@@ -138,19 +141,16 @@ export function ItemSheet({ slotLabel, item, slotId, slotRunes, set, onClose, on
             </div>
           )}
 
-          {item.conditions && item.conditions.length > 0 && (
+          {conditions.length > 0 && (
             <div role="group" className="item-sheet-section" aria-label={t('conditions')}>
               <h4>{t('conditions')}</h4>
               <ul className="item-sheet-conditions">
-                {item.conditions.map((c, i) => {
-                  const meta = STAT_META[c.stat]
-                  return (
-                    <li key={i}>
-                      {meta?.icon && <img src={statIconUrl(meta.icon)} alt="" width={14} height={14} />}
-                      {meta ? t(meta.tKey) : c.stat} {c.operator} {c.value}
-                    </li>
-                  )
-                })}
+                {conditions.map(({ icon, text }) => (
+                  <li key={text}>
+                    {icon && <img src={statIconUrl(icon)} alt="" width={14} height={14} />}
+                    {text}
+                  </li>
+                ))}
               </ul>
             </div>
           )}

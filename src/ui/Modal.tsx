@@ -10,7 +10,8 @@ type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | 'full'
 
 export type ModalProps = {
   open:       boolean
-  onClose:    () => void
+  /** Omit it for a window that has to be answered. */
+  onClose?:   () => void
   title?:     string
   /** Accessible name when the modal draws its own heading instead of `title`. */
   ariaLabel?:  string
@@ -123,7 +124,7 @@ export function Modal({ open, onClose, title, ariaLabel, labelledBy, size = 'md'
             >
               {title}
             </h2>
-            <button
+            {onClose && <button
               onClick={onClose}
               aria-label={t('modal_close')}
               className={cn(
@@ -134,7 +135,7 @@ export function Modal({ open, onClose, title, ariaLabel, labelledBy, size = 'md'
               )}
             >
               <X size={14} />
-            </button>
+            </button>}
           </div>
         )}
 

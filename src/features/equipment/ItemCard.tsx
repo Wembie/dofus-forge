@@ -1,21 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, LockKeyhole } from 'lucide-react'
-import type { AppEffect, AppItem, AppCondition } from '@/data/loaders.ts'
-import { WEAPON_ATTACK_IDS, IGNORED_EFFECT_IDS } from '@/engine/statMap.ts'
+import type { AppEffect, AppItem } from '@/data/loaders.ts'
+import { WEAPON_ATTACK_IDS, IGNORED_EFFECT_IDS, transformAttackLine, type AttackTransform } from '@/engine/statMap.ts'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
-import { WEAPON_ATTACK_STAT, IS_STEAL } from '@/features/spells/spellCalc.ts'
-import { STAT_META, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
+import { STAT_META, WEAPON_MOVES, conditionLines, isIgnored, fmtValue, statIconUrl, runeKeyIconUrl, runeIconFallback } from './statDisplay.ts'
 import { ItemSpellEffects } from './ItemSpellEffects.tsx'
 import './item-card.css'
-
-type Line = { stat: string; min: number; max: number; transformed?: boolean }
 
 export interface ItemCardProps {
   item: AppItem
   runes?: Record<string, number>
   forjamagoName?: string
   /** A transformed weapon's neutral attack, shown in the chosen element. */
-  weaponTransform?: { element: string; ratio: number } | null
+  weaponTransform?: AttackTransform | null
   set?: { name: string; count: number; max: number; nextBonus?: string }
   /** The companion's chosen legendary bonus: shown as the item's own ability
    * (it isn't one — fetched item data never carries it), same spot the game
@@ -42,38 +39,33 @@ export interface ItemCardProps {
  */
 export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, legendary, dracoApplied, dracoOriginal, dracoTransformed }: ItemCardProps) {
   const { t } = useTranslation()
-  const all = item.effects.filter(e => !isIgnored(e.stat) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
+  const isWeapon = item.slot === 'weapon' || item.ap_cost != null
+  const all = item.effects.filter(e => (!isIgnored(e.stat) || (isWeapon && e.stat in WEAPON_MOVES)) && (e.effect_id == null || !IGNORED_EFFECT_IDS.has(e.effect_id)))
   const dracoValue = (rows: AppEffect[], stat: string) => rows.filter(e => e.stat === stat).map(e => fmtValue(e.min, e.max)).join(' · ') || '0'
   const dracoChanged = dracoOriginal && dracoTransformed
     ? [...new Set([...dracoOriginal, ...dracoTransformed].map(e => e.stat))].filter(stat => !isIgnored(stat) && dracoValue(dracoOriginal, stat) !== dracoValue(dracoTransformed, stat))
     : []
-  const isWeapon = item.slot === 'weapon' || item.ap_cost != null
   const isAttack = (e: (typeof all)[number]) => e.effect_id != null && WEAPON_ATTACK_IDS.has(e.effect_id)
   const rawAttack = isWeapon ? all.filter(isAttack) : []
   const stats = isWeapon ? all.filter(e => !isAttack(e)) : all
-  const attack: Line[] = weaponTransform && isWeapon
-    ? rawAttack.map(e => {
-        if (WEAPON_ATTACK_STAT[e.stat] !== 'neutral') return e
-        const element = weaponTransform.element.charAt(0).toUpperCase() + weaponTransform.element.slice(1)
-        const r = weaponTransform.ratio / 100
-        // Neutral damage or steal alike; the game rounds transformed damage down.
-        return { ...e, stat: `${element} ${IS_STEAL(e.stat) ? 'steal' : 'damage'}`, min: Math.floor(e.min * r), max: e.max > 0 ? Math.floor(e.max * r) : 0, transformed: true }
-      })
-    : rawAttack
+  const attack = rawAttack.map(e => transformAttackLine(e, weaponTransform))
+  const conditions = conditionLines(item, t)
   const activeRunes = Object.entries(runes ?? {}).filter(([, v]) => v > 0).sort(([a], [b]) => Number(isExoticKey(b)) - Number(isExoticKey(a)))
   const ability = item.ability?.split('\n').filter(Boolean)
     ?? (legendary ? [legendary.name, legendary.text] : [])
 
-  const line = (e: Line, i: number, kind: 'attack' | 'stat') => {
+  const line = (e: AppEffect & { transformed?: true }, i: number, kind: 'attack' | 'stat') => {
+    const move = WEAPON_MOVES[e.stat]
     const meta = STAT_META[e.stat]
+    const icon = (move ?? meta)?.icon
     const value = kind === 'attack'
       ? (e.min === e.max || e.max === 0 ? String(e.min) : `${e.min} ${t('range_sep_neg')} ${e.max}`)
       : fmtValue(e.min, e.max, t('range_sep_neg'))
     return (
-      <li key={i} className={e.min < 0 && kind === 'stat' ? 'is-negative' : undefined} style={meta?.color ? { color: meta.color } : undefined}>
-        {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} /> : <i />}
-        {e.stat === 'Pushes back cell'
-          ? <span>{t('spell_push', { cells: e.min })}</span>
+      <li key={i} className={(e.min < 0 || e.max < 0) && kind === 'stat' ? 'is-negative' : undefined} style={meta?.color ? { color: meta.color } : undefined}>
+        {icon ? <img src={statIconUrl(icon)} alt="" width={13} height={13} /> : <i />}
+        {move
+          ? <span>{t(move.tKey, { cells: e.min })}</span>
           : <><b>{value}</b><span>{meta ? t(meta.tKey) : e.stat}</span>{e.transformed && <small>{weaponTransform!.ratio}%</small>}</>}
       </li>
     )
@@ -83,7 +75,7 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
     <div className="item-card">
       <header className="item-card-head">
         <p className="item-card-name">{item.name}</p>
-        <p className="item-card-meta">{t('level')} {item.level} · {item.type}</p>
+        <p className="item-card-meta">{t('level')} {item.level} · {t(`item_type_${item.type}`, { defaultValue: item.type })}</p>
         {set && <p className="item-card-set">{set.name} <span>{set.count}/{set.max}</span></p>}
         {dracoApplied !== undefined && (
           <p className="item-card-draco">
@@ -158,19 +150,16 @@ export function ItemCard({ item, runes, forjamagoName, weaponTransform, set, leg
 
       {set?.nextBonus && <p className="item-card-note is-section">{t('next_bonus')}: {set.nextBonus}</p>}
 
-      {item.conditions && item.conditions.length > 0 && (
+      {conditions.length > 0 && (
         <section>
           <h4>{t('conditions')}</h4>
           <ul className="item-card-lines">
-            {item.conditions.map((c: AppCondition, i: number) => {
-              const meta = STAT_META[c.stat]
-              return (
-                <li key={i}>
-                  {meta?.icon ? <img src={statIconUrl(meta.icon)} alt="" width={13} height={13} /> : <i />}
-                  <span>{meta ? t(meta.tKey) : c.stat} {c.operator} {c.value}</span>
-                </li>
-              )
-            })}
+            {conditions.map(({ icon, text }) => (
+              <li key={text}>
+                {icon ? <img src={statIconUrl(icon)} alt="" width={13} height={13} /> : <i />}
+                <span>{text}</span>
+              </li>
+            ))}
           </ul>
         </section>
       )}

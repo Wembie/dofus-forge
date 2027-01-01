@@ -1,6 +1,7 @@
 import type { SyntheticEvent } from 'react'
 import { isExoticKey, runeStat } from '@/engine/runes.ts'
 import type { StatBlock } from '@/engine/types.ts'
+import type { AppCondition, AppItem } from '@/data/loaders.ts'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -41,7 +42,8 @@ export const STAT_META: Record<string, StatMeta> = {
   'Neutral damage':      { icon: 'neutral',            color: 'var(--neutral)',  tKey: 'stat_neutral_damage' },
   'Earth steal':         { icon: 'strength_damage',    color: 'var(--earth)',    tKey: 'stat_earth_steal'    },
   'Fire steal':          { icon: 'intelligence_damage',color: 'var(--fire)',     tKey: 'stat_fire_steal'     },
-  'Fire heals':          { icon: 'intelligence_damage',color: 'var(--fire)',     tKey: 'stat_fire_steal'     },
+  'Fire heals':          { icon: 'heals',              color: 'var(--fire)',     tKey: 'stat_fire_heal'      },
+  'Neutral heals':       { icon: 'heals',              color: 'var(--neutral)',  tKey: 'stat_neutral_heal'   },
   'Air steal':           { icon: 'agility_damage',     color: 'var(--air)',      tKey: 'stat_air_steal'      },
   'Water steal':         { icon: 'chance_damage',      color: 'var(--water)',    tKey: 'stat_water_steal'    },
   'Neutral steal':       { icon: 'neutral',            color: 'var(--neutral)',  tKey: 'stat_neutral_steal'  },
@@ -101,16 +103,42 @@ const IGNORED = new Set([
   'Steals kamas',
 ])
 
+/** Weapon hits that move someone: shown among the attack lines, as a sentence with the cells, and never a stat. */
+export const WEAPON_MOVES: Record<string, { icon: string; tKey: string }> = {
+  'Pushes back cell': { icon: 'push_damage', tKey: 'spell_push' },
+  'Attracts by cell': { icon: 'pull',        tKey: 'spell_pull' },
+  'Advances by cell': { icon: 'mp',          tKey: 'spell_advance' },
+}
+
 export function isIgnored(stat: string): boolean {
   return IGNORED.has(stat) || (stat.includes(':') && !stat.startsWith('%'))
 }
 
 /** Show value for a stat effect. Handles fixed (min=max), range, and max=0 quirk. */
 export function fmtValue(min: number, max: number, negSep = '–'): string {
+  if (min === 0 && max < 0) return `0 ${negSep} ${max}`
   if (min === max || max === 0 || max < min) return `${min >= 0 ? '+' : ''}${min}`
   // Negative range: show less-negative (smaller absolute) first → -401 a -500 / -401 to -500
   if (max < 0) return `${max} ${negSep} ${min}`
   return `+${min}–${max}`
+}
+
+/** One equip condition as text: "Strength > 300", "Set bonus < 2", "AP < 12 or MP < 6". */
+export function conditionText({ stat, operator, value, label, or }: AppCondition, t: (key: string) => string): string {
+  // The game's name for this one is a sentence with a gap: "Be level {0} or higher".
+  const name = stat.includes('{0}') ? t('level') : STAT_META[stat] ? t(STAT_META[stat].tKey) : label ?? stat
+  return [`${name} ${operator} ${value}`, ...(or ?? []).map(o => conditionText(o, t))].join(` ${t('condition_or')} `)
+}
+
+type EquipRules = Pick<AppItem, 'conditions' | 'restriction' | 'only_set'>
+
+/** Everything the game asks to equip an item, one line each. */
+export function conditionLines(item: EquipRules, t: (key: string) => string): { icon?: string; text: string }[] {
+  return [
+    ...(item.restriction ? [{ text: t(`condition_${item.restriction}`) }] : []),
+    ...(item.only_set ? [{ text: t('condition_only_set') }] : []),
+    ...(item.conditions ?? []).map(c => ({ icon: STAT_META[c.stat]?.icon, text: conditionText(c, t) })),
+  ]
 }
 
 const PNG_ICONS = new Set(['strength_damage', 'intelligence_damage', 'chance_damage', 'agility_damage', 'neutral_damage', 'dofus', 'pull'])

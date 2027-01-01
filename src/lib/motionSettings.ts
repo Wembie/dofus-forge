@@ -1,4 +1,4 @@
-import { readLocal } from '@/lib/storage.ts'
+import { readLocal, writeLocal } from '@/lib/storage.ts'
 
 const CHARACTER_LS_KEY  = 'dofus-forge-character'
 export const MOTION_SETTINGS_EVENT = 'forge-motion-settings-change'
@@ -19,6 +19,6 @@ export function getCharacterMode(): CharacterMode {
 }
 
 export function setCharacterMode(mode: CharacterMode) {
-  localStorage.setItem(CHARACTER_LS_KEY, mode)
+  writeLocal(CHARACTER_LS_KEY, mode)
   window.dispatchEvent(new Event(MOTION_SETTINGS_EVENT))
 }

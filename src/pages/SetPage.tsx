@@ -7,12 +7,13 @@ import { langFromPath, langPathPrefix, langPathRootSegment } from '@/i18n/langPa
 import { usePageSeo, pageOgImage, SITE, type SeoLang } from '@/seo/useSeoMeta.ts'
 import { DOFUS_GAME_VERSION, DOFUS_PATCH } from '@/data/gameVersion.ts'
 import { Breadcrumbs, JsonLd } from '@/seo/JsonLd.tsx'
-import { STAT_META, isIgnored } from '@/features/equipment/statDisplay.ts'
+import { STAT_META, conditionLines, isIgnored } from '@/features/equipment/statDisplay.ts'
 import { ItemFactsList, ItemPeek } from '@/features/equipment/ItemFacts.tsx'
 import type { AppItem } from '@/data/loaders.ts'
 import { CLASS_DATA } from '@/features/class-picker/classData.ts'
 import { useClassName } from '@/features/class-picker/useClassName.ts'
-import { ElementChips, GuideBuildCard, SetCard, StatLine } from '@/features/set-guide/SetGuideUI.tsx'
+import { ElementChips, GuideBuildCard, GuideBuildsLoading, SetCard, StatLine } from '@/features/set-guide/SetGuideUI.tsx'
+import { setBuilds, usePublicBuilds } from '@/features/set-guide/usePublicBuilds.ts'
 import { loadSetPage, type SetPageData } from '@/data/setPages.server.ts'
 
 // The page's h1 is set in Alegreya: start the font with the HTML instead of after
@@ -58,7 +59,8 @@ export function SetPage() {
 
 function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; prefix: string; homePath: string; summary: string }) {
   const { t } = useTranslation()
-  const { set, items, tiers, totals, related, builds } = data
+  const { set, items, tiers, totals, totalsOf, related } = data
+  const builds = usePublicBuilds(data.buildCount > 0 ? setBuilds(items.map(it => it.ankama_id)) : null)
   const element = set.elements.length === 1 ? set.elements[0] : undefined
   const classInfo = CLASS_DATA.find(c => c.id === set.classId)
   const className = useClassName(set.classId)
@@ -130,7 +132,11 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
               <section aria-labelledby="sp-totals">
                 <div className="sp-section-head">
                   <h2 id="sp-totals">{t('set_page_totals_title')}</h2>
-                  <p>{t('set_page_totals_note', { count: set.pieces })}</p>
+                  <p>
+                    {totalsOf
+                      ? t('set_page_totals_note_choice', { names: totalsOf.join(', ') })
+                      : t('set_page_totals_note', { count: set.pieces })}
+                  </p>
                 </div>
                 <div className="sp-totals">
                   {totals.map(s => <StatLine key={s.stat} stat={s.stat} min={s.value} />)}
@@ -170,10 +176,10 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
                     </span>
                   </div>
                   <div className="sp-item-facts"><ItemFactsList item={it} lore={false} /></div>
-                  {it.conditions && it.conditions.length > 0 && (
+                  {conditionLines(it, t).length > 0 && (
                     <p className="sp-conditions">
                       <b>{t('conditions')}</b>
-                      {it.conditions.map(c => `${STAT_META[c.stat] ? t(STAT_META[c.stat].tKey) : c.stat} ${c.operator} ${c.value}`).join(' · ')}
+                      {conditionLines(it, t).map(c => c.text).join(' · ')}
                     </p>
                   )}
                   {it.description && (
@@ -188,13 +194,15 @@ function SetPageBody({ data, prefix, homePath, summary }: { data: SetPageData; p
           </div>
 
           {/* Only with builds to show: an empty heading is thin content, and the hero already offers the planner. */}
-          {builds.length > 0 && (
+          {(builds ? builds.length > 0 : builds === undefined && data.buildCount > 0) && (
             <section aria-labelledby="sp-builds" className="sp-builds">
               <div className="sp-section-head">
                 <h2 id="sp-builds">{t('set_page_builds_title')}</h2>
                 <p>{t('set_page_builds_note', { name: set.name })}</p>
               </div>
-              <ul>{builds.map(b => <GuideBuildCard key={b.id} build={b} />)}</ul>
+              <ul aria-busy={!builds}>
+                {builds ? builds.map(b => <GuideBuildCard key={b.id} build={b} />) : <GuideBuildsLoading count={data.buildCount} />}
+              </ul>
             </section>
           )}
 
