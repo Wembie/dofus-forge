@@ -48,6 +48,93 @@ how to add cast counts first):
 >
 > I'll ping you once it's in so you can test it. Thanks!
 
+### Sarava3's answers (2027-01-01)
+
+1. **Expected value.** The crit minimum (like 75%) is the build's raw crit
+   stat; a spell's own crit adds to it (a 15% spell with 75% gear crits 90%
+   of the time).
+2. **Sum of the casts.** No buffs between them, no passive effects from
+   Dofus or trophies. The full explanation is on the site's game-mechanics
+   page.
+3. **Target with no resistances**, and the damage of a line is the average
+   of its min roll and its max roll.
+4. **Melee/ranged comes from the search**, not the spell: in the JSON,
+   `"range": true` is ranged, `false` is melee.
+
+They also said to run it with strict minimums, the most threads available,
+and the options that only slow the search unchecked (transcendence runes;
+Dracorunes only where the search uses them: 14 of the 38 do). On their side
+they capped the optimizers at 12 of the machine's 16 threads.
+
+## Damage formula check (2027-01-01)
+
+`formula.ts` equips each search's `gear` and `points` with the site's stat
+engine (`buildStats`, level 200, every scroll) and scores the combo with the
+Forger's damage (`spellHits`, expected hit, the search's range, the sum of
+the casts):
+
+```sh
+npx tsx --tsconfig tsconfig.bench.json bench/sakai/formula.ts
+```
+
+**34 of 38 match `optimum` exactly** (to the hundredth). The other 4 (#1,
+#23, #26, #29) are 3.1 to 3.8% lower, and all of them, and only they, wear
+two or more pieces of **Guira's Ashes** with the **Crimson Dofus** (Dofus
+Pourpre). That set is primordial: its 2-piece bonus is +80 Power, the same
++80 Power the Crimson Dofus gives. Dofus Forge subtracts the overlap when
+both are worn (`primordialStatsInput` in `src/engine/primordial.ts`); Sakaï
+counts both. Without that rule the 4 match exactly too. Which one the game
+does is not verified yet: a question for the creators' channel or an in-game
+check.
+
+## Running the 38 searches
+
+`run.ts` places each search as a Forger order and runs it through the native
+runner of `bench/forge` (the site's engine, 4 Workers, the Standard run's
+hammer and tempering), one search at a time:
+
+- minimums as strict goals with no weight (the score is the combo's damage);
+- damage mode, expected hit, the combo's spells with their casts as weights,
+  the search's melee/ranged;
+- AP and MP exos (up to 2), no transcendence, no pro exos, no item passives,
+  no legendary bonus, every characteristic scrolled, Dracorunes as the search
+  says;
+- the site's current game data (`public/data`), not the bench pin.
+
+The best build meeting every minimum is scored with the same formula and
+compared with `optimum` and with the optimum gear scored under Dofus Forge's
+primordial rule.
+
+```sh
+npx tsx --tsconfig tsconfig.bench.json bench/sakai/run.ts            # all 38, 300 generations
+npx tsx --tsconfig tsconfig.bench.json bench/sakai/run.ts --only 1,22 --generations 600
+```
+
+Results go to `bench/sakai/.work/results.json` (not committed).
+
+### First run (2027-01-01, dev at 0.4.71)
+
+4 Workers (the site's Standard on a small machine), 300 generations, one
+search at a time on a 12-thread Windows PC, native runner (faster than the
+site's WASM, so the times are optimistic). "Reached": the build found scores
+at least `optimum`, both scored with Sakaï's primordial rule.
+
+
+
+- **10 of 38 reached**: #6, #15, #16, #19, #20, #25, #26, #30, #32, #38
+  (Sakaï 38, RoxxSolver 19, Bouftimal 18 in their table).
+- Every search stopped by itself in 8 to 43 s, well under the 60 s limit:
+  the misses are the search settling too early, not the time.
+- #30, #32 and #38 score slightly above `optimum` (100.06 to 0.13% over).
+  That should not happen against an exhaustive search: to check whether
+  those builds break one of Sakaï's rules (#32 uses Ivory Dracorunes from
+  Neutral, which no optimum gear uses) or whether it is rounding.
+- With Dofus Forge's primordial rule, the builds found on #1, #23, #26 and
+  #29 beat Sakaï's optimum gear (100.9 to 103.6%): if the game subtracts the
+  Guira/Crimson overlap, those optimums are not the best gear.
+- Next: the same run with 12 Workers (Sakaï's cap) and more generations, to
+  tell a search limit from a time limit.
+
 ## The file
 
 `sakai-benchmark-2026-12-31.json` is the file the benchmark page offers so
@@ -154,8 +241,8 @@ search on its home page works without an account.
 
 ## What Dofus Forge lacks today
 
-- **Casts per spell.** The Forger's damage mode takes a list of spells and
-  drops repeats (`sanitizeDamage` in `src/features/optimizer/forgeConfig.ts`
+- **Casts per spell** (done in 0.4.71, the − n + stepper). Before it, the Forger's damage mode took a list of spells and
+  dropped repeats (`sanitizeDamage` in `src/features/optimizer/forgeConfig.ts`
   keeps a `Set` of spell ids), so `2× Épée Destructrice, 1× Couperet` can only
   be entered as one of each, which changes which gear is best.
 - The engine already weighs spells: `damageWire` in

@@ -78,3 +78,6 @@ bench/forge/.work/
 # local debug scratch (gear-skin render harness, dev-only junctions/scripts)
 _scratch_*
 public/char/
+
+# Sakaï benchmark runs
+bench/sakai/.work/
