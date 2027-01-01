@@ -1,8 +1,9 @@
 import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
-import type { OptimizerConfig, ForgeRequirement, ForgeIntensity, ForgeCustom, OptimizerStatKey, DofusKind, ProLine, ForgeDamage } from './types.ts'
+import type { OptimizerConfig, ForgeRequirement, ForgeIntensity, ForgeCustom, OptimizerStatKey, DofusKind, ProLine, ForgeDamage, DracoruneKind } from './types.ts'
 import { OPTIMIZER_STATS, leyPreset, suggestedCap, unitValue } from './statList.ts'
 import { sanitizeOverrides, PASSIVE_MODES, sanitizeExcluded, sanitizeLegendaryCandidates, type PassiveEffects } from './forgePassives.ts'
 import type { AppItem } from '@/data/loaders.ts'
+import { TRANSCENDENCE } from '@/features/equipment/transcendence.ts'
 
 export const STORAGE_KEY = 'dofus-forge:optimizer-config'
 export const MAX_LEVEL = 200
@@ -96,6 +97,17 @@ export function sanitizeCasts(raw: unknown, spells: number[]): Record<string, nu
   return Object.keys(out).length ? out : undefined
 }
 
+export const ALL_DRACORUNE_KINDS: readonly DracoruneKind[] = ['air', 'earth', 'fire', 'water', 'ivory', 'ebony']
+/** Every transcendence rune the Forge can place, by the stat name of its table row. */
+export const TRANSCENDENCE_STATS: readonly string[] = TRANSCENDENCE.map(r => r.stat)
+
+// A choice saved before the option existed (or anything unreadable) keeps every entry.
+function sanitizeChoice<T extends string>(raw: unknown, all: readonly T[]): T[] {
+  return Array.isArray(raw) ? all.filter(k => raw.includes(k)) : [...all]
+}
+export const sanitizeDracoruneKinds = (raw: unknown) => sanitizeChoice(raw, ALL_DRACORUNE_KINDS)
+export const sanitizeTranscendenceRunes = (raw: unknown) => sanitizeChoice(raw, TRANSCENDENCE_STATS)
+
 export function sanitizeKinds(raw: unknown): DofusKind[] {
   return Array.isArray(raw) ? DOFUS_KINDS.filter(k => raw.includes(k)) : []
 }
@@ -180,6 +192,7 @@ export function makeDefaultConfig(): OptimizerConfig {
     stats:               OPTIMIZER_STATS.map(s => emptyReq(s.key)),
     exo:                 { ap: true, mp: true, range: true, summons: false, onlyOnRing: true, maxCount: 3 },
     transcendence:       true,
+    transcendenceRunes:  [...TRANSCENDENCE_STATS],
     maxLevel:            MAX_LEVEL,
     lockedSlots:         new Set(),
     assumeFullyScrolled: true,
@@ -197,6 +210,7 @@ export function makeDefaultConfig(): OptimizerConfig {
     proExoMax:           2,
     damage:              defaultDamage(),
     dracorunes:          true,
+    dracoruneKinds:      [...ALL_DRACORUNE_KINDS],
   }
 }
 
@@ -277,6 +291,8 @@ export function parseConfig(input: unknown): OptimizerConfig {
       excludedKinds:       sanitizeKinds(parsed.excludedKinds),
       damage:              sanitizeDamage(parsed.damage),
       dracorunes:          parsed.dracorunes !== false,
+      dracoruneKinds:      sanitizeDracoruneKinds(parsed.dracoruneKinds),
+      transcendenceRunes:  sanitizeTranscendenceRunes(parsed.transcendenceRunes),
       // Vitality is no longer offered as a goal (HP covers it); an old order drops it.
       stats:               OPTIMIZER_STATS.map(s => s.key === 'vitality' ? emptyReq(s.key) : boundedReq(migrateReq(s.key, savedStats.find(ss => ss.stat === s.key)))),
     }
@@ -326,6 +342,8 @@ export function toWireConfig(
   const proLines = PRO_LINES.filter(l => config.proExoLines.includes(l.id))
   const proCaps = sanitizeProCaps(config.proExoCaps)
   const capFor = (line: typeof PRO_LINES[number]) => proCaps[line.id] ?? proValue(line.weight)
+  const runes = TRANSCENDENCE_STATS.filter(s => config.transcendenceRunes.includes(s))
+  const transcendence = config.transcendence && runes.length > 0
   return {
     stats: config.stats.filter(isActive).map(r => {
       const cap = normalizeCap(r.cap)
@@ -347,7 +365,10 @@ export function toWireConfig(
     // The 'off' gate is the caller's job: it must drop item passives but
     // keep the companion's legendary bonus (not a forgeable-item assumption).
     passiveEffects,
-    transcendence:       config.transcendence,
+    transcendence,
+    // The runes it may place when the player left some out; null: every one.
+    // The engine only knows its full table, so the catalog narrows each item's.
+    transcendenceStats:  transcendence && runes.length < TRANSCENDENCE_STATS.length ? runes : null,
     proExoMax:           config.proExo && config.proExoLines.length ? config.proExoMax : 0,
     proExoWeight:        Math.max(PRO_WEIGHT, ...proLines.map(l => capFor(l) * l.weight)),
     proExoLines:         proLines.flatMap(l => l.stats),

@@ -55,6 +55,7 @@ import {
   type OptimizerStatMeta,
 } from "@/features/optimizer/statList.ts";
 import {
+  ALL_DRACORUNE_KINDS,
   CUSTOM_CAPS,
   CUSTOM_STALLS,
   DOFUS_KINDS,
@@ -68,6 +69,7 @@ import {
   isActive,
   normalizeCap,
   proValue,
+  TRANSCENDENCE_STATS,
 } from "@/features/optimizer/forgeConfig.ts";
 import { searchItems, slotNameKey, slotsFor, useForgePicks, type RequiredPlacement } from "@/features/optimizer/forgePicks.ts";
 import {
@@ -1302,12 +1304,110 @@ function PassivesRule({ forge }: { forge: ForgeState }) {
   );
 }
 
+type RuneOption<K extends string> = { id: K; name: string; icon: string | null; fallback?: string | null };
+
+/** Which runes of a family the search may use: every one ticked by default, with All / None. */
+function RuneChoices<K extends string>({
+  title,
+  options,
+  chosen,
+  onChange,
+  emptyHint,
+  collapsed = false,
+}: {
+  title: string;
+  options: readonly RuneOption<K>[];
+  chosen: readonly K[];
+  onChange: (next: K[]) => void;
+  emptyHint: string;
+  collapsed?: boolean;
+}) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  // A long list stays folded, and out of the page, until the player opens it.
+  const [unfolded, setUnfolded] = useState(false);
+  const count = options.filter((o) => chosen.includes(o.id)).length;
+  const toggle = (id: K, on: boolean) =>
+    onChange(options.map((o) => o.id).filter((k) => (k === id ? on : chosen.includes(k))));
+  const heading = (
+    <>
+      <span id={titleId}>{title}</span>
+      <span className="fg-rune-pick-count">{t("fg_rune_pick_count", { n: count, total: options.length })}</span>
+    </>
+  );
+  const body = (
+    <>
+      <div className="fg-rune-pick-actions">
+        <button
+          type="button"
+          disabled={count === options.length}
+          aria-label={t("fg_rune_pick_all_aria", { title })}
+          onClick={() => onChange(options.map((o) => o.id))}
+        >
+          {t("fg_rune_pick_all")}
+        </button>
+        <button
+          type="button"
+          disabled={count === 0}
+          aria-label={t("fg_rune_pick_none_aria", { title })}
+          onClick={() => onChange([])}
+        >
+          {t("fg_rune_pick_none")}
+        </button>
+      </div>
+      <ul className="fg-rune-pick-list" aria-labelledby={titleId}>
+        {options.map((o) => (
+          <li key={o.id}>
+            <label className="fg-check">
+              <input type="checkbox" checked={chosen.includes(o.id)} onChange={(e) => toggle(o.id, e.target.checked)} />
+              {o.icon && (
+                <img
+                  src={o.icon}
+                  alt=""
+                  width={20}
+                  height={20}
+                  loading="lazy"
+                  onError={(e) => {
+                    if (o.fallback && !e.currentTarget.src.endsWith(o.fallback)) e.currentTarget.src = o.fallback;
+                  }}
+                />
+              )}
+              <span>{o.name}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      {count === 0 && <p className="fg-check-hint fg-rune-pick-empty">{emptyHint}</p>}
+    </>
+  );
+  return collapsed ? (
+    <details className="fg-check-more fg-rune-pick" open={unfolded} onToggle={(e) => setUnfolded(e.currentTarget.open)}>
+      <summary className="fg-pro-lines-title">{heading}</summary>
+      {unfolded && body}
+    </details>
+  ) : (
+    <div className="fg-check-more fg-rune-pick">
+      <h5 className="fg-pro-lines-title">{heading}</h5>
+      {body}
+    </div>
+  );
+}
+
 function Rules({ forge }: { forge: ForgeState }) {
   const { t } = useTranslation();
   const { config, setConfig } = forge;
   const runesId = useId(),
     exosId = useId(),
     dracoId = useId();
+  const dracoItems = useDataStore((s) => s.dracorunes);
+  const dracoOptions: RuneOption<(typeof ALL_DRACORUNE_KINDS)[number]>[] = ALL_DRACORUNE_KINDS.map((kind) => {
+    const item = dracoItems.get(DRACORUNE_IDS[kind]);
+    return { id: kind, name: item?.name ?? t(`beta_draco_${kind}`), icon: item?.image_url ?? null };
+  });
+  const transOptions: RuneOption<string>[] = TRANSCENDENCE_STATS.map((stat) => {
+    const key = runeStatLabelKey(stat);
+    return { id: stat, name: key ? t(key) : stat, icon: transcendenceIconUrl(stat) ?? runeIconUrl(stat), fallback: runeIconUrl(stat) };
+  });
   const [advanced, setAdvanced] = useState(config.intensity === "custom");
   // What the selects show: the player's own settings, or the preset's, so the
   // first change starts from what is running now.
@@ -1514,6 +1614,16 @@ function Rules({ forge }: { forge: ForgeState }) {
             {t("optimizer_transcendence")}
           </label>
           <p className="fg-check-hint">{t("optimizer_transcendence_hint")}</p>
+          {config.transcendence && (
+            <RuneChoices
+              title={t("fg_trans_runes_pick")}
+              options={transOptions}
+              chosen={config.transcendenceRunes}
+              onChange={(next) => setConfig((c) => ({ ...c, transcendenceRunes: next }))}
+              emptyHint={t("fg_trans_runes_none")}
+              collapsed
+            />
+          )}
           <label className="fg-check">
             <input
               type="checkbox"
@@ -1603,6 +1713,15 @@ function Rules({ forge }: { forge: ForgeState }) {
               {t("fg_dracorunes")}
             </label>
             <p className="fg-check-hint">{t("fg_dracorunes_hint")}</p>
+            {config.dracorunes && (
+              <RuneChoices
+                title={t("fg_draco_kinds_pick")}
+                options={dracoOptions}
+                chosen={config.dracoruneKinds}
+                onChange={(next) => setConfig((c) => ({ ...c, dracoruneKinds: next }))}
+                emptyHint={t("fg_draco_kinds_none")}
+              />
+            )}
           </div>
         )}
         <div className="fg-forge-group" role="group" aria-labelledby={exosId}>

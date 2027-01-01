@@ -4087,5 +4087,14 @@
   "fg_auto_log_done_one": "Automatic combo: the rotation held after {{count}} pass.",
   "fg_auto_log_done_other": "Automatic combo: kept the strongest of {{count}} passes.",
   "fg_auto_combo_result": "Best turn found:",
-  "fg_auto_combo_result_total": "{{value}} damage for {{ap}} AP"
+  "fg_auto_combo_result_total": "{{value}} damage for {{ap}} AP",
+  "fg_trans_runes_pick": "Runes it may place",
+  "fg_draco_kinds_pick": "Dracorunes it may try",
+  "fg_rune_pick_count": "{{n}} of {{total}}",
+  "fg_rune_pick_all": "All",
+  "fg_rune_pick_none": "None",
+  "fg_rune_pick_all_aria": "All, select every one: {{title}}",
+  "fg_rune_pick_none_aria": "None, clear every one: {{title}}",
+  "fg_trans_runes_none": "No rune chosen: The Forger won't place any transcendence rune.",
+  "fg_draco_kinds_none": "No Dracorune chosen: The Forger won't look for conversions."
 }

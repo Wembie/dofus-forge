@@ -2,12 +2,13 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useHistoryStore, trackBuildChange } from '@/store/historyStore.ts'
-import { makeDefaultConfig, toWireConfig, migrateReq, isActive, normalizeCap, clampLevel, emptyReq, loadSavedConfig, persistConfig, STORAGE_KEY, withLegendaryBans, proValue, activatedReq, exosLeft } from '../forgeConfig.ts'
+import { makeDefaultConfig, toWireConfig, migrateReq, isActive, normalizeCap, clampLevel, emptyReq, loadSavedConfig, persistConfig, STORAGE_KEY, withLegendaryBans, proValue, activatedReq, exosLeft, parseConfig, ALL_DRACORUNE_KINDS, TRANSCENDENCE_STATS } from '../forgeConfig.ts'
+import { limitTranscendence, prepareDracoCatalog } from '../dracoCatalog.ts'
 import { loadForgeResult } from '../loadForgeResult.ts'
 import type { AppItem } from '@/data/loaders.ts'
 import { HW, INTENSITY, forgeSettings, statsIntensity } from '../useForge.ts'
 import { leyPreset } from '../statList.ts'
-import type { BuildResult, ForgeRequirement, OptimizerConfig } from '../types.ts'
+import type { BuildResult, DracoruneKind, ForgeRequirement, OptimizerBuildBase, OptimizerConfig } from '../types.ts'
 
 const withReq = (req: ForgeRequirement): OptimizerConfig => {
   const config = makeDefaultConfig()
@@ -363,5 +364,89 @@ describe('loadForgeResult', () => {
     } as unknown as BuildResult
     loadForgeResult(result, new Set(['hat']))
     expect(build().runes.hat).toEqual(hatRunes)
+  })
+})
+
+describe('Forge rune choice', () => {
+  const hat = { ankama_id: 900, name: 'Hat', level: 200, type: 'Hat', slot: 'hat', effects: [{ stat: 'Earth Damage', min: 11, max: 15 }], set_id: null, image_url: null } as unknown as AppItem
+  const dofus = { ...hat, ankama_id: 901, type: 'Dofus', slot: 'dofus' } as AppItem
+  const base = { selectedClass: 'iop', level: 200, allocated: {}, scrolled: {}, equipped: {}, runes: {} } as unknown as OptimizerBuildBase
+  const ordered = (over: Partial<OptimizerConfig> = {}) => {
+    const c = makeDefaultConfig()
+    return { ...c, ...over, stats: c.stats.map(r => (['airDamage', 'fireDamage', 'earthDamage', 'strength', 'vitality'].includes(r.stat) ? activatedReq(r.stat) : r)) }
+  }
+
+  it('lets the search use every Dracorune and transcendence rune by default', () => {
+    const c = makeDefaultConfig()
+    expect(c.dracoruneKinds).toEqual([...ALL_DRACORUNE_KINDS])
+    expect(c.transcendenceRunes).toEqual([...TRANSCENDENCE_STATS])
+    expect(TRANSCENDENCE_STATS).toHaveLength(36)
+  })
+
+  it('reads an order saved before the choice existed as every rune', () => {
+    const saved = JSON.parse(JSON.stringify({ ...makeDefaultConfig(), lockedSlots: [] }))
+    delete saved.dracoruneKinds
+    delete saved.transcendenceRunes
+    const c = parseConfig(saved)
+    expect(c.dracoruneKinds).toEqual([...ALL_DRACORUNE_KINDS])
+    expect(c.transcendenceRunes).toEqual([...TRANSCENDENCE_STATS])
+    expect(parseConfig({ dracoruneKinds: 'fire', transcendenceRunes: 7 })).toMatchObject({ dracoruneKinds: [...ALL_DRACORUNE_KINDS], transcendenceRunes: [...TRANSCENDENCE_STATS] })
+  })
+
+  it('keeps known entries only, in the game order, and an empty choice as empty', () => {
+    const c = parseConfig({ dracoruneKinds: ['ebony', 'fire', 'gold', 'fire'], transcendenceRunes: ['Power', 'Nope', 'Vitality'] })
+    expect(c.dracoruneKinds).toEqual(['fire', 'ebony'])
+    expect(c.transcendenceRunes).toEqual(['Vitality', 'Power'])
+    expect(parseConfig({ dracoruneKinds: [], transcendenceRunes: [] })).toMatchObject({ dracoruneKinds: [], transcendenceRunes: [] })
+  })
+
+  it('survives a save and reload', () => {
+    persistConfig({ ...makeDefaultConfig(), dracoruneKinds: ['air', 'ivory'], transcendenceRunes: ['Strength'] })
+    expect(loadSavedConfig()).toMatchObject({ dracoruneKinds: ['air', 'ivory'], transcendenceRunes: ['Strength'] })
+  })
+
+  it('tells the engine which transcendence runes it may place only when some are left out', () => {
+    expect(toWireConfig(makeDefaultConfig(), 96, 200)).toMatchObject({ transcendence: true, transcendenceStats: null })
+    expect(toWireConfig({ ...makeDefaultConfig(), transcendenceRunes: ['Power', 'Vitality'] }, 96, 200)).toMatchObject({ transcendence: true, transcendenceStats: ['Vitality', 'Power'] })
+    expect(toWireConfig({ ...makeDefaultConfig(), transcendenceRunes: [] }, 96, 200)).toMatchObject({ transcendence: false, transcendenceStats: null })
+    expect(toWireConfig({ ...makeDefaultConfig(), transcendence: false, transcendenceRunes: ['Power'] }, 96, 200)).toMatchObject({ transcendence: false, transcendenceStats: null })
+  })
+
+  it('gives forgeable items the menu of the runes still allowed, and leaves a full choice alone', () => {
+    const items = [hat, dofus]
+    expect(limitTranscendence(items, toWireConfig(ordered(), 96, 200))).toBe(items)
+    const [limitedHat, limitedDofus] = limitTranscendence(items, toWireConfig(ordered({ transcendenceRunes: ['Strength', 'Vitality'] }), 96, 200))
+    expect(limitedHat.forge_runes).toEqual([{ stat: 'Vitality', value: 100 }, { stat: 'Strength', value: 20 }])
+    expect(limitedDofus).toBe(dofus)
+    const [none] = limitTranscendence(items, toWireConfig(ordered({ transcendence: false, transcendenceRunes: ['Strength'] }), 96, 200))
+    expect(none).toBe(hat)
+  })
+
+  it('searches no conversion of a Dracorune family left out', () => {
+    const wire = toWireConfig(ordered(), 96, 200)
+    const targets = (kinds: DracoruneKind[]) => [...prepareDracoCatalog(wire, [hat], [], base, {}, kinds).variants.values()].map(v => v.rune)
+    const fireOnly = targets(['fire'])
+    expect(fireOnly.length).toBeGreaterThan(0)
+    expect(fireOnly.every(r => r.kind === 'element' && r.to === 'fire')).toBe(true)
+    const all = targets([...ALL_DRACORUNE_KINDS])
+    expect(all.some(r => r.kind === 'element' && r.to === 'air')).toBe(true)
+    expect(all.some(r => r.kind === 'ebony')).toBe(true)
+    expect(targets(['ivory']).every(r => r.kind === 'ivory')).toBe(true)
+    expect(targets([])).toEqual([])
+  })
+
+  it('narrows the transcendence runes of both plain and converted pieces in the catalog', () => {
+    const sources = (runes: string[]) => {
+      const prepared = prepareDracoCatalog(toWireConfig(ordered({ transcendenceRunes: runes }), 96, 200), [hat], [], base, {}, ['fire'])
+      const plain = prepared.items.find(it => it.ankama_id === hat.ankama_id)!
+      return { plain: plain.forge_runes, converted: [...prepared.variants.values()].flatMap(v => [...v.transcendence.values()].map(r => r.stat)) }
+    }
+    // Every rune allowed: the plain piece keeps the engine's own table.
+    const all = sources([...TRANSCENDENCE_STATS])
+    expect(all.plain).toBeUndefined()
+    expect(all.converted).toContain('Power')
+    const some = sources(['Vitality', 'Air Damage'])
+    expect(some.plain).toEqual([{ stat: 'Vitality', value: 100 }, { stat: 'Air Damage', value: 6 }])
+    expect(some.converted.sort()).toEqual(['Air Damage', 'Vitality'])
   })
 })

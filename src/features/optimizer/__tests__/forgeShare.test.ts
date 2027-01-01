@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activatedReq, makeDefaultConfig } from '../forgeConfig.ts'
+import { activatedReq, ALL_DRACORUNE_KINDS, makeDefaultConfig, TRANSCENDENCE_STATS } from '../forgeConfig.ts'
 import { decodeOrder, encodeOrder, orderCode, ORDER_PREFIX } from '../forgeShare.ts'
 import type { OptimizerConfig } from '../types.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
@@ -81,5 +81,21 @@ describe('shared Forge orders', () => {
   it('reject a code whose build is broken', () => {
     const payload = { o: {}, s: [], b: { v: 99 } }
     expect(decodeOrder(ORDER_PREFIX + btoa(JSON.stringify(payload)).replace(/=+$/, ''))).toBeNull()
+  })
+
+  it('carry which Dracorunes and transcendence runes the search may use', () => {
+    const chosen = { ...order(), transcendence: true, dracoruneKinds: ['water', 'ebony'] as const, transcendenceRunes: ['Power', 'Agility'] }
+    const shared = decodeOrder(encodeOrder({ ...chosen, dracoruneKinds: [...chosen.dracoruneKinds] }, { required: [], banned: [] }, null))!
+    expect(shared.config.dracoruneKinds).toEqual(['water', 'ebony'])
+    expect(shared.config.transcendenceRunes).toEqual(['Agility', 'Power'])
+  })
+
+  it('read a code made before the rune choice as every rune allowed', () => {
+    const { stats: _stats, lockedSlots: _locked, dracoruneKinds: _kinds, transcendenceRunes: _runes, ...rules } = order()
+    const payload = { o: rules, s: [['ap', 12, 1, 12, 0]] }
+    const bin = String.fromCharCode(...new TextEncoder().encode(JSON.stringify(payload)))
+    const shared = decodeOrder(ORDER_PREFIX + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''))!
+    expect(shared.config.dracoruneKinds).toEqual([...ALL_DRACORUNE_KINDS])
+    expect(shared.config.transcendenceRunes).toEqual([...TRANSCENDENCE_STATS])
   })
 })

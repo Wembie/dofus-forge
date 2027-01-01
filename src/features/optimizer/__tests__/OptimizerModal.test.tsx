@@ -1440,3 +1440,95 @@ describe('OptimizerModal workers that stop', () => {
     expect(finished()).toBe(true)
   })
 })
+
+describe('OptimizerModal rune choice', () => {
+  type Init = { type: string; draco?: { kinds?: string[] }; config?: { transcendence: boolean; transcendenceStats: string[] | null }; items?: (AppItem & { forge_runes?: unknown })[] }
+  const workers: { messages: Init[] }[] = []
+  class FakeWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null
+    messages: Init[] = []
+    constructor() { workers.push(this) }
+    postMessage(message: Init) { this.messages.push(message) }
+    terminate() {}
+  }
+  const HAT = gear(70, 'Strong Hat', 'hat')
+  function open(over: Partial<ReturnType<typeof makeDefaultConfig>> = {}) {
+    workers.length = 0
+    vi.stubGlobal('Worker', FakeWorker)
+    useBuildStore.setState({ selectedClass: 'iop', equipped: {} })
+    useDataStore.setState({ equipment: [HAT], sets: [], dracorunes: new Map() })
+    const order = makeDefaultConfig()
+    persistConfig({ ...order, intensity: 'quick', ...over, stats: order.stats.map(r => (r.stat === 'strength' ? activatedReq('strength') : r)) })
+    return render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+  }
+  const inits = () => workers.flatMap(w => w.messages.filter(m => m.type === 'init'))
+  const kindBox = (kind: string) => screen.getByRole('checkbox', { name: `beta_draco_${kind}` }) as HTMLInputElement
+
+  it('offers the six Dracorunes, all ticked, only while Dracorunes are on', () => {
+    open()
+    const list = screen.getByRole('list', { name: 'fg_draco_kinds_pick' })
+    expect(within(list).getAllByRole('checkbox').map(b => (b as HTMLInputElement).checked)).toEqual([true, true, true, true, true, true])
+    expect(['air', 'earth', 'fire', 'water', 'ivory', 'ebony'].map(k => kindBox(k).checked)).toEqual([true, true, true, true, true, true])
+    fireEvent.click(screen.getByRole('checkbox', { name: 'fg_dracorunes' }))
+    expect(screen.queryByRole('list', { name: 'fg_draco_kinds_pick' })).toBeNull()
+  })
+
+  it('shows the Dracorune names and art the Dracorunes tab uses', () => {
+    workers.length = 0
+    open()
+    act(() => useDataStore.setState({ dracorunes: new Map([[31564, { ...gear(31564, 'Emerald Dracorune', ''), image_url: '/img/emerald.png' }]]) }))
+    const emerald = screen.getByRole('checkbox', { name: 'Emerald Dracorune' }).closest('label')!
+    expect(emerald.querySelector('img')?.getAttribute('src')).toBe('/img/emerald.png')
+    useDataStore.setState({ dracorunes: new Map() })
+  })
+
+  it('searches only the Dracorunes left ticked, and none when every one is off', () => {
+    const { unmount } = open()
+    fireEvent.click(kindBox('air'))
+    fireEvent.click(kindBox('ebony'))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    expect(inits()).toHaveLength(1)
+    expect(inits()[0].draco?.kinds).toEqual(['earth', 'fire', 'water', 'ivory'])
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_extinguish/ }))
+    unmount()
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).dracoruneKinds).toEqual(['earth', 'fire', 'water', 'ivory'])
+
+    // Opened again, the Forger keeps the choice.
+    render(<MemoryRouter><OptimizerModal open onClose={() => {}} /></MemoryRouter>)
+    expect(kindBox('air').checked).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'fg_rune_pick_none_aria' }))
+    expect(screen.getByText('fg_draco_kinds_none')).toBeTruthy()
+    workers.length = 0
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    // Nothing to convert: every Worker gets the plain catalog, as with Dracorunes off.
+    expect(inits().length).toBe(workers.length)
+    expect(inits().every(m => !m.draco)).toBe(true)
+  })
+
+  it('places only the transcendence runes left ticked', () => {
+    open({ dracorunes: false })
+    expect(screen.queryByRole('checkbox', { name: 'stat_power' })).toBeNull()
+    const summary = screen.getByText('fg_trans_runes_pick').closest('summary')!
+    const details = summary.closest('details')!
+    act(() => {
+      details.open = true
+      details.dispatchEvent(new Event('toggle'))
+    })
+    const list = screen.getByRole('list', { name: 'fg_trans_runes_pick' })
+    expect(within(list).getAllByRole('checkbox')).toHaveLength(36)
+    fireEvent.click(within(details).getByRole('button', { name: 'fg_rune_pick_none_aria' }))
+    expect(screen.getByText('fg_trans_runes_none')).toBeTruthy()
+    fireEvent.click(within(list).getByRole('checkbox', { name: 'stat_vitality' }))
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const [first] = inits()
+    expect(first.config).toMatchObject({ transcendence: true, transcendenceStats: ['Vitality'] })
+    expect(first.items?.find(it => it.ankama_id === HAT.ankama_id)?.forge_runes).toEqual([{ stat: 'Vitality', value: 100 }])
+  })
+
+  it('hides the transcendence choice while transcendence runes are off', () => {
+    open()
+    expect(screen.getByText('fg_trans_runes_pick')).toBeTruthy()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'optimizer_transcendence' }))
+    expect(screen.queryByText('fg_trans_runes_pick')).toBeNull()
+  })
+})

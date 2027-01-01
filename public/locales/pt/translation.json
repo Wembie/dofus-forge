@@ -4087,5 +4087,14 @@
   "fg_auto_log_done_one": "Combo automático: pronto após {{count}} passada.",
   "fg_auto_log_done_other": "Combo automático: ficou com a mais forte de {{count}} passadas.",
   "fg_auto_combo_result": "Melhor turno encontrado:",
-  "fg_auto_combo_result_total": "{{value}} de dano com {{ap}} PA"
+  "fg_auto_combo_result_total": "{{value}} de dano com {{ap}} PA",
+  "fg_trans_runes_pick": "Runas que ela pode colocar",
+  "fg_draco_kinds_pick": "Dracorrunas que ela pode testar",
+  "fg_rune_pick_count": "{{n}} de {{total}}",
+  "fg_rune_pick_all": "Todas",
+  "fg_rune_pick_none": "Nenhuma",
+  "fg_rune_pick_all_aria": "Todas, marcar cada uma: {{title}}",
+  "fg_rune_pick_none_aria": "Nenhuma, desmarcar todas: {{title}}",
+  "fg_trans_runes_none": "Você não escolheu nenhuma runa: A Forjadora não vai colocar runas de transcendência.",
+  "fg_draco_kinds_none": "Você não escolheu nenhuma Dracorruna: A Forjadora não vai buscar conversões."
 }

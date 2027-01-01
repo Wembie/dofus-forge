@@ -54,6 +54,9 @@ export type ForgeDamage = {
   auto?: boolean
 }
 
+/** A Dracorune family the Forge may search: the four element ones, Ivory and Ebony. */
+export type DracoruneKind = 'air' | 'earth' | 'fire' | 'water' | 'ivory' | 'ebony'
+
 /** What a Dofus slot can hold, by item type. */
 export type DofusKind = 'Dofus' | 'Trophy' | 'Prysmaradite'
 
@@ -61,6 +64,8 @@ export type OptimizerConfig = {
   stats:               ForgeRequirement[]
   exo:                 ExoConfig
   transcendence:       boolean
+  /** Transcendence runes (their stat names) the Forge may place; empty places none. */
+  transcendenceRunes:  string[]
   maxLevel:            number
   lockedSlots:         Set<SlotId>
   assumeFullyScrolled: boolean
@@ -90,6 +95,8 @@ export type OptimizerConfig = {
   damage:              ForgeDamage
   /** Whether the Forge may search Dofus 3.8 Dracorune conversions. Inert before the version gate opens. */
   dracorunes:          boolean
+  /** Dracorune families the search may try; empty searches none, like Dracorunes off. */
+  dracoruneKinds:      DracoruneKind[]
 }
 
 export type OptimizerBuildBase = {

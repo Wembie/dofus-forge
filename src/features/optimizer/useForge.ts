@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBuildStore, useDracorunes, ALL_SLOTS, type PieceSetup, type SlotId } from '@/store/buildStore.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { normalizeDracoResult, prepareDracoCatalog, wearVariants, type DracoBuildResult } from './dracoCatalog.ts'
+import { limitTranscendence, normalizeDracoResult, prepareDracoCatalog, wearVariants, type DracoBuildResult } from './dracoCatalog.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
 import { castCap, damageSpells, damageWire, entriesWire, orderSpells, playedElements, suggestedSpells, type WireEntry } from './forgeDamage.ts'
@@ -1026,13 +1026,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // thread) and sends it back with which real item each is; the others
     // start from that copy. The same order forged again reuses it.
     const applied = useDracorunes.getState().applied
-    const draco = dracoforgeGateOpen() && config.dracorunes ? { applied } : null
+    // No Dracorune family left to try searches like Dracorunes off.
+    const draco = dracoforgeGateOpen() && config.dracorunes && config.dracoruneKinds.length ? { applied, kinds: config.dracoruneKinds } : null
     // Without Dracorunes to look for, the rest of the 3.8 rules still apply:
     // cheap enough to work out here.
-    const plain = !draco && dracoforgeGateOpen() ? prepareDracoCatalog(wire, equipment, sets, base, applied, []) : { config: wire, items: equipment, sets, base, variants: new Map() as DracoVariants }
+    const plain = !draco && dracoforgeGateOpen() ? prepareDracoCatalog(wire, equipment, sets, base, applied, []) : { config: wire, items: limitTranscendence(equipment, wire), sets, base, variants: new Map() as DracoVariants }
     // Pins and vetoes stay out of the key: the engine applies them itself, so
     // one catalog serves every pick (a pick on the anvil relights at once).
-    const dracoKey = draco ? JSON.stringify({ wire: { ...wire, requiredItems: [], bannedItems: [] }, base, applied: draco.applied }) : ''
+    const dracoKey = draco ? JSON.stringify({ wire: { ...wire, requiredItems: [], bannedItems: [] }, base, applied: draco.applied, kinds: draco.kinds }) : ''
     const enginePicks = { requiredItems: wire.requiredItems, bannedItems: wire.bannedItems }
     const kept = preparedRef.current
     const cached = draco && kept && kept.key === dracoKey && kept.equipment === equipment && kept.sets === sets ? kept : null

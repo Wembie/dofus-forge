@@ -68,6 +68,15 @@ describe('recent forges', () => {
     expect([...restored.counted]).toEqual([6])
   })
 
+  it('reopens a forge with the runes its order let the search use', () => {
+    const order = { ...config(), dracoruneKinds: ['fire' as const], transcendenceRunes: ['Vitality', 'Strength'] }
+    writeRecentForges([snapshotForge({ results: [result()], config: order, selectedClass: 'iop', level: 200, counted: [], now: 5 })])
+    flushRecentForges()
+    const restored = restoreForge(readRecentForges()[0], BY_ID)!
+    expect(restored.config.dracoruneKinds).toEqual(['fire'])
+    expect(restored.config.transcendenceRunes).toEqual(['Vitality', 'Strength'])
+  })
+
   // Twenty candidates per run, three runs: the whole list stays far below the
   // ~5 MB localStorage quota (and the quota fallback below still applies).
   it('weighs a few KB per run of twenty candidates', () => {

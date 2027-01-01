@@ -3,7 +3,7 @@ import type { OptimizerBuildBase, ForgeReport } from '@/features/optimizer/types
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import type { SlotId } from '@/store/buildStore.ts'
 import type { DracoruneMap } from '@/engine/dracorunes.ts'
-import { prepareDracoCatalog } from '@/features/optimizer/dracoCatalog.ts'
+import { prepareDracoCatalog, type DracoruneKind } from '@/features/optimizer/dracoCatalog.ts'
 
 // One share of a forging run. The Rust side keeps the whole search state
 // between calls; this Worker drives it in short steps from a setTimeout loop
@@ -24,7 +24,8 @@ type IncomingMessage =
 // parsed there in parallel) with the id map that names the real items; the
 // other Workers start from that same catalog, so migrants keep meaning the
 // same piece everywhere.
-type Draco = { applied: DracoruneMap }
+// `kinds`: the Dracorune families the order searches (every one when left out).
+type Draco = { applied: DracoruneMap; kinds?: DracoruneKind[] }
 // The order's pins and vetoes, laid over a prepared catalog's config: the
 // catalog is the same for any picks (the engine drops vetoed items itself).
 type Picks = { requiredItems: number[]; bannedItems: number[] }
@@ -182,7 +183,7 @@ async function handleMessage(msg: IncomingMessage) {
         json = text.length
       } else if (msg.draco) {
         let last = -Infinity
-        const draco = prepareDracoCatalog(msg.config as Parameters<typeof prepareDracoCatalog>[0], msg.items, msg.sets, msg.base, msg.draco.applied, undefined, (done, total) => {
+        const draco = prepareDracoCatalog(msg.config as Parameters<typeof prepareDracoCatalog>[0], msg.items, msg.sets, msg.base, msg.draco.applied, msg.draco.kinds, (done, total) => {
           const now = performance.now()
           if (done < total && now - last < PROGRESS_MS) return
           last = now

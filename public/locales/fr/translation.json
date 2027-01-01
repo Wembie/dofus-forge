@@ -4087,5 +4087,14 @@
   "fg_auto_log_done_one": "Combo automatique : terminé après {{count}} passe.",
   "fg_auto_log_done_other": "Combo automatique : garde la plus forte de {{count}} passes.",
   "fg_auto_combo_result": "Meilleur tour trouvé :",
-  "fg_auto_combo_result_total": "{{value}} dommages pour {{ap}} PA"
+  "fg_auto_combo_result_total": "{{value}} dommages pour {{ap}} PA",
+  "fg_trans_runes_pick": "Runes qu’elle peut poser",
+  "fg_draco_kinds_pick": "Dracorunes qu’elle peut essayer",
+  "fg_rune_pick_count": "{{n}} sur {{total}}",
+  "fg_rune_pick_all": "Toutes",
+  "fg_rune_pick_none": "Aucune",
+  "fg_rune_pick_all_aria": "Toutes, tout cocher : {{title}}",
+  "fg_rune_pick_none_aria": "Aucune, tout décocher : {{title}}",
+  "fg_trans_runes_none": "Vous n’avez choisi aucune rune : La Forgeuse ne posera aucune rune de transcendance.",
+  "fg_draco_kinds_none": "Vous n’avez choisi aucune Dracorune : La Forgeuse ne cherchera pas de conversion."
 }

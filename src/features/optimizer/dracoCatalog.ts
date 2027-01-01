@@ -1,6 +1,6 @@
 import type { AppEffect, AppItem, AppSet } from '@/data/loaders.ts'
-import type { OptimizerBuildBase, BuildResult, RuneChoice } from './types.ts'
-import type { toWireConfig } from './forgeConfig.ts'
+import type { OptimizerBuildBase, BuildResult, RuneChoice, DracoruneKind } from './types.ts'
+import { ALL_DRACORUNE_KINDS, type toWireConfig } from './forgeConfig.ts'
 import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
 import { TRANSCENDENCE, bestRank } from '@/features/equipment/transcendence.ts'
 import { RUNE_WEIGHT } from '@/features/equipment/runeRules.ts'
@@ -19,8 +19,7 @@ import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 type WireConfig = ReturnType<typeof toWireConfig>
 type DamageWire = { hit: string; spells: { range: string; crit: unknown[]; normal: { element: ResistanceElement }[]; weapon?: boolean; bestElement?: ResistanceElement }[] }
 type ForgeRune = { stat: string; value: number }
-export type DracoruneKind = 'air' | 'earth' | 'fire' | 'water' | 'ivory' | 'ebony'
-export const ALL_DRACORUNE_KINDS: readonly DracoruneKind[] = ['air', 'earth', 'fire', 'water', 'ivory', 'ebony']
+export { ALL_DRACORUNE_KINDS, type DracoruneKind }
 export type DracoBuildResult = BuildResult & { dracorunes?: DracoruneMap }
 export type Variant = { itemId: number; rune: Dracorune; fixedRune?: RuneChoice; transcendence: Map<string, ForgeRune>; pro: Map<string, ForgeRune> }
 export type VariantItem = AppItem & { identity_id?: number; forge_runes?: ForgeRune[]; forge_pro_runes?: ForgeRune[]; forge_locked?: boolean; stat_caps?: number[] }
@@ -100,6 +99,32 @@ export function quickRune(item: AppItem, effects: AppEffect[], stat: string, val
   return after === before || !counted({ stat: role.to, min: 0, max: 0 }) ? null : { stat: role.to, value: after - before }
 }
 
+// Slots whose items the engine lets magesmithy touch (item slot names, not build slots).
+const FORGEABLE_ITEM_SLOTS = new Set(['hat', 'cape', 'amulet', 'ring', 'belt', 'boots', 'weapon', 'shield'])
+
+/** The transcendence table rows the order allows: every one unless the player left some out. */
+function allowedTranscendence(config: Pick<WireConfig, 'transcendenceStats'>) {
+  const allowed = config.transcendenceStats
+  return allowed ? TRANSCENDENCE.filter(row => allowed.includes(row.stat)) : TRANSCENDENCE
+}
+
+/** An item's best rank of each allowed transcendence rune, as the engine would size it. */
+function itemRunes(item: AppItem, rows: typeof TRANSCENDENCE): ForgeRune[] {
+  return rows.flatMap(row => { const rank = bestRank(item, row.stat); return rank ? [{ stat: row.stat, value: rank.value }] : [] })
+}
+
+/**
+ * With some transcendence runes left out, gives every forgeable item the
+ * menu of the ones it may still take (`forge_runes`), which the engine reads
+ * instead of its full table. Items with a menu of their own keep it; every
+ * rune allowed leaves the catalog untouched.
+ */
+export function limitTranscendence<T extends AppItem>(items: (T & { forge_runes?: ForgeRune[] })[], config: Pick<WireConfig, 'transcendence' | 'transcendenceStats'>): (T & { forge_runes?: ForgeRune[] })[] {
+  if (!config.transcendence || !config.transcendenceStats) return items
+  const rows = allowedTranscendence(config)
+  return items.map(item => item.forge_runes || !FORGEABLE_ITEM_SLOTS.has(item.slot) || item.enhanceable === false ? item : { ...item, forge_runes: itemRunes(item, rows) })
+}
+
 export type DracoProgress = (done: number, total: number) => void
 
 /**
@@ -116,6 +141,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
   const byId = new Map(items.map(it => [it.ankama_id, it]))
   let nextId = Math.max(0, ...items.map(it => it.ankama_id)) + 1
   const options = dracoruneOptions(kinds)
+  const transRows = allowedTranscendence(config)
   const needs = options.map(dracoruneSources)
   const targets = new Set<string>([...config.stats.map(s => s.stat), ...damageStats(config.damage as DamageWire | null)])
   const relevantCache = new Map<string, boolean>()
@@ -150,7 +176,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
       if (!needs[o].some(stat => present.has(stat))) continue
       const effects = transformDracorune(item, {}, rune)
       if (!effects) continue
-      runes ??= config.transcendence ? TRANSCENDENCE.flatMap(row => { const rank = bestRank(item, row.stat); return rank ? [{ stat: row.stat, value: rank.value }] : [] }) : []
+      runes ??= config.transcendence ? itemRunes(item, transRows) : []
       let sums: Map<string, number> | null = null
       const trans = new Map<string, ForgeRune>(), pro = new Map<string, ForgeRune>()
       const forgeRunes: ForgeRune[] = [], forgePro: ForgeRune[] = []
@@ -209,7 +235,7 @@ export function prepareDracoCatalog(config: WireConfig, items: AppItem[], sets: 
     nextBase.equipped[slot] = add(item, selection.rune, effects, { forge_locked: true, forge_runes: [], forge_pro_runes: [] })
     nextBase.runes[slot] = {}
   }
-  return { config, items: catalog.map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
+  return { config, items: limitTranscendence(catalog, config).map(item => { const c = effectCaps(item.effects); return { ...item, stat_caps: [c.ap, c.mp, c.range, c.summons] } }), sets: sets.map(set => ({ ...set, dofus_id: PRIMORDIAL_DOFUS[set.ankama_id] ?? null })), base: nextBase, variants }
 }
 
 /** Maps a BuildResult's synthetic forged-item ids back to the real item each
