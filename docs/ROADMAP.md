@@ -7,6 +7,8 @@ Marcar con `[x]` cuando se complete.
 
 ## Completados ✅
 
+- [x] **Búsqueda de la Forjadora: poda con Dracorunas y reinicios sin un set** (0.4.70, 2026-12-31) — la poda de candidatos dominados corre también con Dracorunas; media búsqueda elige la pieza antes que su copia y mezcla builds; el repaso final cambia hasta dos Dracorunas a la vez; cada reinicio prescinde de uno o dos sets de la mejor build y parte de ella sin esas piezas. Banco completo contra 0.4.69: 44 mejor, 25 igual, 10 peor (antes 35, 27 y 17).
+
 - [x] **Fuelle y reflejo del yunque** (0.4.69, 2026-12-29). Al avivar el fuego, el fuelle se comprime, la llama se inclina hacia el yunque y se iluminan las brasas. El reflejo cobrizo se apaga al levantar la pieza para templarla. Con movimiento reducido, el cambio es inmediato.
 
 - [x] **Arranque más liviano en todas las páginas** (0.4.69, 2026-12-28). La ventana de consentimiento carga solo para cuentas con algo pendiente, el dataStore ya no importa el buildStore, los slugs de sets salen del módulo de stats y el header/footer no pasan por el barrel `@/ui`. JS de arranque: / 218,0 → 213,3 kB, /about 176,1 → 166,7, /classes/iop 185,0 → 170,9, /sets 178,6 → 164,2.
