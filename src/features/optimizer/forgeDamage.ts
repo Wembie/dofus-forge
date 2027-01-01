@@ -217,21 +217,66 @@ function searchElements(played: ElemKey[], stats: StatBlock | null) {
 
 const avg = (lines: Line[], scaledTo: { best: ElemKey; worst: ElemKey }) => lines.map(l => ({ element: l.best ? scaledTo[l.best] : l.element, base: (l.min + l.max) / 2, share: l.share }))
 
-/** What the engine receives; null when no spell is left to average. */
-// The engine averages the spells by weight: a spell's casts as its weight rank
-// pieces as the combo's total damage does.
-export function damageWire(spells: DamageSpell[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null, casts?: ForgeDamage['casts']) {
-  if (!spells.length) return null
+/**
+ * One entry of a turn for the engine: a spell cast, or a hit with the weapon of
+ * each candidate build (the engine reads that weapon's lines, critical chance and
+ * bonus and range, with % Weapon Damage; bare hands when it wears none). The
+ * weapon's element transform of the sheet is not applied.
+ */
+export type DamageEntry = {
+  /** The spell cast; ignored for a weapon hit. */
+  cast?: DamageSpell
+  weapon?: boolean
+  /** Times it happens in the turn (default 1). */
+  weight?: number
+  /** Added to the base roll of each of its lines (damage that grows with each cast). */
+  flat?: number
+  /** Power this entry alone gets (Weapon Skill on weapon hits, a buff cast before it). */
+  power?: number
+}
+
+type WireLine = { element: ElemKey; base: number; share: number }
+export type WireSpell = {
+  weight: number
+  critChance: number
+  range: string
+  normal: WireLine[]
+  crit: WireLine[]
+  weapon?: true
+  flat?: number
+  power?: number
+  /** The element a best-element weapon line hits with. */
+  bestElement?: ElemKey
+}
+export type DamageWire = { hit: DamageHit; spells: WireSpell[] }
+
+const isEntry = (s: DamageSpell | DamageEntry): s is DamageEntry => !('normal' in s)
+
+/**
+ * What the engine receives; null when no spell is left to average. A plain spell
+ * weighs its casts, so the engine ranks pieces as the combo's total damage does;
+ * entries carry their own weight and bonuses.
+ */
+export function damageWire(spells: readonly (DamageSpell | DamageEntry)[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null, casts?: ForgeDamage['casts']): DamageWire | null {
+  const counted = spells.filter(s => !isEntry(s) || s.weapon || s.cast)
+  if (!counted.length) return null
   const elements = searchElements(played, stats)
+  const plain = (s: DamageSpell, weight: number): WireSpell => ({
+    weight,
+    critChance: s.critChance,
+    range: rangeKind(s.maxRange) ?? '',
+    normal: avg(s.normal, elements),
+    crit: avg(s.crit, elements),
+  })
   return {
     hit,
-    spells: spells.map(s => ({
-      weight: castsOf(s, casts),
-      critChance: s.critChance,
-      range: rangeKind(s.maxRange) ?? '',
-      normal: avg(s.normal, elements),
-      crit: avg(s.crit, elements),
-    })),
+    spells: counted.map(s => {
+      if (!isEntry(s)) return plain(s, castsOf(s, casts))
+      const bonuses = { ...(s.flat ? { flat: s.flat } : {}), ...(s.power ? { power: Math.round(s.power) } : {}) }
+      const weight = s.weight ?? 1
+      if (s.weapon) return { weight, critChance: 0, range: '', normal: [], crit: [], weapon: true, bestElement: elements.best, ...bonuses }
+      return { ...plain(s.cast!, weight), ...bonuses }
+    }),
   }
 }
 

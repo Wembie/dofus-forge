@@ -17,7 +17,7 @@ import { PRIMORDIAL_DOFUS } from '@/engine/primordial.ts'
 // reconciled onto prod's wire-config shape (toWireConfig) and engine helpers.
 
 type WireConfig = ReturnType<typeof toWireConfig>
-type DamageWire = { hit: string; spells: { range: string; crit: unknown[]; normal: { element: ResistanceElement }[] }[] }
+type DamageWire = { hit: string; spells: { range: string; crit: unknown[]; normal: { element: ResistanceElement }[]; weapon?: boolean; bestElement?: ResistanceElement }[] }
 type ForgeRune = { stat: string; value: number }
 export type DracoruneKind = 'air' | 'earth' | 'fire' | 'water' | 'ivory' | 'ebony'
 export const ALL_DRACORUNE_KINDS: readonly DracoruneKind[] = ['air', 'earth', 'fire', 'water', 'ivory', 'ebony']
@@ -42,6 +42,15 @@ function damageStats(damage: DamageWire | null): string[] {
   if (!damage) return []
   const stats = new Set(['power', 'damage', 'spellDamagePercent'])
   for (const spell of damage.spells) {
+    // A weapon hit reads the worn weapon's range and element; the element of
+    // the order's other spells and goals stands for it, as no weapon is known yet.
+    if (spell.weapon) {
+      stats.add('weaponDamagePercent').add('meleeDamagePercent').add('rangedDamagePercent')
+      if (spell.bestElement) stats.add(`${spell.bestElement}Damage`).add(SCALED_BY[spell.bestElement])
+      if (damage.hit !== 'normal') stats.add('critDamage')
+      if (damage.hit === 'expected') stats.add('critChance')
+      continue
+    }
     if (spell.range) stats.add(`${spell.range}DamagePercent`)
     for (const { element } of spell.normal) stats.add(`${element}Damage`).add(SCALED_BY[element])
     if (!spell.crit.length || damage.hit === 'normal') continue

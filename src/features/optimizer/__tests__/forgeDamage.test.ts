@@ -150,6 +150,25 @@ describe('damage mode: which spells', () => {
     expect(comboTotals([], undefined)).toEqual({ casts: 0, ap: 0 })
   })
 
+  it('sends a combo: casts with their weight and bonuses, and weapon hits the engine reads from each build', () => {
+    const [fire] = orderSpells(catalog, { on: true, hit: 'expected', spells: [21] })
+    const wire = damageWire([
+      { cast: fire, weight: 2, flat: 10 },
+      { weapon: true, power: 300 },
+      { weapon: true, weight: 0.5 },
+      { weight: 3 },
+      fire,
+    ], 'expected', ['water'])!
+    const fireWire = { critChance: 0, range: 'ranged', normal: [{ element: 'fire', base: 22, share: 1 }], crit: [] }
+    expect(wire.spells).toEqual([
+      { weight: 2, ...fireWire, flat: 10 },
+      { weight: 1, critChance: 0, range: '', normal: [], crit: [], weapon: true, bestElement: 'water', power: 300 },
+      { weight: 0.5, critChance: 0, range: '', normal: [], crit: [], weapon: true, bestElement: 'water' },
+      { weight: 1, ...fireWire },
+    ])
+    expect(damageWire([{ weight: 2 }], 'normal')).toBeNull()
+  })
+
   it("counts a best-element spell in any played element and sends the order's", () => {
     const spells = damageSpells([
       spell(26, 'neutral', { effects: [hit('neutral', 8, 10, { best: 'best' })] }),
@@ -313,5 +332,8 @@ describe('converted pieces in damage mode', () => {
     expect(runesOf({ ...damage, hit: 'normal' as never }, 'air')).not.toContain('Critical Damage 8')
     // Any elemental damage rune turns into general Damage on an Ebony piece.
     expect(runesOf(damage, 'ebony').some(r => r.startsWith('Damage '))).toBe(true)
+    // A weapon hit alone: its range and the order's element are still read.
+    const weapon = { hit: 'expected' as const, spells: [{ weight: 1, critChance: 0, range: '', normal: [], crit: [], weapon: true, bestElement: 'air' }] } as unknown as typeof damage
+    expect(runesOf(weapon, 'air')).toEqual(expect.arrayContaining(['% Ranged Damage 1', 'Agility 20', 'Air Damage 2', 'Critical Damage 8', '% Critical 2']))
   })
 })

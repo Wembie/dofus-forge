@@ -30,6 +30,7 @@ pub const ALL_SLOTS: [&str; 17] = [
 const NSLOT: usize = ALL_SLOTS.len();
 const RING1: usize = 3;
 const RING2: usize = 4;
+const WEAPON: usize = 7;
 const COMPANION: usize = 9; // the mount slot: a Pet or Petsmount there can take a legendary bonus
 const DOFUS_FIRST: usize = 11;
 // Slots forgemagie can touch: each can carry one exo or transcendence rune.
@@ -863,7 +864,7 @@ impl Forge {
             base.scrolled.clone()
         };
 
-        let damage = config.damage.as_ref().and_then(DamageModel::new);
+        let damage = config.damage.as_ref().and_then(|d| DamageModel::with_weapons(d, &catalog));
         let damage_mask = damage.as_ref().map_or(0, |d| d.mask);
         let damage_weight = damage.as_ref().map_or([0.0; NF], |d| d.unit_weights(base.level));
         let targets: Vec<Target> = config
@@ -1260,7 +1261,7 @@ impl Forge {
                         && !banned_ids.contains(&item.identity_id)
                         && required_identity[s].is_none_or(|id| item.identity_id == id)
                         && !banned_types.contains(it.item_type.as_str())
-                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || (rune_host && item.exo_free != 0) || (pro_slot && item.pro_host) || (s == COMPANION && item.pet && !forge.pets.is_empty()))
+                        && (forge.useful(&item.vec) || item.set.is_some_and(|st| relevant_set[st]) || !item.runes.is_empty() || (rune_host && item.exo_free != 0) || (pro_slot && item.pro_host) || (s == COMPANION && item.pet && !forge.pets.is_empty()) || (s == WEAPON && forge.damage.as_ref().is_some_and(|d| d.hits_with(*i))))
                 })
                 .map(|(i, _)| i as i32)
                 .collect();
@@ -1557,6 +1558,8 @@ impl Forge {
                 || it.prysmaradite
                 || it.stat_caps != GAME_CAPS
                 || self.set_grants.iter().flatten().any(|grant| grant.id == it.identity_id)
+                // Its hits are damage no stat shows: only its own copies hit alike.
+                || self.damage.as_ref().is_some_and(|d| d.hits_with(i))
         }).collect();
         let exo_kinds = if self.exo_max > 0 { u8::from(self.exo_ap) | u8::from(self.exo_mp) << 1 | u8::from(self.exo_range) << 2 | u8::from(self.exo_summons) << 3 } else { 0 };
         // Two copies of one item (its Dracorune variants) share their set,
@@ -1695,7 +1698,8 @@ impl Forge {
         } else {
             0.0
         };
-        own + rune + set.unwrap_or(0.0) + pet
+        let hits = self.damage.as_ref().filter(|d| d.weapon_hits()).map_or(0.0, |d| d.weapon_worth(i, self.level));
+        own + rune + set.unwrap_or(0.0) + pet + hits
     }
 
     // Linear worth of `amount` of raw stat `i`: each target's weight, plus
@@ -2279,6 +2283,11 @@ impl Forge {
 
     fn evaluate_worn_as<const D: bool>(&self, g: &[i32; NSLOT], worn: Worn, caps: [i64; 4]) -> Eval {
         lap_start!(t_eval);
+        if D {
+            if let Some(d) = &self.damage {
+                d.set_weapon(g[WEAPON]);
+            }
+        }
         let Worn { mut pre, sets: set_counts, set_len } = worn;
         let mut active_sets = 0i64;
         // The part of `pre` that comes from combat passives.
@@ -3853,6 +3862,8 @@ impl Forge {
             }
         }
         if let Some(d) = self.damage.as_ref().filter(|_| r.meets_required) {
+            let weapon = r.equipped.get(ALL_SLOTS[WEAPON]).and_then(|id| self.items.iter().position(|it| it.ankama_id == *id));
+            d.set_weapon(weapon.map_or(-1, |i| i as i32));
             let ch = CHARS.map(|c| get_stat(&r.stats, c));
             let final_pct = r.pet_bonus.as_ref().and_then(|c| self.pets.iter().find(|p| p.id == c.id && p.value == c.value)).map_or(0, |p| p.final_pct);
             let exact = d.value(&dense(&r.stats), &ch) * (100 + final_pct) as f64 / 100.0;
@@ -3907,7 +3918,7 @@ mod tests {
     fn item(id: i64, slot: &str, set_id: Option<i64>, effects: Vec<ItemEffect>) -> CatalogItem {
         CatalogItem {
             ankama_id: id, name: format!("Item {id}"), level: 1, item_type: "Misc".to_string(), slot: slot.to_string(), effects, conditions: None, set_id,
-            identity_id: None, forge_runes: None, forge_pro_runes: None, forge_locked: false, stat_caps: None, restriction: None, only_set: None, enhanceable: None,
+            identity_id: None, forge_runes: None, forge_pro_runes: None, forge_locked: false, stat_caps: None, restriction: None, only_set: None, enhanceable: None, crit_chance: None, crit_bonus: None, max_range: None,
         }
     }
     fn cond(stat: &str, goal: i64, weight: i64) -> StatConfig {
@@ -4146,7 +4157,7 @@ mod tests {
         let line = |base| vec![DamageLine { element: element.into(), base, share: 1.0 }];
         Some(DamageConfig {
             hit,
-            spells: vec![DamageSpell { weight: 1.0, crit_chance, range: String::new(), normal: line(normal), crit: if crit > 0.0 { line(crit) } else { vec![] } }],
+            spells: vec![DamageSpell { crit_chance, normal: line(normal), crit: if crit > 0.0 { line(crit) } else { vec![] }, ..Default::default() }],
         })
     }
     fn lvl(mut it: CatalogItem) -> CatalogItem {
@@ -4164,6 +4175,29 @@ mod tests {
         let r = &run(&mut f, 3)[0];
         assert_eq!(r.equipped.get("hat"), Some(&2));
         assert!(r.score > 0.0);
+    }
+
+    #[test]
+    fn damage_mode_wears_the_weapon_whose_hits_deal_the_most() {
+        // A combo of weapon hits: the bare weapon hitting 40-60 earth beats
+        // one with 60 Strength and a 10-12 hit, though no stat shows it, and
+        // the domination pruning must not drop it.
+        let hit = |id: i64, min: i64, max: i64| ItemEffect { stat: "Earth damage".into(), min, max, effect_id: Some(id) };
+        let mut staff = lvl(item(1, "weapon", None, vec![hit(194, 10, 12), effect("Strength", 60)]));
+        let mut axe = lvl(item(2, "weapon", None, vec![hit(194, 40, 60)]));
+        let mut dagger = lvl(item(3, "weapon", None, vec![hit(194, 38, 58)]));
+        for w in [&mut staff, &mut axe, &mut dagger] {
+            (w.crit_chance, w.crit_bonus, w.max_range) = (Some(10), Some(5), Some(1));
+        }
+        let mut cfg = config(vec![], &["weapon"]);
+        cfg.damage = Some(DamageConfig { hit: DamageHit::Expected, spells: vec![DamageSpell { weapon: true, weight: 2.0, power: 300, ..Default::default() }] });
+        let mut f = Forge::new(cfg.clone(), vec![staff.clone(), axe.clone(), dagger.clone()], vec![], base(200), 3);
+        let r = &run(&mut f, 3)[0];
+        assert_eq!(r.equipped.get("weapon"), Some(&2));
+        // Spells only: the weapon's hits are no stat, the Strength wins.
+        cfg.damage = damage_order(DamageHit::Normal, "earth", 20.0, 0.0, 0);
+        let mut f = Forge::new(cfg, vec![staff, axe, dagger], vec![], base(200), 3);
+        assert_eq!(run(&mut f, 3)[0].equipped.get("weapon"), Some(&1));
     }
 
     #[test]
@@ -4341,7 +4375,7 @@ mod tests {
         // A ranged earth spell: +15% final damage beats +3% ranged damage.
         let items = vec![pet(1, "Petsmount", vec![])];
         let mut cfg = config(vec![], &["companion"]);
-        cfg.damage = Some(DamageConfig { hit: DamageHit::Normal, spells: vec![DamageSpell { weight: 1.0, crit_chance: 0, range: "ranged".into(), normal: vec![DamageLine { element: "earth".into(), base: 20.0, share: 1.0 }], crit: vec![] }] });
+        cfg.damage = Some(DamageConfig { hit: DamageHit::Normal, spells: vec![DamageSpell { range: "ranged".into(), normal: vec![DamageLine { element: "earth".into(), base: 20.0, share: 1.0 }], ..Default::default() }] });
         cfg.pet_bonuses = vec![bonus("magicrabe.bwork", 2, vec![effect("% Ranged Damage", 3)], 0), bonus("magicrabe.kanig", 3, vec![], 15)];
         let mut f = Forge::new(cfg, items, vec![], base(200), 3);
         let r = &run(&mut f, 3)[0];

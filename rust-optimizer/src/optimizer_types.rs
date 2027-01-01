@@ -2,8 +2,8 @@
 // AppItem/AppCondition/AppSet and src/features/optimizer/types.ts exactly.
 // Deserialize-only where the JS side only ever sends them (catalog data,
 // config, build base); Serialize-only for BuildResult, the only thing sent
-// back to JS. Unused catalog fields (image_url, description, ability, weapon
-// combat stats, ...) are simply omitted — serde ignores unknown JSON fields
+// back to JS. Unused catalog fields (image_url, description, ability, ap_cost,
+// ...) are simply omitted — serde ignores unknown JSON fields
 // by default, so the full catalog JSON still deserializes fine.
 
 use crate::types::{AllocatedCharacteristics, ItemEffect, ScrolledCharacteristics, StatBlock};
@@ -61,6 +61,15 @@ pub struct CatalogItem {
     /// `Some(false)`: the game takes no magesmithy on this piece of gear.
     #[serde(default)]
     pub enhanceable: Option<bool>,
+    /// A weapon's own critical chance (%); 0 or absent: its hits never crit.
+    #[serde(default)]
+    pub crit_chance: Option<i64>,
+    /// A weapon's critical bonus: added to the roll of each of its lines on a critical hit.
+    #[serde(default)]
+    pub crit_bonus: Option<i64>,
+    /// A weapon's maximum range: 1 is a melee weapon, more a ranged one.
+    #[serde(default)]
+    pub max_range: Option<i64>,
 }
 
 /// One transcendence rune or pro exo line a forged item variant still carries.
@@ -207,7 +216,9 @@ pub struct DamageConfig {
     pub spells: Vec<DamageSpell>,
 }
 
-/// One spell at the character's grade, reduced to its instant damage lines.
+/// One spell at the character's grade, reduced to its instant damage lines,
+/// or a hit with the weapon of the build being scored. Every field past
+/// `crit` is optional: left out, the entry scores as it always did.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DamageSpell {
@@ -224,6 +235,30 @@ pub struct DamageSpell {
     /// Critical lines; empty for a spell that cannot crit.
     #[serde(default)]
     pub crit: Vec<DamageLine>,
+    /// A weapon hit: the lines, critical chance, critical bonus and range
+    /// come from the weapon the candidate build wears (bare hands when it
+    /// wears none), and % Weapon Damage applies instead of % Spell Damage.
+    /// `normal`, `crit`, `crit_chance` and `range` are ignored.
+    #[serde(default)]
+    pub weapon: bool,
+    /// Added to the base roll of every line of this entry (a spell whose
+    /// damage grows with each cast).
+    #[serde(default)]
+    pub flat: f64,
+    /// Power this entry alone gets (Weapon Skill's on weapon hits, a buff
+    /// cast earlier in the turn).
+    #[serde(default)]
+    pub power: i64,
+    /// The element a weapon's best-element line hits with; such a line is
+    /// left out without it.
+    #[serde(default)]
+    pub best_element: Option<String>,
+}
+
+impl Default for DamageSpell {
+    fn default() -> Self {
+        DamageSpell { weight: default_spell_weight(), crit_chance: 0, range: String::new(), normal: vec![], crit: vec![], weapon: false, flat: 0.0, power: 0, best_element: None }
+    }
 }
 
 /// One damage line: its element and average base roll.

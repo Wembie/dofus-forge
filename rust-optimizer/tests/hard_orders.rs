@@ -46,7 +46,7 @@ fn line(element: &str, base: f64, share: f64) -> DamageLine {
     DamageLine { element: element.into(), base, share }
 }
 fn spell(normal: Vec<DamageLine>, crit: Vec<DamageLine>, crit_chance: i64, range: &str) -> DamageSpell {
-    DamageSpell { weight: 1.0, crit_chance, range: range.into(), normal, crit }
+    DamageSpell { crit_chance, range: range.into(), normal, crit, ..Default::default() }
 }
 // The eleven pet bonuses with a stat, every setting, as the page sends them.
 fn all_pet_bonuses() -> Vec<PetBonusConfig> {

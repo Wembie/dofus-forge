@@ -5,13 +5,26 @@
 //     × (100 + % melee or ranged) / 100 × (100 + % spell) / 100
 //
 // (fixed damage takes Critical Damage on a critical hit). Lines that scale
-// the same way (element, melee/ranged, base critical chance) are summed once
-// at construction, so scoring a build is one pass over a handful of groups
-// however many spells the order holds. Rolls are averaged and nothing is
-// floored: the search needs a smooth measure, the sheet shows exact hits.
+// the same way (element, melee/ranged, base critical chance, % spell or %
+// weapon, the entry's own power) are summed once at construction, so
+// scoring a build is one pass over a handful of groups however many spells
+// the order holds. Rolls are averaged and nothing is floored: the search
+// needs a smooth measure, the sheet shows exact hits.
+//
+// A weapon hit takes its lines from the weapon of the build being scored:
+// the groups of every weapon of the catalog are built up front, and the
+// Forge names the worn one (set_weapon) before it scores a build. A weapon
+// hit reads % Weapon Damage instead of % Spell Damage, adds the weapon's
+// critical bonus to the roll of its critical lines, and crits only when the
+// weapon can (its own critical chance above 0). A weapon's element transform
+// is a setting of the player's sheet, not of the weapon: it is not applied.
+
+use std::cell::Cell;
+use std::collections::HashMap;
 
 use crate::forge::{Vec60, FIELDS, NF};
-use crate::optimizer_types::{DamageConfig, DamageHit};
+use crate::optimizer_types::{CatalogItem, DamageConfig, DamageHit, DamageSpell};
+use crate::stat_map::weapon_attack_ids;
 
 // Element → its elemental Damage stat and the characteristic scaling it.
 const ELEMENTS: [(&str, &str, &str); 5] = [
@@ -25,8 +38,78 @@ const ELEMENTS: [(&str, &str, &str); 5] = [
 // Chance, Agility order.
 const CHARS: [&str; 6] = ["vitality", "wisdom", "strength", "intelligence", "chance", "agility"];
 
+// Push back, attract and advance: attack lines that deal no damage.
+const MOVE_IDS: [i64; 3] = [225, 255, 258];
+
 fn field(name: &str) -> usize {
     FIELDS.iter().position(|f| *f == name).unwrap_or_else(|| panic!("unknown stat {name}"))
+}
+
+// The element a weapon attack line hits with ("best": the player's best),
+// by its stat name, as weaponDamageRows (src/features/spells/weaponRows.ts)
+// reads it. Passive elemental Damage lines ("Earth Damage") are no hit.
+fn attack_element(stat: &str) -> Option<&'static str> {
+    Some(match stat {
+        "Neutral damage" | "Neutral steal" => "neutral",
+        "Earth damage" | "Earth steal" => "earth",
+        "Fire damage" | "Fire steal" => "fire",
+        "Water damage" | "Water steal" => "water",
+        "Air damage" | "Air steal" => "air",
+        "best-element damage" | "best-element steal" => "best",
+        _ => return None,
+    })
+}
+
+/// A weapon's attack as damage mode reads it: its damage (and steal) lines,
+/// critical chance and bonus, and range.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WeaponAttack {
+    lines: Vec<(&'static str, f64)>, // (element, average roll)
+    crit_chance: i64,
+    crit_bonus: f64,
+    range: &'static str, // "melee", "ranged" or ""
+    level: i64,
+}
+
+impl WeaponAttack {
+    /// Bare hands, as the game's Punch: 6-7 neutral, +3 on a critical, 5% base.
+    pub fn fist() -> WeaponAttack {
+        WeaponAttack { lines: vec![("neutral", 6.5)], crit_chance: 5, crit_bonus: 3.0, range: "melee", level: 0 }
+    }
+
+    /// The attack of a weapon-slot item; None for any other item.
+    pub fn of(item: &CatalogItem) -> Option<WeaponAttack> {
+        if item.slot != "weapon" {
+            return None;
+        }
+        let ids = weapon_attack_ids();
+        // Same selection as weaponAttackEffects + isDamageLine: an attack id
+        // (no movement) when the line has one, else a plain element hit name.
+        let lines = item
+            .effects
+            .iter()
+            .filter(|e| match e.effect_id {
+                Some(id) => ids.contains(&id) && !MOVE_IDS.contains(&id),
+                None => attack_element(&e.stat).is_some_and(|el| el != "best"),
+            })
+            .filter_map(|e| {
+                let top = if e.max > 0 { e.max } else { e.min };
+                attack_element(&e.stat).map(|el| (el, (e.min + top) as f64 / 2.0))
+            })
+            .collect();
+        let max_range = item.max_range.unwrap_or(0);
+        Some(WeaponAttack {
+            lines,
+            crit_chance: item.crit_chance.unwrap_or(0),
+            crit_bonus: item.crit_bonus.unwrap_or(0) as f64,
+            range: if max_range == 0 { "" } else if max_range <= 1 { "melee" } else { "ranged" },
+            level: item.level,
+        })
+    }
+
+    fn key(&self) -> (Vec<(&'static str, u64)>, i64, u64, &'static str) {
+        (self.lines.iter().map(|&(e, r)| (e, r.to_bits())).collect(), self.crit_chance, self.crit_bonus.to_bits(), self.range)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -35,6 +118,8 @@ struct Group {
     ch: usize,            // characteristic, as an index into the six totals
     ch_field: usize,      // the same characteristic as a dense stat
     range: Option<usize>, // % Melee or % Ranged Damage
+    kind: usize,          // % Spell Damage, or % Weapon Damage for a weapon hit
+    bonus: i64,           // Power only these lines get
     base_crit: i64,       // the spell's own critical chance; 0: it never crits
     norm_base: f64,       // Σ weight × average roll
     norm_lines: f64,      // Σ weight × lines: each takes the fixed damage once
@@ -42,9 +127,59 @@ struct Group {
     crit_lines: f64,
 }
 
+// Adds one weighted line to the group that scales like it (a new group when
+// none does). Lines of an element the damage does not know are dropped.
+#[allow(clippy::too_many_arguments)]
+fn add_line(groups: &mut Vec<Group>, elem: &str, range: Option<usize>, base_crit: i64, kind: usize, bonus: i64, crit: bool, w: f64, roll: f64) {
+    let Some(&(_, fixed, ch)) = ELEMENTS.iter().find(|(e, _, _)| *e == elem) else { return };
+    let Some(ch) = CHARS.iter().position(|c| *c == ch) else { return };
+    let fixed = field(fixed);
+    let k = match groups.iter().position(|g| g.fixed == fixed && g.ch == ch && g.range == range && g.base_crit == base_crit && g.kind == kind && g.bonus == bonus) {
+        Some(k) => k,
+        None => {
+            groups.push(Group { fixed, ch, ch_field: field(CHARS[ch]), range, kind, bonus, base_crit, norm_base: 0.0, norm_lines: 0.0, crit_base: 0.0, crit_lines: 0.0 });
+            groups.len() - 1
+        }
+    };
+    let g = &mut groups[k];
+    if crit {
+        g.crit_base += w * roll;
+        g.crit_lines += w;
+    } else {
+        g.norm_base += w * roll;
+        g.norm_lines += w;
+    }
+}
+
+fn range_field(range: &str) -> Option<usize> {
+    match range {
+        "melee" => Some(field("meleeDamagePercent")),
+        "ranged" => Some(field("rangedDamagePercent")),
+        _ => None,
+    }
+}
+
+// A weapon hit of the order, normalized weight included.
+struct WeaponEntry {
+    w: f64,
+    flat: f64,
+    power: i64,
+    best: Option<&'static str>,
+}
+
 pub struct DamageModel {
     hit: DamageHit,
     groups: Vec<Group>,
+    // [weapon] -> the groups its hits add; weapon 0 is bare hands. Only
+    // bare hands (and no group at all) when the order has no weapon hit.
+    weapons: Vec<Vec<Group>>,
+    weapon_level: Vec<i64>,
+    // [catalog item] -> its weapon (0 for anything but a weapon); empty
+    // without a catalog or a weapon hit.
+    weapon_of: Vec<u32>,
+    // The weapon of the build being scored.
+    current: Cell<u32>,
+    weapon_hits: bool,
     power: usize,
     best: usize,
     spell_pct: usize,
@@ -52,79 +187,129 @@ pub struct DamageModel {
     crit_damage: usize,
     damage: usize,
     /// Bit per dense stat the damage reads (generic Damage included, as it
-    /// reaches every element).
+    /// reaches every element), whichever weapon the build wears.
     pub mask: u64,
 }
 
 impl DamageModel {
-    /// None when no spell has a damage line left.
+    /// None when no spell has a damage line left. Weapon hits, if any, are
+    /// made bare-handed: with_weapons() reads the catalog's weapons.
     pub fn new(config: &DamageConfig) -> Option<DamageModel> {
-        let total: f64 = config.spells.iter().filter(|s| s.weight > 0.0 && !s.normal.is_empty()).map(|s| s.weight).sum();
+        DamageModel::build(config, Vec::new())
+    }
+
+    /// The model with the weapons of `catalog` (indexed like it) for the
+    /// order's weapon hits.
+    pub fn with_weapons(config: &DamageConfig, catalog: &[CatalogItem]) -> Option<DamageModel> {
+        let uses = config.spells.iter().any(|s| s.weapon && s.weight > 0.0);
+        DamageModel::build(config, if uses { catalog.iter().map(WeaponAttack::of).collect() } else { Vec::new() })
+    }
+
+    fn build(config: &DamageConfig, attacks: Vec<Option<WeaponAttack>>) -> Option<DamageModel> {
+        let counted = |s: &&DamageSpell| s.weight > 0.0 && (s.weapon || !s.normal.is_empty());
+        let total: f64 = config.spells.iter().filter(counted).map(|s| s.weight).sum();
         if total <= 0.0 {
             return None;
         }
+        let spell_pct = field("spellDamagePercent");
+        let weapon_pct = field("weaponDamagePercent");
         let mut groups: Vec<Group> = Vec::new();
-        let mut group = |elem: &str, range: Option<usize>, base_crit: i64| -> Option<usize> {
-            let &(_, fixed, ch) = ELEMENTS.iter().find(|(e, _, _)| *e == elem)?;
-            let (fixed, ch) = (field(fixed), CHARS.iter().position(|c| *c == ch)?);
-            Some(match groups.iter().position(|g| g.fixed == fixed && g.ch == ch && g.range == range && g.base_crit == base_crit) {
-                Some(k) => k,
-                None => {
-                    groups.push(Group { fixed, ch, ch_field: field(CHARS[ch]), range, base_crit, norm_base: 0.0, norm_lines: 0.0, crit_base: 0.0, crit_lines: 0.0 });
-                    groups.len() - 1
-                }
-            })
-        };
-        let mut entries: Vec<(usize, bool, f64, f64)> = Vec::new(); // (group, crit line, weight, roll)
-        for s in config.spells.iter().filter(|s| s.weight > 0.0 && !s.normal.is_empty()) {
+        let mut entries: Vec<WeaponEntry> = Vec::new();
+        for s in config.spells.iter().filter(counted) {
             let w = s.weight / total;
-            let range = match s.range.as_str() {
-                "melee" => Some(field("meleeDamagePercent")),
-                "ranged" => Some(field("rangedDamagePercent")),
-                _ => None,
-            };
+            if s.weapon {
+                let best = s.best_element.as_deref().and_then(|b| ELEMENTS.iter().find(|(e, _, _)| *e == b)).map(|(e, _, _)| *e);
+                entries.push(WeaponEntry { w, flat: s.flat, power: s.power, best });
+                continue;
+            }
+            let range = range_field(&s.range);
             let crits = s.crit_chance > 0 && !s.crit.is_empty();
             let base_crit = if crits { s.crit_chance } else { 0 };
             for l in s.normal.iter().filter(|l| l.base > 0.0 && l.share > 0.0) {
-                if let Some(k) = group(&l.element, range, base_crit) {
-                    entries.push((k, false, w * l.share, l.base));
-                }
+                add_line(&mut groups, &l.element, range, base_crit, spell_pct, s.power, false, w * l.share, l.base + s.flat);
             }
             for l in s.crit.iter().filter(|l| crits && l.base > 0.0 && l.share > 0.0) {
-                if let Some(k) = group(&l.element, range, base_crit) {
-                    entries.push((k, true, w * l.share, l.base));
-                }
-            }
-        }
-        for (k, crit, w, roll) in entries {
-            let g = &mut groups[k];
-            if crit {
-                g.crit_base += w * roll;
-                g.crit_lines += w;
-            } else {
-                g.norm_base += w * roll;
-                g.norm_lines += w;
+                add_line(&mut groups, &l.element, range, base_crit, spell_pct, s.power, true, w * l.share, l.base + s.flat);
             }
         }
         groups.retain(|g| g.norm_lines > 0.0 || g.crit_lines > 0.0);
-        if groups.is_empty() {
+        if groups.is_empty() && entries.is_empty() {
             return None;
         }
+
+        // Every distinct weapon attack once: a weapon's Dracorune copies hit alike.
+        let mut distinct = vec![WeaponAttack::fist()];
+        let mut weapon_of = Vec::new();
+        if !entries.is_empty() {
+            let mut seen: HashMap<_, u32> = HashMap::new();
+            weapon_of = attacks
+                .into_iter()
+                .map(|a| match a {
+                    None => 0,
+                    Some(a) => match seen.get(&a.key()) {
+                        Some(&k) => {
+                            let d = &mut distinct[k as usize];
+                            d.level = d.level.min(a.level);
+                            k
+                        }
+                        None => {
+                            let k = distinct.len() as u32;
+                            seen.insert(a.key(), k);
+                            distinct.push(a);
+                            k
+                        }
+                    },
+                })
+                .collect();
+        }
+        let weapons: Vec<Vec<Group>> = if entries.is_empty() {
+            vec![Vec::new()]
+        } else {
+            distinct
+                .iter()
+                .map(|a| {
+                    let mut out = Vec::new();
+                    let range = range_field(a.range);
+                    let base_crit = a.crit_chance.max(0);
+                    for e in &entries {
+                        for &(el, roll) in &a.lines {
+                            let Some(elem) = (if el == "best" { e.best } else { Some(el) }) else { continue };
+                            if roll + e.flat > 0.0 {
+                                add_line(&mut out, elem, range, base_crit, weapon_pct, e.power, false, e.w, roll + e.flat);
+                            }
+                            if base_crit > 0 && roll + a.crit_bonus + e.flat > 0.0 {
+                                add_line(&mut out, elem, range, base_crit, weapon_pct, e.power, true, e.w, roll + a.crit_bonus + e.flat);
+                            }
+                        }
+                    }
+                    out.retain(|g| g.norm_lines > 0.0 || g.crit_lines > 0.0);
+                    out
+                })
+                .collect()
+        };
+        let weapon_level = distinct.iter().map(|a| a.level).collect();
+
         let mut model = DamageModel {
             hit: config.hit,
             groups,
+            weapons,
+            weapon_level,
+            weapon_of,
+            current: Cell::new(0),
+            weapon_hits: !entries.is_empty(),
             power: field("power"),
             best: field("bestElemDamage"),
-            spell_pct: field("spellDamagePercent"),
+            spell_pct,
             crit_chance: field("critChance"),
             crit_damage: field("critDamage"),
             damage: field("damage"),
             mask: 0,
         };
-        let crits = model.hit != DamageHit::Normal && model.groups.iter().any(|g| g.base_crit > 0);
+        let every = || model.groups.iter().chain(model.weapons.iter().flatten());
+        let crits = model.hit != DamageHit::Normal && every().any(|g| g.base_crit > 0);
         let mut mask = 1u64 << model.power | 1 << model.best | 1 << model.spell_pct | 1 << model.damage;
-        for g in &model.groups {
-            mask |= 1 << g.fixed | 1 << g.ch_field;
+        for g in every() {
+            mask |= 1 << g.fixed | 1 << g.ch_field | 1 << g.kind;
             if let Some(r) = g.range {
                 mask |= 1 << r;
             }
@@ -139,14 +324,36 @@ impl DamageModel {
         Some(model)
     }
 
+    /// The order has weapon hits: the weapon worn changes the damage.
+    pub fn weapon_hits(&self) -> bool {
+        self.weapon_hits
+    }
+
+    /// Names the weapon (catalog index, or < 0 for bare hands) of the build
+    /// the next calls score.
+    pub fn set_weapon(&self, item: i32) {
+        if !self.weapon_of.is_empty() {
+            self.current.set(if item >= 0 { self.weapon_of.get(item as usize).copied().unwrap_or(0) } else { 0 });
+        }
+    }
+
+    /// Whether this catalog item is a weapon whose hits deal damage to the order.
+    pub fn hits_with(&self, item: usize) -> bool {
+        self.weapon_of.get(item).is_some_and(|&k| k != 0 && !self.weapons[k as usize].is_empty())
+    }
+
+    fn active(&self) -> impl Iterator<Item = &Group> {
+        self.groups.iter().chain(self.weapons[self.current.get() as usize].iter())
+    }
+
     /// Average damage per spell for these stats and characteristic totals.
     pub fn value(&self, pre: &Vec60, ch: &[i64; 6]) -> f64 {
-        let kind = (100 + pre[self.spell_pct]).max(0) as f64;
         let power = pre[self.power];
         let best = pre[self.best];
         let mut total = 0.0;
-        for g in &self.groups {
-            let scale = (100 + ch[g.ch] + power).max(0) as f64 / 100.0;
+        for g in self.active() {
+            let kind = (100 + pre[g.kind]).max(0) as f64;
+            let scale = (100 + ch[g.ch] + power + g.bonus).max(0) as f64 / 100.0;
             let fixed = (pre[g.fixed] + best) as f64;
             let range = g.range.map_or(100.0, |r| (100 + pre[r]).max(0) as f64);
             let normal = (g.norm_base * scale + g.norm_lines * fixed).max(0.0);
@@ -177,22 +384,18 @@ impl DamageModel {
     pub fn slopes(&self, pre: &Vec60, ch: &[i64; 6]) -> Option<([f64; NF], i64)> {
         // The biggest single rune: 20 of a characteristic.
         const MARGIN: i64 = 25;
-        let kind = 100 + pre[self.spell_pct];
         let power = pre[self.power];
         let best = pre[self.best];
-        if kind < MARGIN {
-            return None;
-        }
-        let kind = kind as f64;
         let mut out = [0.0; NF];
         let mut crit_room = i64::MAX;
-        for g in &self.groups {
-            let scale = 100 + ch[g.ch] + power;
+        for g in self.active() {
+            let kind = 100 + pre[g.kind];
+            let scale = 100 + ch[g.ch] + power + g.bonus;
             let range = g.range.map_or(100, |r| 100 + pre[r]);
-            if scale < MARGIN || range < MARGIN {
+            if kind < MARGIN || scale < MARGIN || range < MARGIN {
                 return None;
             }
-            let (scale, range) = (scale as f64 / 100.0, range as f64);
+            let (kind, scale, range) = (kind as f64, scale as f64 / 100.0, range as f64);
             let fixed = (pre[g.fixed] + best) as f64;
             let normal = g.norm_base * scale + g.norm_lines * fixed;
             // (hit, d hit / d scale, d hit / d fixed, d hit / d Critical Damage, d hit / d critical chance)
@@ -228,7 +431,7 @@ impl DamageModel {
             if let Some(r) = g.range {
                 out[r] += hit * kind / 10_000.0;
             }
-            out[self.spell_pct] += hit * range / 10_000.0;
+            out[g.kind] += hit * range / 10_000.0;
         }
         Some((out, crit_room))
     }
@@ -238,15 +441,56 @@ impl DamageModel {
         self.crit_chance
     }
 
-    /// Damage per unit of each stat around a typical build of this level:
-    /// a linear stand-in where the search ranks items and sets up front.
-    pub fn unit_weights(&self, level: i64) -> [f64; NF] {
+    // A typical build of this level for the groups of these weapons: half
+    // the points in each characteristic they read, 30% critical chance.
+    fn typical(&self, level: i64, weapons: &[u32]) -> (Vec60, [i64; 6]) {
         let mut pre = [0i64; NF];
         let mut ch = [0i64; 6];
-        for g in &self.groups {
+        for g in self.groups.iter().chain(weapons.iter().flat_map(|&k| self.weapons[k as usize].iter())) {
             ch[g.ch] = 100 + crate::characteristics::stat_budget(level) / 2;
         }
         pre[self.crit_chance] = 30;
+        (pre, ch)
+    }
+
+    // Damage of a typical build of this level wearing weapon `k`.
+    fn typical_value(&self, level: i64, k: u32, weapons: &[u32]) -> f64 {
+        let (pre, ch) = self.typical(level, weapons);
+        let before = self.current.replace(k);
+        let v = self.value(&pre, &ch);
+        self.current.set(before);
+        v
+    }
+
+    /// Damage a weapon's hits add over bare hands around a typical build of
+    /// this level (0 for anything but a weapon): its worth when the search
+    /// ranks items up front.
+    pub fn weapon_worth(&self, item: usize, level: i64) -> f64 {
+        match self.weapon_of.get(item) {
+            Some(&k) if k != 0 => self.typical_value(level, k, &[k, 0]) - self.typical_value(level, 0, &[k, 0]),
+            _ => 0.0,
+        }
+    }
+
+    /// Damage per unit of each stat around a typical build of this level:
+    /// a linear stand-in where the search ranks items and sets up front.
+    /// With weapon hits, the build wears the weapon of its level that deals
+    /// the most.
+    pub fn unit_weights(&self, level: i64) -> [f64; NF] {
+        let mut weapon = 0u32;
+        if self.weapons.len() > 1 {
+            let mut top = f64::NEG_INFINITY;
+            for k in 0..self.weapons.len() as u32 {
+                if self.weapon_level[k as usize] <= level {
+                    let v = self.typical_value(level, k, &[k]);
+                    if v > top {
+                        (top, weapon) = (v, k);
+                    }
+                }
+            }
+        }
+        let before = self.current.replace(weapon);
+        let (pre, ch) = self.typical(level, &[weapon]);
         let base = self.value(&pre, &ch);
         let step = 10i64;
         let mut out = [0.0; NF];
@@ -266,6 +510,7 @@ impl DamageModel {
             }
             *w = (self.value(&p, &c) - base) / step as f64;
         }
+        self.current.set(before);
         out
     }
 }
@@ -274,12 +519,13 @@ impl DamageModel {
 mod tests {
     use super::*;
     use crate::optimizer_types::{DamageLine, DamageSpell};
+    use crate::types::ItemEffect;
 
     fn line(element: &str, base: f64) -> DamageLine {
         DamageLine { element: element.into(), base, share: 1.0 }
     }
     fn spell(normal: Vec<DamageLine>, crit: Vec<DamageLine>, crit_chance: i64, range: &str) -> DamageSpell {
-        DamageSpell { weight: 1.0, crit_chance, range: range.into(), normal, crit }
+        DamageSpell { crit_chance, range: range.into(), normal, crit, ..Default::default() }
     }
     fn stats(pairs: &[(&str, i64)]) -> Vec60 {
         let mut v = [0; NF];
@@ -363,6 +609,159 @@ mod tests {
         let m = DamageModel::new(&DamageConfig { hit: DamageHit::Normal, spells: vec![spell(vec![odds(16.0), odds(19.0), odds(22.0)], vec![], 0, "")] }).unwrap();
         let pre = stats(&[("fireDamage", 9)]);
         assert!((m.value(&pre, &[0; 6]) - (19.0 + 9.0)).abs() < 1e-9);
+    }
+
+    fn weapon_item(id: i64, lines: &[(&str, i64, i64, i64)], crit_chance: i64, crit_bonus: i64, max_range: i64) -> CatalogItem {
+        let effects = lines.iter().map(|&(stat, id, min, max)| ItemEffect { stat: stat.into(), min, max, effect_id: Some(id) }).collect();
+        CatalogItem {
+            ankama_id: id, name: String::new(), level: 100, item_type: "Axe".into(), slot: "weapon".into(), effects, conditions: None, set_id: None,
+            identity_id: None, forge_runes: None, forge_pro_runes: None, forge_locked: false, stat_caps: None, restriction: None, only_set: None, enhanceable: None,
+            crit_chance: Some(crit_chance), crit_bonus: Some(crit_bonus), max_range: Some(max_range),
+        }
+    }
+    fn weapon_hit() -> DamageSpell {
+        DamageSpell { weapon: true, ..Default::default() }
+    }
+
+    #[test]
+    fn a_weapon_hit_follows_the_candidates_weapon() {
+        // An earth axe (melee, 20-30 plus a passive +Earth Damage that is no hit,
+        // and a push that deals nothing), a ranged fire bow, and a hat.
+        let axe = weapon_item(1, &[("Earth damage", 194, 20, 30), ("Earth Damage", 112, 7, 0), ("Pushes back cell", 225, 2, 0)], 0, 0, 1);
+        let bow = weapon_item(2, &[("Fire damage", 198, 10, 0)], 0, 0, 5);
+        let mut hat = weapon_item(3, &[("Air damage", 189, 50, 50)], 0, 0, 1);
+        hat.slot = "hat".into();
+        let config = DamageConfig { hit: DamageHit::Normal, spells: vec![weapon_hit()] };
+        let m = DamageModel::with_weapons(&config, &[axe, bow, hat]).unwrap();
+        assert!(m.weapon_hits() && m.hits_with(0) && m.hits_with(1) && !m.hits_with(2));
+        let pre = stats(&[("earthDamage", 10), ("fireDamage", 4), ("meleeDamagePercent", 20), ("rangedDamagePercent", 10), ("weaponDamagePercent", 15), ("spellDamagePercent", 50)]);
+        let ch = [0, 0, 100, 200, 0, 0];
+        m.set_weapon(0);
+        assert!((m.value(&pre, &ch) - (25.0 * 2.0 + 10.0) * 1.20 * 1.15).abs() < 1e-9);
+        m.set_weapon(1);
+        assert!((m.value(&pre, &ch) - (10.0 * 3.0 + 4.0) * 1.10 * 1.15).abs() < 1e-9);
+        // No weapon: bare hands, 6-7 neutral (Strength), melee.
+        m.set_weapon(-1);
+        assert!((m.value(&pre, &ch) - (6.5 * 2.0) * 1.20 * 1.15).abs() < 1e-9);
+        // Every weapon's stats are read, % Weapon Damage with them.
+        for s in ["weaponDamagePercent", "earthDamage", "fireDamage", "neutralDamage", "intelligence", "meleeDamagePercent", "rangedDamagePercent"] {
+            assert!(m.mask & 1 << field(s) != 0, "{s}");
+        }
+        assert!(m.mask & 1 << field("airDamage") == 0);
+        // Without a catalog the hit is bare-handed.
+        let bare = DamageModel::new(&config).unwrap();
+        bare.set_weapon(0);
+        assert!((bare.value(&pre, &ch) - (6.5 * 2.0) * 1.20 * 1.15).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_weapon_hit_weighs_against_the_spells() {
+        let axe = weapon_item(1, &[("Earth steal", 221, 30, 0)], 0, 0, 1);
+        let config = DamageConfig {
+            hit: DamageHit::Normal,
+            spells: vec![DamageSpell { weight: 3.0, ..spell(vec![line("earth", 10.0)], vec![], 0, "") }, DamageSpell { weight: 1.0, ..weapon_hit() }],
+        };
+        let m = DamageModel::with_weapons(&config, &[axe]).unwrap();
+        m.set_weapon(0);
+        // Three casts of a 10 and one steal of 30: 15 per entry on average.
+        assert!((m.value(&[0; NF], &[0; 6]) - 15.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn flat_and_power_bonuses_apply_to_their_entry_only() {
+        let pre = stats(&[("power", 50), ("earthDamage", 20)]);
+        let ch = [0, 0, 150, 0, 0, 0];
+        let plain = spell(vec![line("earth", 30.0)], vec![], 0, "");
+        let boosted = DamageSpell { flat: 12.0, power: 300, ..plain.clone() };
+        let m = DamageModel::new(&DamageConfig { hit: DamageHit::Normal, spells: vec![plain.clone(), boosted] }).unwrap();
+        let a = 30.0 * 3.0 + 20.0;
+        let b = 42.0 * 6.0 + 20.0;
+        assert!((m.value(&pre, &ch) - (a + b) / 2.0).abs() < 1e-9);
+        // Weapon Skill's power on a weapon hit.
+        let axe = weapon_item(1, &[("Earth damage", 194, 20, 20)], 0, 0, 0);
+        let skill = DamageModel::with_weapons(&DamageConfig { hit: DamageHit::Normal, spells: vec![DamageSpell { power: 300, flat: 2.0, ..weapon_hit() }] }, &[axe]).unwrap();
+        skill.set_weapon(0);
+        assert!((skill.value(&pre, &ch) - (22.0 * 6.0 + 20.0)).abs() < 1e-9);
+        // Zero bonuses change nothing.
+        let same = DamageModel::new(&DamageConfig { hit: DamageHit::Normal, spells: vec![DamageSpell { flat: 0.0, power: 0, ..plain.clone() }] }).unwrap();
+        let before = DamageModel::new(&DamageConfig { hit: DamageHit::Normal, spells: vec![plain] }).unwrap();
+        assert_eq!(same.value(&pre, &ch).to_bits(), before.value(&pre, &ch).to_bits());
+    }
+
+    #[test]
+    fn a_weapon_crits_with_its_own_chance_and_bonus() {
+        let sword = weapon_item(1, &[("Fire damage", 198, 20, 0)], 15, 5, 1);
+        let hammer = weapon_item(2, &[("Fire damage", 198, 20, 0)], 0, 5, 1);
+        let pre = stats(&[("critChance", 35), ("critDamage", 10), ("fireDamage", 5)]);
+        let ch = [0, 0, 0, 100, 0, 0];
+        let (normal, crit) = ((20.0 + 1.0) * 2.0 + 5.0, (20.0 + 5.0 + 1.0) * 2.0 + 15.0);
+        for (hit, sword_hit) in [(DamageHit::Normal, normal), (DamageHit::Crit, crit), (DamageHit::Expected, normal * 0.5 + crit * 0.5)] {
+            let spells = vec![DamageSpell { flat: 1.0, ..weapon_hit() }];
+            let m = DamageModel::with_weapons(&DamageConfig { hit, spells }, &[sword.clone(), hammer.clone()]).unwrap();
+            m.set_weapon(0);
+            assert!((m.value(&pre, &ch) - sword_hit).abs() < 1e-9, "{hit:?}");
+            // A weapon without a critical chance never crits.
+            m.set_weapon(1);
+            assert!((m.value(&pre, &ch) - (21.0 * 2.0 + 5.0)).abs() < 1e-9, "{hit:?}");
+        }
+    }
+
+    #[test]
+    fn a_best_element_weapon_line_takes_the_orders_element() {
+        let staff = weapon_item(1, &[("best-element damage", 248, 10, 10)], 0, 0, 3);
+        let ch = [0, 0, 0, 0, 100, 0];
+        let with = DamageModel::with_weapons(&DamageConfig { hit: DamageHit::Normal, spells: vec![DamageSpell { best_element: Some("water".into()), ..weapon_hit() }] }, std::slice::from_ref(&staff)).unwrap();
+        with.set_weapon(0);
+        assert!((with.value(&[0; NF], &ch) - 20.0).abs() < 1e-9);
+        let without = DamageModel::with_weapons(&DamageConfig { hit: DamageHit::Normal, spells: vec![weapon_hit()] }, &[staff]).unwrap();
+        without.set_weapon(0);
+        assert_eq!(without.value(&[0; NF], &ch), 0.0);
+    }
+
+    #[test]
+    fn weapon_slopes_price_every_rune_exactly() {
+        let axe = weapon_item(1, &[("Earth damage", 194, 20, 30), ("Air steal", 224, 8, 10)], 20, 6, 1);
+        let spells = vec![
+            DamageSpell { flat: 4.0, power: 100, ..spell(vec![line("earth", 30.0)], vec![line("earth", 36.0)], 20, "ranged") },
+            DamageSpell { weight: 2.0, power: 300, ..weapon_hit() },
+        ];
+        let pre = stats(&[("power", 120), ("earthDamage", 30), ("airDamage", 12), ("critChance", 40), ("critDamage", 25), ("meleeDamagePercent", 8), ("rangedDamagePercent", 6), ("spellDamagePercent", 11), ("weaponDamagePercent", 9)]);
+        let ch = [0, 0, 700, 300, 150, 420];
+        for hit in [DamageHit::Normal, DamageHit::Crit, DamageHit::Expected] {
+            let m = DamageModel::with_weapons(&DamageConfig { hit, spells: spells.clone() }, std::slice::from_ref(&axe)).unwrap();
+            m.set_weapon(0);
+            let (slopes, room) = m.slopes(&pre, &ch).unwrap();
+            let now = m.value(&pre, &ch);
+            for i in (0..NF).filter(|&i| m.mask & 1 << i != 0) {
+                for amount in [1, 6, 20].into_iter().filter(|&a| i != m.crit_chance() || a <= room) {
+                    let (mut p, mut c) = (pre, ch);
+                    p[i] += amount;
+                    if let Some(k) = CHARS.iter().position(|n| *n == FIELDS[i]) {
+                        c[k] += amount;
+                    }
+                    if FIELDS[i] == "damage" {
+                        for (_, fixed, _) in ELEMENTS {
+                            p[field(fixed)] += amount;
+                        }
+                    }
+                    let exact = m.value(&p, &c) - now;
+                    assert!((slopes[i] * amount as f64 - exact).abs() < 1e-9, "{hit:?} {} +{amount}", FIELDS[i]);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn typical_weights_wear_the_best_weapon_of_the_level() {
+        let mut low = weapon_item(1, &[("Fire damage", 198, 10, 10)], 0, 0, 1);
+        low.level = 50;
+        let high = weapon_item(2, &[("Water damage", 214, 60, 60)], 0, 0, 1); // level 100
+        let m = DamageModel::with_weapons(&DamageConfig { hit: DamageHit::Normal, spells: vec![weapon_hit()] }, &[low, high]).unwrap();
+        let at_60 = m.unit_weights(60);
+        assert!(at_60[field("intelligence")] > 0.0 && at_60[field("chance")] == 0.0);
+        let at_200 = m.unit_weights(200);
+        assert!(at_200[field("chance")] > 0.0 && at_200[field("intelligence")] == 0.0);
+        assert!(m.weapon_worth(1, 200) > m.weapon_worth(0, 200));
     }
 
     #[test]
