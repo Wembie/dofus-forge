@@ -137,6 +137,9 @@ import type { ElemKey } from "@/features/spells/spellDamage.ts";
 import type { StatBlock } from "@/engine/types.ts";
 import { fmtRange } from "@/features/spells/spellCalc.ts";
 import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
+import { RotationPanel } from "./RotationPanel.tsx";
+import { rotationSpells } from "./rotation.ts";
+import { comboDamage, weaponDamageSpell, WEAPON_SKILL_ID } from "./comboSim.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
 import "./forge.css";
 
@@ -630,6 +633,37 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
       ))}
       {limit != null && rows.length > limit && <li className="fg-muted">{t("fg_damage_more", { count: rows.length - limit })}</li>}
     </ul>
+  );
+}
+
+/** With the forged gear and its AP, the turn's rotations of the class's spells and weapon that deal the most. */
+function ForgedRotation({ forge, result }: { forge: ForgeState; result: BuildResult }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const selectedClass = useBuildStore((s) => s.selectedClass);
+  const weaponTransform = useBuildStore((s) => s.weaponTransforms.weapon ?? null);
+  const spellData = useDataStore((s) => s.spells);
+  const equipped = forge.realResult(result).equipped;
+  const stats = sheetOf(result);
+  const spells = useMemo(() => {
+    if (!open) return [];
+    const own = selectedClass ? spellData.get(selectedClass)?.spells ?? [] : [];
+    const common = (spellData.get("common")?.spells ?? []).filter((s) => s.id === WEAPON_SKILL_ID);
+    const effects = equippedSpellEffects(equipped, (id) => forge.itemsById.get(id));
+    const weaponId = equipped.weapon;
+    const weaponItem = weaponId != null ? forge.itemsById.get(weaponId) : undefined;
+    const sameWeapon = weaponId != null && weaponId === forge.equipped.weapon;
+    const weapon = weaponItem ? weaponDamageSpell(weaponItem, sameWeapon ? weaponTransform : null) : null;
+    return [...rotationSpells([...own, ...common], forge.level, effects), ...(weapon ? [weapon] : [])];
+  }, [open, selectedClass, spellData, equipped, forge.itemsById, forge.equipped.weapon, forge.level, weaponTransform]);
+  return (
+    <>
+      <button className="fg-disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <ChevronDown size={15} />
+        {t(open ? "optimizer_rotation_hide" : "optimizer_rotation_show")}
+      </button>
+      {open && <RotationPanel spells={spells} stats={stats} hit={forge.config.damage.hit} ap={stats.ap} damage={comboDamage} />}
+    </>
   );
 }
 
@@ -1828,6 +1862,7 @@ function ResultCard({
         </dl>
       )}
       {damageOn && <DamageHits forge={forge} result={result} limit={allSpells ? undefined : 4} />}
+      {damageOn && allSpells && <ForgedRotation forge={forge} result={result} />}
       <button className="fg-disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
         <ChevronDown size={15} />
         {open ? t("fg_hide_pieces") : t("fg_show_pieces", { count: pieces.length })}
