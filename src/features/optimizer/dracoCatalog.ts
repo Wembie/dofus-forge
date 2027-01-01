@@ -30,7 +30,7 @@ const keyOf = (r: ForgeRune) => `${r.stat}:${r.value}`
 export function dracoruneOptions(kinds: readonly DracoruneKind[]): Dracorune[] {
   const options: Dracorune[] = []
   for (const to of ELEMENTS) if (kinds.includes(to)) for (const from of ELEMENTS) if (from !== to) options.push({ kind: 'element', from, to })
-  if (kinds.includes('ivory')) for (const from of [...ELEMENTS, 'neutral'] as const) for (const to of [...ELEMENTS, 'neutral'] as const) if (from !== to) options.push({ kind: 'ivory', from, to })
+  if (kinds.includes('ivory')) for (const from of ELEMENTS) for (const to of ELEMENTS) if (from !== to) options.push({ kind: 'ivory', from, to })
   if (kinds.includes('ebony')) options.push({ kind: 'ebony' })
   return options
 }

@@ -69,7 +69,7 @@ export function DracorunesTab({ slotId: slot }: { slotId: SlotId }) {
   function chooseKind(next: Kind) {
     setKind(next)
     if (!item || next === 'ebony') return
-    const elements = next === 'ivory' ? [...ELEMENTS, 'neutral'] as const : ELEMENTS
+    const elements = ELEMENTS
     for (const source of elements) for (const target of next === 'ivory' ? elements : [next]) {
       const candidate: Dracorune = next === 'ivory' ? { kind: 'ivory', from: source, to: target } : { kind: 'element', from: source as Element, to: next }
       if (transformDracorune(item, b.runes[slot] ?? {}, candidate)) { setFrom(source); setTo(target); return }
@@ -91,11 +91,11 @@ export function DracorunesTab({ slotId: slot }: { slotId: SlotId }) {
         })}</div>{kind !== 'ebony' && <div className="beta-controls">
           <div className="beta-controls-group">
             <span className="beta-controls-label">{t('beta_from')}</span>
-            {elemPicker(kind === 'ivory' ? [...ELEMENTS, 'neutral'] : ELEMENTS, from === 'neutral' && kind !== 'ivory' ? 'earth' : from, setFrom, t('beta_from'))}
+            {elemPicker(ELEMENTS, from === 'neutral' ? 'earth' : from, setFrom, t('beta_from'))}
           </div>
           <ArrowRight size={18} aria-hidden="true" className="beta-controls-arrow" />
           {kind === 'ivory'
-            ? <div className="beta-controls-group"><span className="beta-controls-label">{t('beta_to')}</span>{elemPicker([...ELEMENTS, 'neutral'], to, setTo, t('beta_to'))}</div>
+            ? <div className="beta-controls-group"><span className="beta-controls-label">{t('beta_to')}</span>{elemPicker(ELEMENTS, to === 'neutral' ? 'fire' : to, setTo, t('beta_to'))}</div>
             : <div className="beta-controls-group"><span className="beta-controls-label">{t('beta_to')}</span><span className="beta-draco-fixed-elem">{elemIcon(kind as Element) && <img src={statIconUrl(elemIcon(kind as Element)!)} alt="" />}{elemLabel(kind as Element)}</span></div>}
         </div>}</fieldset>}
         {description?.description && <details className="beta-rune-description"><summary>{t('beta_draco_game_description')}</summary><p>{description.description}</p></details>}

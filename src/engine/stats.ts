@@ -2,7 +2,6 @@ import type { BuildInput, StatBlock, ItemEffect, EquippedItem } from './types.ts
 import { pointCost, statBudget, SCROLL_BONUS } from './characteristics.ts'
 import { STAT_MAP, IGNORED_STATS, WEAPON_ATTACK_IDS } from './statMap.ts'
 import { dracoforgeGateOpen } from '../data/versionGate.ts'
-import { primordialStatsInput } from './primordial.ts'
 import { CAP_KEYS, DEFAULT_CAPS, effectCaps } from './statCaps.ts'
 
 // Fallback name-based filter for legacy JSON without effect_id. Steal
@@ -119,10 +118,10 @@ export function itemStatEffects(item: Pick<EquippedItem, 'slot' | 'effects'>): I
  * Pure function — no side effects, no React imports.
  */
 export function computeStats(input: BuildInput): StatBlock {
-  // Dofus 3.8+: a primordial set's tier-2 bonus duplicates its linked Dofus's
-  // own stat when both are worn — subtract the overlap before aggregating.
-  // Byte-identical to `input` before 3.8, since the gate stays closed.
-  const effectiveInput = dracoforgeGateOpen() ? primordialStatsInput(input) : input
+  // Dofus 3.8+: a primordial set's bonus and its linked Dofus both count in
+  // full when worn together (2 Guira pieces + Crimson Dofus = 160 Power,
+  // tested in game); only the Dofus's passive applies once (passives.ts).
+  const effectiveInput = input
 
   const block = emptyStatBlock()
 

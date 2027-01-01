@@ -70,7 +70,8 @@ describe('sanitizeSnapshot: Dracorunas', () => {
       v: 1,
       dr: {
         hat: { i: 30, k: 'element', f: 'earth', t: 'air' },
-        cape: { i: 31, k: 'ivory', f: 'earth', t: 'neutral' },
+        cape: { i: 31, k: 'ivory', f: 'earth', t: 'water' },
+        boots: { i: 34, k: 'ivory', f: 'earth', t: 'neutral' }, // Neutral never converts
         amulet: { i: 32, k: 'ebony' },
         ring1: { i: 33, k: 'element', f: 'earth', t: 'earth' }, // same element
         ring2: { i: -1, k: 'ebony' }, // bad item id
@@ -79,7 +80,7 @@ describe('sanitizeSnapshot: Dracorunas', () => {
     })!
     expect(snap.dr).toEqual({
       hat:    { i: 30, k: 'element', f: 'earth', t: 'air' },
-      cape:   { i: 31, k: 'ivory', f: 'earth', t: 'neutral' },
+      cape:   { i: 31, k: 'ivory', f: 'earth', t: 'water' },
       amulet: { i: 32, k: 'ebony' },
     })
   })

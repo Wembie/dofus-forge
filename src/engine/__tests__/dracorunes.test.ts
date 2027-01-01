@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AppItem, AppEffect } from '../../data/loaders.ts'
-import { combinedEffects, dracoruneIssue, dracoruneSources, dracoruneTouches, transformDracorune, type Dracorune } from '../dracorunes.ts'
+import { combinedEffects, dracoruneIssue, dracoruneSources, dracoruneTouches, transformDracorune, validDracorune, type Dracorune } from '../dracorunes.ts'
 import { dracoruneOptions, quickRune, ALL_DRACORUNE_KINDS } from '../../features/optimizer/dracoCatalog.ts'
 import { itemStatEffects } from '../stats.ts'
 import { TRANSCENDENCE } from '../../features/equipment/transcendence.ts'
@@ -27,8 +27,14 @@ describe('Dracorunas (pure engine functions)', () => {
   })
   it('moves fixed and percentage resistance together, including penalties', () => {
     const piece = item([effect('Earth Resistance', -10), effect('% Earth Resistance', 8), effect('Critical Resistance', 20)])
-    const result = transformDracorune(piece, {}, { kind: 'ivory', from: 'earth', to: 'neutral' })!
-    expect(result).toEqual([effect('Neutral Resistance', -10), effect('% Neutral Resistance', 8), effect('Critical Resistance', 20)])
+    const result = transformDracorune(piece, {}, { kind: 'ivory', from: 'earth', to: 'water' })!
+    expect(result).toEqual([effect('Water Resistance', -10), effect('% Water Resistance', 8), effect('Critical Resistance', 20)])
+  })
+  it('never converts Neutral: the game refuses it for damage and resistance alike', () => {
+    expect(validDracorune({ kind: 'ivory', from: 'earth', to: 'neutral' })).toBe(false)
+    expect(validDracorune({ kind: 'ivory', from: 'neutral', to: 'fire' })).toBe(false)
+    expect(validDracorune({ kind: 'element', from: 'neutral', to: 'fire' })).toBe(false)
+    expect(validDracorune({ kind: 'ivory', from: 'earth', to: 'fire' })).toBe(true)
   })
   it('preserves weapon attacks and removes outdated stat metadata', () => {
     const piece = item([{ ...effect('Earth damage', 10, 20), effect_id: 194 }, { ...effect('Strength', 80), effect_id: 11 }], { slot: 'weapon' })

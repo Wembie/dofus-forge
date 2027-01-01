@@ -162,7 +162,7 @@ export function validDracorune(raw: unknown): raw is Dracorune {
   if (!raw || typeof raw !== 'object') return false
   const r = raw as Record<string, unknown>
   if (r.kind === 'ebony') return true
-  const elements: readonly unknown[] = r.kind === 'element' ? ELEMENTS : r.kind === 'ivory' ? [...ELEMENTS, 'neutral'] : []
+  const elements: readonly unknown[] = r.kind === 'element' ? ELEMENTS : r.kind === 'ivory' ? ELEMENTS : []
   return elements.includes(r.from) && elements.includes(r.to) && r.from !== r.to
 }
 

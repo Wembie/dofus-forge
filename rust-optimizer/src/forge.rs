@@ -549,11 +549,10 @@ struct Item {
 
 // Dofus 3.8 primordial set: wearing 2+ distinct pieces of a set carrying a
 // `dofus_id` grants that Dofus's extra passive bonus without needing to wear
-// it; wearing it too never double-counts its native stat (already folded
-// into the set's own 2-piece bonus line). Mirrors src/engine/primordial.ts.
+// it. Wearing it too adds its stats to the set's (both count in game) while
+// its passive still applies once. Mirrors src/engine/primordial.ts.
 struct SetGrant {
     id: i64,
-    native: Vec60,
     passive: Vec60,
     effects: Vec<ItemEffect>,
 }
@@ -957,11 +956,10 @@ impl Forge {
         // dofus_id grants that Dofus's passive, unless it is also worn.
         let set_grants: Vec<Option<SetGrant>> = sets
             .iter()
-            .enumerate()
-            .map(|(st, set)| {
+            .map(|set| {
                 set.dofus_id.map(|id| {
                     let effects = passive_by_id.get(&id).map(|effects| (*effects).clone()).unwrap_or_default();
-                    SetGrant { id, native: set_bonus[st][2], passive: dense(&raw_effects_block(&effects, false)), effects }
+                    SetGrant { id, passive: dense(&raw_effects_block(&effects, false)), effects }
                 })
             })
             .collect();
@@ -2299,12 +2297,11 @@ impl Forge {
             add_into(&mut pre, &self.set_bonus[st][n]);
             if n >= 2 {
                 if let Some(grant) = &self.set_grants[st] {
+                    // The set's stats and the worn Dofus's both count (2 Guira
+                    // pieces + Crimson Dofus = 160 Power, tested in game); the
+                    // Dofus's passive applies once, from the item when worn.
                     let equipped = g.iter().any(|&i| i >= 0 && self.items[i as usize].identity_id == grant.id);
-                    if equipped {
-                        for (value, bonus) in pre.iter_mut().zip(grant.native) {
-                            *value -= bonus;
-                        }
-                    } else {
+                    if !equipped {
                         add_into(&mut pre, &grant.passive);
                         add_into(&mut passives, &grant.passive);
                     }
@@ -3781,32 +3778,13 @@ impl Forge {
             chance: ev.alloc[4],
             agility: ev.alloc[5],
         };
-        // Only a set granting a Dofus that is also worn needs its bonuses
-        // patched: copy the sets for that case alone.
-        let mut patched: Option<Vec<SetData>> = None;
         let worn = self.worn(g, NSLOT);
         for &(st, n) in &worn.sets[..worn.set_len] {
             if n < 2 {
                 continue;
             }
             if let Some(grant) = &self.set_grants[st] {
-                let equipped = g.iter().any(|&i| i >= 0 && self.items[i as usize].identity_id == grant.id);
-                if equipped {
-                    let native = self.set_data[st].bonuses.get("2").cloned().unwrap_or_default();
-                    let result_sets = probe!(results_sets_clone, patched.get_or_insert_with(|| self.set_data.clone()));
-                    for (tier, effects) in result_sets[st].bonuses.iter_mut() {
-                        if tier.parse::<usize>().unwrap_or(0) < 2 {
-                            continue;
-                        }
-                        for effect in effects {
-                            let amount: i64 = native.iter().filter(|e| e.stat == effect.stat).map(|e| e.value()).sum();
-                            effect.min -= amount;
-                            if effect.max != 0 {
-                                effect.max -= amount;
-                            }
-                        }
-                    }
-                } else {
+                if !g.iter().any(|&i| i >= 0 && self.items[i as usize].identity_id == grant.id) {
                     items.push(EquippedItem { ankama_id: grant.id, effects: grant.effects.clone(), set_id: None, slot: "dofus".into() });
                 }
             }
@@ -3816,7 +3794,7 @@ impl Forge {
             allocated: allocated.clone(),
             scrolled: self.scrolled.clone(),
             items,
-            sets: patched.as_deref().unwrap_or(&self.set_data),
+            sets: &self.set_data,
             rune_effects,
         }));
         stats.ap = stats.ap_raw.min(ev.caps[0]);
@@ -5588,11 +5566,12 @@ mod tests {
     }
 
     #[test]
-    fn primordial_set_grants_its_dofus_passive_once_either_way_and_never_doubles_its_native_stat() {
+    fn primordial_set_grants_its_dofus_passive_once_either_way_and_stacks_its_native_stat() {
         // Real set 1122 / Dofus 739 (src/engine/primordial.ts's PRIMORDIAL_DOFUS).
         // The Dofus's combat passive (here Wisdom) is the same bonus whether it
         // comes from the item itself (physically worn) or the set's grant
         // (2pc, Dofus left off) — it must total once, never zero, never twice.
+        // The stats stack: set and Dofus both count (tested in game).
         let pieces = [
             item(1, "hat", Some(1122), vec![]),
             item(2, "cape", Some(1122), vec![]),
@@ -5616,14 +5595,14 @@ mod tests {
 
         g[DOFUS_FIRST] = 3;
         let with_dofus = f.to_result(&g);
-        assert_eq!(get_stat(&with_dofus.stats, "critChance"), 10, "wearing the Dofus too must not double its native stat");
+        assert_eq!(get_stat(&with_dofus.stats, "critChance"), 20, "the set's stat and the worn Dofus's own both count");
         assert_eq!(get_stat(&with_dofus.stats, "wisdom"), 5, "the same passive, this time from the Dofus item itself, not doubled by the set's grant");
     }
 
     #[test]
-    fn physically_equipping_the_primordial_dofus_never_double_counts_its_native_stat_even_with_a_three_piece_tier() {
-        // Real set 1121 / Dofus 7754. Its own three-piece tier carries both the
-        // native AP (shared with the two-piece tier) and one extra AP.
+    fn physically_equipping_the_primordial_dofus_adds_its_stat_to_every_set_tier() {
+        // Real set 1121 / Dofus 7754. Its three-piece tier carries the native AP
+        // and one extra AP; the worn Dofus adds its own AP on top of either tier.
         let pieces = [
             item(1, "hat", Some(1121), vec![]),
             item(2, "cape", Some(1121), vec![]),
@@ -5644,7 +5623,11 @@ mod tests {
 
         g[2] = 2;
         let three = f.to_result(&g);
-        assert_eq!(three.stats.ap_raw, with_dofus.stats.ap_raw + 1, "the three-piece tier's own extra AP is the only gain once the native AP is deduped");
+        assert_eq!(three.stats.ap_raw, with_dofus.stats.ap_raw + 1, "the three-piece tier adds one AP over the two-piece tier");
+
+        g[DOFUS_FIRST] = -1;
+        let without_dofus = f.to_result(&g);
+        assert_eq!(three.stats.ap_raw, without_dofus.stats.ap_raw + 1, "the worn Dofus's own AP counts on top of the set's");
     }
 
     // Dofus 3.8 Dracorunas: identity_id-based equality/dedup and the forged

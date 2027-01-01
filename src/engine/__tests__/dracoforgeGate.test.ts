@@ -106,13 +106,14 @@ describe('Primordial set and its linked Dofus', () => {
     [1122, '% Critical', 10, 'critChance'],
     [1123, '% Air Resistance', 4, 'airResPercentRaw'],
     [1124, 'Dodge', 40, 'dodge'],
-  ] as const)('does not stack native stats for set %s', (id, stat, value, key) => {
+  ] as const)('stacks the set\'s native stat with the worn Dofus\'s own for set %s', (id, stat, value, key) => {
     const { build, item, piece } = fixture(id, stat, value)
     // Ochre's three-piece tier contains both its native AP and the extra AP.
     if (stat === 'AP') build.sets[0].bonuses[3] = [effect('AP', 2)]
     const without = computeStats(build)
     const withDofus = computeStats({ ...build, items: [...build.items, item] })
-    expect(withDofus[key]).toBe(without[key])
+    // Tested in game: 2 Guira pieces + Crimson Dofus give 160 Power.
+    expect(withDofus[key]).toBe(without[key] + value)
     const three = computeStats({ ...build, items: [...build.items, item, piece(3)] })
     expect(three.apRaw).toBe(withDofus.apRaw + 1)
     expect(build.sets[0].bonuses[2]).toEqual([effect(stat, value)])
