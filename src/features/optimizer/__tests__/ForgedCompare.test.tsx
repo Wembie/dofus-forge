@@ -355,7 +355,7 @@ describe('The Forger keeps its recent forges', () => {
     // Relative time on screen, the exact date in the tooltip.
     const time = open.querySelector('time')!
     expect(time.textContent).toMatch(/2/)
-    expect(open.getAttribute('title')).toMatch(/2026/)
+    expect(open.getAttribute('title')).toContain(String(new Date(newer.at).getFullYear()))
     expect(time.getAttribute('dateTime')).toBe(new Date(newer.at).toISOString())
   })
 
