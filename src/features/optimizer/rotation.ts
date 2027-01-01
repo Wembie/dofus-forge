@@ -4,7 +4,8 @@ import type { StatBlock } from '@/engine/types.ts'
 import { castLevel } from '@/features/spells/itemSpellModifiers.ts'
 import { damageSpell, spellHits, type DamageSpell } from './forgeDamage.ts'
 import type { DamageHit } from './types.ts'
-import { buffSpell, comboDamage, type ComboCast, type ComboNote, type ComboResult } from './comboSim.ts'
+import { buffSpell, comboDamage, type ComboCast, type ComboNote, type ComboResult, type ComboSpell } from './comboSim.ts'
+import { spellGrants } from './classBuffs.ts'
 
 export type ComboDamageFn = (casts: ComboCast[], stats: StatBlock, hit: DamageHit) => ComboResult
 export type { ComboCast, ComboResult, ComboNote }
@@ -41,23 +42,29 @@ export function changesLaterCasts(spell: AppSpell): boolean {
     || (l.buffs ?? []).some(b => BOOST.test(b) && !NOT_BOOST.test(b)))
 }
 
+/** The spell leaves a class buff for the later casts (read from its text). */
+export const grantsOf = (s: DamageSpell) => (s as ComboSpell).grants ?? null
+
 /**
  * The class's spells a rotation can cast: its damage spells, and the buffs that deal
- * nothing themselves but raise later casts (their hit is empty).
+ * nothing themselves but raise later casts (their hit is empty). A class buff read from
+ * the spell's text rides along as `grants`, on a hit or on an empty one, assuming it
+ * targets the caster.
  */
 export function rotationSpells(spells: AppSpell[], level: number, itemEffects: AppEffect[] = []): DamageSpell[] {
-  return spells.flatMap(spell => {
+  return spells.flatMap((spell): DamageSpell[] => {
+    const lvl = castLevel(spell, level, itemEffects)
+    const grants = lvl ? spellGrants(spell, lvl) : null
+    const withGrants = (s: DamageSpell): ComboSpell => (grants ? { ...s, grants } : s)
     const hit = damageSpell(spell, level, itemEffects)
-    if (hit) return [hit]
+    if (hit) return [withGrants(hit)]
     const weaponBuff = buffSpell(spell, level, itemEffects)
     if (weaponBuff) return [weaponBuff]
-    if (spell.element === 'mixed' || !changesLaterCasts(spell)) return []
-    const lvl = castLevel(spell, level, itemEffects)
-    if (!lvl) return []
-    return [{
+    if (!lvl || (!grants && (spell.element === 'mixed' || !changesLaterCasts(spell)))) return []
+    return [withGrants({
       spell, elements: [], ap: lvl.ap, maxPerTurn: lvl.maxPerTurn, critChance: 0, minRange: lvl.minRange, maxRange: lvl.maxRange,
       normal: [], crit: [], source: 'direct' as const, extras: [],
-    }]
+    })]
   })
 }
 
@@ -135,7 +142,7 @@ export function bestRotations(spells: DamageSpell[], stats: StatBlock, hit: Dama
     evals++
     return damage(casts, stats, hit)
   }
-  const buff = usable.map(s => changesLaterCasts(s.spell))
+  const buff = usable.map(s => grantsOf(s) != null || changesLaterCasts(s.spell))
   const curve = usable.map(s => {
     const values = [0]
     for (let n = 1; n <= castsPerTurn(s, budget); n++) values.push(run([{ spell: s, times: n }]).total)

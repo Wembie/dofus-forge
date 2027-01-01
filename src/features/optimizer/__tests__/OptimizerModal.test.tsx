@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import '@/test/i18n.ts'
+import i18next from '@/test/i18n.ts'
+import { NO_STATS } from '../forgeDamage.ts'
 import type { AppItem, AppSet } from '@/data/loaders.ts'
 import { OptimizerModal } from '../OptimizerModal.tsx'
 import { activatedReq, makeDefaultConfig, persistConfig, STORAGE_KEY } from '../forgeConfig.ts'
@@ -708,6 +709,50 @@ describe('OptimizerModal damage mode', () => {
     fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
     const init = workers[0].messages.find(m => m.type === 'init')!
     expect((init.config!.damage as { spells: { weight: number }[] }).spells.map(s => s.weight)).toEqual([2, 1])
+  })
+
+  it('offers the automatic combo as a beta, off by default, warns it takes longer and remembers it', async () => {
+    open({ ...makeDefaultConfig(), damage: { on: true, hit: 'normal', spells: [1] } })
+    const toggle = screen.getByRole('checkbox', { name: /fg_auto_combo/ }) as HTMLInputElement
+    expect(toggle.checked).toBe(false)
+    const label = toggle.closest('label')!
+    expect(within(label).getByText('fg_auto_combo_beta').className).toBe('fg-beta-badge')
+    const hint = document.getElementById(toggle.getAttribute('aria-describedby')!)!
+    expect(hint.textContent).toContain('fg_auto_combo_slow')
+    expect(hint.textContent).toContain('fg_auto_combo_beta_note')
+    fireEvent.click(toggle)
+    expect(toggle.checked).toBe(true)
+    await act(() => new Promise(r => setTimeout(r, 450)))
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).damage.auto).toBe(true)
+  })
+
+  it('forges again for the best rotation, shows the pass it is on, and the rotation it kept', () => {
+    i18next.addResource('es', 'translation', 'fg_auto_pass', 'Pass {{pass}} of {{max}}')
+    open({ ...makeDefaultConfig(), damage: { on: true, hit: 'normal', spells: [1], auto: true } })
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    expect(screen.getByText('Pass 1 of 3')).toBeTruthy()
+    const damageOf = (w: (typeof workers)[number]) => (w.messages.find(m => m.type === 'init')!.config!.damage as { spells: { weight: number }[] }).spells
+    expect(damageOf(workers[0]).map(s => s.weight)).toEqual([1])
+    // A piece with 8 AP: Quake twice is the turn's best rotation.
+    const result = {
+      equipped: {}, stats: { ...NO_STATS, strength: 300, ap: 8 }, score: 10, meetsRequired: true, conditionsOk: true,
+      allocated: {}, scrolled: {}, exo: {}, runes: {}, requirementsMet: 0, requirementsTotal: 0,
+    }
+    const temper = () => {
+      const team = [...workers]
+      act(() => { team.forEach(w => (w as unknown as FakeWorker).onmessage?.({ data: { type: 'tempered', report: { generation: 1, evaluations: 5, bestScore: 10, results: [result] } } } as MessageEvent)) })
+      return team.length
+    }
+    const first = temper()
+    expect(workers.length).toBe(first * 2) // the second pass lit a fresh team
+    expect(screen.getByText('Pass 2 of 3')).toBeTruthy()
+    expect(damageOf(workers[first]).map(s => s.weight)).toEqual([2])
+    temper() // the same rotation again: the loop stops
+    expect(workers.length).toBe(first * 2)
+    const kept = document.querySelector('.fg-auto-combo-result')!
+    expect(kept.textContent).toContain('fg_auto_combo_result')
+    expect(kept.textContent).toContain('Quake')
+    i18next.removeResourceBundle('es', 'translation')
   })
 
   it('picks the spells of the elements the order plays, and keeps minimums on their own tab', () => {

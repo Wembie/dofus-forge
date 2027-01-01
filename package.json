@@ -18,6 +18,7 @@
     "lint": "eslint src --ext ts,tsx",
     "fetch-data": "tsx scripts/fetch-data.ts",
     "fetch-spells": "tsx scripts/fetch-spells.ts",
+    "build:spell-grants": "tsx scripts/build-spell-grants.ts",
     "fetch-passives": "tsx scripts/fetch-passives.ts",
     "fetch-legendary-pets": "tsx scripts/fetch-legendary-pets.ts",
     "fetch-dracorunes": "tsx scripts/fetch-dracorunes.ts",

@@ -30,6 +30,7 @@ import { pathToFileURL } from 'node:url'
 import { GAME_CLASSES } from '../src/data/classes.generated.ts'
 import { CLASS_SCHEMA, gameClasses, renderClasses } from './lib/classes.ts'
 import { cleanFormattedText } from './lib/normalize.ts'
+import { writeSpellGrants } from './build-spell-grants.ts'
 
 const LANGS    = ['en', 'es', 'fr', 'pt'] as const
 const BETA = process.argv.includes('--beta')
@@ -1020,6 +1021,8 @@ async function main() {
   console.log(`  class-names.json written — ${Object.keys(classNames).length} classes`)
 
   writeFileSync(spellVersionFile, JSON.stringify({ gameVersion, generatedAt: new Date().toISOString() }), 'utf-8')
+  // The automatic combo reads class buffs by spell id from the English text.
+  if (!BETA) writeSpellGrants(DATA_DIR)
   console.log(`Done. Spell data ${gameVersion} written.`)
 }
 

@@ -2939,3 +2939,26 @@ button.fg-piece {
   -webkit-touch-callout: none;
   user-select: none;
 }
+.fg-auto-combo {
+  margin: 4px 0 10px;
+}
+.fg-auto-combo .fg-check-hint p {
+  margin: 0 0 4px;
+}
+.fg-auto-combo-slow {
+  color: var(--text);
+}
+.fg-beta-badge {
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fg-auto-combo-result b {
+  font-weight: 600;
+}

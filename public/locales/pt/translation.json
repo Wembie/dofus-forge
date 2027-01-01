@@ -4075,5 +4075,17 @@
   "fg_combo_note_over_turn": "{{spell}}: lançado {{count}} vezes, mais que seus {{max}} por turno",
   "fg_combo_note_weapon_skill_crit": "{{spell}}: o valor crítico não está nos dados do jogo, contado com {{power}} de Potência",
   "optimizer_rotation_show": "Melhor rotação com seus PA",
-  "optimizer_rotation_hide": "Ocultar a rotação"
+  "optimizer_rotation_hide": "Ocultar a rotação",
+  "fg_auto_combo": "Combo automático",
+  "fg_auto_combo_beta": "Beta",
+  "fg_auto_combo_hint": "A Forjadora também procura o melhor turno da sua classe: quais feitiços, bônus e golpes de arma lançar, e em que ordem, com o equipamento que encontra. Ela forja, calcula essa rotação e forja de novo para ela, até {{passes}} vezes, e fica com a mais forte.",
+  "fg_auto_combo_slow": "A forja demora mais: ela faz até {{passes}} passadas, uma depois da outra.",
+  "fg_auto_combo_beta_note": "Beta: conta um único turno e supõe que os bônus de classe têm você como alvo. Alguns efeitos ainda não são contados, como quantos inimigos um feitiço de área atinge e o bônus crítico de Domínio da Arma.",
+  "fg_auto_pass": "Passada {{pass}} de {{max}}",
+  "fg_auto_log_start": "Combo automático: até {{max}} passadas, a primeira com os feitiços que você escolheu.",
+  "fg_auto_log_pass": "Passada {{pass}} de {{max}}: forja para a melhor rotação da passada anterior.",
+  "fg_auto_log_done_one": "Combo automático: pronto após {{count}} passada.",
+  "fg_auto_log_done_other": "Combo automático: ficou com a mais forte de {{count}} passadas.",
+  "fg_auto_combo_result": "Melhor turno encontrado:",
+  "fg_auto_combo_result_total": "{{value}} de dano com {{ap}} PA"
 }

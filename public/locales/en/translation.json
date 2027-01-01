@@ -4075,5 +4075,17 @@
   "fg_combo_note_over_turn": "{{spell}}: cast {{count}} times, more than its {{max}} per turn",
   "fg_combo_note_weapon_skill_crit": "{{spell}}: its critical value is not in the game data, counted at {{power}} Power",
   "optimizer_rotation_show": "Best rotation for your AP",
-  "optimizer_rotation_hide": "Hide the rotation"
+  "optimizer_rotation_hide": "Hide the rotation",
+  "fg_auto_combo": "Automatic combo",
+  "fg_auto_combo_beta": "Beta",
+  "fg_auto_combo_hint": "The Forger also looks for your class's best turn: which spells, boosts and weapon hits to cast, and in what order, with the gear it finds. It forges, works out that rotation, then forges again for it, up to {{passes}} times, and keeps the strongest.",
+  "fg_auto_combo_slow": "The forge takes longer: it runs up to {{passes}} passes, one after another.",
+  "fg_auto_combo_beta_note": "Beta: it counts a single turn and assumes class buffs target you. Some effects are not counted yet, such as the number of enemies an area spell hits and Weapon Skill's critical bonus.",
+  "fg_auto_pass": "Pass {{pass}} of {{max}}",
+  "fg_auto_log_start": "Automatic combo: up to {{max}} passes, the first with the spells you picked.",
+  "fg_auto_log_pass": "Pass {{pass}} of {{max}}: forging for the best rotation of the last pass.",
+  "fg_auto_log_done_one": "Automatic combo: the rotation held after {{count}} pass.",
+  "fg_auto_log_done_other": "Automatic combo: kept the strongest of {{count}} passes.",
+  "fg_auto_combo_result": "Best turn found:",
+  "fg_auto_combo_result_total": "{{value}} damage for {{ap}} AP"
 }

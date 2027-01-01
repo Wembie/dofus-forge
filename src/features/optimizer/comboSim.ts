@@ -28,6 +28,8 @@ export type ComboGrants = {
   spellDamagePercent?: number
   weaponDamagePercent?: number
   finalDamagePercent?: number
+  meleeDamagePercent?: number
+  rangedDamagePercent?: number
   critChance?: number
 }
 
@@ -37,6 +39,8 @@ export type ComboSpell = DamageSpell & {
   weapon?: { itemId: number; critBonus: number }
   /** Power this cast adds to the later weapon hits. */
   weaponPower?: number
+  /** What this cast leaves on the caster for the later casts (a class buff read from its text). */
+  grants?: ComboGrants
 }
 
 export type ComboCast = {
@@ -122,6 +126,8 @@ function applyGrants(stats: StatBlock, g: ComboGrants): StatBlock {
     spellDamagePercent: stats.spellDamagePercent + (g.spellDamagePercent ?? 0),
     weaponDamagePercent: stats.weaponDamagePercent + (g.weaponDamagePercent ?? 0),
     finalDamagePercent: (stats.finalDamagePercent ?? 0) + (g.finalDamagePercent ?? 0),
+    meleeDamagePercent: stats.meleeDamagePercent + (g.meleeDamagePercent ?? 0),
+    rangedDamagePercent: stats.rangedDamagePercent + (g.rangedDamagePercent ?? 0),
     critChance: stats.critChance + (g.critChance ?? 0),
   }
 }
@@ -150,7 +156,8 @@ export function comboDamage(casts: ComboCast[], stats: StatBlock, hit: DamageHit
       }
     }
     const granted = (s as ComboSpell).weaponPower ?? 0
-    if (!weapon && !granted && !cast.grants) {
+    const grants = cast.grants ?? (s as ComboSpell).grants
+    if (!weapon && !granted && !grants) {
       for (const b of levelOf(s)?.buffs ?? []) if (TEXT_BUFF.test(b)) note('fg_combo_note_text_buff', { spell: s.spell.name, buff: b })
     }
 
@@ -162,9 +169,9 @@ export function comboDamage(casts: ComboCast[], stats: StatBlock, hit: DamageHit
       damage += castAverage(s, current, hit, bonus, weapon ? weaponPower : 0)
       if (i === 0) {
         if (granted) weaponPower = Math.max(weaponPower, granted)
-        if (cast.grants) {
-          current = applyGrants(current, cast.grants)
-          weaponPower += cast.grants.weaponPower ?? 0
+        if (grants) {
+          current = applyGrants(current, grants)
+          weaponPower += grants.weaponPower ?? 0
         }
       }
     }

@@ -50,6 +50,8 @@ export type ForgeDamage = {
   spells: number[]
   /** Casts per turn of a spell in the combo, by spell id; a spell left out is cast once. */
   casts?: Record<string, number>
+  /** Automatic combo (beta): the Forger also looks for the turn's best rotation, in several passes. */
+  auto?: boolean
 }
 
 /** What a Dofus slot can hold, by item type. */

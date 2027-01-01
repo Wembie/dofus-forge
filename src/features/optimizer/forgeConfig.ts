@@ -73,6 +73,7 @@ export function sanitizeDamage(raw: unknown): ForgeDamage {
     hit:    DAMAGE_HIT_KEYS.includes(r.hit as ForgeDamage['hit']) ? r.hit as ForgeDamage['hit'] : d.hit,
     spells,
     ...(casts ? { casts } : {}),
+    ...(r.auto === true ? { auto: true } : {}),
   }
 }
 

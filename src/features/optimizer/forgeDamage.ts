@@ -250,6 +250,25 @@ export type WireSpell = {
 }
 export type DamageWire = { hit: DamageHit; spells: WireSpell[] }
 
+/**
+ * One weighted entry the engine averages: a spell, or a weapon hit (whose lines the
+ * engine reads from each candidate's own weapon), and what the combo's earlier casts
+ * add to it. The optional fields are the automatic combo's.
+ */
+export type WireEntry = {
+  spell: DamageSpell
+  weight: number
+  weapon?: boolean
+  /** Added to the base of every line (a flat Damage buff brought back to base damage). */
+  flat?: number
+  /** Power added to this entry only (a power buff cast before it). */
+  power?: number
+  /** Critical chance added to this entry only; a weapon hit uses its weapon's own. */
+  critChance?: number
+}
+
+type Entry = Omit<WireEntry, 'spell'> & { spell?: DamageSpell }
+
 const isEntry = (s: DamageSpell | DamageEntry): s is DamageEntry => !('normal' in s)
 
 /**
@@ -258,8 +277,19 @@ const isEntry = (s: DamageSpell | DamageEntry): s is DamageEntry => !('normal' i
  * entries carry their own weight and bonuses.
  */
 export function damageWire(spells: readonly (DamageSpell | DamageEntry)[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null, casts?: ForgeDamage['casts']): DamageWire | null {
-  const counted = spells.filter(s => !isEntry(s) || s.weapon || s.cast)
-  if (!counted.length) return null
+  const entries: Entry[] = spells
+    .filter(s => !isEntry(s) || s.weapon || s.cast)
+    .map(s => (isEntry(s) ? { spell: s.cast, weight: s.weight ?? 1, weapon: s.weapon, flat: s.flat, power: s.power } : { spell: s, weight: castsOf(s, casts) }))
+  return toWire(entries, hit, played, stats)
+}
+
+/** The engine's damage config for weighted entries; null when there is none. */
+export function entriesWire(entries: WireEntry[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null): DamageWire | null {
+  return toWire(entries, hit, played, stats)
+}
+
+function toWire(entries: Entry[], hit: DamageHit, played: ElemKey[], stats: StatBlock | null): DamageWire | null {
+  if (!entries.length) return null
   const elements = searchElements(played, stats)
   const plain = (s: DamageSpell, weight: number): WireSpell => ({
     weight,
@@ -270,12 +300,10 @@ export function damageWire(spells: readonly (DamageSpell | DamageEntry)[], hit: 
   })
   return {
     hit,
-    spells: counted.map(s => {
-      if (!isEntry(s)) return plain(s, castsOf(s, casts))
-      const bonuses = { ...(s.flat ? { flat: s.flat } : {}), ...(s.power ? { power: Math.round(s.power) } : {}) }
-      const weight = s.weight ?? 1
-      if (s.weapon) return { weight, critChance: 0, range: '', normal: [], crit: [], weapon: true, bestElement: elements.best, ...bonuses }
-      return { ...plain(s.cast!, weight), ...bonuses }
+    spells: entries.map(({ spell: s, weight, weapon, flat, power, critChance }) => {
+      const bonuses = { ...(flat ? { flat } : {}), ...(power ? { power: Math.round(power) } : {}) }
+      if (weapon || !s) return { weight, critChance: 0, range: '', normal: [], crit: [], weapon: true as const, bestElement: elements.best, ...bonuses }
+      return { ...plain(s, weight), ...(critChance && s.critChance > 0 ? { critChance: s.critChance + critChance } : {}), ...bonuses }
     }),
   }
 }

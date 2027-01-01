@@ -78,7 +78,6 @@ import {
   forgePassiveBonus,
   forgePassiveItems,
   passiveSection,
-  petFinalDamage,
   rankLegendaryBonuses,
   type ForgePassiveMode,
   type PassiveSection,
@@ -140,6 +139,7 @@ import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
 import { RotationPanel } from "./RotationPanel.tsx";
 import { rotationSpells } from "./rotation.ts";
 import { comboDamage, weaponDamageSpell, WEAPON_SKILL_ID } from "./comboSim.ts";
+import { AUTO_PASSES, forgedSheet } from "./autoCombo.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
 import "./forge.css";
 
@@ -412,6 +412,40 @@ function MagesmithySummary({ forge }: { forge: ForgeState }) {
   return <p className="fg-lead">{t("fg_damage_magesmithy", { list: parts.length ? parts.join(" · ") : t("fg_damage_fm_none") })}</p>;
 }
 
+/** Automatic combo (beta): the Forger also looks for the turn's best rotation, boosts included, in several passes. */
+function AutoComboToggle({ forge }: { forge: ForgeState }) {
+  const { t } = useTranslation();
+  const hintId = useId();
+  const on = forge.config.damage.auto === true;
+  return (
+    <div className="fg-auto-combo">
+      <label className="fg-check">
+        <input type="checkbox" checked={on} aria-describedby={hintId} onChange={(e) => forge.setDamage({ auto: e.target.checked })} />
+        {t("fg_auto_combo")}
+        <span className="fg-beta-badge">{t("fg_auto_combo_beta")}</span>
+      </label>
+      <div id={hintId} className="fg-check-hint">
+        <p>{t("fg_auto_combo_hint", { passes: AUTO_PASSES })}</p>
+        <p className="fg-auto-combo-slow">{t("fg_auto_combo_slow", { passes: AUTO_PASSES })}</p>
+        <p>{t("fg_auto_combo_beta_note")}</p>
+      </div>
+    </div>
+  );
+}
+
+/** The rotation the automatic combo settled on, as the kept pass's best piece plays it. */
+function AutoComboSummary({ forge }: { forge: ForgeState }) {
+  const { t, i18n } = useTranslation();
+  const rotation = forge.autoRotation;
+  if (!rotation) return null;
+  const casts = rotation.casts.map((c) => (c.times > 1 ? `${c.spell.spell.name} ${t("fg_damage_casts_times", { n: c.times })}` : c.spell.spell.name));
+  return (
+    <p className="fg-note fg-auto-combo-result" role="status">
+      <b>{t("fg_auto_combo_result")}</b> {casts.join(" → ")} · {t("fg_auto_combo_result_total", { value: Math.round(rotation.total).toLocaleString(i18n.language), ap: rotation.ap })}
+    </p>
+  );
+}
+
 /** Every spell of the class that deals damage, hardest hitting first with the build as it stands. */
 function DamageSpells({ forge }: { forge: ForgeState }) {
   const { t, i18n } = useTranslation();
@@ -534,6 +568,7 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
         ))}
       </div>
       <p className="fg-lead">{t(`fg_damage_hit_${damage.hit}_hint`)}</p>
+      <AutoComboToggle forge={forge} />
       <div className="fg-damage-pick" role="group" aria-label={t("fg_damage_pick")}>
         <span>{t("fg_damage_pick")}</span>
         {forge.playedElements.length > 0 && (
@@ -585,11 +620,7 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
   );
 }
 
-/** A piece's stats with its pet bonus's % final damage, which the engine's sheet leaves out. */
-function sheetOf(result: BuildResult): StatBlock {
-  const extra = petFinalDamage(result.petBonus);
-  return extra ? { ...result.stats, finalDamagePercent: (result.stats.finalDamagePercent ?? 0) + extra } : result.stats;
-}
+const sheetOf = forgedSheet;
 
 /** A forged piece's hits for each averaged spell, next to the build as it stands, strongest first. */
 function DamageHits({ forge, result, limit }: { forge: ForgeState; result: BuildResult; limit?: number }) {
@@ -2012,6 +2043,7 @@ function Forging({ forge }: { forge: ForgeState }) {
             <Flame size={16} />
             <b>{prep == null ? t(stage) : t("fg_stage_dracorunes", { pct: prep })}</b>
             {eternal && <span>∞ {t("optimizer_intensity_eternal")}</span>}
+            {forge.autoPass && <span className="fg-auto-pass">{t("fg_auto_pass", { pass: forge.autoPass.pass, max: forge.autoPass.max })}</span>}
           </p>
           <div
             role="progressbar"
@@ -2379,6 +2411,7 @@ function Forged({ forge }: { forge: ForgeState }) {
       ) : (
         <>
           {!masterpiece.meetsRequired && <UnmetAdvice forge={forge} best={masterpiece} />}
+          {damageOn && <AutoComboSummary forge={forge} />}
           <div className="fg-pick">
             {many && (
               <CandidatePager

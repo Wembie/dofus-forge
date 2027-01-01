@@ -250,6 +250,15 @@ describe('migrateReq', () => {
     expect(loadSavedConfig().damage.spells).toEqual(spells)
   })
 
+  it('keeps the automatic combo when the order is saved, and reads older orders without it as off', () => {
+    persistConfig({ ...makeDefaultConfig(), damage: { on: true, hit: 'expected', spells: [1], auto: true } })
+    expect(loadSavedConfig().damage).toMatchObject({ on: true, auto: true })
+    persistConfig({ ...makeDefaultConfig(), damage: { on: true, hit: 'expected', spells: [1] } })
+    expect(loadSavedConfig().damage).not.toHaveProperty('auto')
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(STORAGE_KEY)!), damage: { on: true, hit: 'expected', spells: [1], auto: 'yes' } }))
+    expect(loadSavedConfig().damage).not.toHaveProperty('auto')
+  })
+
   it('reads a saved cap of 0 as no cap', () => {
     expect(migrateReq('ap', { minimum: 11, weight: 50, cap: 0, strictCap: true }).cap).toBeNull()
   })

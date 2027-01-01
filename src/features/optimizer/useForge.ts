@@ -5,7 +5,11 @@ import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { normalizeDracoResult, prepareDracoCatalog, wearVariants, type DracoBuildResult } from './dracoCatalog.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
-import { castCap, damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
+import { castCap, damageSpells, damageWire, entriesWire, orderSpells, playedElements, suggestedSpells, type WireEntry } from './forgeDamage.ts'
+import { AUTO_PASSES, autoStep, forgedSheet, rotationEntries, type AutoRun } from './autoCombo.ts'
+import { bestRotations, rotationSpells, type Rotation } from './rotation.ts'
+import { weaponDamageSpell, WEAPON_SKILL_ID } from './comboSim.ts'
+import { equippedSpellEffects } from '@/features/spells/itemSpellModifiers.ts'
 import { useCombatStats } from '@/store/useCombatStats.ts'
 import { replaceBuild } from '@/store/historyStore.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
@@ -357,6 +361,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const [error,          setError]          = useState<string | null>(null)
   // Share of the Dracorune catalog prepared (0-1) before the search starts; null otherwise.
   const [prep,           setPrep]           = useState<number | null>(null)
+  // Automatic combo: the pass running, and the rotation the kept pass plays.
+  const [autoPass,       setAutoPass]       = useState<{ pass: number; max: number } | null>(null)
+  const [autoRotation,   setAutoRotation]   = useState<Rotation | null>(null)
   const [turbo,          setTurboState]     = useState(loadTurbo)
   const [candidateCount, setCandidateState] = useState(loadCandidates)
   // Read by rememberForge, which runs from the Workers' callbacks.
@@ -412,6 +419,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   // Milliseconds this use of the Forge ran before its last relight.
   const spentRef     = useRef(0)
   const finishingRef = useRef(false)
+  // The automatic combo's run: its passes, the entries the running pass scores, the pieces tried so far.
+  const autoRef      = useRef<{ run: AutoRun; entries: WireEntry[] | null; tried: number } | null>(null)
   // The pins and vetoes the running search was lit with.
   const litPicksRef  = useRef<{ required: readonly number[]; banned: readonly number[] } | null>(null)
   const presetRef    = useRef<ForgeSettings>(INTENSITY.standard)
@@ -499,7 +508,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const goalChars     = config.stats.filter(r => r.minimum > 0 || r.weight > 0).map(r => r.stat as string)
   const played        = playedElements(goalChars, currentStats)
 
-  function setDamage(patch: Partial<Pick<ForgeDamage, 'on' | 'hit'>>) {
+  function setDamage(patch: Partial<Pick<ForgeDamage, 'on' | 'hit' | 'auto'>>) {
     if (patch.on) setEmptiedFor(null)
     setConfig(c => ({ ...c, damage: { ...c.damage, ...patch } }))
   }
@@ -583,8 +592,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     } catch { /* private mode: the choice lasts this visit */ }
   }
 
+  function stopAuto() {
+    autoRef.current = null
+    setAutoPass(null)
+  }
+
   function handleClose() {
     terminateWorkers()
+    stopAuto()
     setPhase(selectedClass ? 'order' : 'locked')
     setResults([])
     setReopened(null)
@@ -767,11 +782,31 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   function completeForging() {
-    const forged = rankKept(keepBest(keptRef.current, reportsRef.current)).map(r => r.result)
+    let forged = rankKept(keepBest(keptRef.current, reportsRef.current)).map(r => r.result)
     // Counted before the Workers go: terminating them drops their reports.
-    const tried = reportsRef.current.reduce((sum, r) => sum + (r?.evaluations ?? 0), 0)
+    let tried = reportsRef.current.reduce((sum, r) => sum + (r?.evaluations ?? 0), 0)
     terminateWorkers()
     setTempering(false)
+
+    const auto = autoRef.current
+    if (auto) {
+      // Kept as real items: the next pass's Dracorune catalog names its copies anew.
+      forged = forged.map(realResult)
+      const step = autoStep(auto.run, forged, rotationFor)
+      auto.tried += tried
+      if (!step.done) {
+        auto.run = step.run
+        auto.entries = rotationEntries(step.rotation, forgedSheet(forged[0]))
+        setAutoPass({ pass: step.run.pass, max: AUTO_PASSES })
+        lightForge(forged, false, true)
+        return
+      }
+      stopAuto()
+      forged = step.best.results
+      tried = auto.tried
+      setAutoRotation(step.best.rotation)
+      addLog(t('fg_auto_log_done', { count: step.run.passes.length }), 'good')
+    }
 
     setResults(forged)
     setPhase('forged')
@@ -808,7 +843,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       level,
       counted: countedPassivesRef.current,
       kept,
-      seconds: (performance.now() - startRef.current) / 1000,
+      seconds: (spentRef.current + performance.now() - startRef.current) / 1000,
       tried,
     })
     const next = withForge(recentRef.current, entry)
@@ -823,6 +858,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const restored = entry && restoreForge(entry, itemsById)
     if (!entry || !restored) return
     terminateWorkers()
+    stopAuto()
+    setAutoRotation(null)
     setError(null)
     const own = new Set(damageCatalog.map(s => s.spell.id))
     const { damage } = restored.config
@@ -920,9 +957,26 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setBellowsReady(false)
   }
 
+  // With its best piece's stats and AP, the rotation of the class's spells, Weapon
+  // Skill and the piece's weapon that deals the most this turn.
+  function rotationFor(result: BuildResult): Rotation | null {
+    const worn = realResult(result).equipped
+    const common = (spellData.get('common')?.spells ?? []).filter(s => s.id === WEAPON_SKILL_ID)
+    const effects = equippedSpellEffects(worn, id => itemsById.get(id))
+    const weaponId = worn.weapon
+    const item = weaponId != null ? itemsById.get(weaponId) : undefined
+    const transform = weaponId != null && weaponId === equipped.weapon ? useBuildStore.getState().weaponTransforms.weapon ?? null : null
+    const weapon = item ? weaponDamageSpell(item, transform) : null
+    const spells = [...rotationSpells([...(classSpells ?? []), ...common], level, effects), ...(weapon ? [weapon] : [])]
+    const stats = forgedSheet(result)
+    return bestRotations(spells, stats, config.damage.hit, { ap: stats.ap, limit: 1 })[0] ?? null
+  }
+
   // `from`: the builds to start from (reforge, or `repick` when a piece was
-  // pinned or vetoed during the search); none starts from scratch.
-  function lightForge(from: BuildResult[] = [], repick = false) {
+  // pinned or vetoed during the search); none starts from scratch. `autoNext`:
+  // the automatic combo's next pass, seeded with the last pass's builds but
+  // ranking only its own (their scores measure another combo).
+  function lightForge(from: BuildResult[] = [], repick = false, autoNext = false) {
     if (!selectedClass) { setError(t('optimizer_no_class')); return }
     if (!equipment || !sets) { setError(t('fg_data_missing')); return }
     if (config.damage.on && !damageChosen.length) { setError(t(classSpells ? 'fg_damage_no_spells' : 'fg_damage_loading')); return }
@@ -932,10 +986,16 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setError(null)
     terminateWorkers()
     setReopened(null)
+    if (!repick && !autoNext) {
+      autoRef.current = config.damage.on && config.damage.auto ? { run: { pass: 1, passes: [] }, entries: null, tried: 0 } : null
+      setAutoPass(autoRef.current ? { pass: 1, max: AUTO_PASSES } : null)
+      setAutoRotation(null)
+    }
+    const autoEntries = autoRef.current?.entries ?? null
     // Until it ends, this search is no stored run to mark a loaded candidate on.
     setRunId(null)
     litPicksRef.current = { required, banned }
-    if (!repick) track('forge_run', { intensity: config.intensity })
+    if (!repick && !autoNext) track('forge_run', { intensity: config.intensity })
 
     const preset = forgeSettings(config)
     presetRef.current = preset
@@ -954,7 +1014,9 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // on every build wearing a Pet or Petsmount and keeps the best one.
     const petBonuses = config.passives === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
-    const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit, played, currentStats, config.damage.casts) : null
+    const damage = !config.damage.on ? null
+      : autoEntries ? entriesWire(autoEntries, config.damage.hit, played, currentStats)
+        : damageWire(damageChosen, config.damage.hit, played, currentStats, config.damage.casts)
     // The engine reads the runes of the kept pieces only: the others are its to pick.
     const keptRunes = Object.fromEntries(Object.entries(countedRunes(runes, slot => config.lockedSlots.has(slot as SlotId) && itemsById.has(equipped[slot as SlotId] ?? -1))).map(([slot, map]) => [slot, flattenRunes(map)]))
     const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), exo: exosLeft(config.exo, keptRunes), petBonuses }
@@ -991,12 +1053,12 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setSettled(false)
     generationRef.current = 0
     finishingRef.current = false
-    spentRef.current = repick ? spentRef.current + performance.now() - startRef.current : 0
+    spentRef.current = repick || autoNext ? spentRef.current + performance.now() - startRef.current : 0
     startRef.current = performance.now()
     signalRef.current = startRef.current
     // Usage stats only (shown on Explore); never blocks the forge. A relight
     // goes on with the same use of it.
-    if (!repick) {
+    if (!repick && !autoNext) {
       runRef.current = startForgeRun({
         intensity:     statsIntensity(config),
         transcendence: config.transcendence,
@@ -1007,7 +1069,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // so its best build never gets worse. A kept slot's piece stays whatever
     // the vetoes say, as in the engine. A reopened forge only gives the
     // builds to start from: the planner may have changed since.
-    const keeps = repick || reopenedAt == null
+    const keeps = !autoNext && (repick || reopenedAt == null)
     const bannedIds = new Set(picks.banned)
     const stillFit = keeps ? from.filter((_, i) => {
       const worn = Object.entries(starts[i].equipped) as [SlotId, number][]
@@ -1029,12 +1091,15 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     setBurst(0)
     setBellowsReady(true)
     setTempering(false)
-    setLog([])
+    if (!autoNext) setLog([])
     setScoreHistory(keptTop ? [{ t: 0, score: keptTop.score, milestone: null }] : [])
-    addLog(t(repick ? (keptTop ? 'fg_log_repicked' : 'fg_log_repicked_fresh') : from.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
+    const pass = autoRef.current?.run.pass
+    if (autoNext && pass) addLog(t('fg_auto_log_pass', { pass, max: AUTO_PASSES }), 'fire')
+    else addLog(t(repick ? (keptTop ? 'fg_log_repicked' : 'fg_log_repicked_fresh') : from.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
+    if (!repick && !autoNext && autoRef.current) addLog(t('fg_auto_log_start', { max: AUTO_PASSES }), 'muted')
     if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
     if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')
-    if (damage) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
+    if (damage && !autoEntries) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
     if (petBonuses.length) addLog(t('fg_log_pet_bonuses', { count: config.companionBonusCandidates.length }), 'muted')
     if (cached) addLog(t('fg_log_dracorunes_ready', { n: cached.variants.size.toLocaleString(i18n.language) }), 'muted')
     else if (draco) addLog(t('fg_log_preparing_dracorunes'), 'muted')
@@ -1096,6 +1161,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   function extinguish() {
     terminateWorkers()
+    stopAuto()
     setPhase('order')
   }
 
@@ -1210,6 +1276,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     log,
     scoreHistory,
     prep,
+    autoPass,
+    autoRotation,
     turbo,
     setTurbo,
     candidateCount,

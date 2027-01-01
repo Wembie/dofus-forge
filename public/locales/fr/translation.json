@@ -4075,5 +4075,17 @@
   "fg_combo_note_over_turn": "{{spell}} : lancé {{count}} fois, plus que ses {{max}} par tour",
   "fg_combo_note_weapon_skill_crit": "{{spell}} : sa valeur critique n'est pas dans les données du jeu, comptée à {{power}} de puissance",
   "optimizer_rotation_show": "Meilleure rotation avec vos PA",
-  "optimizer_rotation_hide": "Masquer la rotation"
+  "optimizer_rotation_hide": "Masquer la rotation",
+  "fg_auto_combo": "Combo automatique",
+  "fg_auto_combo_beta": "Bêta",
+  "fg_auto_combo_hint": "La Forgeuse cherche aussi le meilleur tour de votre classe : quels sorts, boosts et coups d'arme lancer, et dans quel ordre, avec l'équipement qu'elle trouve. Elle forge, calcule cette rotation puis forge à nouveau pour elle, jusqu'à {{passes}} fois, et garde la plus forte.",
+  "fg_auto_combo_slow": "La forge prend plus de temps : elle fait jusqu'à {{passes}} passes, l'une après l'autre.",
+  "fg_auto_combo_beta_note": "Bêta : elle compte un seul tour et suppose que les boosts de classe vous ciblent. Certains effets ne sont pas encore comptés, comme le nombre d'ennemis touchés par un sort de zone et le bonus critique de Maîtrise d'Arme.",
+  "fg_auto_pass": "Passe {{pass}} sur {{max}}",
+  "fg_auto_log_start": "Combo automatique : jusqu'à {{max}} passes, la première avec les sorts que vous avez choisis.",
+  "fg_auto_log_pass": "Passe {{pass}} sur {{max}} : forge pour la meilleure rotation de la passe précédente.",
+  "fg_auto_log_done_one": "Combo automatique : terminé après {{count}} passe.",
+  "fg_auto_log_done_other": "Combo automatique : garde la plus forte de {{count}} passes.",
+  "fg_auto_combo_result": "Meilleur tour trouvé :",
+  "fg_auto_combo_result_total": "{{value}} dommages pour {{ap}} PA"
 }
