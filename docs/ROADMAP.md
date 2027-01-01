@@ -792,6 +792,27 @@ Pedido del usuario (2026-12-29): auditoría masiva con agentes. 200 problemas di
 - [ ] **Pruebas dentro de Dofus** — 15, a cargo del usuario; las 1, 8 y 9 deciden si se toca código.
 - [ ] **Olas 2 a 4** — jugadores simulados y rendimiento; seguridad, tests e idiomas; producto nuevo.
 
+### M199 — Benchmark de Sakai y modo daño de La Forjadora (2027-01-01)
+
+Pedido del usuario: que La Forjadora sea la mejor y la más rápida en el benchmark público de optimizadores de Sakai (38 búsquedas de daño, reglas en `bench/sakai/README.md`). Contexto completo, respuestas de Sarava3 y resultados en ese README.
+
+**Hecho en 0.4.71 (en dev, sin release):** cargas por hechizo en el modo daño; mejor rotación por PA; combo automático (Beta); golpes de arma y bonus por entrada en el motor; reglas corregidas y confirmadas en el juego (set primordial + su Dofus suman los dos, 2 Guira + Dofus Púrpura = 160 Potencia; las Dracorrunas nunca convierten Neutro); la fórmula de daño da 38/38 exactos contra los óptimos de Sakai; búsqueda exacta por vecindarios en el motor (`rust-optimizer/src/forge/exact.rs`): **27/38** al máximo (antes 10/38; Sakai 38, RoxxSolver 19, Bouftimal 18), 19/20 sin Dracorrunas. Runner: `npx tsx --tsconfig tsconfig.bench.json bench/sakai/run.ts`.
+
+Pendiente, en orden:
+
+- [ ] **Juntar las variantes de Dracorrunas de una misma pieza en la búsqueda exacta.** Las búsquedas difíciles y muy difíciles con Dracorrunas fallan porque cada ranura tiene hasta 2.000 copias de piezas (una por conversión) y los vecindarios no terminan en 200k nodos. Tratar la pieza como una sola y elegir su mejor conversión dentro del nodo (o acotar por pieza), para bajar el árbol. Meta: 38/38 y menos tiempo. [Búsqueda exacta](../rust-optimizer/src/forge/exact.rs) · [Variantes](../src/features/optimizer/dracoCatalog.ts)
+- [ ] **Velocidad frente a Sakai.** Mediana de tiempo hasta el mejor build: 9,7 s (Sakai 0,2–1,3 s). Correr la parte exacta antes y repartirla entre los workers; reportar el tiempo hasta el mejor. Demostrar el óptimo (cortar antes) no entra hoy en catálogos reales: la cota en #5 es 1315 contra 1213 y cada 1% menos multiplica el árbol por ~8.
+- [ ] **Elegir qué runas busca La Forjadora.** Cuando el pedido activa Dracorrunas o runas de trascendencia, poder marcar cuáles usar y cuáles no (Esmeralda, Púrpura, Turquesa, Ocre, Marfil, Ébano, y cada runa de trascendencia); por defecto todas marcadas. `prepareDracoCatalog` ya recibe `kinds`, pero la UI siempre manda todas. Guardar la elección en el pedido (y en el código de pedido compartido), con i18n en los 4 idiomas y tests.
+- [ ] **Qué cuenta el daño (checkboxes del modo daño).** Bloque dentro del modo daño: pasivas de Dofus y trofeos, buffs entre lanzamientos, resistencias del enemigo (% y fijas por elemento; hoy el motor asume objetivo sin resistencias) y un botón **"Reglas del benchmark"** que apaga todo (reglas de Sakai). Las resistencias cambian el motor (WASM).
+- [ ] **Medir en el navegador.** Sakai mide en Chrome headless; nuestro runner es nativo (más rápido). Correr las 38 con Playwright en el sitio, con intensidad Personalizada: 11 threads + Turbo, 1 min, 90 s sin mejora.
+- [ ] **Release dev → main y avisar a Sarava3** cuando las cargas por hechizo estén en producción (él espera para correr las 38). Configuración que le pasamos: Advanced → 11 threads + Turbo, Time limit 1 min, Stop after no gain 90 s.
+- [ ] **#30 daba +0,06% sobre el óptimo sin Marfil Neutra.** Revisar con las reglas nuevas (redondeo u otra regla).
+- [ ] **Pygmachia:** `chargeBonuses` topa en 1 carga y la simulación del combo (`comboSim.ts`) permite 3. Unificar con el dato del juego.
+- [ ] **Revisar en el navegador** el stepper de cargas, el panel de rotación y el combo automático (no se vieron en un navegador real).
+- [ ] **Builds guardados con Marfil Neutra:** se ven sin esa runa y el dato guardado solo cambia al volver a guardar. Opcional: contar cuántos hay (consulta de solo lectura) para decidir si avisar.
+- [ ] **Budget de `/classes/iop`:** 161,2 de 161 kB solo en el build local (el CI pasa). Confirmar que son las variables `VITE_` del `.env` local.
+- Herramientas para compilar el WASM en Windows sin `cargo install`: wasm-pack 0.15.0, wasm-bindgen 0.2.130 y binaryen version_117 precompilados (releases de GitHub) en el PATH antes de `node scripts/build-wasm.mjs`.
+
 ### UI / Polish
 
 - [ ] **Admin de eventos — creación guiada y revisión antes de publicar** — pendiente por decisión del usuario (2026-12-04), sin implementar por ahora. Prioridad alta: organizar contenido, recompensas y publicación en secciones claras; mostrar un resumen de audiencia, fechas y regalos antes de publicar; avisar al salir o cambiar de pestaña con cambios sin guardar. Conservar el diseño 0.4.0 y el editor genérico.
