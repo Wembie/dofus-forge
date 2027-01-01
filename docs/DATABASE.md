@@ -7,7 +7,7 @@
 
 ### Cuentas, rangos, días activos y Explorar · 0.4.70
 
-Cinco migraciones aditivas e idempotentes, incluidas en `schema.sql`. Se aplican en este orden, antes o después del despliegue: el sitio anterior funciona con la base nueva y el sitio nuevo con la anterior. **Pendientes de aplicar en la base alojada.**
+Cinco migraciones aditivas e idempotentes, incluidas en `schema.sql`. Se aplican en este orden, antes o después del despliegue: el sitio anterior funciona con la base nueva y el sitio nuevo con la anterior. **Aplicadas en la base alojada el 2027-01-01** (el dueño comprobó que las cinco están puestas).
 
 1. `20261230010000_account_deletion.sql`: borrar una cuenta con builds o con reportes revisados ya no falla. `sync_builds_count` pasa a `security definer` con `search_path` fijo y `reviewed_by` queda en NULL al borrar a quien revisó. Los remixes de otras personas siguen públicos, sin su original.
 2. `20261230020000_week_active_days.sql`: `profiles.active_week` y `active_week_days` guardan los días que la persona entró en la semana UTC. Solo los mueve `bump_login_streak()`; el tablero semanal los usa en lugar de la racha.

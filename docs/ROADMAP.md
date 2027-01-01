@@ -785,7 +785,7 @@ Pedido del usuario (2026-12-29): auditoría masiva con agentes. 200 problemas di
 - [ ] **L4 · Hechizos, armas y daño** — 24 puntos (8 P1). 21 hechos en 0.4.70; faltan 27, 46, 47 (esperan una prueba en el juego).
 - [x] **L5 · Pantalla de la Forjadora** — 18 puntos (0 P1). Hecho en 0.4.70.
 - [x] **L6 · Planificador, catálogo y comparador** — 25 puntos (0 P1). Hecho en 0.4.70.
-- [x] **L7 · Cuenta, comunidad y administración** — 38 puntos (2 P1). Hecho en 0.4.70. Aplicar en Supabase las cinco migraciones 20261230*.
+- [x] **L7 · Cuenta, comunidad y administración** — 38 puntos (2 P1). Hecho en 0.4.70. Las cinco migraciones 20261230* se aplicaron en Supabase el 2027-01-01.
 - [x] **L8 · Compartir, SEO e idiomas** — 18 puntos (2 P1). Hecho en 0.4.70.
 - [x] **L9 · Accesibilidad y personaje** — 14 puntos (0 P1). Hecho en 0.4.70.
 - [ ] **Privacidad y abuso** — 7 puntos, con el detalle fuera del repositorio hasta corregirlos.
@@ -1025,7 +1025,7 @@ Pedido del usuario (2026-12-19): revisar toda La Forjadora (motor, reglas del ju
 - [ ] Peso por hechizo (coste PA, lanzamientos por turno) en vez de un lanzamiento de cada uno; venenos/daño diferido hoy solo se muestran (`forgeDamage.ts:108-123`).
 
 **4. Búsqueda (calidad)**
-- [ ] **Movimientos de dos piezas** (los dos anillos, dos piezas del mismo set) en el pulido, que hoy cambia una ranura a la vez (`forge.rs:2606`; cambiar de familia de set depende de saltos aleatorios y 30 cambios de set completo, `forge.rs:2671`).
+- [x] **Movimientos de dos piezas** — hecho en 0.4.65 (`pair_pass`: los 48 mejores cambios sueltos, de dos en dos). Medido el 2027-01-01 si conviene probar todas las parejas de los pools cortos (79 órdenes, 3 semillas): solo mejora 5 de 237 builds finales, como mucho un 1,7 %, y tarda de 4 a 83 s por hilo; las parejas de un mismo set o de los dos anillos no mejoran ninguna. Descartado: lo que falta es que menos corridas se queden en otra familia de builds (17 de 79 órdenes dan calidades distintas según la semilla).
 - [ ] **Sesgar los cambios aleatorios hacia los mejores candidatos** en vez de sacar uniforme de pools de ~21 000 con Dracorunas (`forge.rs:2351`). No quitar candidatos: la poda de copias ya falló (M192).
 - [ ] **Recolocar runas y exos** después de colocarlos (hoy una sola pasada, `forge.rs:2079-2186`; las combinaciones de exos solo se prueban en la build entregada, `forge.rs:2789`).
 
