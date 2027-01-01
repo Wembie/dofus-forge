@@ -41,18 +41,18 @@
     "forge:guides": "tsx --tsconfig tsconfig.bench.json bench/forge/guide.ts"
   },
   "dependencies": {
-    "@cf-wasm/resvg": "^0.4.0",
+    "@cf-wasm/resvg": "^0.5.1",
     "@jsquash/webp": "1.5.0",
-    "@supabase/supabase-js": "^2.117.2",
+    "@supabase/supabase-js": "^2.121.0",
     "clsx": "^2.1.1",
     "html-to-image": "^1.11.13",
     "i18next": "^23.16.8",
-    "lucide-react": "^1.30.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^15.1.3",
     "react-router": "7.18.5",
-    "satori": "^0.30.0",
+    "satori": "^0.67.1",
     "tailwindcss-animate": "^1.0.7",
     "zustand": "^4.5.7"
   },
