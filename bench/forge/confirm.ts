@@ -1,9 +1,9 @@
 // Confirms with more seeds the drops rescore.ts calls search regressions.
 // The workflow reruns each such scenario with extra seeds on both engines;
-// this joins those seeds with the A/B's and keeps a drop only when the
-// scenario's median over all of them is still lower (medianDrop): one
-// unlucky seed is noise, a search that reaches the best builds less often
-// is a regression.
+// this joins those seeds with the A/B's and keeps a drop only when all of
+// them together rank lower than luck explains (dropHolds): a few unlucky
+// seeds are noise, a search that reaches the best builds less often is a
+// regression.
 //
 //   tsx --tsconfig tsconfig.bench.json bench/forge/confirm.ts \
 //     --head full-latest.json --base base.json --ids regressed.json [--md confirm.md] \
@@ -14,7 +14,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { parseArgs } from 'node:util'
-import { medianDrop } from './compare.ts'
+import { dropHolds } from './compare.ts'
 import type { BenchRun, SeedResult } from './results.ts'
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as BenchRun
@@ -44,13 +44,13 @@ function main() {
   for (const id of ids) {
     const head = seedsOf('head', id)
     const base = seedsOf('base', id)
-    const holds = medianDrop(head, base)
+    const holds = dropHolds(head, base)
     if (holds) held++
     rows.push(`| \`${id}\` | ${head.length} | ${scores(base)} | ${scores(head)} | ${holds ? '🔴 holds: search regression' : '⚪ seed noise'} |`)
-    console.log(`${id}: ${base.length} seeds before ${scores(base)} → after ${scores(head)}: ${holds ? 'the median drop holds' : 'noise'}`)
+    console.log(`${id}: ${base.length} seeds before ${scores(base)} → after ${scores(head)}: ${holds ? 'the drop holds' : 'noise'}`)
   }
   const md = ids.length
-    ? ['', '## Drops confirmed with more seeds', '', 'Each scenario with a search regression, run again with extra seeds on both engines. The drop holds when its median over every seed is still lower.', '', '| Scenario | Seeds | Before | After | Verdict |', '|---|---|---|---|---|', ...rows, '']
+    ? ['', '## Drops confirmed with more seeds', '', 'Each scenario with a search regression, run again with extra seeds on both engines. The drop holds when those seeds together rank lower than luck explains (1 in 100).', '', '| Scenario | Seeds | Before | After | Verdict |', '|---|---|---|---|---|', ...rows, '']
     : ['', '## Drops confirmed with more seeds', '', 'No search regression to confirm.', '']
   if (values.md) writeFileSync(values.md, md.join('\n'))
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join('\n'))

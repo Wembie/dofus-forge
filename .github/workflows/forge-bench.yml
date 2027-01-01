@@ -5,8 +5,8 @@ name: Forge bench
 # into shards that run at once, and a report compares them order by order
 # (score before → after, Δ and Δ %). It fails when a build fails verification
 # or a search regression holds: a seed got worse while the old build is still
-# legal, and the order's median stays lower once both engines run it again
-# with 3 more seeds (one unlucky seed is noise). A drop that comes from a
+# legal, and the order still ranks lower than luck explains once both engines
+# have run it with 12 seeds (a few unlucky seeds are noise). A drop that comes from a
 # corrected game rule is reported, not failed.
 #
 #   PR into dev       quick tier (15 orders, 1 seed) against dev
@@ -181,9 +181,9 @@ jobs:
               echo "::warning::This change edits the TypeScript that builds the engine's input, and the base's cannot run this bench. Both engines read this change's, so this bench cannot show a drop it causes."
             fi
           fi
-          # The 3 seeds after the tier's own, to confirm a drop.
-          extra_seeds=4,5,6
-          if [ "$tier" = quick ]; then extra_seeds=2,3,4; fi
+          # The seeds after the tier's own up to 12, to confirm a drop.
+          extra_seeds=4,5,6,7,8,9,10,11,12
+          if [ "$tier" = quick ]; then extra_seeds=2,3,$extra_seeds; fi
           {
             echo "tier=$tier"
             echo "extra_seeds=$extra_seeds"
@@ -504,8 +504,8 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
 
-  # Each order with a search regression, run again by both engines with 3
-  # more seeds: one job per order and engine, all at once.
+  # Each order with a search regression, run again by both engines up to 12
+  # seeds: one job per order and engine, all at once.
   confirm:
     needs: [plan, build, merge]
     if: ${{ !cancelled() && needs.merge.result == 'success' && needs.merge.outputs.confirm != '[]' }}
@@ -634,7 +634,7 @@ jobs:
           if [ "$CONFIRM" != success ]; then echo "::error::An order could not be run again with more seeds (confirm: $CONFIRM)"; exit 1; fi
           printf '%s' "$IDS" > "$work/regressed.json"
           pnpm exec tsx --tsconfig tsconfig.bench.json bench/forge/confirm.ts --head "$work/$TIER-latest.json" --base "$base" --ids "$work/regressed.json" --md "$work/confirm.md" extra/*.json || {
-            echo "::error::A search regression holds with more seeds: the order's median is still lower"
+            echo "::error::A search regression holds with more seeds: the order ranks lower than luck explains"
             exit 1
           }
 

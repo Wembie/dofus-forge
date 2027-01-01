@@ -195,25 +195,48 @@ export function mergeBaseline(current: BenchRun, baseline: BenchRun | null, part
   return { ...current, scenarios: [...baseline.scenarios.filter(s => !ran.has(s.id)), ...current.scenarios] }
 }
 
+/** Luck alone ranks an unchanged engine this low in 1 of 100 orders (one-sided normal quantile). */
+const LUCK = -2.33
+
 /**
- * Whether a scenario's drop still holds with more seeds. Each engine's seed
- * results, best first; its middle (the median seed, the two middle seeds of
- * an even count) is summed as (builds meeting every minimum, minimums met,
- * score). The drop holds when the current engine's middle ranks lower: one
- * unlucky seed out of six does not move it, a search that reaches the best
- * builds less often does.
+ * Whether a scenario's drop still holds with more seeds: the current engine's
+ * median is not higher, and its seeds rank lower than luck explains (rank-sum
+ * test with ties, over rankSeed's order). The median alone called about one
+ * order in four a drop when an engine ran against itself with other seeds.
+ * A search that reaches the same best build less often holds too, even when
+ * both medians are that build.
  */
-export function medianDrop(current: readonly SeedResult[], baseline: readonly SeedResult[]): boolean {
+export function dropHolds(current: readonly SeedResult[], baseline: readonly SeedResult[]): boolean {
+  if (!current.length || !baseline.length || middleSign(current, baseline) > 0) return false
+  const [n, m] = [current.length, baseline.length]
+  let wins = 0
+  for (const c of current) for (const b of baseline) wins += (rankSeed(c, b) + 1) / 2
+  const all = [...current, ...baseline].sort(rankSeed)
+  let ties = 0
+  for (let i = 0, j = 0; i < all.length; i = j) {
+    while (j < all.length && rankSeed(all[i], all[j]) === 0) j++
+    ties += (j - i) ** 3 - (j - i)
+  }
+  const total = n + m
+  const deviation = Math.sqrt(n * m / 12 * (total + 1 - ties / (total * (total - 1))))
+  return deviation > 0 && (wins - n * m / 2) / deviation < LUCK
+}
+
+/**
+ * Compares the medians of two engines. Each one's middle (the median seed, the
+ * two middle seeds of an even count) is summed as (builds meeting every
+ * minimum, minimums met, score).
+ */
+function middleSign(current: readonly SeedResult[], baseline: readonly SeedResult[]): number {
   const middle = (seeds: readonly SeedResult[]) => {
     const sorted = [...seeds].sort((a, b) => rankSeed(b, a))
     const mid = sorted.length % 2 ? [sorted[(sorted.length - 1) / 2]] : sorted.slice(sorted.length / 2 - 1, sorted.length / 2 + 1)
     return mid.reduce((sum, r) => [sum[0] + (r.best?.valid ? 1 : 0), sum[1] + (r.best?.met ?? -1), sum[2] + (r.best?.score ?? -1e12)], [0, 0, 0])
   }
-  if (!current.length || !baseline.length) return false
   const [c, b] = [middle(current), middle(baseline)]
   for (let i = 0; i < c.length; i++) {
     const d = c[i] - b[i]
-    if (Math.abs(d) > EPSILON) return d < 0
+    if (Math.abs(d) > EPSILON) return Math.sign(d)
   }
-  return false
+  return 0
 }

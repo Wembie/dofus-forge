@@ -97,13 +97,18 @@ Every seed that got worse is rescored (`rescore.ts`): the old build scored
 with the new engine's rules. A **rule change** (the old build breaks a
 corrected game rule, or is now worth less) is accepted; a **search
 regression** (the old build is still legal and worth more) goes on to a
-confirm job: both engines run that order again with 3 more seeds (4–6 in the
-full tier, 2–4 in the quick one), one job per order and engine, all at once.
+confirm job: both engines run that order again up to 12 seeds (4–12 in the
+full tier, 2–12 in the quick one), one job per order and engine, all at once.
 With 3 seeds, any change that moves the search's path makes some orders
 "drop" by luck; the regression holds, and fails the run, only when the
-order's median over all 6 seeds is still lower (`confirm.ts`), so a search
-that reaches the best builds less often is caught and one unlucky seed is
-not. A build that fails verification or a shard that did not finish fails
+order's median is not higher and its 12 seeds rank lower than luck explains
+1 time in 100 (`confirm.ts`, `dropHolds`). It used to hold on any lower
+median over 6 seeds, which failed 10 orders when 0.4.69 ran against itself
+with other seeds. Simulated on the 24 measured seeds of 15 unsteady orders, an
+unchanged engine now fails about 1 run in 10 (it was almost every run), and a
+real drop (Iop Earth damage reaching the best build 10 times in 24 instead of
+24) is caught 93% of the time (81% before). Smaller drops are easier to miss.
+A build that fails verification or a shard that did not finish fails
 the run too.
 
 When the change edits the TypeScript that builds the orders (the workflow's

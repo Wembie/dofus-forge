@@ -8,7 +8,7 @@ import { SCENARIOS, scenariosFor } from './scenarios.ts'
 import { orderConfig, prepareScenario, scenarioOrder } from './prepare.ts'
 import { goalsFor } from './explore.ts'
 import { gearKey, guideOrders, toGear } from './guide.ts'
-import { compareRuns, compareScenario, compareSeed, crossCompare, failed, medianDrop, mergeBaseline, rankSeed, sameBuild, summarize } from './compare.ts'
+import { compareRuns, compareScenario, compareSeed, crossCompare, dropHolds, failed, mergeBaseline, rankSeed, sameBuild, summarize } from './compare.ts'
 import { wearPrepared } from './score.ts'
 import { mergeRuns, parseShard, seedsByScenario, shardCount, shardUnits, unitWeights, units } from './shard.ts'
 import { dracoruneLabel, toBuild, toSeedResult, type BenchRun, type RawBuild, type RawRun, type ScenarioResult, type SeedResult } from './results.ts'
@@ -316,25 +316,38 @@ describe('shards', () => {
 describe('drops confirmed with more seeds', () => {
   const seeds = (...scores: number[]) => scores.map((s, i) => seed(i + 1, s))
 
-  it('holds when the median over every seed is lower', () => {
-    // The best build found 5 of 6 times before, 2 of 6 now.
-    expect(medianDrop(seeds(11299, 11249, 11249, 11249, 11299, 11249), seeds(11299, 11299, 11299, 11249, 11299, 11299))).toBe(true)
+  // `best` seeds reach 1,098.7 and the rest stop at 1,088.7.
+  const reaching = (best: number, of = 12) => seeds(...Array.from({ length: of }, (_, i) => i < best ? 1098.7 : 1088.7))
+
+  it('holds when the best build is reached much less often', () => {
+    expect(dropHolds(reaching(5), reaching(12))).toBe(true)
+    // Both medians are the best build: the median alone missed this one.
+    expect(dropHolds(reaching(7), reaching(12))).toBe(true)
+    expect(dropHolds(reaching(12), reaching(5))).toBe(false)
   })
 
-  it('is noise when one unlucky seed does not move the median', () => {
-    expect(medianDrop(seeds(7291, 7298, 7298, 7298, 7298, 7298), seeds(7298, 7298, 7298, 7298, 7298, 7291))).toBe(false)
-    expect(medianDrop(seeds(19750, 19750, 19750, 19362, 19750, 19750), seeds(19750, 19750, 19750, 19750, 19362, 19862))).toBe(false)
+  it('is noise when luck explains the lower median', () => {
+    // pvp-air-sram on 0.4.70: 0.04% lower over 6 seeds, better over 24 more.
+    expect(dropHolds(seeds(6541, 6751, 6571, 6541, 6541, 6631), seeds(6576, 6541, 6541, 6751, 6576, 6541))).toBe(false)
+    expect(dropHolds(reaching(5), reaching(7))).toBe(false)
+    expect(dropHolds(reaching(11), reaching(12))).toBe(false)
+  })
+
+  it('never holds for the same results or a higher median', () => {
+    expect(dropHolds(reaching(6), reaching(6))).toBe(false)
+    expect(dropHolds(reaching(0), reaching(0))).toBe(false)
+    expect(dropHolds(seeds(1, 1, 1, 1, 1, 9, 9, 9, 9, 9, 9, 9), seeds(8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8))).toBe(false)
   })
 
   it('ranks a build meeting every minimum above any score', () => {
-    const invalid = [seed(1, 9e9, false, 4), seed(2, 9e9, false, 4), seed(3, 9e9, false, 4)]
-    expect(medianDrop(invalid, seeds(100, 100, 100))).toBe(true)
-    expect(medianDrop(seeds(100, 100, 100), invalid)).toBe(false)
+    const invalid = Array.from({ length: 12 }, (_, i) => seed(i + 1, 9e9, false, 4))
+    expect(dropHolds(invalid, reaching(0))).toBe(true)
+    expect(dropHolds(reaching(0), invalid)).toBe(false)
   })
 
   it('never holds without results on both sides', () => {
-    expect(medianDrop([], seeds(1, 2, 3))).toBe(false)
-    expect(medianDrop(seeds(1, 2, 3), [])).toBe(false)
+    expect(dropHolds([], seeds(1, 2, 3))).toBe(false)
+    expect(dropHolds(seeds(1, 2, 3), [])).toBe(false)
   })
 })
 
