@@ -12009,28 +12009,28 @@ cdf61b2bd28ed41d -970
 e63663a2333167e1 -3694
 == run:earth-plain:11
 hammer at 30 best -110
-emigrants at 41 b64e81b0c42d2d23
+emigrants at 41 88973f4a0a8bd5bb
 hammer at 60 best -110
-emigrants at 82 26731487e276e4b6
-hammer at 90 best -30
-generation 90 evaluations 160129 best -30
-839a30749ca1d88b -30
-c866393d99e0a9fe -110
-509761c0fe22e08d -120
-1985345aef03a200 -135
-06f9aee8c2b7de54 -140
-417a644bbb57b51b -150
-60cf3236794c02cb -155
-fbf1678cc3f1491a -165
-3b3e46b330b65465 -175
-36d2d4bc36385fdc -180
+emigrants at 82 4d143fe02da084f8
+hammer at 90 best -110
+generation 90 evaluations 159573 best -110
+391fae688799c6a8 -110
+2e45cd48c46d44dd -120
+1d6896921ec85f7e -135
+c9ef9709ce2017e5 -145
+debb799a941fd96a -150
+dce59f52f1ed43d6 -160
+a2d0fc871a451b45 -175
+d03b6fe3112d6a12 -180
+0305bd37a38dd2a5 -190
+9754b770abdbd8a1 -195
 == run:earth-runes:7
 hammer at 30 best 1268
 emigrants at 41 3d7f307f848cd67e
 hammer at 60 best 1268
-emigrants at 82 6c970882f12f6656
+emigrants at 82 a50af3d48b51096a
 hammer at 90 best 1291
-generation 90 evaluations 158547 best 1291
+generation 90 evaluations 158528 best 1291
 fac6c09a08428a33 1291
 8e45f60b8304c49c 1283
 6c3859a9239f2f82 1268
@@ -12044,23 +12044,23 @@ fa6580ae49b097c6 1085
 == run:locked-required-passives:5
 hammer at 30 best 5413
 emigrants at 41 59f05fb5d191d381
-hammer at 60 best 5413
-generation 60 evaluations 98184 best 5413
-7be693ae726741e0 5413
-7aa8ef0c6db2ba7d 5391
-a53adc116667d503 5353
-18fd2ed9ebef8490 5343
-af9c26fdbbe94734 5333
-5d806defe4826484 5313
-d1a4551b550f1989 5303
-f466eb589b14dc0b 5301
-d7de997a6eeb3ebc 5253
-45b91dd1887f14ca 5243
+hammer at 60 best 6173
+generation 60 evaluations 98374 best 6173
+950108f10c40a780 6173
+cdcf49fb781243f2 6043
+afbee5e73815011f 5853
+44b5051b2bc89e42 5803
+fa81759794093280 5799
+cc8f042e8d5240af 5789
+966b0008bcfd59bb 5779
+0e7e16d5c40535f2 5749
+1e994ce5ebc498e1 5743
+cc86db9bb63b485b 5729
 == run:low-level-agility:9
 hammer at 30 best 8565
-emigrants at 41 450ce51e890abd17
+emigrants at 41 051ee33664412e73
 hammer at 60 best 8565
-generation 60 evaluations 95933 best 8565
+generation 60 evaluations 95149 best 8565
 642faa7e1859bfe6 8915
 d00efef0a32e35b6 8540
 d625979385217f04 8865

@@ -239,6 +239,12 @@ const STAGNATION_RESET: u32 = 50;
 const REDISCOVERY_RESET: u32 = 12;
 // Top-ranked sets tried whole on the best piece during tempering.
 const SET_SWAP_SETS: usize = 30;
+// A restarted island does without one set of the best build, half the time two.
+const SECOND_BAN_RATE: f64 = 0.5;
+// Share of that island that starts from the best build less those sets, and
+// how often each of its other pieces is taken off too.
+const REBUILD_RATE: f64 = 0.9;
+const REBUILD_DROP_RATE: f64 = 0.15;
 pub const MIGRATION_EVERY: u64 = 41;
 // Time the final tidy pass may take after the last tempering.
 pub const TIDY_MS: f64 = 300.0;
@@ -589,10 +595,14 @@ struct Individual {
     hash: u64,
 }
 
+// Sets an island does without.
+type Bans = [Option<usize>; 2];
+
 struct Island {
     pop: Vec<Individual>,
     best: f64,
     stagnant: u32,
+    banned: Bans,
 }
 
 // Per slot: a forced (stat, value, pro exo) rune, or none.
@@ -761,6 +771,7 @@ pub struct Forge {
     // of its copies after, and mixes its builds. Neither way finds the best
     // build of every order, so a run has both.
     blending: bool,
+    banned: Bans, // those of the island being evolved
     fixed: [i32; NSLOT],
     // Slots kept as the planner has them, runes included. A required item
     // is fixed too, but not locked: the Forge still picks its runes.
@@ -1155,6 +1166,7 @@ impl Forge {
             families: vec![Vec::new(); NSLOT],
             family_of: vec![HashMap::new(); NSLOT],
             blending: false,
+            banned: [None; 2],
             fixed,
             locked,
             required_identity,
@@ -1384,7 +1396,7 @@ impl Forge {
 
         for _ in 0..island_count {
             let pop: Vec<Individual> = (0..ISLAND_SIZE).map(|_| forge.random_individual()).collect();
-            let mut island = Island { pop, best: f64::NEG_INFINITY, stagnant: 0 };
+            let mut island = Island { pop, best: f64::NEG_INFINITY, stagnant: 0, banned: [None; 2] };
             island.pop.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
             island.best = island.pop[0].score;
             forge.islands.push(island);
@@ -1757,6 +1769,9 @@ impl Forge {
     }
 
     fn try_place(&self, g: &mut [i32; NSLOT], slot: usize, item: i32) -> bool {
+        if item >= 0 && self.is_banned(item, self.banned) {
+            return false;
+        }
         let old = g[slot];
         g[slot] = item;
         if self.valid(g) {
@@ -2811,6 +2826,7 @@ impl Forge {
 
     fn evolve_island(&mut self, i: usize) {
         self.blending = i % 2 == 1;
+        self.banned = self.islands[i].banned;
         let n = self.islands[i].pop.len();
         let elite = ((n as f64) * ELITE_FRACTION).ceil() as usize;
         let immigrants = ((n as f64) * IMMIGRANT_FRACTION).ceil() as usize;
@@ -2902,18 +2918,32 @@ impl Forge {
         let global_best = self.hall.first().map(|h| h.score).unwrap_or(f64::NEG_INFINITY);
         let island = &mut self.islands[i];
         let on_global_best = island.pop[0].score >= global_best - 1e-9;
-        if island.stagnant >= self.stagnation_reset || (on_global_best && island.stagnant >= REDISCOVERY_RESET) {
+        // So does one rebuilding the best piece without a set: it settles fast.
+        let hurried = on_global_best || island.banned[0].is_some();
+        if island.stagnant >= self.stagnation_reset || (hurried && island.stagnant >= REDISCOVERY_RESET) {
             // A stalled island restarts somewhere new: half fresh random
             // builds, half mutated alloys (promising set combinations), so
             // each restart is a real new attempt at a different basin.
+            // When the best build leans on sets, the island does without one
+            // or two of them and mostly starts from that build less those
+            // pieces: loose pieces that beat a set only do so all together,
+            // which no single change reaches.
+            let top = self.hall.first().map(|h| h.genes);
+            self.banned = top.map_or([None; 2], |g| self.pick_bans(&g));
+            let rebuilt = top.filter(|_| self.banned[0].is_some());
             let fresh: Vec<Individual> = (0..n)
                 .map(|k| {
+                    if let Some(g) = rebuilt.filter(|_| self.rng.chance(REBUILD_RATE)) {
+                        if let Some(ind) = self.rebuild(g) {
+                            return ind;
+                        }
+                    }
                     if k % 2 == 1 && !self.alloy_pool.is_empty() {
                         let mut g = self.alloy_pool[self.rng.below(self.alloy_pool.len())];
                         for _ in 0..self.rng.below(3) {
                             self.point_mutation(&mut g);
                         }
-                        if self.valid(&g) {
+                        if self.valid(&g) && !self.wears(&g, self.banned) {
                             return self.make(g);
                         }
                     }
@@ -2925,10 +2955,58 @@ impl Forge {
             island.pop.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
             island.best = island.pop[0].score;
             island.stagnant = 0;
+            island.banned = self.banned;
             count!(restarts);
             count!(restart_individuals, n);
             lap!(t_evo, evolve_restart);
         }
+    }
+
+    fn is_banned(&self, item: i32, bans: Bans) -> bool {
+        self.items[item as usize].set.is_some_and(|st| bans.contains(&Some(st)))
+    }
+
+    fn wears(&self, g: &[i32; NSLOT], bans: Bans) -> bool {
+        self.free_slots.iter().any(|&s| g[s] >= 0 && self.is_banned(g[s], bans))
+    }
+
+    // One or two of the sets this build wears two or more searched pieces of.
+    // The more pieces, the likelier.
+    fn pick_bans(&mut self, g: &[i32; NSLOT]) -> Bans {
+        let worn: Vec<usize> = self.free_slots.iter().filter(|&&s| g[s] >= 0).filter_map(|&s| self.items[g[s] as usize].set).collect();
+        let mut sets: Vec<usize> = worn.iter().copied().filter(|st| worn.iter().filter(|other| *other == st).count() >= 2).collect();
+        let mut bans = [None; 2];
+        if !sets.is_empty() {
+            let first = sets[self.rng.below(sets.len())];
+            bans[0] = Some(first);
+            sets.retain(|&st| st != first);
+            if !sets.is_empty() && self.rng.chance(SECOND_BAN_RATE) {
+                bans[1] = Some(sets[self.rng.below(sets.len())]);
+            }
+        }
+        bans
+    }
+
+    // A build less its banned sets and a few other pieces, refilled at random.
+    fn rebuild(&mut self, mut g: [i32; NSLOT]) -> Option<Individual> {
+        for k in 0..self.free_slots.len() {
+            let s = self.free_slots[k];
+            if g[s] >= 0 && self.is_banned(g[s], self.banned) || self.rng.chance(REBUILD_DROP_RATE) {
+                g[s] = -1;
+            }
+        }
+        for k in 0..self.free_slots.len() {
+            let s = self.free_slots[k];
+            let n = self.pools[s].len();
+            for _ in 0..3 {
+                if g[s] >= 0 || n == 0 {
+                    break;
+                }
+                let pick = self.pick_from_pool(s, n);
+                self.try_place(&mut g, s, pick);
+            }
+        }
+        self.valid(&g).then(|| self.make(g))
     }
 
     fn migration_size() -> usize {
@@ -2942,7 +3020,9 @@ impl Forge {
             return;
         }
         let emigrants: Vec<Vec<Individual>> = self.islands.iter().map(|isl| isl.pop[..k].to_vec()).collect();
-        for (from, group) in emigrants.into_iter().enumerate() {
+        for (from, mut group) in emigrants.into_iter().enumerate() {
+            let banned = self.islands[(from + 1) % count].banned;
+            group.retain(|ind| !self.wears(&ind.genes, banned));
             let to = &mut self.islands[(from + 1) % count];
             let len = to.pop.len();
             for (j, ind) in group.into_iter().enumerate() {
@@ -2993,6 +3073,7 @@ impl Forge {
         for i in 0..self.islands.len() {
             self.evolve_island(i);
         }
+        self.banned = [None; 2];
         lap!(t_gen, generation);
         if self.generation.is_multiple_of(MIGRATION_EVERY) {
             self.migrate();
@@ -3061,9 +3142,11 @@ impl Forge {
         }
         let target = if incoming.len() > 1 { 0 } else { self.inject_turn % self.islands.len() };
         self.inject_turn += 1;
+        let banned = self.islands[target].banned;
+        let welcome: Vec<Individual> = incoming.iter().filter(|ind| !self.wears(&ind.genes, banned)).copied().collect();
         let island = &mut self.islands[target];
         let len = island.pop.len();
-        for (j, ind) in incoming.iter().enumerate().take(len) {
+        for (j, ind) in welcome.iter().enumerate().take(len) {
             island.pop[len - 1 - j] = *ind;
         }
         island.pop.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
@@ -3082,6 +3165,7 @@ impl Forge {
             island.best = fresh[0].score;
             island.pop = fresh;
             island.stagnant = 0;
+            island.banned = [None; 2];
         }
         let hall = self.hall.clone();
         self.settle_into_population(&hall);
@@ -3092,9 +3176,11 @@ impl Forge {
 
     // Replaces the worst of the first island with these pieces.
     fn settle_into_population(&mut self, pieces: &[Individual]) {
-        let Some(island) = self.islands.first_mut() else { return };
+        let Some(banned) = self.islands.first().map(|island| island.banned) else { return };
+        let welcome: Vec<Individual> = pieces.iter().filter(|ind| !self.wears(&ind.genes, banned)).copied().collect();
+        let island = &mut self.islands[0];
         let len = island.pop.len();
-        for (j, ind) in pieces.iter().enumerate().take(len / 4) {
+        for (j, ind) in welcome.iter().enumerate().take(len / 4) {
             island.pop[len - 1 - j] = *ind;
         }
         island.pop.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
@@ -3915,6 +4001,41 @@ mod tests {
         let end = f.recast_pairs(start);
         assert!(end.score > start.score);
         assert_eq!(f.equipped_map(&end.genes), HashMap::from([("hat".to_string(), 81), ("belt".to_string(), 91)]));
+    }
+
+    #[test]
+    fn a_restarted_island_does_without_a_set_of_the_best_build() {
+        // A two-piece set against loose pieces, and a lone piece of another
+        // set: banning that one would change next to nothing.
+        let catalog = vec![
+            item(1, "hat", Some(9), vec![effect("Strength", 30)]),
+            item(2, "cape", Some(9), vec![effect("Strength", 30)]),
+            item(3, "belt", Some(8), vec![effect("Strength", 90)]),
+            item(4, "hat", None, vec![effect("Strength", 40)]),
+            item(5, "cape", None, vec![effect("Strength", 40)]),
+            item(6, "boots", Some(8), vec![effect("Chance", 5)]),
+        ];
+        let sets = vec![
+            CatalogSet { ankama_id: 9, items: vec![1, 2], bonuses: HashMap::from([("2".to_string(), vec![effect("Strength", 50)])]), dofus_id: None },
+            CatalogSet { ankama_id: 8, items: vec![3, 6], bonuses: HashMap::new(), dofus_id: None },
+        ];
+        let mut f = Forge::new(config(vec![cond("strength", 0, 1)], &["hat", "cape", "belt"]), catalog, sets, base(1), 3);
+        let best = f.hall[0].genes;
+        assert_eq!(f.equipped_map(&best), HashMap::from([("hat".to_string(), 1), ("cape".to_string(), 2), ("belt".to_string(), 3)]));
+        let set = f.items[best[0] as usize].set;
+        assert_eq!(f.pick_bans(&best), [set, None], "only a set worn with two pieces or more");
+        // Its restart, and every generation until the next one, leave it out.
+        f.islands[0].stagnant = REDISCOVERY_RESET;
+        f.evolve_island(0);
+        assert_eq!(f.islands[0].banned, [set, None]);
+        for _ in 0..3 {
+            assert!(f.islands[0].pop.iter().all(|ind| !f.wears(&ind.genes, [set, None])));
+            f.evolve_island(0);
+        }
+        assert_eq!(f.equipped_map(&f.islands[0].pop[0].genes), HashMap::from([("hat".to_string(), 4), ("cape".to_string(), 5), ("belt".to_string(), 3)]));
+        // Nor do builds from another Worker bring it back.
+        f.inject(&[HashMap::from([("hat".to_string(), 1), ("cape".to_string(), 2)])]);
+        assert!(f.islands[0].pop.iter().all(|ind| !f.wears(&ind.genes, [set, None])));
     }
 
     #[test]
