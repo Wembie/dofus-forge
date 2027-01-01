@@ -17,7 +17,7 @@ import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
 import type { AppCondition, AppItem } from '@/data/loaders.ts'
 import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
-import { isActive, loadSavedConfig, withCasts, persistConfig, exosLeft, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
+import { damagePassiveMode, targetResistances, isActive, loadSavedConfig, withCasts, persistConfig, exosLeft, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
 import { countedRunes, flattenRunes } from '@/engine/runes.ts'
 import { passiveBonus, type PassiveBonus, type PassiveStat } from '@/engine/passives.ts'
@@ -504,11 +504,20 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   const damageCatalog = useMemo(() => (classSpells ? damageSpells(classSpells, level) : []), [classSpells, level])
   const damageChosen  = useMemo(() => orderSpells(damageCatalog, config.damage), [damageCatalog, config.damage])
   // The build as it stands: what its spells hit for now, and the elements it plays.
-  const currentStats  = useCombatStats()
+  const passiveMode = damagePassiveMode(config)
+  const resistances = targetResistances(config.damage)
+  const passiveState = useMemo(() => withOverrides(forgePassiveState(passiveMode, plannerPassives), config.passiveOverrides),
+    [passiveMode, plannerPassives, config.passiveOverrides])
+  // Old orders preview the planner's current sheet. An explicit damage rule previews its own assumptions.
+  const previewPassives = useMemo(() => {
+    if (!config.damage.on || config.damage.passives === undefined) return undefined
+    return passiveMode === 'off' ? {} : passiveStateFor(passiveState, Object.values(equipped), new Set(config.passiveExcluded), sets ?? [])
+  }, [config.damage.on, config.damage.passives, passiveMode, passiveState, equipped, config.passiveExcluded, sets])
+  const currentStats = useCombatStats(previewPassives, !(config.damage.on && config.damage.passives === false))
   const goalChars     = config.stats.filter(r => r.minimum > 0 || r.weight > 0).map(r => r.stat as string)
   const played        = playedElements(goalChars, currentStats)
 
-  function setDamage(patch: Partial<Pick<ForgeDamage, 'on' | 'hit' | 'auto'>>) {
+  function setDamage(patch: Partial<Pick<ForgeDamage, 'on' | 'hit' | 'auto' | 'buffs' | 'passives' | 'useResistances' | 'resistances'>>) {
     if (patch.on) setEmptiedFor(null)
     setConfig(c => ({ ...c, damage: { ...c.damage, ...patch } }))
   }
@@ -796,7 +805,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
       auto.tried += tried
       if (!step.done) {
         auto.run = step.run
-        auto.entries = rotationEntries(step.rotation, forgedSheet(forged[0]))
+        auto.entries = rotationEntries(step.rotation, forgedSheet(forged[0]), config.damage.buffs)
         setAutoPass({ pass: step.run.pass, max: AUTO_PASSES })
         lightForge(forged, false, true)
         return
@@ -969,7 +978,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const weapon = item ? weaponDamageSpell(item, transform) : null
     const spells = [...rotationSpells([...(classSpells ?? []), ...common], level, effects), ...(weapon ? [weapon] : [])]
     const stats = forgedSheet(result)
-    return bestRotations(spells, stats, config.damage.hit, { ap: stats.ap, limit: 1 })[0] ?? null
+    return bestRotations(spells, stats, config.damage.hit, { ap: stats.ap, limit: 1, buffs: config.damage.buffs, resistances })[0] ?? null
   }
 
   // `from`: the builds to start from (reforge, or `repick` when a piece was
@@ -1009,14 +1018,14 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const picks = withLegendaryBans(config, { required: placements.filter(p => p.status === 'placed').map(p => p.id), banned }, equipment)
     // Resolved once per forge; the engine folds them into each item's stats.
     const excludedIds = new Set(config.passiveExcluded)
-    const passiveEffects = config.passives === 'off' ? [] : forgePassiveEffects(withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides), excludedIds)
+    const passiveEffects = passiveMode === 'off' ? [] : forgePassiveEffects(passiveState, excludedIds)
     // Pet bonuses picked under Pets/Petsmounts passives: the engine tries each
     // on every build wearing a Pet or Petsmount and keeps the best one.
-    const petBonuses = config.passives === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
+    const petBonuses = passiveMode === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
     const damage = !config.damage.on ? null
-      : autoEntries ? entriesWire(autoEntries, config.damage.hit, played, currentStats)
-        : damageWire(damageChosen, config.damage.hit, played, currentStats, config.damage.casts)
+      : autoEntries ? entriesWire(autoEntries, config.damage.hit, played, currentStats, resistances)
+        : damageWire(damageChosen, config.damage.hit, played, currentStats, config.damage.casts, resistances)
     // The engine reads the runes of the kept pieces only: the others are its to pick.
     const keptRunes = Object.fromEntries(Object.entries(countedRunes(runes, slot => config.lockedSlots.has(slot as SlotId) && itemsById.has(equipped[slot as SlotId] ?? -1))).map(([slot, map]) => [slot, flattenRunes(map)]))
     const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), exo: exosLeft(config.exo, keptRunes), petBonuses }
@@ -1098,7 +1107,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     if (autoNext && pass) addLog(t('fg_auto_log_pass', { pass, max: AUTO_PASSES }), 'fire')
     else addLog(t(repick ? (keptTop ? 'fg_log_repicked' : 'fg_log_repicked_fresh') : from.length ? 'optimizer_log_relit' : 'optimizer_log_lit'), 'fire')
     if (!repick && !autoNext && autoRef.current) addLog(t('fg_auto_log_start', { max: AUTO_PASSES }), 'muted')
-    if (passiveEffects.length) addLog(t(`optimizer_log_passives_${config.passives}`, { n: passiveEffects.length }), 'muted')
+    if (passiveEffects.length) addLog(t(`optimizer_log_passives_${passiveMode}`, { n: passiveEffects.length }), 'muted')
     if (polish >= 0) addLog(t('fg_log_turbo'), 'muted')
     if (damage && !autoEntries) addLog(t(`fg_damage_log_${config.damage.hit}`, { count: damageChosen.length }), 'muted')
     if (petBonuses.length) addLog(t('fg_log_pet_bonuses', { count: config.companionBonusCandidates.length }), 'muted')
@@ -1178,8 +1187,8 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   /** The passive settings the order counted for a build's pieces; none when it counts no passives. */
   function countedPassives(result: BuildResult) {
-    return config.passives === 'off' ? undefined : passiveStateFor(
-      withOverrides(forgePassiveState(config.passives, plannerPassives), config.passiveOverrides),
+    return passiveMode === 'off' ? undefined : passiveStateFor(
+      passiveState,
       Object.values(result.equipped),
       new Set(config.passiveExcluded),
       sets ?? [],
@@ -1201,7 +1210,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const passives = countedPassives(result)
     // With bonuses to try, a build that reports none goes without: the planner
     // must not keep the one its pet had before.
-    const triedPetBonus = config.passives !== 'off' && petBonusWire(config.companionBonusCandidates).length > 0
+    const triedPetBonus = passiveMode !== 'off' && petBonusWire(config.companionBonusCandidates).length > 0
     loadForgeResult(triedPetBonus ? { ...result, petBonus: result.petBonus ?? null } : result, config.lockedSlots, passives, reopened)
     // Marks which candidate went into the planner, for when the player comes back.
     const index = topCandidates(results).indexOf(rawResult)

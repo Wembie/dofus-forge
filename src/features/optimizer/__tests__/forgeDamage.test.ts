@@ -86,6 +86,22 @@ describe('damage mode: the sure hit of a spell', () => {
     expect([s.crit, s.critChance]).toEqual([[], 0])
   })
 
+  it('subtracts fixed resistance from each roll before percent resistance and crit mixing', () => {
+    const lines = [hit('earth', 10, 30), hit('fire', 5, 5)]
+    const cast = damageSpell(spell(15, 'earth', { critChance: 25, effects: lines, critEffects: lines }), 200)!
+    const resistances = { earth: { fixed: 20, percent: 30 } }
+    const sheet = stats({ critDamage: 10 })
+    expect(spellHits(cast, sheet, 'expected', resistances)).toEqual({
+      normal: [5, 12], crit: [15, 29], critPct: 25, average: 8.5 * 0.75 + 22 * 0.25,
+    })
+    expect(spellHits(cast, sheet, 'expected', { earth: { fixed: 0, percent: 0 } })).toEqual(spellHits(cast, sheet, 'expected'))
+    const entry = damageWire([cast], 'expected', [], sheet, undefined, resistances)!.spells[0]
+    expect(entry.resistances).toEqual(resistances)
+    expect(entry.normal).toEqual([
+      { element: 'earth', base: 10, share: 0.5 }, { element: 'earth', base: 30, share: 0.5 }, { element: 'fire', base: 5, share: 1 },
+    ])
+  })
+
   it('takes the grade learnt at the level and leaves out locked spells', () => {
     const base = spell(12, 'fire', {}).levels[0]
     const s: AppSpell = {

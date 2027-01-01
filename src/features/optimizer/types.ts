@@ -1,6 +1,7 @@
 import type { StatBlock } from '@/engine/types.ts'
 import type { SlotId, RuneMap } from '@/store/buildStore.ts'
 import type { DofusClass, AllocatedCharacteristics, ScrolledCharacteristics } from '@/engine/types.ts'
+import type { TargetResistances } from '@/features/spells/spellDamage.ts'
 import type { ForgePassiveMode } from './forgePassives.ts'
 
 export type OptimizerStatKey = keyof Omit<StatBlock, 'unknownStats' | 'pointsBudget' | 'pointsSpent'>
@@ -52,6 +53,12 @@ export type ForgeDamage = {
   casts?: Record<string, number>
   /** Automatic combo (beta): the Forger also looks for the turn's best rotation, in several passes. */
   auto?: boolean
+  /** Inherit the order's passive profile unless damage mode explicitly overrides it. */
+  passives?: boolean
+  /** Earlier casts can boost later ones by default. */
+  buffs?: boolean
+  useResistances?: boolean
+  resistances?: TargetResistances
 }
 
 /** A Dracorune family the Forge may search: the four element ones, Ivory and Ebony. */

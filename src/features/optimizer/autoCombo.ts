@@ -64,12 +64,16 @@ function percentAsPower(s: DamageSpell, stats: StatBlock, held: Held, scale: num
  * Skill's Power → `power` on the weapon hits after it. Buffs that deal nothing send no
  * entry of their own.
  */
-export function rotationEntries(rotation: Rotation, stats: StatBlock): WireEntry[] {
+export function rotationEntries(rotation: Rotation, stats: StatBlock, buffs = true): WireEntry[] {
   const entries: WireEntry[] = []
   const held: Held = { ...NONE }
   let weaponPower = 0
   for (const cast of rotation.casts) {
     const s = cast.spell as ComboSpell
+    if (!buffs) {
+      if (s.normal.length) entries.push({ spell: s, weight: cast.times, ...(s.weapon ? { weapon: true } : {}) })
+      continue
+    }
     const grants = s.grants
     const gives = grants != null || (s.weaponPower ?? 0) > 0
     const emit = (times: number) => {

@@ -216,6 +216,12 @@ pub struct DamageConfig {
     pub spells: Vec<DamageSpell>,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub struct ElementResistance {
+    pub fixed: i64,
+    pub percent: i64,
+}
+
 /// One spell at the character's grade, reduced to its instant damage lines,
 /// or a hit with the weapon of the build being scored. Every field past
 /// `crit` is optional: left out, the entry scores as it always did.
@@ -253,11 +259,19 @@ pub struct DamageSpell {
     /// left out without it.
     #[serde(default)]
     pub best_element: Option<String>,
+    #[serde(default)]
+    pub resistances: HashMap<String, ElementResistance>,
+}
+
+impl DamageSpell {
+    pub fn resistance(&self, element: &str) -> Option<ElementResistance> {
+        self.resistances.get(element).copied().filter(|r| r.fixed != 0 || r.percent != 0)
+    }
 }
 
 impl Default for DamageSpell {
     fn default() -> Self {
-        DamageSpell { weight: default_spell_weight(), crit_chance: 0, range: String::new(), normal: vec![], crit: vec![], weapon: false, flat: 0.0, power: 0, best_element: None }
+        DamageSpell { weight: default_spell_weight(), crit_chance: 0, range: String::new(), normal: vec![], crit: vec![], weapon: false, flat: 0.0, power: 0, best_element: None, resistances: HashMap::new() }
     }
 }
 

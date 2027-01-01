@@ -70,6 +70,8 @@ import {
   normalizeCap,
   proValue,
   TRANSCENDENCE_STATS,
+  damagePassiveMode,
+  targetResistances,
 } from "@/features/optimizer/forgeConfig.ts";
 import { searchItems, slotNameKey, slotsFor, useForgePicks, type RequiredPlacement } from "@/features/optimizer/forgePicks.ts";
 import {
@@ -134,13 +136,13 @@ import {
   withItems,
   type DamageSpell,
 } from "@/features/optimizer/forgeDamage.ts";
-import type { ElemKey } from "@/features/spells/spellDamage.ts";
+import type { ElemKey, TargetResistances } from "@/features/spells/spellDamage.ts";
 import type { StatBlock } from "@/engine/types.ts";
 import { fmtRange } from "@/features/spells/spellCalc.ts";
 import { equippedSpellEffects } from "@/features/spells/itemSpellModifiers.ts";
 import { RotationPanel } from "./RotationPanel.tsx";
 import { rotationSpells } from "./rotation.ts";
-import { comboDamage, weaponDamageSpell, WEAPON_SKILL_ID } from "./comboSim.ts";
+import { weaponDamageSpell, WEAPON_SKILL_ID } from "./comboSim.ts";
 import { AUTO_PASSES, forgedSheet } from "./autoCombo.ts";
 import { langPathPrefix } from "@/i18n/langPath.ts";
 import "./forge.css";
@@ -155,12 +157,14 @@ function NumberInput({
   value,
   label,
   placeholder,
+  min = 0,
   max = MAX_GOAL,
   onCommit,
 }: {
   value: number | null;
   label: string;
   placeholder: string;
+  min?: number;
   max?: number;
   onCommit: (value: number | null) => void;
 }) {
@@ -174,13 +178,13 @@ function NumberInput({
       title={label}
       placeholder={placeholder}
       value={raw}
-      onChange={(e) => setRaw(e.target.value.replace(/\D/g, ""))}
+      onChange={(e) => setRaw((min < 0 && e.target.value.startsWith("-") ? "-" : "") + e.target.value.replace(/\D/g, ""))}
       onBlur={() => {
         const n = parseInt(raw, 10);
         // A value the order turned down (a cap of 0) or clamped to the one it
         // had changes nothing: show what is stored, not what was typed.
         setRaw(shown);
-        onCommit(Number.isNaN(n) ? null : Math.min(max, n));
+        onCommit(Number.isNaN(n) ? null : Math.max(min, Math.min(max, n)));
       }}
       onKeyDown={(e) => {
         if (e.key === "Enter") e.currentTarget.blur();
@@ -378,17 +382,17 @@ function useWornSpells({ itemsById, level }: ForgeState) {
 /** What a spell deals outside the hit damage mode counts, as short notes. */
 function useSpellNotes() {
   const { t } = useTranslation();
-  return (s: DamageSpell, stats: StatBlock): string[] => {
+  return (s: DamageSpell, stats: StatBlock, resistances?: TargetResistances): string[] => {
     const notes: string[] = [];
     if (s.source === "delayed") notes.push(t("fg_damage_source_delayed"));
     if (s.source === "secondary") notes.push(t("fg_damage_source_secondary"));
     if (s.normal.some((l) => l.share < 1)) notes.push(t("fg_damage_random"));
     for (const x of s.extras) {
       if (x.kind === "charged") {
-        x.bonuses.forEach((bonus, i) => notes.push(t("fg_damage_extra_charged_tier", { n: i + 1, range: hitRange(chargeTierHits(s, bonus, stats)) })));
+        x.bonuses.forEach((bonus, i) => notes.push(t("fg_damage_extra_charged_tier", { n: i + 1, range: hitRange(chargeTierHits(s, bonus, stats, resistances)) })));
         continue;
       }
-      const range = hitRange(extraHits(s, x, stats));
+      const range = hitRange(extraHits(s, x, stats, resistances));
       if (x.kind === "delayed") notes.push(t("fg_damage_extra_delayed", { range, turns: x.turns }));
       else if (x.kind === "secondary") notes.push(t("fg_damage_extra_secondary", { range }));
       else notes.push(t("fg_damage_extra_poison", { range, turns: x.turns }));
@@ -412,6 +416,58 @@ function MagesmithySummary({ forge }: { forge: ForgeState }) {
   }
   if (c.exo.maxCount > 0 && (c.exo.ap || c.exo.mp || c.exo.range || c.exo.summons)) parts.push(t("fg_damage_fm_exo"));
   return <p className="fg-lead">{t("fg_damage_magesmithy", { list: parts.length ? parts.join(" · ") : t("fg_damage_fm_none") })}</p>;
+}
+
+function DamageRules({ forge }: { forge: ForgeState }) {
+  const { t } = useTranslation();
+  const { damage } = forge.config;
+  const { setDamage } = forge;
+  const buffHint = useId();
+  function setResistance(element: ElemKey, field: "fixed" | "percent", value: number | null) {
+    const current = damage.resistances?.[element] ?? { fixed: 0, percent: 0 };
+    setDamage({ resistances: { ...damage.resistances, [element]: { ...current, [field]: value ?? 0 } } });
+  }
+  return (
+    <fieldset className="fg-damage-rules">
+      <legend>{t("fg_damage_counts")}</legend>
+      <label className="fg-check">
+        <input type="checkbox" checked={damagePassiveMode(forge.config) !== "off"} onChange={e => setDamage({ passives: e.target.checked })} />
+        {t("fg_damage_count_passives")}
+      </label>
+      <label className="fg-check">
+        <input type="checkbox" aria-describedby={buffHint} checked={damage.buffs !== false} onChange={e => setDamage({ buffs: e.target.checked })} />
+        {t("fg_damage_count_buffs")}
+      </label>
+      <p id={buffHint} className="fg-check-hint">{t("fg_damage_count_buffs_hint")}</p>
+      <label className="fg-check">
+        <input type="checkbox" checked={damage.useResistances === true} onChange={e => setDamage({ useResistances: e.target.checked })} />
+        {t("fg_damage_count_resistances")}
+      </label>
+      {damage.useResistances && (
+        <table>
+          <thead><tr><th scope="col">{t("sim_resistance")}</th><th scope="col">{t("fg_damage_res_percent")}</th><th scope="col">{t("sim_fixed")}</th></tr></thead>
+          <tbody>
+            {DAMAGE_ELEMENTS.map(element => (
+              <tr key={element}>
+                <th scope="row">{t(`elem_${element}`)}</th>
+                {(["percent", "fixed"] as const).map(field => (
+                  <td key={field}>
+                    <NumberInput value={damage.resistances?.[element]?.[field] ?? 0} placeholder="0"
+                      label={t(field === "percent" ? "sim_percent_label" : "sim_fixed_label", { element: t(`elem_${element}`) })}
+                      min={field === "percent" ? -100 : 0} max={field === "percent" ? 100 : MAX_GOAL}
+                      onCommit={value => setResistance(element, field, value)} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <button type="button" className="fg-link" onClick={() => setDamage({ passives: false, buffs: false, useResistances: false })}>
+        {t("fg_damage_benchmark_rules")}
+      </button>
+    </fieldset>
+  );
 }
 
 /** Automatic combo (beta): the Forger also looks for the turn's best rotation, boosts included, in several passes. */
@@ -452,6 +508,7 @@ function AutoComboSummary({ forge }: { forge: ForgeState }) {
 function DamageSpells({ forge }: { forge: ForgeState }) {
   const { t, i18n } = useTranslation();
   const { damage } = forge.config;
+  const resistances = targetResistances(damage);
   const stats = forge.currentStats ?? NO_STATS;
   const notesOf = useSpellNotes();
   const worn = useWornSpells(forge);
@@ -459,9 +516,9 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
     () =>
       forge.damageCatalog
         .map(worn(forge.equipped))
-        .map((s) => ({ s, h: spellHits(s, stats, damage.hit) }))
+        .map((s) => ({ s, h: spellHits(s, stats, damage.hit, resistances) }))
         .sort((a, b) => b.h.average - a.h.average),
-    [forge.damageCatalog, forge.equipped, worn, stats, damage.hit],
+    [forge.damageCatalog, forge.equipped, worn, stats, damage.hit, resistances],
   );
   const [filterElement, setFilterElement] = useState<ElemKey | null>(null);
   const [showRest, setShowRest] = useState(false);
@@ -498,7 +555,7 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
       return next;
     });
   const renderRow = ({ s, h }: (typeof rows)[number]) => {
-    const notes = notesOf(s, stats);
+    const notes = notesOf(s, stats, resistances);
     const collapsible = s.extras.some((x) => x.kind === "charged");
     const notesOpen = !collapsible || openNotes.has(s.spell.id);
     const n = casts(s);
@@ -628,15 +685,16 @@ const sheetOf = forgedSheet;
 function DamageHits({ forge, result, limit }: { forge: ForgeState; result: BuildResult; limit?: number }) {
   const { t } = useTranslation();
   const hit = forge.config.damage.hit;
+  const resistances = targetResistances(forge.config.damage);
   const before = forge.currentStats ?? NO_STATS;
   const worn = useWornSpells(forge);
   const rows = useMemo(() => {
     const forged = worn(forge.realResult(result).equipped);
     const current = worn(forge.equipped);
     return forge.damageChosen
-      .map((s) => ({ s, now: spellHits(forged(s), sheetOf(result), hit), was: spellHits(current(s), before, hit) }))
+      .map((s) => ({ s, now: spellHits(forged(s), sheetOf(result), hit, resistances), was: spellHits(current(s), before, hit, resistances) }))
       .sort((a, b) => b.now.average - a.now.average);
-  }, [forge.damageChosen, forge.equipped, worn, result, before, hit]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [forge.damageChosen, forge.equipped, worn, result, before, hit, resistances]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!rows.length) return null;
   const shown = limit ? rows.slice(0, limit) : rows;
   return (
@@ -695,7 +753,7 @@ function ForgedRotation({ forge, result }: { forge: ForgeState; result: BuildRes
         <ChevronDown size={15} />
         {t(open ? "optimizer_rotation_hide" : "optimizer_rotation_show")}
       </button>
-      {open && <RotationPanel spells={spells} stats={stats} hit={forge.config.damage.hit} ap={stats.ap} damage={comboDamage} />}
+      {open && <RotationPanel spells={spells} stats={stats} hit={forge.config.damage.hit} ap={stats.ap} buffs={forge.config.damage.buffs} resistances={targetResistances(forge.config.damage)} />}
     </>
   );
 }
@@ -711,7 +769,7 @@ function damageGain(forge: ForgeState, worn: ReturnType<typeof useWornSpells>, r
   const total = comboTotals(spells, casts).casts;
   const mean = (equipped: ForgeState["equipped"], stats: StatBlock) => {
     const cast = worn(equipped);
-    return spells.reduce((t, s) => t + castsOf(s, casts) * spellHits(cast(s), stats, hit).average, 0) / total;
+    return spells.reduce((t, s) => t + castsOf(s, casts) * spellHits(cast(s), stats, hit, targetResistances(forge.config.damage)).average, 0) / total;
   };
   const now = mean(forge.realResult(result).equipped, sheetOf(result));
   const was = forge.currentStats ? mean(forge.equipped, forge.currentStats) : 0;
@@ -799,6 +857,7 @@ function Goals({ forge }: { forge: ForgeState }) {
       </div>
       {tab === "spells" ? (
         <div role="tabpanel" id="fg-panel-spells" aria-labelledby="fg-tab-spells">
+          <DamageRules forge={forge} />
           <DamageSpells forge={forge} />
         </div>
       ) : (

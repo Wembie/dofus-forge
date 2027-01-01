@@ -9,7 +9,9 @@
 // weapon, the entry's own power) are summed once at construction, so
 // scoring a build is one pass over a handful of groups however many spells
 // the order holds. Rolls are averaged and nothing is floored: the search
-// needs a smooth measure, the sheet shows exact hits.
+// needs a smooth measure, the sheet shows exact hits. For a resisted element the wire supplies both
+// endpoints and we score each after rounding: a fixed resistance can block
+// a low roll while a high roll still lands.
 //
 // A weapon hit takes its lines from the weapon of the build being scored:
 // the groups of every weapon of the catalog are built up front, and the
@@ -23,7 +25,7 @@ use std::cell::Cell;
 use std::collections::HashMap;
 
 use crate::forge::{Vec60, FIELDS, NF};
-use crate::optimizer_types::{CatalogItem, DamageConfig, DamageHit, DamageSpell};
+use crate::optimizer_types::{CatalogItem, DamageConfig, DamageHit, DamageSpell, ElementResistance};
 use crate::stat_map::weapon_attack_ids;
 
 // Element → its elemental Damage stat and the characteristic scaling it.
@@ -64,7 +66,7 @@ fn attack_element(stat: &str) -> Option<&'static str> {
 /// critical chance and bonus, and range.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WeaponAttack {
-    lines: Vec<(&'static str, f64)>, // (element, average roll)
+    lines: Vec<(&'static str, i64, i64)>, // (element, minimum roll, maximum roll)
     crit_chance: i64,
     crit_bonus: f64,
     range: &'static str, // "melee", "ranged" or ""
@@ -74,7 +76,7 @@ pub struct WeaponAttack {
 impl WeaponAttack {
     /// Bare hands, as the game's Punch: 6-7 neutral, +3 on a critical, 5% base.
     pub fn fist() -> WeaponAttack {
-        WeaponAttack { lines: vec![("neutral", 6.5)], crit_chance: 5, crit_bonus: 3.0, range: "melee", level: 0 }
+        WeaponAttack { lines: vec![("neutral", 6, 7)], crit_chance: 5, crit_bonus: 3.0, range: "melee", level: 0 }
     }
 
     /// The attack of a weapon-slot item; None for any other item.
@@ -94,7 +96,7 @@ impl WeaponAttack {
             })
             .filter_map(|e| {
                 let top = if e.max > 0 { e.max } else { e.min };
-                attack_element(&e.stat).map(|el| (el, (e.min + top) as f64 / 2.0))
+                attack_element(&e.stat).map(|el| (el, e.min, top))
             })
             .collect();
         let max_range = item.max_range.unwrap_or(0);
@@ -107,8 +109,8 @@ impl WeaponAttack {
         })
     }
 
-    fn key(&self) -> (Vec<(&'static str, u64)>, i64, u64, &'static str) {
-        (self.lines.iter().map(|&(e, r)| (e, r.to_bits())).collect(), self.crit_chance, self.crit_bonus.to_bits(), self.range)
+    fn key(&self) -> (Vec<(&'static str, i64, i64)>, i64, u64, &'static str) {
+        (self.lines.clone(), self.crit_chance, self.crit_bonus.to_bits(), self.range)
     }
 }
 
@@ -121,6 +123,7 @@ struct Group {
     kind: usize,          // % Spell Damage, or % Weapon Damage for a weapon hit
     bonus: i64,           // Power only these lines get
     base_crit: i64,       // the spell's own critical chance; 0: it never crits
+    resisted: Option<(f64, ElementResistance)>, // single unweighted endpoint and its target
     norm_base: f64,       // Σ weight × average roll
     norm_lines: f64,      // Σ weight × lines: each takes the fixed damage once
     crit_base: f64,
@@ -130,14 +133,14 @@ struct Group {
 // Adds one weighted line to the group that scales like it (a new group when
 // none does). Lines of an element the damage does not know are dropped.
 #[allow(clippy::too_many_arguments)]
-fn add_line(groups: &mut Vec<Group>, elem: &str, range: Option<usize>, base_crit: i64, kind: usize, bonus: i64, crit: bool, w: f64, roll: f64) {
+fn add_line(groups: &mut Vec<Group>, elem: &str, range: Option<usize>, base_crit: i64, kind: usize, bonus: i64, crit: bool, w: f64, roll: f64, resistance: Option<ElementResistance>) {
     let Some(&(_, fixed, ch)) = ELEMENTS.iter().find(|(e, _, _)| *e == elem) else { return };
     let Some(ch) = CHARS.iter().position(|c| *c == ch) else { return };
     let fixed = field(fixed);
-    let k = match groups.iter().position(|g| g.fixed == fixed && g.ch == ch && g.range == range && g.base_crit == base_crit && g.kind == kind && g.bonus == bonus) {
+    let k = match groups.iter().position(|g| resistance.is_none() && g.resisted.is_none() && g.fixed == fixed && g.ch == ch && g.range == range && g.base_crit == base_crit && g.kind == kind && g.bonus == bonus) {
         Some(k) => k,
         None => {
-            groups.push(Group { fixed, ch, ch_field: field(CHARS[ch]), range, kind, bonus, base_crit, norm_base: 0.0, norm_lines: 0.0, crit_base: 0.0, crit_lines: 0.0 });
+            groups.push(Group { fixed, ch, ch_field: field(CHARS[ch]), range, kind, bonus, base_crit, resisted: resistance.map(|r| (roll, r)), norm_base: 0.0, norm_lines: 0.0, crit_base: 0.0, crit_lines: 0.0 });
             groups.len() - 1
         }
     };
@@ -187,10 +190,9 @@ pub(crate) struct ProductForm {
 }
 
 // A weapon hit of the order, normalized weight included.
-struct WeaponEntry {
+struct WeaponEntry<'a> {
     w: f64,
-    flat: f64,
-    power: i64,
+    spell: &'a DamageSpell,
     best: Option<&'static str>,
 }
 
@@ -207,6 +209,7 @@ pub struct DamageModel {
     // The weapon of the build being scored.
     current: Cell<u32>,
     weapon_hits: bool,
+    has_resistances: bool,
     power: usize,
     best: usize,
     spell_pct: usize,
@@ -246,17 +249,17 @@ impl DamageModel {
             let w = s.weight / total;
             if s.weapon {
                 let best = s.best_element.as_deref().and_then(|b| ELEMENTS.iter().find(|(e, _, _)| *e == b)).map(|(e, _, _)| *e);
-                entries.push(WeaponEntry { w, flat: s.flat, power: s.power, best });
+                entries.push(WeaponEntry { w, spell: s, best });
                 continue;
             }
             let range = range_field(&s.range);
             let crits = s.crit_chance > 0 && !s.crit.is_empty();
             let base_crit = if crits { s.crit_chance } else { 0 };
             for l in s.normal.iter().filter(|l| l.base > 0.0 && l.share > 0.0) {
-                add_line(&mut groups, &l.element, range, base_crit, spell_pct, s.power, false, w * l.share, l.base + s.flat);
+                add_line(&mut groups, &l.element, range, base_crit, spell_pct, s.power, false, w * l.share, l.base + s.flat, s.resistance(&l.element));
             }
             for l in s.crit.iter().filter(|l| crits && l.base > 0.0 && l.share > 0.0) {
-                add_line(&mut groups, &l.element, range, base_crit, spell_pct, s.power, true, w * l.share, l.base + s.flat);
+                add_line(&mut groups, &l.element, range, base_crit, spell_pct, s.power, true, w * l.share, l.base + s.flat, s.resistance(&l.element));
             }
         }
         groups.retain(|g| g.norm_lines > 0.0 || g.crit_lines > 0.0);
@@ -299,13 +302,23 @@ impl DamageModel {
                     let range = range_field(a.range);
                     let base_crit = a.crit_chance.max(0);
                     for e in &entries {
-                        for &(el, roll) in &a.lines {
+                        for &(el, min, max) in &a.lines {
                             let Some(elem) = (if el == "best" { e.best } else { Some(el) }) else { continue };
-                            if roll + e.flat > 0.0 {
-                                add_line(&mut out, elem, range, base_crit, weapon_pct, e.power, false, e.w, roll + e.flat);
-                            }
-                            if base_crit > 0 && roll + a.crit_bonus + e.flat > 0.0 {
-                                add_line(&mut out, elem, range, base_crit, weapon_pct, e.power, true, e.w, roll + a.crit_bonus + e.flat);
+                            let res = e.spell.resistance(elem);
+                            let mut add_roll = |roll: f64, weight: f64| {
+                                let base = roll + e.spell.flat;
+                                if base > 0.0 {
+                                    add_line(&mut out, elem, range, base_crit, weapon_pct, e.spell.power, false, weight, base, res);
+                                }
+                                if base_crit > 0 && base + a.crit_bonus > 0.0 {
+                                    add_line(&mut out, elem, range, base_crit, weapon_pct, e.spell.power, true, weight, base + a.crit_bonus, res);
+                                }
+                            };
+                            if res.is_some() && min != max {
+                                add_roll(min as f64, e.w / 2.0);
+                                add_roll(max as f64, e.w / 2.0);
+                            } else {
+                                add_roll((min + max) as f64 / 2.0, e.w);
                             }
                         }
                     }
@@ -317,6 +330,7 @@ impl DamageModel {
         let weapon_level = distinct.iter().map(|a| a.level).collect();
 
         let mut model = DamageModel {
+            has_resistances: groups.iter().chain(weapons.iter().flatten()).any(|g| g.resisted.is_some()),
             hit: config.hit,
             groups,
             weapons,
@@ -375,14 +389,40 @@ impl DamageModel {
 
     /// Average damage per spell for these stats and characteristic totals.
     pub fn value(&self, pre: &Vec60, ch: &[i64; 6]) -> f64 {
+        let (plain, resisted) = self.totals(pre, ch, 0);
+        plain + resisted
+    }
+
+    pub fn value_with_final(&self, pre: &Vec60, ch: &[i64; 6], final_pct: i64) -> f64 {
+        let (plain, resisted) = self.totals(pre, ch, final_pct);
+        plain * (100 + final_pct) as f64 / 100.0 + resisted
+    }
+
+    fn totals(&self, pre: &Vec60, ch: &[i64; 6], final_pct: i64) -> (f64, f64) {
         let power = pre[self.power];
         let best = pre[self.best];
         let mut total = 0.0;
+        let mut resisted = 0.0;
         for g in self.active() {
             let kind = (100 + pre[g.kind]).max(0) as f64;
             let scale = (100 + ch[g.ch] + power + g.bonus).max(0) as f64 / 100.0;
             let fixed = (pre[g.fixed] + best) as f64;
             let range = g.range.map_or(100.0, |r| (100 + pre[r]).max(0) as f64);
+            if let Some((roll, res)) = g.resisted {
+                let crit = g.crit_lines > 0.0;
+                let chance = match self.hit {
+                    _ if g.base_crit == 0 => 0.0,
+                    DamageHit::Normal => 0.0,
+                    DamageHit::Crit => 1.0,
+                    DamageHit::Expected => ((g.base_crit + pre[self.crit_chance]) as f64 / 100.0).clamp(0.0, 1.0),
+                };
+                let scaled = (roll * (100 + ch[g.ch] + power + g.bonus) as f64 / 100.0).floor();
+                let before_pct = scaled + fixed + if crit { pre[self.crit_damage] as f64 } else { 0.0 };
+                let raw = (before_pct * range * kind * (100 + final_pct).max(0) as f64 / 1_000_000.0).floor();
+                let hit = ((raw - res.fixed as f64).max(0.0) * (100 - res.percent) as f64 / 100.0).floor().max(0.0);
+                resisted += hit * if crit { g.crit_lines * chance } else { g.norm_lines * (1.0 - chance) };
+                continue;
+            }
             let normal = (g.norm_base * scale + g.norm_lines * fixed).max(0.0);
             let hit = if g.base_crit == 0 || self.hit == DamageHit::Normal {
                 normal
@@ -398,7 +438,7 @@ impl DamageModel {
             };
             total += hit * range * kind / 10_000.0;
         }
-        total
+        (total, resisted)
     }
 
     /// Damage per unit of every stat it reads, at these totals, in one pass.
@@ -409,6 +449,10 @@ impl DamageModel {
     /// returns how much critical chance stays linear (below every critting
     /// spell's 100%; negative when one sits below 0%).
     pub fn slopes(&self, pre: &Vec60, ch: &[i64; 6]) -> Option<([f64; NF], i64)> {
+        // Resisted endpoints have additional floors. Price runes by rescoring them.
+        if self.has_resistances {
+            return None;
+        }
         // The biggest single rune: 20 of a characteristic.
         const MARGIN: i64 = 25;
         let power = pre[self.power];
@@ -468,7 +512,7 @@ impl DamageModel {
     /// when weapon hits make the lines depend on the worn weapon, or when
     /// lines take different multipliers (melee and ranged spells mixed).
     pub(crate) fn product_form(&self) -> Option<ProductForm> {
-        if self.weapon_hits {
+        if self.weapon_hits || self.has_resistances {
             return None;
         }
         let first = self.groups.first()?;
@@ -665,6 +709,39 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn resistance_applies_to_each_roll_before_weighting_and_crit_mixing() {
+        // Two earth endpoints, 10 and 30, and an unresisted fire line. The
+        // critical has the same rolls plus 10 Critical Damage on every line.
+        let half = |base| DamageLine { share: 0.5, ..line("earth", base) };
+        let lines = vec![half(10.0), half(30.0), line("fire", 5.0)];
+        let mut s = spell(lines.clone(), lines, 25, "");
+        s.resistances.insert("earth".into(), ElementResistance { fixed: 20, percent: 30 });
+        let model = DamageModel::new(&DamageConfig { hit: DamageHit::Expected, spells: vec![s] }).unwrap();
+        let pre = stats(&[("critDamage", 10)]);
+        // Normal: (0+7)/2 + 5. Critical: (0+14)/2 + 15.
+        assert_eq!(model.value(&pre, &[0; 6]), 8.5 * 0.75 + 22.0 * 0.25);
+        // Final damage is applied before fixed resistance: at +50%,
+        // normal earth is (0+17)/2, critical earth is (7+28)/2.
+        let boosted = (8.5 + 7.5) * 0.75 + (17.5 + 22.5) * 0.25;
+        assert_eq!(model.value_with_final(&pre, &[0; 6], 50), boosted);
+        assert!(model.slopes(&pre, &[0; 6]).is_none());
+        assert!(model.product_form().is_none());
+    }
+
+    #[test]
+    fn resisted_weapon_uses_its_own_element_endpoints_and_critical_bonus() {
+        let bow = weapon_item(1, &[("Fire damage", 198, 10, 30)], 50, 5, 5);
+        let mut hit = weapon_hit();
+        hit.resistances.insert("fire".into(), ElementResistance { fixed: 20, percent: -25 });
+        let model = DamageModel::with_weapons(&DamageConfig { hit: DamageHit::Expected, spells: vec![hit] }, &[bow]).unwrap();
+        model.set_weapon(0);
+        // The low endpoint is blocked. High normal and critical are 12 and 18.
+        assert_eq!(model.value(&[0; NF], &[0; 6]), 7.5);
+        model.set_weapon(-1);
+        assert_eq!(model.value(&[0; NF], &[0; 6]), 6.5 + 3.0 * 0.05);
     }
 
     #[test]

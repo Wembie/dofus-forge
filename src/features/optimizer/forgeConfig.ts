@@ -1,3 +1,5 @@
+import { DAMAGE_ELEMENTS } from './forgeDamage.ts'
+import type { TargetResistances } from '@/features/spells/spellDamage.ts'
 import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
 import type { OptimizerConfig, ForgeRequirement, ForgeIntensity, ForgeCustom, OptimizerStatKey, DofusKind, ProLine, ForgeDamage, DracoruneKind } from './types.ts'
 import { OPTIMIZER_STATS, leyPreset, suggestedCap, unitValue } from './statList.ts'
@@ -63,17 +65,44 @@ const intIn = (v: unknown, min: number, max: number, fallback: number) =>
 const DAMAGE_HIT_KEYS: ForgeDamage['hit'][] = ['normal', 'crit', 'expected']
 export const defaultDamage = (): ForgeDamage => ({ on: false, hit: 'expected', spells: [] })
 
+export function damagePassiveMode({ damage, passives }: OptimizerConfig) {
+  if (!damage.on || damage.passives === undefined) return passives
+  return damage.passives ? (passives === 'off' ? 'max' : passives) : 'off'
+}
+
+export function targetResistances(damage: ForgeDamage) {
+  return damage.useResistances ? damage.resistances : undefined
+}
+
+function sanitizeResistances(raw: unknown): TargetResistances | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const resistances: TargetResistances = {}
+  for (const element of DAMAGE_ELEMENTS) {
+    const entry = (raw as Record<string, unknown>)[element]
+    if (!entry || typeof entry !== 'object') continue
+    const { fixed, percent } = entry as Record<string, unknown>
+    const res = { fixed: intIn(fixed, 0, MAX_GOAL, 0), percent: intIn(percent, -100, 100, 0) }
+    if (res.fixed || res.percent) resistances[element] = res
+  }
+  return Object.keys(resistances).length ? resistances : undefined
+}
+
 export function sanitizeDamage(raw: unknown): ForgeDamage {
   const d = defaultDamage()
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d
   const r = raw as Record<string, unknown>
   const spells = Array.isArray(r.spells) ? [...new Set(r.spells.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, MAX_SPELLS) : d.spells
   const casts = sanitizeCasts(r.casts, spells)
+  const resistances = sanitizeResistances(r.resistances)
   return {
     on:     r.on === true,
     hit:    DAMAGE_HIT_KEYS.includes(r.hit as ForgeDamage['hit']) ? r.hit as ForgeDamage['hit'] : d.hit,
     spells,
     ...(casts ? { casts } : {}),
+    ...(typeof r.passives === 'boolean' ? { passives: r.passives } : {}),
+    ...(r.buffs === false ? { buffs: false } : {}),
+    ...(r.useResistances === true ? { useResistances: true } : {}),
+    ...(resistances ? { resistances } : {}),
     ...(r.auto === true ? { auto: true } : {}),
   }
 }

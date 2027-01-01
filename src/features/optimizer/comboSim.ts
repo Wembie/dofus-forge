@@ -4,7 +4,7 @@ import type { StatBlock } from '@/engine/types.ts'
 import { WEAPON_ATTACK_STAT, type AttackTransform } from '@/engine/statMap.ts'
 import { castLevel } from '@/features/spells/itemSpellModifiers.ts'
 import { spellMods, weaponMods } from '@/features/spells/spellCalc.ts'
-import { attackElement, calcDamage, type DamageMods, type ElemKey } from '@/features/spells/spellDamage.ts'
+import { attackElement, calcDamage, type DamageMods, type ElemKey, type TargetResistances } from '@/features/spells/spellDamage.ts'
 import { isDamageLine, weaponAttackEffects } from '@/features/spells/weaponRows.ts'
 import { spellHits, type DamageSpell, type Line } from './forgeDamage.ts'
 import type { DamageHit } from './types.ts'
@@ -97,10 +97,10 @@ function chargeBonus(c: Charge, charges: number): number {
 const isWeapon = (s: DamageSpell): s is ComboSpell & { weapon: NonNullable<ComboSpell['weapon']> } => (s as ComboSpell).weapon != null
 
 /** A cast's average hit: spellHits' own sums, with a charge bonus on every line's base and extra power. */
-function castAverage(s: DamageSpell, stats: StatBlock, hit: DamageHit, bonus: number, power: number): number {
+function castAverage(s: DamageSpell, stats: StatBlock, hit: DamageHit, bonus: number, power: number, resistances?: TargetResistances): number {
   const weapon = isWeapon(s)
-  if (!weapon && bonus === 0 && power === 0) return spellHits(s, stats, hit).average
-  const mods: DamageMods = { ...(weapon ? weaponMods(stats, s.maxRange) : spellMods(stats, s.maxRange)), power }
+  if (!weapon && bonus === 0 && power === 0) return spellHits(s, stats, hit, resistances).average
+  const mods: DamageMods = { ...(weapon ? weaponMods(stats, s.maxRange) : spellMods(stats, s.maxRange)), power, resistances }
   const sum = (lines: Line[], flat: number): [number, number] => [
     Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.min + bonus, attackElement(l, stats), stats, mods, flat), 0)),
     Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.max + bonus, attackElement(l, stats), stats, mods, flat), 0)),
@@ -135,7 +135,13 @@ function applyGrants(stats: StatBlock, g: ComboGrants): StatBlock {
 const TEXT_BUFF = /power|damage|critical|potencia|daño|dano|poder|puissance|dommage|crít|critique/i
 
 /** Total damage of casts in this order, with what each cast changes for the later ones. */
-export function comboDamage(casts: ComboCast[], stats: StatBlock, hit: DamageHit): ComboResult {
+export function comboDamage(casts: ComboCast[], stats: StatBlock, hit: DamageHit, rules: { buffs?: boolean; resistances?: TargetResistances } = {}): ComboResult {
+  if (rules.buffs === false) {
+    const perCast = casts.map(({ spell, times }) => ({
+      spellId: spell.spell.id, damage: times * castAverage(spell, stats, hit, 0, 0, rules.resistances),
+    }))
+    return { total: perCast.reduce((sum, c) => sum + c.damage, 0), perCast, notes: [] }
+  }
   const notes = new Map<string, ComboNote>()
   const note = (key: string, values: ComboNote['values']) => notes.set(key + JSON.stringify(values), { key, values })
   const castCount = new Map<number, number>()
@@ -166,7 +172,7 @@ export function comboDamage(casts: ComboCast[], stats: StatBlock, hit: DamageHit
     for (let i = 0; i < cast.times; i++) {
       const stacks = (cast.charges ?? 0) + (charge?.perCast ? before + i : 0)
       const bonus = charge ? chargeBonus(charge, stacks) : 0
-      damage += castAverage(s, current, hit, bonus, weapon ? weaponPower : 0)
+      damage += castAverage(s, current, hit, bonus, weapon ? weaponPower : 0, rules.resistances)
       if (i === 0) {
         if (granted) weaponPower = Math.max(weaponPower, granted)
         if (grants) {

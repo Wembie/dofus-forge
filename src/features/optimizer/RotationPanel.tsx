@@ -2,7 +2,7 @@ import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StatBlock } from '@/engine/types.ts'
 import type { DamageSpell } from './forgeDamage.ts'
-import { bestRotations, type ComboDamageFn } from './rotation.ts'
+import { bestRotations, type ComboDamageFn, type RotationOptions } from './rotation.ts'
 import type { DamageHit } from './types.ts'
 import './rotation.css'
 
@@ -12,15 +12,17 @@ type Props = {
   hit: DamageHit
   ap: number
   damage?: ComboDamageFn
+  buffs?: boolean
+  resistances?: RotationOptions['resistances']
   /** Rotations listed: the best and the alternatives. */
   limit?: number
 }
 
 /** The class's best spell rotation for the turn's AP, and the next best ones with what they lose. */
-export function RotationPanel({ spells, stats, hit, ap, damage, limit = 3 }: Props) {
+export function RotationPanel({ spells, stats, hit, ap, damage, buffs, resistances, limit = 3 }: Props) {
   const { t, i18n } = useTranslation()
   const titleId = useId()
-  const rotations = useMemo(() => bestRotations(spells, stats, hit, { ap, damage, limit }), [spells, stats, hit, ap, damage, limit])
+  const rotations = useMemo(() => bestRotations(spells, stats, hit, { ap, damage, buffs, resistances, limit }), [spells, stats, hit, ap, damage, buffs, resistances, limit])
   const fmt = (n: number) => Math.round(n).toLocaleString(i18n.language)
   const best = rotations[0]?.total ?? 0
 

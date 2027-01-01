@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useBuildStore } from '@/store/buildStore.ts'
 import { useHistoryStore, trackBuildChange } from '@/store/historyStore.ts'
-import { makeDefaultConfig, toWireConfig, migrateReq, isActive, normalizeCap, clampLevel, emptyReq, loadSavedConfig, persistConfig, STORAGE_KEY, withLegendaryBans, proValue, activatedReq, exosLeft, parseConfig, ALL_DRACORUNE_KINDS, TRANSCENDENCE_STATS } from '../forgeConfig.ts'
+import { makeDefaultConfig, toWireConfig, migrateReq, isActive, normalizeCap, clampLevel, emptyReq, loadSavedConfig, persistConfig, STORAGE_KEY, withLegendaryBans, proValue, activatedReq, exosLeft, parseConfig, ALL_DRACORUNE_KINDS, TRANSCENDENCE_STATS, damagePassiveMode, sanitizeDamage, targetResistances } from '../forgeConfig.ts'
 import { limitTranscendence, prepareDracoCatalog } from '../dracoCatalog.ts'
 import { loadForgeResult } from '../loadForgeResult.ts'
 import type { AppItem } from '@/data/loaders.ts'
@@ -15,6 +15,39 @@ const withReq = (req: ForgeRequirement): OptimizerConfig => {
   return { ...config, stats: config.stats.map(s => s.stat === req.stat ? req : s) }
 }
 const wireStat = (config: OptimizerConfig, stat: string) => toWireConfig(config, 96, 200).stats.find(s => s.stat === stat)
+
+describe('damage rules', () => {
+  it('inherits the order passive profile and keeps legacy buffs and targets', () => {
+    const config = makeDefaultConfig()
+    expect(config.damage.buffs).not.toBe(false)
+    expect(targetResistances(config.damage)).toBeUndefined()
+    expect(damagePassiveMode(config)).toBe('off')
+    const order: OptimizerConfig = { ...config, passives: 'planner', damage: { ...config.damage, on: true } }
+    expect(damagePassiveMode(order)).toBe('planner')
+    order.damage.passives = false
+    expect(damagePassiveMode(order)).toBe('off')
+    order.damage.on = false
+    expect(damagePassiveMode(order)).toBe('planner')
+    order.passives = 'off'
+    order.damage = { ...order.damage, on: true, passives: true }
+    expect(damagePassiveMode(order)).toBe('max')
+  })
+
+  it('sanitizes flags and saves only known elements with finite bounded values', () => {
+    const raw = {
+      passives: 'yes', buffs: 0, useResistances: 'yes',
+      resistances: { air: { fixed: -4, percent: -999 }, water: { fixed: 5.6, percent: 120 }, earth: { fixed: Infinity, percent: '80' }, fire: null, unknown: {} },
+    }
+    const resistances = { air: { fixed: 0, percent: -100 }, water: { fixed: 6, percent: 100 } }
+    const damage = sanitizeDamage(raw)
+    expect(damage).toEqual({ ...makeDefaultConfig().damage, resistances })
+    expect(targetResistances(damage)).toBeUndefined()
+    const enabled = sanitizeDamage({ ...raw, passives: false, buffs: false, useResistances: true })
+    expect(targetResistances(enabled)).toEqual(resistances)
+    persistConfig({ ...makeDefaultConfig(), damage: enabled })
+    expect(loadSavedConfig().damage).toEqual(enabled)
+  })
+})
 
 describe('custom intensity', () => {
   beforeEach(() => localStorage.clear())

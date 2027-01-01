@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activatedReq, ALL_DRACORUNE_KINDS, makeDefaultConfig, TRANSCENDENCE_STATS } from '../forgeConfig.ts'
+import { activatedReq, ALL_DRACORUNE_KINDS, makeDefaultConfig, TRANSCENDENCE_STATS, damagePassiveMode, targetResistances } from '../forgeConfig.ts'
 import { decodeOrder, encodeOrder, orderCode, ORDER_PREFIX } from '../forgeShare.ts'
 import type { OptimizerConfig } from '../types.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
@@ -34,6 +34,29 @@ describe('shared Forge orders', () => {
     expect(shared.config.lockedSlots.size).toBe(0)
     expect(shared.picks).toEqual({ required: [11], banned: [12, 13] })
     expect(shared.build).toBeNull()
+  })
+
+  it('round-trips the damage rules, including target values while the target is off', () => {
+    const config = order()
+    config.passives = 'planner'
+    config.damage = { on: true, hit: 'crit', spells: [42], casts: { 42: 2 }, auto: true, passives: false, buffs: false,
+      resistances: { neutral: { percent: -15, fixed: 42 }, fire: { percent: 80, fixed: 0 } } }
+    for (const enabled of [false, true]) {
+      config.damage.useResistances = enabled
+      const decoded = decodeOrder(encodeOrder(config, { required: [], banned: [] }, null))!.config
+      expect(decoded.passives).toBe('planner')
+      expect(damagePassiveMode(decoded)).toBe('off')
+      expect(decoded.damage).toMatchObject({ auto: true, passives: false, buffs: false, resistances: config.damage.resistances, casts: { 42: 2 } })
+      expect(targetResistances(decoded.damage)).toEqual(enabled ? config.damage.resistances : undefined)
+    }
+  })
+
+  it('reads an f1 payload from before damage rules', () => {
+    const legacy = { o: { passives: 'planner', damage: { on: true, hit: 'expected', spells: [42], auto: true } }, s: [] }
+    const decoded = decodeOrder(ORDER_PREFIX + btoa(JSON.stringify(legacy)))!.config
+    expect(damagePassiveMode(decoded)).toBe('planner')
+    expect(decoded.damage).toEqual(legacy.o.damage)
+    expect(targetResistances(decoded.damage)).toBeUndefined()
   })
 
   it('carry the build and its locked pieces when asked', () => {

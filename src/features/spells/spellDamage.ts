@@ -1,7 +1,10 @@
 import type { StatBlock } from '@/engine/types.ts'
 import type { AppSpellEffect } from '@/data/spellLoaders.ts'
+import { applyResist } from '@/features/pvp/pvpMath.ts'
+import type { PvpResist } from '@/store/pvpStore.ts'
 
 export type ElemKey = Exclude<AppSpellEffect['element'], never>
+export type TargetResistances = Partial<Record<ElemKey, PvpResist>>
 
 function mastery(elem: ElemKey, stats: StatBlock): number {
   switch (elem) {
@@ -48,7 +51,7 @@ function flatBonus(elem: ElemKey, stats: StatBlock): number {
  * Damage (weapons); `rangePct` = % Ranged or % Melee Damage; `power` = extra
  * power that only this attack gets (Weapon Mastery).
  */
-export type DamageMods = { kindPct: number; rangePct: number; power?: number; range?: 'melee' | 'ranged' }
+export type DamageMods = { kindPct: number; rangePct: number; power?: number; range?: 'melee' | 'ranged'; resistances?: TargetResistances }
 export const NO_MODS: DamageMods = { kindPct: 0, rangePct: 0 }
 
 /**
@@ -99,6 +102,8 @@ export function damageBreakdown(base: number, elem: ElemKey, stats: StatBlock, m
   const kind  = Math.max(0, 100 + mods.kindPct)
   const final = Math.max(0, 100 + finalPct)
   const vuln  = Math.max(0, 100 + vulnerabilityPct)
+  const raw = Math.max(0, Math.floor(beforePct * range * kind * final * vuln / 100000000))
+  const resistance = mods.resistances?.[elem]
   return {
     roll: base, characteristic, power: stats.power, extraPower, scaled, fixed, critDamage: extraFlat, beforePct,
     afterRange: Math.max(0, Math.floor(beforePct * range / 100)),
@@ -106,7 +111,7 @@ export function damageBreakdown(base: number, elem: ElemKey, stats: StatBlock, m
     finalPct,
     afterFinal: Math.max(0, Math.floor(beforePct * range * kind * final / 1000000)),
     vulnerabilityPct,
-    total:      Math.max(0, Math.floor(beforePct * range * kind * final * vuln / 100000000)),
+    total: resistance ? applyResist(raw, resistance) : raw,
   }
 }
 

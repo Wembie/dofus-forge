@@ -4096,5 +4096,12 @@
   "fg_rune_pick_all_aria": "All, select every one: {{title}}",
   "fg_rune_pick_none_aria": "None, clear every one: {{title}}",
   "fg_trans_runes_none": "No rune chosen: The Forger won't place any transcendence rune.",
-  "fg_draco_kinds_none": "No Dracorune chosen: The Forger won't look for conversions."
+  "fg_draco_kinds_none": "No Dracorune chosen: The Forger won't look for conversions.",
+  "fg_damage_counts": "What the damage counts",
+  "fg_damage_count_passives": "Dofus and trophy passives",
+  "fg_damage_count_buffs": "Buffs between casts",
+  "fg_damage_count_resistances": "Enemy resistances",
+  "fg_damage_res_percent": "Percent",
+  "fg_damage_benchmark_rules": "Benchmark rules",
+  "fg_damage_count_buffs_hint": "Applies to suggested rotations and the automatic combo. In a combo you pick yourself, each cast deals its own damage."
 }

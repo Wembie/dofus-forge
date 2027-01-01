@@ -2250,7 +2250,7 @@ impl Forge {
         p.wear(pre, 1);
         let now = self.eval_caps.replace(raise_caps(self.eval_caps.get(), caps, &p.vec));
         let after: f64 = p.targets.iter().map(|&ti| Self::greedy_value::<D>(&self.targets[ti], self.effective(pre, &after_ch, &self.targets[ti]))).sum();
-        let damage = if D { self.damage_value(pre, &after_ch) * (100 + p.final_pct) as f64 / 100.0 - base_damage } else { 0.0 };
+        let damage = if D { self.damage.as_ref().unwrap().value_with_final(pre, &after_ch, p.final_pct) - base_damage } else { 0.0 };
         p.wear(pre, -1);
         self.eval_caps.set(now);
         after - before + damage
@@ -2701,7 +2701,7 @@ impl Forge {
         } else if deficit > 0.0 {
             -deficit
         } else if D {
-            self.damage_value(&pre, &ch) * (100 + final_pct) as f64 / 100.0
+            self.damage.as_ref().unwrap().value_with_final(&pre, &ch, final_pct)
         } else {
             TIER_MET + surplus
         };
@@ -3852,7 +3852,7 @@ impl Forge {
             d.set_weapon(weapon.map_or(-1, |i| i as i32));
             let ch = CHARS.map(|c| get_stat(&r.stats, c));
             let final_pct = r.pet_bonus.as_ref().and_then(|c| self.pets.iter().find(|p| p.id == c.id && p.value == c.value)).map_or(0, |p| p.final_pct);
-            let exact = d.value(&dense(&r.stats), &ch) * (100 + final_pct) as f64 / 100.0;
+            let exact = d.value_with_final(&dense(&r.stats), &ch, final_pct);
             if (exact - r.score).abs() > 1e-6 * exact.max(1.0) {
                 return Err(format!("damage {exact} from the sheet, {} claimed", r.score));
             }

@@ -54,6 +54,7 @@ on:
       - 'src/features/equipment/runeRules.ts'
       - 'src/features/equipment/slotConfig.ts'
       - 'src/features/equipment/transcendence.ts'
+      - 'src/features/pvp/pvpMath.ts'
       - 'src/features/spells/itemSpellModifiers.ts'
       - 'src/features/spells/spellCalc.ts'
       - 'src/features/spells/spellDamage.ts'
@@ -142,6 +143,7 @@ jobs:
             src/features/optimizer/forgePicks.ts
             src/features/optimizer/forgeShare.ts
             src/features/optimizer/statList.ts
+            src/features/pvp/pvpMath.ts
             src/features/spells/itemSpellModifiers.ts
             src/features/spells/spellCalc.ts
             src/features/spells/spellDamage.ts

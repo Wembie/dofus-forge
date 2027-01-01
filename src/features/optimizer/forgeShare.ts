@@ -1,5 +1,5 @@
 import type { OptimizerConfig } from './types.ts'
-import { DEFAULTS_REV, isActive, parseConfig } from './forgeConfig.ts'
+import { DEFAULTS_REV, isActive, parseConfig, sanitizeDamage } from './forgeConfig.ts'
 import { sanitizePicks, type ForgePicks } from './forgePicks.ts'
 import { sanitizeSnapshot } from '@/engine/snapshot.ts'
 import type { BuildSnapshot } from '@/store/buildStore.ts'
@@ -25,9 +25,10 @@ function fromBase64Url(code: string): string {
 }
 
 export function encodeOrder(config: OptimizerConfig, picks: ForgePicks, build: BuildSnapshot | null): string {
-  const { stats, lockedSlots, ...rules } = config
+  const { stats, lockedSlots, damage, ...rules } = config
   const payload = {
-    o: rules,
+    // Damage rules travel with the order. parseConfig supplies their legacy defaults for older f1 codes.
+    o: { ...rules, damage: sanitizeDamage(damage) },
     s: stats.filter(isActive).map(r => [r.stat, r.minimum, r.weight, r.cap ?? 0, r.strictCap ? 1 : 0]),
     r: picks.required.length ? picks.required : undefined,
     x: picks.banned.length ? picks.banned : undefined,

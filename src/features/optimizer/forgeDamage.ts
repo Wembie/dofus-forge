@@ -1,7 +1,7 @@
 import type { AppEffect } from '@/data/loaders.ts'
 import type { AppSpell, AppSpellEffect } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
-import { attackElement, calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
+import { attackElement, calcDamage, type ElemKey, type TargetResistances } from '@/features/spells/spellDamage.ts'
 import {
   chargeBonuses, collapseTieredOutcomes, dropStealTwins, effectPairs, hasDescargaPattern, hasTieredOutcomes, rangeKind, spellMods, type EffectPair,
 } from '@/features/spells/spellCalc.ts'
@@ -215,7 +215,17 @@ function searchElements(played: ElemKey[], stats: StatBlock | null) {
   return { best, worst }
 }
 
-const avg = (lines: Line[], scaledTo: { best: ElemKey; worst: ElemKey }) => lines.map(l => ({ element: l.best ? scaledTo[l.best] : l.element, base: (l.min + l.max) / 2, share: l.share }))
+function wireLines(lines: Line[], scaledTo: { best: ElemKey; worst: ElemKey }, resistances?: TargetResistances): WireLine[] {
+  return lines.flatMap(l => {
+    const element = l.best ? scaledTo[l.best] : l.element
+    const r = resistances?.[element]
+    // One endpoint can be fully blocked while the other still deals damage.
+    if ((r?.fixed || r?.percent) && l.min !== l.max) {
+      return [l.min, l.max].map(base => ({ element, base, share: l.share / 2 }))
+    }
+    return [{ element, base: (l.min + l.max) / 2, share: l.share }]
+  })
+}
 
 /**
  * One entry of a turn for the engine: a spell cast, or a hit with the weapon of
@@ -245,6 +255,7 @@ export type WireSpell = {
   weapon?: true
   flat?: number
   power?: number
+  resistances?: TargetResistances
   /** The element a best-element weapon line hits with. */
   bestElement?: ElemKey
 }
@@ -276,32 +287,32 @@ const isEntry = (s: DamageSpell | DamageEntry): s is DamageEntry => !('normal' i
  * weighs its casts, so the engine ranks pieces as the combo's total damage does;
  * entries carry their own weight and bonuses.
  */
-export function damageWire(spells: readonly (DamageSpell | DamageEntry)[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null, casts?: ForgeDamage['casts']): DamageWire | null {
+export function damageWire(spells: readonly (DamageSpell | DamageEntry)[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null, casts?: ForgeDamage['casts'], resistances?: TargetResistances): DamageWire | null {
   const entries: Entry[] = spells
     .filter(s => !isEntry(s) || s.weapon || s.cast)
     .map(s => (isEntry(s) ? { spell: s.cast, weight: s.weight ?? 1, weapon: s.weapon, flat: s.flat, power: s.power } : { spell: s, weight: castsOf(s, casts) }))
-  return toWire(entries, hit, played, stats)
+  return toWire(entries, hit, played, stats, resistances)
 }
 
 /** The engine's damage config for weighted entries; null when there is none. */
-export function entriesWire(entries: WireEntry[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null): DamageWire | null {
-  return toWire(entries, hit, played, stats)
+export function entriesWire(entries: WireEntry[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null, resistances?: TargetResistances): DamageWire | null {
+  return toWire(entries, hit, played, stats, resistances)
 }
 
-function toWire(entries: Entry[], hit: DamageHit, played: ElemKey[], stats: StatBlock | null): DamageWire | null {
+function toWire(entries: Entry[], hit: DamageHit, played: ElemKey[], stats: StatBlock | null, resistances?: TargetResistances): DamageWire | null {
   if (!entries.length) return null
   const elements = searchElements(played, stats)
   const plain = (s: DamageSpell, weight: number): WireSpell => ({
     weight,
     critChance: s.critChance,
     range: rangeKind(s.maxRange) ?? '',
-    normal: avg(s.normal, elements),
-    crit: avg(s.crit, elements),
+    normal: wireLines(s.normal, elements, resistances),
+    crit: wireLines(s.crit, elements, resistances),
   })
   return {
     hit,
     spells: entries.map(({ spell: s, weight, weapon, flat, power, critChance }) => {
-      const bonuses = { ...(flat ? { flat } : {}), ...(power ? { power: Math.round(power) } : {}) }
+      const bonuses = { ...(resistances ? { resistances } : {}), ...(flat ? { flat } : {}), ...(power ? { power: Math.round(power) } : {}) }
       if (weapon || !s) return { weight, critChance: 0, range: '', normal: [], crit: [], weapon: true as const, bestElement: elements.best, ...bonuses }
       return { ...plain(s, weight), ...(critChance && s.critChance > 0 ? { critChance: s.critChance + critChance } : {}), ...bonuses }
     }),
@@ -326,8 +337,8 @@ export type SpellHits = {
 }
 
 /** A spell's hits with a build's stats, line by line as the spells sheet computes them. */
-export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit): SpellHits {
-  const mods = spellMods(stats, s.maxRange)
+export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit, resistances?: TargetResistances): SpellHits {
+  const mods = { ...spellMods(stats, s.maxRange), resistances }
   const sum = (lines: Line[], flat: number): [number, number] => [
     Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.min, attackElement(l, stats), stats, mods, flat), 0)),
     Math.round(lines.reduce((t, l) => t + l.share * calcDamage(l.max, attackElement(l, stats), stats, mods, flat), 0)),
@@ -341,17 +352,17 @@ export function spellHits(s: DamageSpell, stats: StatBlock, hit: DamageHit): Spe
 }
 
 /** One charge tier's hit: its flat bonus added to every line of the base hit. */
-export function chargeTierHits(s: DamageSpell, bonus: number, stats: StatBlock): [number, number] {
-  const mods = spellMods(stats, s.maxRange)
+export function chargeTierHits(s: DamageSpell, bonus: number, stats: StatBlock, resistances?: TargetResistances): [number, number] {
+  const mods = { ...spellMods(stats, s.maxRange), resistances }
   const sum = (of: (l: Line) => number) =>
     Math.round(s.normal.reduce((t, l) => t + l.share * calcDamage(of(l) + bonus, attackElement(l, stats), stats, mods), 0))
   return [sum(l => l.min), sum(l => l.max)]
 }
 
 /** An extra's rolls with a build's stats; a charge's own tiers come from chargeTierHits instead. */
-export function extraHits(s: DamageSpell, x: DamageExtra, stats: StatBlock): [number, number] {
-  if (x.kind === 'charged') return chargeTierHits(s, x.bonuses.at(-1) ?? 0, stats)
-  const mods = spellMods(stats, s.maxRange)
+export function extraHits(s: DamageSpell, x: DamageExtra, stats: StatBlock, resistances?: TargetResistances): [number, number] {
+  if (x.kind === 'charged') return chargeTierHits(s, x.bonuses.at(-1) ?? 0, stats, resistances)
+  const mods = { ...spellMods(stats, s.maxRange), resistances }
   const element = attackElement(x, stats)
   return [calcDamage(x.min, element, stats, mods), calcDamage(x.max, element, stats, mods)]
 }

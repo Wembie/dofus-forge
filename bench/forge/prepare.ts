@@ -5,7 +5,7 @@
 import { CHARACTERISTICS, type AllocatedCharacteristics, type ScrolledCharacteristics } from '@/engine/types.ts'
 import { ALL_SLOTS, type SlotId } from '@/engine/slots.ts'
 import { dracoforgeGateOpen } from '@/data/versionGate.ts'
-import { DEFAULTS_REV, parseConfig, toWireConfig, withLegendaryBans, isActive } from '@/features/optimizer/forgeConfig.ts'
+import { damagePassiveMode, targetResistances, DEFAULTS_REV, parseConfig, toWireConfig, withLegendaryBans, isActive } from '@/features/optimizer/forgeConfig.ts'
 import { leyPreset, OPTIMIZER_STATS } from '@/features/optimizer/statList.ts'
 import { decodeOrder } from '@/features/optimizer/forgeShare.ts'
 import { forgePassiveEffects, forgePassiveState, petBonusWire, withOverrides } from '@/features/optimizer/forgePassives.ts'
@@ -92,8 +92,9 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
   const order = scenarioOrder(s)
   const config = order.config
   const picks = withLegendaryBans(config, { required: order.required, banned: order.banned }, catalog.equipment)
-  const passiveEffects = config.passives === 'off' ? [] : forgePassiveEffects(withOverrides(forgePassiveState(config.passives, {}), config.passiveOverrides), new Set(config.passiveExcluded))
-  const petBonuses = config.passives === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
+  const passiveMode = damagePassiveMode(config)
+  const passiveEffects = passiveMode === 'off' ? [] : forgePassiveEffects(withOverrides(forgePassiveState(passiveMode, {}), config.passiveOverrides), new Set(config.passiveExcluded))
+  const petBonuses = passiveMode === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
 
   let spells: number[] = []
   let damage = null
@@ -106,7 +107,7 @@ export function prepareScenario(s: Scenario, catalog: Catalog): Prepared {
     const known = (asked.spells ?? []).filter(id => all.some(sp => sp.spell.id === id))
     spells = known.length ? known : suggestedSpells(all, asked.elements)
     const chosen = all.filter(sp => spells.includes(sp.spell.id))
-    damage = damageWire(chosen, asked.hit, asked.elements)
+    damage = damageWire(chosen, asked.hit, asked.elements, null, undefined, targetResistances(config.damage))
     if (!damage) throw new Error(`${s.id}: no ${s.class} spell to average for ${asked.elements.join('/')}`)
   }
 

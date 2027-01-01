@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import i18next from '@/test/i18n.ts'
 import { NO_STATS } from '../forgeDamage.ts'
@@ -682,6 +682,36 @@ describe('OptimizerModal damage mode', () => {
       hit: 'crit',
       spells: [{ weight: 1, critChance: 15, range: 'melee', normal: [{ element: 'earth', base: 32, share: 1 }], crit: [{ element: 'earth', base: 38.5, share: 1 }] }],
     })
+  })
+
+  it('applies benchmark rules together and retains the order passive profile and target values', async () => {
+    open({ ...makeDefaultConfig(), passives: 'planner', damage: { on: true, hit: 'normal', spells: [1] } })
+    const block = within(screen.getByRole('group', { name: 'fg_damage_counts' }))
+    const passives = block.getByRole<HTMLInputElement>('checkbox', { name: 'fg_damage_count_passives' })
+    const buffs = block.getByRole<HTMLInputElement>('checkbox', { name: 'fg_damage_count_buffs' })
+    const target = block.getByRole<HTMLInputElement>('checkbox', { name: 'fg_damage_count_resistances' })
+    expect([passives.checked, buffs.checked, target.checked]).toEqual([true, true, false])
+    fireEvent.click(target)
+    expect(block.getAllByRole('textbox')).toHaveLength(10)
+    const earth = () => within(block.getByRole('row', { name: /elem_earth/ }))
+    const fixed = earth().getByRole('textbox', { name: 'sim_fixed_label' })
+    fireEvent.change(fixed, { target: { value: '20' } })
+    fireEvent.blur(fixed)
+    const pct = earth().getByRole('textbox', { name: 'sim_percent_label' })
+    fireEvent.change(pct, { target: { value: '50' } })
+    fireEvent.blur(pct)
+    const quakeRow = screen.getByRole('checkbox', { name: 'Quake' }).closest('li')!
+    expect(quakeRow.querySelector('.fg-damage-hit')?.textContent).toMatch(/5.*7/)
+    fireEvent.click(block.getByRole('button', { name: 'fg_damage_benchmark_rules' }))
+    expect([passives.checked, buffs.checked, target.checked]).toEqual([false, false, false])
+    expect(block.queryByRole('table')).toBeNull()
+    expect(quakeRow.querySelector('.fg-damage-hit')?.textContent).toMatch(/30.*34/)
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toMatchObject({ passives: 'planner', damage: { spells: [1], passives: false, buffs: false } }))
+    fireEvent.click(target)
+    expect(earth().getByRole<HTMLInputElement>('textbox', { name: 'sim_fixed_label' }).value).toBe('20')
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const init = workers[0].messages.find(m => m.type === 'init')!
+    expect(init.config).toMatchObject({ passiveEffects: [], damage: { spells: [{ resistances: { earth: { fixed: 20, percent: 50 } } }] } })
   })
 
   it('sets how many times each spell is cast, within its casts per turn, and sends the counts as weights', () => {

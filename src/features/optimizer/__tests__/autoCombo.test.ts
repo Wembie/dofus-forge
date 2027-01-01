@@ -3,7 +3,7 @@ import type { AppSpell } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { NO_STATS, damageWire, entriesWire, type DamageSpell, type WireEntry } from '../forgeDamage.ts'
 import type { ComboGrants, ComboSpell } from '../comboSim.ts'
-import type { Rotation } from '../rotation.ts'
+import { bestRotations, type Rotation } from '../rotation.ts'
 import type { BuildResult } from '../types.ts'
 import { AUTO_PASSES, autoStep, bestPass, rotationEntries, rotationKey, type AutoRun } from '../autoCombo.ts'
 
@@ -43,6 +43,20 @@ describe('rotationEntries', () => {
       { id: 900, weight: 2, weapon: true, power: 300 },
       { id: 3, weight: 1 },
     ])
+  })
+
+  it('sends plain weighted hits and chooses the turn without setup casts when buffs are off', () => {
+    const setup = buff(1, 2, { power: 800, damage: 20, critChance: 50, weaponPower: 200 })
+    const weapon = spell(2, 2, 25, { weapon: { itemId: 2, critBonus: 0 } })
+    const hit = spell(3, 2, 10, { grants: { power: 500 } })
+    const turn = rotation([[setup, 1], [hit, 2], [weapon, 1]])
+    expect(shape(rotationEntries(turn, STATS, false))).toEqual([{ id: 3, weight: 2 }, { id: 2, weight: 1, weapon: true }])
+    const stats = { ...STATS, weaponDamagePercent: 20 }
+    const [boosted] = bestRotations([setup, weapon], stats, 'normal', { ap: 4 })
+    expect(boosted.casts.map(c => c.spell.spell.id)).toEqual([1, 2])
+    const [plain] = bestRotations([setup, weapon], stats, 'normal', { ap: 4, buffs: false, resistances: { earth: { fixed: 10, percent: 50 } } })
+    expect(plain.casts.map(c => [c.spell.spell.id, c.times])).toEqual([[2, 2]])
+    expect(plain.total).toBe(50) // Two weapon hits of 60, each reduced to 25.
   })
 
   it('a hit that also buffs counts its first cast without its own buff', () => {

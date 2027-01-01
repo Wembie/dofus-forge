@@ -3,6 +3,7 @@ import type { AppSpell } from '@/data/spellLoaders.ts'
 import type { StatBlock } from '@/engine/types.ts'
 import { castLevel } from '@/features/spells/itemSpellModifiers.ts'
 import { damageSpell, spellHits, type DamageSpell } from './forgeDamage.ts'
+import type { TargetResistances } from '@/features/spells/spellDamage.ts'
 import type { DamageHit } from './types.ts'
 import { buffSpell, comboDamage, type ComboCast, type ComboNote, type ComboResult, type ComboSpell } from './comboSim.ts'
 import { spellGrants } from './classBuffs.ts'
@@ -24,6 +25,8 @@ export type RotationOptions = {
   limit?: number
   /** Spells that change later casts (buffs), tried on top of the plain hits; the rest go by their own gain. */
   maxBuffs?: number
+  buffs?: boolean
+  resistances?: TargetResistances
 }
 
 /** Casts a spell fits in the turn: its per-turn limit (0 = none) within the AP. */
@@ -126,7 +129,6 @@ function permutations<T>(xs: T[]): T[][] {
  */
 export function bestRotations(spells: DamageSpell[], stats: StatBlock, hit: DamageHit, opts: RotationOptions): Rotation[] {
   const budget = Math.max(0, Math.floor(opts.ap))
-  const damage = opts.damage ?? comboDamage
   const limit = Math.max(1, opts.limit ?? 3)
   const k = Math.max(8, limit * 3)
   const seen = new Set<number>()
@@ -140,9 +142,9 @@ export function bestRotations(spells: DamageSpell[], stats: StatBlock, hit: Dama
   let evals = 0
   const run = (casts: ComboCast[]) => {
     evals++
-    return damage(casts, stats, hit)
+    return opts.damage ? opts.damage(casts, stats, hit) : comboDamage(casts, stats, hit, opts)
   }
-  const buff = usable.map(s => grantsOf(s) != null || changesLaterCasts(s.spell))
+  const buff = usable.map(s => opts.buffs !== false && (grantsOf(s) != null || changesLaterCasts(s.spell)))
   const curve = usable.map(s => {
     const values = [0]
     for (let n = 1; n <= castsPerTurn(s, budget); n++) values.push(run([{ spell: s, times: n }]).total)
