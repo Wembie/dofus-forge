@@ -7,9 +7,9 @@ import type { StatBlock } from '@/engine/types.ts'
 import { equippedSpellEffects } from '@/features/spells/itemSpellModifiers.ts'
 import { calcDamage, type ElemKey } from '@/features/spells/spellDamage.ts'
 import {
-  DAMAGE_HITS, NO_STATS, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells, withItems,
+  CAST_CAP, DAMAGE_HITS, NO_STATS, castsOf, comboTotals, damageSpell, damageSpells, damageWire, extraHits, orderSpells, playedElements, spellHits, suggestedSpells, withItems,
 } from '../forgeDamage.ts'
-import { makeDefaultConfig, parseConfig, sanitizeDamage, toWireConfig } from '../forgeConfig.ts'
+import { makeDefaultConfig, parseConfig, sanitizeDamage, toWireConfig, withCasts } from '../forgeConfig.ts'
 import { prepareDracoCatalog } from '../dracoCatalog.ts'
 import { decodeOrder, encodeOrder } from '../forgeShare.ts'
 import type { ForgeDamage } from '../types.ts'
@@ -130,6 +130,24 @@ describe('damage mode: which spells', () => {
     expect(wire).toEqual({ hit: 'crit', spells: [{ weight: 1, critChance: 0, range: 'ranged', normal: [{ element: 'fire', base: 22, share: 1 }], crit: [] }] })
     expect(damageWire([], 'normal')).toBeNull()
     for (const hit of DAMAGE_HITS) expect(damageWire(catalog, hit)!.hit).toBe(hit)
+  })
+
+  it('weighs each spell by its casts, so the engine ranks by the combo total', () => {
+    const chosen = orderSpells(catalog, { on: true, hit: 'normal', spells: [20, 21] })
+    expect(damageWire(chosen, 'normal', [], null, { 20: 2 })!.spells.map(s => s.weight)).toEqual([2, 1])
+    expect(damageWire(chosen, 'normal')!.spells.map(s => s.weight)).toEqual([1, 1])
+  })
+
+  it('caps the casts at the spell’s casts per turn, or at CAST_CAP when it has no limit', () => {
+    const [limited] = damageSpells([spell(30, 'air', { maxPerTurn: 2, effects: [hit('air', 10, 12)] })], 200)
+    const [free] = damageSpells([spell(31, 'air', { maxPerTurn: 0, effects: [hit('air', 10, 12)] })], 200)
+    expect(castsOf(limited, { 30: 5 })).toBe(2)
+    expect(castsOf(limited, { 30: 0 })).toBe(1)
+    expect(castsOf(limited, undefined)).toBe(1)
+    expect(castsOf(free, { 31: 50 })).toBe(CAST_CAP)
+    expect(castsOf(free, { 31: 2.6 })).toBe(3)
+    expect(comboTotals([limited, free], { 30: 2, 31: 3 })).toEqual({ casts: 5, ap: 20 })
+    expect(comboTotals([], undefined)).toEqual({ casts: 0, ap: 0 })
   })
 
   it("counts a best-element spell in any played element and sends the order's", () => {
@@ -254,6 +272,21 @@ describe('damage mode in the order', () => {
     expect(parseConfig(JSON.parse(JSON.stringify({ ...makeDefaultConfig(), lockedSlots: [], damage }))).damage).toEqual(damage)
     expect(decodeOrder(encodeOrder({ ...makeDefaultConfig(), damage }, { required: [], banned: [] }, null))!.config.damage).toEqual(damage)
     expect(sanitizeDamage({ on: 'yes', hit: 'huge', spells: [3, -1, 2.5, 3] })).toEqual({ on: false, hit: 'expected', spells: [3] })
+  })
+
+  it('keeps the casts of each spell, reads an old order as one cast each and drops junk counts', () => {
+    const damage: ForgeDamage = { on: true, hit: 'expected', spells: [7, 9], casts: { 7: 2 } }
+    expect(parseConfig(JSON.parse(JSON.stringify({ ...makeDefaultConfig(), lockedSlots: [], damage }))).damage).toEqual(damage)
+    expect(decodeOrder(encodeOrder({ ...makeDefaultConfig(), damage }, { required: [], banned: [] }, null))!.config.damage).toEqual(damage)
+    expect(sanitizeDamage({ on: true, hit: 'normal', spells: [7, 9] })).toEqual({ on: true, hit: 'normal', spells: [7, 9] })
+    expect(sanitizeDamage({ on: true, hit: 'normal', spells: [7, 9], casts: [2, 3] })).not.toHaveProperty('casts')
+    expect(sanitizeDamage({ on: true, hit: 'normal', spells: [4, 5, 6, 7, 9], casts: { 4: 2.6, 5: 0, 6: '3', 7: 99, 9: 1, 12: 4 } }).casts)
+      .toEqual({ 4: 3, 7: 20 })
+  })
+
+  it('forgets the count of a spell taken out of the combo', () => {
+    expect(withCasts({ on: true, hit: 'normal', spells: [7], casts: { 7: 2, 9: 3 } }, { 7: 2, 9: 3 })).toEqual({ on: true, hit: 'normal', spells: [7], casts: { 7: 2 } })
+    expect(withCasts({ on: true, hit: 'normal', spells: [7], casts: { 7: 2 } }, { 7: 1 })).toEqual({ on: true, hit: 'normal', spells: [7] })
   })
 
   it('sends the engine the spells only when asked', () => {

@@ -48,6 +48,8 @@ export type ForgeDamage = {
   hit:    DamageHit
   /** Spells (ids) in the average; empty: the ones the build plays, picked when the class's spells load. */
   spells: number[]
+  /** Casts per turn of a spell in the combo, by spell id; a spell left out is cast once. */
+  casts?: Record<string, number>
 }
 
 /** What a Dofus slot can hold, by item type. */

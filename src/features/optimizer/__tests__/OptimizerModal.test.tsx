@@ -683,6 +683,33 @@ describe('OptimizerModal damage mode', () => {
     })
   })
 
+  it('sets how many times each spell is cast, within its casts per turn, and sends the counts as weights', () => {
+    open({ ...makeDefaultConfig(), damage: { on: true, hit: 'normal', spells: [1, 2] } })
+    const row = (name: string) => within(screen.getByRole('checkbox', { name }).closest('li')!)
+    const less = (name: string) => row(name).getByRole('button', { name: 'fg_damage_casts_less' }) as HTMLButtonElement
+    const more = (name: string) => row(name).getByRole('button', { name: 'fg_damage_casts_more' }) as HTMLButtonElement
+    expect(row('Quake').getByRole('group', { name: 'fg_damage_casts_group' })).toBeTruthy()
+    expect(less('Quake').disabled).toBe(true)
+    expect(screen.getByText(/fg_damage_combo/).textContent).toContain('fg_damage_combo_damage')
+    expect(screen.queryByText('fg_damage_combo_over_ap')).toBeNull()
+    fireEvent.click(more('Quake'))
+    expect(more('Quake').disabled).toBe(true)
+    expect(less('Quake').disabled).toBe(false)
+    fireEvent.click(more('Gust'))
+    fireEvent.click(more('Gust'))
+    expect(more('Gust').disabled).toBe(true)
+    expect(screen.getByText('fg_damage_combo_over_ap')).toBeTruthy()
+    fireEvent.click(less('Gust'))
+    expect(more('Gust').disabled).toBe(false)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Gust' }))
+    expect(row('Gust').queryByRole('group')).toBeNull()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Gust' }))
+    expect(less('Gust').disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: /optimizer_light_forge/ }))
+    const init = workers[0].messages.find(m => m.type === 'init')!
+    expect((init.config!.damage as { spells: { weight: number }[] }).spells.map(s => s.weight)).toEqual([2, 1])
+  })
+
   it('picks the spells of the elements the order plays, and keeps minimums on their own tab', () => {
     const base = makeDefaultConfig()
     open({ ...base, stats: base.stats.map(r => (r.stat === 'agility' || r.stat === 'ap' ? activatedReq(r.stat) : r)), damage: { on: true, hit: 'expected', spells: [] } })

@@ -142,6 +142,24 @@ export function withItems(s: DamageSpell, level: number, itemEffects: AppEffect[
   return itemEffects.some(e => e.min === s.spell.id) ? damageSpell(s.spell, level, itemEffects) ?? s : s
 }
 
+/** Most casts a spell with no per-turn limit can take in a combo. */
+export const CAST_CAP = 10
+/** Most casts of a spell in one turn. */
+export const castCap = (s: DamageSpell) => (s.maxPerTurn > 0 ? s.maxPerTurn : CAST_CAP)
+/** How many times the combo casts a spell: a whole number from 1 to its cap. */
+export function castsOf(s: DamageSpell, casts: ForgeDamage['casts']): number {
+  const n = casts?.[s.spell.id]
+  return typeof n === 'number' && Number.isFinite(n) ? Math.max(1, Math.min(castCap(s), Math.round(n))) : 1
+}
+
+/** The combo's casts and AP, every spell counted as many times as it is cast. */
+export function comboTotals(spells: DamageSpell[], casts: ForgeDamage['casts']): { casts: number; ap: number } {
+  return spells.reduce((t, s) => {
+    const n = castsOf(s, casts)
+    return { casts: t.casts + n, ap: t.ap + n * s.ap }
+  }, { casts: 0, ap: 0 })
+}
+
 /** The spells an order averages, in catalog order. */
 export function orderSpells(spells: DamageSpell[], damage: ForgeDamage): DamageSpell[] {
   const chosen = new Set(damage.spells)
@@ -200,13 +218,15 @@ function searchElements(played: ElemKey[], stats: StatBlock | null) {
 const avg = (lines: Line[], scaledTo: { best: ElemKey; worst: ElemKey }) => lines.map(l => ({ element: l.best ? scaledTo[l.best] : l.element, base: (l.min + l.max) / 2, share: l.share }))
 
 /** What the engine receives; null when no spell is left to average. */
-export function damageWire(spells: DamageSpell[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null) {
+// The engine averages the spells by weight: a spell's casts as its weight rank
+// pieces as the combo's total damage does.
+export function damageWire(spells: DamageSpell[], hit: DamageHit, played: ElemKey[] = [], stats: StatBlock | null = null, casts?: ForgeDamage['casts']) {
   if (!spells.length) return null
   const elements = searchElements(played, stats)
   return {
     hit,
     spells: spells.map(s => ({
-      weight: 1,
+      weight: castsOf(s, casts),
       critChance: s.critChance,
       range: rangeKind(s.maxRange) ?? '',
       normal: avg(s.normal, elements),

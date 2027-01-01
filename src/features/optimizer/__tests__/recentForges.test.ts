@@ -112,6 +112,17 @@ describe('recent forges', () => {
     expect(readRecentForges()).toHaveLength(RECENT_RUNS)
   })
 
+  it('keeps a run with other casts in the combo apart', () => {
+    const order = (casts?: Record<string, number>) => ({ ...config(), damage: { on: true, hit: 'expected' as const, spells: [1, 2], ...(casts ? { casts } : {}) } })
+    const run = (now: number, casts?: Record<string, number>) => snapshotForge({ results: [result()], config: order(casts), selectedClass: 'iop', level: 200, counted: [6], now })
+    let list = withForge([], run(1))
+    list = withForge(list, run(2, { 1: 2 }))
+    expect(list).toHaveLength(2)
+    list = withForge(list, run(3, { 1: 2 }))
+    expect(list).toHaveLength(2)
+    expect(list[0].rp).toBe(2)
+  })
+
   it('folds a repeat of the same order and candidates into one run', () => {
     let list = withForge([], { ...snap(1), ap: 0 })
     list = withForge(list, snap(2, [result({ score: 7 })]))

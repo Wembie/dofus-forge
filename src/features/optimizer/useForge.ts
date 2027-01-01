@@ -5,7 +5,7 @@ import { dracoforgeGateOpen } from '@/data/versionGate.ts'
 import { normalizeDracoResult, prepareDracoCatalog, wearVariants, type DracoBuildResult } from './dracoCatalog.ts'
 import { useDataStore } from '@/store/dataStore.ts'
 import type { OptimizerConfig, BuildResult, ForgeReport, ForgeRequirement, ForgePreset, OptimizerStatKey, ForgeDamage } from './types.ts'
-import { damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
+import { castCap, damageSpells, damageWire, orderSpells, playedElements, suggestedSpells } from './forgeDamage.ts'
 import { useCombatStats } from '@/store/useCombatStats.ts'
 import { replaceBuild } from '@/store/historyStore.ts'
 import { startForgeRun, finishForgeRun } from '@/features/builds/api.ts'
@@ -13,7 +13,7 @@ import type { LogEntry, ScorePoint } from './ForgeParts.tsx'
 import type { AppCondition, AppItem } from '@/data/loaders.ts'
 import { STAT_MAP } from '@/engine/statMap.ts'
 import { OPTIMIZER_STATS, STAT_GROUPS, POWER_BOOSTED, runeStatLabelKey } from './statList.ts'
-import { isActive, loadSavedConfig, persistConfig, exosLeft, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
+import { isActive, loadSavedConfig, withCasts, persistConfig, exosLeft, signed, toWireConfig, withLegendaryBans } from './forgeConfig.ts'
 import { loadForgeResult } from './loadForgeResult.ts'
 import { countedRunes, flattenRunes } from '@/engine/runes.ts'
 import { passiveBonus, type PassiveBonus, type PassiveStat } from '@/engine/passives.ts'
@@ -509,7 +509,18 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
   function pickSpells(ids: number[]) {
     setEmptiedFor(ids.length ? null : selectedClass)
     const own = new Set(damageCatalog.map(s => s.spell.id))
-    setConfig(c => ({ ...c, damage: { ...c.damage, spells: [...ids, ...c.damage.spells.filter(id => !own.has(id))] } }))
+    setConfig(c => {
+      const spells = [...ids, ...c.damage.spells.filter(id => !own.has(id))]
+      return { ...c, damage: withCasts({ ...c.damage, spells }, c.damage.casts) }
+    })
+  }
+
+  // How many times the combo casts one of this class's spells, within its casts per turn.
+  function setCasts(id: number, n: number) {
+    const s = damageCatalog.find(x => x.spell.id === id)
+    if (!s) return
+    const next = Math.max(1, Math.min(castCap(s), Math.round(n)))
+    setConfig(c => ({ ...c, damage: withCasts(c.damage, { ...c.damage.casts, [id]: next }) }))
   }
 
   // Damage mode with none of this class's spells picked (just turned on, a
@@ -524,7 +535,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
 
   // The order as it is shared or kept with a forge: this class's spells only.
   const ownOrder = useMemo(
-    () => (damageCatalog.length ? { ...config, damage: { ...config.damage, spells: damageChosen.map(s => s.spell.id) } } : config),
+    () => (damageCatalog.length ? { ...config, damage: withCasts({ ...config.damage, spells: damageChosen.map(s => s.spell.id) }, config.damage.casts) } : config),
     [config, damageCatalog, damageChosen],
   )
 
@@ -817,7 +828,10 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     const { damage } = restored.config
     // Until this class's spells load, its current picks cannot be told from
     // the other classes', and the forge must come back with its own.
-    setConfig(c => ({ ...restored.config, damage: { ...damage, spells: [...new Set([...damage.spells, ...(own.size ? c.damage.spells.filter(id => !own.has(id)) : [])])] } }))
+    setConfig(c => {
+      const spells = [...new Set([...damage.spells, ...(own.size ? c.damage.spells.filter(id => !own.has(id)) : [])])]
+      return { ...restored.config, damage: withCasts({ ...damage, spells }, { ...(own.size ? Object.fromEntries(Object.entries(c.damage.casts ?? {}).filter(([id]) => !own.has(Number(id)))) : {}), ...damage.casts }) }
+    })
     const active = new Set(restored.config.stats.filter(isActive).map(s => s.stat))
     setExpandedGroups(open => new Set([...open, ...STAT_GROUPS.filter(g => g.statKeys.some(k => active.has(k))).map(g => g.key)]))
     countedPassivesRef.current = restored.counted
@@ -940,7 +954,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     // on every build wearing a Pet or Petsmount and keeps the best one.
     const petBonuses = config.passives === 'off' ? [] : petBonusWire(config.companionBonusCandidates)
     countedPassivesRef.current = new Set(passiveEffects.map(p => p.id))
-    const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit, played, currentStats) : null
+    const damage = config.damage.on ? damageWire(damageChosen, config.damage.hit, played, currentStats, config.damage.casts) : null
     // The engine reads the runes of the kept pieces only: the others are its to pick.
     const keptRunes = Object.fromEntries(Object.entries(countedRunes(runes, slot => config.lockedSlots.has(slot as SlotId) && itemsById.has(equipped[slot as SlotId] ?? -1))).map(([slot, map]) => [slot, flattenRunes(map)]))
     const wire = { ...toWireConfig(config, Math.max(ISLANDS_PER_WORKER, Math.ceil(MIN_TOTAL_ISLANDS / count)), level, picks, passiveEffects, damage), exo: exosLeft(config.exo, keptRunes), petBonuses }
@@ -1249,6 +1263,7 @@ export function useForge({ open, onClose }: { open: boolean; onClose: () => void
     damageChosen,
     setDamage,
     pickSpells,
+    setCasts,
     currentStats,
     playedElements: played,
     spellsLoaded: classSpells != null,

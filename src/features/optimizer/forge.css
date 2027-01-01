@@ -2718,7 +2718,47 @@ button.fg-piece {
   padding: 0;
 }
 .fg-damage-spells li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   border-bottom: 1px solid var(--subtle);
+}
+.fg-damage-spells li > .fg-check {
+  flex: 1;
+  min-width: 0;
+}
+.fg-damage-casts {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.fg-damage-casts button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+}
+.fg-damage-casts button:disabled {
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: default;
+}
+.fg-damage-casts output {
+  min-width: 26px;
+  font: 500 13px "IBM Plex Mono";
+  color: var(--text);
+  text-align: center;
+}
+.fg-damage-over {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--muted);
 }
 .fg-damage-spells li:not(.is-on) {
   opacity: 0.62;
@@ -2869,6 +2909,20 @@ button.fg-piece {
   }
   .fg-damage-spells .fg-check {
     grid-template-columns: 16px 28px minmax(0, 1fr) auto;
+  }
+  .fg-damage-spells li {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .fg-damage-spells li > .fg-check {
+    flex-basis: 100%;
+  }
+  .fg-damage-casts {
+    margin: 0 0 6px auto;
+  }
+  .fg-damage-casts button {
+    width: 44px;
+    min-height: 44px;
   }
   .fg-damage-spells .fg-damage-hit.is-crit,
   .fg-damage-hits .fg-damage-hit.is-crit {

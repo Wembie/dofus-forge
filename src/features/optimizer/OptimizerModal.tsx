@@ -16,6 +16,7 @@ import {
   Infinity as InfinityIcon,
   Link2,
   Lock,
+  Minus,
   Pin,
   Plus,
   RotateCcw,
@@ -122,7 +123,10 @@ import {
   DAMAGE_HITS,
   ELEMENT_ICON,
   NO_STATS,
+  castCap,
+  castsOf,
   chargeTierHits,
+  comboTotals,
   extraHits,
   spellHits,
   suggestedSpells,
@@ -407,7 +411,7 @@ function MagesmithySummary({ forge }: { forge: ForgeState }) {
 
 /** Every spell of the class that deals damage, hardest hitting first with the build as it stands. */
 function DamageSpells({ forge }: { forge: ForgeState }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { damage } = forge.config;
   const stats = forge.currentStats ?? NO_STATS;
   const notesOf = useSpellNotes();
@@ -430,6 +434,10 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
   const toggle = (id: number) => set(chosen.has(id) ? own.filter((x) => x !== id) : [...own, id]);
   const elements = DAMAGE_ELEMENTS.filter((e) => forge.damageCatalog.some((s) => s.elements.includes(e)));
   const picked = forge.damageChosen.length;
+  const casts = (s: DamageSpell) => castsOf(s, damage.casts);
+  const combo = comboTotals(forge.damageChosen, damage.casts);
+  const comboDamage = Math.round(rows.reduce((sum, { s, h }) => (chosen.has(s.spell.id) ? sum + casts(s) * h.average : sum), 0));
+  const buildAp = forge.currentStats?.ap ?? 0;
   const clearFilter = () => {
     setFilterElement(null);
     setShowRest(false);
@@ -454,6 +462,7 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
     const notes = notesOf(s, stats);
     const collapsible = s.extras.some((x) => x.kind === "charged");
     const notesOpen = !collapsible || openNotes.has(s.spell.id);
+    const n = casts(s);
     return (
       <li key={s.spell.id} className={chosen.has(s.spell.id) ? "is-on" : ""}>
         <label className="fg-check">
@@ -497,6 +506,17 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
             {h.crit ? hitRange(h.crit) : "—"}
           </span>
         </label>
+        {chosen.has(s.spell.id) && (
+          <span className="fg-damage-casts" role="group" aria-label={t("fg_damage_casts_group", { spell: s.spell.name })}>
+            <button type="button" aria-label={t("fg_damage_casts_less", { spell: s.spell.name })} disabled={n <= 1} onClick={() => forge.setCasts(s.spell.id, n - 1)}>
+              <Minus size={14} aria-hidden="true" />
+            </button>
+            <output aria-live="polite">{t("fg_damage_casts_times", { n })}</output>
+            <button type="button" aria-label={t("fg_damage_casts_more", { spell: s.spell.name })} disabled={n >= castCap(s)} onClick={() => forge.setCasts(s.spell.id, n + 1)}>
+              <Plus size={14} aria-hidden="true" />
+            </button>
+          </span>
+        )}
       </li>
     );
   };
@@ -538,9 +558,14 @@ function DamageSpells({ forge }: { forge: ForgeState }) {
         </button>
       </div>
       <p className={"fg-damage-count" + (picked ? "" : " is-empty")} aria-live="polite">
-        {picked ? t("fg_damage_count", { n: picked, total: forge.damageCatalog.length }) : t("fg_damage_none_picked")}
+        {picked
+          ? `${t("fg_damage_combo", { count: combo.casts, ap: combo.ap })} · ${t("fg_damage_combo_damage", { n: comboDamage.toLocaleString(i18n.language) })}`
+          : t("fg_damage_none_picked")}
         {!forge.currentStats && ` · ${t("fg_damage_no_build")}`}
       </p>
+      {picked > 0 && forge.currentStats && combo.ap > buildAp && (
+        <p className="fg-damage-over">{t("fg_damage_combo_over_ap", { ap: buildAp })}</p>
+      )}
       <ul className="fg-damage-spells">{shown.map(renderRow)}</ul>
       {rest.length > 0 && (
         <>
@@ -584,7 +609,10 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
         <li key={s.spell.id}>
           {s.spell.image_url ? <img className="fg-damage-icon" src={s.spell.image_url} alt="" width={24} height={24} loading="lazy" /> : <i className="fg-damage-icon" />}
           <span className="fg-damage-name">
-            <b>{s.spell.name}</b>
+            <b>
+              {s.spell.name}
+              {castsOf(s, forge.config.damage.casts) > 1 && ` ${t("fg_damage_casts_times", { n: castsOf(s, forge.config.damage.casts) })}`}
+            </b>
             <small title={t("fg_damage_before_now")}>
               {Math.round(was.average)} → <b>{Math.round(now.average)}</b>
               {now.crit ? ` · ${t("fg_damage_crit_pct", { n: now.critPct })}` : ""}
@@ -605,14 +633,18 @@ function DamageHits({ forge, result, limit }: { forge: ForgeState; result: Build
   );
 }
 
-/** Average hit of the order's spells with a piece, and how far it is from the build as it stands. */
+/**
+ * Average hit per cast of the order's combo with a piece (as the engine scores it), and how far
+ * it is from the build as it stands.
+ */
 function damageGain(forge: ForgeState, worn: ReturnType<typeof useWornSpells>, result: BuildResult): { now: number; pct: number | null } {
-  const hit = forge.config.damage.hit;
+  const { hit, casts } = forge.config.damage;
   const spells = forge.damageChosen;
   if (!spells.length) return { now: result.score, pct: null };
+  const total = comboTotals(spells, casts).casts;
   const mean = (equipped: ForgeState["equipped"], stats: StatBlock) => {
     const cast = worn(equipped);
-    return spells.reduce((t, s) => t + spellHits(cast(s), stats, hit).average, 0) / spells.length;
+    return spells.reduce((t, s) => t + castsOf(s, casts) * spellHits(cast(s), stats, hit).average, 0) / total;
   };
   const now = mean(forge.realResult(result).equipped, sheetOf(result));
   const was = forge.currentStats ? mean(forge.equipped, forge.currentStats) : 0;
@@ -2277,7 +2309,7 @@ function Forged({ forge }: { forge: ForgeState }) {
   const worn = useWornSpells(forge);
   const shown = useMemo(
     () => candidates.map(({ result }) => (damageOn && result.score >= 0 ? damageGain(forge, worn, result).now : result.score)),
-    [candidates, damageOn, forge.damageChosen, forge.config.damage.hit, forge.currentStats, forge.equipped, worn], // eslint-disable-line react-hooks/exhaustive-deps
+    [candidates, damageOn, forge.damageChosen, forge.config.damage.hit, forge.config.damage.casts, forge.currentStats, forge.equipped, worn], // eslint-disable-line react-hooks/exhaustive-deps
   );
   // `from`: the side the shown card slides in from (1 the right, -1 the left, 0 no slide).
   const [pick, setPick] = useState<{ list: Candidate[]; index: number; from: number }>({ list: candidates, index: 0, from: 0 });

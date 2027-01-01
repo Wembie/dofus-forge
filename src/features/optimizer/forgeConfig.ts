@@ -11,6 +11,8 @@ export const MAX_GOAL = 100000
 export const MAX_LEY = 10000
 // Room for the spells of every class (about 900): the saved list keeps each one's picks.
 const MAX_SPELLS = 2000
+// Loose bound for saved counts: the spell's own casts per turn caps them once it loads.
+const MAX_CASTS = 20
 const INTENSITIES: ForgeIntensity[] = ['quick', 'standard', 'master', 'eternal', 'custom']
 // Choices the Advanced settings offer (a hard limit of 0 means none).
 export const CUSTOM_CAPS = [30, 60, 90, 120, 180, 300, 480, 0] as const
@@ -64,11 +66,33 @@ export function sanitizeDamage(raw: unknown): ForgeDamage {
   const d = defaultDamage()
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d
   const r = raw as Record<string, unknown>
+  const spells = Array.isArray(r.spells) ? [...new Set(r.spells.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, MAX_SPELLS) : d.spells
+  const casts = sanitizeCasts(r.casts, spells)
   return {
     on:     r.on === true,
     hit:    DAMAGE_HIT_KEYS.includes(r.hit as ForgeDamage['hit']) ? r.hit as ForgeDamage['hit'] : d.hit,
-    spells: Array.isArray(r.spells) ? [...new Set(r.spells.filter((id): id is number => Number.isInteger(id) && id > 0))].slice(0, MAX_SPELLS) : d.spells,
+    spells,
+    ...(casts ? { casts } : {}),
   }
+}
+
+/** The order's spells with the counts that still apply to them. */
+export function withCasts(damage: ForgeDamage, casts: unknown): ForgeDamage {
+  const { casts: _old, ...rest } = damage
+  const kept = sanitizeCasts(casts, damage.spells)
+  return kept ? { ...rest, casts: kept } : rest
+}
+
+/** Counts above one of the chosen spells, in their order; undefined when every spell is cast once. */
+export function sanitizeCasts(raw: unknown, spells: number[]): Record<string, number> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const r = raw as Record<string, unknown>
+  const out: Record<string, number> = {}
+  for (const id of spells) {
+    const n = intIn(r[id], 1, MAX_CASTS, 1)
+    if (n > 1) out[id] = n
+  }
+  return Object.keys(out).length ? out : undefined
 }
 
 export function sanitizeKinds(raw: unknown): DofusKind[] {
