@@ -63,7 +63,8 @@ export class WasmForge {
     }
     /**
      * Runs whole generations until `budget_ms` has elapsed (at least one),
-     * then reports the best builds so far.
+     * then reports the best builds so far. In damage mode the exact search
+     * takes the last 40% of the budget (see Forge::exact_step).
      * @param {number} budget_ms
      * @returns {any}
      */

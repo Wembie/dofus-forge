@@ -30,6 +30,8 @@ export type RawRun = {
   totalMs: number
   evaluations: number
   firstValid: { generation: number; ms: number; temper?: true } | null
+  /** When the final best valid score first showed up (to the nearest sync of the Forges). */
+  bestAtMs?: number | null
   checkpoints: { generation: number; ms: number; bestScore: number | null; bestValidScore: number | null; requirementsMet: number | null }[]
   best: RawBuild | null
   bestValid: RawBuild | null

@@ -27,6 +27,8 @@ use std::time::Instant;
 /// Generations between two checks of the merged best (first valid build,
 /// checkpoints, migration). Small enough to time the first valid build.
 const SYNC_EVERY: u64 = 5;
+const EXACT_NODES: u64 = 100_000;
+const EXACT_UPFRONT: u64 = 2_000_000;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -50,6 +52,21 @@ struct Input {
     /// A real build to score with the same order (from Explore), if any.
     #[serde(default)]
     reference: Option<HashMap<String, i64>>,
+    /// Exact-search nodes per generation in damage mode (0 turns it off).
+    #[serde(default = "default_exact_nodes")]
+    exact_nodes: u64,
+    /// Exact-search nodes each Forge spends at once, as soon as it has a
+    /// build meeting the order, before the generations go on.
+    #[serde(default = "default_exact_upfront")]
+    exact_upfront: u64,
+}
+
+fn default_exact_nodes() -> u64 {
+    EXACT_NODES
+}
+
+fn default_exact_upfront() -> u64 {
+    EXACT_UPFRONT
 }
 
 fn simulated_clock(step: f64) -> impl Fn() -> f64 {
@@ -214,6 +231,12 @@ fn run_seed(input: &Input, seed: u64) -> Value {
 
     let budget = *input.checkpoints.last().expect("at least one checkpoint");
     let mut last_hammer = vec![0u64; input.workers];
+    // BENCH_NO_EXACT=1: the generations alone, for an A/B against the exact search.
+    let no_exact = std::env::var("BENCH_NO_EXACT").is_ok_and(|v| v == "1");
+    let exact_nodes = if no_exact { 0 } else { input.exact_nodes };
+    let mut upfront = vec![if no_exact { 0 } else { input.exact_upfront }; input.workers];
+    // When the final best valid score first showed up.
+    let mut best_at: (f64, f64) = (f64::NEG_INFINITY, 0.0);
     let mut wave = 0u64;
     let mut generation = 0u64;
     let mut next_checkpoint = 0usize;
@@ -222,11 +245,21 @@ fn run_seed(input: &Input, seed: u64) -> Value {
     while generation < budget {
         let target = (generation + SYNC_EVERY).min(budget);
         std::thread::scope(|s| {
-            for (forge, last) in forges.iter_mut().zip(last_hammer.iter_mut()) {
+            for (w, ((forge, last), up)) in forges.iter_mut().zip(last_hammer.iter_mut()).zip(upfront.iter_mut()).enumerate() {
                 s.spawn(move || {
                     let clock = simulated_clock(input.clock_step);
                     while forge.generation() < target {
                         forge.run_generation();
+                        while *up > 0 {
+                            let spent = forge.exact_step((*up).min(50_000), w as u64);
+                            if spent == 0 {
+                                break;
+                            }
+                            *up = up.saturating_sub(spent);
+                        }
+                        if exact_nodes > 0 {
+                            forge.exact_step(exact_nodes, w as u64);
+                        }
                         if forge.generation() - *last >= input.hammer_every {
                             *last = forge.generation();
                             forge.temper(input.hammer_ms, &clock);
@@ -238,6 +271,11 @@ fn run_seed(input: &Input, seed: u64) -> Value {
         generation = target;
         let ms = started.elapsed().as_secs_f64() * 1000.0;
         let m = merged(&forges);
+        if let Some(b) = &m.best_valid {
+            if b.score > best_at.0 + 1e-9 {
+                best_at = (b.score, ms);
+            }
+        }
         if first_valid.is_none() && m.best_valid.is_some() {
             first_valid = Some(json!({ "generation": generation, "ms": ms }));
         }
@@ -304,6 +342,11 @@ fn run_seed(input: &Input, seed: u64) -> Value {
     if first_valid.is_none() && m.best_valid.is_some() {
         first_valid = Some(json!({ "generation": budget, "ms": total_ms, "temper": true }));
     }
+    if let Some(b) = &m.best_valid {
+        if b.score > best_at.0 + 1e-9 {
+            best_at = (b.score, total_ms);
+        }
+    }
     let mut finals: Vec<BuildResult> = forges.iter().flat_map(Forge::results).collect();
     finals.sort_by(|a, b| b.score.total_cmp(&a.score));
     let reference = input.reference.as_ref().map(|equipped| {
@@ -318,6 +361,7 @@ fn run_seed(input: &Input, seed: u64) -> Value {
         "totalMs": total_ms,
         "evaluations": forges.iter().map(|f| f.report().evaluations).sum::<u64>(),
         "firstValid": first_valid,
+        "bestAtMs": m.best_valid.as_ref().map(|_| best_at.1),
         "checkpoints": checkpoints,
         "best": m.best.as_ref().map(|r| describe(r, &input.watch)),
         "bestValid": m.best_valid.as_ref().map(|r| describe(r, &input.watch)),
@@ -424,4 +468,46 @@ fn calibrate_clock() {
     forge.temper(1000.0, &clock);
     let ms = start.elapsed().as_secs_f64() * 1000.0;
     println!("clock reads per real ms: {:.2} ({} reads in {ms:.0} ms)", reads.get() as f64 / ms, reads.get());
+}
+
+/// Runs the exact search of damage mode alone on a prepared order
+/// (BENCH_INPUT), after EXACT_GENS generations (default 30), for at most
+/// EXACT_SECS seconds (default 60), and prints how far it got.
+#[test]
+#[ignore]
+fn exact_order() {
+    let input: Input = serde_json::from_str(&std::fs::read_to_string(std::env::var("BENCH_INPUT").expect("BENCH_INPUT")).unwrap()).unwrap();
+    let gens: u64 = std::env::var("EXACT_GENS").ok().and_then(|v| v.parse().ok()).unwrap_or(30);
+    let secs: f64 = std::env::var("EXACT_SECS").ok().and_then(|v| v.parse().ok()).unwrap_or(60.0);
+    let started = Instant::now();
+    let mut forge = Forge::new(input.config.clone(), input.items.clone(), input.sets.clone(), input.base.clone(), 1);
+    for _ in 0..gens {
+        forge.run_generation();
+    }
+    let start_score = forge.best_score();
+    let search_start = Instant::now();
+    let mut last = 0.0;
+    loop {
+        let done = forge.exact_step(20_000, 0) == 0;
+        let t = search_start.elapsed().as_secs_f64();
+        if done || t > secs {
+            break;
+        }
+        if t - last > 5.0 {
+            last = t;
+            let (nodes, leaves, _) = forge.exact_stats();
+            eprintln!("[exact] {t:.1}s nodes {nodes} leaves {leaves} best {:.3}", forge.best_score());
+        }
+    }
+    let (nodes, leaves, done) = forge.exact_stats();
+    let reference = input.reference.as_ref().and_then(|e| forge.assess(e).0).map(|r| r.score);
+    let best = forge.results().into_iter().find(|r| r.meets_required);
+    if let Some(b) = &best {
+        forge.verify(b).expect("verify");
+    }
+    println!("{}", json!({
+        "id": input.id, "startScore": start_score, "best": best.as_ref().map(|b| b.score), "reference": reference,
+        "done": done, "nodes": nodes, "leaves": leaves, "exactSecs": search_start.elapsed().as_secs_f64(), "totalSecs": started.elapsed().as_secs_f64(),
+        "equipped": best.as_ref().map(|b| b.equipped.clone()),
+    }));
 }

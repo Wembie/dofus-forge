@@ -159,6 +159,33 @@ fn range_field(range: &str) -> Option<usize> {
     }
 }
 
+/// One group of lines as product_form() hands it out: the same fields the
+/// damage reads, `base_crit` 0 when it never crits in this hit mode.
+#[derive(Clone, Debug)]
+pub(crate) struct LinearGroup {
+    pub ch_field: usize,
+    pub fixed: usize,
+    pub bonus: i64,
+    pub base_crit: i64,
+    pub norm_base: f64,
+    pub norm_lines: f64,
+    pub crit_base: f64,
+    pub crit_lines: f64,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct ProductForm {
+    pub hit: DamageHit,
+    pub range: Option<usize>,
+    pub kind: usize,
+    pub power: usize,
+    pub best: usize,
+    pub damage: usize,
+    pub crit_chance: usize,
+    pub crit_damage: usize,
+    pub groups: Vec<LinearGroup>,
+}
+
 // A weapon hit of the order, normalized weight included.
 struct WeaponEntry {
     w: f64,
@@ -434,6 +461,44 @@ impl DamageModel {
             out[g.kind] += hit * range / 10_000.0;
         }
         Some((out, crit_room))
+    }
+
+    /// The damage as `(100 + range%) (100 + spell%) / 10⁴ × Σ hits`, one
+    /// multiplier shared by every line, for the exact search's bounds. None
+    /// when weapon hits make the lines depend on the worn weapon, or when
+    /// lines take different multipliers (melee and ranged spells mixed).
+    pub(crate) fn product_form(&self) -> Option<ProductForm> {
+        if self.weapon_hits {
+            return None;
+        }
+        let first = self.groups.first()?;
+        if self.groups.iter().any(|g| g.range != first.range || g.kind != first.kind) {
+            return None;
+        }
+        Some(ProductForm {
+            hit: self.hit,
+            range: first.range,
+            kind: first.kind,
+            power: self.power,
+            best: self.best,
+            damage: self.damage,
+            crit_chance: self.crit_chance,
+            crit_damage: self.crit_damage,
+            groups: self
+                .groups
+                .iter()
+                .map(|g| LinearGroup {
+                    ch_field: g.ch_field,
+                    fixed: g.fixed,
+                    bonus: g.bonus,
+                    base_crit: if self.hit == DamageHit::Normal { 0 } else { g.base_crit },
+                    norm_base: g.norm_base,
+                    norm_lines: g.norm_lines,
+                    crit_base: g.crit_base,
+                    crit_lines: g.crit_lines,
+                })
+                .collect(),
+        })
     }
 
     /// The stat whose slope holds only within the room slopes() reports.

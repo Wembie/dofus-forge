@@ -23,6 +23,8 @@ use crate::types::{floor_div, AllocatedCharacteristics, BuildInput, EquippedItem
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 
+mod exact;
+
 pub const ALL_SLOTS: [&str; 17] = [
     "hat", "cape", "amulet", "ring1", "ring2", "belt", "boots", "weapon", "shield", "companion",
     "sidekick", "dofus1", "dofus2", "dofus3", "dofus4", "dofus5", "dofus6",
@@ -853,6 +855,10 @@ pub struct Forge {
     // [slot] -> items domination pruning dropped from the pool: equal on
     // what the order scores, so still candidates for the tidy pass.
     dropped: Vec<Vec<i32>>,
+    // Damage mode's exact search (exact.rs), once started; done when it
+    // finished or cannot run for this order.
+    exact: Option<Box<exact::Search>>,
+    exact_done: bool,
 }
 
 impl Forge {
@@ -1216,6 +1222,8 @@ impl Forge {
             alloy_cursor: 0,
             tidy: Vec::new(),
             dropped: vec![Vec::new(); NSLOT],
+            exact: None,
+            exact_done: false,
         };
         let unscored: Vec<usize> = (0..NF).filter(|&j| forge.stat_targets[j].is_empty() && forge.damage_mask & 1 << j == 0).collect();
         forge.tidy = forge

@@ -45,7 +45,13 @@ fn to_js<T: Serialize>(value: &T) -> Result<JsValue, JsValue> {
 #[wasm_bindgen]
 pub struct WasmForge {
     inner: forge::Forge,
+    seed: u64,
 }
+
+// Share of each step the exact search of damage mode gets, and its nodes
+// between two clock reads.
+const EXACT_SHARE: f64 = 0.4;
+const EXACT_CHUNK: u64 = 2_000;
 
 #[wasm_bindgen]
 impl WasmForge {
@@ -55,16 +61,24 @@ impl WasmForge {
         let items: Vec<CatalogItem> = serde_wasm_bindgen::from_value(items).map_err(|e| JsValue::from_str(&format!("bad items: {e}")))?;
         let sets: Vec<CatalogSet> = serde_wasm_bindgen::from_value(sets).map_err(|e| JsValue::from_str(&format!("bad sets: {e}")))?;
         let base: OptimizerBuildBase = serde_wasm_bindgen::from_value(base).map_err(|e| JsValue::from_str(&format!("bad base: {e}")))?;
-        Ok(WasmForge { inner: forge::Forge::new(config, items, sets, base, seed as u64) })
+        Ok(WasmForge { inner: forge::Forge::new(config, items, sets, base, seed as u64), seed: seed as u64 })
     }
 
     /// Runs whole generations until `budget_ms` has elapsed (at least one),
-    /// then reports the best builds so far.
+    /// then reports the best builds so far. In damage mode the exact search
+    /// takes the last 40% of the budget (see Forge::exact_step).
     pub fn step(&mut self, budget_ms: f64) -> Result<JsValue, JsValue> {
         let start = js_sys::Date::now();
+        let exact = self.inner.has_exact();
+        let search_ms = if exact { budget_ms * (1.0 - EXACT_SHARE) } else { budget_ms };
         loop {
             self.inner.run_generation();
-            if js_sys::Date::now() - start >= budget_ms {
+            if js_sys::Date::now() - start >= search_ms {
+                break;
+            }
+        }
+        while exact && js_sys::Date::now() - start < budget_ms {
+            if self.inner.exact_step(EXACT_CHUNK, self.seed) == 0 {
                 break;
             }
         }

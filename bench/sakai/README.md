@@ -97,8 +97,9 @@ hammer and tempering), one search at a time:
 - damage mode, expected hit, the combo's spells with their casts as weights,
   the search's melee/ranged;
 - AP and MP exos (up to 2), no transcendence, no pro exos, no item passives,
-  no legendary bonus, every characteristic scrolled, Dracorunes as the search
-  says;
+  legendary items allowed (the optimum gears wear some, like Meriana's
+  Clairvoyance) but no legendary bonus, every characteristic scrolled,
+  Dracorunes as the search says;
 - the site's current game data (`public/data`), not the bench pin.
 
 The best build meeting every minimum is scored with the same formula and
@@ -106,9 +107,15 @@ compared with `optimum` and with the optimum gear scored under Dofus Forge's
 primordial rule.
 
 ```sh
-npx tsx --tsconfig tsconfig.bench.json bench/sakai/run.ts            # all 38, 300 generations
+npx tsx --tsconfig tsconfig.bench.json bench/sakai/run.ts --workers 12   # all 38, 300 generations, Sakaï's 12 threads
 npx tsx --tsconfig tsconfig.bench.json bench/sakai/run.ts --only 1,22 --generations 600
 ```
+
+Each row gives `bestAtS`, when the final best first showed up (the time
+Sakaï's table reports, to the nearest sync of the Forges), next to the total
+time. `--keep` keeps one runner input per search, to rerun one by hand with
+`exact_order` (`BENCH_INPUT=… cargo test --release --test forge_bench --
+--ignored --exact exact_order --nocapture`).
 
 Results go to `bench/sakai/.work/results.json` (not committed).
 
@@ -140,6 +147,34 @@ at least `optimum`, both scored with Sakaï's primordial rule.
   Guira/Crimson overlap, those optimums are not the best gear.
 - Next: the same run with 12 Workers (Sakaï's cap) and more generations, to
   tell a search limit from a time limit.
+
+### Exact neighbourhood search (2027-01-01)
+
+Damage-mode orders now also run an exact search in the engine
+(`rust-optimizer/src/forge/exact.rs`): a branch and bound over the free
+slots, with an upper bound on the damage of everything below a node (a
+log-space tangent of the damage at the best build so far, crit chance split
+in bands, Lagrange multipliers for the minimums and the band's crit chance,
+set bonuses as a Lagrangian over slot prices, item conditions checked). A
+full proof over the whole catalog is out of reach in 60 s (each 1% the bound
+is lowered multiplies the tree by about 8), so it searches neighbourhoods of
+the best build exactly: 2 to 4 groups of slots at random, the rest kept,
+more groups as neighbourhoods go by without a better build. Every build it
+finds is scored by the Forge itself and joins the hall. Orders it cannot
+bound (weapon hits, melee and ranged mixed, pets, pro exos, passives, strict
+caps) keep the plain search. The native runner gives each Forge 2M nodes as
+soon as it has a build meeting the order, then 100k per generation
+(`BENCH_NO_EXACT=1` turns it off); the site's Workers give it 40% of each
+step.
+
+12 Workers, 300 generations, one search at a time on the same 12-thread PC:
+**27 of 38 reached** (was 10 with 4 Workers and no exact search; 18 with the
+exact search and 4 Workers). All 20 searches without Dracorunes but #10
+(99.09%); misses: #10, #21 (97.57%), #22 (95.71%), #24 (99.62%), #27
+(99.10%), #33 (99.60%), #34 (99.12%), #35 (99.33%), #36 (98.62%), #37
+(97.34%), #38 (99.45%), mostly the hard Dracorune searches, whose pools hold
+one copy of an item per Dracorune. Time to the final best: 1.2 to 40 s
+(median 9.7 s); no search proves its build optimal.
 
 ## The file
 

@@ -18,9 +18,9 @@ import { HAMMER_EVERY, HAMMER_MS, TEMPER_MS, WORKERS, prepareScenario } from '..
 import { buildRunner, runOrder } from '../forge/runner.ts'
 import type { Catalog } from '../forge/catalog.ts'
 import type { Goal, Scenario } from '../forge/scenario.ts'
-import { CLASS_OF, SAKAI_DIR, comboDamage, comboSpells, loadData, optimumStats, readProblems, sakaiRule, type MinKey, type Problem } from './sakai.ts'
+import { CLASS_OF, SAKAI_DIR, comboDamage, comboSpells, loadData, optimumBuild, optimumStats, readProblems, sakaiRule, type Data, type MinKey, type Problem } from './sakai.ts'
+import type { Prepared } from '../forge/prepare.ts'
 
-const WORK = join(SAKAI_DIR, '.work')
 const CLOCK_STEP = 0.2
 const ROOT = join(SAKAI_DIR, '../..')
 
@@ -50,14 +50,32 @@ function scenario(p: Problem, n: number): Scenario {
     class: CLASS_OF[p.class], level: 200, goals,
     damage: { hit: 'expected', elements: [ELEMENT[p.element]] },
     options: {
-      dracorunes: p.dracorunes, transcendence: false, passives: 'off', legendary: false, assumeFullyScrolled: true,
+      // Legendary items on: the benchmark's optimum gear wears them (Meriana's Clairvoyance and others); only their
+      // legendary bonus is left out, which passives off already does.
+      dracorunes: p.dracorunes, transcendence: false, passives: 'off', legendary: true, assumeFullyScrolled: true,
       exo: { ap: true, mp: true, range: false, summons: false, onlyOnRing: false, maxCount: 2 },
     },
   }
 }
 
+/** The search's optimum gear as the engine's items (a Dracorune as its prepared copy), for the runner to score. */
+function reference(p: Problem, data: Data, prepared: Prepared): Record<string, number> {
+  const b = optimumBuild(p, data)
+  const out: Record<string, number> = {}
+  for (const [slot, id] of Object.entries(b.equipped)) {
+    // A piece with no stat (the Sylvan Dofus) fills a slot and nothing else: the engine never offers it.
+    if (data.byId.get(id!)?.restriction) continue
+    const rune = b.dracorunes[slot as keyof typeof b.dracorunes]?.rune
+    const copy = rune && [...prepared.draco].find(([, v]) => v.itemId === id && !v.fixedRune && JSON.stringify(v.rune) === JSON.stringify(rune))
+    out[slot] = copy ? copy[0] : id!
+  }
+  return out
+}
+
 async function main() {
-  const { values } = parseArgs({ options: { only: { type: 'string' }, generations: { type: 'string' }, jobs: { type: 'string' }, workers: { type: 'string' } } })
+  const { values } = parseArgs({ options: { only: { type: 'string' }, generations: { type: 'string' }, jobs: { type: 'string' }, workers: { type: 'string' }, work: { type: 'string' }, keep: { type: 'boolean' } } })
+  // --work: where the runner's files go; --keep: one input file per search (to rerun one by hand).
+  const WORK = values.work ?? join(SAKAI_DIR, '.work')
   // The site's Custom intensity picks the threads; Sakaï caps every optimizer at 12.
   const workers = Math.max(1, Number(values.workers ?? WORKERS))
   const generations = Number(values.generations ?? 300)
@@ -84,8 +102,8 @@ async function main() {
       const config = { ...prepared.config, damage: wire }
       const [run] = await runOrder(runner, s.id, {
         id: s.id, seeds: [1], workers, checkpoints, hammerEvery: HAMMER_EVERY, hammerMs: HAMMER_MS, temperMs: TEMPER_MS, clockStep: CLOCK_STEP,
-        watch: prepared.watch, config, items: prepared.items, sets: prepared.sets, base: prepared.base, reference: null,
-      }, join(WORK, `run-${slot}`))
+        watch: prepared.watch, config, items: prepared.items, sets: prepared.sets, base: prepared.base, reference: reference(p, data, prepared),
+      }, join(WORK, values.keep ? `sakai-${n}` : `run-${slot}`))
       if (run.verifyErrors.length) console.error(`${s.id}: verify errors: ${run.verifyErrors.join('; ')}`)
       const raw = run.bestValid
       let damage: number | null = null
@@ -115,18 +133,23 @@ async function main() {
         pct: damageSakai == null ? null : Math.round((damageSakai / p.optimum) * 10000) / 100,
         pctOurRule: damage == null ? null : Math.round((damage / ourRule) * 10000) / 100,
         met: raw ? `${raw.requirementsMet}/${raw.requirementsTotal}` : (run.best ? `${run.best.requirementsMet}/${run.best.requirementsTotal}` : '-'),
+        // The search's optimum gear scored by the engine (per cast, like `score`), and its pieces the engine never offers.
+        engineOptimum: run.reference?.result?.score ?? null,
+        unreachable: run.reference?.unreachable.length ? run.reference.unreachable : undefined,
         seconds: Math.round(run.totalMs / 100) / 10,
         firstValidS: run.firstValid ? Math.round(run.firstValid.ms / 100) / 10 : null,
+        // When the final best first showed up: the time Sakaï's table reports. No search proves it optimal.
+        bestAtS: run.bestAtMs != null ? Math.round(run.bestAtMs / 100) / 10 : null,
         checkpoints: run.checkpoints.map(c => ({ g: c.generation, s: Math.round(c.ms / 100) / 10, score: c.bestValidScore })),
         sakai: p.results,
         build,
       }
       out.push(row)
-      console.log(`[sakai] #${n} ${row.search}: ${row.found ?? 'no valid build'} / ${p.optimum} (Sakaï's rule ${row.foundSakaiRule ?? '-'} = ${row.pct ?? '-'}%; ours ${row.pctOurRule ?? '-'}% of ${row.optimumOurRule}) in ${row.seconds}s`)
+      console.log(`[sakai] #${n} ${row.search}: ${row.found ?? 'no valid build'} / ${p.optimum} (Sakaï's rule ${row.foundSakaiRule ?? '-'} = ${row.pct ?? '-'}%; ours ${row.pctOurRule ?? '-'}% of ${row.optimumOurRule}) at ${row.bestAtS ?? '-'}s, done in ${row.seconds}s`)
       writeFileSync(join(WORK, 'results.json'), JSON.stringify(out.sort((a, b) => (a.n as number) - (b.n as number)), null, 1))
     }
   }))
-  console.table(out.map(({ checkpoints: _c, sakai: _s, build: _b, ...r }) => r))
+  console.table(out.map(({ checkpoints: _c, sakai: _s, build: _b, unreachable: _u, ...r }) => r))
   const reached = (key: 'pct' | 'pctOurRule') => out.filter(r => (r[key] as number | null) != null && (r[key] as number) >= 99.995).length
   console.log(`reached the maximum: ${reached('pct')}/${out.length} (scored with Sakaï's primordial rule), ${reached('pctOurRule')}/${out.length} (at least Sakaï's gear, both scored with Dofus Forge's rule)`)
 }
