@@ -1,5 +1,7 @@
 # Sakaï benchmark
 
+Current status and next steps for whoever continues: [HANDOFF.md](HANDOFF.md).
+
 Everything about the Sakaï optimizer benchmark and what Dofus Forge needs to
 take part in it: how it reached us, what the benchmark measures, its rules
 and results, the 38 searches, what the Forger lacks today, the open
